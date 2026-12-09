@@ -7,9 +7,8 @@ this process on an ephemeral numeric loopback address. Physical keyboard,
 human listening, inference quality and real remote accounts remain NOT_RUN.
 """
 from argparse import ArgumentParser
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
 import ctypes
-import faulthandler
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
@@ -222,8 +221,6 @@ def main():
     timers, actions, marks = [], [], {}
     state = {}
     try:
-        fault_log = resources.enter_context((output / "native-fault.log").open("w", encoding="utf-8"))
-        faulthandler.enable(file=fault_log, all_threads=True)
         require(sys.platform == "win32", "Actual Windows is required.")
         require(sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode,
                 "Run the native probe with -I -B -X utf8.")
@@ -655,7 +652,7 @@ def main():
             report.setdefault("speech_assertions", []).append({"name": "provider-result",
                 "events": speech_rows("provider-result")})
             ledger = library.root / "api-operations.sqlite"
-            with sqlite3.connect(ledger) as db:
+            with closing(sqlite3.connect(ledger)) as db:
                 operations = db.execute("SELECT estimate_micros,state,output_sha256 FROM operation").fetchall()
                 dump = "\n".join(db.iterdump())
             check("native zero-budget operation settles exactly once", len(operations) == 1
@@ -721,6 +718,28 @@ def main():
                 "actual_reopened_dialog": True, "additional_requests": 0}
             yield from button(restored_dialog, "Cl&ose")
             yield from wait(lambda: modal("AI and API connections") is None, "restored settings close")
+            # NVDA's UIA/COM shutdown can still call the native application.
+            # Keep its GUI dispatcher alive while the unchanged owned-reader
+            # helper performs its original bounded wait on our existing worker.
+            require(gui.IsMainLoopRunning(), "Reader shutdown requires the live native GUI dispatcher.")
+            report["nvda_shutdown"] = {}
+            future = frame.executor.submit(support.shutdown_owned_nvda,
+                process, native, report["nvda_shutdown"])
+            state["nvda_shutdown_future"] = future
+            yield from wait(future.done, "owned NVDA shutdown with native GUI dispatch", 27)
+            future.result()
+            check("owned NVDA exits normally while native GUI dispatch remains active",
+                  gui.IsMainLoopRunning() and report["nvda_shutdown"]["status"] == "PASS"
+                  and not report["nvda_shutdown"]["forced_termination"] and process.returncode == 0)
+            report["nvda_shutdown_dispatch"] = "native_main_loop"
+            frame.cancel_event.set()
+            frame.executor.shutdown(wait=True, cancel_futures=True)
+            # Retire the last accessibility server after the owned reader exits,
+            # while wx still dispatches messages. A later one-shot Yield does
+            # not prove the restored native window's destruction.
+            report["restored_desktop_retirement"] = yield from retire_desktop(wx, gui, frame, native)
+            frame = None
+            report["final_desktop_cleanup"] = "PASS"
             report["status"] = "PASS"
             gui.ExitMainLoop()
 
@@ -790,8 +809,14 @@ def main():
                 report["failures"].append(traceback.format_exc())
         if process is not None:
             try:
-                report["nvda_shutdown"] = {}
-                support.shutdown_owned_nvda(process, native, report["nvda_shutdown"])
+                future = state.get("nvda_shutdown_future")
+                if future is None:
+                    report["nvda_shutdown"] = {}
+                    support.shutdown_owned_nvda(process, native, report["nvda_shutdown"])
+                else:
+                    # The normal route already closed the exact owned reader
+                    # while the original GUI loop could service its COM calls.
+                    future.result()
             except BaseException:
                 report["failures"].append(traceback.format_exc())
             finally:
@@ -840,7 +865,6 @@ def main():
             report["failures"].append(traceback.format_exc())
         finally:
             try:
-                faulthandler.disable()
                 resources.close()
             except BaseException:
                 report["failures"].append(traceback.format_exc())

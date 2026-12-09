@@ -326,6 +326,20 @@ class ReadingDialog:
         except Exception as exc:
             self._error(exc)
 
+    def _operation_controls(self, busy):
+        if busy:
+            self.cancel.Enable()
+            if any(button.HasFocus() for button in self.buttons):
+                self.cancel.SetFocus()
+            for button in self.buttons:
+                button.Disable()
+        else:
+            for button in self.buttons:
+                button.Enable()
+            if self.cancel.HasFocus():
+                self.status.SetFocus()
+            self.cancel.Disable()
+
     def _run(self, title, operation, done):
         if self.closed:
             return
@@ -334,10 +348,8 @@ class ReadingDialog:
             return
         self.busy = True
         self.cancelled.clear()
-        for button in self.buttons:
-            button.Disable()
-        self.cancel.Enable()
         self.status.ChangeValue(self._text(title) + '…')
+        self._operation_controls(True)
 
         def work():
             self.controller.check()
@@ -348,9 +360,7 @@ class ReadingDialog:
                 if self.closed:
                     return
                 self.busy = False
-                for button in self.buttons:
-                    button.Enable()
-                self.cancel.Disable()
+                self._operation_controls(False)
                 try:
                     result = future.result()
                     self.controller.check()
@@ -363,9 +373,7 @@ class ReadingDialog:
             self.executor.submit(work).add_done_callback(finish)
         except Exception as exc:
             self.busy = False
-            for button in self.buttons:
-                button.Enable()
-            self.cancel.Disable()
+            self._operation_controls(False)
             self._error(exc)
 
     def _page(self, navigation):

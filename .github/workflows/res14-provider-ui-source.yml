@@ -14,6 +14,7 @@ on:
       - 'carr-library/tests/ui/test_translation_locale.py'
       - 'carr-library/tests/ui/native_res14_provider_translation_smoke.py'
       - 'carr-library/tests/ui/test_res14_provider_probe_receipt.py'
+      - 'carr-library/tests/ui/test_provider_handoff_probe.py'
       - 'carr-library/tests/ui/test_res14_connections_lifecycle.py'
       - 'carr-library/tests/ui/test_res14_connections_native_probe.py'
       - 'carr-library/tests/ui/native_res14_connections_smoke.py'
@@ -106,6 +107,7 @@ jobs:
             tests/ui/test_translation_advanced.py \
             tests/ui/test_res15_translation_lifecycle.py \
             tests/ui/test_res14_provider_probe_receipt.py \
+            tests/ui/test_provider_handoff_probe.py \
             tests/ui/test_res14_connections_lifecycle.py \
             tests/ui/test_res14_connections_native_probe.py \
             tests/e2e/test_provider_gateway.py \
@@ -249,6 +251,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item -LiteralPath (Join-Path $env:PROVIDER_NATIVE_WORK 'portable.json') -Destination res14-provider-native-results/portable.json
       - name: Require real keyboard, selected provider, consent and offline restoration
+        timeout-minutes: 6
         run: |
           & $env:PROVIDER_NATIVE_PYTHON -I -B -X utf8 tests/ui/native_res14_provider_translation_smoke.py --native --source-commit $env:EXPECTED_SOURCE --language ${{ matrix.language }} --report res14-provider-native-results/result.json --timeout 180 --nvda-root (Join-Path $env:PROVIDER_NATIVE_WORK 'portable') 2>&1 | Tee-Object res14-provider-native-results/native.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

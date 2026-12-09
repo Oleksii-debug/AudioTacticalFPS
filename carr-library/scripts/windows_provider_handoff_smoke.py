@@ -5,10 +5,12 @@ Only synthetic profiles are created. No transport is allowed and no provider,
 installed application, physical keyboard or screen-reader result is claimed.
 """
 import argparse
+import ctypes
 from dataclasses import replace
 from hashlib import sha256
 import importlib.metadata
 import json
+import os
 from pathlib import Path
 import platform
 import sqlite3
@@ -26,6 +28,70 @@ REPOSITORY = ROOT.parent
 SOURCE = ROOT / 'src'
 LIBRARY_CHANGED = 'The selected library changed. Reopen translation before reviewing a request.'
 SCENARIOS = ('unchanged', 'changed', 'removed', 'library_changed')
+
+
+def progress_writer(output, receipt):
+    """Retain bounded lifecycle observations even if a native call never returns."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    path = output.with_name(output.stem + '-progress.jsonl')
+    with path.open('x', encoding='utf-8'):
+        pass
+    allowed = {'language', 'scenario', 'probe_stage', 'settings_returned', 'observations',
+               'hwnd', 'error_type', 'remaining_cases', 'result_count', 'failure_count',
+               'timeout_seconds'}
+
+    def checkpoint(stage, **values):
+        if set(values) - allowed:
+            raise ValueError('Only native lifecycle observations may enter this log.')
+        row = dict(stage=stage, process_id=os.getpid(), monotonic=monotonic(), **values)
+        receipt['last_checkpoint'] = row
+        encoded = json.dumps(row, ensure_ascii=False, sort_keys=True)
+        with path.open('a', encoding='utf-8') as stream:
+            stream.write(encoded + '\n')
+            stream.flush()
+            os.fsync(stream.fileno())
+        print('CHECKPOINT ' + encoded, flush=True)
+
+    return checkpoint
+
+
+def window_identity(native, hwnd):
+    hwnd = int(hwnd or 0)
+    live = bool(hwnd and native.IsWindow(hwnd))
+    process = ctypes.c_ulong()
+    thread = native.GetWindowThreadProcessId(hwnd, ctypes.byref(process)) if live else 0
+    return {'hwnd': hwnd, 'live': live, 'process_id': process.value, 'thread_id': int(thread),
+            'parent_hwnd': int(native.GetParent(hwnd) or 0) if live else 0,
+            'owned': bool(live and thread and process.value == os.getpid())}
+
+
+def owned_dialogs(wx, native, host):
+    """Match exact owned HWNDs and both native and wx parent handles."""
+    owner = window_identity(native, host.GetHandle() if host else 0)
+    windows, observations = [], []
+    candidates = [window for window in wx.GetTopLevelWindows() if isinstance(window, wx.Dialog)]
+    if len(candidates) > 64:
+        raise AssertionError('The native dialog inventory exceeds this fixture boundary.')
+    for window in candidates:
+        row = window_identity(native, window.GetHandle())
+        parent = window.GetParent()
+        row.update(wx_parent_hwnd=int(parent.GetHandle()) if parent else 0,
+                   modal=bool(window.IsModal()), shown=bool(window.IsShown()))
+        row['matches_host'] = bool(owner['owned'] and row['owned']
+            and row['thread_id'] == owner['thread_id']
+            and row['parent_hwnd'] == row['wx_parent_hwnd'] == owner['hwnd'])
+        observations.append(row)
+        if row['matches_host']:
+            windows.append(window)
+    return windows, {'host': owner, 'dialogs': observations}
+
+
+def enforce_failure_cleanup_deadline(deadline, checkpoint, *, settings_returned):
+    if monotonic() >= deadline:
+        checkpoint('failure_cleanup_timeout', settings_returned=bool(settings_returned), timeout_seconds=5)
+        # A failed modal stack may never return to main(). Preserve its evidence
+        # first, then fail this owned probe process instead of hanging the job.
+        os._exit(1)
 
 
 def git(*args):
@@ -66,7 +132,8 @@ def module_identity():
     return loaded
 
 
-def native_cases(wx, directory, receipt):
+def native_cases(wx, directory, receipt, checkpoint):
+    checkpoint('product_import_start')
     from carr_library import providers
     from carr_library.application import LibraryApp
     from carr_library.assistant.translation_qwen import MODEL
@@ -74,6 +141,14 @@ def native_cases(wx, directory, receipt):
     from carr_library.ui.api_connection_labels import UK as API_UK
     from carr_library.ui.studio_dialog_language import accessible_caption
     from carr_library.ui.translation_labels import UK as TRANSLATION_UK
+    checkpoint('product_import_complete')
+    native = ctypes.WinDLL('user32', use_last_error=True)
+    native.IsWindow.argtypes = [ctypes.c_void_p]
+    native.IsWindow.restype = ctypes.c_int
+    native.GetParent.argtypes = [ctypes.c_void_p]
+    native.GetParent.restype = ctypes.c_void_p
+    native.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]
+    native.GetWindowThreadProcessId.restype = ctypes.c_ulong
 
     class Probe:
         def __init__(self):
@@ -82,6 +157,7 @@ def native_cases(wx, directory, receipt):
             self.host = self.timer = None
             self.stage = 'waiting'
             self.settings_returned = True
+            self.last_observations = None
             self.keepalive = wx.Frame(None, title='Owned source-only provider handoff probe')
             self.keepalive.Show()
 
@@ -90,8 +166,13 @@ def native_cases(wx, directory, receipt):
             return labels.get(value, value) if self.language == 'uk' else value
 
         def dialogs(self):
-            return [window for window in wx.GetTopLevelWindows()
-                    if isinstance(window, wx.Dialog) and window.GetParent() == self.host]
+            windows, observations = owned_dialogs(wx, native, self.host)
+            if observations != self.last_observations:
+                self.last_observations = observations
+                checkpoint('native_windows', language=self.language, scenario=self.scenario,
+                           probe_stage=self.stage, settings_returned=self.settings_returned,
+                           observations=observations)
+            return windows
 
         def click(self, dialog, caption, *, translation=False):
             name = accessible_caption(self.label(caption, translation=translation))
@@ -104,6 +185,8 @@ def native_cases(wx, directory, receipt):
                 raise AssertionError('The native button event did not reach its production handler.')
 
         def fail(self, error):
+            if self.stage != 'failed':
+                self.cleanup_deadline = monotonic() + 5
             self.failures.append(type(error).__name__ + ': ' + str(error))
             receipt.setdefault('failures', []).append({
                 'language': getattr(self, 'language', None),
@@ -112,6 +195,9 @@ def native_cases(wx, directory, receipt):
                 'reports': list(getattr(self, 'reports', ())),
                 'traceback': ''.join(traceback.format_exception(error))})
             self.stage = 'failed'
+            checkpoint('scenario_failed', language=getattr(self, 'language', None),
+                       scenario=getattr(self, 'scenario', None), error_type=type(error).__name__,
+                       settings_returned=self.settings_returned, failure_count=len(self.failures))
             if self.host:
                 self.host._closing = True
             if self.timer is None or not self.timer.IsRunning():
@@ -123,6 +209,7 @@ def native_cases(wx, directory, receipt):
             if wx.GetTopLevelWindows():
                 if monotonic() >= self.deadline:
                     self.failures.append('Native window destruction did not settle.')
+                    checkpoint('window_destruction_timeout', timeout_seconds=5)
                     app.ExitMainLoop()
                 else:
                     self.timer = wx.CallLater(40, self.stop)
@@ -136,9 +223,13 @@ def native_cases(wx, directory, receipt):
                 self.timer = wx.CallLater(40, self.stop)
                 return
             self.language, self.scenario = self.pending.pop(0)
+            checkpoint('scenario_begin', language=self.language, scenario=self.scenario,
+                       remaining_cases=len(self.pending))
+            self.last_observations = None
             self.path = directory / (self.language + '-' + self.scenario)
             self.host = wx.Frame(self.keepalive, title='Owned native connection handoff')
             self.host.library = LibraryApp(self.path)
+            checkpoint('scenario_library_ready', language=self.language, scenario=self.scenario)
             self.host.ui_language = self.language
             self.host.working = self.host._closing = False
             self.host.cancel_event = Event()
@@ -164,9 +255,12 @@ def native_cases(wx, directory, receipt):
             self.host.Show()
             self.timer = wx.CallLater(40, self.tick)
             try:
+                checkpoint('settings_modal_enter', language=self.language, scenario=self.scenario)
                 api_connections.show_api_connections(self.host)
                 self.settings_returned = True
                 self.events.append('connections_returned_after_modal_destroy')
+                checkpoint('settings_modal_returned', language=self.language, scenario=self.scenario,
+                           settings_returned=True)
             except BaseException as error:
                 self.settings_returned = True
                 self.fail(error)
@@ -176,10 +270,18 @@ def native_cases(wx, directory, receipt):
             self.timer = wx.CallLater(40, self.tick)
             try:
                 if self.stage == 'failed':
-                    for dialog in self.dialogs():
-                        if dialog.IsModal():
-                            dialog.EndModal(wx.ID_CANCEL)
-                            return
+                    enforce_failure_cleanup_deadline(self.cleanup_deadline, checkpoint,
+                                                     settings_returned=self.settings_returned)
+                    modal = [dialog for dialog in self.dialogs() if dialog.IsModal()]
+                    # The hidden outer settings dialog can remain IsModal until
+                    # its stack unwinds. Retire a visible nested modal first.
+                    visible = [dialog for dialog in modal if dialog.IsShown()]
+                    if visible or modal:
+                        dialog = (visible or modal)[-1]
+                        checkpoint('failure_end_modal', hwnd=int(dialog.GetHandle()),
+                                   settings_returned=self.settings_returned)
+                        dialog.EndModal(wx.ID_CANCEL)
+                        return
                     if self.settings_returned:
                         self.timer.Stop()
                         if self.host:
@@ -189,6 +291,9 @@ def native_cases(wx, directory, receipt):
                         self.timer = wx.CallLater(40, self.stop)
                     return
                 if monotonic() >= self.deadline:
+                    checkpoint('scenario_timeout', language=self.language, scenario=self.scenario,
+                               probe_stage=self.stage, settings_returned=self.settings_returned,
+                               timeout_seconds=20)
                     raise TimeoutError('Native handoff did not settle within 20 seconds.')
                 dialogs = self.dialogs()
                 if self.stage == 'settings':
@@ -208,6 +313,8 @@ def native_cases(wx, directory, receipt):
                     status = wx.FindWindowByName(self.label('Connection status'), settings)
                     assert status.GetValue().startswith(self.selected.name + '\n')
                     self.stage = 'handoff'
+                    checkpoint('reviewed_task_dispatch', language=self.language, scenario=self.scenario,
+                               settings_returned=self.settings_returned)
                     self.events.append('second_native_profile_selected')
                     self.click(settings, 'Run a re&viewed task')
                     self.events.append('production_run_handler_returned')
@@ -226,6 +333,8 @@ def native_cases(wx, directory, receipt):
                         self.host.library = LibraryApp(directory / (self.language + '-replacement'))
                     self.expected_profiles = self.store.path.read_bytes()
                     self.events.append('deferred_profile_state_' + self.scenario)
+                    checkpoint('reviewed_task_returned', language=self.language, scenario=self.scenario,
+                               settings_returned=self.settings_returned)
                     return
                 if self.stage == 'handoff':
                     workspace = next((dialog for dialog in dialogs
@@ -277,6 +386,8 @@ def native_cases(wx, directory, receipt):
                         'selected_profile_fingerprint': self.selected.fingerprint,
                         'selected_native_row': 1, 'background_jobs': len(self.jobs),
                         'profiles_unchanged_after_deferred_handoff': True})
+                    checkpoint('scenario_complete', language=self.language, scenario=self.scenario,
+                               result_count=len(self.results))
                     self.timer.Stop()
                     self.host.Destroy()
                     self.host = None
@@ -289,7 +400,9 @@ def native_cases(wx, directory, receipt):
             probe.fail(sys.exception())
             return True
 
+    checkpoint('wx_app_create_start')
     app = App(False)
+    checkpoint('wx_app_create_complete')
     app.SetExitOnFrameDelete(False)
     probe = Probe()
     receipt['cases'] = probe.results
@@ -299,7 +412,10 @@ def native_cases(wx, directory, receipt):
              patch.object(providers.DirectTransport, 'post', side_effect=AssertionError(
                 'A settings handoff must not send text to a provider.')) as post:
             wx.CallAfter(probe.begin)
+            checkpoint('native_main_loop_enter')
             app.MainLoop()
+            checkpoint('native_main_loop_returned', result_count=len(probe.results),
+                       failure_count=len(probe.failures))
             if probe.failures:
                 raise RuntimeError('; '.join(probe.failures))
             assert len(probe.results) == 2 * len(SCENARIOS) and not probe.pending
@@ -322,20 +438,29 @@ def main():
         'application_build': 'NOT_RUN', 'application_installation': 'NOT_RUN',
         'actual_model_inference': 'NOT_RUN', 'paid_provider': 'NOT_RUN',
         'physical_keyboard': 'NOT_RUN', 'nvda': 'NOT_RUN'}
+    args.output = args.output.resolve()
+    checkpoint = progress_writer(args.output, receipt)
+    checkpoint('startup')
     try:
         if sys.platform != 'win32':
             raise RuntimeError('Actual Windows wx controls are required for this native qualification.')
+        checkpoint('source_identity_start')
         receipt['source'] = source_identity(args.source_commit)
+        checkpoint('source_identity_complete')
         sys.path[:0] = [str(SOURCE), str(ROOT)]
+        checkpoint('wx_import_start')
         import wx
+        checkpoint('wx_import_complete')
         receipt['wx'] = wx.version()
         with TemporaryDirectory(prefix='carr-native-provider-handoff-') as folder:
-            native_cases(wx, Path(folder).resolve(), receipt)
+            native_cases(wx, Path(folder).resolve(), receipt, checkpoint)
         receipt['modules'] = module_identity()
         assert source_identity(args.source_commit) == receipt['source']
         receipt.update(status='PASS', provider_transport_attempts=0)
+        checkpoint('qualification_complete', result_count=len(receipt['cases']))
     except Exception as error:
         receipt['error'] = type(error).__name__ + ': ' + str(error)
+        checkpoint('qualification_failed', error_type=type(error).__name__)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(receipt, ensure_ascii=False))

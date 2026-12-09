@@ -263,6 +263,18 @@ def run_native(args, report):
             return
         state['failed'] = True
         failures.append(reason)
+        # Preserve the first failure before native modal/window teardown, which
+        # can itself fail to return. Final acceptance still needs result.json.
+        print('FAIL: ' + reason, flush=True)
+        try:
+            partial = args.report.with_name(args.report.stem + '-failure.json')
+            with partial.open('x', encoding='utf-8', newline='\n') as stream:
+                json.dump(report, stream, ensure_ascii=False, indent=2)
+                stream.write('\n')
+                stream.flush()
+                os.fsync(stream.fileno())
+        except OSError:
+            print('Failure receipt could not be persisted: ' + traceback.format_exc(), flush=True)
         for frame in frames:
             if frame:
                 frame.cancel_event.set()

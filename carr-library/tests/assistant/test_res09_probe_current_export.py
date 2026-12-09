@@ -2,6 +2,7 @@
 from hashlib import sha256
 from html import escape
 import json
+from pathlib import Path
 import re
 from types import SimpleNamespace
 
@@ -179,16 +180,58 @@ def test_rehashed_fragmentation_of_proven_html_group_is_rejected(local_ready, tm
         verify(value)
 
 
-def test_full_synthetic_probe_uses_current_service_exports(monkeypatch, tmp_path):
+@pytest.mark.parametrize('quality_review', [False, True])
+def test_full_synthetic_probe_uses_current_service_exports(monkeypatch, tmp_path, quality_review):
     from carr_library import providers
     transport = LocalTransport()
     monkeypatch.setattr(providers, 'DirectTransport', lambda: transport)
-    report = probe.run('http://127.0.0.1:55123', 'synthetic-only', tmp_path / 'probe')
+    monkeypatch.syspath_prepend(str(Path(probe.__file__).parent))
+    report = probe.run('http://127.0.0.1:55123', 'synthetic-only', tmp_path / 'probe',
+                       quality_review=quality_review)
     assert report['status'] == 'APPLICATION_PATH_PASS'
     assert [row['direction'] for row in report['directions']] == ['en-uk', 'uk-en']
     assert report['actual_model_inference'] == 'NOT_INDEPENDENTLY_ATTESTED'
     assert report['linguistic_quality'] == 'NOT_RUN'
     assert report['nvda'] == 'NOT_RUN'
+    for row in report['directions']:
+        if quality_review:
+            review = row['quality_review']
+            raw = (tmp_path / 'probe' / review['path']).read_bytes()
+            assert review['sha256'] == sha256(raw).hexdigest()
+            payload = json.loads(raw)
+            assert payload['direction'] == row['direction']
+            assert review['cases'] == len(payload['cases']) == 32
+            assert payload['linguistic_quality'] == 'NOT_RUN'
+            assert [case['id'] for case in payload['cases']] == [f'Q{i:03}' for i in range(1, 33)]
+        else:
+            assert 'quality_review' not in row
+
+
+@pytest.mark.parametrize('change', ['changed_prefix', 'missing_prefix'])
+def test_quality_capture_rechecks_frozen_source_after_export_verification(monkeypatch, tmp_path, change):
+    from carr_library import providers
+    transport = LocalTransport()
+    monkeypatch.setattr(providers, 'DirectTransport', lambda: transport)
+    monkeypatch.syspath_prepend(str(Path(probe.__file__).parent))
+    original_verify = probe.verify_export_details
+    verified = []
+
+    def replace_prefix_after_verification(folder, *args, **kwargs):
+        original_verify(folder, *args, **kwargs)
+        verified.append(folder)
+        path = folder / 'structured-translation.json'
+        payload = json.loads(path.read_bytes())
+        section = payload['documents'][0]['sections'][0]
+        assert section['text'] and 'RES09-Q' not in section['text']
+        section['text'] = 'Changed unreviewed prefix.\n' if change == 'changed_prefix' else ''
+        path.write_text(json.dumps(payload, ensure_ascii=False), encoding='utf-8')
+
+    monkeypatch.setattr(probe, 'verify_export_details', replace_prefix_after_verification)
+    output = tmp_path / 'probe'
+    with pytest.raises(RuntimeError, match='Quality source prefix or frozen corpus changed'):
+        probe.run('http://127.0.0.1:55123', 'synthetic-only', output, quality_review=True)
+    assert verified == [output / 'en-uk']
+    assert not list(output.glob('quality-review-*.json'))
 
 
 @pytest.mark.parametrize('case', ['missing', 'changed', 'attribute', 'nested', 'invented', 'source'])

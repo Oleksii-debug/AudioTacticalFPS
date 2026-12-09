@@ -23,7 +23,8 @@ DIAGNOSTIC = 'Backend {profile}: literal & Ångström'
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
-    def open_view(language, inspect, *, profile=None, profiles=(), choices=(), answers=(), approved=False):
+    def open_view(language, inspect, *, profile=None, profiles=(), choices=(), answers=(), approved=False,
+                  drain_pending_during_exit=False):
         root = tmp_path / 'library'
         root.mkdir(exist_ok=True)
         class Vault:
@@ -83,6 +84,12 @@ def settings(tmp_path, monkeypatch):
                 inspect(N(dialog=self, find=find, click=click, controller=controller,
                     transport=transport, forms=forms, questions=questions, frame=frame,
                     queued=queued, wx=wx, widgets=widgets, output=tmp_path / 'result.txt'))
+                if drain_pending_during_exit:
+                    # wxEventLoopManual::DoRun drains pending wx events after
+                    # EndModal but before ShowModal returns to its caller.
+                    while queued:
+                        callback, args, kwargs = queued.pop(0)
+                        callback(*args, **kwargs)
                 return wx.ID_CLOSE
 
         class TextEntry(Widget):
@@ -252,7 +259,7 @@ def test_unknown_diagnostic_remains_literal(settings, monkeypatch):
 def test_settings_handoff_preserves_exact_selected_translation_profile(
         settings, monkeypatch, selected_kind):
     from carr_library.ui import translation_dialog
-    handed = []
+    handed, views = [], []
     monkeypatch.setattr(translation_dialog, 'show_translation',
                         lambda frame, **kwargs: handed.append((frame, kwargs)))
     local = ProviderProfile('qwen', NAME, 'qwen-local-translation', 'http://127.0.0.1:18089',
@@ -261,19 +268,23 @@ def test_settings_handoff_preserves_exact_selected_translation_profile(
         'https://translation.googleapis.com/language/translate/v2', 'nmt', ('translation',))
     first, selected = (remote, local) if selected_kind == 'local' else (local, remote)
     def inspect(view):
+        views.append(view)
         view.controller.store.save(selected)
         view.dialog.refresh()
         view.dialog.profiles.SetSelection(1)
         assert view.dialog.selected() == selected
         view.click('Виконати погоджене завдання')
         assert view.dialog.modal_result == view.wx.ID_OK
-        assert len(view.queued) == 1 and not handed
-        callback, args, kwargs = view.queued[0]
-        callback(*args, **kwargs)
-        assert handed == [(view.frame, {'initial_profile': selected})]
+        assert not view.queued and not handed
         assert not view.transport.calls and not view.forms and not view.questions
         assert view.controller.store.profiles() == (first, selected)
     settings('uk', inspect, profile=first)
+    view, = views
+    assert view.dialog.destroyed and len(view.queued) == 1
+    callback, args, kwargs = view.queued[0]
+    callback(*args, **kwargs)
+    assert handed == [(view.frame, {'initial_profile': selected})]
+    assert not view.transport.calls and not view.frame.reports
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
@@ -293,11 +304,11 @@ def test_settings_handoff_keeps_nonfirst_translation_connection_after_modal_clos
                   else 'Збережені підключення до постачальників').SetSelection(1)
         view.click('Run a reviewed task' if language == 'en' else 'Виконати погоджене завдання')
         assert view.dialog.modal_result == view.wx.ID_OK
-        assert len(view.queued) == 1 and not handed
+        assert not view.queued and not handed
         assert not view.transport.calls and not view.forms and not view.questions
     settings(language, inspect, profiles=(first, profile))
     view, = views
-    assert view.dialog.destroyed
+    assert view.dialog.destroyed and len(view.queued) == 1
     # Unrelated profile changes do not discard the exact selected connection.
     view.controller.store.save(ProviderProfile('another', 'Another local model',
         'openai-compatible', 'http://127.0.0.1:18091/v1', 'another', ('llm',), local=True))
@@ -305,6 +316,29 @@ def test_settings_handoff_keeps_nonfirst_translation_connection_after_modal_clos
     callback(*args, **kwargs)
     assert handed == [(view.frame, {'initial_profile': profile})]
     assert not view.transport.calls and not view.frame.reports
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_translation_handoff_cannot_reenter_the_exiting_connections_modal(settings, monkeypatch, language):
+    from carr_library.ui import translation_dialog
+    views, handed = [], []
+    profile = ProviderProfile('chosen', NAME, 'libretranslate-local', 'http://127.0.0.1:18089',
+                              MODEL, ('translation',), local=True)
+    def observe(frame, **options):
+        handed.append((frame, options, views[0].dialog.destroyed))
+    monkeypatch.setattr(translation_dialog, 'show_translation', observe)
+    def inspect(view):
+        views.append(view)
+        view.click('Run a reviewed task' if language == 'en' else 'Виконати погоджене завдання')
+        assert view.dialog.modal_result == view.wx.ID_OK
+    settings(language, inspect, profile=profile, drain_pending_during_exit=True)
+    view, = views
+    assert not handed, 'Translation opened while the previous modal was still being unwound.'
+    assert view.dialog.destroyed and len(view.queued) == 1
+    callback, args, kwargs = view.queued[0]
+    callback(*args, **kwargs)
+    assert handed == [(view.frame, {'initial_profile': profile}, True)]
+    assert not view.transport.calls and not view.frame.jobs and not view.frame.reports
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])

@@ -123,6 +123,7 @@ def show_api_connections(frame):
     t = dialog_translator(frame, UK)
     scoped_library = frame.library
     controller = ConnectionsController(scoped_library.root)
+    translation_handoff = None
 
     class Dialog(wx.Dialog):
         def __init__(self):
@@ -369,12 +370,12 @@ def show_api_connections(frame):
                 self.status.SetFocus()
 
         def run(self, event):
+            nonlocal translation_handoff
             try:
                 profile = self.selected()
                 if profile.provider in TRANSLATION_PROVIDERS:
                     from .translation_dialog import show_translation
                     def open_translation():
-                        # CallAfter runs after this modal has been destroyed.
                         # Keep only the original library and immutable profile;
                         # a changed account must never fall back to the first row.
                         if not frame or getattr(frame, '_closing', False):
@@ -391,7 +392,10 @@ def show_api_connections(frame):
                         except Exception as exc:
                             frame.report(t(str(exc)))
                     self.EndModal(wx.ID_OK)
-                    wx.CallAfter(open_translation)
+                    # The modal loop drains pending wx events before returning.
+                    # Queue the next dialog only after the outer finally has
+                    # destroyed this one, never from that draining loop.
+                    translation_handoff = open_translation
                     return
                 index = self.choose('Task', list(profile.capabilities))
                 if index is None:
@@ -445,6 +449,8 @@ def show_api_connections(frame):
         dialog.ShowModal()
     finally:
         dialog.Destroy()
+    if translation_handoff is not None:
+        wx.CallAfter(translation_handoff)
 
 
 def install_api_connection_actions(frame):
