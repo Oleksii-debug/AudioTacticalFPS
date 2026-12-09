@@ -149,8 +149,25 @@ _UNITS = {'items': 'од.', 'steps': 'кроків', 'files': 'файлів', 'p
           'frames': 'кадрів', 'segments': 'сегментів', 'chapters': 'глав'}
 
 
+# These exact internal messages are shared by playback and recording admission.
+# Keep the service exception and unknown external diagnostic text untouched.
+_MEDIA_HANDOFF_UK = {
+    'Stop the microphone recording and confirm cleanup before starting playback.': 'Зупиніть запис із мікрофона та підтвердьте звільнення ресурсів перед початком відтворення.',
+    'Progress audio has not released its device. Playback was not started.': 'Звукові повідомлення про перебіг не звільнили пристрій. Відтворення не розпочато.',
+    'The recording quiet reservation must be explicit.': 'Резервування тиші для запису має бути явним.',
+    'The progress host has closed.': 'Вікно керування перебігом закрито.',
+    'Another recording or playback handoff is active. Stop it before recording.': 'Триває інша операція запису або передавання керування відтворенням. Зупиніть її перед записом.',
+    'Content-start waiting must be bounded.': 'Очікування початку відтворення має бути обмеженим за часом.',
+}
+
+
+def media_handoff_caption(language, value):
+    """Translate only exact owned admission diagnostics at UI boundaries."""
+    return _MEDIA_HANDOFF_UK.get(value, value) if language == 'uk' else value
+
+
 def caption(language, value):
-    return _UK.get(value, value) if language == 'uk' else value
+    return _UK.get(value, media_handoff_caption(language, value)) if language == 'uk' else value
 
 
 def notification_error(language, error):
