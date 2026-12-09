@@ -155,6 +155,15 @@ _UK = {
     "Word comparison with the verified transcript": "Порівняння слів із перевіреним розпізнаним текстом",
     "Comparing expected words with the verified local transcript": "Порівняння очікуваних слів із перевіреним локальним розпізнаванням",
     "Local processing only. Prepare retains selected inputs; Start is a separate reviewed action. No runtime, model, provider or language is downloaded automatically.": "Обробка виконується лише локально. Підготовка зберігає вибрані джерела; запуск є окремою дією після перевірки. Середовища, моделі, постачальники та мови не завантажуються автоматично.",
+    "running": "Розпізнавання триває",
+    "processing": "Розпізнавання триває",
+    "paused": "Призупинено",
+    "verifying": "Перевірка результатів",
+    "Expected characters {reference_characters}. Recognized characters {recognized_characters}.": "Очікуваних символів: {reference_characters}. Розпізнаних символів: {recognized_characters}.",
+    "Character error rate {character_error_rate:.2%}. Substitutions {substitutions}, deletions {deletions}, insertions {insertions}.": "Частка помилок у символах: {character_error_rate:.2%}. Замін: {substitutions}, пропусків: {deletions}, вставок: {insertions}.",
+    "The normalized characters match in order.": "Нормалізовані символи збігаються за порядком.",
+    "Difference {index}, near expected character {position}.": "Відмінність {index}, поблизу очікуваного символу {position}.",
+    "No characters in this interval.": "На цій ділянці немає символів.",
 }
 
 _LANGUAGE_NAMES_UK = {
