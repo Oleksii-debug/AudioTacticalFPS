@@ -7,7 +7,7 @@ permissions:
 jobs:
   public-scans:
     runs-on: ubuntu-24.04
-    timeout-minutes: 22
+    timeout-minutes: 30
     env:
       OMP_THREAD_LIMIT: '1'
       PYTHONUTF8: '1'
@@ -25,17 +25,17 @@ jobs:
           git rev-parse HEAD > receipts/source.txt
           git rev-parse HEAD^{tree} > receipts/tree.txt
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ukr tesseract-ocr-eng
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ukr tesseract-ocr-eng poppler-utils djvulibre-bin
           python -m pip install beautifulsoup4==4.13.4 Pillow==11.3.0
           python -m pip list --format=json > receipts/python.json
           tesseract --version > receipts/engine.txt
           sha256sum /usr/share/tesseract-ocr/5/tessdata/{ukr,eng}.traineddata > receipts/models.sha256
-          dpkg-query -W tesseract-ocr tesseract-ocr-ukr tesseract-ocr-eng > receipts/packages.txt
+          dpkg-query -W tesseract-ocr tesseract-ocr-ukr tesseract-ocr-eng poppler-utils djvulibre-bin > receipts/packages.txt
       - name: Confirm exact Unicode scoring and fixed source inventory
         run: |
           cd carr-library/scripts/qualification/res10
           python -B - <<'PY'
-          from real_scan_acquisition import cer_counts, normalize_space, SOURCES, validate_rights
+          from real_scan_acquisition import cer_counts, normalize_space, SOURCES, validate_rights, ORIGINAL_SHA1, REFERENCE_PINS, original_and_render
           assert cer_counts("Ґґ’ʼ—", "Ггʼ’–") == (5, 5)
           assert cer_counts("п’ять", "пʼять") == (1, 5)
           assert cer_counts("hello", "hello") == (0, 5)
@@ -50,6 +50,8 @@ jobs:
               else:
                   raise AssertionError("unapproved license admitted")
           assert validate_rights({"extmetadata":{"LicenseShortName":{"value":"Public domain"}},"sha1":"a","descriptionurl":"https://commons.wikimedia.org","thumburl":"https://upload.wikimedia.org"}) == "Public domain"
+          assert len(ORIGINAL_SHA1) == 4 and len(REFERENCE_PINS) == 15
+          assert (SOURCES[2][1], 10) not in REFERENCE_PINS
           print("Exact Unicode scoring and bounded source/rights contract PASS")
           PY
       - name: Acquire fixed real public pages and measure actual native baseline
@@ -60,7 +62,7 @@ jobs:
         if: always()
         run: |
           if [ -d real-scan-evidence ]; then
-            (cd real-scan-evidence && find . -type f -print0 | sort -z | xargs -0 sha256sum) > receipts/evidence.sha256
+            (cd real-scan-evidence && find . -path ./originals -prune -o -type f -print0 | sort -z | xargs -0 sha256sum) > receipts/evidence.sha256
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
@@ -69,5 +71,6 @@ jobs:
           path: |
             receipts/
             real-scan-evidence/
+            !real-scan-evidence/originals/
           if-no-files-found: error
           retention-days: 30

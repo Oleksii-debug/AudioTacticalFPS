@@ -30,6 +30,87 @@ PREFIX = {"uk": "Сторінка:", "en": "Page:"}
 LANG = {"uk": "ukr", "en": "eng"}
 MAX_BYTES = 16 * 1024 * 1024
 
+# Pinned identities from the initial 15 admitted pages. The refused page stays
+# in SOURCES and may not be silently substituted. Render, not optical DPI claim.
+ORIGINAL_SHA1 = {
+    SOURCES[0][1]: "7d08eed30ef0d63e9f1e97d236e68c6e20ee02ad",
+    SOURCES[1][1]: "e301abc7661b3252e5ad320ef4f202a7c0fea891",
+    SOURCES[2][1]: "ca13c3e4265c5f05aba8a3f67b68c0bf01bbf232",
+    SOURCES[3][1]: "636e05286944f82b5b249b80de3450d638e578b9",
+}
+REFERENCE_PINS = {
+    (SOURCES[0][1], 6): (622914, "0192c8cfd2bbd0834df7dcbc1f4861d382fe46317c93bebf8c7761f8e6e65ad8"),
+    (SOURCES[0][1], 8): (756145, "403bba5f26c0f54c2657ab14ddd032e3fbc167d51dcccdce2fca411016323959"),
+    (SOURCES[0][1], 10): (695280, "34e0173de8cf9e713f44c37d1908b1c87d68fe6ea5460f4d6f01be4e8e2510a3"),
+    (SOURCES[0][1], 12): (622946, "3c955d599e1ea346383f76d654838cf617939ef72f56f4e4358630f66ca82341"),
+    (SOURCES[1][1], 10): (876897, "9f0581dd0530f3ba35eef06354fbeec01169763ceb14d943bc31c8653346fb87"),
+    (SOURCES[1][1], 12): (876901, "b1201128219fc4eb8d81e9456966d1b04a5c989006a87c1c835c9b2ba5afdcac"),
+    (SOURCES[1][1], 14): (876909, "81a818cdeecc9b25499b1a2c6ce9f03129d18ecb6200aa425a2acc38b32faf36"),
+    (SOURCES[1][1], 16): (876913, "c7442059b3c21bb268c74628af7c431ceedc80dfa2644db7dca2c18cfdc7c927"),
+    (SOURCES[2][1], 12): (13865401, "1f03cf2f1f716a80dee08616f7681ef799bca08b1e25e980e6952a4f2db889a3"),
+    (SOURCES[2][1], 14): (13865402, "305eb029e3c4b75eb80425975642fe3fcb542647d9bbbfbf4c1f3cf2b5377b3c"),
+    (SOURCES[2][1], 16): (13865403, "2b7f9fa9a9a2f300379916c09033329e296dfdad1770896c93dbd7c3a220325d"),
+    (SOURCES[3][1], 10): (11497247, "c6ec98bc9f3760c0c4cf9cdbb1d08ba2ac1f8f17a15160deece5b18c4935b0d7"),
+    (SOURCES[3][1], 12): (11497400, "65dd70aec5c98524aceca7407f06e9780c7cdee7c12781a175d24b8d6f305e4c"),
+    (SOURCES[3][1], 14): (11497264, "b5d4ae7202d7d30c7b37bf95ea25e3d080f9261a7cd25cd9d0fabf31a167f2c8"),
+    (SOURCES[3][1], 16): (11497273, "d0f6b0d9dc6e17116f0ffff1d4c6d4cf754afdbdc5b7da54039bdea7bf20690e"),
+}
+MAX_ORIGINAL_BYTES = 128 * 1024 * 1024
+RENDER_EDGE = 3000
+
+def original_and_render(root, filename, n, info):
+    expected = ORIGINAL_SHA1[filename]
+    if info.get("sha1") != expected:
+        raise ValueError("original revision changed")
+    size = info.get("size")
+    if type(size) is not int or not 0 < size <= MAX_ORIGINAL_BYTES:
+        raise ValueError("original exceeds size budget or size not declared")
+    originals = root.parent / "originals"
+    originals.mkdir(exist_ok=True)
+    suffix = Path(filename).suffix.lower()
+    original = originals / (expected + suffix)
+    if not original.exists():
+        data = fetch(info["url"], limit=size)
+        if len(data) != size or hashlib.sha1(data).hexdigest() != expected:
+            raise ValueError("downloaded original identity mismatch")
+        if suffix == ".pdf" and not data.startswith(b"%PDF-"):
+            raise ValueError("invalid PDF original")
+        if suffix == ".djvu" and not data.startswith(b"AT&TFORM"):
+            raise ValueError("invalid DjVu original")
+        original.write_bytes(data)
+    if original.stat().st_size != size or hashlib.sha1(original.read_bytes()).hexdigest() != expected:
+        raise ValueError("cached original identity mismatch")
+    scanpath = root / "scan.png"
+    if suffix == ".pdf":
+        cmd = ["pdftoppm", "-f", str(n), "-l", str(n), "-singlefile", "-scale-to",
+               str(RENDER_EDGE), "-gray", "-png", str(original), str(scanpath.with_suffix(""))]
+    elif suffix == ".djvu":
+        ppm = root / "render.ppm"
+        cmd = ["ddjvu", "-page=" + str(n), "-size=3000x3000", "-aspect=yes",
+               "-format=ppm", str(original), str(ppm)]
+    else:
+        raise ValueError("unsupported original format")
+    result = subprocess.run(cmd, capture_output=True, timeout=90)
+    (root / "render.log").write_bytes(result.stdout + result.stderr)
+    if result.returncode:
+        raise ValueError("original render failed")
+    if suffix == ".djvu":
+        with Image.open(ppm) as im:
+            if max(im.size) > RENDER_EDGE or im.width * im.height > 9_000_000:
+                raise ValueError("DjVu render exceeds bound")
+            im.convert("L").save(scanpath, format="PNG")
+        ppm.unlink()
+    with Image.open(scanpath) as im:
+        if im.format != "PNG" or max(im.size) > RENDER_EDGE or im.width * im.height > 9_000_000 or min(im.size) < 500:
+            raise ValueError("invalid or over-budget original-source render")
+        dimensions = list(im.size)
+        im.verify()
+    if hashlib.sha1(original.read_bytes()).hexdigest() != expected:
+        raise ValueError("original changed during render")
+    return scanpath, {"original_sha1": expected, "original_sha256": digest(original.read_bytes()),
+                      "original_size": size, "render_command": cmd, "render_dimensions": dimensions,
+                      "render_scope": "bounded original-source render; not optical resolution"}
+
 
 def digest(b):
     return hashlib.sha256(b).hexdigest()
@@ -109,6 +190,9 @@ def acquire(root, wiki, filename, n):
         raise ValueError("page not independently validated by Wikisource")
     revision = page["revisions"][0]
     oldid = revision["revid"]
+    pin = REFERENCE_PINS.get((filename, n))
+    if pin is None or oldid != pin[0]:
+        raise ValueError("reference not part of initially admitted pinned revision set")
     raw = revision["slots"]["main"]["content"]
     rendered = api(host, action="parse", oldid=oldid, prop="text|revid")["parse"]
     if rendered["revid"] != oldid:
@@ -123,24 +207,17 @@ def acquire(root, wiki, filename, n):
     for node in body.select("style, script, .mw-editsection, .noprint"):
         node.decompose()
     truth = normalize_space(body.get_text(" ", strip=True))
+    if digest(truth.encode("utf-8")) != pin[1]:
+        raise ValueError("rendered reference differs from pinned evidence")
     if len(truth) < 100:
         raise ValueError("no sufficiently substantial verified page body")
     info_page = only_page(api("commons.wikimedia.org", action="query",
-        prop="imageinfo", titles="File:" + filename, iiprop="url|sha1|timestamp|extmetadata",
+        prop="imageinfo", titles="File:" + filename, iiprop="url|sha1|timestamp|size|extmetadata",
         iiurlwidth=1800, iiurlparam=f"page{n}-1800px"))
     info = info_page["imageinfo"][0]
     license_name = validate_rights(info)
-    thumb = info["thumburl"]
-    # Reject page substitutions even if URL carries a different image.
-    if not re.search(r"/page" + str(n) + r"[-_]", thumb):
-        raise ValueError("thumbnail does not bind requested page number")
-    scan = fetch(thumb)
-    scanpath = root / "scan.jpg"
-    scanpath.write_bytes(scan)
-    with Image.open(scanpath) as im:
-        if im.format not in {"JPEG", "PNG"} or im.width * im.height > 15_000_000:
-            raise ValueError("invalid or over-budget page raster")
-        im.verify()
+    scanpath, render = original_and_render(root, filename, n, info)
+    scan = scanpath.read_bytes()
     (root / "reference.wikitext").write_text(raw, encoding="utf-8")
     (root / "reference.html").write_text(html, encoding="utf-8")
     (root / "reference.txt").write_text(truth, encoding="utf-8")
@@ -151,7 +228,7 @@ def acquire(root, wiki, filename, n):
               "source_file": info_page["title"], "source_file_sha1": info["sha1"],
               "scan_sha256": digest(scan), "scan_license": license_name, "scan_info": info,
               "reference_sha256": digest(truth.encode("utf-8")), "page_number": n, "language": wiki,
-              "quality_status": "PROVISIONAL_LAYOUT_SCORE_ONLY"}
+              "quality_status": "PROVISIONAL_LAYOUT_SCORE_ONLY", **render}
     write_json(root / "source.json", result)
     return truth, scanpath, result
 
@@ -163,7 +240,7 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     models = {l: digest((args.tessdata / (l + ".traineddata")).read_bytes()) for l in LANG.values()}
-    report = {"scope": "REAL_PUBLIC_SCAN_ACQUISITION; NOT_RELEASE_ACCEPTANCE",
+    report = {"scope": "PINNED_ORIGINAL_SOURCE_RENDER; NOT_RELEASE_ACCEPTANCE",
               "engine": subprocess.check_output(["tesseract", "--version"], text=True).splitlines()[0],
               "model_sha256": models, "sources": SOURCES, "rows": []}
     for i, (wiki, filename, numbers) in enumerate(SOURCES):
