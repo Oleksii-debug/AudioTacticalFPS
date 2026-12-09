@@ -199,3 +199,32 @@ def test_unknown_durability_and_cleanup_outcomes_remain_truthful():
     message = ui._result_text('restore', dict(path='/new-library', staging_cleanup_pending=True,
         retained_temporary_directory='/retained-private-copy'))
     assert 'operation completed' in message.casefold() and '/retained-private-copy' in message
+
+
+@pytest.mark.parametrize('change', ['cancel', 'close', 'library-change'])
+def test_ui_snapshot_stops_inside_final_media_read(frame, tmp_path, monkeypatch, change):
+    from tests.storage.test_incremental_media_cancellation import (
+        add_completed_media, media_bytes, stop_during_content_read,
+    )
+    add_completed_media(frame.library, tmp_path)
+    original = frame.library
+    before = media_bytes(original.root)
+    repository = tmp_path / 'repository'
+    incremental_backup.initialize_repository(repository)
+    select(monkeypatch, 'create', [repository], [''])
+    ui.show_incremental_backup(frame)
+
+    def stop():
+        if change == 'cancel':
+            frame.cancel_event.set()
+        elif change == 'close':
+            frame._closing = True
+        else:
+            frame.library = SimpleNamespace(root=original.root)
+
+    _, visits, reads = stop_during_content_read(monkeypatch, stop)
+    with pytest.raises(InterruptedError, match='stopped'):
+        execute(frame)
+    assert len(visits) == 1 and reads == [1024**2]
+    assert not list((repository / 'snapshots').iterdir()) and not frame.outputs
+    assert media_bytes(original.root) == before
