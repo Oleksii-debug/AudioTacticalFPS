@@ -74,9 +74,9 @@ def test_restore_marker_is_commit_boundary(tmp_path, monkeypatch, when):
                 stopped = True
     monkeypatch.setattr(backup, '_sync_directory', sync_directory)
     class Stage(TemporaryDirectory):
-        def __exit__(self, *exc):
+        def cleanup(self):
             nonlocal stopped
-            result = super().__exit__(*exc)
+            result = super().cleanup()
             if when == 'after_stage_cleanup':
                 stopped = True
             return result
