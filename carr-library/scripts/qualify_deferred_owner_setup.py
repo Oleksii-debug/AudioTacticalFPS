@@ -12,7 +12,8 @@ import importlib
 import importlib.util
 import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
+import re
 import subprocess
 import sys
 import time
@@ -26,6 +27,66 @@ def load(name, path):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def setup_command(cmd, output, incoming):
+    """Use CMD's own fixed-file redirection for the shipped interactive CMD."""
+    values = tuple(str(value) for value in (cmd, output, incoming))
+    for value in values:
+        path = PureWindowsPath(value)
+        if (not path.is_absolute() or re.fullmatch('[A-Za-z]:', path.drive) is None
+                or '..' in path.parts or any(':' in part for part in path.parts[1:])
+                or any(ord(char) < 32 or char in '&|<>^()%!"' for char in value)):
+            raise ValueError('The controlled CMD path contains unsafe shell syntax.')
+    if PureWindowsPath(values[0]).name.casefold() != 'cmd.exe':
+        raise ValueError('Use the explicit Windows CMD executable for interactive setup.')
+    # Keep these separate argv items: list2cmdline quotes spaces, and CMD opens
+    # the fixed input file itself. No echo pipeline, CALL or nested /c string.
+    return [values[0], '/d', '/v:off', '/c', '.\\SetupOnThisPC.cmd',
+            '--output', values[1], '<', values[2]]
+
+
+def verify_input(path, expected, support):
+    observed = support.digest(path, len(expected))
+    with path.open('rb') as stream:
+        raw = stream.read(len(expected) + 1)
+    support.require(raw == expected and observed == {
+        'bytes': len(expected), 'sha256': hashlib.sha256(expected).hexdigest()},
+        'The retained interactive input differs from its exact requested bytes.')
+    return observed
+
+
+def consent_observation(evidence, name, expected, support, *, declined):
+    observed = verify_input(evidence / (name + '.stdin'), expected, support)
+    messages = []
+    for suffix in ('.stdout.log', '.stderr.log'):
+        path = evidence / (name + suffix)
+        record = support.digest(path, support.MAX_LOG)
+        with path.open('rb') as stream:
+            raw = stream.read(support.MAX_LOG + 1)
+        support.require(len(raw) == record['bytes']
+                        and hashlib.sha256(raw).hexdigest() == record['sha256'],
+                        'The retained consent output changed while being reviewed.')
+        messages.append(raw.decode('utf-8', errors='replace'))
+    text = '\n'.join(messages)
+    eof = 'Скасовано: підтвердження не отримано.'
+    refusal = 'Скасовано. Наявні файли збережено.'
+    support.require(eof not in text,
+                    'Interactive setup reached EOF instead of receiving the supplied confirmation.')
+    if declined:
+        support.require(refusal in text,
+                        'The NO input did not reach the ordinary declined-consent branch.')
+    else:
+        support.require(refusal not in text,
+                        'The YES input was cancelled instead of starting the requested setup.')
+    return {'input': observed, 'outcome': 'NO_DECLINED' if declined else 'YES_NOT_CANCELLED'}
+
+
+def required_receipt(path, support):
+    support.require(path.is_file(),
+        'Interactive setup did not publish the required receipt: ' + str(path)
+        + '. Inspect the retained accepted-setup output; installation is not confirmed.')
+    return json.loads(path.read_text(encoding='utf-8'))
 
 
 def qualify(args):
@@ -72,17 +133,24 @@ def qualify(args):
                 'The transferred source differs.')
         output = args.work / 'Installed Україна'
         cmd = str(Path(os.environ['SystemRoot']) / 'System32/cmd.exe')
-        command = [cmd, '/d', '/c', '.\\SetupOnThisPC.cmd', '--output', str(output)]
         # Decline the actual shipped consent prompt first; no output is allowed.
+        no = b'NO\r\n\r\n'
+        command = setup_command(cmd, output, args.evidence / 'declined-setup.stdin')
         report['decline'] = support.run_owned(command, root, args.evidence,
-            'declined-setup', 120, deadline, owner, input_bytes=b'NO\r\n\r\n')
+            'declined-setup', 120, deadline, owner, input_bytes=no)
+        report['decline_consent'] = consent_observation(
+            args.evidence, 'declined-setup', no, support, declined=True)
         require(not output.exists(), 'Declining setup created an installation directory.')
         setup.admit(root)
         # One explicit YES authorizes these disclosed, pinned local downloads.
+        yes = b'YES\r\n\r\n'
+        command = setup_command(cmd, output, args.evidence / 'accepted-setup.stdin')
         report['setup'] = support.run_owned(command, root, args.evidence,
-            'accepted-setup', 2100, deadline, owner, input_bytes=b'YES\r\n\r\n')
-        bootstrap_receipt = json.loads((output / 'owner-bootstrap-receipt.json').read_text(encoding='utf-8'))
-        install_receipt = json.loads((output / 'installed/local-install-receipt.json').read_text(encoding='utf-8'))
+            'accepted-setup', 2100, deadline, owner, input_bytes=yes)
+        report['accepted_consent'] = consent_observation(
+            args.evidence, 'accepted-setup', yes, support, declined=False)
+        bootstrap_receipt = required_receipt(output / 'owner-bootstrap-receipt.json', support)
+        install_receipt = required_receipt(output / 'installed/local-install-receipt.json', support)
         require(bootstrap_receipt['status'] == 'PASS' and install_receipt['status'] == 'PASS'
                 and bootstrap_receipt['source_commit'] == commit
                 and bootstrap_receipt['source_tree'] == tree,
