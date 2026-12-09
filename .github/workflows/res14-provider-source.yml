@@ -113,7 +113,6 @@ jobs:
             tests/e2e/test_res14_active_provider_reservation.py \
             tests/e2e/test_res14_profile_admission.py \
             tests/e2e/test_res14_profile_publication.py \
-            tests/e2e/test_res14_profile_owned_publication.py \
             tests/e2e/test_res14_direct_profile_validation.py \
             tests/e2e/test_google_translation_v3.py \
             tests/e2e/test_google_translation_gateway.py \
@@ -121,6 +120,30 @@ jobs:
             tests/ui/test_api_connections_locale.py \
             tests/ui/test_res14_connections_lifecycle.py \
             2>&1 | tee res14-provider-results/source.txt
+      - name: Owned profile publication with explicit platform applicability
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            python -B scripts/ci_check.py tests/e2e/test_res14_profile_owned_publication.py \
+              2>&1 | tee res14-provider-results/owned-publication.txt
+          else
+            # The two unmodified POSIX change-time cases execute on Linux.
+            # Require all six portable cases on Windows; no skipped case is a PASS.
+            PYTHONPATH=src python -B scripts/res15_check_junit.py --pytest --noconftest -q \
+              tests/e2e/test_res14_profile_owned_publication.py::test_failed_owned_stream_releases_descriptor_and_new_key \
+              tests/e2e/test_res14_profile_owned_publication.py::test_foreign_stage_is_not_deleted_on_rejection \
+              tests/e2e/test_res14_profile_owned_publication.py::test_postcommit_directory_sync_failure_retains_recovery_credentials \
+              tests/e2e/test_res14_profile_owned_publication.py::test_ambiguous_exception_after_replace_does_not_discard_referenced_key \
+              tests/e2e/test_res14_profile_owned_publication.py::test_uncertain_profile_read_after_failure_keeps_new_key_for_review \
+              --junitxml=res14-provider-results/owned-publication.xml \
+              2>&1 | tee res14-provider-results/owned-publication.txt
+            python -B scripts/res15_check_junit.py res14-provider-results/owned-publication.xml
+            python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-provider-results/owned-publication.xml').getroot().iter('testcase'))
+          assert len(cases) == 6 and all(not list(case) for case in cases)
+          PY
+          fi
       - name: Actual owned local HTTP lifecycle without external requests
         run: |
           set -euo pipefail
@@ -145,22 +168,41 @@ jobs:
           import hashlib
           import json
           import re
+          import os
           from pathlib import Path
           before = json.loads(Path('res14-provider-results/source-before.json').read_text(encoding='utf-8'))
           after = {str(p): hashlib.sha256(p.read_bytes()).hexdigest()
                    for p in sorted(Path('src').rglob('*')) if p.is_file()}
           assert before == after, 'Application source changed during qualification.'
           outcomes = []
-          for name, count in (('source', 17), ('loopback', 1)):
+          for name, count in (('source', 16), ('loopback', 1)):
               text = Path('res14-provider-results/' + name + '.txt').read_text(encoding='utf-8')
               rows = re.findall(r'^PASS: (.+?): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', text, re.M)
               assert len(rows) == count and len({row[0] for row in rows}) == count
               assert f'Required suites complete: {count}; passed={count}; failed=0' in text
               outcomes.extend({'module': path, 'passed': int(passed)} for path, passed in rows)
+          posix_cases = [
+              'test_same_size_same_mtime_stage_mutation_after_read_is_rejected',
+              'test_same_size_same_mtime_destination_mutation_is_not_overwritten']
+          if os.name == 'nt':
+              import xml.etree.ElementTree as ET
+              cases = list(ET.parse('res14-provider-results/owned-publication.xml').getroot().iter('testcase'))
+              assert len(cases) == 6 and all(not list(case) for case in cases)
+              owned_passed = 6
+              not_applicable = posix_cases
+          else:
+              text = Path('res14-provider-results/owned-publication.txt').read_text(encoding='utf-8')
+              assert 'PASS: tests/e2e/test_res14_profile_owned_publication.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0,' in text
+              assert 'Required suites complete: 1; passed=1; failed=0' in text
+              owned_passed = 8
+              not_applicable = []
+          outcomes.append({'module': 'tests/e2e/test_res14_profile_owned_publication.py',
+                           'passed': owned_passed, 'not_applicable': not_applicable})
           assert len({row['module'] for row in outcomes}) == len(outcomes)
           result = {'schema': 'res14-provider-source/1', 'scope': 'source and owned local HTTP',
                     'modules': outcomes, 'passed': sum(row['passed'] for row in outcomes),
                     'failed': 0, 'skipped': 0, 'source_unchanged': True,
+                    'posix_only_cases_not_applicable': not_applicable,
                     'actual_model_inference': 'NOT_RUN', 'live_remote_providers': 'NOT_RUN',
                     'native_ui_nvda': 'SEPARATE_WORKFLOW', 'application_build': 'NOT_RUN'}
           Path('res14-provider-results/result.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
