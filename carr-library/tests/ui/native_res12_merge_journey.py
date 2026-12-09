@@ -46,10 +46,11 @@ def spoken_from_control(rows, expected, hwnd):
 
 
 def native_caption_evidence(rows, controls, *, product_pid, nvda_pid):
-    """Read actual owned NVDA names; a ListItem exposes its parent in speech.
+    """Read owned names plus actual synthesized captions for every control.
 
-    This is native name exposure, separate from the nine existing synthesized
-    content assertions. No expected caption is added to the observed events.
+    The native name event remains separate from its synthesized caption event.
+    A ListItem exposes its parent in speech. The nine existing synthesized
+    content assertions remain unchanged; no caption is added to observed text.
     """
     observed = {}
     for key, target in controls.items():
@@ -81,6 +82,27 @@ def native_caption_evidence(rows, controls, *, product_pid, nvda_pid):
                 observed[key] = dict(observation='native_parent_list_caption', event=row)
                 break
         if key not in observed:
+            return None
+        for speech in rows:
+            focus = speech.get('focus')
+            text = speech.get('text')
+            if (speech.get('kind') != 'synth_speech' or speech.get('synth') != 'espeak'
+                    or speech.get('pid') != nvda_pid or not isinstance(focus, dict)
+                    or focus.get('process_id') != product_pid
+                    or focus.get('window_handle') != target['hwnd']
+                    or not isinstance(focus.get('states'), list)
+                    or 'FOCUSED' not in focus['states'] or not isinstance(text, str)
+                    or not (text == target['caption']
+                            or ' '.join(text.split()).startswith(target['caption'] + ' '))):
+                continue
+            if key == 'inventory' and target['role'] == 'LIST':
+                if focus.get('role') != 'LISTITEM':
+                    continue
+            elif focus.get('role') != target['role'] or focus.get('name') != target['caption']:
+                continue
+            observed[key]['synth_event'] = speech
+            break
+        else:
             return None
     return observed
 
