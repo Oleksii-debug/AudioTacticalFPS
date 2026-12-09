@@ -1,0 +1,48 @@
+name: RES finish owner bootstrap
+
+on:
+  push:
+    branches:
+      - resfinish/owner-bootstrap-6f8c-20261209
+    paths:
+      - .github/workflows/resfinish-owner-bootstrap.yml
+      - carr-library/packaging/owner-bootstrap/**
+      - carr-library/tests/packaging/test_owner_bootstrap.ps1
+      - carr-library/tests/packaging/qualify_owner_bootstrap_prerequisites.ps1
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-bootstrap:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Native Windows PowerShell boundaries
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path bootstrap-results | Out-Null
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File carr-library/tests/packaging/test_owner_bootstrap.ps1 2>&1 | Tee-Object -FilePath bootstrap-results/boundaries.log
+          if ($LASTEXITCODE -ne 0) { throw 'Native bootstrap boundary checks failed.' }
+      - name: Actual pinned downloads, anonymous source checkout and private Python
+        shell: pwsh
+        run: |
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File carr-library/tests/packaging/qualify_owner_bootstrap_prerequisites.ps1 -ReportPath "$env:GITHUB_WORKSPACE\bootstrap-results\prerequisites.json" 2>&1 | Tee-Object -FilePath bootstrap-results/prerequisites.log
+          if ($LASTEXITCODE -ne 0) { throw 'Native bootstrap prerequisite checks failed.' }
+          $report = Get-Content -LiteralPath bootstrap-results/prerequisites.json -Raw | ConvertFrom-Json
+          if ($report.status -cne 'PASS' -or $report.actual_owner_install -cne 'NOT_RUN' -or $report.runtime_distribution -cne 'NOT_PERFORMED') { throw 'Prerequisite evidence does not preserve its stated scope.' }
+      - name: Retain text-only evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: owner-bootstrap-native-windows
+          path: |
+            bootstrap-results/boundaries.log
+            bootstrap-results/prerequisites.log
+            bootstrap-results/prerequisites.json
+          if-no-files-found: error
+          retention-days: 30
