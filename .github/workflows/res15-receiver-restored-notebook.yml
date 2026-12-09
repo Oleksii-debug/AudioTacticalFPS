@@ -108,8 +108,11 @@ jobs:
           env['RES_SEARCH_BACKUP_REPORT'] = str(results / 'phases')
           temporary = Path(os.environ['RUNNER_TEMP']) / 'res15-restore' / os.environ['GITHUB_RUN_ID'] / os.environ['GITHUB_RUN_ATTEMPT']
           temporary.parent.mkdir(parents=True, exist_ok=True)
+          # Disable only the optional timed stack dump on Windows after the
+          # retained 3a565 first-run crash; fatal traces and the 900s limit remain.
           command = [sys.executable, '-B', '-m', 'pytest', '-q', '-s',
-              '-o', 'xfail_strict=true', '-o', 'faulthandler_timeout=120',
+              '-o', 'xfail_strict=true', '-o',
+              'faulthandler_timeout=' + ('0' if os.name == 'nt' else '120'),
               '--basetemp=' + str(temporary), '--junitxml=' + str(results / 'junit.xml'),
               'scripts/qualify_res15_receiver_restored_notebook.py']
           (results / 'command.json').write_text(json.dumps(command, indent=2), encoding='utf-8')
