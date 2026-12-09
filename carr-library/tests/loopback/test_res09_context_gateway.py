@@ -62,10 +62,53 @@ class ContextGatewayTest(unittest.TestCase):
         # The same version /6 was also used by Qwen; provider/model must
         # continue to distinguish it from the historical Hy-MT3 policy.
         from carr_library.assistant.translation_qwen import split_text
-        qwen = {'schema': HYMT_LEGACY_SCHEMA, 'profile': {'provider': 'llama-cpp-qwen-local'}}
         from carr_library.providers import QWEN_TRANSLATION_PROVIDER
-        qwen['profile']['provider'] = QWEN_TRANSLATION_PROVIDER
+        qwen = {'schema': HYMT_LEGACY_SCHEMA, 'profile': {'provider': QWEN_TRANSLATION_PROVIDER}}
         self.assertIs(job_splitter(qwen), split_text)
+
+    def test_source_only_checkpoint_approval_is_immutable(self):
+        from copy import deepcopy
+        from carr_library.assistant.translation import translation_approval
+        from carr_library.assistant.translation_structure import capture_text
+        from carr_library.assistant.translation_state import (
+            HYMT_SCHEMA, HYMT_LEGACY_SCHEMA, HYMT_CONTEXT_SCHEMA,
+            job_parts, allocations, text_hash, validate_translation_job)
+        p = profile()
+        with tempfile.TemporaryDirectory() as tmp:
+            for source, target, original in (
+                ('en', 'uk', SENTENCE_CASE),
+                ('uk', 'en', 'Механічна пружина 17. ' * 60),
+            ):
+                structure = capture_text(original)
+                permit = translation_approval(p, original, source, target, 0, structure=structure)
+                common = dict(
+                    id=permit.job_id, library_root=str(Path(tmp).resolve()), ledger_identity=[0, 0],
+                    created='2026-12-09T00:00:00+00:00', updated='2026-12-09T00:00:00+00:00',
+                    status='queued', profile=json.loads(json.dumps(asdict(p))), title='Synthetic legacy job',
+                    source_text=original, source_sha256=text_hash(original),
+                    source_language=source, target_language=target, language_catalog_sha256='a'*64,
+                    approval=json.loads(json.dumps(asdict(permit))), receipts=[], pending=None,
+                    glossary='', structure=json.loads(json.dumps(structure)),
+                )
+                for schema in (HYMT_LEGACY_SCHEMA, HYMT_SCHEMA):
+                    saved = dict(deepcopy(common), schema=schema)
+                    parts, mask = job_parts(saved)
+                    saved['allocations'] = allocations(parts, 0, mask=mask)
+                    self.assertTrue(mask[0])
+                    expected = translation_request(p, parts[0], source, target)
+                    self.assertEqual(expected.fingerprint(p), permit.request_hashes[0])
+                    saved['receipts'] = [dict(index=0, source_sha256=text_hash(parts[0]),
+                        text='Synthetic', translation_sha256=text_hash('Synthetic'),
+                        detected_source=None, operation_id=permit.job_id + '_0',
+                        request_hash=expected.fingerprint(p), response_sha256='b'*64)]
+                    saved['status'] = 'paused'
+                    untouched = deepcopy(saved)
+                    self.assertEqual(validate_translation_job(saved), untouched)
+                    self.assertEqual(saved, untouched)
+                    for bad in (dict(saved, background='Unapproved background'),
+                                dict(saved, schema=HYMT_CONTEXT_SCHEMA, background='Unapproved background')):
+                        with self.assertRaises(ValueError):
+                            validate_translation_job(bad)
 
     def test_legacy_identity(self):
         p = profile()
