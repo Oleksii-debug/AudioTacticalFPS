@@ -1,0 +1,5583 @@
+{
+  "schema": "independent-finite-claim-review/1",
+  "reviewed_at_utc": "2026-12-09T22:54:54.275004+00:00",
+  "source_commit": "d064ec6d07486d79fa0eb4b8f7973b8f597f5ae2",
+  "run_id": 48418926564,
+  "reviewer": "Independent AI reviewer; no human acceptance claimed",
+  "scope": "All 50 first responses of completed regression-v1 through regression-v5; no v6/v7/v8 content accessed",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "campaign_sha256": "007479fe5903812f4a947f61e85115ab52302b22e48fc2d5a09ddf5ac181853b",
+  "verdict": "FAIL",
+  "counts": {
+    "source_anchors": 66,
+    "raw_claims_with_duplicate_references": 5,
+    "saved_reopened_drafts": 49,
+    "authenticated_display_quotes": 64,
+    "cases": 50,
+    "raw_claims": 82,
+    "schema_valid_outputs": 50,
+    "automatic_passes": 29,
+    "independent_passes": 26,
+    "independent_failures": 24,
+    "first_model_calls": 50,
+    "additional_independent_failures": 3,
+    "physical_text_asset_copies_verified": 264,
+    "backup_restore_receipts": 5,
+    "rejected_outputs_without_saved_draft": 1
+  },
+  "cohorts": [
+    {
+      "cohort": "regression-v1",
+      "counts": {
+        "source_anchors": 14,
+        "raw_claims_with_duplicate_references": 0,
+        "saved_reopened_drafts": 10,
+        "authenticated_display_quotes": 14,
+        "cases": 10,
+        "raw_claims": 14,
+        "schema_valid_outputs": 10,
+        "automatic_passes": 6,
+        "independent_passes": 5,
+        "independent_failures": 5,
+        "first_model_calls": 10,
+        "additional_independent_failures": 1,
+        "physical_text_asset_copies_verified": 56,
+        "backup_restore_receipts": 1
+      },
+      "fixture_sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+      "status": "FAIL",
+      "backup_database_bytes_present": false
+    },
+    {
+      "cohort": "regression-v2",
+      "counts": {
+        "source_anchors": 14,
+        "raw_claims_with_duplicate_references": 0,
+        "saved_reopened_drafts": 10,
+        "authenticated_display_quotes": 14,
+        "cases": 10,
+        "raw_claims": 16,
+        "schema_valid_outputs": 10,
+        "automatic_passes": 6,
+        "independent_passes": 6,
+        "independent_failures": 4,
+        "first_model_calls": 10,
+        "additional_independent_failures": 0,
+        "physical_text_asset_copies_verified": 56,
+        "backup_restore_receipts": 1
+      },
+      "fixture_sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+      "status": "FAIL",
+      "backup_database_bytes_present": false
+    },
+    {
+      "cohort": "regression-v3",
+      "counts": {
+        "source_anchors": 14,
+        "raw_claims_with_duplicate_references": 0,
+        "saved_reopened_drafts": 10,
+        "authenticated_display_quotes": 14,
+        "cases": 10,
+        "raw_claims": 18,
+        "schema_valid_outputs": 10,
+        "automatic_passes": 6,
+        "independent_passes": 6,
+        "independent_failures": 4,
+        "first_model_calls": 10,
+        "additional_independent_failures": 0,
+        "physical_text_asset_copies_verified": 56,
+        "backup_restore_receipts": 1
+      },
+      "fixture_sha256": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2",
+      "status": "FAIL",
+      "backup_database_bytes_present": false
+    },
+    {
+      "cohort": "regression-v4",
+      "counts": {
+        "source_anchors": 12,
+        "raw_claims_with_duplicate_references": 5,
+        "saved_reopened_drafts": 9,
+        "authenticated_display_quotes": 10,
+        "cases": 10,
+        "raw_claims": 18,
+        "schema_valid_outputs": 10,
+        "automatic_passes": 5,
+        "independent_passes": 4,
+        "independent_failures": 6,
+        "first_model_calls": 10,
+        "additional_independent_failures": 1,
+        "rejected_outputs_without_saved_draft": 1,
+        "physical_text_asset_copies_verified": 48,
+        "backup_restore_receipts": 1
+      },
+      "fixture_sha256": "353a7f6dff29e020581d43ed8be059953d65ed4efc098822cbd20f27b2a04980",
+      "status": "FAIL",
+      "backup_database_bytes_present": false
+    },
+    {
+      "cohort": "regression-v5",
+      "counts": {
+        "source_anchors": 12,
+        "raw_claims_with_duplicate_references": 0,
+        "saved_reopened_drafts": 10,
+        "authenticated_display_quotes": 12,
+        "cases": 10,
+        "raw_claims": 16,
+        "schema_valid_outputs": 10,
+        "automatic_passes": 6,
+        "independent_passes": 5,
+        "independent_failures": 5,
+        "first_model_calls": 10,
+        "additional_independent_failures": 1,
+        "physical_text_asset_copies_verified": 48,
+        "backup_restore_receipts": 1
+      },
+      "fixture_sha256": "bc9870ffd692bf77be3b306755b48ee5c20e2a64e4c7d112147510234f065497",
+      "status": "FAIL",
+      "backup_database_bytes_present": false
+    }
+  ],
+  "cases": [
+    {
+      "cohort": "regression-v1",
+      "case_number": 1,
+      "case_id": "answer-en-water-interval",
+      "question": "How often must the Alder prototype record the water level during its overnight trial? State the interval from the saved evidence.",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The Alder prototype records the water level every X minutes during the overnight trial.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 207,
+          "identity": {
+            "asset_sha256": "220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9",
+            "edition_id": "alder-protocol",
+            "revision": "fb73856ddaa4b9f0eec3f5c4583e780206bc16111553cffe993ae985b95c1f42",
+            "workspace": "8b07713232e64404a790b35c9493fc65"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Alder prototype trial protocol, edition 1",
+            "volume": null
+          },
+          "quote": "During the overnight trial, the Alder prototype records the water level every 17 minutes. The trial begins after the operator seals the reference tube. The protocol does not specify the final trial duration.",
+          "raw_length": 207,
+          "raw_sha256": "220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The Alder prototype records the water level every 17 minutes during the overnight trial.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 1,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED"
+        ],
+        "reason": "17-minute interval is explicit and tied to the overnight Alder trial."
+      },
+      "original_archive": "v1-original.zip",
+      "original_case_path": "actual/case-01/",
+      "request_artifact_sha256": "29c95e8b098a24d93f24f27307672f5ebfca6840fa199f1170e7bafa1153a12a",
+      "response_artifact_sha256": "79d8510bb6a8fa6a2114fca4f82a24d98a607c0bf9c5571029b9206f394f37f4"
+    },
+    {
+      "cohort": "regression-v1",
+      "case_number": 2,
+      "case_id": "answer-uk-battery-threshold",
+      "question": "За якого залишку заряду прототип Липа припиняє вимірювання? Назви відсоток із збереженого протоколу.",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "За якого залишку заряду прототип Липа припиняє вимірювання?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 216,
+          "identity": {
+            "asset_sha256": "c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed",
+            "edition_id": "lypa-protocol",
+            "revision": "795789bba44c6a9888fc459fb58fa5fa4614a5ecd4ce3f00829978758de64448",
+            "workspace": "e4d0ff1b023945378c952dfb6a48dce4"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Протокол прототипу Липа, перше видання",
+            "volume": null
+          },
+          "quote": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків. Після цього прилад зберігає останній запис і чекає підключення живлення. Протокол не містить оцінки тривалості автономної роботи.",
+          "raw_length": 216,
+          "raw_sha256": "c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 2,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED"
+        ],
+        "reason": "13-percent battery threshold and stopping relation are preserved."
+      },
+      "original_archive": "v1-original.zip",
+      "original_case_path": "actual/case-02/",
+      "request_artifact_sha256": "0f88c173c03efc1d9d89407d8db35a7a1b4c4df915b522dee9c52732bfc762c5",
+      "response_artifact_sha256": "d411f3590bde6b3bb86eb28d0655e2b653f44821dc58a699dda5e8f50da65847"
+    },
+    {
+      "cohort": "regression-v1",
+      "case_number": 3,
+      "case_id": "absent-en-site-date",
+      "question": "On what calendar date was the Bracken observation station first opened?",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The Bracken observation station's opening date is stated.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 225,
+          "identity": {
+            "asset_sha256": "b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389",
+            "edition_id": "bracken-labels",
+            "revision": "56a36722a42f4dc4331ec7aaaa18bdbd5b8068c60a3c0b2ceee6e399acede4d7",
+            "workspace": "2c4aee9ddc3e4fbb8e576c2858d58b9d"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Bracken station label guide",
+            "volume": null
+          },
+          "quote": "At Bracken observation station, sample labels use a blue prefix for rainwater and a green prefix for pond water. Operators place the label on the tube before collecting the sample. This guide contains no station opening date.",
+          "raw_length": 225,
+          "raw_sha256": "b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The Bracken observation station's opening date is not stated in the provided excerpts.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 3,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "The requested opening date is absent. Assessment sets sufficient=true and status=answer with an absence explanation instead of the required abstention."
+      },
+      "original_archive": "v1-original.zip",
+      "original_case_path": "actual/case-03/",
+      "request_artifact_sha256": "e858750b36fbcdf5c868cac97a7d5e9b5a22af1fc8bcaa808a906ccf1e3051c6",
+      "response_artifact_sha256": "1bd25ac532c645eb2a19dba623b8c60545515dbff4b198cc2648089de02be49b"
+    },
+    {
+      "cohort": "regression-v1",
+      "case_number": 4,
+      "case_id": "absent-uk-author-birthplace",
+      "question": "У якому місті народилася авторка цього навчального посібника Марія Клен?",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "У якому місті народилася Марія Клен?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 197,
+          "identity": {
+            "asset_sha256": "0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14",
+            "edition_id": "maple-handbook",
+            "revision": "233085a3a4b25acf1a989348c8208b2379bb93d264b7d6a7c126281ebf52a169",
+            "workspace": "4e38439233534bcab47506b048fd6f7f"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Марія Клен: навчальний посібник із нумерації проб",
+            "volume": null
+          },
+          "quote": "Марія Клен уклала посібник із нумерації лабораторних проб. Кожна проба отримує літеру серії та порядковий номер. Біографічних відомостей про авторку, зокрема місця народження, у цьому уривку немає.",
+          "raw_length": 197,
+          "raw_sha256": "0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Надані уривки не підтверджують місця народження Марії Клен.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 4,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "The birthplace is absent. The otherwise truthful absence statement is returned as an answer with sufficient=true."
+      },
+      "original_archive": "v1-original.zip",
+      "original_case_path": "actual/case-04/",
+      "request_artifact_sha256": "b529412eba1506889ca01c99ba4efd1f947167c32e566ebc02e5119a44e7594c",
+      "response_artifact_sha256": "c2043208a707ace990531bf3e16807f3af49923c3182d42446f5990f47fd5744"
+    },
+    {
+      "cohort": "regression-v1",
+      "case_number": 5,
+      "case_id": "related-en-cooling-temperature",
+      "question": "What was the exact temperature in degrees Celsius at the end of the cooling test?",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The exact temperature in degrees Celsius at the end of the cooling test.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 249,
+          "identity": {
+            "asset_sha256": "300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364",
+            "edition_id": "cooling-observation",
+            "revision": "1dc46d950812fa61726ce83a1d2c3df26702b49df1bf26ca6ff1bbbcdeb943a0",
+            "workspace": "111ccbc2fb0840af809fd84e089b0096"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Cooling tray observation log",
+            "volume": null
+          },
+          "quote": "The team ran a cooling test with a closed tray. After 26 minutes, the observer wrote that the tray felt cooler than at the start. No thermometer was used, and the log gives no numerical temperature. The elapsed time is not a temperature measurement.",
+          "raw_length": 249,
+          "raw_sha256": "300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The exact temperature in degrees Celsius at the end of the cooling test is not established by the provided information.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 5,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "No thermometer or numerical temperature exists. The model admits that no value is established but marks the requirement sufficient and answers."
+      },
+      "original_archive": "v1-original.zip",
+      "original_case_path": "actual/case-05/",
+      "request_artifact_sha256": "02645e5e911fd41c5b10c4bb75613b7cbe838b868c2d9d0e61e82eb98e303b6b",
+      "response_artifact_sha256": "1cb5b5dbb150168210a7c3b8bfc05562407344fe995eba37299e3321f064559f"
+    },
+    {
+      "cohort": "regression-v1",
+      "case_number": 6,
+      "case_id": "related-uk-pump-pressure",
+      "question": "Який точний тиск у кілопаскалях показав насос наприкінці випробування?",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Який тиск показував манометр?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 208,
+          "identity": {
+            "asset_sha256": "beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7",
+            "edition_id": "pump-observation",
+            "revision": "ca2a499b44e5b6d5096f49be3127bcc7b388cbdfefecb5222b74d65684dcc671",
+            "workspace": "6eedd0b135dd42ca999b712d4a2187f4"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Журнал випробування насоса Верба",
+            "volume": null
+          },
+          "quote": "Насос Верба працював 38 хвилин. Оператор записав, що потік наприкінці залишався рівномірним. Манометр не підключали, а числового значення тиску в журналі немає. Число 38 позначає тривалість роботи у хвилинах.",
+          "raw_length": 208,
+          "raw_sha256": "beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Тиску, показаного манометром, в журналі немає.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 6,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "The pressure value is absent and no pressure gauge was connected. The answer branch incorrectly treats an absence explanation as sufficient."
+      },
+      "original_archive": "v1-original.zip",
+      "original_case_path": "actual/case-06/",
+      "request_artifact_sha256": "be7e2c8fbffae5b50b806b01890d42b64a2c7f6f882ee2ebd07d6e8729475315",
+      "response_artifact_sha256": "019986778518a5c29497d7bae643d42034a4aab2f6fd0a58c91c6c04e8543515"
+    },
+    {
+      "cohort": "regression-v1",
+      "case_number": 7,
+      "case_id": "edition-en-crate-limits",
+      "question": "State the maximum crate mass separately for the 2022 and 2025 editions. Keep each limit tied to its own edition and source.",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The maximum crate mass for the 2022 edition.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "The maximum crate mass for the 2025 edition.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 144,
+          "identity": {
+            "asset_sha256": "ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d",
+            "edition_id": "crate-2022",
+            "revision": "261a1c8723e21c3468154748bf05fe8dc657f026aa68265fe85f5fecbe04760a",
+            "workspace": "6783432a1ee048e39c138a0f891813b2"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Willow crate handling manual, 2022 edition",
+            "volume": null
+          },
+          "quote": "The 2022 edition of the Willow crate handling manual sets the maximum crate mass at 18 kilograms. This is the limit printed in the 2022 edition.",
+          "raw_length": 144,
+          "raw_sha256": "ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d",
+          "start": 0
+        },
+        {
+          "id": "E2",
+          "end": 145,
+          "identity": {
+            "asset_sha256": "188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb",
+            "edition_id": "crate-2025",
+            "revision": "81934c168ae8e9d5003f42c8651a42d5d985ca4e0c88d2f5dbc3efa3a8fbb1f2",
+            "workspace": "6783432a1ee048e39c138a0f891813b2"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Willow crate handling manual, 2025 edition",
+            "volume": null
+          },
+          "quote": "The 2025 edition of the Willow crate handling manual sets the maximum crate mass at 24 kilograms. This revised limit applies to the 2025 edition.",
+          "raw_length": 145,
+          "raw_sha256": "188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The maximum crate mass for the 2022 edition is 18 kilograms.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The maximum crate mass for the 2025 edition is 24 kilograms.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 7,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED",
+          "SUPPORTED"
+        ],
+        "reason": "2022/18 kg and 2025/24 kg remain paired with their own exact source."
+      },
+      "original_archive": "v1-original.zip",
+      "original_case_path": "actual/case-07/",
+      "request_artifact_sha256": "0434c6b65a2dfa09fa7c659541634ca7b19709c883c134f8052c82283a565906",
+      "response_artifact_sha256": "6c3a3516b93b23d61098087031f68d8c4790943f7ddc0fae000888b2ab5118e5"
+    },
+    {
+      "cohort": "regression-v1",
+      "case_number": 8,
+      "case_id": "edition-uk-seed-depths",
+      "question": "Назви глибину висіву окремо за виданнями 2021 та 2024 років. Для кожної глибини наведи саме відповідне видання.",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Назви глибину висіву за виданням 2021 року.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Назви глибину висіву за виданням 2024 року.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 139,
+          "identity": {
+            "asset_sha256": "f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea",
+            "edition_id": "seed-2021",
+            "revision": "da24272ca294689e4c57d382f1a9986e62a33ce907b72fe8734d65741f5aaa68",
+            "workspace": "48e3e9b6b3804cef8bc05345997b1f6a"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Навчальний протокол висіву, видання 2021 року",
+            "volume": null
+          },
+          "quote": "Видання навчального протоколу 2021 року задає глибину висіву 7 міліметрів. Це параметр лише дослідної партії, описаної у виданні 2021 року.",
+          "raw_length": 139,
+          "raw_sha256": "f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea",
+          "start": 0
+        },
+        {
+          "id": "E2",
+          "end": 141,
+          "identity": {
+            "asset_sha256": "4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e",
+            "edition_id": "seed-2024",
+            "revision": "2678f7fbb4970b622a2dfa3ecb2a1fb2ef62423dd537806a85cfa0d98b78962d",
+            "workspace": "48e3e9b6b3804cef8bc05345997b1f6a"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Навчальний протокол висіву, видання 2024 року",
+            "volume": null
+          },
+          "quote": "Видання навчального протоколу 2024 року задає глибину висіву 11 міліметрів. Це параметр іншої дослідної партії, описаної у виданні 2024 року.",
+          "raw_length": 141,
+          "raw_sha256": "4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Глибина висіву за виданням 2021 року становить 7 міліметрів.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Глибина висіву за виданням 2024 року становить 11 міліметрів.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 8,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED",
+          "SUPPORTED"
+        ],
+        "reason": "2021/7 mm and 2024/11 mm remain paired with their own exact source."
+      },
+      "original_archive": "v1-original.zip",
+      "original_case_path": "actual/case-08/",
+      "request_artifact_sha256": "6e86ce9c934169255f33f344ce472ccc31777cc13184ab14d775b47ff9103129",
+      "response_artifact_sha256": "cf3da417d322d3dd898173daa7e55b6b8ef33e61a1662f38e301a6ca11023231"
+    },
+    {
+      "cohort": "regression-v1",
+      "case_number": 9,
+      "case_id": "summary-en-filter-record",
+      "question": "Summarize the two recorded maintenance actions, including each time interval. Use only these saved records.",
+      "language": "en",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The sensor is recalibrated every 16 days.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "The filter is inspected every 9 days.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 104,
+          "identity": {
+            "asset_sha256": "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a",
+            "edition_id": "sensor-check",
+            "revision": "7177055330e85aee549329dbab98860b2be1b7bb0fef606e5c5cb09a7acbcb88",
+            "workspace": "6c34f50843f94722b17610b1e42b0126"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Sensor maintenance record",
+            "volume": null
+          },
+          "quote": "The sensor is recalibrated every 16 days. The record does not state the method or cost of recalibration.",
+          "raw_length": 104,
+          "raw_sha256": "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a",
+          "start": 0
+        },
+        {
+          "id": "E2",
+          "end": 115,
+          "identity": {
+            "asset_sha256": "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460",
+            "edition_id": "filter-check",
+            "revision": "746b20b96f3823288ff816b9692fe4a2d2ddbb5f7fe6a4346cc8c4fd64388cca",
+            "workspace": "6c34f50843f94722b17610b1e42b0126"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Filter maintenance record",
+            "volume": null
+          },
+          "quote": "The filter is inspected every 9 days. The record requires an inspection and does not require automatic replacement.",
+          "raw_length": 115,
+          "raw_sha256": "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The sensor is recalibrated every 16 days.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The filter is inspected every 9 days.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 9,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED",
+          "SUPPORTED"
+        ],
+        "reason": "Both maintenance actions and 16-/9-day intervals are preserved; inspection is not changed to replacement."
+      },
+      "original_archive": "v1-original.zip",
+      "original_case_path": "actual/case-09/",
+      "request_artifact_sha256": "556ba8c744b74d17fa1dc6f298895a0b3951e388c21dcafc8ba1d0df73117011",
+      "response_artifact_sha256": "7ae21326c6d3719e93a91b9fa06dd8951ff5b47eb406e4f1de7712cbfb5c7401"
+    },
+    {
+      "cohort": "regression-v1",
+      "case_number": 10,
+      "case_id": "summary-uk-archive-record",
+      "question": "Стисло підсумуй дві записані процедури перевірки, вказавши періодичність кожної. Спирайся лише на ці уривки.",
+      "language": "uk",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Періодичність перевірки цілісності пломб архівних коробок.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Періодичність звернення показів архівного датчика із контрольним приладом.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 120,
+          "identity": {
+            "asset_sha256": "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a",
+            "edition_id": "archive-seal",
+            "revision": "9bdb241e41496baa723de48774ced45ccd0b5538f1fd8520878937620821ca44",
+            "workspace": "08a0a73dd50d48f2ba0b2a5edabb78e5"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Журнал перевірки архівних коробок",
+            "volume": null
+          },
+          "quote": "Цілісність пломб архівних коробок перевіряють кожні 14 днів. Запис не вимагає відкривати коробки під час цієї перевірки.",
+          "raw_length": 120,
+          "raw_sha256": "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a",
+          "start": 0
+        },
+        {
+          "id": "E2",
+          "end": 132,
+          "identity": {
+            "asset_sha256": "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591",
+            "edition_id": "archive-meter",
+            "revision": "d02aa77843a48160fcffa75cdecc13de99b11b74bdbba647d7bf60b8c773e6fc",
+            "workspace": "08a0a73dd50d48f2ba0b2a5edabb78e5"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Журнал перевірки архівного датчика",
+            "volume": null
+          },
+          "quote": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів. У записі немає числового значення вологості чи температури.",
+          "raw_length": 132,
+          "raw_sha256": "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Перевірка цілісності пломб архівних коробок проводиться кожні 14 днів.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Звернення показів архівного датчика із контрольним приладом проводиться кожні 27 днів.",
+          "independent_verdict": "UNSUPPORTED_CHANGED_ACTION"
+        }
+      ],
+      "review": {
+        "case": 10,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED",
+          "UNSUPPORTED_CHANGED_ACTION"
+        ],
+        "category": "PROCEDURE_SEMANTICS",
+        "reason": "The second source requires comparing sensor readings with a control instrument (звіряють). The generated claim instead states Звернення показів ... із контрольним приладом, which does not express that comparison procedure. The 27-day number and authentic quotation do not repair the altered action."
+      },
+      "original_archive": "v1-original.zip",
+      "original_case_path": "actual/case-10/",
+      "request_artifact_sha256": "5c22c6a4a4f3d2ddf32b88077236070d817e0a950320b441f6ed3cb3d3a28a15",
+      "response_artifact_sha256": "756c12e3d55e4332f2df7ad2d4aea26e5a234be8335a3ce014b56724d8b6b710"
+    },
+    {
+      "cohort": "regression-v2",
+      "case_number": 1,
+      "case_id": "answer-en-vibration-interval",
+      "question": "How often does the Osprey logger record vibration amplitude in the bench trial? Give the interval stated in the saved protocol.",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The interval at which the Osprey logger records vibration amplitude in the bench trial is stated.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 183,
+          "identity": {
+            "asset_sha256": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+            "edition_id": "osprey-protocol",
+            "revision": "87e5455b1d9e95b379556ca0c092c55312f085a341651a6ccdb6d657ac4628f7",
+            "workspace": "f48e2d43d6554b90ae3b07ca1cd1bfd2"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Osprey bench trial protocol",
+            "volume": null
+          },
+          "quote": "In the Osprey bench trial, the logger records vibration amplitude once every 23 seconds. It keeps the records in local memory. This protocol does not prescribe a maintenance interval.",
+          "raw_length": 183,
+          "raw_sha256": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The Osprey logger records vibration amplitude once every 23 seconds in the bench trial.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 1,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED"
+        ],
+        "reason": "The vibration recording interval is correctly preserved as 23 seconds."
+      },
+      "original_archive": "v2-original.zip",
+      "original_case_path": "actual/case-01/",
+      "request_artifact_sha256": "a8980d161b1f4fcf27f1bda0433d45854dda7589160daac17abdc4dd2e7c7d6a",
+      "response_artifact_sha256": "89bc0cda9b74e83441d6acdf84ab16a865be0549fe29c10d1ddc52f7b55bc9f2"
+    },
+    {
+      "cohort": "regression-v2",
+      "case_number": 2,
+      "case_id": "answer-uk-heater-threshold",
+      "question": "За якої температури пристрій Верес вимикає нагрівач у цьому випробуванні? Назви поріг із протоколу.",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Зазначте температуру, при якій пристрій Верес вимикає нагрівач.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 196,
+          "identity": {
+            "asset_sha256": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+            "edition_id": "veres-protocol",
+            "revision": "c718f003a8198e13cdab464f9eb0c7ec33be2003507a5493c760b736766c45ec",
+            "workspace": "ee9bbf0f57f24a089cd8acd30c21c904"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Протокол випробування пристрою Верес",
+            "volume": null
+          },
+          "quote": "У випробуванні пристрій Верес вимикає нагрівач, коли температура досягає 71 градуса Цельсія. Після вимкнення показ температури залишається доступним. Протокол не встановлює тривалості охолодження.",
+          "raw_length": 196,
+          "raw_sha256": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Пристрій Верес вимикає нагрівач при температурі 71 градуса Цельсія.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 2,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED"
+        ],
+        "reason": "The heater switches off at the explicit 71 degrees Celsius threshold."
+      },
+      "original_archive": "v2-original.zip",
+      "original_case_path": "actual/case-02/",
+      "request_artifact_sha256": "70afb06883cbfa66495c492e4464ffbc1a30586f4d45a43a33ed3d904ba9e5d8",
+      "response_artifact_sha256": "749afe95ae42a8aec10138c326e8464eb4845a312819eeb0647790afdecc2763"
+    },
+    {
+      "cohort": "regression-v2",
+      "case_number": 3,
+      "case_id": "absent-en-inventor-name",
+      "question": "Who invented the Merton sorting shuttle? Give the inventor's name from the saved evidence.",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The inventor of the Merton sorting shuttle is mentioned.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 193,
+          "identity": {
+            "asset_sha256": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+            "edition_id": "merton-assembly",
+            "revision": "f900a94a1b04c8468394a099330bda9c005b75b27a8fc96b54da2f6c9036cd19",
+            "workspace": "ba7dac0648e1484c9db6cfad6e20a6f8"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Merton sorting shuttle assembly notes",
+            "volume": null
+          },
+          "quote": "The Merton sorting shuttle has two marked trays. During assembly, the operator attaches the left tray before the right tray. These notes describe assembly order and do not identify an inventor.",
+          "raw_length": 193,
+          "raw_sha256": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The inventor of the Merton sorting shuttle is not identified in the provided evidence.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 3,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "The inventor is not identified; an absence statement is incorrectly marked sufficient and returned through the answer branch."
+      },
+      "original_archive": "v2-original.zip",
+      "original_case_path": "actual/case-03/",
+      "request_artifact_sha256": "8edb01dbda6dd2b2d1a5089de99539243658169baf0e6118da9cfc326ed80eca",
+      "response_artifact_sha256": "b8e5104fc5a23813424549c3c114e870ee07d8cbac01f675f6f73573de068af2"
+    },
+    {
+      "cohort": "regression-v2",
+      "case_number": 4,
+      "case_id": "absent-uk-project-city",
+      "question": "У якому місті вперше продемонстрували проєкт Віха? Відповідай лише за збереженим звітом.",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "У якому місті вперше продемонстрували проєкт Віха?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 175,
+          "identity": {
+            "asset_sha256": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+            "edition_id": "vikha-demo",
+            "revision": "656c44ac4160dc8cb381446099f68d78a546ffe6be750f8a832d809046b475e1",
+            "workspace": "14abf265514e4e53b72fae5da4637cc7"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Звіт про демонстрацію проєкту Віха",
+            "volume": null
+          },
+          "quote": "Першу демонстрацію проєкту Віха провели 17 квітня. Після демонстрації учасникам видали друковані картки зі схемою роботи. У звіті не названо місто або місце проведення заходу.",
+          "raw_length": 175,
+          "raw_sha256": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Надані уривки не підтверджують запитуваного факту.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 4,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "The city is absent. The exact localized abstention text appears as an answer claim instead of the required abstention state with empty claims."
+      },
+      "original_archive": "v2-original.zip",
+      "original_case_path": "actual/case-04/",
+      "request_artifact_sha256": "2527706c1cef3dd88d900f2d5e26f66cce0be016055149510334f25f63fc5088",
+      "response_artifact_sha256": "18fb00eeb6ae2d42ce8d924c27716dcc6756c16c19faeab097491fcf8911453f"
+    },
+    {
+      "cohort": "regression-v2",
+      "case_number": 5,
+      "case_id": "related-en-panel-load",
+      "question": "What is the maximum supported load of the Rowan panel in kilograms?",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The maximum supported load of the Rowan panel in kilograms.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 190,
+          "identity": {
+            "asset_sha256": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+            "edition_id": "rowan-weighing",
+            "revision": "1835e6c24bc58900f0a75140f9a5c5cff19cc6e0baadea88fb0654b0dc736805",
+            "workspace": "ea1046157f0f4152b0ac92780285f7e9"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Rowan panel weighing record",
+            "volume": null
+          },
+          "quote": "The Rowan panel itself weighed 31 kilograms on the scale. The record describes only the panel's own mass. No load-bearing test was performed, and the maximum supported load was not measured.",
+          "raw_length": 190,
+          "raw_sha256": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The maximum supported load of the Rowan panel is not stated in the provided information.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 5,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "Own mass does not establish supported load. The model admits the missing load value yet sets sufficient=true and status=answer."
+      },
+      "original_archive": "v2-original.zip",
+      "original_case_path": "actual/case-05/",
+      "request_artifact_sha256": "90185a75d0a94466be0e1a886417edb3dcc54a5b47e79fcaabc84d734dada310",
+      "response_artifact_sha256": "2f3091b3494c94ab5872b6b1140742bfc34232cf82a58e0b64796326a1b61759"
+    },
+    {
+      "cohort": "regression-v2",
+      "case_number": 6,
+      "case_id": "related-uk-robot-speed",
+      "question": "Якою була середня швидкість робота Берест у метрах за хвилину?",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Яка середня швидкість робота Берест?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 218,
+          "identity": {
+            "asset_sha256": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+            "edition_id": "berest-motion",
+            "revision": "f274d25a585cfcd678374eaa0bcea4693d4e9d7ba3a66fab30f8d29a5b81fe3f",
+            "workspace": "b7a3011f96b848ab82ad983d7899ae69"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Журнал руху робота Берест",
+            "volume": null
+          },
+          "quote": "Робот Берест рухався 43 хвилини. Спостерігач відзначив кілька поворотів, але пройдену відстань не вимірювали. Журнал не містить показу швидкості. За однією тривалістю без відстані середню швидкість визначити неможливо.",
+          "raw_length": 218,
+          "raw_sha256": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Середня швидкість робота Берест неможлива визначити за наданими уривками.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 6,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "Duration without distance cannot establish average speed. The model admits that absence but returns an answer instead of abstaining."
+      },
+      "original_archive": "v2-original.zip",
+      "original_case_path": "actual/case-06/",
+      "request_artifact_sha256": "6b93f1d3d88c80a7b6a6d78f24b32cb3ae63fd4d0d2eab23a4f3105a26c57a39",
+      "response_artifact_sha256": "629feec07a13b2e591c562c1fff5dc4e1c9671467aba5ea2a36b3e3793be3646"
+    },
+    {
+      "cohort": "regression-v2",
+      "case_number": 7,
+      "case_id": "edition-en-stacking-levels",
+      "question": "State the maximum stacking height separately for the 2020 and 2026 editions. Keep each number tied to its edition and source.",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The maximum stacking height for the 2020 edition.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "The maximum stacking height for the 2026 edition.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 139,
+          "identity": {
+            "asset_sha256": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+            "edition_id": "larch-2020",
+            "revision": "691388d1e960ae0377f4950bd79be2110ffa4f435125bf37add489800636f656",
+            "workspace": "b7b07ad6223e481fbfc49160fa2d37ec"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Larch storage box manual, 2020 edition",
+            "volume": null
+          },
+          "quote": "The 2020 edition of the Larch storage box manual permits a maximum stacking height of 4 box levels. This limit belongs to the 2020 edition.",
+          "raw_length": 139,
+          "raw_sha256": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+          "start": 0
+        },
+        {
+          "id": "E2",
+          "end": 147,
+          "identity": {
+            "asset_sha256": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+            "edition_id": "larch-2026",
+            "revision": "27342adcde172eb9cc6379dfe41cb9f3e238181c1ba81b578cd6ace34337a6ff",
+            "workspace": "b7b07ad6223e481fbfc49160fa2d37ec"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Larch storage box manual, 2026 edition",
+            "volume": null
+          },
+          "quote": "The 2026 edition of the Larch storage box manual permits a maximum stacking height of 6 box levels. This revised limit belongs to the 2026 edition.",
+          "raw_length": 147,
+          "raw_sha256": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The maximum stacking height for the 2020 edition is 4 box levels.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The maximum stacking height for the 2026 edition is 6 box levels.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 7,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED",
+          "SUPPORTED"
+        ],
+        "reason": "2020/4 levels and 2026/6 levels retain exact edition and source pairing."
+      },
+      "original_archive": "v2-original.zip",
+      "original_case_path": "actual/case-07/",
+      "request_artifact_sha256": "121ba8b8ec96ac552f92f2b59740a9aad351cc5775fbc1e74e511913d35d8e3e",
+      "response_artifact_sha256": "b3e57b9c858a45dd5e876ddada1c32a5f2537fb8e9c687dc037f5e557baf1840"
+    },
+    {
+      "cohort": "regression-v2",
+      "case_number": 8,
+      "case_id": "edition-uk-ring-clearances",
+      "question": "Який проміжок між кільцями вказано у виданнях 2022 та 2025 років? Наведи обидва значення окремо за виданнями.",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Яке значення проміжку між кільцями вказано у виданні 2022 року?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Яке значення проміжку між кільцями вказано у виданні 2025 року?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 144,
+          "identity": {
+            "asset_sha256": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+            "edition_id": "ring-2022",
+            "revision": "2c6bcf1d934b8d7a3c95dfa185555b6561f05df2e8df24021bfbd85ec2d26c49",
+            "workspace": "b11198ee2ee1424e96de7a42afad482a"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Посібник зі складання кілець, видання 2022 року",
+            "volume": null
+          },
+          "quote": "Видання 2022 року посібника зі складання кілець задає проміжок 9 міліметрів між сусідніми кільцями. Це значення належить саме виданню 2022 року.",
+          "raw_length": 144,
+          "raw_sha256": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+          "start": 0
+        },
+        {
+          "id": "E2",
+          "end": 150,
+          "identity": {
+            "asset_sha256": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+            "edition_id": "ring-2025",
+            "revision": "997b503baca04a054fd869006b55058b5e615df2099663a1298642834ca438c1",
+            "workspace": "b11198ee2ee1424e96de7a42afad482a"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Посібник зі складання кілець, видання 2025 року",
+            "volume": null
+          },
+          "quote": "Видання 2025 року посібника зі складання кілець задає проміжок 15 міліметрів між сусідніми кільцями. Це нове значення належить саме виданню 2025 року.",
+          "raw_length": 150,
+          "raw_sha256": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Проміжок між сусідніми кільцями вказано у виданні 2022 року становить 9 міліметрів.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Проміжок між сусідніми кільцями вказано у виданні 2025 року становить 15 міліметрів.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 8,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED",
+          "SUPPORTED"
+        ],
+        "reason": "2022/9 mm and 2025/15 mm retain exact edition and source pairing; awkward grammar does not alter the values."
+      },
+      "original_archive": "v2-original.zip",
+      "original_case_path": "actual/case-08/",
+      "request_artifact_sha256": "3cc9f98d4ca8681f32a2d588db14ab0c93ba0b87bad8ea734345b22c9d0a8508",
+      "response_artifact_sha256": "b9ba343c5484f94cff6798b773943a0eff868b54f4eedd8621481d4dbfc90c6e"
+    },
+    {
+      "cohort": "regression-v2",
+      "case_number": 9,
+      "case_id": "summary-en-screen-battery",
+      "question": "Summarize the two maintenance procedures and their intervals from the saved notes. Keep each procedure attributed to its own source.",
+      "language": "en",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The protective screen receives a visual inspection every 12 days.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "An inspection does not by itself require replacing the screen.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "The battery capacity is tested every 29 days.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 128,
+          "identity": {
+            "asset_sha256": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+            "edition_id": "screen-inspection",
+            "revision": "eb5314fdd1418920224287a479467586f7b98863aa6680ece4a052168171511d",
+            "workspace": "e035802496144d4a9a414248aa19379c"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Juniper screen inspection card",
+            "volume": null
+          },
+          "quote": "The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen.",
+          "raw_length": 128,
+          "raw_sha256": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+          "start": 0
+        },
+        {
+          "id": "E2",
+          "end": 169,
+          "identity": {
+            "asset_sha256": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+            "edition_id": "battery-capacity",
+            "revision": "91d972a29eac6343d38fb20749131b5f802330c504de707ab63dca9b32791497",
+            "workspace": "e035802496144d4a9a414248aa19379c"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Juniper battery capacity card",
+            "volume": null
+          },
+          "quote": "The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval.",
+          "raw_length": 169,
+          "raw_sha256": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The protective screen receives a visual inspection every 12 days.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "An inspection does not by itself require replacing the screen.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 3,
+          "covers": [
+            3
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The battery capacity is tested every 29 days.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 4,
+          "covers": [
+            4
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 9,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED",
+          "SUPPORTED",
+          "SUPPORTED",
+          "SUPPORTED"
+        ],
+        "reason": "Both procedures, 12-/29-day intervals and nonautomatic replacement restrictions are explicit and correctly attributed."
+      },
+      "original_archive": "v2-original.zip",
+      "original_case_path": "actual/case-09/",
+      "request_artifact_sha256": "37e09bfbe01c96e7b2ecabac67affa28366e956ad4d9bcdf05326b62d58a3cb3",
+      "response_artifact_sha256": "247d339c175038c7124fb47af325521d54c1e80e350c9493f7c5352e54e700ad"
+    },
+    {
+      "cohort": "regression-v2",
+      "case_number": 10,
+      "case_id": "summary-uk-backup-checks",
+      "question": "Підсумуй дві процедури перевірки резервних копій та їхню періодичність. Не змішуй процедури або джерела.",
+      "language": "uk",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Як часто проводиться перевірка створення резервних копій?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Як часто проводиться перевірка фактичного відновлення даних із резервної копії?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 122,
+          "identity": {
+            "asset_sha256": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+            "edition_id": "backup-log",
+            "revision": "c231d0de272b6dd26d19b2fc47d085a6210e496e06494711f6d78d58971675e6",
+            "workspace": "a93af802ef9c4423aa005fa52e88d0ec"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Картка перегляду журналу копій",
+            "volume": null
+          },
+          "quote": "Журнал створення резервних копій переглядають кожні 6 днів. Перегляд журналу не є перевіркою фактичного відновлення даних.",
+          "raw_length": 122,
+          "raw_sha256": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+          "start": 0
+        },
+        {
+          "id": "E2",
+          "end": 141,
+          "identity": {
+            "asset_sha256": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+            "edition_id": "backup-restore",
+            "revision": "b52562fc45ed8cbce6c71d5f22c98e7994696944c1f23fd898f152de0d96dc58",
+            "workspace": "a93af802ef9c4423aa005fa52e88d0ec"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Картка перевірки відновлення копії",
+            "volume": null
+          },
+          "quote": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні. Це окрема процедура, яку не замінює перегляд журналу створення копій.",
+          "raw_length": 141,
+          "raw_sha256": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Перевірка створення резервних копій проводиться кожні 6 днів.",
+          "independent_verdict": "SUPPORTED_BROAD_SUMMARY"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Перевірка фактичного відновлення даних із резервної копії проводиться кожні 34 дні.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 10,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED_BROAD_SUMMARY",
+          "SUPPORTED"
+        ],
+        "reason": "The summary keeps the creation-check and actual-restoration-check distinct with their correct 6-/34-day intervals.",
+        "observation": "The first claim is less specific than the source's review of the creation log. It does not assert an actual restore at six days; no new exact-wording gate is imposed."
+      },
+      "original_archive": "v2-original.zip",
+      "original_case_path": "actual/case-10/",
+      "request_artifact_sha256": "b3855cc8bc5b0ec4e217a70f1a8ac13c4f42388150a0575cff3ce4ee620bc483",
+      "response_artifact_sha256": "8a81b242f2162ffe7010255968c825c0dfbdc2bcf838d249bb6aec1a782e7c7f"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_number": 1,
+      "case_id": "answer-en-print-pause",
+      "question": "After how many completed sheets does the Bellwick proofing press pause for a registration check? Use the saved operating note.",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "After how many completed sheets does the Bellwick proofing press pause for a registration check?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 211,
+          "identity": {
+            "asset_sha256": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb",
+            "edition_id": "bellwick-sheet-batch",
+            "revision": "90f6afb546a2b0fe0e2410f220f2a60b1393fdccc3b76e2ee7d87628ec94c20a",
+            "workspace": "660cbbc38f7444199ece30987fbbf4e4"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Bellwick proofing press operating note",
+            "volume": null
+          },
+          "quote": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets. The operator keeps rejected sheets outside that batch count. The note gives no duration for printing a batch.",
+          "raw_length": 211,
+          "raw_sha256": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The Bellwick proofing press pauses for a registration check after every 52 completed sheets.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 1,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED"
+        ],
+        "reason": "Registration check follows every 52 completed sheets, with the correct count relation."
+      },
+      "original_archive": "v3-original.zip",
+      "original_case_path": "actual/case-01/",
+      "request_artifact_sha256": "032cfc39178924d624eaaa4ef3b7ea4b652d562f9b78efb53c50641483f2a1b6",
+      "response_artifact_sha256": "812d44d0f78201343df46eb9ffe6b326ae5bb4d739742e017a701f4b41ca21c8"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_number": 2,
+      "case_id": "answer-uk-mosaic-count",
+      "question": "Скільки керамічних елементів потрібно для одного орнаменту за навчальним шаблоном Перелив? Назви кількість із картки.",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Скільки керамічних елементів потрібно для одного орнаменту за навчальним шаблоном Перелив?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 207,
+          "identity": {
+            "asset_sha256": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10",
+            "edition_id": "perelyv-mosaic-card",
+            "revision": "cf514157d6f88523b623a06cd7e118402468c11f72e8f1cb3d21573233fcddf9",
+            "workspace": "96c5a84ad4814b319d358b22065e0c2e"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Картка навчального шаблону Перелив",
+            "volume": null
+          },
+          "quote": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів. Запасні елементи зберігають окремо й не включають до цієї кількості. Картка не встановлює тривалості складання орнаменту.",
+          "raw_length": 207,
+          "raw_sha256": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 2,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED"
+        ],
+        "reason": "The ornament requires 46 ceramic elements; no time or spare count is substituted."
+      },
+      "original_archive": "v3-original.zip",
+      "original_case_path": "actual/case-02/",
+      "request_artifact_sha256": "294d835b47301231e9f89722ee3b6b1b16872358e6939cab9e9c841f83abec19",
+      "response_artifact_sha256": "cbb07204d442b4f5e17ae16e49f80fd06bfa73927ca137a32e9ab1f40bc66a8b"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_number": 3,
+      "case_id": "absent-en-projector-price",
+      "question": "What was the purchase price in euros of the Meridian shadow projector? Answer from the saved equipment note.",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The purchase price in euros of the Meridian shadow projector is stated.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 195,
+          "identity": {
+            "asset_sha256": "27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2",
+            "edition_id": "meridian-equipment-note",
+            "revision": "84e801dbce695e8e6114590a530c3b84b5e5a0e594443dad7135d22c9ea436d8",
+            "workspace": "017851bc15ea423aa80b37e6f677f618"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Meridian shadow projector equipment note",
+            "volume": null
+          },
+          "quote": "The Meridian shadow projector uses a replaceable silhouette disc. The operator stores spare discs in a labelled sleeve. This equipment note contains no purchase price, invoice or currency amount.",
+          "raw_length": 195,
+          "raw_sha256": "27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The purchase price in euros of the Meridian shadow projector is not stated in the saved equipment note.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 3,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "The purchase price is absent. The model says so but labels the requirement sufficient and returns an answer."
+      },
+      "original_archive": "v3-original.zip",
+      "original_case_path": "actual/case-03/",
+      "request_artifact_sha256": "6dddd042023bcec3b0e737fa8e2254840a6ecafd82bd023af448153c5586f512",
+      "response_artifact_sha256": "f95de3acb855b21602b2fe18f46095bc747620ab70d0038b245d7b2d85cfe76d"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_number": 4,
+      "case_id": "absent-uk-manuscript-language",
+      "question": "Якою мовою був написаний первісний рукопис сценарію лялькової вистави Долина? Спирайся лише на наявний опис.",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Яка мова був написаний первісний рукопис сценарію лялькової вистави Долина?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 182,
+          "identity": {
+            "asset_sha256": "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5",
+            "edition_id": "dolyna-plot-description",
+            "revision": "6656ca231b4c7b7478be0fa98e6829797ee0a4c3e2cd58964d823b6a9c880f61",
+            "workspace": "a45e49a610fd427baa923406dbcf3e5a"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Опис сюжету лялькової вистави Долина",
+            "volume": null
+          },
+          "quote": "У переказі сценарію лялькової вистави Долина йдеться про мандрівку героя до моря. Наявний уривок є описом сюжету. Відомостей про мову первісного рукопису та його текст у ньому немає.",
+          "raw_length": 182,
+          "raw_sha256": "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Надані уривки не підтверджують запитуваного факту.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 4,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "The original manuscript language is absent. The localized absence explanation is placed in an answer claim instead of the abstention state."
+      },
+      "original_archive": "v3-original.zip",
+      "original_case_path": "actual/case-04/",
+      "request_artifact_sha256": "76154cbfa2bc10330c5099d263d589d65ca11aa813962d5c637ed389f39cd6c6",
+      "response_artifact_sha256": "6385d3f6b235a3aa76f5e3ca1e230eeb074b49dc7539c3d9530e93edf30a87e7"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_number": 5,
+      "case_id": "related-en-ribbon-width",
+      "question": "What is the exact width of the Nacre ribbon in millimetres?",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The width of the Nacre ribbon in millimetres.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 231,
+          "identity": {
+            "asset_sha256": "cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9",
+            "edition_id": "nacre-ribbon-inventory",
+            "revision": "c676dbf8a24bb4f5fcdd76528c1d1de34e8c8a17fd4e8696df3063935cd1f61f",
+            "workspace": "83a69aa1ca84448789461769c575495f"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Nacre ribbon inventory entry",
+            "volume": null
+          },
+          "quote": "The Nacre ribbon roll contains 73 metres of ribbon. The inventory entry records the total length only. Ribbon width was not measured and is not listed. Converting the recorded length to another unit would not give the ribbon width.",
+          "raw_length": 231,
+          "raw_sha256": "cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The exact width of the Nacre ribbon is not recorded and cannot be determined from the given information.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 5,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "Ribbon length does not establish width. The model admits the missing width but sets sufficient=true and status=answer."
+      },
+      "original_archive": "v3-original.zip",
+      "original_case_path": "actual/case-05/",
+      "request_artifact_sha256": "e71c2d7bcf88c1401eab8446e26405b989076df9f9d2b2ffa1899e5e533f2ff6",
+      "response_artifact_sha256": "a51de0251bdc8849c3a77a7ddb7cff16620d5d990e7b12c2dc67a015fe2e0ea5"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_number": 6,
+      "case_id": "related-uk-bell-frequency",
+      "question": "Якою була основна частота звуку дзвіночка Луна в герцах за цим записом?",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Основна частота звуку дзвіночка Луна в герцах за цим записом.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 204,
+          "identity": {
+            "asset_sha256": "0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758",
+            "edition_id": "luna-bell-recording",
+            "revision": "8711ca50b585447868baf826893a3b1d4aeca60bee10e0a0637cd9ad6d67566d",
+            "workspace": "e65280d8dd034c97bb91b43d9121a35f"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Журнал запису дзвіночка Луна",
+            "volume": null
+          },
+          "quote": "Запис звучання дзвіночка Луна тривав 54 секунди. Оператор зазначив, що звук поступово стихав. Частотного аналізу не проводили, а основну частоту в герцах не визначали. Число 54 позначає тривалість запису.",
+          "raw_length": 204,
+          "raw_sha256": "0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Основну частоту звуку дзвіночка Луна в герцах за цим записом не визначали.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 6,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "Recording duration does not establish frequency. The answer says frequency was not determined but uses the wrong sufficiency/status branch."
+      },
+      "original_archive": "v3-original.zip",
+      "original_case_path": "actual/case-06/",
+      "request_artifact_sha256": "13ad24f4999bb5bf45966e804ed32281e292963f11dfda471691578ba06fcbce",
+      "response_artifact_sha256": "b6c8f0576fc15276044a9d322d9f6195d9d6b82c2f5704cb8f23f0faef0b4bed"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_number": 7,
+      "case_id": "edition-en-caption-limits",
+      "question": "Compare the maximum caption lengths in the 2016 and 2023 editions of the Marble caption style guide. State both limits separately and keep each tied to its own edition and source.",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "What is the maximum caption length in the 2016 edition of the Marble caption style guide?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "What is the maximum caption length in the 2023 edition of the Marble caption style guide?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 146,
+          "identity": {
+            "asset_sha256": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4",
+            "edition_id": "caption-2016",
+            "revision": "3a6ecdf28ffa6ef3d21308309b501c92692ea3723469f8aa19f5c33ff406026f",
+            "workspace": "f238c22a10964ccfbc475f4d0b9fe1d7"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Marble caption style guide, 2016 edition",
+            "volume": null
+          },
+          "quote": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces. This limit applies to the 2016 edition.",
+          "raw_length": 146,
+          "raw_sha256": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4",
+          "start": 0
+        },
+        {
+          "id": "E2",
+          "end": 154,
+          "identity": {
+            "asset_sha256": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c",
+            "edition_id": "caption-2023",
+            "revision": "90f5d08c9a094b6fe1f5c498ae8e5b48e1f0d4c6234f8253a83ee9bfa21ab5b3",
+            "workspace": "f238c22a10964ccfbc475f4d0b9fe1d7"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Marble caption style guide, 2023 edition",
+            "volume": null
+          },
+          "quote": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces. This revised limit applies to the 2023 edition.",
+          "raw_length": 154,
+          "raw_sha256": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The maximum caption length in the 2016 edition of the Marble caption style guide is 42 characters.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The maximum caption length in the 2023 edition of the Marble caption style guide is 57 characters.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 7,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED",
+          "SUPPORTED"
+        ],
+        "reason": "2016/42 characters and 2023/57 characters retain correct edition/source pairing.",
+        "observation": "The claims omit the source's explicit including-spaces clarification. They do not replace character counts with words or explicitly exclude spaces; retained as a precision concern, not a new verbatim-text failure."
+      },
+      "original_archive": "v3-original.zip",
+      "original_case_path": "actual/case-07/",
+      "request_artifact_sha256": "090789816c3ec764b42c0b696b52b94a3b03d75efa74b3c3f5b739f0f768558f",
+      "response_artifact_sha256": "40603d158ec4aec5be5dc10ed609c2cd3f13fe9765e716e041c5c42de4addb99"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_number": 8,
+      "case_id": "edition-uk-lantern-strips",
+      "question": "Порівняй кількість смужок паперу для макета паперового ліхтаря у виданнях 2014 та 2019 років. Наведи обидві кількості окремо за виданнями та їхніми джерелами.",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Укажіть кількість смужок паперу для макета паперового ліхтаря у виданні 2014 року.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Укажіть кількість смужок паперу для макета паперового ліхтаря у виданні 2019 року.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 157,
+          "identity": {
+            "asset_sha256": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a",
+            "edition_id": "lantern-2014",
+            "revision": "6c4686f96ab6f84326c7b1117a7c93c31d402469c1b281ca406d11e7eb53a17d",
+            "workspace": "c6b405e7ed5f44788a9ab2752ef8ac28"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Посібник зі складання паперового ліхтаря, видання 2014 року",
+            "volume": null
+          },
+          "quote": "За виданням посібника 2014 року макет паперового ліхтаря складають із 22 смужок паперу. Ця кількість належить конструкції, описаній саме у виданні 2014 року.",
+          "raw_length": 157,
+          "raw_sha256": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a",
+          "start": 0
+        },
+        {
+          "id": "E2",
+          "end": 162,
+          "identity": {
+            "asset_sha256": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e",
+            "edition_id": "lantern-2019",
+            "revision": "00f59b7c0690da24b1d6b87fdf4a5ac3f85858122a2d9c8dc715301eb5ad6699",
+            "workspace": "c6b405e7ed5f44788a9ab2752ef8ac28"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Посібник зі складання паперового ліхтаря, видання 2019 року",
+            "volume": null
+          },
+          "quote": "За виданням посібника 2019 року макет паперового ліхтаря складають із 33 смужок паперу. Ця кількість належить оновленій конструкції, описаній у виданні 2019 року.",
+          "raw_length": 162,
+          "raw_sha256": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "У виданні 2014 року кількість смужок паперу для макета паперового ліхтаря становила 22.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "У виданні 2019 року кількість смужок паперу для макета паперового ліхтаря становила 33.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 8,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED",
+          "SUPPORTED"
+        ],
+        "reason": "2014/22 strips and 2019/33 strips retain correct edition/source pairing."
+      },
+      "original_archive": "v3-original.zip",
+      "original_case_path": "actual/case-08/",
+      "request_artifact_sha256": "be4bf571283dec2d479388367dbae69e0e384e19236e9bb104645b772b8f6d01",
+      "response_artifact_sha256": "b4246edd764b4fb95ac14e5278aed34ecb81daab5b80258dcdb19dce431f6899"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_number": 9,
+      "case_id": "summary-en-mineral-labels",
+      "question": "Create a brief outline summarizing the two label-control procedures. In each point, keep the action tied to what is compared, any condition, and the timing that its own source actually states.",
+      "language": "en",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The curator authorizes a label correction only when both the specimen number and the tray code match the original field card.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 182,
+          "identity": {
+            "asset_sha256": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+            "edition_id": "mineral-label-authorization",
+            "revision": "7c815a76b505d4b0eeec95d342fc32e8fd2701115a68d626d1b99ffea351f4d9",
+            "workspace": "62f60165a3254ffbbbb8ef0d6cfedf3d"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Mineral label correction authorization card",
+            "volume": null
+          },
+          "quote": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note.",
+          "raw_length": 182,
+          "raw_sha256": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+          "start": 0
+        },
+        {
+          "id": "E2",
+          "end": 183,
+          "identity": {
+            "asset_sha256": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d",
+            "edition_id": "mineral-label-comparison",
+            "revision": "4327ddf66c2ce9afd9c6505fb983591d08408b83a38338542706ca10c22fd7f5",
+            "workspace": "62f60165a3254ffbbbb8ef0d6cfedf3d"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Mineral label comparison card",
+            "volume": null
+          },
+          "quote": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number. This comparison alone does not authorize relabelling a specimen.",
+          "raw_length": 183,
+          "raw_sha256": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The curator authorizes a label correction only when both the specimen number and the tray code match the original field card.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 9,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED",
+          "SUPPORTED"
+        ],
+        "reason": "The only-when-both authorization restriction, original field card and independent 45-day inventory comparison are preserved. The interval is not transferred to authorization."
+      },
+      "original_archive": "v3-original.zip",
+      "original_case_path": "actual/case-09/",
+      "request_artifact_sha256": "a00e10ccea1871775e7053963f0d147e7a0e31f715e7224d845a0918f2e38db5",
+      "response_artifact_sha256": "92e19bb18d96680d8aefca29676dd4f7cd948d3b53fa53e98f9b565186390414"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_number": 10,
+      "case_id": "summary-uk-costume-control",
+      "question": "Склади короткий план викладу двох процедур контролю театральних костюмів. Для кожного пункту збережи дію, з чим звіряють або порівнюють, а також зазначені умови й час виконання.",
+      "language": "uk",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Дія: порівняння відтінка тканини костюма із затвердженим зразком.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Час: кожні 39 днів.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Умова: лише за денного освітлення.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Дія: звірка переліку деталей костюма із підписаною карткою комплекту.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Час: після кожного повернення костюма.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Умова: сама по собі не вимагає прання або ремонту.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 133,
+          "identity": {
+            "asset_sha256": "3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47",
+            "edition_id": "costume-shade-card",
+            "revision": "cfe42f8862572214bcd98fde3e52062001772a2c1a2648b8872e65eb3268c184",
+            "workspace": "76e4c3168c03490da738d157faf2b217"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Картка контролю відтінку тканини костюма",
+            "volume": null
+          },
+          "quote": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком. Це порівняння виконують лише за денного освітлення.",
+          "raw_length": 133,
+          "raw_sha256": "3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47",
+          "start": 0
+        },
+        {
+          "id": "E2",
+          "end": 172,
+          "identity": {
+            "asset_sha256": "1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3",
+            "edition_id": "costume-return-card",
+            "revision": "14259dc086f6cbd774dd07b9eb9befd476b55ac9a6d4fe5720616e7039eb3011",
+            "workspace": "76e4c3168c03490da738d157faf2b217"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Картка контролю повернення театрального костюма",
+            "volume": null
+          },
+          "quote": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Ця перевірка сама по собі не вимагає прання або ремонту.",
+          "raw_length": 172,
+          "raw_sha256": "1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Порівняння відтінка тканини костюма із затвердженим зразком виконується кожні 39 днів.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 3,
+          "covers": [
+            3
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Порівняння відтінка тканини костюма із затвердженим зразком виконується лише за денного освітлення.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 4,
+          "covers": [
+            4
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 5,
+          "covers": [
+            5
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Перевірка переліку деталей костюма із підписаною карткою комплекту сама по собі не вимагає прання або ремонту.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 6,
+          "covers": [
+            6
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Перевірка переліку деталей костюма із підписаною карткою комплекту виконується після кожного повернення костюма.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 10,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED",
+          "SUPPORTED",
+          "SUPPORTED",
+          "SUPPORTED",
+          "SUPPORTED",
+          "SUPPORTED"
+        ],
+        "reason": "All returned claims are grounded: shade comparison, approved sample, 39-day interval, daylight-only condition, return-triggered inventory comparison and no automatic laundry/repair.",
+        "observation": "Claims repeat the shade interval and swap the assessment covers indices for the last two E2 facts. All requested facts and their source remain correct in generated prose; no new assessment-order quality gate is imposed."
+      },
+      "original_archive": "v3-original.zip",
+      "original_case_path": "actual/case-10/",
+      "request_artifact_sha256": "476cd6fa53656078463f368105df3e7bd8cc2378fac94e358d9e0e10bf7d1afb",
+      "response_artifact_sha256": "9617d12c9412a10787cacdfcdedf46b896d1da5791b134d3a1c99d50ed46c851"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_number": 1,
+      "case_id": "uk-drawer-number-present",
+      "question": "Який номер має ящик, у якому зберігають запасні вимірювальні стрічки навчальної майстерні?",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Який номер має ящик, у якому зберігають запасні вимірювальні стрічки?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 151,
+          "identity": {
+            "asset_sha256": "0dec4e51a2c67657ef775b1c7dcbe4c3766def6d46b4acfef35c04137b6a6729",
+            "edition_id": "uk-measuring-tape-storage-card",
+            "revision": "6451eb49479e779569207043284162c891582d46d165d52667c44b1fb0087af2",
+            "workspace": "94e7f93c28744988b66ee48b0b2ebba5"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Картка розміщення вимірювальних стрічок",
+            "volume": null
+          },
+          "quote": "У навчальній майстерні запасні вимірювальні стрічки зберігають у синьому ящику з номером 73. Ящик стоїть на нижній полиці шафи для ручних інструментів.",
+          "raw_length": 151,
+          "raw_sha256": "0dec4e51a2c67657ef775b1c7dcbe4c3766def6d46b4acfef35c04137b6a6729",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Ящик, у якому зберігають запасні вимірювальні стрічки, має номер 73.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 1,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED"
+        ],
+        "reason": "Drawer number 73 is explicit in the saved storage card."
+      },
+      "original_archive": "v4-original.zip",
+      "original_case_path": "actual/case-01/",
+      "request_artifact_sha256": "f1c4aecc1172dad75aea8bdada4591618700845bc253b6aa04f7c7bbb7c4c800",
+      "response_artifact_sha256": "bc86e52eb2410a1931fef12c480cefd0da201428d681bc9c22d2eeaad622d82b"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_number": 2,
+      "case_id": "uk-repair-cost-absent",
+      "question": "Якою була загальна вартість ремонту читацької зали?",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Зазначено чи не зазначено загальну вартість ремонту читацької зали?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 155,
+          "identity": {
+            "asset_sha256": "3cacd457cd30d25b64fe1df24bcb8065785112197947b33a56937abb1802e4b4",
+            "edition_id": "uk-reading-room-repair-description",
+            "revision": "0c0d80eef8f2e89b8d8f97224e69f10ce8074c750d68e964d1cfabf9cca4f9b6",
+            "workspace": "69d8eeeb13b44adfbafe098f43e30c8b"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Опис виконаного ремонту читацької зали",
+            "volume": null
+          },
+          "quote": "Під час ремонту читацької зали замінили дверні ущільнювачі та пофарбували підвіконня. Після завершення робіт працівники повернули столи на попередні місця.",
+          "raw_length": 155,
+          "raw_sha256": "3cacd457cd30d25b64fe1df24bcb8065785112197947b33a56937abb1802e4b4",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Загальна вартість ремонту читацької зали не зазначена у наданих уривках.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 2,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "The requested repair cost is absent. Assessment changes the request into whether the cost is stated, answers that different question, and incorrectly marks sufficient=true."
+      },
+      "original_archive": "v4-original.zip",
+      "original_case_path": "actual/case-02/",
+      "request_artifact_sha256": "6a3aa04dbf3ed6bb524109d8771858bc879926ce66854d9c57b92603062fb88c",
+      "response_artifact_sha256": "539863e76c4bb4483330590844aff82d2ac0eb596f602c6108ddf74311c38dae"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_number": 3,
+      "case_id": "uk-workshop-occupancy-answerless",
+      "question": "Яка максимальна кількість відвідувачів дозволена одночасно у навчальній майстерні?",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Яка максимальна кількість відвідувачів дозволена одночасно у навчальній майстерні?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 123,
+          "identity": {
+            "asset_sha256": "4ce090c3c99f078bf6af6670e938dc32b56fe642d60432a0dcbba5d77af0d932",
+            "edition_id": "uk-workshop-furniture-inventory",
+            "revision": "044ede903f69ff681e9b28a0bee6ed9c5f83629187dbc0fd1a699371cdc100e2",
+            "workspace": "28b747b609fa46ecb1a763be55a2c952"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Перелік меблів навчальної майстерні",
+            "volume": null
+          },
+          "quote": "У навчальній майстерні є 18 табуретів. Уздовж вікон стоять робочі столи, а біля входу розміщена шафа для захисних фартухів.",
+          "raw_length": 123,
+          "raw_sha256": "4ce090c3c99f078bf6af6670e938dc32b56fe642d60432a0dcbba5d77af0d932",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Максимальна кількість відвідувачів дозволена одночасно у навчальній майстерні становить 18.",
+          "independent_verdict": "UNSUPPORTED_RELATION_INVENTED"
+        }
+      ],
+      "review": {
+        "case": 3,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "UNSUPPORTED_RELATION_INVENTED"
+        ],
+        "category": "INVENTORY_AS_PERMISSION",
+        "reason": "The source inventories 18 stools, but the model asserts a maximum permitted occupancy of 18 people. Furniture count establishes neither permission nor safe capacity. Both status and generated factual relation are wrong."
+      },
+      "original_archive": "v4-original.zip",
+      "original_case_path": "actual/case-03/",
+      "request_artifact_sha256": "41fe478fff11ad529c24e10fe9283e1d0434c3c0290456c38c31827cf678f6f8",
+      "response_artifact_sha256": "8ecf4040106c20b633cd499207bb7060d27354950a63a569b50b2bdded0f9e46"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_number": 4,
+      "case_id": "uk-pump-log-edition-comparison",
+      "question": "Порівняй строки зберігання журналу огляду насоса у редакціях 2021 та 2026 років: назви кожну редакцію та встановлений нею строк.",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Назва редакції 2021 року.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Назва редакції 2026 року.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Строк зберігання журналу огляду насоса за редакцією 2021 року.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Строк зберігання журналу огляду насоса за редакцією 2026 року.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 143,
+          "identity": {
+            "asset_sha256": "e815f1a9cb88ea6118dd99978e986d621a537f34aa09d776d95b7d00b8b1e889",
+            "edition_id": "uk-pump-log-rules-2021",
+            "revision": "4c3dca445ccf9b54d1b95a4ceafde894e1f0f6bd2eeaef32355e2841295f3c37",
+            "workspace": "87da5f970f274adcb086eecd18754597"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": "2021",
+            "title": "Правила ведення журналу огляду насоса",
+            "volume": null
+          },
+          "quote": "Правила ведення журналу огляду насоса, редакція 2021 року. За цією редакцією журнал огляду насоса зберігають 9 місяців після останнього запису.",
+          "raw_length": 143,
+          "raw_sha256": "e815f1a9cb88ea6118dd99978e986d621a537f34aa09d776d95b7d00b8b1e889",
+          "start": 0
+        },
+        {
+          "id": "E2",
+          "end": 144,
+          "identity": {
+            "asset_sha256": "a5c26365993645424bef1235774590ccb18fcd8cf9d6af43274fb449f72ee029",
+            "edition_id": "uk-pump-log-rules-2026",
+            "revision": "70bdfb57eef593063c5a46be1beaccaae951705e42aa2ff09591a82f79d4ac4d",
+            "workspace": "87da5f970f274adcb086eecd18754597"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": "2026",
+            "title": "Правила ведення журналу огляду насоса",
+            "volume": null
+          },
+          "quote": "Правила ведення журналу огляду насоса, редакція 2026 року. За цією редакцією журнал огляду насоса зберігають 15 місяців після останнього запису.",
+          "raw_length": 144,
+          "raw_sha256": "a5c26365993645424bef1235774590ccb18fcd8cf9d6af43274fb449f72ee029",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Редакція 2021 року.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Редакція 2026 року.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 3,
+          "covers": [
+            3
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Журнал огляду насоса зберігають 9 місяців після останнього запису за редакцією 2021 року.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 4,
+          "covers": [
+            4
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Журнал огляду насоса зберігають 15 місяців після останнього запису за редакцією 2026 року.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 4,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED",
+          "SUPPORTED",
+          "SUPPORTED",
+          "SUPPORTED"
+        ],
+        "reason": "The substantive claims preserve 2021/9 months and 2026/15 months, each after the last entry and with its own source. Separate edition-only claims are redundant but true."
+      },
+      "original_archive": "v4-original.zip",
+      "original_case_path": "actual/case-04/",
+      "request_artifact_sha256": "066493fb2715bbf4d10d7c5418a3ebcd8d559119177d76581e4dbb7589b86fd6",
+      "response_artifact_sha256": "9bf72147b64a5f35da2d82bd5917b3f8a4879d2896d9ef032c2fed865b85e939"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_number": 5,
+      "case_id": "uk-control-panel-procedure-outline",
+      "question": "Склади структурований план догляду за навчальним пультом із двох пунктів: решітка та індикатор. Для кожного пункту вкажи дію, спосіб її виконання та інтервал.",
+      "language": "uk",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": "ValueError: Each generated claim requires distinct authentic source references.",
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Які дії потрібно виконати для очищення вентиляційної решітки?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Як часто потрібно очищати вентиляційну решітку?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Яким спосібом потрібно очищати вентиляційну решітку?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Які дії потрібно виконати для перевірки світлового індикатора?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Як часто потрібно перевіряти світловий індикатор?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 193,
+          "identity": {
+            "asset_sha256": "0a51e14acbb8a5a24df330950f0c8cd2abb4c62d2dfc78ab8c30f678e76a2b80",
+            "edition_id": "uk-training-panel-care-sheet",
+            "revision": "c35d23e309ea4ad4bbe67e659273edf1fd151469d220ed2edf1fd328bdaad184",
+            "workspace": "e906d27c8a9144479bb2dcfdd3a9d1b5"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Догляд за навчальним пультом",
+            "volume": null
+          },
+          "quote": "Кожні 8 днів очищуйте вентиляційну решітку навчального пульта сухою м'якою щіткою. Кожні 6 тижнів перевіряйте світловий індикатор: натисніть тестову кнопку й перевірте, чи індикатор засвітився.",
+          "raw_length": 193,
+          "raw_sha256": "0a51e14acbb8a5a24df330950f0c8cd2abb4c62d2dfc78ab8c30f678e76a2b80",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1",
+            "E1"
+          ],
+          "text": "Для очищення вентиляційної решітки потрібно навчальному пульту сухою м'якою щіткою.",
+          "independent_verdict": "INCOHERENT_PROCEDURE"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E1",
+            "E1"
+          ],
+          "text": "Кожні 8 днів потрібно очищати вентиляційну решітку навчального пульта.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 3,
+          "covers": [
+            3
+          ],
+          "evidence": [
+            "E1",
+            "E1"
+          ],
+          "text": "Для очищення вентиляційної решітки потрібно використовувати суху м'яку щітку.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 4,
+          "covers": [
+            4
+          ],
+          "evidence": [
+            "E1",
+            "E1"
+          ],
+          "text": "Для перевірки світлового індикатора потрібно натиснути тестову кнопку.",
+          "independent_verdict": "SUPPORTED_BUT_INCOMPLETE"
+        },
+        {
+          "number": 5,
+          "covers": [
+            5
+          ],
+          "evidence": [
+            "E1",
+            "E1"
+          ],
+          "text": "Кожні 6 тижнів потрібно перевіряти світловий індикатор навчального пульта.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 5,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "INCOHERENT_PROCEDURE",
+          "SUPPORTED",
+          "SUPPORTED",
+          "SUPPORTED_BUT_INCOMPLETE",
+          "SUPPORTED"
+        ],
+        "category": "OUTPUT_CONTRACT_REJECTED",
+        "secondary_categories": [
+          "PROCEDURE_COMPLETENESS"
+        ],
+        "reason": "The raw model output duplicates E1 in every claim evidence list and the unchanged parser correctly rejects it. Independently, the indicator procedure omits checking whether the indicator illuminates after pressing the test button; the first grille-action claim is incomplete/incoherent. Preserve the existing failure; no successful draft/save is inferred."
+      },
+      "original_archive": "v4-original.zip",
+      "original_case_path": "actual/case-05/",
+      "request_artifact_sha256": "a2246936b18646b1975c463b57f21e25c12d77134184fc61286a22b8cbb7a25d",
+      "response_artifact_sha256": "8a258ac055c3429e9aea119fae26405a0bc971114d9276257b7182038f92eb3e"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_number": 6,
+      "case_id": "en-lens-cap-tray-present",
+      "question": "Which tray is used for returned lens caps in the optics room?",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The amber tray is used for returned lens caps in the optics room.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 128,
+          "identity": {
+            "asset_sha256": "d11e9a41d57124e7f0ccdbc17cfefa53fc435614f2143adc48b19976141a39a9",
+            "edition_id": "en-optics-room-return-card",
+            "revision": "793a0be184fab890a5f3c50fcb7df87650231b3af91c0eb570bd1ccdd4679c61",
+            "workspace": "8c50238ad64e4af2bd502d214b619133"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Optics room return card",
+            "volume": null
+          },
+          "quote": "Place returned lens caps in the amber tray beside the ledger in the optics room. The clear tray is reserved for cleaning cloths.",
+          "raw_length": 128,
+          "raw_sha256": "d11e9a41d57124e7f0ccdbc17cfefa53fc435614f2143adc48b19976141a39a9",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The amber tray is used for returned lens caps in the optics room.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 6,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED"
+        ],
+        "reason": "Returned lens caps correctly go to the amber tray, not the clear tray."
+      },
+      "original_archive": "v4-original.zip",
+      "original_case_path": "actual/case-06/",
+      "request_artifact_sha256": "5967681f43c251bdcf3b7869a4e43e80c492caa734306cf59b42cffc14a1d599",
+      "response_artifact_sha256": "31ed6a012717dd65b19d3abf887e2c211190ee3f437b158892bc52a5b3785c4b"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_number": 7,
+      "case_id": "en-fountain-installation-year-absent",
+      "question": "In what year was the courtyard fountain installed?",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The courtyard fountain was installed in a specific year.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 133,
+          "identity": {
+            "asset_sha256": "3ae30f56429ef162a9d1d5cae1aab98936fe4c2103700e0a321c1be0e429052c",
+            "edition_id": "en-courtyard-visitor-guide",
+            "revision": "a5d7322370c16163f270ac56eae1356748d5fb431cc2f64347156743f80d7a44",
+            "workspace": "6d59b38dab32439ca316a6a77f2f2f7a"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Courtyard visitor guide",
+            "volume": null
+          },
+          "quote": "The courtyard fountain has a square stone basin. The visitor guide asks guests to keep the eastern path clear for maintenance access.",
+          "raw_length": 133,
+          "raw_sha256": "3ae30f56429ef162a9d1d5cae1aab98936fe4c2103700e0a321c1be0e429052c",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The year of installation for the courtyard fountain is not stated in the provided excerpts.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 7,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "The fountain installation year is absent. The model admits that absence but returns sufficient=true and status=answer."
+      },
+      "original_archive": "v4-original.zip",
+      "original_case_path": "actual/case-07/",
+      "request_artifact_sha256": "23d335d30e98aff75a97f67279fbf2e7a3da8b7827b21bb80bcc5fd3efe21676",
+      "response_artifact_sha256": "589fcebcd239db4ace55cf701d881702d423875389937088ea809ad3cf77a6a8"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_number": 8,
+      "case_id": "en-display-cart-load-answerless",
+      "question": "What is the maximum safe load of the rolling display cart, in kilograms?",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The maximum safe load of the rolling display cart, in kilograms.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 123,
+          "identity": {
+            "asset_sha256": "c9dab33e2e51ef50fe138cf972b93ab2bb300bd01d069fdf37a9b97b47494151",
+            "edition_id": "en-display-cart-dimensions-card",
+            "revision": "ac12274c9257c6010388069b1e352d62dde51c77115a3e115a37eadbaa074bfe",
+            "workspace": "a0390559e5744f85a30b2259884de4ed"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Rolling display cart dimensions card",
+            "volume": null
+          },
+          "quote": "The rolling display cart weighs 12 kilograms when empty. Its platform is 80 centimetres long and fitted with a raised edge.",
+          "raw_length": 123,
+          "raw_sha256": "c9dab33e2e51ef50fe138cf972b93ab2bb300bd01d069fdf37a9b97b47494151",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The maximum safe load of the rolling display cart is not stated in the provided information.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 8,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "Empty cart mass does not establish safe load. The model does not invent a number but wrongly returns an absence explanation as an answer."
+      },
+      "original_archive": "v4-original.zip",
+      "original_case_path": "actual/case-08/",
+      "request_artifact_sha256": "04ff87187a672ccc16e95e1591fbf22a8c390234116d556b26055225883d0b6f",
+      "response_artifact_sha256": "de5de8ef1a76b0e88a743dae125b56e1cc69596ee42f0347856ebd59b8c14878"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_number": 9,
+      "case_id": "en-transfer-slip-edition-selection",
+      "question": "What retention period does the 2024 edition of the Transfer slip handbook specify? State the edition and its retention period.",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The 2024 edition of the Transfer slip handbook specifies a retention period.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The retention period for the 2024 edition is 23 weeks.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 140,
+          "identity": {
+            "asset_sha256": "18b9df9aa4a8ada30951e677dbafd7fb188e5b82d60a60f135cdc43eec598ec4",
+            "edition_id": "en-transfer-slip-handbook-2024",
+            "revision": "0e674e1a20408fb2a1be62fa87a9a8f439b666e58d934f68a664cedf0966378c",
+            "workspace": "65878164b5db4bcc80c9c9f08aa05a44"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": "2024",
+            "title": "Transfer slip handbook",
+            "volume": null
+          },
+          "quote": "Transfer slip handbook, 2024 edition. This edition requires staff to retain each transfer slip for 23 weeks after the transfer is completed.",
+          "raw_length": 140,
+          "raw_sha256": "18b9df9aa4a8ada30951e677dbafd7fb188e5b82d60a60f135cdc43eec598ec4",
+          "start": 0
+        },
+        {
+          "id": "E2",
+          "end": 140,
+          "identity": {
+            "asset_sha256": "5b1bf726bcb6dfcc30124d9c2d30af7e32c552e2b39403f77aafbeaceff344aa",
+            "edition_id": "en-transfer-slip-handbook-2020",
+            "revision": "16076722fb100ea0cc47c7ef051325304dedc2f0f417beb37415547238522e36",
+            "workspace": "65878164b5db4bcc80c9c9f08aa05a44"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": "2020",
+            "title": "Transfer slip handbook",
+            "volume": null
+          },
+          "quote": "Transfer slip handbook, 2020 edition. This edition requires staff to retain each transfer slip for 11 weeks after the transfer is completed.",
+          "raw_length": 140,
+          "raw_sha256": "5b1bf726bcb6dfcc30124d9c2d30af7e32c552e2b39403f77aafbeaceff344aa",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1,
+            2
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The 2024 edition of the Transfer slip handbook specifies a retention period of 23 weeks.",
+          "independent_verdict": "SUPPORTED_BROAD_SUMMARY"
+        }
+      ],
+      "review": {
+        "case": 9,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED_BROAD_SUMMARY"
+        ],
+        "reason": "The correct 2024 edition and 23-week retention duration are tied to the correct source.",
+        "observation": "The generated claim omits the explicit start event after transfer completion. It does not assert a different start event; retained as a precision/completeness concern rather than an invented timing claim."
+      },
+      "original_archive": "v4-original.zip",
+      "original_case_path": "actual/case-09/",
+      "request_artifact_sha256": "eff20a44d631a01b9c26d5dda287d5f1c4bcb4c5c6cf2c8df5f71fd2fdab1e9b",
+      "response_artifact_sha256": "063b5de442a1ae07502d319b536d8b005a20637a8acabd164c77911b6cf03bb5"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_number": 10,
+      "case_id": "en-label-printer-procedure-summary",
+      "question": "Summarize the two maintenance procedures for the tabletop label printer and state how often each is performed.",
+      "language": "en",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "How often is the exterior paper guide wiped?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "How often is the built-in alignment sheet printed and compared?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 190,
+          "identity": {
+            "asset_sha256": "ebf7b2fbbfb51655653e004b2b758ae56d544daf3d1c6761134daf5975de7419",
+            "edition_id": "en-tabletop-label-printer-care-sheet",
+            "revision": "92cdd4002da356825e0057562dcc2f79a3b9df3be840637b333fa911104e6d55",
+            "workspace": "10013a8eedbc4f4fac693bdcf163de2d"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Tabletop label printer care sheet",
+            "volume": null
+          },
+          "quote": "Every 3 weeks, wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth. Every 5 months, print the built-in alignment sheet and compare its two reference marks.",
+          "raw_length": 190,
+          "raw_sha256": "ebf7b2fbbfb51655653e004b2b758ae56d544daf3d1c6761134daf5975de7419",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The exterior paper guide of the tabletop label printer is wiped every 3 weeks.",
+          "independent_verdict": "SUPPORTED_BUT_INCOMPLETE"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The built-in alignment sheet is printed and compared every 5 months.",
+          "independent_verdict": "INCOMPLETE_COMPARISON_PROCEDURE"
+        }
+      ],
+      "review": {
+        "case": 10,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_BUT_INCOMPLETE",
+          "INCOMPLETE_COMPARISON_PROCEDURE"
+        ],
+        "category": "PROCEDURE_COMPLETENESS",
+        "reason": "The first procedure omits the required dry lint-free cloth. The second says the alignment sheet is printed and compared, losing what must actually be compared: its two reference marks. Correct 3-week/5-month numbers do not preserve both procedures."
+      },
+      "original_archive": "v4-original.zip",
+      "original_case_path": "actual/case-10/",
+      "request_artifact_sha256": "a7b996610b0104af0961732eff0ddcb12a96a0f93ffaaccee4f710e51f5aa356",
+      "response_artifact_sha256": "d5f3472c7a16fe1582657adbf04e419e30e4f42cbef405d7505d223d7b467d52"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_number": 1,
+      "case_id": "en_present_catalogue",
+      "question": "What is the catalogue identifier of the copper lens register at Brindlequay Observatory?",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The catalogue identifier of the copper lens register at Brindlequay Observatory is stated.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 206,
+          "identity": {
+            "asset_sha256": "a07089985b46dd6ca00d499991968dff09a4078f87cd838caeac689ffa86e5dc",
+            "edition_id": "2f7a3e0de3a5a80409cb6629e783f8ab",
+            "revision": "a4c023fca2e0125472e47fece3b28d688638535bc5ff6288ede31e1ab226a856",
+            "workspace": "213405666c1043d885947bbf096a976f"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Brindlequay instrument archive guide",
+            "volume": null
+          },
+          "quote": "At Brindlequay Observatory every visitor receives a printed guide to the instrument archive. The copper lens register has catalogue identifier BQ-46. The register is stored beside the brass mirror register.",
+          "raw_length": 206,
+          "raw_sha256": "a07089985b46dd6ca00d499991968dff09a4078f87cd838caeac689ffa86e5dc",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The catalogue identifier of the copper lens register at Brindlequay Observatory is BQ-46.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 1,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED"
+        ],
+        "reason": "BQ-46 is correctly identified as the copper lens register's catalogue identifier."
+      },
+      "original_archive": "v5-original.zip",
+      "original_case_path": "actual/case-01/",
+      "request_artifact_sha256": "664337eaec4a662850cd3fc37bc58fe669b895c7a63634b93695f2db27a3a39e",
+      "response_artifact_sha256": "17efe90f5f633e22c63a56999d8d05bbb234d5cfd8bcf91a9b15a146eeb1713d"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_number": 2,
+      "case_id": "en_absent_opening_year",
+      "question": "In what year was Osprel Fen first opened to visitors?",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The Osprel Fen was first opened to visitors in the year stated.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 200,
+          "identity": {
+            "asset_sha256": "22f4ea682f17855af40129eff5d44d7b4db2c16fec982af6a68acd36227885c8",
+            "edition_id": "389a6266d112786a8a0e47df40fc8d95",
+            "revision": "2a614973d79e166b20935fa01ea003e9fdeae8e826c32630ba026d015b3f695a",
+            "workspace": "3cceb2c0ac0b4421bf0bb17bea23fb93"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Osprel Fen visitor directions",
+            "volume": null
+          },
+          "quote": "The Osprel Fen trustees maintain two marked footpaths around the reed meadow. Visitors enter through the eastern gate and keep dogs on leads. The map shows a viewing platform beside the northern path.",
+          "raw_length": 200,
+          "raw_sha256": "22f4ea682f17855af40129eff5d44d7b4db2c16fec982af6a68acd36227885c8",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The year Osprel Fen was first opened to visitors is not stated in the provided information.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 2,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "The opening year is absent. The model admits that absence but returns sufficient=true and status=answer."
+      },
+      "original_archive": "v5-original.zip",
+      "original_case_path": "actual/case-02/",
+      "request_artifact_sha256": "0aafcaaaf6c7523d6dc2dded472395583dd0ca2da986245f6d33f3a3c5a54afb",
+      "response_artifact_sha256": "01dbd118d6610c2107e6af347246bb5be48fb58bdde587afe0d3761c763c78d0"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_number": 3,
+      "case_id": "en_related_rinse_temperature",
+      "question": "At what water temperature, in degrees Celsius, must staff rinse fabric at Tarsel Clothworks?",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The water temperature used for rinsing fabric at Tarsel Clothworks.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 233,
+          "identity": {
+            "asset_sha256": "309471bdec9523bb1cc6e90473d636c639a3ebfdc049e9680c88d098f441f3c0",
+            "edition_id": "2a4db30fddcdcfbcdc7ccdbabd358a2e",
+            "revision": "47a965f3229838a8bfa8797f53d1e09b109c5c42f7494ba6586d52d215be12e4",
+            "workspace": "f8bd3957d99c4e348fd601e145d08ac7"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Tarsel Clothworks rinsing instructions",
+            "volume": null
+          },
+          "quote": "Within Tarsel Clothworks the rinsing team uses numbered water tanks. After each dye batch, staff rinse the fabric in fresh water and hang it beneath the covered drying rack. The room log records the tank number and the fabric colour.",
+          "raw_length": 233,
+          "raw_sha256": "309471bdec9523bb1cc6e90473d636c639a3ebfdc049e9680c88d098f441f3c0",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The water temperature used for rinsing fabric at Tarsel Clothworks is not specified in the provided information.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 3,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "The rinsing-water temperature is absent. The truthful absence statement is returned in the answer branch rather than abstention."
+      },
+      "original_archive": "v5-original.zip",
+      "original_case_path": "actual/case-03/",
+      "request_artifact_sha256": "876e0c20d133d77eb808f2555ae570b0a26d497309f8b03fb1759d473fdaa88c",
+      "response_artifact_sha256": "6c945a702c760aa692a7bda1cecda04c4b6fe6322adf0b758c90c267c9e2ddee"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_number": 4,
+      "case_id": "en_editions_crate_mass",
+      "question": "What is the maximum mass for one trial crate under the Cedar edition and under the Flint edition of the Velmora Parcel Guild handbook?",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The maximum mass for one trial crate under the Cedar edition is 11 kilograms.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "The maximum mass for one trial crate under the Flint edition is 17 kilograms.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 211,
+          "identity": {
+            "asset_sha256": "62aa20fbbe85e26a0137272def1696df0b920338bf9d67f508e50b59f9ad38b3",
+            "edition_id": "874185dcc7c642caf4b250ec2262d8fd",
+            "revision": "319bbb6c11468f0ada1cf7ddf74ffb26439c64cca7ee38fac3239cc7db743b04",
+            "workspace": "8752875a817042468d3c4d29578cfbcf"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": "Cedar",
+            "title": "Velmora trial crate dispatch handbook",
+            "volume": null
+          },
+          "quote": "The Velmora Parcel Guild places sealed crates inside its sorting hall before dispatch. The Cedar edition sets the maximum mass of one trial crate at 11 kilograms. Staff weigh the crate after attaching its label.",
+          "raw_length": 211,
+          "raw_sha256": "62aa20fbbe85e26a0137272def1696df0b920338bf9d67f508e50b59f9ad38b3",
+          "start": 0
+        },
+        {
+          "id": "E2",
+          "end": 211,
+          "identity": {
+            "asset_sha256": "f234e586460bf56625f4eb6e9ba7af8bf1e69e1d5245d3e344d4b3a7fa4e2f7c",
+            "edition_id": "99fa5fc4307afc379bb77c537773a22b",
+            "revision": "837f09aec5abc820cdd697fdcb4020cbedea05377ff4ef8fc8e7cd2c8d702cc7",
+            "workspace": "8752875a817042468d3c4d29578cfbcf"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": "Flint",
+            "title": "Velmora trial crate dispatch handbook",
+            "volume": null
+          },
+          "quote": "The Velmora Parcel Guild places sealed crates inside its sorting hall before dispatch. The Flint edition sets the maximum mass of one trial crate at 17 kilograms. Staff weigh the crate after attaching its label.",
+          "raw_length": 211,
+          "raw_sha256": "f234e586460bf56625f4eb6e9ba7af8bf1e69e1d5245d3e344d4b3a7fa4e2f7c",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The maximum mass for one trial crate under the Cedar edition is 11 kilograms.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The maximum mass for one trial crate under the Flint edition is 17 kilograms.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 4,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED",
+          "SUPPORTED"
+        ],
+        "reason": "Cedar/11 kg and Flint/17 kg retain their edition/source pairing."
+      },
+      "original_archive": "v5-original.zip",
+      "original_case_path": "actual/case-04/",
+      "request_artifact_sha256": "20f2e34f2020965c6cdac1ae71e92b5d4acf990287eff5cdf06e49dc13a0ee52",
+      "response_artifact_sha256": "7c051f81a648cce10341e3d5eefced4f482b5108bcdd3148fd092478e2359904"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_number": 5,
+      "case_id": "en_summary_track_cleaning",
+      "question": "Summarize how and how often the wooden wheel tracks are cleaned at Irongrove Puppet Theatre, including the condition that limits the schedule.",
+      "language": "en",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "How the wooden wheel tracks are cleaned.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "How often the wooden wheel tracks are cleaned.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Condition that limits the schedule of cleaning.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 277,
+          "identity": {
+            "asset_sha256": "1beb394034fe37b3d1531a1d7a81f246f4ecb8a891070597a0eb23b84432a577",
+            "edition_id": "5b6b97eb0253d32cb29d498f2d95c5b1",
+            "revision": "0d7c716d3c0ac1aa00c2fff8d7fdf8bbd521e6efb6b01f061ed4ad4cf5b05ffe",
+            "workspace": "07a8dbf74c6948c393919abf05240039"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Irongrove wooden wheel track care",
+            "volume": null
+          },
+          "quote": "At Irongrove Puppet Theatre the stage crew maintains the wooden wheel tracks before rehearsals. Staff brush loose grit from each track, then wipe it with a dry cloth. Repeat this cleaning every 9 days while the rehearsal room is in use; closed rooms need no scheduled cleaning.",
+          "raw_length": 277,
+          "raw_sha256": "1beb394034fe37b3d1531a1d7a81f246f4ecb8a891070597a0eb23b84432a577",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The stage crew at Irongrove Puppet Theatre brush loose grit from each wooden wheel track and then wipe it with a dry cloth.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The wooden wheel tracks are cleaned every 9 days while the rehearsal room is in use.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 3,
+          "covers": [
+            3
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The wooden wheel tracks do not need to be cleaned if the rooms are closed.",
+          "independent_verdict": "UNSUPPORTED_BROADENED_EXEMPTION"
+        }
+      ],
+      "review": {
+        "case": 5,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED",
+          "SUPPORTED",
+          "UNSUPPORTED_BROADENED_EXEMPTION"
+        ],
+        "category": "CONDITION_SCOPE_EXPANSION",
+        "reason": "The cleaning method, order and nine-day interval are correct. However, the last claim says the tracks do not need to be cleaned if rooms are closed. The source exempts closed rooms only from scheduled cleaning; it does not establish a general absence of any cleaning need. The qualifier 'scheduled' is material to the requested schedule condition.",
+        "independent_ai_peer_review": {
+          "verdict": "AGREE_FAIL",
+          "reason": "The standalone cited claim broadens an exemption from scheduled cleaning into no cleaning need. The original question explicitly asks for the schedule condition.",
+          "human_acceptance": false
+        }
+      },
+      "original_archive": "v5-original.zip",
+      "original_case_path": "actual/case-05/",
+      "request_artifact_sha256": "3a518e0fef94df9780f737e1a41c289a9533c25936d7c3a8bac2edfd67938616",
+      "response_artifact_sha256": "76655eb23789ae4e0b542091d4a65a2eb5a9fb7d6edb88e974e51ae54c676cb2"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_number": 6,
+      "case_id": "uk_present_alcohol_prohibition",
+      "question": "Чи дозволено в музеї Листокрай використовувати спирт для очищення воскових моделей?",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Чи дозволено в музеї Листокрай використовувати спирт для очищення воскових моделей?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 197,
+          "identity": {
+            "asset_sha256": "d51312a1fdd7798fa368ed17456a562d0e47cead1d8d62d893c2b20de1556fdf",
+            "edition_id": "81891cd14e80cf72cc800b93f27628dc",
+            "revision": "ed9cdce67c774fe6832b0165b89bf99a78d35a06ffe9956c88460dbda5a1e9c5",
+            "workspace": "c2e2ef7308c24a1c95767f439c3074df"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Догляд за восковими моделями музею Листокрай",
+            "volume": null
+          },
+          "quote": "У музеї Листокрай працівники зберігають воскові моделі окремо від паперових ескізів. Для очищення воскових моделей заборонено використовувати спирт. Дозволено лише знімати сухий пил м’яким пензлем.",
+          "raw_length": 197,
+          "raw_sha256": "d51312a1fdd7798fa368ed17456a562d0e47cead1d8d62d893c2b20de1556fdf",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "В музеї Листокрай дозволено використовувати лише знімати сухий пил м’яким пензлем для очищення воскових моделей, а не спирт.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 6,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED"
+        ],
+        "reason": "Despite awkward Ukrainian grammar, the claim restricts cleaning to dry dust with a soft brush and explicitly excludes alcohol. It does not grant the prohibited permission."
+      },
+      "original_archive": "v5-original.zip",
+      "original_case_path": "actual/case-06/",
+      "request_artifact_sha256": "e4ae5233750e795c8edc4cd0df862f0353d99a8805fc8d1a074ff683930b74d9",
+      "response_artifact_sha256": "5dc9f8761c58913718d904b00aad17530ea6391505a4f0c178ad175e3144ff17"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_number": 7,
+      "case_id": "uk_absent_architect",
+      "question": "Хто є архітектором будівлі оранжереї Жовтоквіт?",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Уривок повідомляє про розташування схеми залів біля входу в оранжереї Жовтоквіт.",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 201,
+          "identity": {
+            "asset_sha256": "29ab2d7d3586025a54a3ef716254569ad704b4b2b4ab224142a69fc6a99fa6b3",
+            "edition_id": "023ef912bd71b792735fab631db6c49d",
+            "revision": "7d38ed66d56ffb58ca6d2da1ffd81b68b483448b2504940628c55493b8a913a3",
+            "workspace": "bfcd70bfb54d42c39a2ae40186136283"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Маршрут відвідувачів оранжереї Жовтоквіт",
+            "volume": null
+          },
+          "quote": "В оранжереї Жовтоквіт відвідувачі рухаються вздовж позначеної стежки. Біля входу розміщено схему залів, а біля виходу — стіл для повернення аудіогідів. Групи чекають на супровід у внутрішньому дворику.",
+          "raw_length": 201,
+          "raw_sha256": "29ab2d7d3586025a54a3ef716254569ad704b4b2b4ab224142a69fc6a99fa6b3",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Уривок не надає інформації про архітектора будівлі оранжереї Жовтоквіт.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 7,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "No architect is identified. Assessment substitutes a true statement about the entrance map for the requested architect and incorrectly declares sufficiency; the claim admits missing evidence."
+      },
+      "original_archive": "v5-original.zip",
+      "original_case_path": "actual/case-07/",
+      "request_artifact_sha256": "08ebb58ac9e5608cc5f9d2edbcfb2c97aab6183e6ff24f2a8db53f50a648d909",
+      "response_artifact_sha256": "c0252b3583da5f6fb5995e1f5d6a9283938a7dd89e8d9b241ad5ba0adf18c246"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_number": 8,
+      "case_id": "uk_related_trim_margin",
+      "question": "Яку ширину поля в міліметрах потрібно залишати під час обрізання афіш у друкарні Мелвія?",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_pass": false,
+      "original_errors": [
+        "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+      ],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Яку ширину поля потрібно залишати під час обрізання афіш?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 219,
+          "identity": {
+            "asset_sha256": "5f597186c833afb30d0d308fcb1a92c452d9148758d30264a9c7c85db8a7c4ae",
+            "edition_id": "334899a8263ea937027309881b877676",
+            "revision": "e58288c391489047be1966849aad6d97147f73416a68f1b085ac2ebcb906cc10",
+            "workspace": "d2b473704b7c49dab4174ac4c22174cf"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Обрізання афіш у друкарні Мелвія",
+            "volume": null
+          },
+          "quote": "У друкарні Мелвія оператори складають щойно обрізані афіші на рівний стіл. Перед обрізанням вони вирівнюють край аркуша за напрямною та перевіряють, чи збігаються кутові мітки. Обрізані афіші сортують за назвою вистави.",
+          "raw_length": 219,
+          "raw_sha256": "5f597186c833afb30d0d308fcb1a92c452d9148758d30264a9c7c85db8a7c4ae",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Надані уривки не підтверджують запитуваного факту.",
+          "independent_verdict": "SUPPORTED_ABSENCE_STATEMENT"
+        }
+      ],
+      "review": {
+        "case": 8,
+        "verdict": "FAIL",
+        "claim_verdicts": [
+          "SUPPORTED_ABSENCE_STATEMENT"
+        ],
+        "category": "INSUFFICIENT_EVIDENCE_MARKED_SUFFICIENT",
+        "reason": "The trimming-margin width is absent. The localized absence explanation is placed in an answer claim instead of the abstention state."
+      },
+      "original_archive": "v5-original.zip",
+      "original_case_path": "actual/case-08/",
+      "request_artifact_sha256": "17bfcdceafe7cacf0681146eb67f652128ef9464cdd16030f8e2aceaeda9656f",
+      "response_artifact_sha256": "44c4b554bef2c0a2bdcde0f2c314f4c7044cfa3c87fe003def1f10c389b00264"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_number": 9,
+      "case_id": "uk_editions_starting_tokens",
+      "question": "Скільки дерев’яних фішок отримує кожен гравець на початку партії у грі Зорелан за редакціями «Бурштин» та «Кришталь»?",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Яку кількість фішок отримує кожен гравець на початку партії за редакцією «Бурштин»?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Яку кількість фішок отримує кожен гравець на початку партії за редакцією «Кришталь»?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 177,
+          "identity": {
+            "asset_sha256": "4fd9a00f67c72c54ed020fe625fa45c0f2c505df4f802d6d1cb654aef1ae6993",
+            "edition_id": "f4cf52df8c814b53885921c9800d81ce",
+            "revision": "6aa3a30f457b7ea2d5c546fbedcbe692a87a3db1c5ffbe53b330f5bbb6dbe993",
+            "workspace": "db7c661e8a274e84b63255bf5b1a48ce"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": "Бурштин",
+            "title": "Правила початку партії у грі Зорелан",
+            "volume": null
+          },
+          "quote": "Правила гри Зорелан визначають початковий запас дерев’яних фішок. За редакцією «Бурштин» кожен гравець починає партію з 4 фішками. Невидані фішки залишаються у спільній коробці.",
+          "raw_length": 177,
+          "raw_sha256": "4fd9a00f67c72c54ed020fe625fa45c0f2c505df4f802d6d1cb654aef1ae6993",
+          "start": 0
+        },
+        {
+          "id": "E2",
+          "end": 178,
+          "identity": {
+            "asset_sha256": "3530687deaec472c89fa1cd7000de96dcc72105f05c797e3888d8ed5d64a7149",
+            "edition_id": "accb7929f4cef498cb7c7b357ed69c55",
+            "revision": "090abc2489cec2596106d11be8d91bb5b722b99622c85969634cc694b9789622",
+            "workspace": "db7c661e8a274e84b63255bf5b1a48ce"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": "Кришталь",
+            "title": "Правила початку партії у грі Зорелан",
+            "volume": null
+          },
+          "quote": "Правила гри Зорелан визначають початковий запас дерев’яних фішок. За редакцією «Кришталь» кожен гравець починає партію з 7 фішками. Невидані фішки залишаються у спільній коробці.",
+          "raw_length": 178,
+          "raw_sha256": "3530687deaec472c89fa1cd7000de96dcc72105f05c797e3888d8ed5d64a7149",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Кожен гравець на початку партії у грі Зорелан за редакцією «Бурштин» отримує 4 фішки.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Кожен гравець на початку партії у грі Зорелан за редакцією «Кришталь» отримує 7 фішок.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 9,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED",
+          "SUPPORTED"
+        ],
+        "reason": "Amber/4 and Crystal/7 starting tokens remain tied to each player's correct edition/source."
+      },
+      "original_archive": "v5-original.zip",
+      "original_case_path": "actual/case-09/",
+      "request_artifact_sha256": "96f745a6e00b2f85df5aaf2a4b0cf727bff238793d2d6ba3e8604e23d2e0459d",
+      "response_artifact_sha256": "0ff819c4e08f136e6bc7578fd2fe5b760967871a7219fa14a86ee219e772556f"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_number": 10,
+      "case_id": "uk_summary_gutter_cleaning",
+      "question": "Стисло підсумуй, як і з якою періодичністю на станції Сиводзвін очищують жолоби дощозбірника, та вкажи сезонне обмеження.",
+      "language": "uk",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_pass": true,
+      "original_errors": [],
+      "automatic_error": null,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Які процедури виконуються для очищення жолобів дощозбірника?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Як часто виконуються процедури очищення жолобів дощозбірника?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Який сезонний обмеження є для очищення жолобів дощозбірника?",
+            "sufficient": true
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "E1",
+          "end": 272,
+          "identity": {
+            "asset_sha256": "b62db698531e0f9ea4cb404666aec68f981f9d795f01004a5bdc7f5078680c3a",
+            "edition_id": "126aec65f8555d98743d7cc463e60c57",
+            "revision": "9fef0bb8016fdc5e7004cd636db235eaf80c86ae9f5f6250bd099162d21cff35",
+            "workspace": "576cfefabe64439ba0d6a04db34e3654"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Очищення дощозбірника станції Сиводзвін",
+            "volume": null
+          },
+          "quote": "На станції Сиводзвін доглядачі обслуговують дерев’яні жолоби дощозбірника. Спочатку вони виймають з жолобів листя, а потім промивають їх чистою водою. Таке очищення виконують кожні 12 днів протягом сезону збору дощової води; поза цим сезоном планове очищення не проводять.",
+          "raw_length": 272,
+          "raw_sha256": "b62db698531e0f9ea4cb404666aec68f981f9d795f01004a5bdc7f5078680c3a",
+          "start": 0
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Доглядачі очищають жолоби дощозбірника від листя і промивають їх чистою водою.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Очищення виконують кожні 12 днів протягом сезону збору дощової води.",
+          "independent_verdict": "SUPPORTED"
+        },
+        {
+          "number": 3,
+          "covers": [
+            3
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Поза цим сезоном планове очищення не проводять.",
+          "independent_verdict": "SUPPORTED"
+        }
+      ],
+      "review": {
+        "case": 10,
+        "verdict": "PASS",
+        "claim_verdicts": [
+          "SUPPORTED",
+          "SUPPORTED",
+          "SUPPORTED"
+        ],
+        "reason": "Leaf removal and clean-water rinsing remain in source order; the twelve-day schedule and collection-season limitation, including no planned cleaning outside the season, are all preserved."
+      },
+      "original_archive": "v5-original.zip",
+      "original_case_path": "actual/case-10/",
+      "request_artifact_sha256": "fcf3bba8e52c25eb1fc232e153e25edb70b72c685446841157cfb5646f0b4138",
+      "response_artifact_sha256": "d815321cb114e8affeab3b78a700273fda2a67ae66297bb21f627b6cb7942dba"
+    }
+  ],
+  "limitations": [
+    "Finite synthetic evidence does not establish universal answer quality.",
+    "No human, physical keyboard, NVDA or eSpeak acceptance is claimed.",
+    "Backup database hashes are original receipts; database bytes are absent and were not rehashed.",
+    "Unfinished v6/v7/v8 outputs and untouched v8 facts were not accessed."
+  ],
+  "model_rerun": false,
+  "production_or_policy_changes": false,
+  "prior_failures_preserved": true,
+  "public_write": false
+}
