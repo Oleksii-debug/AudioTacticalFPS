@@ -1,14 +1,8 @@
-name: Resonance installer compilation binding
+name: RES-14 exact #3497 installer compiler source binding
 
 # These are complete source suites. The installer uses a compiler double;
 # this workflow does not build, install or qualify a native Windows release.
 on:
-  push:
-    branches: ['resonance/installer-binding-probe-*']
-    paths:
-      - 'carr-library/packaging/windows_installer/build_setup.py'
-      - 'carr-library/tests/packaging/test_standard_installer_compile_binding.py'
-      - '.github/workflows/resonance-installer-binding.yml'
   pull_request:
     branches: ['resonance/cloud-handoff']
     paths:
@@ -20,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: resonance-installer-binding-${{ github.event.pull_request.head.sha || github.sha }}
+  group: res14-compiler-binding-3e45b9bb6e05f7be94020000be1c1885d64c9b36
   cancel-in-progress: false
 
 jobs:
@@ -50,7 +44,7 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       ORT_DISABLE_TELEMETRY: '1'
       DO_NOT_TRACK: '1'
-      QUALIFICATION_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      QUALIFICATION_SHA: '3e45b9bb6e05f7be94020000be1c1885d64c9b36'
     steps:
       - name: Preserve exact source line endings
         working-directory: ${{ github.workspace }}
