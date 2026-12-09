@@ -216,12 +216,15 @@ def load_selections(raw, fixture, docs, queries):
 
 
 def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None, minimum_prominence=None,
-             diagnostic_numeric_evidence=False, minimum_query_similarity=None, selection_raw=None):
+             diagnostic_numeric_evidence=False, minimum_query_similarity=None, selection_raw=None,
+             diagnostic_scores=False):
     _validate_k(k)
     if type(thematic_only) is not bool or thematic_only != (model_dir is None):
         raise ValueError('Choose exactly one evaluation mode: local model or thematic only.')
     if type(diagnostic_numeric_evidence) is not bool or (diagnostic_numeric_evidence and thematic_only):
         raise ValueError('Diagnostic numeric evidence requires a local model.')
+    if type(diagnostic_scores) is not bool or (diagnostic_scores and thematic_only):
+        raise ValueError('Diagnostic score observation requires a local model.')
     if minimum_similarity is not None and (thematic_only
             or type(minimum_similarity) not in (int, float)
             or not 0 <= minimum_similarity <= 1):
@@ -318,7 +321,18 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                 statuses = []
                 observe_rank = (patch.object(ranker, 'rank', wraps=ranker.rank)
                                 if ranker is not None else nullcontext(None))
-                with observe_rank as real_rank:
+                observed_scores = []
+                observe_scores = nullcontext()
+                if diagnostic_scores and mode == 'semantic':
+                    score_sources = semantic.cosine_scores
+
+                    def capture_scores(*args):
+                        scored = score_sources(*args)
+                        observed_scores.extend(scored)
+                        return scored
+
+                    observe_scores = patch.object(semantic, 'cosine_scores', side_effect=capture_scores)
+                with observe_rank as real_rank, observe_scores:
                     started = perf_counter()
                     selected = selections[index] if selections is not None else None
                     selection = {} if selected is None else {'edition_id': edition_by_identity[selected]}
@@ -339,6 +353,12 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                        **score(ranked, relevant, k)}
                 if mode == 'semantic':
                     row['cache'] = dict(ranker.cache_statistics)
+                    if diagnostic_scores:
+                        if not 0 < len(observed_scores) <= 500:
+                            raise RuntimeError('Actual semantic score observation missing or unbounded.')
+                        row['diagnostic_window_cosines'] = [
+                            {'document_ordinal': document_ordinals[by_edition[key[1]]],
+                             'cosine': value} for key, value in observed_scores]
                 cases[mode].append(row)
         # Recheck the actual approved bundle after the final query, only if used.
         model_id = None
@@ -392,6 +412,8 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
     if ranker is not None and getattr(ranker, 'minimum_query_similarity', None) is not None:
         report['runtime_profile']['minimum_query_similarity'] = ranker.minimum_query_similarity
         report['runtime_profile']['diagnostic_query_similarity_override'] = minimum_query_similarity is not None
+    if diagnostic_scores:
+        report['runtime_profile']['diagnostic_score_observation'] = True
     if selections is not None:
         report['selection_sha256'] = sha256(selection_raw).hexdigest()
         report['selected_edition_ordinals'] = [document_ordinals[key] if key is not None else None
@@ -416,6 +438,8 @@ def main():
                         help='Explicit selected-edition sidecar bound to the exact fixture; no inferred scopes')
     parser.add_argument('--diagnostic-numeric-evidence', action='store_true',
                         help='Opt-in same-work promotion inside the first k editions; no change to default')
+    parser.add_argument('--diagnostic-scores', action='store_true',
+                        help='Observe actual model window cosines without changing ranking')
     args = parser.parse_args()
     if args.diagnostic_numeric_evidence and args.thematic_only:
         parser.error('--diagnostic-numeric-evidence requires --model-dir')
@@ -426,6 +450,10 @@ def main():
             or not 0 <= args.minimum_prominence <= 2):
         parser.error('--minimum-prominence requires --model-dir and a finite number from 0 to 2')
     diagnostic = {} if args.minimum_prominence is None else {'minimum_prominence': args.minimum_prominence}
+    if args.diagnostic_scores:
+        if args.thematic_only:
+            parser.error('--diagnostic-scores requires --model-dir')
+        diagnostic['diagnostic_scores'] = True
     if args.minimum_query_similarity is not None:
         if args.thematic_only or not 0 <= args.minimum_query_similarity <= 1:
             parser.error('--minimum-query-similarity requires --model-dir and a finite number from 0 to 1')

@@ -248,7 +248,13 @@ jobs:
           & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture $fixture --report $report | Tee-Object $audit
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
+    - name: Apply frozen legacy topic regression gate before independent cohort
+      timeout-minutes: 3
+      run: |
+        & $env:CARR_SOURCE_PYTHON -B scripts/qualify_legacy_retrieval.py --reports res11-model-results --output res11-model-results/legacy-topic-gate.json | Tee-Object res11-model-results/legacy-topic-gate-log.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Verify native outbound rules remained active through actual evaluation
+      if: always()
       timeout-minutes: 3
       run: |
         $ErrorActionPreference = 'Stop'
@@ -289,7 +295,7 @@ jobs:
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         $identity = @'
         import hashlib, json, os, pathlib, subprocess
-        from carr_library.semantic import APPROVED_MANIFEST
+        from carr_library.semantic import APPROVED_MANIFEST, DEFAULT_QUERY_SIMILARITY
         from carr_library.semantic_cache import model_identity
         root = pathlib.Path('.')
         source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
@@ -305,6 +311,7 @@ jobs:
             profile = report['runtime_profile']
             assert profile['requested_provider'] == 'CPUExecutionProvider' and profile['threads'] == 2
             assert profile['minimum_similarity'] == 0.25 and profile['diagnostic_threshold_override'] is False
+            assert profile['minimum_query_similarity'] == DEFAULT_QUERY_SIMILARITY and profile['diagnostic_query_similarity_override'] is False
             assert profile['minimum_prominence'] is None
             for module, expected in report['module_sha256'].items():
                 path = root.joinpath('src', *module.split('.')).with_suffix('.py')

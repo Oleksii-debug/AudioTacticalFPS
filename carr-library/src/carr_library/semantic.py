@@ -104,10 +104,22 @@ def validate_query_similarity(value):
         raise ValueError('Invalid query similarity threshold.')
 
 
+# Selected before independent qualification by the fixed calibration protocol.
+# Run 48309094676, source a837ebb94368192db416858d73579d952f16be1f.
+# This profile is a retrieval candidate; it is not answerability verification.
+DEFAULT_QUERY_SIMILARITY = 0.40
+
+
+def cosine_scores(query_vector, keys, document_vectors):
+    """The unchanged normalized dot product, separated for calibration observation."""
+    return [(key, math.fsum(a * b for a, b in zip(query_vector, vector)))
+            for key, vector in zip(keys, document_vectors)]
+
+
 class OfflineSemanticRanker:
     """Pinned FastEmbed CPU inference, with complete token coverage checks."""
     def __init__(self, directory, manifest=None, *, minimum_similarity=0.25,
-                 minimum_query_similarity=None):
+                 minimum_query_similarity=DEFAULT_QUERY_SIMILARITY):
         if (type(minimum_similarity) not in (int, float)
                 or not 0 <= minimum_similarity <= 1):
             raise ValueError('Invalid similarity threshold.')
@@ -254,8 +266,7 @@ class OfflineSemanticRanker:
                 check()
                 self.cache_statistics['available'] = cache.available
         query_vector, *document_vectors = embeddings
-        scored = [(key, math.fsum(a * b for a, b in zip(query_vector, vector)))
-                  for key, vector in zip(keys, document_vectors)]
+        scored = cosine_scores(query_vector, keys, document_vectors)
         check()
         # A low-scoring unrelated query can otherwise return many weak hits.
         # Require one anchor in this authorized source scope when an independently

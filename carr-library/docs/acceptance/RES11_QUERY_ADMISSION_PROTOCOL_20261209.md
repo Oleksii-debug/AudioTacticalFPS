@@ -1,7 +1,7 @@
 # Plan 6: source discovery and query admission
 
-Status at protocol authoring: **candidate implementation; actual calibration and
-independent qualification NOT_RUN**. This document fixes the method before the
+Status: **actual calibration completed; candidate .40 frozen; independent
+qualification NOT_RUN**. This document fixes the method before the
 new independent cohort is exposed to its implementer. It changes no legacy
 fixture or acceptance threshold and makes no D12-B DONE claim.
 
@@ -33,8 +33,9 @@ IDs, gold labels, median background score or corpus-size exception. It is not an
 answerability detector or calibrated probability. Strict lexical matching stays
 available under the existing hybrid contract.
 
-The source default is unchanged until real calibration fixes a candidate value
-and independent qualification accepts that exact profile.
+The candidate source default is .40 after real calibration. Production acceptance
+still requires the frozen legacy gate and independent qualification of that exact
+profile. The original .25 per-window cutoff remains unchanged.
 
 ## Frozen calibration method
 
@@ -52,6 +53,31 @@ positive rate, then maximize precision@k, then choose the smallest floor. This
 loss allowance is a calibration constraint, not a new product acceptance limit.
 The selected value must be frozen before examining or executing the new
 independent acceptance cohort. A failed holdout is not used to select a new value.
+
+### Actual calibration and frozen candidate
+
+Run `48309094676`, job `148321168721`, source
+`a837ebb94368192db416858d73579d952f16be1f` executed all nine fixed choices with
+the approved local model. The selector chose **.40**. Calibration recall and MRR
+both stayed 1.0; negative queries with results fell from 10/12 to 7/12. At .45,
+one of twelve positives was lost, exceeding the predeclared loss allowance.
+These observations do not constitute accepted retrieval quality. The complete
+calibration artifact is `16287273398`, ZIP SHA256
+`701c0130fdb33a9a260789e41ee350ec7998fd97dbed9e488a99a57b5796e6e5`.
+
+The next run observes actual per-window cosine values on the same old calibration
+fixture through the unchanged dot-product function. This opt-in observation
+does not alter scores, ordering or admission, and is absent from ordinary
+evaluation receipts. It can supply evidence for a principled confidence remedy
+if the absolute gate fails regression; no new-cohort data is consumed.
+
+`scripts/qualify_legacy_retrieval.py` requires all five original receipts and
+the immutable #3606 reference. It recomputes receipt arithmetic, requires the
+ordinary frozen profile and identical paired-axis ranking, then applies the
+integrator's predeclared .05 overall/per-language recall/MRR loss bounds, .25
+per-topic-axis FPR bound, and .10 pooled-topic FPR bound. It writes the full
+decision before failing the job. A failed gate prevents independent-cohort
+execution; all five original reports and original answer failures remain saved.
 
 The Windows qualification workflow keeps the original five evaluations and
 process-scoped outbound firewall assertions before and after calibration and

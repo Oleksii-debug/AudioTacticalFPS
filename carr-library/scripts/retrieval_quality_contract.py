@@ -104,7 +104,7 @@ def audit(raw, report, *, label_intent, selection_raw=None):
             'overall': aggregate(rows),
             'by_language': {language: aggregate([row for row in rows if row['language'] == language])
                             for language in sorted({q[0] for q in queries})},
-            'selected_edition': {'status': 'PASS' if scoped else 'NOT_EXERCISED',
+            'selected_edition': {'status': 'SCOPE_MATCH' if scoped else 'NOT_EXERCISED',
                                  'scope_violations': 0, 'metrics': aggregate(scoped)},
             'cases': rows,
         }

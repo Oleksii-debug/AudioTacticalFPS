@@ -2,6 +2,8 @@
 from hashlib import sha256
 import math
 from pathlib import Path
+import inspect
+from copy import deepcopy
 import sys
 from types import SimpleNamespace
 
@@ -11,6 +13,7 @@ from carr_library import semantic
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
 import calibrate_query_admission as calibration
 import evaluate_retrieval as evaluation
+import qualify_legacy_retrieval as legacy
 
 
 def ranker(scores):
@@ -65,6 +68,29 @@ def test_exact_boundary_is_inclusive():
     assert obj.rank('query', candidates) == ['0']
 
 
+def test_product_default_is_the_predeclared_calibration_selection():
+    signature = inspect.signature(semantic.OfflineSemanticRanker)
+    assert signature.parameters['minimum_query_similarity'].default == .40
+    assert semantic.DEFAULT_QUERY_SIMILARITY == .40
+    assert signature.parameters['minimum_similarity'].default == .25
+
+
+def test_cosine_observation_preserves_actual_rank_order_and_values(monkeypatch):
+    obj, candidates = ranker([.4, .2, .8])
+    original = semantic.cosine_scores
+    observed = []
+
+    def record(*args):
+        scores = original(*args)
+        observed.extend(scores)
+        return scores
+
+    monkeypatch.setattr(semantic, 'cosine_scores', record)
+    assert obj.rank('query', candidates) == ['2', '0']
+    assert [key for key, _ in observed] == ['0', '1', '2']
+    assert [value for _, value in observed] == pytest.approx([.4, .2, .8])
+
+
 @pytest.mark.parametrize('value', [True, -0.1, 1.1, '0.4', float('nan'), float('inf')],
                          ids=['bool', 'negative', 'large', 'str', 'nan', 'inf'])
 def test_invalid_query_floor_refused_before_model_loading_and_inference(monkeypatch, value):
@@ -108,6 +134,7 @@ def test_calibration_only_changes_query_gate_and_does_not_reselect_on_other_data
                     semantic_status='EXECUTED', runtime_profile=dict(
                         minimum_similarity=.25, diagnostic_threshold_override=False,
                         minimum_query_similarity=floor, diagnostic_query_similarity_override=True,
+                        diagnostic_score_observation=True,
                         minimum_prominence=None, diagnostic_numeric_evidence=False,
                         requested_provider='CPUExecutionProvider', threads=2),
                     source_evidence={'semantic': {'status': 'PASS', 'verified_hits': 24}},
@@ -117,7 +144,8 @@ def test_calibration_only_changes_query_gate_and_does_not_reselect_on_other_data
     monkeypatch.setattr(calibration, 'evaluate', measured)
     monkeypatch.setattr(calibration, 'verify', lambda *_: None)
     result = calibration.run(raw, Path('unused'), 5)
-    assert calls == [(raw, Path('unused'), 5, {'minimum_query_similarity': floor})
+    assert calls == [(raw, Path('unused'), 5, {'minimum_query_similarity': floor,
+                                             'diagnostic_scores': True})
                      for floor in calibration.GRID]
     assert result['selected_query_similarity'] == .40
     assert result['selection_scope'] == 'CALIBRATION_ONLY_NO_HOLDOUT_INPUT'
@@ -131,3 +159,78 @@ def test_invalid_query_floor_cli_rejected_before_io(monkeypatch):
     with pytest.raises(SystemExit) as exc:
         evaluation.main()
     assert exc.value.code == 2
+
+
+def reference():
+    return legacy.load_reference((Path(__file__).parent /
+        'fixtures/res11_qualified_3606_reference.json').read_bytes())
+
+
+def candidate(reference, *, negative_axis=None):
+    rows = deepcopy(reference['axes'])
+    for axis in legacy.TOPIC_AXES:
+        for row in (rows[axis]['overall'], *rows[axis]['by_language'].values()):
+            row['negative_false_positive_rate'] = 0.
+    if negative_axis:
+        rows[negative_axis]['overall']['negative_false_positive_rate'] = (
+            1 / rows[negative_axis]['overall']['negative_queries'])
+    return rows
+
+
+def test_original_qualified_baseline_still_fails_new_topic_gate():
+    ref = reference()
+    result = legacy.assess(ref['axes'], ref)
+    assert result['status'] == 'FAIL'
+    assert result['pooled_topic_negative_queries_with_results'] == 6
+    assert result['pooled_topic_negative_queries'] == 18
+    assert result['independent_cohort'] == 'NOT_RUN'
+    assert result['d12_b_acceptance'] == 'NOT_DECIDED'
+    assert result['all_original_axes']['holdout-answer']['overall']['negative_false_positive_rate'] == .625
+
+
+def test_topic_gate_preserves_answer_failures_and_exact_query_weighting():
+    ref = reference()
+    rows = candidate(ref, negative_axis='gold')
+    result = legacy.assess(rows, ref)
+    assert result['status'] == 'PASS'
+    assert result['pooled_topic_negative_false_positive_rate'] == pytest.approx(1 / 18)
+    assert result['all_original_axes']['frozen-answer']['overall']['negative_false_positive_rate'] == .5
+    rows['holdout-topic']['overall']['negative_false_positive_rate'] = 1 / 8
+    result = legacy.assess(rows, ref)
+    assert result['status'] == 'FAIL'
+    assert {row['axis'] for row in result['failures']} == {'pooled-topic'}
+
+
+def test_topic_gate_enforces_per_language_loss_even_when_overall_is_unchanged():
+    ref = reference()
+    rows = candidate(ref)
+    rows['gold']['by_language']['uk']['recall'] -= .05
+    assert legacy.assess(rows, ref)['status'] == 'PASS'
+    rows['gold']['by_language']['uk']['recall'] -= .000001
+    result = legacy.assess(rows, ref)
+    assert result['status'] == 'FAIL'
+    assert result['failures'][0]['language'] == 'uk'
+
+
+def test_reference_cannot_silently_change_counts_or_thresholds():
+    with pytest.raises(ValueError, match='reference and frozen limits changed'):
+        legacy.load_reference(b'{}')
+    ref = reference()
+    rows = candidate(ref)
+    rows.pop('frozen-answer')
+    with pytest.raises(ValueError, match='All five'):
+        legacy.assess(rows, ref)
+
+
+@pytest.mark.parametrize('bad', [True, float('nan'), -1])
+def test_topic_gate_rejects_non_metrics(bad):
+    ref = reference()
+    rows = candidate(ref)
+    rows['gold']['overall']['recall'] = bad
+    with pytest.raises(ValueError, match='metric is invalid'):
+        legacy.assess(rows, ref)
+
+
+def test_score_observation_cannot_be_requested_without_an_actual_model():
+    with pytest.raises(ValueError, match='score observation requires a local model'):
+        evaluation.evaluate(b'unread', None, 5, thematic_only=True, diagnostic_scores=True)
