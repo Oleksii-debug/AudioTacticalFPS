@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "source_commit": "2e223908f754e78d1b84eb1caf447ea50e1d292a",
+  "source_tree": "536643919dfe75c95a4808c2e698edd55a801ce2",
+  "first_run_exit": 130,
+  "first_run_status": "INTERRUPTED_AFTER_RECORDED_HOST_CAPACITY_FAILURES",
+  "first_run_completed_passing_modules": [
+    {
+      "path": "tests/packaging/test_owner_delivery_assembly.py",
+      "passed": 23
+    },
+    {
+      "path": "tests/packaging/test_res14_runtime_transfer_rights.py",
+      "passed": 66
+    },
+    {
+      "path": "tests/ui/test_library_rename.py",
+      "passed": 14
+    },
+    {
+      "path": "tests/packaging/test_deferred_owner_delivery.py",
+      "passed": 23
+    },
+    {
+      "path": "tests/ui/test_library_lifecycle.py",
+      "passed": 53
+    },
+    {
+      "path": "tests/ui/test_res13_desktop_status_locale.py",
+      "passed": 23
+    },
+    {
+      "path": "tests/reader/test_topic_tree.py",
+      "passed": 11
+    },
+    {
+      "path": "tests/ui/test_topic_restoration.py",
+      "passed": 13
+    },
+    {
+      "path": "tests/ui/test_topic_reordering.py",
+      "passed": 35
+    },
+    {
+      "path": "tests/ui/probe_topic_panel.py",
+      "passed": 7
+    },
+    {
+      "path": "tests/ui/test_desktop_handlers.py",
+      "passed": 104
+    },
+    {
+      "path": "tests/e2e/test_academic_workflow.py",
+      "passed": 6
+    },
+    {
+      "path": "tests/e2e/test_research_workflow_roundtrip.py",
+      "passed": 1
+    }
+  ],
+  "first_run_failed_cases": 3,
+  "first_run_incomplete_module": "tests/e2e/test_extended_document_workflows.py",
+  "reason": "Shared /tmp had about 1.16GB free, below unchanged 1GiB library +512MiB temp +256MiB reserve. Full affected modules rerun in owned /dev/shm with sufficient capacity.",
+  "retry": {
+    "passed": 49,
+    "failed": 0,
+    "skipped": 0,
+    "modules": 3,
+    "exit": 0,
+    "production_or_policy_changes": false
+  },
+  "deferred_followup": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0,
+    "supersedes_first_run_23_case_module": true
+  },
+  "unique_passed_cases_across_latest_module_results": 429,
+  "files": {
+    "composed-current-receiver-linux.log": {
+      "bytes": 85287,
+      "sha256": "df539e7bd4ae7306f480824cd35017a108852791728423ecd6eda153f16c4b62"
+    },
+    "composed-e2e-capacity-corrected-linux.log": {
+      "bytes": 11087,
+      "sha256": "70902e3e96bf4954f0eee67f25eedb3f0719df72ca644c0954887e0eb1d3f918"
+    },
+    "deferred-final-source-linux.log": {
+      "bytes": 4742,
+      "sha256": "e1a1652b07de34582f207890af9adb54b8d08efe437d3b20ac0c00562041fd8c"
+    }
+  }
+}

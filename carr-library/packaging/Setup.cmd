@@ -1,6 +1,6 @@
 @echo off
 setlocal
-chcp 65001 >nul
+chcp 65001 >nul <nul
 set "ORT_DISABLE_TELEMETRY=1"
 set "HF_HUB_DISABLE_TELEMETRY=1"
 set "HF_HUB_OFFLINE=1"
