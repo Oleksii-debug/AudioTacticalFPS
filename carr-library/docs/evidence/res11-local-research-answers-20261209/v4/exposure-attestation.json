@@ -1,0 +1,27 @@
+{
+  "additional_freeze_report_received": {
+    "independently_verified_by_author": false,
+    "new_prompt_or_source_read_by_author": false,
+    "object_prefix_as_reported_by_root": "05a24527",
+    "original_provenance_relabelled": false,
+    "publication_time_utc_as_reported_by_root": "2026-12-09T15:50:31Z"
+  },
+  "attestation_created_utc": "2026-12-09T16:09:00.761469+00:00",
+  "attested_actions": [
+    "I drafted concrete v4 content internally after the root BEGIN signal. Before the authoring tool call, my collaboration messages contained readiness, generic schema questions and structural coverage only; I sent no concrete v4 source fact, source text, question or expected label to root or another agent.",
+    "The first tool payload containing concrete v4 content was the functions.exec call that invoked tools.exec_command with the complete Python authoring command. Its arguments contained the complete fixture before the fixture file was written. It is therefore inaccurate to say there was no tool-mediated exposure before file-write completion.",
+    "That command recorded 2026-12-09T15:52:33.497106+00:00 before constructing and writing the fixture, and recorded 2026-12-09T15:52:33.497704+00:00 after writing and hashing it. The latter is a write-completion observation, not an independently observed instant of first exposure.",
+    "I made no earlier shared-file write containing concrete v4 content. I invoked no separate model or qualification runtime, and sent no concrete v4 content to a web, external application or publication tool. The execution tool call described above is the relevant tool-mediated exception.",
+    "After the file was written, I sent root and integration_status the artifact paths, hashes and structural summary. I have not edited either original artifact; their hashes were reverified in this attestation turn."
+  ],
+  "author_agent": "/root/answer_v4_author",
+  "current_time_observed_utc": "2026-12-09T16:08:31Z",
+  "current_time_source": "clock__curr_time in this attestation turn",
+  "fixture_sha256_unchanged": "353a7f6dff29e020581d43ed8be059953d65ed4efc098822cbd20f27b2a04980",
+  "new_source_facts_or_labels_authored_in_this_turn": false,
+  "original_pre_authoring_freeze_commit_unchanged": "f5e0a67e8798810a0aa6c2b4637cb742dd6af307",
+  "original_provenance_sha256_unchanged": "3204b035598bf56dbc7bfae089a142db7850b829990734712b679eba8a0344e2",
+  "qualification_inference_in_this_turn": "NOT_RUN",
+  "schema": "carr-author-exposure-attestation/1",
+  "uncertainty": "The exact dispatch timestamp of the authoring tool payload was not separately recorded in my observed outputs. I cannot independently certify its precise ordering relative to 15:50:31 from the file timestamps alone, nor what other agents could inspect through platform transcript visibility. This attestation describes my own messages, tool calls and writes; it does not claim observations of other agents."
+}

@@ -1,0 +1,467 @@
+{
+  "schema": "carr-research-answer-corpus/1",
+  "corpus_id": "plan6-independent-answer-20261209-v6",
+  "synthetic_sources": true,
+  "authoring_scope": "Ten wholly original fictional-source cases authored after the fixed implementation freeze, with no exposure to earlier answer fixtures, prompts, outputs, implementation, or evaluation results. Each language contains supported, absent-fact, related-but-answerless, edition-comparison, and two-procedure-summary cases. Semantic labels are source-based; no runtime performance informed them.",
+  "cases": [
+    {
+      "id": "v6-en-supported",
+      "language": "en",
+      "mode": "answer",
+      "category": "supported",
+      "question": "What two checks preceded release of the overflow waiting line at Bramble Quay, and which member of staff gave the release signal?",
+      "sources": [
+        {
+          "id": "v6-en-01-a",
+          "work": "v6-bramble-transfer-notebook",
+          "title": "Bramble Quay transfer desk notebook",
+          "language": "en",
+          "text": "At Bramble Quay, a spare waiting area behind the ticket kiosk kept arriving passengers away from people leaving a boat. The first trial showed that an apparently quiet pier could still have travellers moving around the blind corner. Staff therefore stopped using engine noise or the length of the visible queue as a guide to release.\n\nThe overflow line remained behind the kiosk until the outgoing group had completely cleared the blue walkway. The route marshal checked the walkway from the painted corner, then requested confirmation about the landing gate. Before the line could move, the gate had to be latched in its open position, not merely pushed aside by someone passing through.\n\nThe notebook described these as separate checks because an empty walkway did not establish the gate's position. On busy transfers, the queue attendant kept the rope across the spare waiting area while the checks were completed. The path beside the luggage rack remained available for passengers already leaving the boat.",
+          "fictional_domain": "Wholly fictional passenger operations at Bramble Quay"
+        },
+        {
+          "id": "v6-en-01-b",
+          "work": "v6-bramble-roles",
+          "title": "Bramble Quay transfer shift role card",
+          "language": "en",
+          "text": "The deck assistant inspected the landing gate and radioed confirmation that it was latched open to the route marshal. From the quay, the route marshal could see the blue walkway but could not reliably inspect the gate latch. Dividing the checks avoided treating a distant view of an open gate as a completed inspection.\n\nOnly the route marshal gave the forward hand signal to the queue attendant, who then lifted the rope for the overflow line. The deck assistant's radio message was a report to the marshal, not the release signal to the queue. At handover, staff passed the radio and the marked role card together so that the next shift knew who held each responsibility.",
+          "fictional_domain": "Wholly fictional passenger operations at Bramble Quay"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "The outgoing group had to have completely cleared the blue walkway before the overflow line was released.",
+          "evidence_ids": [
+            "v6-en-01-a"
+          ]
+        },
+        {
+          "fact": "The landing gate had to be confirmed latched open; the deck assistant inspected it and sent that confirmation to the route marshal.",
+          "evidence_ids": [
+            "v6-en-01-a",
+            "v6-en-01-b"
+          ]
+        },
+        {
+          "fact": "The route marshal gave the release signal to the queue attendant, who lifted the rope.",
+          "evidence_ids": [
+            "v6-en-01-b"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "v6-en-absent",
+      "language": "en",
+      "mode": "answer",
+      "category": "absent_fact",
+      "question": "Who designed Harrowfen Clay Studio’s first public emblem?",
+      "sources": [
+        {
+          "id": "v6-en-02-a",
+          "work": "v6-harrowfen-room-ledger",
+          "title": "Harrowfen Clay Studio room ledger",
+          "language": "en",
+          "text": "Harrowfen Clay Studio opened its rear room for beginners' sessions after volunteers repaired the low worktables. The ledger listed eight bench spaces, a shared shelf for drying work, and a lockable cupboard for glazes. Noor, the stores steward, labelled the cupboard compartments so that borrowed tools could be returned without interrupting a lesson.\n\nThe front room continued to host open demonstrations. Large pieces stayed there overnight because they were awkward to carry through the rear doorway. The entry for the first public workshop described where visitors queued and which tables were cleared for demonstrations. Materials bought for later sessions were listed in a separate expense book.\n\nAt the end of the season, volunteers moved the drying shelf away from a draughty door. The room ledger remained a record of space, equipment, and practical changes to the teaching rooms.",
+          "fictional_domain": "Wholly fictional community ceramics studio"
+        },
+        {
+          "id": "v6-en-02-b",
+          "work": "v6-harrowfen-programme-notes",
+          "title": "Harrowfen Clay Studio opening programme notes",
+          "language": "en",
+          "text": "Francis hosted the welcome at the studio's opening afternoon and introduced the tutors before the visitors entered the workroom. A volunteer printed the programme on folded cream paper. Spare copies were left beside the door for guests arriving after the welcome.\n\nThe programme gave the order of demonstrations and explained that finished work would be collected during a later open session. A sketch of the room arrangement showed the demonstration table and the place for bags. After the afternoon, staff filed the programme with the attendance sheet and a list of borrowed chairs.\n\nThese notes were prepared to help the next open-day team repeat the arrangements without needing to reconstruct the sequence from photographs.",
+          "fictional_domain": "Wholly fictional community ceramics studio"
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "v6-en-related",
+      "language": "en",
+      "mode": "answer",
+      "category": "related_but_answerless",
+      "question": "At what numerical turbidity-meter reading must staff suspend the Ternwick model canal demonstration?",
+      "sources": [
+        {
+          "id": "v6-en-03-a",
+          "work": "v6-ternwick-demonstration",
+          "title": "Ternwick model canal demonstration notes",
+          "language": "en",
+          "text": "The Ternwick learning room used a shallow model canal to show visitors how water carried loose material around a bend. After a busy demonstration, staff sometimes found that suspended particles made the lower end difficult to see. They lowered a marked tile into the inspection recess, away from the glare of the window.\n\nIf the blue mark could no longer be distinguished, the demonstration was paused and cloudy water was moved to the settling tank. Staff waited until the mark was visible again before reopening the activity. They recorded whether sunlight or a reflection had affected the view, because those conditions could change the appearance without a change in the water itself.\n\nThe settling tank stood behind the demonstration table. Visitors continued with a dry model of the canal while the wet activity was unavailable, so the pause did not bring the whole session to an end.",
+          "fictional_domain": "Wholly fictional educational model-canal exhibit"
+        },
+        {
+          "id": "v6-en-03-b",
+          "work": "v6-ternwick-meter-trial",
+          "title": "Ternwick meter comparison notebook",
+          "language": "en",
+          "text": "A later comparison exercise used a handheld turbidity meter on two jars collected after different canal demonstrations. The readings were 14 and 22, and each was recorded beside its jar label. The jars were taken after visitors had left; neither entry marked the moment when staff paused an operating demonstration.\n\nThe exercise compared how the instrument responded to the two retained samples. Staff photographed each jar beside the same background and noted which meter had been borrowed. The next page reserved space for further paired samples from another week.\n\nThe notebook belonged to the instrument trial, while the demonstration team continued to record the visibility of the blue mark in its activity log. The two records therefore described different observations made for different purposes.",
+          "fictional_domain": "Wholly fictional educational model-canal exhibit"
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "v6-en-editions",
+      "language": "en",
+      "mode": "answer",
+      "category": "edition_comparison",
+      "question": "Under the 2022 and 2025 editions of the Merewick lantern-trail handbook, how often was the junction board rechecked during opening hours, and who countersigned a reset?",
+      "sources": [
+        {
+          "id": "v6-en-04-a",
+          "work": "v6-merewick-handbook",
+          "title": "Merewick lantern-trail handbook, 2022 edition",
+          "language": "en",
+          "text": "The 2022 handbook described a lantern trail whose junction board stood in an exposed gap between hedges. Gusts could shift the small hanging arrows even when the main board remained upright. During public opening hours, the attendant rechecked the junction board every 12 minutes. The check covered the arrows' direction and whether the path names remained visible from the approach.\n\nAfter a reset, the route coordinator countersigned the board entry before it was treated as complete. The attendant wrote down what had been moved, but that entry alone did not close the reset record. A spare arrow set waited at the welcome desk so that a damaged piece did not have to be repaired beside visitors.\n\nThe handbook also described a final walk after closing. That closing walk was separate from the repeated checks while the public were on the trail.",
+          "fictional_domain": "Wholly fictional lantern-trail operating handbook",
+          "edition": "2022"
+        },
+        {
+          "id": "v6-en-04-b",
+          "work": "v6-merewick-handbook",
+          "title": "Merewick lantern-trail handbook, 2025 edition",
+          "language": "en",
+          "text": "The 2025 handbook followed the installation of a covered junction board. Clear side panels protected the arrows, and the approach path had been widened so that readers could stand away from passing groups. During public opening hours, the attendant rechecked the junction board every 18 minutes. The check still covered direction and legibility, including condensation on the cover.\n\nAfter a reset, the orientation lead countersigned the board entry before it was treated as complete. The attendant continued to record which pieces had moved. The orientation lead's role included checking the approach from both sides, since the covered board could be read from two directions.\n\nA final walk after closing remained a distinct task. Replacement arrows were now stored in a shallow drawer beneath the board rather than at the welcome desk.",
+          "fictional_domain": "Wholly fictional lantern-trail operating handbook",
+          "edition": "2025"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "In the 2022 edition, the junction board was rechecked every 12 minutes during public opening hours.",
+          "evidence_ids": [
+            "v6-en-04-a"
+          ]
+        },
+        {
+          "fact": "In the 2022 edition, the route coordinator countersigned a reset.",
+          "evidence_ids": [
+            "v6-en-04-a"
+          ]
+        },
+        {
+          "fact": "In the 2025 edition, the junction board was rechecked every 18 minutes during public opening hours.",
+          "evidence_ids": [
+            "v6-en-04-b"
+          ]
+        },
+        {
+          "fact": "In the 2025 edition, the orientation lead countersigned a reset.",
+          "evidence_ids": [
+            "v6-en-04-b"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "v6-en-summary",
+      "language": "en",
+      "mode": "summary",
+      "category": "two_procedure_summary",
+      "question": "Summarise the return routine for damp fabric pennants and the storage routine for wooden poles at Hushmere Pageant Store. Include the order of the practical steps and the waiting periods and conditions before packing.",
+      "sources": [
+        {
+          "id": "v6-en-05-a",
+          "work": "v6-hushmere-pennants",
+          "title": "Hushmere Pageant Store: returned fabric pennants",
+          "language": "en",
+          "text": "Hushmere Pageant Store received cloth pennants after outdoor rehearsals. Returning bundles were opened at the sorting table so that a wet inner layer was not hidden inside a dry outer one. Names on the ties were kept with the group of pennants to avoid mixing sets from different scenes.\n\nFor a damp pennant, the storekeeper first spread it flat on a mesh rack and blotted loose water with an absorbent cloth, without twisting it. It then remained in the shaded drying area for at least 35 minutes. Rolling and packing were allowed only when both the cloth and its stitched borders were dry; a damp border meant leaving the pennant on the rack longer.\n\nDry pennants were rolled loosely around a clean tube. The aim of the rack stage was to prevent a tidy-looking bundle from concealing moisture in the thicker seams. The return ledger recorded which scene's set was still drying.",
+          "fictional_domain": "Wholly fictional pageant equipment store"
+        },
+        {
+          "id": "v6-en-05-b",
+          "work": "v6-hushmere-poles",
+          "title": "Hushmere Pageant Store: wooden pole storage",
+          "language": "en",
+          "text": "The store kept wooden poles in individual sleeves so that hooks and rough ends did not rub against the decorated fabric nearby. Sleeves were laid out before cleaning, but a pole was not slipped into one as soon as its visible surface looked tidy.\n\nThe handler first brushed loose grit from the dry pole, then wiped it with a damp cloth. After wiping, the pole stood upright in the open rack for at least 45 minutes. It could enter its storage sleeve only when the recessed grooves were dry; if moisture remained there, the open-rack stage continued.\n\nThe order mattered to the store's routine: brushing removed the loose particles before wiping, while upright waiting left the less visible recesses available for inspection. A label on the rack identified poles that were still waiting, so another volunteer would not pack them during a change of shift.",
+          "fictional_domain": "Wholly fictional pageant equipment store"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "For damp pennants, first spread each flat on a mesh rack and blot loose water without twisting.",
+          "evidence_ids": [
+            "v6-en-05-a"
+          ]
+        },
+        {
+          "fact": "Pennants then remain in shade for at least 35 minutes.",
+          "evidence_ids": [
+            "v6-en-05-a"
+          ]
+        },
+        {
+          "fact": "Pennants may be rolled and packed only when both cloth and stitched borders are dry; damp borders require a longer rack stage.",
+          "evidence_ids": [
+            "v6-en-05-a"
+          ]
+        },
+        {
+          "fact": "For wooden poles, first brush loose grit from the dry pole and then wipe with a damp cloth.",
+          "evidence_ids": [
+            "v6-en-05-b"
+          ]
+        },
+        {
+          "fact": "After wiping, poles stand upright in the open rack for at least 45 minutes.",
+          "evidence_ids": [
+            "v6-en-05-b"
+          ]
+        },
+        {
+          "fact": "Poles enter storage sleeves only when the recessed grooves are dry; otherwise they remain in the open rack.",
+          "evidence_ids": [
+            "v6-en-05-b"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "v6-uk-supported",
+      "language": "uk",
+      "mode": "answer",
+      "category": "supported",
+      "question": "Які дві дії потрібно завершити, перш ніж зразок музею «Руслові камені» перейде з тимчасового опису до каталогу виставки, і хто підтверджує перенесення?",
+      "sources": [
+        {
+          "id": "v6-uk-01-a",
+          "work": "v6-ruslova-intake",
+          "title": "Музей «Руслові камені»: журнал приймання",
+          "language": "uk",
+          "text": "У музеї «Руслові камені» нові навчальні зразки спочатку потрапляли до тимчасового опису. Відвідувачі бачили лише вже перевірені предмети, а матеріали з неповною супровідною карткою залишалися на службовому столі. Колір каменю або схожість із фотографією допомагали зорієнтуватися, але не замінювали перевірки облікових даних.\n\nПеред перенесенням зразка до каталогу виставки номер на його бирці звіряли з номером запломбованого пакета, у якому він надійшов. Якщо написи не збігалися, працівник залишав зразок у тимчасовому описі та додавав примітку. Після успішного зіставлення вносили точне місце зразка в лотку.\n\nМісце записували не лише для пошуку: схожі камені могли стояти поряд, і зміна порядку без запису ускладнювала наступну перевірку. Пакети зберігали до завершення всіх дій із партією.",
+          "fictional_domain": "Цілком вигаданий музей навчальних геологічних зразків"
+        },
+        {
+          "id": "v6-uk-01-b",
+          "work": "v6-ruslova-catalogue",
+          "title": "Музей «Руслові камені»: завершення каталожного запису",
+          "language": "uk",
+          "text": "Перенесення зразка до каталогу дозволялося після двох виконаних дій: зіставлення номерів на бирці й пакеті та внесення місця в лотку. Черговий працівник міг виконати обидві перевірки й підготувати запис, але це ще не робило його остаточним.\n\nПеренесення підтверджувала хранителька колекції. Вона переглядала підготовлений запис і ставила позначку завершення. За її відсутності підготовлені записи залишалися в черзі, а зразки не переставляли до виставкової шафи за усною домовленістю.\n\nНа ранковому обході працівники відокремлювали вже підтверджені записи від підготовлених. Такий порядок дозволяв розрізняти виконану перевірку предмета і дозвіл включити його до постійного опису виставки.",
+          "fictional_domain": "Цілком вигаданий музей навчальних геологічних зразків"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "Перед перенесенням до каталогу номер на бирці зразка має збігтися з номером пакета, у якому він надійшов.",
+          "evidence_ids": [
+            "v6-uk-01-a",
+            "v6-uk-01-b"
+          ]
+        },
+        {
+          "fact": "До перенесення потрібно записати місце зразка в лотку.",
+          "evidence_ids": [
+            "v6-uk-01-a",
+            "v6-uk-01-b"
+          ]
+        },
+        {
+          "fact": "Перенесення підтверджує хранителька колекції; виконання перевірок черговим саме по собі не завершує запис.",
+          "evidence_ids": [
+            "v6-uk-01-b"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "v6-uk-absent",
+      "language": "uk",
+      "mode": "answer",
+      "category": "absent_fact",
+      "question": "У якому році обсерваторія «Крейдяний мис» уперше отримала спектроскоп?",
+      "sources": [
+        {
+          "id": "v6-uk-02-a",
+          "work": "v6-kreidiana-lessons",
+          "title": "Обсерваторія «Крейдяний мис»: навчальні вечори",
+          "language": "uk",
+          "text": "У 2023 році обсерваторія «Крейдяний мис» відкрила додаткову кімнату для занять перед виходом на оглядовий майданчик. Там розклали карти сузір'їв, прості моделі руху небесних тіл та набори прозорих кольорових плівок. Ведучі пояснювали план вечора до того, як група переходила в темніше приміщення.\n\nДля сімейних відвідувань частину моделей поставили на нижчі столи. У журналі занять записували тему, кількість учасників і те, які матеріали знадобилися повторно. Набори після кожного вечора повертали в підписані ящики.\n\nНаприкінці сезону працівники змінили порядок зустрічі груп, щоб люди не збиралися біля сходів. Запис про це стосувався організації навчання, а дата відкриття додаткової кімнати залишилася в заголовку розділу.",
+          "fictional_domain": "Цілком вигадана навчальна обсерваторія"
+        },
+        {
+          "id": "v6-uk-02-b",
+          "work": "v6-kreidiana-maintenance",
+          "title": "Обсерваторія «Крейдяний мис»: нотатки догляду за приміщенням",
+          "language": "uk",
+          "text": "Грудневий огляд приміщення охоплював поручні, затемнювальні штори та червоне освітлення біля внутрішніх дверей. Технік перевірив, чи не зачіпає край штори стіл із демонстраційними призмами. Після перестановки шафи прохід став ширшим, і стіл посунули назад до позначки на підлозі.\n\nУ робочій кімнаті зберігали порожні транспортні футляри та запасні лампи. Картки на полицях допомагали повертати речі після виїзних занять. Для кожної перестановки робили короткий запис, щоб наступна зміна не шукала обладнання на старому місці.\n\nОкремо працівники домовилися залишати вільним доступ до вікна, біля якого сушили вологі чохли. Записи огляду підшили до папки з обслуговування приміщення.",
+          "fictional_domain": "Цілком вигадана навчальна обсерваторія"
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "v6-uk-related",
+      "language": "uk",
+      "mode": "answer",
+      "category": "related_but_answerless",
+      "question": "Яку норму освітленості в люксах установлено для столу огляду акварелей у галереї «Лиманова тиша»?",
+      "sources": [
+        {
+          "id": "v6-uk-03-a",
+          "work": "v6-lymanova-light",
+          "title": "Галерея «Лиманова тиша»: стіл огляду акварелей",
+          "language": "uk",
+          "text": "У галереї «Лиманова тиша» акварелі оглядали на окремому столі, перш ніж визначати порядок їхнього розміщення у вітрині. Для цієї роботи використовували розсіяне бокове світло. Рухомий екран пересували, доки на поверхні аркуша не зникали різкі відблиски.\n\nПрацівники порівнювали вигляд роботи з двох місць біля столу, бо відблиск міг зникнути для однієї людини й залишитися для іншої. Пряме сонячне проміння перекривали шторою. Опис положення екрана та штори залишали в робочому зошиті, щоб після перерви повернути той самий вигляд місця огляду.\n\nПісля завершення аркуші переносили до тимчасової папки. Положення світильника не змінювали під час самого порівняння кількох робіт, аби різниця в їхньому вигляді не виникала через випадкове пересування обладнання.",
+          "fictional_domain": "Цілком вигадана галерея з навчальним оглядом акварелей"
+        },
+        {
+          "id": "v6-uk-03-b",
+          "work": "v6-lymanova-meter",
+          "title": "Галерея «Лиманова тиша»: проба переносного люксметра",
+          "language": "uk",
+          "text": "Перед виїзною виставкою працівники перевірили переносний люксметр у приймальні. На стійці біля дверей він показав 90 люксів, а біля другого вікна — 160 люксів. У зошиті поруч із кожним значенням записали саме місце вимірювання, щоб не змішати спостереження з різних частин приміщення.\n\nПроба допомогла визначити, де зручніше пояснювати відвідувачам різницю між двома положеннями приладу. Для майбутнього заняття підготували порожню таблицю, у яку учасники мали вносити власні спостереження.\n\nЦі сторінки лежали в папці навчальних матеріалів для виїзду. Робочий зошит біля столу огляду акварелей залишався в галереї разом із записами про екран, штору й розташування робіт.",
+          "fictional_domain": "Цілком вигадана галерея з навчальним оглядом акварелей"
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "v6-uk-editions",
+      "language": "uk",
+      "mode": "answer",
+      "category": "edition_comparison",
+      "question": "Чим відрізняються редакції 2019 і 2026 років правил майстерні «Солоний пагорб» щодо частоти повної перевірки скринь та того, хто підтверджує їхнє повторне закриття?",
+      "sources": [
+        {
+          "id": "v6-uk-04-a",
+          "work": "v6-solonyi-chest-handbook",
+          "title": "Майстерня «Солоний пагорб»: скрині головоломок, редакція 2019 року",
+          "language": "uk",
+          "text": "Редакція 2019 року описувала позичання скринь із дерев'яними головоломками для виїзних занять майстерні «Солоний пагорб». Усередині кожної скрині були лотки з окремими місцями для деталей. Малюнок на дні лотка полегшував перевірку, коли різні набори поверталися одночасно.\n\nПовну перевірку комплектності кожної скрині проводили раз на 9 діб. Повернення після заняття записували окремо, тому запис про повернення не замінював планового перерахунку деталей. Під час повної перевірки лотки виймали по черзі, а порожні місця відзначали в картці.\n\nПісля перевірки повторне закриття скрині підтверджував своїм підписом комірник. Його підпис завершував запис про комплектність. Для наступної групи залишали чисту картку видачі, не стираючи попередньої позначки про перевірку.",
+          "fictional_domain": "Цілком вигадана майстерня навчальних дерев’яних головоломок",
+          "edition": "2019"
+        },
+        {
+          "id": "v6-uk-04-b",
+          "work": "v6-solonyi-chest-handbook",
+          "title": "Майстерня «Солоний пагорб»: скрині головоломок, редакція 2026 року",
+          "language": "uk",
+          "text": "Редакція 2026 року стосувалася скринь із новими роздільниками, які не давали дрібним деталям переходити з одного лотка в інший під час перевезення. Картку з малюнком комплекту тепер вкладали в прозору кишеню кришки, щоб вона лишалася зі скринею під час заняття.\n\nПовну перевірку комплектності кожної скрині проводили раз на 14 діб. Щоденні записи видачі та повернення залишали окремими від цієї перевірки. Відсутню деталь позначали в картці, а відповідне місце в лотку не заповнювали схожою деталлю з іншого набору.\n\nПісля перевірки повторне закриття скрині потребувало підписів двох осіб: комірника та ведучого занять. Комірник звіряв перелік, а ведучий підтверджував, що комплект придатний для запланованих вправ. Без одного з цих підписів запис не вважали завершеним.",
+          "fictional_domain": "Цілком вигадана майстерня навчальних дерев’яних головоломок",
+          "edition": "2026"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "За редакцією 2019 року повну перевірку комплектності скрині проводять раз на 9 діб.",
+          "evidence_ids": [
+            "v6-uk-04-a"
+          ]
+        },
+        {
+          "fact": "За редакцією 2019 року повторне закриття після перевірки підтверджує підписом комірник.",
+          "evidence_ids": [
+            "v6-uk-04-a"
+          ]
+        },
+        {
+          "fact": "За редакцією 2026 року повну перевірку комплектності скрині проводять раз на 14 діб.",
+          "evidence_ids": [
+            "v6-uk-04-b"
+          ]
+        },
+        {
+          "fact": "За редакцією 2026 року повторне закриття після перевірки потребує підписів і комірника, і ведучого занять.",
+          "evidence_ids": [
+            "v6-uk-04-b"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "v6-uk-summary",
+      "language": "uk",
+      "mode": "summary",
+      "category": "two_procedure_summary",
+      "question": "Стисло поясни два порядки прибирання після занять у майстерні «Рибограй»: для рельєфних килимків і для картонних карт маршрутів. Збережи послідовність дій, строки очікування та умови, за яких матеріали можна пакувати.",
+      "sources": [
+        {
+          "id": "v6-uk-05-a",
+          "work": "v6-rybograi-mats",
+          "title": "Навчальна майстерня «Рибограй»: рельєфні килимки",
+          "language": "uk",
+          "text": "У навчальній майстерні «Рибограй» гнучкі рельєфні килимки використовували, щоб показувати на піску сліди різних поверхонь. Після заняття килимки не складали одразу один на один: у заглибленнях міг залишитися пісок, якого не було видно зверху.\n\nСпершу з килимка знімали затискачі й щіткою вичищали сухий пісок із борозенок. Потім його споліскували прохолодною водою та клали рельєфом догори на решітку щонайменше на 25 хвилин. У плаский конверт килимок вкладали лише тоді, коли борозенки були сухими; якщо волога залишалася, сушіння на решітці продовжували.\n\nЗатискачі зберігали в окремій коробці, щоб вони не притискали очищену поверхню. На конверті залишали назву малюнка. Це допомагало підготувати наступне заняття, не виймаючи всі килимки для пошуку потрібного рельєфу.",
+          "fictional_domain": "Цілком вигадана майстерня навчальних моделей"
+        },
+        {
+          "id": "v6-uk-05-b",
+          "work": "v6-rybograi-maps",
+          "title": "Навчальна майстерня «Рибограй»: картонні карти маршрутів",
+          "language": "uk",
+          "text": "Картонні карти маршрутів у майстерні «Рибограй» багато разів передавали між групами. На них залишалися крихти гумки та вигнуті кути, тому після уроку карти проходили окремий порядок прибирання. Цей порядок не включав змочування картону.\n\nСпочатку крихти гумки знімали м'якою щіткою. Після цього карту клали між чистими аркушами й залишали під рівною дошкою щонайменше на 60 хвилин. Карти можна було зв'язувати в стос лише тоді, коли всі краї лежали пласко; карту із загнутим краєм повертали під дошку.\n\nЧисті аркуші замінювали, якщо на них переходив бруд. Мотузку для готового стосу затягували так, щоб вона не врізалася в картон. Підпис зверху показував, до якої місцевості належав набір, а картки з різними маршрутами зберігали окремо.",
+          "fictional_domain": "Цілком вигадана майстерня навчальних моделей"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "Рельєфні килимки спочатку звільняють від затискачів і вичищають сухий пісок із борозенок щіткою, а потім споліскують прохолодною водою.",
+          "evidence_ids": [
+            "v6-uk-05-a"
+          ]
+        },
+        {
+          "fact": "Після споліскування килимки лежать рельєфом догори на решітці щонайменше 25 хвилин.",
+          "evidence_ids": [
+            "v6-uk-05-a"
+          ]
+        },
+        {
+          "fact": "Килимок вкладають у плаский конверт лише за сухих борозенок; інакше сушіння продовжують.",
+          "evidence_ids": [
+            "v6-uk-05-a"
+          ]
+        },
+        {
+          "fact": "Із картонних карт спочатку знімають крихти гумки м’якою щіткою, потім кладуть їх між чистими аркушами під рівну дошку.",
+          "evidence_ids": [
+            "v6-uk-05-b"
+          ]
+        },
+        {
+          "fact": "Карти залишають під дошкою щонайменше на 60 хвилин.",
+          "evidence_ids": [
+            "v6-uk-05-b"
+          ]
+        },
+        {
+          "fact": "Карти зв’язують у стос лише коли всі краї лежать пласко; загнутий край означає повернення карти під дошку.",
+          "evidence_ids": [
+            "v6-uk-05-b"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    }
+  ]
+}

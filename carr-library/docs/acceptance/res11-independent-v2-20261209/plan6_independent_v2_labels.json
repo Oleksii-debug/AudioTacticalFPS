@@ -1,0 +1,1177 @@
+{
+  "schema": "plan6-independent-labels/1",
+  "cohort": "plan6-independent-source-discovery-v2",
+  "topic_fixture_sha256": "bffd5d9c573506df5c22ca71244c4434d62d488825858d62b3d1a91cded2ef88",
+  "selected_fixture_sha256": "8ce2824118617ff9ee18927deb636887b3a14467c3d959154e8d4c084c2d6182",
+  "scope_rule": "For query i, selected relevance is exactly the topic relevance intersected with the separately chosen selected-edition identity. The query text and all original document bytes are identical across the two projections.",
+  "negative_rule": "Negative means the requested topic is absent from every original source in the complete cohort.",
+  "authorship": "Original synthetic sources and labels authored by ChatGPT agent /root/retrieval_v2_author after the supplied implementation freeze; no human relevance assessment is claimed.",
+  "source_topics": [
+    {
+      "work_id": "nv2_w01",
+      "topic": "Diverting the initial roof runoff in a rainwater collection system"
+    },
+    {
+      "work_id": "nv2_w02",
+      "topic": "Balancing warp tension on a hand loom with adjustable counterweights"
+    },
+    {
+      "work_id": "nv2_w03",
+      "topic": "Slow cooling of fired clay tiles and observations of cracking"
+    },
+    {
+      "work_id": "nv2_w04",
+      "topic": "Placement of theatre captions relative to actors and audience sightlines"
+    },
+    {
+      "work_id": "nv2_w05",
+      "topic": "Magnetic compass bearing interference near steel furniture"
+    },
+    {
+      "work_id": "nv2_w06",
+      "topic": "Tracking a variable star with comparison stars and a brightness time series"
+    },
+    {
+      "work_id": "nv2_w07",
+      "topic": "Transcribing manuscript marginal notes and marking uncertain letters"
+    },
+    {
+      "work_id": "nv2_w08",
+      "topic": "Bread dough proofing temperature and measured rise"
+    },
+    {
+      "work_id": "nv2_w09",
+      "topic": "Pairing chess club rounds while avoiding repeated opponents"
+    },
+    {
+      "work_id": "nv2_w10",
+      "topic": "A textured ramp giving pond turtles access to a dry basking platform"
+    },
+    {
+      "work_id": "nv2_w11",
+      "topic": "Suspending a fragile stone cast inside a shipping crate to limit transport impacts"
+    },
+    {
+      "work_id": "nv2_w12",
+      "topic": "Adjusting bicycle brake cable slack and checking lever travel"
+    }
+  ],
+  "query_labels": [
+    {
+      "query_index": 0,
+      "query_id": "nv2_q01",
+      "language": "en",
+      "text": "Sources on separating the dirty first flow from a roof before storing collected rainwater.",
+      "kind": "positive_source_topic",
+      "topic": "Diverting the initial roof runoff in a rainwater collection system",
+      "topic_relevant_editions": [
+        "nv2_w01_en",
+        "nv2_w01_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w01"
+      ],
+      "selected_edition": "nv2_w01_uk",
+      "selected_relevant_editions": [
+        "nv2_w01_uk"
+      ],
+      "rationale": "Both editions discuss the first runoff diverter within the actual rainwater collection arrangement, including the opening dirty flow and subsequent storage.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w01_en",
+          "exact_quote": "The trial used a gutter diverter that sent the first roof runoff into a separate cup before later rain entered a storage barrel."
+        },
+        {
+          "document_id": "nv2_w01_uk",
+          "exact_quote": "У дослідній системі першу порцію стоку з даху відводили в окрему посудину, а наступну дощову воду спрямовували до накопичувального бака."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 1,
+      "query_id": "nv2_q02",
+      "language": "en",
+      "text": "A weaving workshop account of balancing warp threads with separate adjustable weights.",
+      "kind": "positive_source_topic",
+      "topic": "Balancing warp tension on a hand loom with adjustable counterweights",
+      "topic_relevant_editions": [
+        "nv2_w02_en",
+        "nv2_w02_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w02"
+      ],
+      "selected_edition": "nv2_w02_uk",
+      "selected_relevant_editions": [
+        "nv2_w02_uk"
+      ],
+      "rationale": "Both editions explicitly describe adjustable counterweights, warp bundles, tension checks, and their relation to even woven edges.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w02_en",
+          "exact_quote": "A hand loom used one adjustable counterweight for each warp bundle so the threads could be brought to equal tension before weaving."
+        },
+        {
+          "document_id": "nv2_w02_uk",
+          "exact_quote": "Для кожного пучка ниток основи встановили окрему регульовану противагу, щоб вирівняти натяг перед тканням."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 2,
+      "query_id": "nv2_q03",
+      "language": "en",
+      "text": "Workshop evidence about cracks in clay tiles when the kiln is opened before cooling is complete.",
+      "kind": "positive_source_topic",
+      "topic": "Slow cooling of fired clay tiles and observations of cracking",
+      "topic_relevant_editions": [
+        "nv2_w03_en",
+        "nv2_w03_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w03"
+      ],
+      "selected_edition": "nv2_w03_uk",
+      "selected_relevant_editions": [
+        "nv2_w03_uk"
+      ],
+      "rationale": "Both editions compare cooling arrangements after firing and explicitly record tile cracking, so the relevance is topical rather than dependent on a precise numerical answer.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w03_en",
+          "exact_quote": "Two batches of clay tiles were fired together, but one stayed in the closed kiln for a slow cooling period."
+        },
+        {
+          "document_id": "nv2_w03_uk",
+          "exact_quote": "Після спільного випалу одну партію глиняних плиток залишили повільно охолоджуватися в закритій печі."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 3,
+      "query_id": "nv2_q04",
+      "language": "en",
+      "text": "Studies of where theatre captions should sit so viewers can read dialogue and follow the actors.",
+      "kind": "positive_source_topic",
+      "topic": "Placement of theatre captions relative to actors and audience sightlines",
+      "topic_relevant_editions": [
+        "nv2_w04_en",
+        "nv2_w04_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w04"
+      ],
+      "selected_edition": "nv2_w04_uk",
+      "selected_relevant_editions": [
+        "nv2_w04_uk"
+      ],
+      "rationale": "Both editions compare caption locations, reading dialogue, watching actors, and seating sightlines.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w04_en",
+          "exact_quote": "The theatre rehearsal compared a caption screen above the stage with short caption lines displayed beside the actors."
+        },
+        {
+          "document_id": "nv2_w04_uk",
+          "exact_quote": "На репетиції порівняли екран із субтитрами над сценою та короткі рядки тексту збоку від акторів."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 4,
+      "query_id": "nv2_q05",
+      "language": "en",
+      "text": "An account of magnetic compass readings being disturbed by a nearby steel cabinet.",
+      "kind": "positive_source_topic",
+      "topic": "Magnetic compass bearing interference near steel furniture",
+      "topic_relevant_editions": [
+        "nv2_w05_en",
+        "nv2_w05_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w05"
+      ],
+      "selected_edition": "nv2_w05_uk",
+      "selected_relevant_editions": [
+        "nv2_w05_uk"
+      ],
+      "rationale": "Both editions describe changing bearings near a steel cabinet and the corresponding controlled compass checks.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w05_en",
+          "exact_quote": "Moving a magnetic compass away from a steel storage cabinet changed the bearing shown for the same marked direction."
+        },
+        {
+          "document_id": "nv2_w05_uk",
+          "exact_quote": "Коли магнітний компас відсували від сталевої шафи, його показ для того самого позначеного напрямку змінювався."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 5,
+      "query_id": "nv2_q06",
+      "language": "en",
+      "text": "Observing notes on building a variable star light curve using steady comparison stars.",
+      "kind": "positive_source_topic",
+      "topic": "Tracking a variable star with comparison stars and a brightness time series",
+      "topic_relevant_editions": [
+        "nv2_w06_en",
+        "nv2_w06_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w06"
+      ],
+      "selected_edition": "nv2_w06_uk",
+      "selected_relevant_editions": [
+        "nv2_w06_uk"
+      ],
+      "rationale": "Both editions discuss relative stellar brightness, comparison stars, repeated observations, and a light curve.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w06_en",
+          "exact_quote": "Nightly brightness estimates for a variable star were made relative to two nearby comparison stars that remained steady in the trial."
+        },
+        {
+          "document_id": "nv2_w06_uk",
+          "exact_quote": "Яскравість змінної зорі щоночі оцінювали відносно двох сусідніх зір порівняння, які в цьому спостереженні залишалися сталими."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 6,
+      "query_id": "nv2_q07",
+      "language": "en",
+      "text": "Editorial guidance for recording manuscript notes in the margins and letters that cannot be read with certainty.",
+      "kind": "positive_source_topic",
+      "topic": "Transcribing manuscript marginal notes and marking uncertain letters",
+      "topic_relevant_editions": [
+        "nv2_w07_en",
+        "nv2_w07_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w07"
+      ],
+      "selected_edition": "nv2_w07_uk",
+      "selected_relevant_editions": [
+        "nv2_w07_uk"
+      ],
+      "rationale": "Both editions explicitly cover marginalia, their relation to the main text, uncertain characters, and editorial handling of competing readings.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w07_en",
+          "exact_quote": "The manuscript transcription kept marginal notes in a separate field and marked uncertain letters with brackets."
+        },
+        {
+          "document_id": "nv2_w07_uk",
+          "exact_quote": "У транскрипції рукопису записи на полях подавали в окремому полі, а непевно прочитані літери позначали дужками."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 7,
+      "query_id": "nv2_q08",
+      "language": "en",
+      "text": "A baking trial comparing how bread dough rises at different proofing temperatures.",
+      "kind": "positive_source_topic",
+      "topic": "Bread dough proofing temperature and measured rise",
+      "topic_relevant_editions": [
+        "nv2_w08_en",
+        "nv2_w08_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w08"
+      ],
+      "selected_edition": "nv2_w08_uk",
+      "selected_relevant_editions": [
+        "nv2_w08_uk"
+      ],
+      "rationale": "Both editions directly compare dough proofing temperatures and measured rise over time.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w08_en",
+          "exact_quote": "Two dough batches used the same flour and yeast, but proofed in boxes held at different temperatures."
+        },
+        {
+          "document_id": "nv2_w08_uk",
+          "exact_quote": "Дві порції тіста з однаковими борошном і дріжджами вистоювалися в камерах із різною температурою."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 8,
+      "query_id": "nv2_q09",
+      "language": "en",
+      "text": "How can a chess club arrange successive rounds without repeatedly pairing the same opponents?",
+      "kind": "positive_source_topic",
+      "topic": "Pairing chess club rounds while avoiding repeated opponents",
+      "topic_relevant_editions": [
+        "nv2_w09_en",
+        "nv2_w09_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w09"
+      ],
+      "selected_edition": "nv2_w09_uk",
+      "selected_relevant_editions": [
+        "nv2_w09_uk"
+      ],
+      "rationale": "Both editions cover opponent history, round pairings, and changing repeated matchups. The fictional schedule is not needed to establish topical relevance.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w09_en",
+          "exact_quote": "The chess club paired each weekly round by checking the list of opponents a player had already faced."
+        },
+        {
+          "document_id": "nv2_w09_uk",
+          "exact_quote": "Пари на щотижневий тур добирали після перевірки списку суперників, з якими кожен гравець уже зустрічався."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 9,
+      "query_id": "nv2_q10",
+      "language": "en",
+      "text": "Habitat notes about a pond turtle ramp with enough grip to reach a dry basking platform.",
+      "kind": "positive_source_topic",
+      "topic": "A textured ramp giving pond turtles access to a dry basking platform",
+      "topic_relevant_editions": [
+        "nv2_w10_en",
+        "nv2_w10_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w10"
+      ],
+      "selected_edition": "nv2_w10_uk",
+      "selected_relevant_editions": [
+        "nv2_w10_uk"
+      ],
+      "rationale": "Both editions explicitly describe the turtle ramp, surface grip, slope, and access to a dry platform.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w10_en",
+          "exact_quote": "A shallow, textured ramp was fitted between a turtle pond and a dry basking platform."
+        },
+        {
+          "document_id": "nv2_w10_uk",
+          "exact_quote": "Між ставком для черепах і сухим майданчиком для прогрівання встановили пологий трап із шорсткою поверхнею."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 10,
+      "query_id": "nv2_q11",
+      "language": "en",
+      "text": "A packing experiment using padded suspension straps to protect a fragile stone cast in transit.",
+      "kind": "positive_source_topic",
+      "topic": "Suspending a fragile stone cast inside a shipping crate to limit transport impacts",
+      "topic_relevant_editions": [
+        "nv2_w11_en",
+        "nv2_w11_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w11"
+      ],
+      "selected_edition": "nv2_w11_uk",
+      "selected_relevant_editions": [
+        "nv2_w11_uk"
+      ],
+      "rationale": "Both editions explicitly discuss padded suspension, clearance inside a transport crate, and inspection for impact damage.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w11_en",
+          "exact_quote": "The transport trial suspended a small stone cast inside a freight crate with padded straps, leaving a gap between the cast and the crate walls."
+        },
+        {
+          "document_id": "nv2_w11_uk",
+          "exact_quote": "Кам’яний зліпок підвісили всередині транспортного ящика на м’яких ременях, залишивши проміжок до стінок."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 11,
+      "query_id": "nv2_q12",
+      "language": "en",
+      "text": "Repair guidance linking bicycle brake lever travel to cable slack and barrel adjustment.",
+      "kind": "positive_source_topic",
+      "topic": "Adjusting bicycle brake cable slack and checking lever travel",
+      "topic_relevant_editions": [
+        "nv2_w12_en",
+        "nv2_w12_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w12"
+      ],
+      "selected_edition": "nv2_w12_uk",
+      "selected_relevant_editions": [
+        "nv2_w12_uk"
+      ],
+      "rationale": "Both editions focus on bicycle brake cable slack, lever travel, adjuster use, and the subsequent free-wheel check.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w12_en",
+          "exact_quote": "The repair note follows a bicycle brake cable from the lever to the caliper and records how cable slack changes the lever's travel."
+        },
+        {
+          "document_id": "nv2_w12_uk",
+          "exact_quote": "Запис простежує гальмівний трос від важеля до механізму біля колеса й пов’язує його слабину з ходом важеля."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 12,
+      "query_id": "nv2_q13",
+      "language": "uk",
+      "text": "Як у системі збору дощової води відвести початковий брудний стік із даху?",
+      "kind": "positive_source_topic",
+      "topic": "Diverting the initial roof runoff in a rainwater collection system",
+      "topic_relevant_editions": [
+        "nv2_w01_en",
+        "nv2_w01_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w01"
+      ],
+      "selected_edition": "nv2_w01_en",
+      "selected_relevant_editions": [
+        "nv2_w01_en"
+      ],
+      "rationale": "Both editions discuss the first runoff diverter within the actual rainwater collection arrangement, including the opening dirty flow and subsequent storage.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w01_en",
+          "exact_quote": "The trial used a gutter diverter that sent the first roof runoff into a separate cup before later rain entered a storage barrel."
+        },
+        {
+          "document_id": "nv2_w01_uk",
+          "exact_quote": "У дослідній системі першу порцію стоку з даху відводили в окрему посудину, а наступну дощову воду спрямовували до накопичувального бака."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 13,
+      "query_id": "nv2_q14",
+      "language": "uk",
+      "text": "Матеріали про противаги для вирівнювання натягу ниток основи на ручному ткацькому верстаті.",
+      "kind": "positive_source_topic",
+      "topic": "Balancing warp tension on a hand loom with adjustable counterweights",
+      "topic_relevant_editions": [
+        "nv2_w02_en",
+        "nv2_w02_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w02"
+      ],
+      "selected_edition": "nv2_w02_en",
+      "selected_relevant_editions": [
+        "nv2_w02_en"
+      ],
+      "rationale": "Both editions explicitly describe adjustable counterweights, warp bundles, tension checks, and their relation to even woven edges.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w02_en",
+          "exact_quote": "A hand loom used one adjustable counterweight for each warp bundle so the threads could be brought to equal tension before weaving."
+        },
+        {
+          "document_id": "nv2_w02_uk",
+          "exact_quote": "Для кожного пучка ниток основи встановили окрему регульовану противагу, щоб вирівняти натяг перед тканням."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 14,
+      "query_id": "nv2_q15",
+      "language": "uk",
+      "text": "Потрібне джерело про повільне охолодження глиняних плиток після випалу та появу тріщин.",
+      "kind": "positive_source_topic",
+      "topic": "Slow cooling of fired clay tiles and observations of cracking",
+      "topic_relevant_editions": [
+        "nv2_w03_en",
+        "nv2_w03_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w03"
+      ],
+      "selected_edition": "nv2_w03_en",
+      "selected_relevant_editions": [
+        "nv2_w03_en"
+      ],
+      "rationale": "Both editions compare cooling arrangements after firing and explicitly record tile cracking, so the relevance is topical rather than dependent on a precise numerical answer.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w03_en",
+          "exact_quote": "Two batches of clay tiles were fired together, but one stayed in the closed kiln for a slow cooling period."
+        },
+        {
+          "document_id": "nv2_w03_uk",
+          "exact_quote": "Після спільного випалу одну партію глиняних плиток залишили повільно охолоджуватися в закритій печі."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 15,
+      "query_id": "nv2_q16",
+      "language": "uk",
+      "text": "Порівняння розташування театральних субтитрів з урахуванням огляду сцени з різних місць.",
+      "kind": "positive_source_topic",
+      "topic": "Placement of theatre captions relative to actors and audience sightlines",
+      "topic_relevant_editions": [
+        "nv2_w04_en",
+        "nv2_w04_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w04"
+      ],
+      "selected_edition": "nv2_w04_en",
+      "selected_relevant_editions": [
+        "nv2_w04_en"
+      ],
+      "rationale": "Both editions compare caption locations, reading dialogue, watching actors, and seating sightlines.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w04_en",
+          "exact_quote": "The theatre rehearsal compared a caption screen above the stage with short caption lines displayed beside the actors."
+        },
+        {
+          "document_id": "nv2_w04_uk",
+          "exact_quote": "На репетиції порівняли екран із субтитрами над сценою та короткі рядки тексту збоку від акторів."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 16,
+      "query_id": "nv2_q17",
+      "language": "uk",
+      "text": "Чому варто перевіряти вплив металевих меблів, коли вимірюєш напрямок магнітним компасом?",
+      "kind": "positive_source_topic",
+      "topic": "Magnetic compass bearing interference near steel furniture",
+      "topic_relevant_editions": [
+        "nv2_w05_en",
+        "nv2_w05_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w05"
+      ],
+      "selected_edition": "nv2_w05_en",
+      "selected_relevant_editions": [
+        "nv2_w05_en"
+      ],
+      "rationale": "Both editions describe changing bearings near a steel cabinet and the corresponding controlled compass checks.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w05_en",
+          "exact_quote": "Moving a magnetic compass away from a steel storage cabinet changed the bearing shown for the same marked direction."
+        },
+        {
+          "document_id": "nv2_w05_uk",
+          "exact_quote": "Коли магнітний компас відсували від сталевої шафи, його показ для того самого позначеного напрямку змінювався."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 17,
+      "query_id": "nv2_q18",
+      "language": "uk",
+      "text": "Як вести ряд спостережень блиску змінної зорі через порівняння із сусідніми зорями?",
+      "kind": "positive_source_topic",
+      "topic": "Tracking a variable star with comparison stars and a brightness time series",
+      "topic_relevant_editions": [
+        "nv2_w06_en",
+        "nv2_w06_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w06"
+      ],
+      "selected_edition": "nv2_w06_en",
+      "selected_relevant_editions": [
+        "nv2_w06_en"
+      ],
+      "rationale": "Both editions discuss relative stellar brightness, comparison stars, repeated observations, and a light curve.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w06_en",
+          "exact_quote": "Nightly brightness estimates for a variable star were made relative to two nearby comparison stars that remained steady in the trial."
+        },
+        {
+          "document_id": "nv2_w06_uk",
+          "exact_quote": "Яскравість змінної зорі щоночі оцінювали відносно двох сусідніх зір порівняння, які в цьому спостереженні залишалися сталими."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 18,
+      "query_id": "nv2_q19",
+      "language": "uk",
+      "text": "Правила транскрипції рукописних маргіналій і позначення сумнівно прочитаних літер.",
+      "kind": "positive_source_topic",
+      "topic": "Transcribing manuscript marginal notes and marking uncertain letters",
+      "topic_relevant_editions": [
+        "nv2_w07_en",
+        "nv2_w07_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w07"
+      ],
+      "selected_edition": "nv2_w07_en",
+      "selected_relevant_editions": [
+        "nv2_w07_en"
+      ],
+      "rationale": "Both editions explicitly cover marginalia, their relation to the main text, uncertain characters, and editorial handling of competing readings.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w07_en",
+          "exact_quote": "The manuscript transcription kept marginal notes in a separate field and marked uncertain letters with brackets."
+        },
+        {
+          "document_id": "nv2_w07_uk",
+          "exact_quote": "У транскрипції рукопису записи на полях подавали в окремому полі, а непевно прочитані літери позначали дужками."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 19,
+      "query_id": "nv2_q20",
+      "language": "uk",
+      "text": "Джерела про температуру вистоювання дріжджового хлібного тіста та швидкість його підйому.",
+      "kind": "positive_source_topic",
+      "topic": "Bread dough proofing temperature and measured rise",
+      "topic_relevant_editions": [
+        "nv2_w08_en",
+        "nv2_w08_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w08"
+      ],
+      "selected_edition": "nv2_w08_en",
+      "selected_relevant_editions": [
+        "nv2_w08_en"
+      ],
+      "rationale": "Both editions directly compare dough proofing temperatures and measured rise over time.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w08_en",
+          "exact_quote": "Two dough batches used the same flour and yeast, but proofed in boxes held at different temperatures."
+        },
+        {
+          "document_id": "nv2_w08_uk",
+          "exact_quote": "Дві порції тіста з однаковими борошном і дріжджами вистоювалися в камерах із різною температурою."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 20,
+      "query_id": "nv2_q21",
+      "language": "uk",
+      "text": "Потрібен опис добору пар у шаховому клубі з перевіркою попередніх суперників.",
+      "kind": "positive_source_topic",
+      "topic": "Pairing chess club rounds while avoiding repeated opponents",
+      "topic_relevant_editions": [
+        "nv2_w09_en",
+        "nv2_w09_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w09"
+      ],
+      "selected_edition": "nv2_w09_en",
+      "selected_relevant_editions": [
+        "nv2_w09_en"
+      ],
+      "rationale": "Both editions cover opponent history, round pairings, and changing repeated matchups. The fictional schedule is not needed to establish topical relevance.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w09_en",
+          "exact_quote": "The chess club paired each weekly round by checking the list of opponents a player had already faced."
+        },
+        {
+          "document_id": "nv2_w09_uk",
+          "exact_quote": "Пари на щотижневий тур добирали після перевірки списку суперників, з якими кожен гравець уже зустрічався."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 21,
+      "query_id": "nv2_q22",
+      "language": "uk",
+      "text": "Матеріали про нахил і покриття трапа, яким черепахи виходять зі ставка на сухий майданчик.",
+      "kind": "positive_source_topic",
+      "topic": "A textured ramp giving pond turtles access to a dry basking platform",
+      "topic_relevant_editions": [
+        "nv2_w10_en",
+        "nv2_w10_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w10"
+      ],
+      "selected_edition": "nv2_w10_en",
+      "selected_relevant_editions": [
+        "nv2_w10_en"
+      ],
+      "rationale": "Both editions explicitly describe the turtle ramp, surface grip, slope, and access to a dry platform.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w10_en",
+          "exact_quote": "A shallow, textured ramp was fitted between a turtle pond and a dry basking platform."
+        },
+        {
+          "document_id": "nv2_w10_uk",
+          "exact_quote": "Між ставком для черепах і сухим майданчиком для прогрівання встановили пологий трап із шорсткою поверхнею."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 22,
+      "query_id": "nv2_q23",
+      "language": "uk",
+      "text": "Дослід із підвішуванням крихкого кам’яного зліпка на ременях усередині транспортного ящика.",
+      "kind": "positive_source_topic",
+      "topic": "Suspending a fragile stone cast inside a shipping crate to limit transport impacts",
+      "topic_relevant_editions": [
+        "nv2_w11_en",
+        "nv2_w11_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w11"
+      ],
+      "selected_edition": "nv2_w11_en",
+      "selected_relevant_editions": [
+        "nv2_w11_en"
+      ],
+      "rationale": "Both editions explicitly discuss padded suspension, clearance inside a transport crate, and inspection for impact damage.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w11_en",
+          "exact_quote": "The transport trial suspended a small stone cast inside a freight crate with padded straps, leaving a gap between the cast and the crate walls."
+        },
+        {
+          "document_id": "nv2_w11_uk",
+          "exact_quote": "Кам’яний зліпок підвісили всередині транспортного ящика на м’яких ременях, залишивши проміжок до стінок."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 23,
+      "query_id": "nv2_q24",
+      "language": "uk",
+      "text": "Як перевіряють слабину гальмівного троса велосипеда та регулюють хід важеля?",
+      "kind": "positive_source_topic",
+      "topic": "Adjusting bicycle brake cable slack and checking lever travel",
+      "topic_relevant_editions": [
+        "nv2_w12_en",
+        "nv2_w12_uk"
+      ],
+      "topic_relevant_works": [
+        "nv2_w12"
+      ],
+      "selected_edition": "nv2_w12_en",
+      "selected_relevant_editions": [
+        "nv2_w12_en"
+      ],
+      "rationale": "Both editions focus on bicycle brake cable slack, lever travel, adjuster use, and the subsequent free-wheel check.",
+      "per_topic_label_evidence": [
+        {
+          "document_id": "nv2_w12_en",
+          "exact_quote": "The repair note follows a bicycle brake cable from the lever to the caliper and records how cable slack changes the lever's travel."
+        },
+        {
+          "document_id": "nv2_w12_uk",
+          "exact_quote": "Запис простежує гальмівний трос від важеля до механізму біля колеса й пов’язує його слабину з ходом важеля."
+        }
+      ],
+      "all_other_work_labels": "Nonrelevant: their narrow subject is different from the requested source topic; all twelve work topics were compared.",
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 24,
+      "query_id": "nv2_q25",
+      "language": "en",
+      "text": "Research on glacier movement and the formation of crevasses in moving ice.",
+      "kind": "negative_topic_absent_from_entire_cohort",
+      "topic": "Glacier movement and crevasse formation",
+      "topic_relevant_editions": [],
+      "topic_relevant_works": [],
+      "selected_edition": "nv2_w01_uk",
+      "selected_relevant_editions": [],
+      "rationale": "None of the twenty-four original texts discusses this requested topic. The negative applies to the complete source collection before any selected-edition restriction; it is not an exact-answer absence label.",
+      "per_topic_label_evidence": [],
+      "absence_review_work_ids": [
+        "nv2_w01",
+        "nv2_w02",
+        "nv2_w03",
+        "nv2_w04",
+        "nv2_w05",
+        "nv2_w06",
+        "nv2_w07",
+        "nv2_w08",
+        "nv2_w09",
+        "nv2_w10",
+        "nv2_w11",
+        "nv2_w12"
+      ],
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 25,
+      "query_id": "nv2_q26",
+      "language": "en",
+      "text": "Sources about coral bleaching and the loss of symbiotic algae from coral tissue.",
+      "kind": "negative_topic_absent_from_entire_cohort",
+      "topic": "Coral bleaching and symbiotic algae",
+      "topic_relevant_editions": [],
+      "topic_relevant_works": [],
+      "selected_edition": "nv2_w03_uk",
+      "selected_relevant_editions": [],
+      "rationale": "None of the twenty-four original texts discusses this requested topic. The negative applies to the complete source collection before any selected-edition restriction; it is not an exact-answer absence label.",
+      "per_topic_label_evidence": [],
+      "absence_review_work_ids": [
+        "nv2_w01",
+        "nv2_w02",
+        "nv2_w03",
+        "nv2_w04",
+        "nv2_w05",
+        "nv2_w06",
+        "nv2_w07",
+        "nv2_w08",
+        "nv2_w09",
+        "nv2_w10",
+        "nv2_w11",
+        "nv2_w12"
+      ],
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 26,
+      "query_id": "nv2_q27",
+      "language": "en",
+      "text": "An explanation of proportional representation when allocating seats after parliamentary elections.",
+      "kind": "negative_topic_absent_from_entire_cohort",
+      "topic": "Proportional representation in parliamentary elections",
+      "topic_relevant_editions": [],
+      "topic_relevant_works": [],
+      "selected_edition": "nv2_w05_uk",
+      "selected_relevant_editions": [],
+      "rationale": "None of the twenty-four original texts discusses this requested topic. The negative applies to the complete source collection before any selected-edition restriction; it is not an exact-answer absence label.",
+      "per_topic_label_evidence": [],
+      "absence_review_work_ids": [
+        "nv2_w01",
+        "nv2_w02",
+        "nv2_w03",
+        "nv2_w04",
+        "nv2_w05",
+        "nv2_w06",
+        "nv2_w07",
+        "nv2_w08",
+        "nv2_w09",
+        "nv2_w10",
+        "nv2_w11",
+        "nv2_w12"
+      ],
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 27,
+      "query_id": "nv2_q28",
+      "language": "en",
+      "text": "Technical sources on manufacturing semiconductor transistors on a silicon wafer.",
+      "kind": "negative_topic_absent_from_entire_cohort",
+      "topic": "Fabrication of semiconductor transistors",
+      "topic_relevant_editions": [],
+      "topic_relevant_works": [],
+      "selected_edition": "nv2_w07_uk",
+      "selected_relevant_editions": [],
+      "rationale": "None of the twenty-four original texts discusses this requested topic. The negative applies to the complete source collection before any selected-edition restriction; it is not an exact-answer absence label.",
+      "per_topic_label_evidence": [],
+      "absence_review_work_ids": [
+        "nv2_w01",
+        "nv2_w02",
+        "nv2_w03",
+        "nv2_w04",
+        "nv2_w05",
+        "nv2_w06",
+        "nv2_w07",
+        "nv2_w08",
+        "nv2_w09",
+        "nv2_w10",
+        "nv2_w11",
+        "nv2_w12"
+      ],
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 28,
+      "query_id": "nv2_q29",
+      "language": "en",
+      "text": "Studies of how bilingual toddlers acquire vocabulary in two spoken languages.",
+      "kind": "negative_topic_absent_from_entire_cohort",
+      "topic": "Language acquisition by bilingual toddlers",
+      "topic_relevant_editions": [],
+      "topic_relevant_works": [],
+      "selected_edition": "nv2_w09_uk",
+      "selected_relevant_editions": [],
+      "rationale": "None of the twenty-four original texts discusses this requested topic. The negative applies to the complete source collection before any selected-edition restriction; it is not an exact-answer absence label.",
+      "per_topic_label_evidence": [],
+      "absence_review_work_ids": [
+        "nv2_w01",
+        "nv2_w02",
+        "nv2_w03",
+        "nv2_w04",
+        "nv2_w05",
+        "nv2_w06",
+        "nv2_w07",
+        "nv2_w08",
+        "nv2_w09",
+        "nv2_w10",
+        "nv2_w11",
+        "nv2_w12"
+      ],
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 29,
+      "query_id": "nv2_q30",
+      "language": "en",
+      "text": "Field reports on monitoring volcanic gases before an eruption.",
+      "kind": "negative_topic_absent_from_entire_cohort",
+      "topic": "Volcanic gas monitoring before eruptions",
+      "topic_relevant_editions": [],
+      "topic_relevant_works": [],
+      "selected_edition": "nv2_w11_uk",
+      "selected_relevant_editions": [],
+      "rationale": "None of the twenty-four original texts discusses this requested topic. The negative applies to the complete source collection before any selected-edition restriction; it is not an exact-answer absence label.",
+      "per_topic_label_evidence": [],
+      "absence_review_work_ids": [
+        "nv2_w01",
+        "nv2_w02",
+        "nv2_w03",
+        "nv2_w04",
+        "nv2_w05",
+        "nv2_w06",
+        "nv2_w07",
+        "nv2_w08",
+        "nv2_w09",
+        "nv2_w10",
+        "nv2_w11",
+        "nv2_w12"
+      ],
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 30,
+      "query_id": "nv2_q31",
+      "language": "uk",
+      "text": "Дослідження руху льодовиків та утворення тріщин у льодовій масі.",
+      "kind": "negative_topic_absent_from_entire_cohort",
+      "topic": "Glacier movement and crevasse formation",
+      "topic_relevant_editions": [],
+      "topic_relevant_works": [],
+      "selected_edition": "nv2_w02_en",
+      "selected_relevant_editions": [],
+      "rationale": "None of the twenty-four original texts discusses this requested topic. The negative applies to the complete source collection before any selected-edition restriction; it is not an exact-answer absence label.",
+      "per_topic_label_evidence": [],
+      "absence_review_work_ids": [
+        "nv2_w01",
+        "nv2_w02",
+        "nv2_w03",
+        "nv2_w04",
+        "nv2_w05",
+        "nv2_w06",
+        "nv2_w07",
+        "nv2_w08",
+        "nv2_w09",
+        "nv2_w10",
+        "nv2_w11",
+        "nv2_w12"
+      ],
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 31,
+      "query_id": "nv2_q32",
+      "language": "uk",
+      "text": "Матеріали про знебарвлення коралів і втрату симбіотичних водоростей.",
+      "kind": "negative_topic_absent_from_entire_cohort",
+      "topic": "Coral bleaching and symbiotic algae",
+      "topic_relevant_editions": [],
+      "topic_relevant_works": [],
+      "selected_edition": "nv2_w04_en",
+      "selected_relevant_editions": [],
+      "rationale": "None of the twenty-four original texts discusses this requested topic. The negative applies to the complete source collection before any selected-edition restriction; it is not an exact-answer absence label.",
+      "per_topic_label_evidence": [],
+      "absence_review_work_ids": [
+        "nv2_w01",
+        "nv2_w02",
+        "nv2_w03",
+        "nv2_w04",
+        "nv2_w05",
+        "nv2_w06",
+        "nv2_w07",
+        "nv2_w08",
+        "nv2_w09",
+        "nv2_w10",
+        "nv2_w11",
+        "nv2_w12"
+      ],
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 32,
+      "query_id": "nv2_q33",
+      "language": "uk",
+      "text": "Пояснення пропорційної виборчої системи та розподілу місць після парламентських виборів.",
+      "kind": "negative_topic_absent_from_entire_cohort",
+      "topic": "Proportional representation in parliamentary elections",
+      "topic_relevant_editions": [],
+      "topic_relevant_works": [],
+      "selected_edition": "nv2_w06_en",
+      "selected_relevant_editions": [],
+      "rationale": "None of the twenty-four original texts discusses this requested topic. The negative applies to the complete source collection before any selected-edition restriction; it is not an exact-answer absence label.",
+      "per_topic_label_evidence": [],
+      "absence_review_work_ids": [
+        "nv2_w01",
+        "nv2_w02",
+        "nv2_w03",
+        "nv2_w04",
+        "nv2_w05",
+        "nv2_w06",
+        "nv2_w07",
+        "nv2_w08",
+        "nv2_w09",
+        "nv2_w10",
+        "nv2_w11",
+        "nv2_w12"
+      ],
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 33,
+      "query_id": "nv2_q34",
+      "language": "uk",
+      "text": "Технічні джерела про виготовлення напівпровідникових транзисторів на кремнієвій пластині.",
+      "kind": "negative_topic_absent_from_entire_cohort",
+      "topic": "Fabrication of semiconductor transistors",
+      "topic_relevant_editions": [],
+      "topic_relevant_works": [],
+      "selected_edition": "nv2_w08_en",
+      "selected_relevant_editions": [],
+      "rationale": "None of the twenty-four original texts discusses this requested topic. The negative applies to the complete source collection before any selected-edition restriction; it is not an exact-answer absence label.",
+      "per_topic_label_evidence": [],
+      "absence_review_work_ids": [
+        "nv2_w01",
+        "nv2_w02",
+        "nv2_w03",
+        "nv2_w04",
+        "nv2_w05",
+        "nv2_w06",
+        "nv2_w07",
+        "nv2_w08",
+        "nv2_w09",
+        "nv2_w10",
+        "nv2_w11",
+        "nv2_w12"
+      ],
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 34,
+      "query_id": "nv2_q35",
+      "language": "uk",
+      "text": "Дослідження засвоєння словника двох усних мов дітьми раннього віку.",
+      "kind": "negative_topic_absent_from_entire_cohort",
+      "topic": "Language acquisition by bilingual toddlers",
+      "topic_relevant_editions": [],
+      "topic_relevant_works": [],
+      "selected_edition": "nv2_w10_en",
+      "selected_relevant_editions": [],
+      "rationale": "None of the twenty-four original texts discusses this requested topic. The negative applies to the complete source collection before any selected-edition restriction; it is not an exact-answer absence label.",
+      "per_topic_label_evidence": [],
+      "absence_review_work_ids": [
+        "nv2_w01",
+        "nv2_w02",
+        "nv2_w03",
+        "nv2_w04",
+        "nv2_w05",
+        "nv2_w06",
+        "nv2_w07",
+        "nv2_w08",
+        "nv2_w09",
+        "nv2_w10",
+        "nv2_w11",
+        "nv2_w12"
+      ],
+      "cross_language_selected_scope": true
+    },
+    {
+      "query_index": 35,
+      "query_id": "nv2_q36",
+      "language": "uk",
+      "text": "Польові звіти про спостереження за вулканічними газами перед виверженням.",
+      "kind": "negative_topic_absent_from_entire_cohort",
+      "topic": "Volcanic gas monitoring before eruptions",
+      "topic_relevant_editions": [],
+      "topic_relevant_works": [],
+      "selected_edition": "nv2_w12_en",
+      "selected_relevant_editions": [],
+      "rationale": "None of the twenty-four original texts discusses this requested topic. The negative applies to the complete source collection before any selected-edition restriction; it is not an exact-answer absence label.",
+      "per_topic_label_evidence": [],
+      "absence_review_work_ids": [
+        "nv2_w01",
+        "nv2_w02",
+        "nv2_w03",
+        "nv2_w04",
+        "nv2_w05",
+        "nv2_w06",
+        "nv2_w07",
+        "nv2_w08",
+        "nv2_w09",
+        "nv2_w10",
+        "nv2_w11",
+        "nv2_w12"
+      ],
+      "cross_language_selected_scope": true
+    }
+  ]
+}

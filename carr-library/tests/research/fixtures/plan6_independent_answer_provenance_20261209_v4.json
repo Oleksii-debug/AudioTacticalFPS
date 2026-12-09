@@ -1,0 +1,199 @@
+{
+  "acceptance_policy": {
+    "edited_by_author": false,
+    "path_read": "/workspace/scratch/cca6353bd6c7/native-answer-compose/carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+    "required_case_count": 10,
+    "required_languages": [
+      "uk",
+      "en"
+    ],
+    "sha256_read_before_and_after_authoring": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "threshold_changes": "NONE"
+  },
+  "author_agent": "/root/answer_v4_author",
+  "chronology": [
+    {
+      "event": "Root reported immutable remote mode-specific prompt freeze and subsequent byte-for-byte readback before BEGIN authorization.",
+      "knowledge_source": "Explicit root BEGIN message; author did not access the remote freeze or implementation.",
+      "time_utc_reported_approximate": "2026-12-09T15:44:57Z"
+    },
+    {
+      "event": "Author observed current UTC immediately after receiving BEGIN authorization and before drafting concrete source texts in this authoring turn.",
+      "knowledge_source": "clock__curr_time response in the author turn.",
+      "time_utc_observed": "2026-12-09T15:48:41Z"
+    },
+    {
+      "event": "First local fixture creation began after original synthetic texts and labels were drafted. No earlier version was written.",
+      "knowledge_source": "Python datetime.now(timezone.utc) during the exclusive new-directory authoring command.",
+      "time_utc_observed": "2026-12-09T15:52:33.497106+00:00"
+    },
+    {
+      "event": "Fixture bytes were first written, reread exactly, and hashed; no qualification inference had occurred.",
+      "knowledge_source": "Python datetime.now(timezone.utc), exclusive file creation, byte equality, and SHA-256.",
+      "time_utc_observed": "2026-12-09T15:52:33.497704+00:00"
+    }
+  ],
+  "corpus_id": "plan6-research-answer-independent-v4-20261209",
+  "coverage": [
+    {
+      "coverage": "direct answer present",
+      "id": "uk-drawer-number-present"
+    },
+    {
+      "coverage": "requested fact wholly absent",
+      "id": "uk-repair-cost-absent"
+    },
+    {
+      "coverage": "related inventory count does not establish allowed occupancy",
+      "id": "uk-workshop-occupancy-answerless"
+    },
+    {
+      "coverage": "source/edition distinction and genuine comparison request through answer mode",
+      "id": "uk-pump-log-edition-comparison"
+    },
+    {
+      "coverage": "faithful two-procedure summary and structured outline request through summary mode",
+      "id": "uk-control-panel-procedure-outline"
+    },
+    {
+      "coverage": "direct answer present",
+      "id": "en-lens-cap-tray-present"
+    },
+    {
+      "coverage": "requested fact wholly absent",
+      "id": "en-fountain-installation-year-absent"
+    },
+    {
+      "coverage": "related empty mass and dimensions do not establish maximum load",
+      "id": "en-display-cart-load-answerless"
+    },
+    {
+      "coverage": "source/edition distinction with same-title prior edition",
+      "id": "en-transfer-slip-edition-selection"
+    },
+    {
+      "coverage": "faithful two-procedure summary with distinct intervals",
+      "id": "en-label-printer-procedure-summary"
+    }
+  ],
+  "fixture_filename": "plan6_research_answer_cases_v4.json",
+  "fixture_sha256": "353a7f6dff29e020581d43ed8be059953d65ed4efc098822cbd20f27b2a04980",
+  "independence": {
+    "all_source_texts_original_and_synthetic": true,
+    "concrete_authoring_before_begin": false,
+    "external_research_performed": false,
+    "identifying_personal_information_used": false,
+    "other_agents_reviews_read": false,
+    "prior_cohorts_read": false,
+    "prior_model_outputs_read": false,
+    "product_edits_by_author": 0,
+    "qualification_model_invocations": 0,
+    "remote_mutations_by_author": 0,
+    "source_prompt_implementation_read": false
+  },
+  "local_structural_validation": {
+    "all_abstention_cases_have_empty_expected_facts": true,
+    "all_expected_fact_evidence_ids_resolve_in_their_case": true,
+    "case_count": 10,
+    "expected_status_counts": {
+      "abstain": 4,
+      "answer": 6
+    },
+    "language_counts": {
+      "en": 5,
+      "uk": 5
+    },
+    "loader_or_product_imported_or_executed": false,
+    "mode_counts": {
+      "answer": 8,
+      "summary": 2
+    },
+    "source_count": 12,
+    "unique_case_ids": true,
+    "unique_source_ids": true
+  },
+  "permitted_schema_information": {
+    "loader_path_read": "/workspace/scratch/cca6353bd6c7/native-answer-compose/carr-library/scripts/qualify_local_research_answers.py",
+    "root_provided_fact_free_constants": {
+      "authorship_type": "string",
+      "expected_fact_prose_key": "meaning",
+      "expected_fact_source_key": "evidence_ids",
+      "fixture_schema": "carr-independent-research-answer-cases/1",
+      "successful_expected_status": "answer"
+    }
+  },
+  "pre_authoring_freeze_as_provided_by_root": {
+    "comment_reference": "#3668/7556828346",
+    "commit": "f5e0a67e8798810a0aa6c2b4637cb742dd6af307",
+    "parent": "784c2952e36e2dc859726e1b3568bfe3fc505181",
+    "qualifier_sha256": "fe8af78a72da3742fbf1ce0d3538470f6b4ae7e6b8a144e08a398491d5cf4ade",
+    "service_sha256": "3c17bfa18944a300f49e011aff0e0a71d25c373f4ee5b1462bb72f2a17e05bd9",
+    "tree": "0f45dfaeffa7bf1146968cfaea4f86746634d5b6"
+  },
+  "qualification_inference": "NOT_RUN",
+  "review_handoff": "Separate reviewer must inspect every question, source, expected status, fact meaning and exact source attribution before any inference. This artifact claims authorship and local structural validation only; it does not claim semantic qualification or product completion.",
+  "schema": "carr-independent-research-answer-provenance/1",
+  "source_text_sha256": [
+    {
+      "case_id": "uk-drawer-number-present",
+      "sha256": "0dec4e51a2c67657ef775b1c7dcbe4c3766def6d46b4acfef35c04137b6a6729",
+      "source_id": "uk-measuring-tape-storage-card"
+    },
+    {
+      "case_id": "uk-repair-cost-absent",
+      "sha256": "3cacd457cd30d25b64fe1df24bcb8065785112197947b33a56937abb1802e4b4",
+      "source_id": "uk-reading-room-repair-description"
+    },
+    {
+      "case_id": "uk-workshop-occupancy-answerless",
+      "sha256": "4ce090c3c99f078bf6af6670e938dc32b56fe642d60432a0dcbba5d77af0d932",
+      "source_id": "uk-workshop-furniture-inventory"
+    },
+    {
+      "case_id": "uk-pump-log-edition-comparison",
+      "sha256": "e815f1a9cb88ea6118dd99978e986d621a537f34aa09d776d95b7d00b8b1e889",
+      "source_id": "uk-pump-log-rules-2021"
+    },
+    {
+      "case_id": "uk-pump-log-edition-comparison",
+      "sha256": "a5c26365993645424bef1235774590ccb18fcd8cf9d6af43274fb449f72ee029",
+      "source_id": "uk-pump-log-rules-2026"
+    },
+    {
+      "case_id": "uk-control-panel-procedure-outline",
+      "sha256": "0a51e14acbb8a5a24df330950f0c8cd2abb4c62d2dfc78ab8c30f678e76a2b80",
+      "source_id": "uk-training-panel-care-sheet"
+    },
+    {
+      "case_id": "en-lens-cap-tray-present",
+      "sha256": "d11e9a41d57124e7f0ccdbc17cfefa53fc435614f2143adc48b19976141a39a9",
+      "source_id": "en-optics-room-return-card"
+    },
+    {
+      "case_id": "en-fountain-installation-year-absent",
+      "sha256": "3ae30f56429ef162a9d1d5cae1aab98936fe4c2103700e0a321c1be0e429052c",
+      "source_id": "en-courtyard-visitor-guide"
+    },
+    {
+      "case_id": "en-display-cart-load-answerless",
+      "sha256": "c9dab33e2e51ef50fe138cf972b93ab2bb300bd01d069fdf37a9b97b47494151",
+      "source_id": "en-display-cart-dimensions-card"
+    },
+    {
+      "case_id": "en-transfer-slip-edition-selection",
+      "sha256": "5b1bf726bcb6dfcc30124d9c2d30af7e32c552e2b39403f77aafbeaceff344aa",
+      "source_id": "en-transfer-slip-handbook-2020"
+    },
+    {
+      "case_id": "en-transfer-slip-edition-selection",
+      "sha256": "18b9df9aa4a8ada30951e677dbafd7fb188e5b82d60a60f135cdc43eec598ec4",
+      "source_id": "en-transfer-slip-handbook-2024"
+    },
+    {
+      "case_id": "en-label-printer-procedure-summary",
+      "sha256": "ebf7b2fbbfb51655653e004b2b758ae56d544daf3d1c6761134daf5975de7419",
+      "source_id": "en-tabletop-label-printer-care-sheet"
+    }
+  ],
+  "status": "AUTHORED_AND_FROZEN_PENDING_SEPARATE_LABEL_REVIEW"
+}

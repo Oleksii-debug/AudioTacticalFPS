@@ -1,0 +1,31 @@
+RUN: required suite: tests/packaging/test_model_bundle.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/e6f1042653c7/semantic-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/cca6353bd6c7/selected-runtime-reporting/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/packaging/test_model_bundle.py::test_native_verifier_and_manifest PASSED [  8%]
+tests/packaging/test_model_bundle.py::test_corruption[model_optimized.onnx] PASSED [ 16%]
+tests/packaging/test_model_bundle.py::test_corruption[config.json] PASSED [ 25%]
+tests/packaging/test_model_bundle.py::test_file_set[missing] PASSED      [ 33%]
+tests/packaging/test_model_bundle.py::test_file_set[extra] PASSED        [ 41%]
+tests/packaging/test_model_bundle.py::test_file_set[remote_missing] PASSED [ 50%]
+tests/packaging/test_model_bundle.py::test_file_set[remote_extra] PASSED [ 58%]
+tests/packaging/test_model_bundle.py::test_link PASSED                   [ 66%]
+tests/packaging/test_model_bundle.py::test_drift PASSED                  [ 75%]
+tests/packaging/test_model_bundle.py::test_hardlink_to_external_file PASSED [ 83%]
+tests/packaging/test_model_bundle.py::test_linked_ancestor PASSED        [ 91%]
+tests/packaging/test_model_bundle.py::test_reparse_attribute PASSED      [100%]
+
+------------- generated xml file: /tmp/carr-ci-p__4j4n4/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/packaging/test_model_bundle.py::test_native_verifier_and_manifest
+0.00s call     tests/packaging/test_model_bundle.py::test_drift
+0.00s setup    tests/packaging/test_model_bundle.py::test_native_verifier_and_manifest
+0.00s call     tests/packaging/test_model_bundle.py::test_corruption[config.json]
+0.00s setup    tests/packaging/test_model_bundle.py::test_file_set[missing]
+============================== 12 passed in 0.62s ==============================
+PASS: tests/packaging/test_model_bundle.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.51
+Required suites complete: 1; passed=1; failed=0

@@ -10,7 +10,7 @@ import json
 import math
 from pathlib import Path
 
-from evaluate_retrieval import aggregate, load_gold, score, source_summary, unique_object
+from evaluate_retrieval import aggregate, load_gold, load_selections, score, source_summary, unique_object
 
 
 def require(condition, message):
@@ -58,15 +58,100 @@ def same_metrics(actual, expected):
             and all(same_metric(actual[k], v, k) for k, v in expected.items()))
 
 
-def verify(raw, report):
+def verify_coverage_profile(report):
+    """Bind optional concept evidence without upgrading historical receipts."""
+    profile = report.get('runtime_profile')
+    fields = {'minimum_concept_coverage', 'concept_coverage_protocol',
+              'diagnostic_concept_coverage_override'}
+    if type(profile) is not dict or not fields.intersection(profile):
+        return False
+    require(fields <= profile.keys() and report.get('semantic_status') == 'EXECUTED',
+            'Incomplete semantic concept coverage profile.')
+    floor = profile['minimum_concept_coverage']
+    require(type(profile['diagnostic_concept_coverage_override']) is bool,
+            'Invalid semantic concept coverage override.')
+    from carr_library.search import semantic_coverage
+    semantic_coverage.validate_coverage(floor)
+    if floor is None:
+        require(profile['concept_coverage_protocol'] is None
+                and profile['diagnostic_concept_coverage_override'] is True,
+                'Disabled concept coverage is not an explicit diagnostic profile.')
+    else:
+        require(same_execution_identity(profile['concept_coverage_protocol'], semantic_coverage.protocol()),
+                'Semantic concept phrase protocol mismatch.')
+    hashes = report.get('module_sha256')
+    required = ('carr_library.search.semantic_coverage', 'carr_library.search.question_terms')
+    require(type(hashes) is dict and all(type(hashes.get(name)) is str
+            and len(hashes[name]) == 64 and all(c in '0123456789abcdef' for c in hashes[name])
+            for name in required), 'Semantic concept module identity is missing.')
+    return floor is not None
+
+
+def verify_admission_catalog(report):
+    """Validate new policy evidence while retaining explicitly historical shapes."""
+    runtime = report.get('runtime_profile')
+    catalog = runtime.get('admission_policy_catalog') if type(runtime) is dict else None
+    if catalog is None:
+        require(type(runtime) is not dict or 'admission_policy_catalog' not in runtime,
+                'Admission policy catalog cannot be null.')
+        return None
+    require(type(catalog) is dict and set(catalog) == {'catalog', 'selected_edition'}
+            and report.get('semantic_status') == 'EXECUTED', 'Invalid admission policy catalog.')
+    fields = {'schema', 'scope', 'minimum_similarity', 'minimum_query_similarity',
+              'minimum_concept_coverage', 'selection_sha256', 'protocol_sha256'}
+    for scope, item in catalog.items():
+        require(type(item) is dict and set(item) == {'identity', 'profile'},
+                'Invalid admission policy identity.')
+        profile = item['profile']
+        require(type(profile) is dict and set(profile) == fields
+                and profile['schema'] == 'carr-semantic-admission-profile/1'
+                and profile['scope'] == scope, 'Invalid admission policy descriptor.')
+        require(finite(profile['minimum_similarity']) and 0 <= profile['minimum_similarity'] <= 1,
+                'Invalid admission hit floor.')
+        for key in ('minimum_query_similarity', 'minimum_concept_coverage'):
+            value = profile[key]
+            require(value is None or finite(value) and 0 <= value <= 1,
+                    'Invalid admission query or coverage floor.')
+        for key in ('selection_sha256', 'protocol_sha256'):
+            value = profile[key]
+            require(value is None if scope == 'catalog' else
+                    type(value) is str and len(value) == 64
+                    and all(c in '0123456789abcdef' for c in value),
+                    'Invalid selected admission provenance.')
+        encoded = json.dumps(profile, ensure_ascii=False, sort_keys=True,
+                             separators=(',', ':'), allow_nan=False).encode('utf-8')
+        require(item['identity'] == sha256(encoded).hexdigest(),
+                'Admission policy hash mismatch.')
+    global_profile = catalog['catalog']['profile']
+    require(all(same_execution_identity(global_profile[key], runtime.get(key))
+                for key in ('minimum_similarity', 'minimum_query_similarity',
+                            'minimum_concept_coverage')),
+            'Admission catalog differs from the declared global profile.')
+    return catalog
+
+
+def verify(raw, report, *, selection_raw=None):
     require(type(report) is dict, 'Invalid receipt object.')
     # Historical receipts were produced before ordering became selectable.
     # Missing means the original work-diversity order, never relevance order.
     ranking = report.get('ranking', 'diverse')
     require(type(ranking) is str and ranking in ('diverse', 'relevance'),
             'Invalid ranking identity.')
+    verify_coverage_profile(report)
+    admission_catalog = verify_admission_catalog(report)
     docs, queries, works = load_gold(raw, with_works=True)
     identities = tuple(docs)
+    selections = load_selections(selection_raw, raw, docs, queries)
+    scoped_fields = {'selection_sha256', 'selected_edition_ordinals'}
+    if selections is None:
+        require(not scoped_fields.intersection(report),
+                'Scoped receipt requires its exact selection sidecar.')
+    else:
+        ordinals = {identity: i for i, identity in enumerate(identities, 1)}
+        expected = [ordinals[key] if key is not None else None for key in selections]
+        require(report.get('selection_sha256') == sha256(selection_raw).hexdigest()
+                and same_execution_identity(report.get('selected_edition_ordinals'), expected),
+                'Selection receipt identity mismatch.')
     require(report.get('schema') == 'carr-retrieval-evaluation/1'
             and report.get('ranking_evidence') == 'FIXTURE_DOCUMENT_ORDINALS_V1',
             'Ranking evidence missing or unsupported.')
@@ -105,12 +190,26 @@ def verify(raw, report):
         canonical_rows = []
         for i, (row, (lang, _, relevant)) in enumerate(zip(rows, queries), 1):
             require(type(row) is dict, 'Invalid case object.')
+            if mode != 'semantic' or admission_catalog is None:
+                require('admission_policy' not in row,
+                        'Admission case evidence has no semantic policy catalog.')
+            else:
+                selected = selections[i - 1] if selections is not None else None
+                selected_ordinal = identities.index(selected) + 1 if selected is not None else None
+                scope = 'selected_edition' if selected is not None else 'catalog'
+                expected_policy = {**admission_catalog[scope],
+                                   'selected_edition_ordinal': selected_ordinal}
+                require(same_execution_identity(row.get('admission_policy'), expected_policy),
+                        'Actual case admission policy or explicit selection mismatch.')
             require(same(row.get('ordinal'), i) and row.get('language') == lang,
                     'Case identity mismatch.')
             order = row.get('returned_document_ordinals')
             require(type(order) is list and len(order) <= 100
                     and all(type(n) is int and 1 <= n <= len(docs) for n in order),
                     'Invalid returned document ordinals.')
+            if selections is not None and selections[i - 1] is not None:
+                require(all(identities[n - 1] == selections[i - 1] for n in order),
+                        'Reported ranking escaped the selected edition.')
             require(same(row.get('source_verified_hits'), len(order)), 'Source hit count mismatch.')
             ms = row.get('milliseconds')
             require(finite(ms) and ms >= 0,
@@ -156,21 +255,31 @@ def same_execution_identity(a, b):
     return (a is None or type(a) in (str, bool, int)) and a == b
 
 
-def compare_axes(first_raw, first, second_raw, second):
+def compare_axes(first_raw, first, second_raw, second, *,
+                 first_selection_raw=None, second_selection_raw=None):
     docs_a, queries_a, works_a = load_gold(first_raw, with_works=True)
     docs_b, queries_b, works_b = load_gold(second_raw, with_works=True)
     require(list(docs_a.items()) == list(docs_b.items())
             and works_a == works_b
             and [(l, q) for l, q, _ in queries_a] == [(l, q) for l, q, _ in queries_b],
             'Axes have different document or query order/content or work/edition metadata.')
-    a, b = verify(first_raw, first), verify(second_raw, second)
+    a = verify(first_raw, first, selection_raw=first_selection_raw)
+    b = verify(second_raw, second, selection_raw=second_selection_raw)
     require(first.get('ranking', 'diverse') == second.get('ranking', 'diverse'),
             'Axes have different execution identity: ranking')
+    require(same_execution_identity(first.get('selected_edition_ordinals'),
+                                    second.get('selected_edition_ordinals')),
+            'Axes have different explicit edition selections.')
     # Timing and cache observations are not identity or ranking invariants.
     for key in ('k', 'model_identity', 'model', 'harness_sha256', 'module_sha256',
                 'versions', 'runtime_profile', 'executed_modes'):
         require(key in first and key in second and same_execution_identity(first[key], second[key]),
                 'Axes have different execution identity: ' + key)
+    for mode in a:
+        require(same_execution_identity(
+                    [row.get('admission_policy') for row in first['modes'][mode]['cases']],
+                    [row.get('admission_policy') for row in second['modes'][mode]['cases']]),
+                'Axes have different actual case admission policies.')
     return {mode: [i for i, (x, y) in enumerate(zip(a[mode], b[mode]), 1) if x != y]
             for mode in a}
 
@@ -181,9 +290,13 @@ def main():
     parser.add_argument('--report', required=True, type=Path)
     parser.add_argument('--other-fixture', type=Path)
     parser.add_argument('--other-report', type=Path)
+    parser.add_argument('--selections', type=Path)
+    parser.add_argument('--other-selections', type=Path)
     args = parser.parse_args()
     if (args.other_fixture is None) != (args.other_report is None):
         parser.error('Supply both other fixture and other report.')
+    if args.other_selections is not None and args.other_fixture is None:
+        parser.error('--other-selections requires the other fixture and report.')
 
     def read(path, maximum):
         with path.open('rb') as stream:
@@ -197,13 +310,16 @@ def main():
         return data
 
     raw, receipt = read(args.fixture, 1024 * 1024), report(args.report)
-    ranks = verify(raw, receipt)
+    selections = read(args.selections, 1024 * 1024) if args.selections else None
+    ranks = verify(raw, receipt, selection_raw=selections)
     result = {'ranking_metrics': 'MATCH', 'cases': {m: len(r) for m, r in ranks.items()},
               'ranking': receipt.get('ranking', 'diverse'),
               'engine_execution': 'NOT_REVERIFIED', 'source_integrity': 'NOT_REVERIFIED'}
     if args.other_fixture is not None:
         differences = compare_axes(raw, receipt, read(args.other_fixture, 1024 * 1024),
-                                   report(args.other_report))
+                                   report(args.other_report), first_selection_raw=selections,
+                                   second_selection_raw=(read(args.other_selections, 1024 * 1024)
+                                                         if args.other_selections else None))
         result['different_rank_ordinals'] = differences
         result['axis_rank_identity'] = 'DIFFERENT' if any(differences.values()) else 'MATCH'
     print(json.dumps(result, allow_nan=False))

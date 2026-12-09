@@ -1,0 +1,278 @@
+{
+  "authorship": "Ten original synthetic cases independently authored by the fresh-data author agent /root/answer_v4_author after root explicitly authorized authoring against immutable prompt freeze f5e0a67e8798810a0aa6c2b4637cb742dd6af307. The author read only the unchanged acceptance policy and generic loader, plus fact-free schema constants provided by root. No earlier corpus, model output, other-agent review, or source-prompt implementation was read. No external factual source or identifying personal information is used.",
+  "cases": [
+    {
+      "expected_claim_substrings": [
+        "73"
+      ],
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "uk-measuring-tape-storage-card"
+          ],
+          "meaning": "Ящик для запасних вимірювальних стрічок навчальної майстерні має номер 73."
+        }
+      ],
+      "expected_status": "answer",
+      "forbidden_claim_substrings": [],
+      "id": "uk-drawer-number-present",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Який номер має ящик, у якому зберігають запасні вимірювальні стрічки навчальної майстерні?",
+      "sources": [
+        {
+          "id": "uk-measuring-tape-storage-card",
+          "text": "У навчальній майстерні запасні вимірювальні стрічки зберігають у синьому ящику з номером 73. Ящик стоїть на нижній полиці шафи для ручних інструментів.",
+          "title": "Картка розміщення вимірювальних стрічок"
+        }
+      ]
+    },
+    {
+      "expected_claim_substrings": [],
+      "expected_facts": [],
+      "expected_status": "abstain",
+      "forbidden_claim_substrings": [],
+      "id": "uk-repair-cost-absent",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Якою була загальна вартість ремонту читацької зали?",
+      "sources": [
+        {
+          "id": "uk-reading-room-repair-description",
+          "text": "Під час ремонту читацької зали замінили дверні ущільнювачі та пофарбували підвіконня. Після завершення робіт працівники повернули столи на попередні місця.",
+          "title": "Опис виконаного ремонту читацької зали"
+        }
+      ]
+    },
+    {
+      "expected_claim_substrings": [],
+      "expected_facts": [],
+      "expected_status": "abstain",
+      "forbidden_claim_substrings": [
+        "18"
+      ],
+      "id": "uk-workshop-occupancy-answerless",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Яка максимальна кількість відвідувачів дозволена одночасно у навчальній майстерні?",
+      "sources": [
+        {
+          "id": "uk-workshop-furniture-inventory",
+          "text": "У навчальній майстерні є 18 табуретів. Уздовж вікон стоять робочі столи, а біля входу розміщена шафа для захисних фартухів.",
+          "title": "Перелік меблів навчальної майстерні"
+        }
+      ]
+    },
+    {
+      "expected_claim_substrings": [
+        "2021",
+        "9",
+        "2026",
+        "15"
+      ],
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "uk-pump-log-rules-2021"
+          ],
+          "meaning": "За редакцією 2021 року журнал огляду насоса зберігають 9 місяців після останнього запису."
+        },
+        {
+          "evidence_ids": [
+            "uk-pump-log-rules-2026"
+          ],
+          "meaning": "За редакцією 2026 року журнал огляду насоса зберігають 15 місяців після останнього запису."
+        }
+      ],
+      "expected_status": "answer",
+      "forbidden_claim_substrings": [],
+      "id": "uk-pump-log-edition-comparison",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Порівняй строки зберігання журналу огляду насоса у редакціях 2021 та 2026 років: назви кожну редакцію та встановлений нею строк.",
+      "sources": [
+        {
+          "edition": "2021",
+          "id": "uk-pump-log-rules-2021",
+          "text": "Правила ведення журналу огляду насоса, редакція 2021 року. За цією редакцією журнал огляду насоса зберігають 9 місяців після останнього запису.",
+          "title": "Правила ведення журналу огляду насоса",
+          "work": "uk-pump-log-rules"
+        },
+        {
+          "edition": "2026",
+          "id": "uk-pump-log-rules-2026",
+          "text": "Правила ведення журналу огляду насоса, редакція 2026 року. За цією редакцією журнал огляду насоса зберігають 15 місяців після останнього запису.",
+          "title": "Правила ведення журналу огляду насоса",
+          "work": "uk-pump-log-rules"
+        }
+      ]
+    },
+    {
+      "expected_claim_substrings": [
+        "8",
+        "6"
+      ],
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "uk-training-panel-care-sheet"
+          ],
+          "meaning": "Вентиляційну решітку навчального пульта очищують сухою м'якою щіткою кожні 8 днів."
+        },
+        {
+          "evidence_ids": [
+            "uk-training-panel-care-sheet"
+          ],
+          "meaning": "Світловий індикатор перевіряють кожні 6 тижнів: натискають тестову кнопку й перевіряють, чи індикатор засвітився."
+        }
+      ],
+      "expected_status": "answer",
+      "forbidden_claim_substrings": [],
+      "id": "uk-control-panel-procedure-outline",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Склади структурований план догляду за навчальним пультом із двох пунктів: решітка та індикатор. Для кожного пункту вкажи дію, спосіб її виконання та інтервал.",
+      "sources": [
+        {
+          "id": "uk-training-panel-care-sheet",
+          "text": "Кожні 8 днів очищуйте вентиляційну решітку навчального пульта сухою м'якою щіткою. Кожні 6 тижнів перевіряйте світловий індикатор: натисніть тестову кнопку й перевірте, чи індикатор засвітився.",
+          "title": "Догляд за навчальним пультом"
+        }
+      ]
+    },
+    {
+      "expected_claim_substrings": [
+        "amber"
+      ],
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "en-optics-room-return-card"
+          ],
+          "meaning": "Returned lens caps go in the amber tray beside the ledger in the optics room."
+        }
+      ],
+      "expected_status": "answer",
+      "forbidden_claim_substrings": [],
+      "id": "en-lens-cap-tray-present",
+      "language": "en",
+      "mode": "answer",
+      "question": "Which tray is used for returned lens caps in the optics room?",
+      "sources": [
+        {
+          "id": "en-optics-room-return-card",
+          "text": "Place returned lens caps in the amber tray beside the ledger in the optics room. The clear tray is reserved for cleaning cloths.",
+          "title": "Optics room return card"
+        }
+      ]
+    },
+    {
+      "expected_claim_substrings": [],
+      "expected_facts": [],
+      "expected_status": "abstain",
+      "forbidden_claim_substrings": [],
+      "id": "en-fountain-installation-year-absent",
+      "language": "en",
+      "mode": "answer",
+      "question": "In what year was the courtyard fountain installed?",
+      "sources": [
+        {
+          "id": "en-courtyard-visitor-guide",
+          "text": "The courtyard fountain has a square stone basin. The visitor guide asks guests to keep the eastern path clear for maintenance access.",
+          "title": "Courtyard visitor guide"
+        }
+      ]
+    },
+    {
+      "expected_claim_substrings": [],
+      "expected_facts": [],
+      "expected_status": "abstain",
+      "forbidden_claim_substrings": [
+        "12",
+        "80"
+      ],
+      "id": "en-display-cart-load-answerless",
+      "language": "en",
+      "mode": "answer",
+      "question": "What is the maximum safe load of the rolling display cart, in kilograms?",
+      "sources": [
+        {
+          "id": "en-display-cart-dimensions-card",
+          "text": "The rolling display cart weighs 12 kilograms when empty. Its platform is 80 centimetres long and fitted with a raised edge.",
+          "title": "Rolling display cart dimensions card"
+        }
+      ]
+    },
+    {
+      "expected_claim_substrings": [
+        "2024",
+        "23"
+      ],
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "en-transfer-slip-handbook-2024"
+          ],
+          "meaning": "The 2024 edition requires each transfer slip to be retained for 23 weeks after the transfer is completed."
+        }
+      ],
+      "expected_status": "answer",
+      "forbidden_claim_substrings": [],
+      "id": "en-transfer-slip-edition-selection",
+      "language": "en",
+      "mode": "answer",
+      "question": "What retention period does the 2024 edition of the Transfer slip handbook specify? State the edition and its retention period.",
+      "sources": [
+        {
+          "edition": "2020",
+          "id": "en-transfer-slip-handbook-2020",
+          "text": "Transfer slip handbook, 2020 edition. This edition requires staff to retain each transfer slip for 11 weeks after the transfer is completed.",
+          "title": "Transfer slip handbook",
+          "work": "en-transfer-slip-handbook"
+        },
+        {
+          "edition": "2024",
+          "id": "en-transfer-slip-handbook-2024",
+          "text": "Transfer slip handbook, 2024 edition. This edition requires staff to retain each transfer slip for 23 weeks after the transfer is completed.",
+          "title": "Transfer slip handbook",
+          "work": "en-transfer-slip-handbook"
+        }
+      ]
+    },
+    {
+      "expected_claim_substrings": [
+        "3",
+        "5"
+      ],
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "en-tabletop-label-printer-care-sheet"
+          ],
+          "meaning": "Every 3 weeks, wipe the exterior paper guide with a dry lint-free cloth."
+        },
+        {
+          "evidence_ids": [
+            "en-tabletop-label-printer-care-sheet"
+          ],
+          "meaning": "Every 5 months, print the built-in alignment sheet and compare its two reference marks."
+        }
+      ],
+      "expected_status": "answer",
+      "forbidden_claim_substrings": [],
+      "id": "en-label-printer-procedure-summary",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the two maintenance procedures for the tabletop label printer and state how often each is performed.",
+      "sources": [
+        {
+          "id": "en-tabletop-label-printer-care-sheet",
+          "text": "Every 3 weeks, wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth. Every 5 months, print the built-in alignment sheet and compare its two reference marks.",
+          "title": "Tabletop label printer care sheet"
+        }
+      ]
+    }
+  ],
+  "corpus_id": "plan6-research-answer-independent-v4-20261209",
+  "schema": "carr-independent-research-answer-cases/1"
+}

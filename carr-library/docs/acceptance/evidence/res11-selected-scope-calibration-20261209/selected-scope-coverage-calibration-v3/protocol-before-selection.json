@@ -1,0 +1,61 @@
+{
+  "schema": "carr-selected-edition-calibration-protocol/3",
+  "id": "minilm-explicit-source-coverage-only-admission-v3",
+  "status": "DRAFT_PENDING_INDEPENDENT_REVIEW_NO_P3_SELECTION",
+  "architecture_decided_before_selection": {
+    "explicit_selected_source": "Omit the separate query-level maximum-cosine gate. Use the existing per-hit0.25 cutoff to identify eligible source windows, then require same-window coverage of every existing query bigram. There is no selected query-floor hyperparameter.",
+    "global_search": "Keep the existing0.435 query maximum and0.30 coverage floor for all calls without explicit validated edition_id, including one-edition libraries and filters that happen to leave one edition.",
+    "activation": "Explicit validated edition_id passed per request through both ordinary search and pagination; never mutate shared ranker defaults.",
+    "source_scope": "All candidates remain in the explicitly selected edition and one authorized workspace. No other edition can supply query concepts.",
+    "window_bound": "At most the first4 windows ordered by whole-query cosine then original key, considering only windows passing the unchanged hit0.25 cutoff. Every query concept must pass inside the SAME qualifying window.",
+    "empty_eligible_fast_path": "If no window meets the existing per-hit cutoff, return no hits before phrase embeddings. This is a logically redundant per-hit optimization, not a separately fitted query gate.",
+    "new_model_or_embedding_channel": false,
+    "new_query_rules_or_word_dropping": false
+  },
+  "why_after_p2": "P2 correctly reproduced every calibration decision through the real product but its completed-cohort development regression retained only22/24 selected positives. The remaining two cases stopped before phrase inference. P3 changes the source-search contract instead of choosing a smaller learned query threshold from those cases. Their cosine values are excluded from selection.",
+  "retained_history": {
+    "p1_result": "NO_FEASIBLE_PROFILE with fixed coverage0.30",
+    "p2_protocol_sha256": "f1e19fd9e163be9def48c7dd66d0b3acc2631271b56e7d0715c6d7a45f5b35fd",
+    "p2_selection_sha256": "4370d172dfee620586656c55d1acb078655536368c4e7f101e44e6ee30fb6b61",
+    "p2_winner": {"family": "independent_floors", "query_floor": 0.325, "coverage_floor": 0.205},
+    "p2_product_source": "210721c13510d7e34234205c855780e8a490a606",
+    "p2_actual384_development_receipt_sha256": "30231d0b6c786a531377de04d1c1ed4ce675920a1123cacd6c9930532b9a072b",
+    "p2_exposed_selected_regression_receipt_sha256": "56753311ede07588cc8938b3655a61e594086380fd2eb1077550ff5fd368aa90",
+    "p2_regression_result": "22/24 positives,0/12 negative queries,exact22/22 sources; explicitly development arenaFalse/batch8, not ordinary Windows qualification"
+  },
+  "selection_provenance": {
+    "classification": "RESTRICTED_REUSE_OF_PREVIOUSLY_MEASURED_CALIBRATION_AFTER_GENERALIZATION_FAILURE",
+    "not_an_unseen_sample": true,
+    "not_the_previous_p2_winner": true,
+    "calibration_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+    "observation_sha256": "cdb2fb3a7af2a7456f8628e1491413cee0626844ecfd58e1e9632fc460dce8de",
+    "p2_selector_sha256": "d6d168fb59ae428c81cf6a6d2b8d78bc68f0bae2fb430daa4ed618374afd04a3",
+    "decision_equivalence": "For the exact one-window384 matrix, query_gate=None plus per-hit0.25 has the same admissions as P2 independent_floors with query_floor0.25. Only those131 old rows are eligible. Timing is not assumed equivalent.",
+    "no_new_inference": true,
+    "independent_query_scores": "NOT_READ_NOT_USED",
+    "old_and_new_independent_labels": "NOT_USED_FOR_SELECTION"
+  },
+  "coverage_selection": {
+    "fixed_grid_milli": {"first": 0, "last": 650, "step": 5},
+    "candidates": 131,
+    "feasibility": "All36 known positive pairs and all12 positives per language uk,en,sk must remain admitted. No feasible row means no default.",
+    "objective": [
+      "minimum true-negative-query any-edition FPR across the12 originally negative queries",
+      "minimum false-admitted-pair FPR across348 negatives",
+      "minimum wrong-edition-query FPR across the12 originally positive queries",
+      "smallest coverage floor"
+    ],
+    "denominators": {"positive_pairs": 36, "negative_pairs": 348, "true_negative_query_pairs": 192, "wrong_edition_pairs": 156, "true_negative_queries": 12, "positive_queries": 12, "all_queries": 24},
+    "reporting": "Keep all131 restricted rows, all384 selected decisions and all pair/query subgroup numerators and denominators overall/per-language. Keep the P2 winner/failure unchanged. Recompute the restricted rows from the same raw384 observations to verify exact equivalence before choosing.",
+    "forbidden": "No other family, query floor, weight, interval or failed-cohort score may enter this selection. No extra search after the result."
+  },
+  "validation": {
+    "ordinary_product_confirmation": "All384 actual explicit-edition decisions must reproduce the fixed predictions through the real LibraryApp, with exact sources and ordinary native profile.",
+    "prerequisites": "Original5 axes under both rankings plus the first independent cohort as exposed regression; preserve every historical failure. The selected regression must reach24/24 and keep the existing other gates.",
+    "performance": "The unchanged p95<=2000ms requirement remains; the per-hit empty fast path and any extra phrase work must be reflected in the actual native timing.",
+    "new_untouched_cohort": "Only root may authorize independent authoring/inference after the final public source/default freeze and prerequisite gates. No current exposed cohort can become untouched again.",
+    "acceptance_policy_changes": false,
+    "fixture_or_label_changes": false,
+    "source_change_before_selection": false
+  }
+}
