@@ -154,6 +154,8 @@ def main():
                         help="Exact checkout SHA; requires --owned-source-receipt and --source.")
     parser.add_argument("--speech-output", choices=("espeak", "text"), default="espeak",
                         help="text observes actual NVDA-generated text with its bundled No speech driver; it does not qualify audio")
+    parser.add_argument("--restored-library", action="store_true",
+                        help="Use a physically restored 520-edition synthetic library in the owned native journey.")
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
@@ -181,6 +183,8 @@ def main():
         if sys.platform != "win32":
             raise RuntimeError("This acceptance requires actual Windows.")
         owned = owned_source_options(args)
+        if args.restored_library and not owned:
+            raise ValueError("Restored-library acceptance requires the exact owned source runtime.")
         if owned:
             support = owned_source_support()
             event_reader = support.read_events
@@ -347,6 +351,55 @@ def main():
             evidence_id = library.save_hit(workspace, topic, hit.ref, hit.revision, "Saved note.")
             before_evidence = library.evidence(workspace, topic)
             before_source = library.assets.resolve(imported["asset"]).read_bytes()
+            if args.restored_library:
+                # The earlier mixed-format source route proves bulk import and
+                # notebook exports. Here the actual native search must use a
+                # restored catalog above the old 500-edition literal ceiling.
+                from carr_library.library_backup import restore_backup, verify_backup
+                originals = {imported["asset"]: sha256(before_source).hexdigest()}
+                for index in range(519):
+                    other = library.add_text(
+                        workspace, f"Independent synthetic edition {index:04d}",
+                        f"Restored independent archive document {index:04d}.",
+                        language="en")
+                    asset = other["asset"]
+                    originals[asset] = sha256(library.assets.resolve(asset).read_bytes()).hexdigest()
+                if len(originals) != 520:
+                    raise AssertionError("Native restored fixture must contain 520 distinct original assets.")
+                archive = root / "checked-backup"
+                manifest_sha = library.backup(archive)
+                manifest = verify_backup(archive, manifest_sha)
+                if len(manifest["assets"]) != 520:
+                    raise AssertionError("Backup did not contain every original asset.")
+                def archive_inventory():
+                    return {str(p.relative_to(archive)): sha256(p.read_bytes()).hexdigest()
+                            for p in archive.rglob("*") if p.is_file()}
+                before_archive = archive_inventory()
+                deleted = library.root
+                shutil.rmtree(deleted)
+                if deleted.exists():
+                    raise AssertionError("The original live library was not removed.")
+                library = LibraryApp(restore_backup(archive, root / "restored-library", manifest_sha))
+                restored_assets = {asset: sha256(library.assets.resolve(asset).read_bytes()).hexdigest()
+                                   for asset in originals}
+                with library.read(workspace) as db:
+                    count = db.execute("SELECT count(*) FROM catalog_edition").fetchone()[0]
+                    integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
+                if (restored_assets != originals or count != 520 or integrity != "ok"
+                        or library.evidence(workspace, topic) != before_evidence
+                        or archive_inventory() != before_archive):
+                    raise AssertionError("Restored source, edition, evidence or archive identity differs.")
+                restored_hit, = library.search(workspace, "Railway")
+                if restored_hit != hit:
+                    raise AssertionError("The exact restored source result differs.")
+                report["restored_library"] = {
+                    "status": "PASS", "editions": count, "originals": len(originals),
+                    "original_root_removed": True, "source_hashes_equal": True,
+                    "archive_unchanged": True, "evidence_equal": True,
+                    "result_equal": True, "manifest_sha256": manifest_sha,
+                    "sqlite_integrity": integrity,
+                    "corpus": "520 distinct synthetic TXT originals",
+                }
             frame = DesktopFrame(library, ui_language=args.ui_language)
             frame._open_workspace(workspace, topic)
             frame.SetSize((1180, 980))
@@ -463,6 +516,13 @@ def main():
                       library.assets.resolve(imported["asset"]).read_bytes() == before_source
                       and library.evidence(workspace, topic) == before_evidence)
                 yield from speech("close", [DRAFT], "original unsaved research note")
+                if args.restored_library:
+                    check("restored archive remains byte-identical after native research",
+                          archive_inventory() == before_archive and not deleted.exists())
+                    check("all 520 restored original bytes remain exact after native research",
+                          {asset: sha256(library.assets.resolve(asset).read_bytes()).hexdigest()
+                           for asset in originals} == originals)
+                    report["restored_library"]["native_postcheck"] = "PASS"
                 captured = event_reader(events_path)
                 check("observed text came from the owned NVDA and the requested bundled driver",
                       all(row["pid"] == identity["pid"] and row["synth"] == requested_synth
