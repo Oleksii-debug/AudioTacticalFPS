@@ -173,6 +173,19 @@ _UK = {
     'All words on one page': 'Усі слова на одній сторінці',
     'Thematic (local keywords)': 'Тематичний (локальні ключові слова)',
     'Semantic (local model)': 'Семантичний (локальна модель)',
+    'Ranking for thematic and semantic search': 'Ранжування тематичного й семантичного пошуку',
+    'Work diversity first': 'Спочатку різні праці',
+    'Relevance first': 'Спочатку найвідповідніші результати',
+    ' Ranking: work diversity first; other works appear before additional editions.':
+        ' Ранжування: спочатку різні праці; інші праці передують додатковим виданням.',
+    ' Ranking: relevance first; editions of the same work may appear together.':
+        ' Ранжування: спочатку найвідповідніші результати; видання однієї праці можуть стояти поруч.',
+    'Choose work diversity or relevance ranking.':
+        'Виберіть ранжування за різноманіттям праць або відповідністю запиту.',
+    'Relevance ranking requires thematic or semantic search.':
+        'Ранжування за відповідністю потребує тематичного або семантичного пошуку.',
+    'Choose retrieval, ranking, presentation, and result limit before searching.':
+        'Перед пошуком виберіть метод, ранжування, подання та обмеження кількості результатів.',
     'Advanced (Boolean and proximity)': 'Розширений (логічні оператори й близькість слів)',
     'Result presentation': 'Подання результатів',
     'Short quotations': 'Короткі цитати',

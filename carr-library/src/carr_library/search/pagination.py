@@ -242,7 +242,7 @@ def _literal_matches(raw, query, mode, compiled, check):
 
 def candidates(db, workspace, query, *, binding, cursor=None, mode='phrase',
                filters=None, limit=100, page_budget=500, character_budget=MAX_PAGE_CHARACTERS,
-               budget, ranker=None, cache=None, on_status=None):
+               budget, ranker=None, cache=None, on_status=None, ranking='diverse'):
     """Return raw hits, a continuation record, inspected segments and scope size.
 
     Literal order is stable edition/segment/raw offset. Ranked pages inspect at
@@ -250,6 +250,8 @@ def candidates(db, workspace, query, *, binding, cursor=None, mode='phrase',
     in that window's result page. More source windows remain reachable even if
     an earlier window has zero matches. No global-rank claim is made.
     """
+    from .ranking import validate_ranking
+    validate_ranking(ranking, mode=mode)
     if (mode not in ('phrase', 'word', 'terms', 'advanced', 'thematic', 'semantic')
             or type(limit) is not int or not 1 <= limit <= MAX_PAGE_RESULTS
             or type(page_budget) is not int or not 1 <= page_budget <= MAX_PAGE_SOURCES
@@ -327,14 +329,15 @@ def candidates(db, workspace, query, *, binding, cursor=None, mode='phrase',
         _close_rows(rows, primary)
     if ranked:
         hits = _rank(workspace, passages, metadata, query, mode, limit,
-                     budget, ranker, cache, on_status)
+                     budget, ranker, cache, on_status, ranking)
     budget.check()
     continuation = (dict(schema=SCHEMA, binding=binding, snapshot=signature,
                          position=last, display=display) if more else None)
     return hits, continuation, scanned, count
 
 
-def _rank(workspace, passages, metadata, query, mode, limit, budget, ranker, cache, report):
+def _rank(workspace, passages, metadata, query, mode, limit, budget, ranker, cache, report,
+          ranking='diverse'):
     from .semantic_windows import SemanticCapacityExceeded, search_windowed
     used_model = False
     def lexical(reason=None):
@@ -344,7 +347,7 @@ def _rank(workspace, passages, metadata, query, mode, limit, budget, ranker, cac
         budget.check()
         return thematic.search(workspace, passages, query, limit=limit,
                                timeout=min(60.0, budget.remaining()), cancelled=budget.stopped,
-                               question_fallback=True)
+                               question_fallback=True, ranking=ranking)
     if mode == 'semantic' and ranker is not None:
         from ..semantic import OfflineSemanticRanker
         if not isinstance(ranker, OfflineSemanticRanker):
@@ -356,7 +359,7 @@ def _rank(workspace, passages, metadata, query, mode, limit, budget, ranker, cac
         try:
             hits = search_windowed(workspace, passages, query, tokenizer=ranker.tokenizer,
                 semantic_ranker=rank, limit=limit, timeout=min(60.0, budget.remaining()),
-                cancelled=budget.stopped)
+                cancelled=budget.stopped, ranking=ranking)
             used_model = True
         except SemanticCapacityExceeded:
             hits = lexical('The local model window budget was reached; this page uses keyword ranking.')

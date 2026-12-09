@@ -90,6 +90,24 @@ def test_two_axes_same_ranks_different_relevance():
     assert compare_axes(a,receipt(a,(1,2)),b,receipt(b,(1,2),relevant=('b',))) == {'thematic': []}
 
 
+@pytest.mark.parametrize('bad', [None, True, [], 1, '', 'RELEVANCE'])
+def test_invalid_ranking_identity_is_not_legacy_default(bad):
+    raw = gold()
+    report = receipt(raw, (1, 2))
+    report['ranking'] = bad
+    with pytest.raises(ValueError, match='ranking identity'):
+        verify(raw, report)
+
+
+def test_legacy_missing_ranking_means_only_original_diverse_order():
+    raw = gold()
+    legacy = receipt(raw, (1, 2))
+    explicit = dict(legacy, ranking='diverse')
+    assert compare_axes(raw, legacy, raw, explicit) == {'thematic': []}
+    with pytest.raises(ValueError, match='execution identity: ranking'):
+        compare_axes(raw, legacy, raw, dict(legacy, ranking='relevance'))
+
+
 def test_rank_drift_detected_even_same_metrics_and_count():
     a,b = gold(),gold()
     x,y = receipt(a,(1,2)),receipt(b,(2,1))
@@ -152,22 +170,24 @@ def test_evaluator_emits_actual_rank_order_without_text(monkeypatch, tmp_path):
         def create_workspace(self, title):
             return 'selected'
 
-        def add_text(self, workspace, title, text, *, work_id, edition_id):
+        def add_text(self, workspace, title, text, *, work_id, edition_id, edition=None):
             assert workspace == 'selected'
+            assert edition is None
             assert work_id == sha256(('res11-gold-work\0' + title).encode('utf-8')).hexdigest()[:32]
             assert edition_id == sha256(('res11-gold-edition\0' + title).encode('utf-8')).hexdigest()[:32]
             assert work_id != edition_id and edition_id not in self.docs
             self.docs[edition_id] = (work_id, title, text)
             return {'edition': edition_id, 'id': 'r1', 'asset': sha256(text.encode('utf-8')).hexdigest()}
 
-        def search(self, workspace, query, *, mode, limit, on_status):
+        def search(self, workspace, query, *, mode, limit, on_status, ranking):
             assert mode == 'thematic'
+            assert ranking == 'diverse'
             passages = [Passage(workspace, work_id, edition, 'r1', edition, 1, 0, len(text),
                                 text, sha256(text.encode()).hexdigest())
                         for edition, (work_id, title, text) in self.docs.items()]
             results = []
             self.contexts = {}
-            for h in search(workspace, passages, query, limit):
+            for h in search(workspace, passages, query, limit, ranking=ranking):
                 edition = h['edition_id']
                 _, title, text = self.docs[edition]
                 hit, page = bound_source(workspace, edition, 'r1', title,
