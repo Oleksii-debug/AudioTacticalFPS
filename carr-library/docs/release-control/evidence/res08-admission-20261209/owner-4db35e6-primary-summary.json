@@ -1,0 +1,204 @@
+{
+  "head": "4db35e6a0bae3234f62f43fa0c95029c49fe4cfe",
+  "run_id": 48429472648,
+  "job_id": 148751881574,
+  "overall": "FAIL",
+  "artifact": {
+    "artifact_id": 16345453547,
+    "run_id": 48429472648,
+    "head": "4db35e6a0bae3234f62f43fa0c95029c49fe4cfe",
+    "path": "/workspace/scratch/65c137d8705a/res08-evidence/owner-48429472648.zip",
+    "sha256": "ae9d4ac858705f762e7315ffe7bbeb986e4b7348f10d9ea0813fd07f49f8b209",
+    "bytes": 35359240,
+    "members": 59,
+    "crc": "PASS",
+    "extracted": "TEXT_NON_WAV_ONLY"
+  },
+  "outcomes": {
+    "source_commit": "4db35e6a0bae3234f62f43fa0c95029c49fe4cfe",
+    "source_identity": "success",
+    "dependency_runtime": "success",
+    "source_contracts": "success",
+    "pinned_ffmpeg_runtime": "success",
+    "actual_player_nvda_en": "success",
+    "actual_player_nvda_uk": "failure",
+    "product_source_regressions": "success",
+    "native_devcon_contracts": "success",
+    "actual_research_providers": "NOT_RUN_SEPARATE_LANE",
+    "actual_research_nvda_both_locales": "NOT_RUN_SEPARATE_LANE",
+    "signed_prerequisites": "success",
+    "owned_audio_cleanup": "success",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "installed_application_nvda": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "physical_hearing": "NOT_RUN",
+    "language_quality": "NOT_RUN"
+  },
+  "source_contracts": {
+    "modules": [
+      "test_nvda_acceptance_evidence.py",
+      "test_nvda_source_origin.py",
+      "test_nvda_owned_research.py",
+      "test_nvda_wasapi_binding.py",
+      "test_windows_wasapi_capture.py",
+      "test_windows_render_endpoints.py",
+      "test_nvda_process_ownership.py",
+      "test_nvda_portable_setup.py",
+      "test_nvda_distribution_admission.py",
+      "test_windows_audio_session_observer.py",
+      "test_nvda_installed_research.py",
+      "test_nvda_audio_sidecar.py",
+      "test_nvda_pcm_observer.py",
+      "test_nvda_feed_integration.py"
+    ],
+    "external_modules": [
+      ".github/scripts/test_windows_nvda_audio_sessions.py"
+    ],
+    "diagnostic_inputs_sha256": {
+      ".github/scripts/windows_nvda_audio_sessions.py": "861a4f9db09059b677c3ffe40de89d35616edc02b9aba72225f814ea21da1171",
+      "carr-library/scripts/windows_render_endpoints.py": "e0b84e8a77009cc218e7617fdd620be55ac8bd2600385682e7c8e9e024a82299",
+      "carr-library/scripts/nvda_audio_sidecar.py": "5255113f2fd2620c1de4d18a75a04d64525f7ede34c4bc3f524d6942b23b20cd",
+      "carr-library/scripts/nvda_pcm_observer.py": "d52c5807cf46ca3f76b895a2e77c72e05e3d65f7dc9192f664f0ff9bb9085a81",
+      "carr-library/scripts/nvda_acceptance_observer.py": "dc55d13b78c36e58e199c9618cfd8b6f186f8ac21a431f30a35bc06a7efaff96",
+      "carr-library/tests/ui/nvda_capture_plugin.py": "5cd80e6da3b604378f7f25c7f7f7b9da9131a18bf45220a31ffe4d26330c0599"
+    },
+    "tests": 474,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "native_nvda_acceptance": "NOT_RUN"
+  },
+  "product_suites": [
+    {
+      "module": "tests/ui/test_reading_desk_accessibility.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "module": "tests/ui/test_reader_keymap_context.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "module": "tests/ui/test_reader_command_dispatch.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "module": "tests/ui/test_nvda_player_flow.py",
+      "passed": 73,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "module": "tests/ui/test_playback_controls.py",
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "module": "tests/audio/test_playback_configuration.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "module": "tests/audio/test_playback_processing.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "module": "tests/audio/test_res08_frame_navigation.py",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "module": "tests/audio/test_res08_device_buffers.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "module": "tests/ui/test_media_conversion.py",
+      "passed": 175,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "module": "tests/ui/test_transcription_dialog.py",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "module": "tests/ui/test_res12_native_backup_shutdown.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "module": "scripts/qualification/res08/test_native_picker_keyboard.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "module": "scripts/qualification/res08/test_native_picker_shutdown.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "module": "tests/ui/test_reading_desk_actions.py",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    }
+  ],
+  "product_passed": 553,
+  "english": "FULL_LOCALE_OBSERVED_PASS_NOT_FULL_SOURCE_ACCEPTANCE",
+  "ukrainian": "EARLY_NATIVE_UI_FRESH_SPEECH_ADMISSION_FAILURE",
+  "primary_failure": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_player_smoke.py\", line 834, in main\n    run_owned(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_player_smoke.py\", line 812, in run_owned\n    support.run(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 1353, in run\n    exercise_reader(private, events, nvda, native, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_player_smoke.py\", line 811, in <lambda>\n    support.exercise_reader = lambda *values: exercise_player(*values, support=support)\n                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_res08_native_picker_export.py\", line 780, in journey\n    extra_route(*args, **kwargs)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_res08_native_picker_export.py\", line 556, in extra_route\n    require(not failures, '\\n'.join(failures))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_player_smoke.py\", line 85, in require\n    raise AssertionError(message)\nAssertionError: Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_res08_native_picker_export.py\", line 501, in media\n    picker_button('files', [('file', titles[0], str(original))])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_res08_native_picker_export.py\", line 477, in picker_button\n    button(view.dialog, control, MEDIA[language][key], 'converter', key,\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_res08_native_picker_export.py\", line 416, in button\n    require(pump(announced), 'Fresh actual NVDA speech absent: ' + key)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_player_smoke.py\", line 85, in require\n    raise AssertionError(message)\nAssertionError: Fresh actual NVDA speech absent: files\n\n",
+  "speech_admission": {
+    "desktop_speech_sequence": 44,
+    "files_focus_sequence": 49,
+    "files_speech_sequence": 50,
+    "stopped_sequence": 51,
+    "desktop_to_files_speech_seconds": 10.0624347,
+    "files_focus_to_speech_seconds": 0.0033589,
+    "files_speech_to_stopped_seconds": 0.193905,
+    "exact_action_watermark": "NOT_RETAINED",
+    "exact_pump_deadline": "NOT_RETAINED",
+    "exact_lateness_beyond_deadline": "NOT_ESTABLISHED",
+    "caption_pid_predicate": "EXACT_SOURCE_ACCEPTS_RETAINED_ROW50_AFTER44"
+  },
+  "peer": "repo_status independently verified UK original transcript51rows, exact provider identity, prearming failure and early-failure cleanup",
+  "previous_8ea0_cause": "NOT_ESTABLISHED",
+  "source_binding_limit": "The final all-gates postflight git diff was not reached because UK failed. Product maps and explicitly hashed diagnostic helpers independently match the pinned checkout; no separate runtime hash is claimed for reused backup-retirement helper.",
+  "remote_writes": [],
+  "native_runs_dispatched": []
+}

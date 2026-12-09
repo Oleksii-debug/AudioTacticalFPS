@@ -1,0 +1,74 @@
+{
+  "head": "4db35e6a0bae3234f62f43fa0c95029c49fe4cfe",
+  "run_id": 48429472648,
+  "status": "PARTIAL_OBSERVED_COMPONENTS_ONLY_OVERALL_FAIL",
+  "locale": "uk",
+  "source_origin_maps": {
+    "baseline": 300,
+    "combined": 300
+  },
+  "combined_pcm": [
+    1440000,
+    24000,
+    1,
+    2,
+    "6fbb7995fce78f149984fadcab52e82d8d0629c4fbcf6f05917bab4e057f4656"
+  ],
+  "captures": {
+    "service_reopen": {
+      "wav_sha256": "589dd07833627fe84bc2c793e80cd95505f4c86bdeb9f4e0eb2d8cbe5ccd0721",
+      "audio_sha256": "60a493716ff6c375ab805e28a0707b7f416772c2d39fd887bab7bf6826bd9d35",
+      "packets": 906,
+      "audio_bytes": 3479040,
+      "binding": "PASS",
+      "original_tone_matcher": "PASS",
+      "cycles": 2,
+      "maximum_cross_platform_ratio_delta": 1.2212453270876722e-15
+    },
+    "baseline_player": {
+      "wav_sha256": "6b47c3a7823fc7477cdaf9a105d3fdb6208db1eb7e948d77be272a4b38354a61",
+      "audio_sha256": "bb0ae8d2bb6cf9ef045a388995ecd579e72838597eb9e1c5ed3b9927bd89ae7c",
+      "packets": 903,
+      "audio_bytes": 3467520,
+      "binding": "PASS",
+      "original_tone_matcher": "PASS",
+      "cycles": 2,
+      "maximum_cross_platform_ratio_delta": 6.661338147750939e-16
+    },
+    "nvda_render": {
+      "wav_sha256": "2d17dcf5837d92abe6065f02475ae946ab37b71e762e4a6d6de64e2081ad5969",
+      "audio_sha256": "d22563e4d3be945d7edc30222a7468aa038d25e4ddbb55ee9274cffd001a7f54",
+      "packets": 4211,
+      "audio_bytes": 16170240,
+      "binding": "PASS"
+    }
+  },
+  "source_failure": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_player_smoke.py\", line 834, in main\n    run_owned(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_player_smoke.py\", line 812, in run_owned\n    support.run(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 1353, in run\n    exercise_reader(private, events, nvda, native, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_player_smoke.py\", line 811, in <lambda>\n    support.exercise_reader = lambda *values: exercise_player(*values, support=support)\n                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_res08_native_picker_export.py\", line 780, in journey\n    extra_route(*args, **kwargs)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_res08_native_picker_export.py\", line 556, in extra_route\n    require(not failures, '\\n'.join(failures))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_player_smoke.py\", line 85, in require\n    raise AssertionError(message)\nAssertionError: Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_res08_native_picker_export.py\", line 501, in media\n    picker_button('files', [('file', titles[0], str(original))])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_res08_native_picker_export.py\", line 477, in picker_button\n    button(view.dialog, control, MEDIA[language][key], 'converter', key,\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_res08_native_picker_export.py\", line 416, in button\n    require(pump(announced), 'Fresh actual NVDA speech absent: ' + key)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_player_smoke.py\", line 85, in require\n    raise AssertionError(message)\nAssertionError: Fresh actual NVDA speech absent: files\n\n",
+  "ui_actions": [],
+  "pickers": [],
+  "nvda_shutdown": {
+    "status": "PASS",
+    "owned_pid": 7472,
+    "forced_termination": false,
+    "window_handle": 132170,
+    "request": "WM_CLOSE to owned PID window",
+    "exit_code": 0
+  },
+  "native_ui_retirement": "NOT_REACHED_EARLY_FAILURE",
+  "speech_admission": {
+    "desktop_speech_sequence": 44,
+    "files_focus_sequence": 49,
+    "files_speech_sequence": 50,
+    "stopped_sequence": 51,
+    "desktop_to_files_speech_seconds": 10.0624347,
+    "files_focus_to_speech_seconds": 0.0033589,
+    "files_speech_to_stopped_seconds": 0.193905,
+    "exact_action_watermark": "NOT_RETAINED",
+    "exact_pump_deadline": "NOT_RETAINED",
+    "exact_lateness_beyond_deadline": "NOT_ESTABLISHED",
+    "caption_pid_predicate": "EXACT_SOURCE_ACCEPTS_RETAINED_ROW50_AFTER44"
+  },
+  "transcript_sha256": "f2d7649a18a48e2f25c8a282f1755bd014be899ff4a287a0b0a001055a900efc",
+  "original_zip_sha256": "ae9d4ac858705f762e7315ffe7bbeb986e4b7348f10d9ea0813fd07f49f8b209",
+  "no_wav_extraction": true
+}

@@ -1,0 +1,51 @@
+{
+  "base": "4db35e6a0bae3234f62f43fa0c95029c49fe4cfe",
+  "status": "PUBLISHED_OBSERVATIONAL_SOURCE_NATIVE_PENDING",
+  "patch": "/workspace/scratch/65c137d8705a/res08-evidence/admission-diagnostic-4db35e6.patch",
+  "patch_sha256": "9aa90119540a75389696b2bca3aefb756f2be7e3ae6c4d7998d3bd556fbbe14c",
+  "postimages": {
+    "carr-library/scripts/qualification/res08/test_native_picker_keyboard.py": {
+      "bytes": 17954,
+      "sha256": "51ef8ed4108735e7e06ddcdf9793fca1bb335cbf0956727cecdb52775714a0eb"
+    },
+    "carr-library/scripts/windows_res08_native_picker_export.py": {
+      "bytes": 47636,
+      "sha256": "3a4d5f4666a921646abf2a5522735bb2601be270c93d19516853c23aece8b32e"
+    }
+  },
+  "regression": {
+    "passed": 16,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "complete_module": "scripts/qualification/res08/test_native_picker_keyboard.py",
+    "junit": "/workspace/scratch/65c137d8705a/res08-evidence/admission-diagnostic-4db35e6.xml"
+  },
+  "unchanged_function_ast": [
+    "drive_owned_pickers",
+    "verify",
+    "retire_reader_with_dispatch",
+    "close_route_resources"
+  ],
+  "scope": "Record actual existing pump start/deadline/last Yield extent and outcome, action watermark/latest observed event sequence and owned GUI state at admission exit. No budget or acceptance change, older-event acceptance, retry, product code or phase/stack integration.",
+  "retention": "Per-action observations are included in the existing result.json on bounded failure; this patch does not claim hard-kill durability without the separate frozen phase/stack proposal.",
+  "native": "IN_PROGRESS_NOT_ACCEPTED",
+  "remote_writes": [
+    "two-path source commit on existing PR branch"
+  ],
+  "peer_verdict": "ACCEPT_SCOPED_OBSERVATIONAL_SOURCE",
+  "peer": "repo_status full two-path postimage and unchanged-predicate/primary-error review",
+  "native_deadline_limit": "The unchanged pump can finish an already-running Yield beyond its deadline and then evaluate the predicate. READY is not a new strict finished<=deadline assertion.",
+  "publication": {
+    "head": "d0b88cbb0677b0affb0c3115c395db31f223112e",
+    "tree": "32e61149ecad490b87beb94712b22ccc1b0ad474",
+    "branch": "res08/native-picker-export-20261209",
+    "expected_parent": "4db35e6a0bae3234f62f43fa0c95029c49fe4cfe",
+    "atomic_update": "PASS_EXPECTED_HEAD_FAST_FORWARD",
+    "readback": "EXACT_BOTH_POSTIMAGES",
+    "run_id": 48431893662,
+    "trigger": "ordinary_push",
+    "manual_dispatch": false,
+    "duplicate_run": false
+  }
+}
