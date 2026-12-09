@@ -570,8 +570,11 @@ def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports
     assert any(row['operation_id'] is not None for row in receipts)
     assert live_report['decoded_receipt_evidence'] == [
         'literal' if row['operation_id'] is None else 'ledger-bound' for row in receipts]
-    assert offline_report == dict(live_report, decoded_receipt_evidence=[
+    expected_offline_report = dict(live_report, decoded_receipt_evidence=[
         'literal' if row['operation_id'] is None else 'checkpoint-only' for row in receipts])
+    assert offline_report == expected_offline_report
+    assert (output / 'translation-provenance.json').read_bytes() == (
+        canonical(expected_offline_report) + '\n').encode('utf-8')
     with pytest.raises(PermissionError, match='moved/restored'):
         restored.resume(queued)
     assert local.state.calls == calls
