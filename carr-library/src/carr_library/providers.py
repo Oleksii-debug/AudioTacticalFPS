@@ -557,6 +557,56 @@ class LocalPlanRequest(ProviderRequest):
 
 
 @dataclass(frozen=True)
+class LocalResearchRequest(LocalPlanRequest):
+    """One local research response with a bounded, approval-bound wire schema.
+
+    This remains subject to LocalPlanRequest's one-call LOCAL_ONLY gateway.
+    Existing generic and planner request fingerprints/payloads are unchanged.
+    A decoding constraint establishes shape, never factual support or authority.
+    """
+    response_format: str = 'json_schema'
+    language: str = 'en'
+    source_keys: tuple[str, ...] = ()
+
+    def __post_init__(self):
+        ProviderRequest.__post_init__(self)
+        if self.capability != 'llm' or self.response_format != 'json_schema':
+            raise ProviderError('Local research requires the bounded JSON-schema response format.')
+        if type(self.language) is not str or self.language not in ('en', 'uk'):
+            raise ProviderError('Select English or Ukrainian for the local research response.')
+        if (type(self.source_keys) is not tuple or not 1 <= len(self.source_keys) <= 32
+                or any(type(key) is not str for key in self.source_keys)
+                or self.source_keys != tuple(f'E{index}' for index in range(1, len(self.source_keys) + 1))):
+            raise ProviderError('Bind the complete ordered source keys for this research request.')
+
+    @property
+    def abstention_reason(self):
+        return ('Надані уривки не підтверджують запитаний факт.' if self.language == 'uk'
+                else 'The supplied excerpts do not establish the requested fact.')
+
+    @property
+    def response_schema(self):
+        # Return fresh containers: caller mutation cannot change an approved request.
+        return {'type': 'object', 'properties': {
+            'schema': {'const': 'carr-research-draft/1'},
+            'status': {'type': 'string', 'enum': ['answer', 'abstain']},
+            'reason': {'type': 'string', 'enum': ['', self.abstention_reason]},
+            'claims': {'type': 'array', 'maxItems': 8, 'items': {
+                'type': 'object', 'properties': {
+                    'text': {'type': 'string', 'minLength': 1, 'maxLength': 1800},
+                    'evidence': {'type': 'array', 'minItems': 1, 'maxItems': len(self.source_keys),
+                                 'items': {'type': 'string', 'enum': list(self.source_keys)}}},
+                'required': ['text', 'evidence'], 'additionalProperties': False}}},
+            'required': ['schema', 'status', 'reason', 'claims'], 'additionalProperties': False}
+
+    def fingerprint(self, profile):
+        # The exact constraints are authority-bearing request bytes, not mutable
+        # transport options omitted from the user's existing approval ledger.
+        return _digest({'profile': profile.fingerprint, 'request': asdict(self),
+                        'response_schema': self.response_schema})
+
+
+@dataclass(frozen=True)
 class GoogleTranslationRequest:
     """A separate request type keeps every existing audio/LLM approval hash stable."""
     text: str = ''
@@ -1420,7 +1470,10 @@ class ProviderGateway:
         elif profile.provider == 'openai-compatible':
             route = '/chat/completions'
             body = {'model': profile.model, 'messages': [{'role': 'user', 'content': request.text}], 'stream': False}
-            if isinstance(request, LocalPlanRequest):
+            if isinstance(request, LocalResearchRequest):
+                body['response_format'] = {'type': request.response_format, 'json_schema': {
+                    'name': 'carr_local_research', 'strict': True, 'schema': request.response_schema}}
+            elif isinstance(request, LocalPlanRequest):
                 body['response_format'] = {'type': request.response_format}
         elif request.capability == 'tts':
             route = '/text-to-speech/' + quote(request.voice, safe='')
