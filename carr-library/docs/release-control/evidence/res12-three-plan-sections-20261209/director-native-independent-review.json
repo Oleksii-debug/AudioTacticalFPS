@@ -1,0 +1,133 @@
+{
+  "schema": "resonance-uk-director-independent-review-v1",
+  "verdict": "PASS_BOUNDED_UK_SOURCE_NATIVE_SCOPE",
+  "reviewer": "Independent read-only AI reviewer /root/plan3_readiness",
+  "candidate_sha": "246f2a783602cd521e24599bb78f51a90aedcc58",
+  "runtime_source_base_sha": "54e6d3ab3e253afae12063f768c1f546d968acae",
+  "source_tree": "b3789d9659eb1531e86d17cfdc7d4553e82abcc6",
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48416618846",
+  "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48416618846/job/148706342763",
+  "artifact": {
+    "id": 16340187687,
+    "file": "original.zip",
+    "bytes": 4987315,
+    "sha256": "c16a10fbf93648c0c57576493ed49621dfef6ec6184752f4015f9d8575a7941b",
+    "github_api_digest_matches": true,
+    "zip_members": 41,
+    "crc": "PASS"
+  },
+  "source_binding": {
+    "runtime_modules_verified": 316,
+    "runtime_module_mismatches": 0,
+    "runtime_source_map": "runtime-source-map.json",
+    "runtime_source_map_sha256": "72b7f8d99f25c6314426704363068a39fc0b3595849e4aca2e6cd8381a25dd11",
+    "method": "Every recorded imported product/bootstrap module SHA256 was compared with immutable Git blob bytes at base54e. Exact GitHub compare base54e..246f changes only the native probe, its unit contracts and the diagnostic workflow; no product runtime source changed.",
+    "probe_repository_path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+    "probe_git_blob": "eb0a938fc44951615302bb8dead7badbd2c7d180",
+    "probe_sha256": "274a6f44563e944f911bf0be8b5a776d60acab03b1c5497c64fd56e98105e115"
+  },
+  "primary_results": {
+    "source_contracts": 493,
+    "source_failures": 0,
+    "source_errors": 0,
+    "source_skips": 0,
+    "native_successful_checks": 318,
+    "native_distinct_check_labels": 112,
+    "native_failures": 0,
+    "keyboard_events_recorded": 221,
+    "speech_assertions_recorded": 19,
+    "synth_speech_events": 220,
+    "transcript_records": 698,
+    "note": "The console ends with status PASS, checks318 and failures[]. Predicate-based successful waits are included; only74 explicit PASS: console lines exist. The318 checks are not318 distinct cases."
+  },
+  "actual_speech": {
+    "nvda_version": "2026.3.2",
+    "synth": "espeak",
+    "voice": "uk",
+    "voice_language": "uk",
+    "transcript_sha256": "ffdff4cf5ee593aaeb873ea0ea2106078979a105b161434698c48039d7d956ec",
+    "transcript_hash_and_record_count": "VERIFIED",
+    "observer_copy_sha256": "5cd80e6da3b604378f7f25c7f7f7b9da9131a18bf45220a31ffe4d26330c0599",
+    "pcm_observer_copy_sha256": "d52c5807cf46ca3f76b895a2e77c72e05e3d65f7dc9192f664f0ff9bb9085a81",
+    "copied_observer_hashes_match_report": true,
+    "manual_hearing": "NOT_RUN"
+  },
+  "actual_wasapi": {
+    "status": "PASS",
+    "capture_api": "WASAPI IAudioCaptureClient LOOPBACK",
+    "wav_bytes": 17944400,
+    "wav_sha256": "c4d2315b1bce69c826e075a9136c8c5312d60ebcd903d6656a7761e0b190a150",
+    "audio_data_bytes": 17944320,
+    "audio_data_sha256": "4b04286a756ac192d929885943d161aedc3f37fb0e1fa8eb0cb65583f1f8570d",
+    "wav_and_data_hashes": "VERIFIED",
+    "packets": 4673,
+    "frames": 2243040,
+    "nonzero_samples_reported": 2758334,
+    "capture_seconds": 46.73500000000013,
+    "selected_endpoint_binding_before_after_and_nvda_configuration": "MATCH",
+    "capture_errors": [],
+    "cleanup": "OWNED_RESOURCES_CLOSED",
+    "exclusive_speaker_or_process_identity": "NOT_ESTABLISHED",
+    "physical_hearing": "NOT_RUN",
+    "native_feed_limit": "Bounded prefix observer only; its receipt explicitly does not establish full rendered-audio or human-hearing acceptance."
+  },
+  "discovery_observation": {
+    "first_seconds": 12.25,
+    "second_seconds": 0.875,
+    "both_finished_and_script_enabled": true,
+    "original_wait_budget_seconds": 30,
+    "wait_budget_changed": false,
+    "private_values_serialized": false,
+    "product_actions_invoked_by_observer": false,
+    "source_review": "Observer reads owner/future/control flags and bounded whitelisted code/executable identity. It does not dispatch callbacks, enumerate voices, change cancellation or alter the product result/acceptance predicate. Private executable names are redacted; command arguments, voice records and frame locals are not serialized."
+  },
+  "studio_scope": {
+    "choices_recorded": [
+      "cancel",
+      "discard",
+      "save"
+    ],
+    "saved_copy_sha256": "014fb4922a99b5859664463957ec2f24eb322ee01d757a7655dbec75c282511f",
+    "discarded_copy_sha256": "3a412efb8808c2dfc58b0992ed337bafaa3500d489e62f5515b143d3d0bbd825",
+    "report_source_preserved": true,
+    "report_edited_independent_copy_reopened": true,
+    "primary_success_checks_include": [
+      "original research source and evidence unchanged",
+      "final durable planning job unchanged",
+      "no audio artifact published by planning"
+    ]
+  },
+  "source_and_cleanup": {
+    "application_installed": false,
+    "source_uninstalled_required": true,
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "existing_nvda": "ABSENT",
+    "owned_nvda_exit_code": 0,
+    "forced_termination": false,
+    "native_gui_shutdown": "PASS",
+    "owned_audio_device_removed": "PASS",
+    "owned_registry_cleanup": "PASS",
+    "trust_store_changes": "NOT_RUN",
+    "signing_policy": "UNCHANGED",
+    "model_inference": "NOT_RUN",
+    "production_synthesis": "NOT_RUN"
+  },
+  "retained_first_failure": {
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408716608",
+    "candidate_sha": "acba9cd6ca27f87cc40ef9939b9365be1663efe4",
+    "verdict": "FAIL_RETAINED",
+    "completed_checks": 59,
+    "failure": "TimeoutError: Studio voice discovery settled",
+    "root_cause": "UNRESOLVED",
+    "interpretation": "This successful later bounded observation does not identify or erase the earlier timeout cause."
+  },
+  "limits": [
+    "Only this exact UK diagnostic run is accepted; a new EN diagnostic was not run.",
+    "No physical keyboard, human listening or quality, final application build/install, universal performance, whole CEU or whole-plan DONE is claimed.",
+    "The UK-only single-branch diagnostic workflow does not replace the ordinary EN/UK product workflow."
+  ],
+  "reviewer_new_runs": 0,
+  "reviewer_github_mutations": 0,
+  "next_action": "Append this independent receipt and immutable316-module source map to the existing actual-facts checkpoint; preserve the historical timeout and original remaining acceptance gates."
+}
