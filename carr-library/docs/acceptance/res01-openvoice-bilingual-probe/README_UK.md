@@ -9,8 +9,8 @@ NamedOpenVoiceEngine, StudioController, render_project, ResourceBroker
 Вона не завантажує моделі, не використовує платні API, не встановлює
 продукт і не публікує приватні референси або квитанції.
 
-Потрібні окремі, перевірені локальні комплекти Piper en і uk з одним
-доступним голосом кожен, чинний KX-47 OpenVoice, FFmpeg і один дозволений
+Потрібні окремі, перевірені локальні комплекти Piper en і uk, чинний KX-47
+OpenVoice, FFmpeg і один дозволений
 моно- або стерео-WAV PCM тривалістю 3–30 секунд з мовленням лише однією
 з двох мов. Модельні права перевіряються окремо. Використовуйте
 перевірені синтетичні/дозволені матеріали. Для професійної оцінки
@@ -23,6 +23,14 @@ NamedOpenVoiceEngine, StudioController, render_project, ResourceBroker
 $env:PYTHONPATH = (Resolve-Path .\src).Path
 python -B .\scripts\res01_openvoice_bilingual.py --toolkit D:\KX47 --reference D:\References\english.wav --reference-language en --piper-en D:\PiperEN\manifest.json --piper-uk D:\PiperUK\manifest.json --ffmpeg D:\FFmpeg\bin\ffmpeg.exe --output D:\Qualification\openvoice-preflight --authorized --reference-is-monolingual --personal-noncommercial --preflight-only
 ```
+
+Для багатоголосного комплекту явно вкажіть дозволений ID мовця,
+наприклад `--piper-uk-speaker 1` для перевіреного трьохголосного українського
+Piper. За потреби аналогічно `--piper-en-speaker 0`. ID має входити до
+`speaker_ids` відповідного маніфесту. Без явного вибору допускається лише
+один доступний носій відповідної мови. Немає автоматичного вибору чи
+переходу на іншого мовця; `carrier_speaker_ids` і повна ідентичність
+носіїв фіксуються у приватних квитанціях.
 
 Шляхи наведено як приклад; вони мають бути фактичними локальними шляхами.
 Вихідна папка має бути новою та окремою від checkout і папок усіх входів.
