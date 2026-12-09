@@ -293,7 +293,7 @@ jobs:
           cohort = next(c for c in spec['cohorts'] if c['id'] == os.environ['COHORT_ID'])
           output = pathlib.Path('res11-source-group-results/independent-mechanical.json')
           subprocess.run([sys.executable, '-B', 'scripts/audit_source_group_research_cohort.py',
-              '--cohort-directory', 'res11-source-group-results', '--cohort', cohort['id'],
+              '--cohort-directory', 'res11-source-group-results/actual', '--cohort', cohort['id'],
               '--role', 'REGRESSION', '--source-commit', os.environ['EXPECTED_SOURCE'],
               '--service', 'src/carr_library/research/local_answers.py',
               '--provider', 'src/carr_library/providers.py',
