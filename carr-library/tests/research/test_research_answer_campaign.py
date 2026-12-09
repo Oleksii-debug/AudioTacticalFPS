@@ -3,11 +3,14 @@
 Synthetic wire artifacts exercise the real auditor. No new qualification facts
 are needed to freeze these tests before the next independently authored cohort.
 """
+import ast
 from copy import deepcopy
 from dataclasses import asdict
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -21,6 +24,51 @@ from scripts import research_answer_campaign as campaign
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = 'a' * 40
 DIGEST = 'b' * 64
+
+HISTORICAL_SERVICE = ROOT / 'tests/research/fixtures/historical_wire3_local_answers_0aab.py.txt'
+HISTORICAL_SERVICE_SHA256 = '09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096'
+
+
+@pytest.fixture(autouse=True)
+def original_wire3_contract(monkeypatch):
+    """Keep this historical campaign's exact wire3, never a production fallback.
+
+    Only the frozen pure prompt/schema/span/request builders are extracted.
+    The unchanged provider request and snapshot dataclasses supply ordinary
+    immutable values; no service parser, generator, product import or transport
+    from the archived service is executed.
+    """
+    import carr_library.research as research_package
+    from scripts import qualify_local_research_answers as qualifier
+
+    raw = HISTORICAL_SERVICE.read_bytes()
+    assert sha256(raw).hexdigest() == HISTORICAL_SERVICE_SHA256
+    constants = {'SCHEMA', 'MAX_SOURCES', 'MAX_CLAIMS', 'MAX_ASSESSMENT_PART',
+                 'MAX_SOURCE_SPAN_CHARS', 'MAX_SOURCE_SPANS', 'MAX_PART_SPANS',
+                 'SYSTEM', 'SUMMARY_SYSTEM'}
+    functions = {'_abstention', 'research_prompt', 'research_schema',
+                 'research_spans', 'research_request'}
+    nodes, observed = [], set()
+    for node in ast.parse(raw.decode('utf-8')).body:
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id in constants):
+            nodes.append(node)
+            observed.add(node.targets[0].id)
+        elif isinstance(node, ast.FunctionDef) and node.name in functions:
+            nodes.append(node)
+            observed.add(node.name)
+    assert observed == constants | functions
+    namespace = dict(json=json, re=re, canonical=local_answers.canonical,
+        ResearchInput=local_answers.ResearchInput, ResearchSource=local_answers.ResearchSource,
+        ResearchSpan=local_answers.ResearchSpan, LocalResearchRequest=local_answers.LocalResearchRequest)
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(HISTORICAL_SERVICE), 'exec'), namespace)
+    historical = SimpleNamespace(**namespace)
+    assert historical.SCHEMA == 'carr-research-draft/3' and historical.MAX_CLAIMS == 8
+    monkeypatch.setattr(sys.modules[__name__], 'local_answers', historical)
+    monkeypatch.setattr(research_package, 'local_answers', historical)
+    monkeypatch.setattr(qualifier, 'local_answers', historical)
+
 
 
 def encoded(value):

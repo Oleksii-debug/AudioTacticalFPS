@@ -90,7 +90,7 @@ reasoning or an attributed quotation. Include every requested component.
 For HOW, preserve actual steps, their order, object, method, comparison and
 instrument: an activity's name or interval alone does not answer how.
 For WHEN or HOW OFTEN, retain interval, unit, reference event, condition and
-exception. Preserve requested waits, repetitions, stopping and packing conditions.
+exception. Preserve requested waits, repetitions and stopping conditions.
 Keep original finite verbs when source and output languages match. Do not omit
 a method or final step for brevity. Separate procedures and editions. Preserve
 logical force: only if is not if; all is not any; prohibitions remain negative.

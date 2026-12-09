@@ -45,8 +45,26 @@ not guarantee that any bounded model response is correct or complete. Source
 membership and unit coverage cannot prove semantic entailment; independent
 review of all actual claims and the unchanged acceptance policy remain required.
 
-## State of this checkpoint
+## Prepared source and test donor
 
-This service-only checkpoint is for independent static review. Source/test
-gates and the native synthetic fixture will be updated separately before any
-frozen actual campaign. No model run or quality PASS is claimed.
+The service, affected unit/qualification tests and synthetic native fixture are
+prepared for independent static review and subsequent source gates. The original
+authority, cancellation, save/reopen and backup tests remain. New inert checks
+cover all selected source groups, own-source spans, role/J/requirement failures,
+host-derived abstention, an explicit cross-source negative versus a missing
+trigger, exact direct projection, 32 source groups plus J, 33-claim storage,
+256 spans within the 64 KiB schema budget, field order and the unchanged UTF-8
+output bound. These are structural tests, not actual model-quality evidence.
+
+The old campaign-v7 test harness is explicitly pinned to exact original wire3
+service bytes from 0aabd47d669eb08b510648dc3fe7056c9815f007, SHA-256
+09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096.
+Only its pure prompt/schema/span/request builders are extracted inside those
+historical tests. No archived generator/parser is called, no old campaign,
+policy or auditor is rewritten, and no production compatibility fallback is
+introduced. The existing provider and snapshot dataclasses remain unchanged.
+
+This donor has not been executed in the unavailable local executor. Source
+tests, native synthetic verification and independent actual semantic review
+must report their own outcomes. No test PASS, model run or quality PASS is
+claimed by this authoring checkpoint.

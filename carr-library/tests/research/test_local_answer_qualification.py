@@ -47,10 +47,11 @@ def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, 
             text = ('The synthetic observation lasted 37 minutes.' if len(calls) % 2 == 1
                     else 'Температура становила 99 градусів.')
             data = json.loads(wire['messages'][1]['content'])
-            draft = dict(schema=qualification.local_answers.SCHEMA, status='answer',
-                assessment=[dict(requirement='Requested measurement', source_id='E1',
-                    span_ids=[data['sources'][0]['spans'][0]['id']], sufficient=True)],
-                claims=[dict(text=text, evidence=['E1'], covers=[1])], reason='')
+            draft = dict(schema=qualification.local_answers.SCHEMA,
+                evidence={'E1': dict(basis=[data['sources'][0]['spans'][0]['id']],
+                                     finding=text, role='answer')},
+                result=dict(joint=dict(basis=[], text=''), requirements=[
+                    dict(question='What measurement was requested?', units=['E1'], verdict='established')]))
             return json.dumps(dict(model=profile.model, choices=[dict(index=0,
                 finish_reason='stop', message=dict(role='assistant', content=json.dumps(draft)))] )).encode()
 
