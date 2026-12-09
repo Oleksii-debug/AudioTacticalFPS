@@ -1,7 +1,7 @@
-name: RES-15 receiver restored notebook and exports
+name: RES-15 mixed restoration after material search and backup changes
 on:
   push:
-    branches: ['resonance/res15-receiver-restored-notebook-20261209']
+    branches: ['verification/res15-mixed-restoration-after-backup-20261209']
 permissions:
   contents: read
 concurrency:
@@ -63,7 +63,7 @@ jobs:
           import tomllib
           results = Path('res15-receiver-restored-notebook-results')
           results.mkdir()
-          base = '6d7cf1607b86ba067179bde71c3c42bce9742234'
+          base = '651ddd4aac281f7722b24d1c16275eb521e0a5fa'
           def git(*args):
               return subprocess.check_output(['git', *args], text=True, encoding='utf-8').strip()
           assert git('rev-parse', 'HEAD') == os.environ['GITHUB_SHA']
@@ -89,7 +89,7 @@ jobs:
               python=sys.version, platform=platform.platform(), application_installed=False,
               dependencies={d.metadata['Name']: d.version for d in metadata.distributions()},
               source_files=identity,
-              prior_probe='Accepted #2440; receiver source and notebook/export extension require new execution; no inherited PASS')
+              prior_probe='Accepted #3541; search and backup runtime changed by #3540/#3545/#3547. Same corpus and assertions; no inherited PASS')
           (results / 'source-before.json').write_text(json.dumps(record, indent=2, sort_keys=True), encoding='utf-8')
           print(json.dumps({key: record[key] for key in ('base_source','control_sha','runtime_tree','python','platform')}, indent=2))
       - name: Require every restored source and immutable quotation
