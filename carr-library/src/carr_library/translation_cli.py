@@ -8,8 +8,8 @@ import sys
 from threading import Event
 
 from .assistant.models import canonical, local_path
-from .assistant.translation import TranslationService, language_approval, translation_approval
-from .assistant.translation_state import HYMT_NEW_CONTEXT_SCHEMA
+from .assistant.translation import TranslationService, language_approval, translation_approval, terminology_fragments
+from .assistant.translation_state import HYMT_NEW_CONTEXT_SCHEMA, HYMT_TERMINOLOGY_SCHEMA
 from .assistant.translation_state import rendered_translation
 from .assistant.translation_structure import capture_text, capture_library, source_text, structure_hash
 from .assistant.validation import decode_state_json
@@ -61,15 +61,22 @@ def _document(arguments, service, *, cancelled=lambda: False):
     return document
 
 
-def review(service, profile, document, *, source, target, budget_micros, title, rate='', glossary='', background=None):
+def review(service, profile, document, *, source, target, budget_micros, title, rate='', glossary='', background=None, terminology=None):
     if type(budget_micros) is not int or not 0 <= budget_micros <= 10**12:
         raise ValueError('Choose an explicit bounded integer USD reservation.')
     value = source_text(document)
     context = {} if background is None else {'background': background}
+    if terminology is not None:
+        if background is not None:
+            raise ValueError('Review terminology or background separately.')
+        context = {'terminology': terminology}
     preview = service.preview(profile, value, source, target, rate_per_million=rate or None,
                               glossary=glossary, structure=document, **context)
     if background is not None and preview.get('background') != background:
         raise ValueError('The selected translator did not review the exact explicit background.')
+    if terminology is not None and (preview.get('terminology') != terminology or
+            preview.get('terminology_sha256') != sha256(canonical(terminology).encode('utf-8')).hexdigest()):
+        raise ValueError('The selected translator did not review the exact terminology inventory.')
     if preview['estimated_cost'] is not None:
         from decimal import Decimal
         if Decimal(preview['estimated_cost']) * 1000000 > budget_micros:
@@ -83,6 +90,9 @@ def review(service, profile, document, *, source, target, budget_micros, title, 
         record.update(schema='carr-translation-review/3',
                       job_schema=HYMT_NEW_CONTEXT_SCHEMA,
                       background_sha256=sha256(background.encode('utf-8')).hexdigest())
+    if terminology is not None:
+        record.update(schema='carr-translation-review/4', job_schema=HYMT_TERMINOLOGY_SCHEMA,
+                      terminology_sha256=preview['terminology_sha256'])
     return {**preview, **record,
             'review_sha256': sha256(canonical(record).encode('utf-8')).hexdigest(),
             'text_transferred': False, 'network_performed': False}
@@ -113,8 +123,14 @@ def parser():
         command.add_argument('--title', default='Translation')
         command.add_argument('--rate', default='')
         command.add_argument('--glossary', default='')
-        command.add_argument('--background-file',
-                             help='Explicit local Hy-MT3 background as a UTF-8 file (1–2048 bytes). Review before queueing.')
+        local_review = command.add_mutually_exclusive_group()
+        local_review.add_argument('--background-file',
+                                  help='Explicit local Hy-MT3 background as a UTF-8 file (1–2048 bytes). Review before queueing.')
+        local_review.add_argument('--terminology-file',
+                                  help='Reviewed local JSON object: fragments_sha256 and terminology array indexed by fragment.')
+        if name == 'preview':
+            local_review.add_argument('--list-fragments', action='store_true',
+                                      help='List exact local Hy-MT3 fragments and inventory hash without sending text.')
         if name == 'queue':
             command.add_argument('--approve-profile', required=True)
             command.add_argument('--approve-preview', required=True)
@@ -128,7 +144,7 @@ def parser():
             command.add_argument('--allow-network', action='store_true')
             command.add_argument('--approve-job-sha256', required=True)
         elif name == 'read':
-            command.add_argument('--part', choices=('original', 'translation', 'structure', 'background'), default='translation')
+            command.add_argument('--part', choices=('original', 'translation', 'structure', 'background', 'terminology'), default='translation')
         elif name == 'export':
             command.add_argument('--destination', required=True)
     return result
@@ -181,6 +197,22 @@ def main(argv=None, *, service_factory=TranslationService):
                     raise PermissionError('Explicit background is available only to an approved local translator without credentials.')
                 background = _read(arguments.background_file, 2048, cancelled=cancelled.is_set).decode('utf-8')
                 context = {'background': background}
+            if getattr(arguments, 'list_fragments', False) or arguments.terminology_file is not None:
+                if not profile.local or profile.credential_ref or arguments.budget_micros != 0:
+                    raise PermissionError('Terminology requires a local credential-free translator and zero budget.')
+                fragments = terminology_fragments(profile, source_text(document), structure=document)
+                inventory_hash = sha256(canonical(fragments).encode('utf-8')).hexdigest()
+                if getattr(arguments, 'list_fragments', False):
+                    read_result({'fragments': fragments, 'fragments_sha256': inventory_hash,
+                                 'profile_fingerprint': profile.fingerprint,
+                                 'text_transferred': False, 'network_performed': False})
+                    return 0
+                terms = decode_state_json(_read(arguments.terminology_file, 8 * 1024**2,
+                                                cancelled=cancelled.is_set))
+                if (type(terms) is not dict or set(terms) != {'fragments_sha256', 'terminology'}
+                        or terms['fragments_sha256'] != inventory_hash or type(terms['terminology']) is not list):
+                    raise ValueError('The terminology file must match the exact reviewed fragment inventory.')
+                context = {'terminology': terms['terminology']}
             selected = review(service, profile, document, source=arguments.source, target=arguments.target,
                 budget_micros=arguments.budget_micros, title=arguments.title, rate=arguments.rate,
                 glossary=arguments.glossary, **context)
@@ -211,6 +243,8 @@ def main(argv=None, *, service_factory=TranslationService):
             job = service.jobs.load(arguments.job)
             context = ({'background_sha256': sha256(job['background'].encode('utf-8')).hexdigest()}
                        if 'background' in job else {})
+            if 'terminology' in job:
+                context['terminology_sha256'] = sha256(canonical(job['terminology']).encode('utf-8')).hexdigest()
             read_result({**service._summary(job), **context,
                 'job_sha256': sha256(canonical(job).encode('utf-8')).hexdigest(),
                 'source_sha256': job['source_sha256'],
@@ -237,6 +271,10 @@ def main(argv=None, *, service_factory=TranslationService):
                 if 'background' not in job:
                     raise ValueError('This translation has no explicit background.')
                 value = job['background']
+            elif arguments.part == 'terminology':
+                if 'terminology' not in job:
+                    raise ValueError('This translation has no explicit terminology.')
+                value = job['terminology']
             else:
                 value = job.get('structure')
             read_result({'id': job['id'], 'status': job['status'], 'part': arguments.part,

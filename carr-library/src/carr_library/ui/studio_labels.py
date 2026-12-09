@@ -31,6 +31,8 @@ SCRIPT_HELP = (
 )
 
 _UK = {
+    'Local voices loaded. Choose a voice for this project.': 'Локальні голоси завантажено. Виберіть голос для цього проєкту.',
+    'No local voice is available. Install/configure a supported local voice and reload.': 'Немає доступного локального голосу. Установіть або налаштуйте підтримуваний локальний голос і оновіть список.',
     # Retained playback queue: native controls, lifecycle and status.
     "Save queue and position": "Зберегти чергу й позицію",
     "Restore saved queue": "Відновити збережену чергу",

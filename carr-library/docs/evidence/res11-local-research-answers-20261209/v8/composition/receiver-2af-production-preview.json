@@ -1,0 +1,1768 @@
+{
+  "schema": "res11-wire4-receiver-production-composition/1",
+  "reviewed_utc": "2026-12-09 21:28:11 UTC",
+  "authority": "Root authorized unreferenced production-only preparation. No branch/ref, workflow, model, control or acceptance mutation.",
+  "state": "UNREFERENCED_PRODUCTION_PREVIEW_NOT_A_QUALIFIED_COMMON_CANDIDATE",
+  "inputs": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "common": "920d6b9fe2ec61f1b215ebca178996b4f9fb4f4e",
+    "wire4_base": "7237059b645e2a57f83e4b4b672bdef45d78bc70",
+    "accepted_receiver": "2af4e71fdc5fbf05d9beb4ee5a6a9c69f4cf47e2",
+    "wire4_root_tree": "5fe39cb430efd0f7820438d4fa17abf5d4460e60",
+    "common_src_tree": "1814ba67b318754f2afafda1305b18188147ca35",
+    "wire4_src_tree": "721c4f83a3404104c3f2f654b951624586df5a0e",
+    "receiver_src_tree": "efafb3d7d37515a820a11d7ed50f6f85aae5373c"
+  },
+  "expected_composed_src_tree": "4ef3fadf5d2b1786abf1ff3a18abf17a65b7c83d",
+  "scope": {
+    "receiver_changed_paths": 60,
+    "receiver_runtime_source_paths": 22,
+    "receiver_runtime_packaging_paths": 3,
+    "manual_overlap_paths": 3,
+    "exact_receiver_production_copies": 22,
+    "wire4_source_files": 579,
+    "composed_source_files": 581,
+    "wire4_source_files_exactly_retained": 559,
+    "plan6_changed_paths_from_common": 14,
+    "plan6_only_paths_exactly_retained": 11,
+    "deferred_receiver_paths": 35,
+    "deferred_categories": {
+      "tests": 24,
+      "workflows": 8,
+      "qualification_probes": 3,
+      "docs": 0,
+      "evidence": 0
+    },
+    "existing_tests_fixtures_policies_control_workflows_modified": false,
+    "p4_changes_included": false,
+    "tests_executed": 0,
+    "model_calls": 0,
+    "refs_updated": 0
+  },
+  "decisions": [
+    "Use the wire4-base root tree as the only commit parent; this is not a receiver merge.",
+    "Copy all19 receiver-only src postimages exactly; merge only providers.py, ui/desktop_app.py and ui/progress_labels.py.",
+    "Also copy the3 accepted Hy-MT3 terminology packaging/runtime dependencies exactly; otherwise the new provider route would lack its matching setup/bridge/protocol source.",
+    "Preserve all11 Plan6-only production postimages, including the final wire4 service and current baseline retrieval. Root will add independently qualified P4 later.",
+    "Do not alter any existing test, fixture, policy, control file, workflow or prior evidence.",
+    "Inventory all60 incoming receiver postimages. The24 receiver tests,8 workflows and3 native probes remain deferred for root's final complete composition; they must not be silently discarded.",
+    "No true conflicting behavior or overlapping changed source lines were found. Each of the3 shared files is a strict, independently checked union of disjoint changes."
+  ],
+  "production_postimages": [
+    {
+      "path": "carr-library/packaging/hymt3-setup/context-v1/resonance_hymt3_bridge.py",
+      "mode": "100644",
+      "receiver_blob": "e3554228a691512715678c110e6c2b6808f3ef9e",
+      "postimage_blob": "e3554228a691512715678c110e6c2b6808f3ef9e",
+      "bytes": 29834,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/packaging/hymt3-setup/context-v1/resonance_hymt3_protocol.py",
+      "mode": "100644",
+      "receiver_blob": "c51250a19c2570d5682a0b18d57461ff25dc99ee",
+      "postimage_blob": "c51250a19c2570d5682a0b18d57461ff25dc99ee",
+      "bytes": 15683,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/packaging/setup_local_translation.py",
+      "mode": "100644",
+      "receiver_blob": "88f54bbb8956a6adee08bbc578bdef8991c8c256",
+      "postimage_blob": "88f54bbb8956a6adee08bbc578bdef8991c8c256",
+      "bytes": 33000,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/local_tools.py",
+      "mode": "100644",
+      "receiver_blob": "03b62620afaa5b79078d7545a12c78a3f56773b3",
+      "postimage_blob": "03b62620afaa5b79078d7545a12c78a3f56773b3",
+      "bytes": 16531,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "mode": "100644",
+      "receiver_blob": "86c904772a4c2ef59cafcbe68943fb89c4607ac6",
+      "postimage_blob": "86c904772a4c2ef59cafcbe68943fb89c4607ac6",
+      "bytes": 44201,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "mode": "100644",
+      "receiver_blob": "8d9c1a9fc35ab23fe403327ff505456db7f86547",
+      "postimage_blob": "8d9c1a9fc35ab23fe403327ff505456db7f86547",
+      "bytes": 36945,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+      "mode": "100644",
+      "receiver_blob": "1ee4649f4e38cd0d6acce54cca741f08f24ee812",
+      "postimage_blob": "1ee4649f4e38cd0d6acce54cca741f08f24ee812",
+      "bytes": 46984,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "mode": "100644",
+      "receiver_blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+      "postimage_blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+      "bytes": 34116,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "mode": "100644",
+      "receiver_blob": "c78efe7668d80581ea5c4491f9e0d740464e38a1",
+      "postimage_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3",
+      "bytes": 100484,
+      "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+      "disposition": "strict_union"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/evidence_export.py",
+      "mode": "100644",
+      "receiver_blob": "7b34a63a6342513b69dcf52eaaabe1d36dbdc1e9",
+      "postimage_blob": "7b34a63a6342513b69dcf52eaaabe1d36dbdc1e9",
+      "bytes": 16103,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_exports.py",
+      "mode": "100644",
+      "receiver_blob": "e5564eb073cd90a52e9ecc3d6c4c25c38b1d8ab2",
+      "postimage_blob": "e5564eb073cd90a52e9ecc3d6c4c25c38b1d8ab2",
+      "bytes": 12600,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "mode": "100644",
+      "receiver_blob": "568d95df5c7626cc9489ddba46c2cdb30c354634",
+      "postimage_blob": "568d95df5c7626cc9489ddba46c2cdb30c354634",
+      "bytes": 51109,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_subtitles.py",
+      "mode": "100644",
+      "receiver_blob": "0bec60a0ff285f45809676bb6f82cb715898c04c",
+      "postimage_blob": "0bec60a0ff285f45809676bb6f82cb715898c04c",
+      "bytes": 30857,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/translation_cli.py",
+      "mode": "100644",
+      "receiver_blob": "ad71606d420c8081483abd357a5a91235b3d3203",
+      "postimage_blob": "ad71606d420c8081483abd357a5a91235b3d3203",
+      "bytes": 17476,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "mode": "100644",
+      "receiver_blob": "49ce984b4e88366fa268af5ea277740a712e1dd0",
+      "postimage_blob": "49ce984b4e88366fa268af5ea277740a712e1dd0",
+      "bytes": 72630,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "mode": "100644",
+      "receiver_blob": "786e06e53691df416ef757449b14524c6bb026e8",
+      "postimage_blob": "786e06e53691df416ef757449b14524c6bb026e8",
+      "bytes": 159821,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "mode": "100644",
+      "receiver_blob": "5e0ac5be64d3a22300ad95902fd1b49bc8e3c22c",
+      "postimage_blob": "8920f58d99bd38b8f2c404e6fc63933f59580e34",
+      "bytes": 103261,
+      "sha256": "b39f65742a238c95473175c396a55967db35abdb46aa8332389479bc05461998",
+      "disposition": "strict_union"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_dialog_labels.py",
+      "mode": "100644",
+      "receiver_blob": "05244cbd9eddd7748b8f46d29752d6c12bcc8ad8",
+      "postimage_blob": "05244cbd9eddd7748b8f46d29752d6c12bcc8ad8",
+      "bytes": 10817,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/import_center.py",
+      "mode": "100644",
+      "receiver_blob": "171212d0eeaaa88d83baf1b8b88ceee5a23be2c8",
+      "postimage_blob": "171212d0eeaaa88d83baf1b8b88ceee5a23be2c8",
+      "bytes": 38472,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/progress_labels.py",
+      "mode": "100644",
+      "receiver_blob": "4201772b2a55704a408f4d5532fb22e0b5b87b88",
+      "postimage_blob": "845872c315d09819f0f76eba123f02e48eb5caef",
+      "bytes": 24694,
+      "sha256": "1c67c3f4a08a14808ce21d64fa17c2f98ab7c5b9f888ab227c5522ce6d43999d",
+      "disposition": "strict_union"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "mode": "100644",
+      "receiver_blob": "5130a9b7060f7133b7c7d24f48fb686430708a85",
+      "postimage_blob": "5130a9b7060f7133b7c7d24f48fb686430708a85",
+      "bytes": 67164,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "mode": "100644",
+      "receiver_blob": "7f2ae647c6287c2bb053cc954e24123de64ca78e",
+      "postimage_blob": "7f2ae647c6287c2bb053cc954e24123de64ca78e",
+      "bytes": 53505,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "mode": "100644",
+      "receiver_blob": "1f700a24e2aa65bbe143a80393b10e136cd82280",
+      "postimage_blob": "1f700a24e2aa65bbe143a80393b10e136cd82280",
+      "bytes": 50789,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_labels.py",
+      "mode": "100644",
+      "receiver_blob": "eee93e77341c80a36713605f1947af88fd0fea0b",
+      "postimage_blob": "eee93e77341c80a36713605f1947af88fd0fea0b",
+      "bytes": 26556,
+      "disposition": "copied_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_terminology.py",
+      "mode": "100644",
+      "receiver_blob": "fb2526f617675e65dc1540a5e4d80b064daddb34",
+      "postimage_blob": "fb2526f617675e65dc1540a5e4d80b064daddb34",
+      "bytes": 6073,
+      "disposition": "copied_exact"
+    }
+  ],
+  "all_incoming_receiver_postimages": [
+    {
+      "path": ".github/workflows/res01-canonical-voice-admission.yml",
+      "status": "added",
+      "receiver_blob": "e7f0ce3da067690813ebe262d29c6cc4638c3dbb",
+      "category": "workflow",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": ".github/workflows/res02-basic-desktop-dialog-locale.yml",
+      "status": "added",
+      "receiver_blob": "3990a4c03339a57329da22d8fc9ec6dc90bde7c0",
+      "category": "workflow",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": ".github/workflows/res04-receiver-effect-inspection-authority.yml",
+      "status": "added",
+      "receiver_blob": "ab26b614924a105170c0ad309986921bc23a90b6",
+      "category": "workflow",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": ".github/workflows/res04-receiver-script-asset-admission.yml",
+      "status": "added",
+      "receiver_blob": "98ccd0a30bd9a1a12ab3613c4a766b4808997a6d",
+      "category": "workflow",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": ".github/workflows/res06-receiver-authority-source.yml",
+      "status": "modified",
+      "receiver_blob": "7d5d934eb3ad9d4c34ec99455de6f848c74a3c0c",
+      "category": "workflow",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": ".github/workflows/res07-receiver-pause-admission.yml",
+      "status": "added",
+      "receiver_blob": "e7db67b78722cab1482f2b0cec7c5b230b52999d",
+      "category": "workflow",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": ".github/workflows/res07-receiver-reviewed-completion.yml",
+      "status": "added",
+      "receiver_blob": "2c0da83d935ba5be514772ffded8d3c0cfc867b3",
+      "category": "workflow",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": ".github/workflows/res08-same-recording-ui.yml",
+      "status": "added",
+      "receiver_blob": "3c5a811c0d681e1e87284b8ff9d5285309ea4a91",
+      "category": "workflow",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/packaging/hymt3-setup/context-v1/resonance_hymt3_bridge.py",
+      "status": "modified",
+      "receiver_blob": "e3554228a691512715678c110e6c2b6808f3ef9e",
+      "category": "runtime_packaging",
+      "disposition": "copied_exact",
+      "composed_blob": "e3554228a691512715678c110e6c2b6808f3ef9e"
+    },
+    {
+      "path": "carr-library/packaging/hymt3-setup/context-v1/resonance_hymt3_protocol.py",
+      "status": "modified",
+      "receiver_blob": "c51250a19c2570d5682a0b18d57461ff25dc99ee",
+      "category": "runtime_packaging",
+      "disposition": "copied_exact",
+      "composed_blob": "c51250a19c2570d5682a0b18d57461ff25dc99ee"
+    },
+    {
+      "path": "carr-library/packaging/setup_local_translation.py",
+      "status": "modified",
+      "receiver_blob": "88f54bbb8956a6adee08bbc578bdef8991c8c256",
+      "category": "runtime_packaging",
+      "disposition": "copied_exact",
+      "composed_blob": "88f54bbb8956a6adee08bbc578bdef8991c8c256"
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_studio_entry_locale_smoke.py",
+      "status": "added",
+      "receiver_blob": "f1ea1eba23c38305c6301395e54855fd59d65943",
+      "category": "qualification_probe",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/scripts/windows_basic_desktop_dialog_smoke.py",
+      "status": "added",
+      "receiver_blob": "f4fb4aaa100ad10bb78b24a440d77e476a3ccd4a",
+      "category": "qualification_probe",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/scripts/windows_res08_same_recording_ui.py",
+      "status": "added",
+      "receiver_blob": "262070028ee668373b66c3c099ee88b4b471ee0f",
+      "category": "qualification_probe",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/local_tools.py",
+      "status": "modified",
+      "receiver_blob": "03b62620afaa5b79078d7545a12c78a3f56773b3",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "03b62620afaa5b79078d7545a12c78a3f56773b3"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "status": "modified",
+      "receiver_blob": "86c904772a4c2ef59cafcbe68943fb89c4607ac6",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "86c904772a4c2ef59cafcbe68943fb89c4607ac6"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "status": "modified",
+      "receiver_blob": "8d9c1a9fc35ab23fe403327ff505456db7f86547",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "8d9c1a9fc35ab23fe403327ff505456db7f86547"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+      "status": "modified",
+      "receiver_blob": "1ee4649f4e38cd0d6acce54cca741f08f24ee812",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "1ee4649f4e38cd0d6acce54cca741f08f24ee812"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "status": "modified",
+      "receiver_blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c"
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "status": "modified",
+      "receiver_blob": "c78efe7668d80581ea5c4491f9e0d740464e38a1",
+      "category": "runtime_source",
+      "disposition": "strict_union",
+      "composed_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/evidence_export.py",
+      "status": "modified",
+      "receiver_blob": "7b34a63a6342513b69dcf52eaaabe1d36dbdc1e9",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "7b34a63a6342513b69dcf52eaaabe1d36dbdc1e9"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_exports.py",
+      "status": "modified",
+      "receiver_blob": "e5564eb073cd90a52e9ecc3d6c4c25c38b1d8ab2",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "e5564eb073cd90a52e9ecc3d6c4c25c38b1d8ab2"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "status": "modified",
+      "receiver_blob": "568d95df5c7626cc9489ddba46c2cdb30c354634",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "568d95df5c7626cc9489ddba46c2cdb30c354634"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_subtitles.py",
+      "status": "modified",
+      "receiver_blob": "0bec60a0ff285f45809676bb6f82cb715898c04c",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "0bec60a0ff285f45809676bb6f82cb715898c04c"
+    },
+    {
+      "path": "carr-library/src/carr_library/translation_cli.py",
+      "status": "modified",
+      "receiver_blob": "ad71606d420c8081483abd357a5a91235b3d3203",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "ad71606d420c8081483abd357a5a91235b3d3203"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "status": "modified",
+      "receiver_blob": "49ce984b4e88366fa268af5ea277740a712e1dd0",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "49ce984b4e88366fa268af5ea277740a712e1dd0"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "status": "modified",
+      "receiver_blob": "786e06e53691df416ef757449b14524c6bb026e8",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "786e06e53691df416ef757449b14524c6bb026e8"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "status": "modified",
+      "receiver_blob": "5e0ac5be64d3a22300ad95902fd1b49bc8e3c22c",
+      "category": "runtime_source",
+      "disposition": "strict_union",
+      "composed_blob": "8920f58d99bd38b8f2c404e6fc63933f59580e34"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_dialog_labels.py",
+      "status": "added",
+      "receiver_blob": "05244cbd9eddd7748b8f46d29752d6c12bcc8ad8",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "05244cbd9eddd7748b8f46d29752d6c12bcc8ad8"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/import_center.py",
+      "status": "modified",
+      "receiver_blob": "171212d0eeaaa88d83baf1b8b88ceee5a23be2c8",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "171212d0eeaaa88d83baf1b8b88ceee5a23be2c8"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/progress_labels.py",
+      "status": "modified",
+      "receiver_blob": "4201772b2a55704a408f4d5532fb22e0b5b87b88",
+      "category": "runtime_source",
+      "disposition": "strict_union",
+      "composed_blob": "845872c315d09819f0f76eba123f02e48eb5caef"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "status": "modified",
+      "receiver_blob": "5130a9b7060f7133b7c7d24f48fb686430708a85",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "5130a9b7060f7133b7c7d24f48fb686430708a85"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "status": "modified",
+      "receiver_blob": "7f2ae647c6287c2bb053cc954e24123de64ca78e",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "7f2ae647c6287c2bb053cc954e24123de64ca78e"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "status": "modified",
+      "receiver_blob": "1f700a24e2aa65bbe143a80393b10e136cd82280",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "1f700a24e2aa65bbe143a80393b10e136cd82280"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_labels.py",
+      "status": "modified",
+      "receiver_blob": "eee93e77341c80a36713605f1947af88fd0fea0b",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "eee93e77341c80a36713605f1947af88fd0fea0b"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_terminology.py",
+      "status": "added",
+      "receiver_blob": "fb2526f617675e65dc1540a5e4d80b064daddb34",
+      "category": "runtime_source",
+      "disposition": "copied_exact",
+      "composed_blob": "fb2526f617675e65dc1540a5e4d80b064daddb34"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_inspection_identity.py",
+      "status": "modified",
+      "receiver_blob": "d4f02cbf3b405a20e7982503b000e4af820793a3",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_proposal_authority.py",
+      "status": "modified",
+      "receiver_blob": "cc5f5f2306b13ec296cd5748cf1ff953c5ca83fa",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_proposal_modal_ownership.py",
+      "status": "added",
+      "receiver_blob": "63bb65d9e114775ba07d83a93851a3af9698bfd9",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/assistant/test_typed_local_tools.py",
+      "status": "modified",
+      "receiver_blob": "f4e66296fd1358eb925ee10b7f49b55750206a72",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/audio/test_omnivoice_worker_admission.py",
+      "status": "modified",
+      "receiver_blob": "2e99aa9fdcfcdca80721397b8106f64d0937d2d6",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/audio/test_production.py",
+      "status": "modified",
+      "receiver_blob": "4ee3689bae3e665d4f33ef35b68d94af60e4355f",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_script_boundaries.py",
+      "status": "modified",
+      "receiver_blob": "a80c1fe6806f515e01a052228e2db99fae6e6d60",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_native_fluidsynth_profile.py",
+      "status": "modified",
+      "receiver_blob": "a04153ac2f17a5d70b5c37464255ec568db3b3a6",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/e2e/test_res11_topic_export_cancellation.py",
+      "status": "modified",
+      "receiver_blob": "313273d265a8e0a4b8e9537e110db2f41b302ff1",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/loopback/test_res09_context_gateway.py",
+      "status": "modified",
+      "receiver_blob": "7c0ff9446f51af4da93f5ac909ccd6ed51c4e23a",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_translation_setup.py",
+      "status": "modified",
+      "receiver_blob": "c07b0f0fd4d4e394fb576922061aa6d88b618219",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/research/test_res11_export_roundtrip.py",
+      "status": "modified",
+      "receiver_blob": "7cc7bf17eceea2ab9ec2cfa1acd4f54751955b94",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/test_res06_effect_handoff.py",
+      "status": "modified",
+      "receiver_blob": "8721148965ae00900d6a78d7892ddbf1e11a6cf7",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/test_transcription_exports.py",
+      "status": "modified",
+      "receiver_blob": "18167139167e945cf758b8123463b32ac1ffe8da",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/test_transcription_service.py",
+      "status": "modified",
+      "receiver_blob": "722844c56a196d1bf88260085b91748a6c3fe857",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_studio.py",
+      "status": "modified",
+      "receiver_blob": "571eace05b5a489a445ed9a98bf534651e273a8f",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_studio_entry_locale.py",
+      "status": "added",
+      "receiver_blob": "90508bcd2866ba0d724b0dc9428439395a0c991b",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/ui/test_basic_desktop_dialog_locale.py",
+      "status": "added",
+      "receiver_blob": "dea848c2adc7d9a1c493fd4146d1fb9144fa4912",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/ui/test_res07_transcription_progress_delivery.py",
+      "status": "modified",
+      "receiver_blob": "b238f885a78ea21b25ccfd01389d4447d6afa552",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_desktop_status_locale.py",
+      "status": "modified",
+      "receiver_blob": "33f7e28b7f9fa191230e67cc82e9571c9a037334",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_saved_search_locale.py",
+      "status": "modified",
+      "receiver_blob": "e0253e36920b011764dd84cc259fa79169285ba3",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/ui/test_transcription_dialog.py",
+      "status": "modified",
+      "receiver_blob": "5b8852b4c7921ea6ca4f2d5425109b1acbe5bba4",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_advanced.py",
+      "status": "modified",
+      "receiver_blob": "a35600a8bf12ced036d2a13d8fc31c0a46456c2b",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_structure.py",
+      "status": "modified",
+      "receiver_blob": "4fa661225763618a30bba3190508a86d7ae73c8c",
+      "category": "test",
+      "disposition": "deferred_for_final_full_composition",
+      "composed_blob": null
+    }
+  ],
+  "preserved_plan6_postimages": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "common_blob": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "wire_blob": "0e9fcef77a6a2bb0ea85d3cb498c972e43a82a83",
+      "composed_blob": "0e9fcef77a6a2bb0ea85d3cb498c972e43a82a83",
+      "exact_wire_blob": true,
+      "disposition": "preserved_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_capabilities.py",
+      "common_blob": "d72785c90b266a17227248370987c3ec28077da7",
+      "wire_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b",
+      "composed_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b",
+      "exact_wire_blob": true,
+      "disposition": "preserved_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "common_blob": "4aa6ab59acaca3e1d03e2a362e1fff8c258313db",
+      "wire_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf",
+      "composed_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3",
+      "exact_wire_blob": false,
+      "disposition": "strict_union_with_bidirectional_projection"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "common_blob": null,
+      "wire_blob": "46c5e63c6ad9002d170d2d144c1367dec79124b2",
+      "composed_blob": "46c5e63c6ad9002d170d2d144c1367dec79124b2",
+      "exact_wire_blob": true,
+      "disposition": "preserved_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "common_blob": "e0aaf0ba409a3bec93c121f46ef3fd4f751655eb",
+      "wire_blob": "8df8fd684242b1e665cb3860b0739988f9961fa7",
+      "composed_blob": "8df8fd684242b1e665cb3860b0739988f9961fa7",
+      "exact_wire_blob": true,
+      "disposition": "preserved_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/semantic_coverage.py",
+      "common_blob": null,
+      "wire_blob": "5cbdde97ada0fadd5c0c64fa7c5cac9a07283529",
+      "composed_blob": "5cbdde97ada0fadd5c0c64fa7c5cac9a07283529",
+      "exact_wire_blob": true,
+      "disposition": "preserved_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/semantic_windows.py",
+      "common_blob": "0bd656bc6a16cffb1568d0607d51896593ae0d91",
+      "wire_blob": "25d000429bfa141ac2d0444922ccefcc108d5050",
+      "composed_blob": "25d000429bfa141ac2d0444922ccefcc108d5050",
+      "exact_wire_blob": true,
+      "disposition": "preserved_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/thematic.py",
+      "common_blob": "49ea522ad94b878875e525577acb4b09a2a4da38",
+      "wire_blob": "5d2323b0c887ccee54ae66b714564e6811d995f8",
+      "composed_blob": "5d2323b0c887ccee54ae66b714564e6811d995f8",
+      "exact_wire_blob": true,
+      "disposition": "preserved_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic.py",
+      "common_blob": "21034c7f486dc7275335469af523eb60419bff16",
+      "wire_blob": "7c8f7a9c0e865fdb0dc5863ed6e62e02133ca42d",
+      "composed_blob": "7c8f7a9c0e865fdb0dc5863ed6e62e02133ca42d",
+      "exact_wire_blob": true,
+      "disposition": "preserved_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_tools.py",
+      "common_blob": "d9605ca4f4d85283089f7437b3494c56fdcaa70f",
+      "wire_blob": "9756cdf5b5c804c9e15c940867f483acf4c4b6cd",
+      "composed_blob": "9756cdf5b5c804c9e15c940867f483acf4c4b6cd",
+      "exact_wire_blob": true,
+      "disposition": "preserved_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "common_blob": "daf3425ac566471e61bc39a896f64ed4e2d4dce6",
+      "wire_blob": "c63676f07da89a23a66ef2ee0b6b21f67ad2b22e",
+      "composed_blob": "8920f58d99bd38b8f2c404e6fc63933f59580e34",
+      "exact_wire_blob": false,
+      "disposition": "strict_union_with_bidirectional_projection"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/menu_localization.py",
+      "common_blob": "b239d0d6d36517098f1f274b88159e36af6884fd",
+      "wire_blob": "f3cecdf788c9fa33b6c1461dd2f915363e5842c3",
+      "composed_blob": "f3cecdf788c9fa33b6c1461dd2f915363e5842c3",
+      "exact_wire_blob": true,
+      "disposition": "preserved_exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/progress_labels.py",
+      "common_blob": "1be23bdffa48f8041582e5cf89723a556556a2dd",
+      "wire_blob": "40268c9db2a7b25d93fb408c8706e7b1b214efe0",
+      "composed_blob": "845872c315d09819f0f76eba123f02e48eb5caef",
+      "exact_wire_blob": false,
+      "disposition": "strict_union_with_bidirectional_projection"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_answers.py",
+      "common_blob": null,
+      "wire_blob": "200b118d5bcb0f6e2cfc1def470e760b50071fa6",
+      "composed_blob": "200b118d5bcb0f6e2cfc1def470e760b50071fa6",
+      "exact_wire_blob": true,
+      "disposition": "preserved_exact"
+    }
+  ],
+  "three_way_text_proof": [
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "common_blob": "4aa6ab59acaca3e1d03e2a362e1fff8c258313db",
+      "wire_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf",
+      "receiver_blob": "c78efe7668d80581ea5c4491f9e0d740464e38a1",
+      "postimage_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3",
+      "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+      "remove_only_research_deltas_equals_receiver": true,
+      "remove_only_receiver_deltas_equals_research": true,
+      "common_coordinate_hunks": [
+        {
+          "owner": "wire",
+          "start": 50,
+          "end": 50,
+          "removed": [],
+          "added": [
+            "MAX_LOCAL_RESEARCH_SYSTEM = 64 * 1024",
+            "MAX_LOCAL_RESEARCH_SCHEMA = 64 * 1024"
+          ]
+        },
+        {
+          "owner": "wire",
+          "start": 623,
+          "end": 623,
+          "removed": [],
+          "added": [
+            "def _local_research_schema(value):",
+            "    \"\"\"Decode the immutable, bounded schema already bound to this request.",
+            "",
+            "    No schema reference is resolved here or delegated to the model server.",
+            "    Canonical text prevents mutable dictionaries or alternative JSON readings",
+            "    from changing the constrained output behind an approved fingerprint.",
+            "    \"\"\"",
+            "    try:",
+            "        if type(value) is not str or not value or len(value) > MAX_LOCAL_RESEARCH_SCHEMA:",
+            "            raise ValueError",
+            "        encoded = value.encode('utf-8', errors='strict')",
+            "        if len(encoded) > MAX_LOCAL_RESEARCH_SCHEMA:",
+            "            raise ValueError",
+            "        schema = json.loads(value, object_pairs_hook=_unique_json,",
+            "                            parse_constant=lambda item: (_ for _ in ()).throw(ValueError()))",
+            "        if type(schema) is not dict or not schema or _json(schema) != encoded:",
+            "            raise ValueError",
+            "        pending = [schema]",
+            "        while pending:",
+            "            node = pending.pop()",
+            "            if isinstance(node, dict):",
+            "                if any(key.startswith('$') for key in node):",
+            "                    raise ValueError",
+            "                pending.extend(node.values())",
+            "            elif isinstance(node, list):",
+            "                pending.extend(node)",
+            "        return schema",
+            "    except (ValueError, TypeError, UnicodeError, RecursionError, OverflowError):",
+            "        raise ProviderError('Local research requires a bounded canonical JSON schema without references.') from None",
+            "",
+            "",
+            "@dataclass(frozen=True, kw_only=True)",
+            "class LocalResearchRequest(LocalPlanRequest):",
+            "    \"\"\"One schema-constrained local draft with separate protocol and source data.",
+            "",
+            "    Only this request gains the new fields; existing planner and generic request",
+            "    fingerprints and payloads stay unchanged. The protocol, schema and output",
+            "    budget are immutable and bound to the exact approval fingerprint.",
+            "    \"\"\"",
+            "    system_text: str",
+            "    response_schema: str",
+            "    max_output_tokens: int = 1536",
+            "",
+            "    def __post_init__(self):",
+            "        super().__post_init__()",
+            "        try:",
+            "            if (type(self.system_text) is not str or not self.system_text.strip()",
+            "                    or len(self.system_text) > MAX_LOCAL_RESEARCH_SYSTEM",
+            "                    or '\\x00' in self.system_text",
+            "                    or len(self.system_text.encode('utf-8', errors='strict')) > MAX_LOCAL_RESEARCH_SYSTEM):",
+            "                raise ValueError",
+            "        except (ValueError, TypeError, UnicodeError):",
+            "            raise ProviderError('Local research requires a bounded nonempty system protocol.') from None",
+            "        if type(self.max_output_tokens) is not int or not 64 <= self.max_output_tokens <= 2048:",
+            "            raise ProviderError('Local research output budget must be an integer from 64 to 2048 tokens.')",
+            "        _local_research_schema(self.response_schema)",
+            "",
+            ""
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 712,
+          "end": 712,
+          "removed": [],
+          "added": [
+            "def validate_terminology(source, terms):",
+            "    \"\"\"Exact, bounded, nonoverlapping phrase hints for one source fragment.\"\"\"",
+            "    if type(terms) is not tuple or not 1 <= len(terms) <= 8:",
+            "        raise ValueError('Choose one to eight explicit terminology pairs.')",
+            "    spans = []",
+            "    for pair in terms:",
+            "        if type(pair) is not tuple or len(pair) != 2:",
+            "            raise ValueError('Each terminology pair must contain two strings.')",
+            "        left, right = pair",
+            "        for term in pair:",
+            "            if (type(term) is not str or not term or term != term.strip()",
+            "                    or not term.isprintable() or len(term.encode('utf-8')) > 160",
+            "                    or any(marker in term for marker in ('[Background Information]', '[Source Text]', '<|', ' translates to '))):",
+            "                raise ValueError('Invalid bounded terminology phrase.')",
+            "        start = source.find(left)",
+            "        if start < 0 or source.find(left, start + 1) >= 0 or len(left) >= len(source) // 2:",
+            "            raise ValueError('Use a unique, source-proven phrase, not a complete reference.')",
+            "        end = start + len(left)",
+            "        if any(start < b and a < end for a, b in spans):",
+            "            raise ValueError('Use nonoverlapping terminology phrases.')",
+            "        spans.append((start, end))",
+            "    if len(json.dumps(terms, ensure_ascii=False, separators=(',', ':')).encode('utf-8')) > 2048:",
+            "        raise ValueError('Terminology exceeds its UTF-8 allowance.')",
+            "",
+            "",
+            "@dataclass(frozen=True)",
+            "class LocalTerminologyTranslationRequest(LocalTranslationRequest):",
+            "    \"\"\"Distinct opt-in wire and approval identity; never reinterpret background.\"\"\"",
+            "    terms: tuple[tuple[str, str], ...] = ()",
+            "",
+            "    def __post_init__(self):",
+            "        super().__post_init__()",
+            "        if (self.operation != 'text' or (self.source, self.target) not in (('en', 'uk'), ('uk', 'en'))",
+            "                or len(self.text.encode('utf-8')) > 16384",
+            "                or any(marker in self.text for marker in ('[Source Text]', '[Background Information]', '<|'))):",
+            "            raise ProviderError('Choose an explicit bounded Hy-MT3 terminology fragment.')",
+            "        try:",
+            "            validate_terminology(self.text, self.terms)",
+            "        except (ValueError, UnicodeError):",
+            "            raise ProviderError('Choose exact, unique and bounded source terminology phrases.') from None",
+            "",
+            "    def fingerprint(self, profile):",
+            "        _local_translation_wire(profile, self)",
+            "        return _digest({'profile': profile.fingerprint, 'route': '/translate-terminology-v1',",
+            "                        'request': asdict(self)})",
+            "",
+            ""
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 714,
+          "end": 715,
+          "removed": [
+            "    if profile.provider != LOCAL_TRANSLATION_PROVIDER or type(request) not in (LocalTranslationRequest, LocalContextTranslationRequest):"
+          ],
+          "added": [
+            "    if profile.provider != LOCAL_TRANSLATION_PROVIDER or type(request) not in (LocalTranslationRequest, LocalContextTranslationRequest, LocalTerminologyTranslationRequest):"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 716,
+          "end": 716,
+          "removed": [],
+          "added": [
+            "    if type(request) is LocalTerminologyTranslationRequest:",
+            "        if profile.model != HYMT_CONTEXT_MODEL or not profile.local or profile.credential_ref:",
+            "            raise ProviderError('Terminology requires the exact local Hy-MT3 profile without credentials.')",
+            "        return '/translate-terminology-v1', {'q': request.text, 'source': request.source,",
+            "                                            'target': request.target, 'format': 'text', 'terms': request.terms}"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 797,
+          "end": 798,
+          "removed": [
+            "def translation_request(profile, text='', source='auto', target='en', operation='text', *, glossary='', background=None):"
+          ],
+          "added": [
+            "def translation_request(profile, text='', source='auto', target='en', operation='text', *, glossary='', background=None, terms=None):"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 801,
+          "end": 801,
+          "removed": [],
+          "added": [
+            "    if terms is not None:",
+            "        if background is not None or type(glossary) is not str or glossary:",
+            "            raise ProviderError('Local terminology cannot be combined with background or remote glossary.')",
+            "        request = LocalTerminologyTranslationRequest(text, source, target, operation, terms)",
+            "        _local_translation_wire(profile, request)",
+            "        return request"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 955,
+          "end": 956,
+          "removed": [
+            "    if type(request) in (LocalTranslationRequest, LocalContextTranslationRequest):"
+          ],
+          "added": [
+            "    if type(request) in (LocalTranslationRequest, LocalContextTranslationRequest, LocalTerminologyTranslationRequest):"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1308,
+          "end": 1309,
+          "removed": [
+            "            context_route = (method == 'POST' and route == '/translate-context'"
+          ],
+          "added": [
+            "            context_route = (method == 'POST' and route in ('/translate-context', '/translate-terminology-v1')"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1517,
+          "end": 1518,
+          "removed": [
+            "                or (profile.provider == LOCAL_TRANSLATION_PROVIDER and type(request) not in (LocalTranslationRequest, LocalContextTranslationRequest))"
+          ],
+          "added": [
+            "                or (profile.provider == LOCAL_TRANSLATION_PROVIDER and type(request) not in (LocalTranslationRequest, LocalContextTranslationRequest, LocalTerminologyTranslationRequest))"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1554,
+          "end": 1555,
+          "removed": [
+            "        elif type(request) in (LocalTranslationRequest, LocalContextTranslationRequest):"
+          ],
+          "added": [
+            "        elif type(request) in (LocalTranslationRequest, LocalContextTranslationRequest, LocalTerminologyTranslationRequest):"
+          ]
+        },
+        {
+          "owner": "wire",
+          "start": 1567,
+          "end": 1568,
+          "removed": [
+            "            if isinstance(request, LocalPlanRequest):"
+          ],
+          "added": [
+            "            if isinstance(request, LocalResearchRequest):",
+            "                body['messages'] = [{'role': 'system', 'content': request.system_text},",
+            "                                    {'role': 'user', 'content': request.text}]",
+            "                # llama.cpp b6000 tools/server/utils.hpp accepts this schema",
+            "                # inside json_object; a format rejection never triggers fallback.",
+            "                body['response_format'] = {'type': request.response_format,",
+            "                                           'schema': _local_research_schema(request.response_schema)}",
+            "                body['max_tokens'] = request.max_output_tokens",
+            "            elif isinstance(request, LocalPlanRequest):"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "common_blob": "daf3425ac566471e61bc39a896f64ed4e2d4dce6",
+      "wire_blob": "c63676f07da89a23a66ef2ee0b6b21f67ad2b22e",
+      "receiver_blob": "5e0ac5be64d3a22300ad95902fd1b49bc8e3c22c",
+      "postimage_blob": "8920f58d99bd38b8f2c404e6fc63933f59580e34",
+      "sha256": "b39f65742a238c95473175c396a55967db35abdb46aa8332389479bc05461998",
+      "remove_only_research_deltas_equals_receiver": true,
+      "remove_only_receiver_deltas_equals_research": true,
+      "common_coordinate_hunks": [
+        {
+          "owner": "receiver",
+          "start": 78,
+          "end": 79,
+          "removed": [
+            "        reader = wx.TextCtrl(dialog, value=text, style=wx.TE_READONLY | wx.TE_MULTILINE)"
+          ],
+          "added": [
+            "        # A visible preceding label supplies the native Windows EDIT Name.",
+            "        # SetName alone is not exposed by every UIA/MSAA text provider.",
+            "        layout.Add(wx.StaticText(dialog, label=title), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)",
+            "        # Standard Windows EDIT accessibility values stop at 4096 UTF-16 units.",
+            "        # A long report must remain a single readable document, not a truncated preview.",
+            "        style = wx.TE_READONLY | wx.TE_MULTILINE",
+            "        if wx.Platform == '__WXMSW__' and len(text.replace('\\r\\n', '\\n').replace('\\n', '\\r\\n').encode('utf-16-le', errors='surrogatepass')) // 2 > 4096:",
+            "            style |= wx.TE_RICH2",
+            "        reader = wx.TextCtrl(dialog, value=text, style=style)"
+          ]
+        },
+        {
+          "owner": "wire",
+          "start": 178,
+          "end": 180,
+          "removed": [
+            "        self.advanced_builder = wx.Button(self, label=caption('Build &advanced query'))",
+            "        self.advanced_builder.SetName(search_accessible_name(caption('Build &advanced query')))"
+          ],
+          "added": [
+            "        # Alt+A belongs to the top-level Academic menu. The query builder",
+            "        # remains in Tab order and has the existing Ctrl+Alt+Q menu shortcut.",
+            "        self.advanced_builder = wx.Button(self, label=caption('Build advanced query'))",
+            "        self.advanced_builder.SetName(search_accessible_name(caption('Build advanced query')))"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1389,
+          "end": 1389,
+          "removed": [],
+          "added": [
+            "        from .desktop_dialog_labels import desktop_dialog_translator, import_result_summary, document_wildcard",
+            "        tr = desktop_dialog_translator(self)"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1392,
+          "end": 1393,
+          "removed": [
+            "            self.report(str(exc))"
+          ],
+          "added": [
+            "            self.report(tr(str(exc)))"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1394,
+          "end": 1396,
+          "removed": [
+            "        dialog = wx.FileDialog(self, 'Import locally owned books',",
+            "            wildcard=file_dialog_wildcard(),"
+          ],
+          "added": [
+            "        dialog = wx.FileDialog(self, tr('Import locally owned books'),",
+            "            wildcard=document_wildcard(file_dialog_wildcard(), tr),"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1407,
+          "end": 1408,
+          "removed": [
+            "            self.report(f'Import not started: {exc}')"
+          ],
+          "added": [
+            "            self.report(tr('Import not started: {error}', error=tr(str(exc))))"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1410,
+          "end": 1412,
+          "removed": [
+            "            from .progress_labels import caption",
+            "            self.report(caption(getattr(self, 'ui_language', 'en'), 'Import cancelled.'))"
+          ],
+          "added": [
+            "            self.report(tr('Import cancelled.'))"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1414,
+          "end": 1421,
+          "removed": [
+            "            completed = sum(r['state'] == 'complete' for r in rows)",
+            "            self.report(f'{completed} of {len(rows)} books imported. ' +",
+            "                ' '.join(f'{r[\"file\"]}: {r[\"state\"].replace(\"_\", \" \")}. ' +",
+            "                         (r.get('message') or r.get('error') or '')",
+            "                         for r in rows if r['state'] != 'complete') +",
+            "                (' Choose Library, Review pending imported page to check quarantined OCR text.'",
+            "                 if any(r['state'] == 'quarantined' for r in rows) else ''))"
+          ],
+          "added": [
+            "            self.report(import_result_summary(rows, tr))"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1426,
+          "end": 1428,
+          "removed": [
+            "                    message=row.get('message', ''), result=row)) for row in rows)",
+            "                show_text(self, 'Import details', report)"
+          ],
+          "added": [
+            "                    message=row.get('message', ''), result=row), tr=tr) for row in rows)",
+            "                show_text(self, tr('Import details'), report)"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1437,
+          "end": 1437,
+          "removed": [],
+          "added": [
+            "        from .desktop_dialog_labels import desktop_dialog_translator",
+            "        tr = desktop_dialog_translator(self)"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1439,
+          "end": 1440,
+          "removed": [
+            "            title = text_dialog(self, 'Add original text', 'Source title')"
+          ],
+          "added": [
+            "            title = text_dialog(self, tr('Add original text'), tr('Source title'))"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1442,
+          "end": 1443,
+          "removed": [
+            "            text = text_dialog(self, 'Original source text', 'Enter the original text exactly. Notes belong in Evidence and Notes.', multiline=True)"
+          ],
+          "added": [
+            "            text = text_dialog(self, tr('Original source text'), tr('Enter the original text exactly. Notes belong in Evidence and Notes.'), multiline=True)"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1448,
+          "end": 1449,
+          "removed": [
+            "            self.report(str(exc))"
+          ],
+          "added": [
+            "            self.report(tr(str(exc)))"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1589,
+          "end": 1589,
+          "removed": [],
+          "added": [
+            "        from .desktop_dialog_labels import desktop_dialog_translator",
+            "        tr = desktop_dialog_translator(self)"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1594,
+          "end": 1596,
+          "removed": [
+            "            dialog = wx.FileDialog(self, 'Export topic', defaultFile='research-topic',",
+            "                wildcard='Markdown (*.md)|*.md|Plain text (*.txt)|*.txt|RIS (*.ris)|*.ris|BibTeX (*.bib)|*.bib|CSV (*.csv)|*.csv|Word document (*.docx)|*.docx|HTML document (*.html)|*.html',"
+          ],
+          "added": [
+            "            dialog = wx.FileDialog(self, tr('Export topic'), defaultFile='research-topic',",
+            "                wildcard=tr('Markdown (*.md)|*.md|Plain text (*.txt)|*.txt|RIS (*.ris)|*.ris|BibTeX (*.bib)|*.bib|CSV (*.csv)|*.csv|Word document (*.docx)|*.docx|HTML document (*.html)|*.html'),"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1603,
+          "end": 1604,
+          "removed": [
+            "                    raise ValueError('Choose an export format.')"
+          ],
+          "added": [
+            "                    raise ValueError(tr('Choose an export format.'))"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1612,
+          "end": 1614,
+          "removed": [
+            "                raise ValueError(f'The selected format needs a {extension} filename. '",
+            "                                 'Export again with the matching filename or file type.')"
+          ],
+          "added": [
+            "                raise ValueError(tr('The selected format needs a {extension} filename. '",
+            "                                   'Export again with the matching filename or file type.', extension=extension))"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1617,
+          "end": 1618,
+          "removed": [
+            "                    raise ValueError('The selected library or topic changed. Export again from the intended topic.')"
+          ],
+          "added": [
+            "                    raise ValueError(tr('The selected library or topic changed. Export again from the intended topic.'))"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1631,
+          "end": 1632,
+          "removed": [
+            "                    raise TimeoutError('Export cancelled; the destination was not changed.')"
+          ],
+          "added": [
+            "                    raise TimeoutError(tr('Export cancelled; the destination was not changed.'))"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1644,
+          "end": 1645,
+          "removed": [
+            "                self.report(export_completion(message, result))"
+          ],
+          "added": [
+            "                self.report(export_completion(tr(message), result))"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1647,
+          "end": 1648,
+          "removed": [
+            "                         lambda error: self.report(f'Export not completed: {error}'))"
+          ],
+          "added": [
+            "                         lambda error: self.report(tr('Export not completed: {error}', error=tr(str(error)))))"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1649,
+          "end": 1650,
+          "removed": [
+            "            self.report(f'Export not completed: {exc}')"
+          ],
+          "added": [
+            "            self.report(tr('Export not completed: {error}', error=tr(str(exc))))"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1811,
+          "end": 1811,
+          "removed": [],
+          "added": [
+            "        from .desktop_dialog_labels import desktop_dialog_translator",
+            "        tr = desktop_dialog_translator(self)"
+          ]
+        },
+        {
+          "owner": "receiver",
+          "start": 1812,
+          "end": 1813,
+          "removed": [
+            "            lambda result: show_text(self, 'Installation check', '\\n'.join(result['checks']) + '\\n\\nAll checks passed.'))"
+          ],
+          "added": [
+            "            lambda result: show_text(self, tr('Installation check'), '\\n'.join(tr(check) for check in result['checks']) + '\\n\\n' + tr('All checks passed.')))"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/progress_labels.py",
+      "common_blob": "1be23bdffa48f8041582e5cf89723a556556a2dd",
+      "wire_blob": "40268c9db2a7b25d93fb408c8706e7b1b214efe0",
+      "receiver_blob": "4201772b2a55704a408f4d5532fb22e0b5b87b88",
+      "postimage_blob": "845872c315d09819f0f76eba123f02e48eb5caef",
+      "sha256": "1c67c3f4a08a14808ce21d64fa17c2f98ab7c5b9f888ab227c5522ce6d43999d",
+      "remove_only_research_deltas_equals_receiver": true,
+      "remove_only_receiver_deltas_equals_research": true,
+      "common_coordinate_hunks": [
+        {
+          "owner": "receiver",
+          "start": 6,
+          "end": 6,
+          "removed": [],
+          "added": [
+            "    'Preparing a separate narration copy of the selected source': 'Підготовка окремої копії вибраного джерела для озвучення',",
+            "    'Narration import cancelled.': 'Імпорт тексту для озвучення скасовано.',"
+          ]
+        },
+        {
+          "owner": "wire",
+          "start": 38,
+          "end": 38,
+          "removed": [],
+          "added": [
+            "    \"Preparing local research evidence\": \"Підготовка доказів для локального дослідження\",",
+            "    \"Generating local research draft\": \"Створення локальної дослідницької чернетки\",",
+            "    \"Saving generated research note\": \"Збереження згенерованої дослідницької нотатки\","
+          ]
+        }
+      ]
+    }
+  ],
+  "research_and_terminology_text_checks": [
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "LocalResearchRequest",
+      "origin": "wire",
+      "kind": "class",
+      "sha256": "d37aed8bd6000f693d40a5d28293e1096f7d59416a0b5b51b6dd27395352e45c",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "_local_research_schema",
+      "origin": "wire",
+      "kind": "def",
+      "sha256": "03a00858ba25876b069a51ca8cac7b95f9bfefd87d0a9996b3b8beb57a3b3633",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "LocalPlanRequest",
+      "origin": "wire",
+      "kind": "class",
+      "sha256": "45a2a6c3c447bf9ddf9be0ac61613d509dd014d36e84f92e764d327e6dce73d1",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "ProviderRequest",
+      "origin": "wire",
+      "kind": "class",
+      "sha256": "af040268c0f3c1134828294f94a23b15765713064c1178e327d104ea1471f9c2",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "JobApproval",
+      "origin": "wire",
+      "kind": "class",
+      "sha256": "68883cff259e55bd5e440beabd0ec8a69ae4ebff645d299c5f9b60a080dc37e1",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "ProviderProfile",
+      "origin": "wire",
+      "kind": "class",
+      "sha256": "7cfcd1b402d2bff0d4e5370b61974628623dcd7cf5f858008578541ae8930f16",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "BudgetLedger",
+      "origin": "wire",
+      "kind": "class",
+      "sha256": "9798424279e109df67f27ebbfb63f08fc6d685b569be73348052363f6831268d",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "LocalTerminologyTranslationRequest",
+      "origin": "receiver",
+      "kind": "class",
+      "sha256": "2f49b63a4907b6d51ffb9d599815283aad57a28290a76d97de09bc08462b6eda",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "validate_terminology",
+      "origin": "receiver",
+      "kind": "def",
+      "sha256": "befd37a2048422d7c6bf2022975afa337ef3a181bd43e46f90fe03635acd515d",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "_local_translation_wire",
+      "origin": "receiver",
+      "kind": "def",
+      "sha256": "820d3411ec8dd7dce9a7d9e3a0d920587351b62b79e71985f8596a034b0994c9",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "translation_request",
+      "origin": "receiver",
+      "kind": "def",
+      "sha256": "72696fe69a17cf7e04f9dd1ecdcf14f021674eef88569c2d0df77e0c2009922d",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "decode_translation_response",
+      "origin": "receiver",
+      "kind": "def",
+      "sha256": "8caee605e9398275a7a7a512bdbd3f72996de85936681e6e1186c03ec105942a",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "DirectTransport._send",
+      "origin": "receiver",
+      "kind": "def",
+      "sha256": "2806d370994d55435a2e477cf7c9332ad4cd5ddfad006643ea043f99e311f4e1",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "ProviderGateway._perform_reserved",
+      "origin": "wire",
+      "kind": "def",
+      "sha256": "26cbbe12a61076517dd9a7aba4f13fcebf4ca9d79bbf81e7d32f449e80b40aef",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "_await_local_llm_headers",
+      "origin": "wire",
+      "kind": "def",
+      "sha256": "d8eec8f24511f110238ec35526d107469f18f41c3e104bef2d5d60e445963708",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "_validate_llm_response",
+      "origin": "wire",
+      "kind": "def",
+      "sha256": "ae73f622394e147e6dbff47cd473a0c8e7324891f26002ca520987debd6869c6",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "_response_budget",
+      "origin": "wire",
+      "kind": "def",
+      "sha256": "6f009dbd79b53132b45acf7f089d0ef5ab85b8bf4f40ef2cfea6e903d0f093b3",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "symbol": "show_text",
+      "origin": "receiver",
+      "kind": "def",
+      "sha256": "6e6fa90e3a853da9b615494457a81f1d85dc0b73ad6f5915c4545a0e65f6c81d",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "symbol": "import_books",
+      "origin": "receiver",
+      "kind": "def",
+      "sha256": "07707d68491e9f15062a63c082a0de8a7801041e838fdd8994e784c62cb94711",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "symbol": "add_text",
+      "origin": "receiver",
+      "kind": "def",
+      "sha256": "14b2f28630c0be8882eda450025bcdd7f6a6d04b8e4e5784f14aaddcfd8dc092",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "symbol": "export_topic",
+      "origin": "receiver",
+      "kind": "def",
+      "sha256": "4268068c83959ff0f45fb7cccdccc7948c6a2abdc6cdd5d905c918c404b45ba2",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "symbol": "check_installation",
+      "origin": "receiver",
+      "kind": "def",
+      "sha256": "68f10a0acb016882ea551a06b56a8ece331cc74d680cb843f8d4e095a48589e6",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "symbol": "DesktopSearchPanel.__init__",
+      "kind": "def",
+      "origin": "wire",
+      "sha256": "0fe3f513acd5f74db310d00f217ea100cd77f8d3fa59f02ddef35ee61f45dee8",
+      "exact_text": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "symbol": "DesktopFrame",
+      "kind": "class",
+      "origin": "receiver",
+      "sha256": "521541d42dd31f8826f79c1c655df7a94edbdec67ec152a46defca24ed6352d6",
+      "exact_text": true
+    }
+  ],
+  "research_wire_branch": {
+    "symbol": "ProviderGateway.perform/LocalResearchRequest branch",
+    "sha256": "1c68a953d994b0a5709a558356183c8626592afd73b2db681d7e8e9188572aba",
+    "exact_723_text": true,
+    "occurrences": 1,
+    "protocol_fields": [
+      "system_text",
+      "response_schema",
+      "max_output_tokens"
+    ]
+  },
+  "unchanged_research_bindings": {
+    "service_blob": "46c5e63c6ad9002d170d2d144c1367dec79124b2",
+    "service_sha256": "78f1e8322a3bcb6a7ff741126815bf368941afe0f3b701fd5da63f41c04c079b",
+    "capability_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b",
+    "selected_source_cap": 32,
+    "max_claims": 33,
+    "parsed_output_bytes": 24000,
+    "one_call_output_tokens": 1536,
+    "context_tokens": 4096,
+    "timeout_seconds": 600
+  },
+  "provider_binding": {
+    "wire4_qualification_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf",
+    "wire4_qualification_sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+    "composed_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3",
+    "composed_sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+    "consequence": "The723 qualification retains its own source/provider pins. A later common-candidate source gate must explicitly bind this composed provider after the final freeze. This report does not modify frozen auditors/manifests or imply old whole-file pins match the composition."
+  },
+  "progress_caption_proof": {
+    "common_unique_count": 139,
+    "wire_unique_count": 142,
+    "receiver_unique_count": 141,
+    "composed_unique_count": 144,
+    "wire_added": [
+      [
+        "Preparing local research evidence",
+        "Підготовка доказів для локального дослідження"
+      ],
+      [
+        "Generating local research draft",
+        "Створення локальної дослідницької чернетки"
+      ],
+      [
+        "Saving generated research note",
+        "Збереження згенерованої дослідницької нотатки"
+      ]
+    ],
+    "receiver_added": [
+      [
+        "Preparing a separate narration copy of the selected source",
+        "Підготовка окремої копії вибраного джерела для озвучення"
+      ],
+      [
+        "Narration import cancelled.",
+        "Імпорт тексту для озвучення скасовано."
+      ]
+    ],
+    "new_duplicate_keys": 0,
+    "preexisting_duplicate_entries_preserved": true,
+    "all_existing_key_values_preserved": true
+  },
+  "prior_reference_comparison": {
+    "desktop_blob": "8920f58d99bd38b8f2c404e6fc63933f59580e34",
+    "progress_blob": "845872c315d09819f0f76eba123f02e48eb5caef",
+    "both_exact_to_current_three_way_result": true
+  },
+  "computation_method": {
+    "source_text": "Literal UTF-8 text comparison and source-block hashes, not Python AST execution.",
+    "complete_file_projection": "Reverse only wire deltas from the union and compare the entire file with receiver; reverse only receiver deltas and compare the entire file with723.",
+    "hash_validation": "SHA1 empty/abc known vectors and all9 pinned original overlapping Git blobs recomputed exactly. Independent SHA256 implementation previously verified against known vectors and original source/prompt bindings.",
+    "tree_validation": "Recompute complete Git Merkle roots for all3 input src trees using their nontruncated leaf inventories; derive581-file composed src root from exact postimages.",
+    "independent_review": "p4_proof_review separately reconstructed the strict union and obtained identical SHA256s for all3 files; its independent named research/authority blocks and gateway research branch also match723. Immutable donor readback follows publication."
+  },
+  "targeted_existing_suites_for_later_common_gate": [
+    {
+      "scope": "Research-only request, schema, output budget, approval and provider shared lifecycle",
+      "paths": [
+        "carr-library/tests/e2e/test_provider_research_schema.py",
+        "carr-library/tests/e2e/test_provider_gateway.py",
+        "carr-library/tests/e2e/test_provider_capabilities.py",
+        "carr-library/tests/e2e/test_provider_budget_transitions.py",
+        "carr-library/tests/e2e/test_provider_ledger_lifetime.py",
+        "carr-library/tests/e2e/test_res14_active_provider_reservation.py",
+        "carr-library/tests/e2e/test_res14_approval_types.py"
+      ]
+    },
+    {
+      "scope": "Retained wire4 projection, save/reopen/restore and frozen regression transport",
+      "paths": [
+        "carr-library/tests/research/test_local_answers.py",
+        "carr-library/tests/research/test_local_answer_qualification.py",
+        "carr-library/tests/research/test_research_answer_regression.py",
+        "carr-library/tests/research/test_source_group_research_auditor.py"
+      ]
+    },
+    {
+      "scope": "Exact received terminology wire, setup and approval UI",
+      "paths": [
+        "carr-library/tests/loopback/test_res09_context_gateway.py",
+        "carr-library/tests/packaging/test_local_translation_setup.py",
+        "carr-library/tests/ui/test_translation_advanced.py",
+        "carr-library/tests/ui/test_translation_structure.py"
+      ]
+    },
+    {
+      "scope": "Composed native menu/captions, current receiver bilingual dialogs and retained RIS export",
+      "paths": [
+        "carr-library/tests/ui/test_research_menu_keyboard_contract.py",
+        "carr-library/tests/ui/test_research_actions.py",
+        "carr-library/tests/ui/test_basic_desktop_dialog_locale.py",
+        "carr-library/tests/ui/test_res13_desktop_status_locale.py",
+        "carr-library/tests/ui/test_res13_saved_search_locale.py",
+        "carr-library/tests/research/test_res11_export_roundtrip.py",
+        "carr-library/tests/e2e/test_res11_topic_export_cancellation.py"
+      ]
+    },
+    {
+      "scope": "Existing bounded native probes after full source composition and final source binding",
+      "paths": [
+        "carr-library/tests/ui/native_local_research_smoke.py",
+        "carr-library/scripts/windows_basic_desktop_dialog_smoke.py",
+        "carr-library/scripts/windows_audio_studio_entry_locale_smoke.py"
+      ]
+    }
+  ],
+  "validation_limits": [
+    "No product import, Python AST execution, test, native probe, model inference, network service or branch activation was performed by this preparation.",
+    "The listed suites are existing tests relevant to material integration; this is not a new policy threshold or a demand to rerun unrelated accepted model/device/capacity evidence.",
+    "The donor intentionally leaves35 incoming receiver nonproduction paths for root's full-candidate composition; it is not ready to elect as a common candidate on its own.",
+    "Current actual answer/retrieval quality, earlier failures, Plan7 DONE and whole-product IN_PROGRESS remain unchanged.",
+    "Full final common-candidate acceptance requires exact source carry plus existing actual quality gates; mechanical source preservation alone is not semantic acceptance."
+  ]
+}

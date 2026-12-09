@@ -249,14 +249,19 @@ def validate_project(value, *, cancelled=lambda: False):
     return value
 
 
-def from_verified(service, identity, output_relative, *, cancelled=lambda: False):
+def from_verified(service, identity, output_relative, *, expected_completion_sha256=None, cancelled=lambda: False):
     """Capture one verified per-recording JSON while holding the existing locks."""
     check_cancelled(cancelled)
+    if expected_completion_sha256 is not None:
+        content_hash(expected_completion_sha256)
     job = service._job(identity)
     with jobs.project_lock(service.library_root / DIRECTORY), jobs.project_lock(job), \
             jobs.project_lock(job / 'logs', lock_name='.worker-v5.lock'):
         definition = service.definition(identity, verify_inputs=False, cancelled=cancelled)
         summary = service.completed(identity, cancelled=cancelled)
+        if (expected_completion_sha256 is not None and
+                summary['completion_sha256'] != expected_completion_sha256):
+            raise ValueError('The reviewed transcription changed. Verify the current outputs first.')
         chosen = next((row for row in summary['outputs'] if row['path'] == output_relative), None)
         if chosen is None or chosen['format'] != 'json' or len(chosen['source_indexes']) != 1:
             raise ValueError('Verify and select one per-recording JSON transcript first.')

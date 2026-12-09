@@ -30,19 +30,21 @@ def batch_summary(batch):
     return summary
 
 
-def row_details(row):
+def row_details(row, *, tr=None):
+    if tr is None:
+        tr = lambda message, **values: message.format(**values) if values else message
     states = {'queued': 'Ready to import', 'running': 'Importing', 'complete': 'Imported',
               'duplicate': 'Exact file duplicate; not imported', 'rejected': 'Not accepted',
               'failed': 'Import failed', 'quarantined': 'Independent page review required',
               'excluded': 'Excluded from this batch'}
-    lines = ['File: ' + readable(row['file']),
-             'Status: ' + states.get(row['state'], readable(row['state']))]
+    state = tr(states[row['state']]) if row['state'] in states else readable(row['state'])
+    lines = [tr('File: {file}', file=readable(row['file'])), tr('Status: {state}', state=state)]
     if row.get('message'):
-        lines.append('Details: ' + readable(row['message']))
+        lines.append(tr('Details: {details}', details=readable(row['message'])))
     result = row.get('result') or {}
     message = result.get('message') or result.get('error')
     if message and message != row.get('message'):
-        lines.append('Result: ' + readable(message))
+        lines.append(tr('Result: {result}', result=readable(message)))
     warnings = result.get('warnings', ())
     if isinstance(warnings, (list, tuple)) and warnings:
         wording = {
@@ -70,17 +72,18 @@ def row_details(row):
             'markdown_markup_preserved': 'Markdown notation is preserved as literal source text.',
             'long_text_split_without_changing_characters': 'Long text was split into readable segments without changing characters.',
         }
-        lines.append('Extraction notes:')
+        lines.append(tr('Extraction notes:'))
         for warning in warnings[:100]:
             if isinstance(warning, str):
-                lines.append(wording.get(warning, readable(warning[:256].replace('_', ' ')).capitalize() + '.'))
+                lines.append(tr(wording[warning]) if warning in wording else
+                    readable(warning[:256].replace('_', ' ')).capitalize() + '.')
     if row.get('duplicate_of'):
-        lines.append('Matches: ' + readable(row['duplicate_of']))
+        lines.append(tr('Matches: {match}', match=readable(row['duplicate_of'])))
     if row.get('manifest'):
-        lines.append('Size: ' + str(row['manifest']['size']) + ' bytes')
+        lines.append(tr('Size: {size} bytes', size=row['manifest']['size']))
     if row['state'] == 'quarantined':
-        lines.append('Close Import Center and choose Library, Review pending imported page. '
-                     'After independent comparison, return here and refresh the batch.')
+        lines.append(tr('Close Import Center and choose Library, Review pending imported page. '
+                        'After independent comparison, return here and refresh the batch.'))
     return '\n'.join(lines)
 
 

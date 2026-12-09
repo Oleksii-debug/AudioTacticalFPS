@@ -74,6 +74,9 @@ def _error_text(error, translate=None):
             message.format(**values) if values else message)
     if isinstance(error, InterruptedError):
         return t('Stopped. Prepared inputs and completed files remain available for review.')
+    if isinstance(error, ValueError) and str(error) == 'The reviewed transcription changed. Verify the current outputs first.':
+        # Reuse the localized application prompt rather than exposing worker data.
+        return t('Verify and select one output first.')
     if isinstance(error, OSError):
         return t('A local file could not be accessed: {details}',
                  details=error.strerror or t('check the selected files and available space.'))
@@ -209,6 +212,26 @@ class TranscriptionSession:
         return True
 
 
+class _RunPause:
+    """Latch one run's pause intent until the supervisor owns its controls."""
+    def __init__(self, service, identity):
+        self.service, self.identity = service, identity
+        self.lock = threading.Lock()
+        self.ready = self.requested = False
+
+    def set(self, requested):
+        with self.lock:
+            if self.ready:
+                self.service.control(self.identity, 'pause' if requested else 'resume')
+            self.requested = requested
+
+    def admitted(self):
+        with self.lock:
+            if self.requested:
+                self.service.control(self.identity, 'pause')
+            self.ready = True
+
+
 class TranscriptionDialog:
     def __init__(self, frame, *, service=None):
         import wx
@@ -223,6 +246,7 @@ class TranscriptionDialog:
         self.runtime_profile = None
         self.definition, self.summary, self.rows = None, None, ()
         self.pause_requested = False
+        self._run_pause = None
         self.dialog = wx.Dialog(frame, title=self._t('Local speech transcription'), size=(960, 870),
                                 style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.dialog.SetName(self._t('Local speech transcription workspace'))
@@ -680,12 +704,15 @@ class TranscriptionDialog:
                             outputs=summary['output_count'], inputs=summary['input_count']) + notice)
 
     def start(self, event=None):
+        if self.session.busy:
+            return
         try:
             if self.current_job is None or not self.manifest_path:
                 raise ValueError(self._t('Review a prepared job and explicitly choose its runtime manifest.'))
             identity, manifest = self.current_job, self.manifest_path
             profile = self.runtime_profile
             self.summary, self.pause_requested = None, False
+            pause = self._run_pause = _RunPause(self.service, identity)
             self.outputs.SetItems([])
             def run():
                 progress = getattr(self.frame, 'operation_progress', None)
@@ -696,7 +723,8 @@ class TranscriptionDialog:
                     # Deliver both views on the same guarded native event.
                     self.wx.CallAfter(self._progress, generation, done, total, phase, progress, token)
                 selected_manifest = self._runtime_for(manifest, profile)
-                return self.service.run(identity, selected_manifest, cancelled=self.session.stopped, progress=advanced)
+                return self.service.run(identity, selected_manifest, cancelled=self.session.stopped,
+                                        progress=advanced, controls_ready=pause.admitted)
             self.session.submit(self._t('Running reviewed local transcription'), run, self._verified,
                 kind='run', total=len(self.definition['inputs']))
         except Exception as exc:
@@ -723,9 +751,10 @@ class TranscriptionDialog:
         self.controls()
 
     def pause(self, event=None):
-        if self.session.busy and self.session.kind == 'run' and not self.session.cancel.is_set():
+        if (self.session.busy and self.session.kind == 'run' and not self.session.operation_finished
+                and not self.session.stopped() and self._run_pause is not None):
             try:
-                self.service.control(self.current_job, 'pause')
+                self._run_pause.set(True)
                 self.pause_requested = True
                 self.controls()
                 self.report(self._t('Pause requested. Progress will report when the worker reaches its checkpoint.'))
@@ -733,9 +762,10 @@ class TranscriptionDialog:
                 self.report(_error_text(exc, self._t))
 
     def resume(self, event=None):
-        if self.session.busy and self.session.kind == 'run' and not self.session.cancel.is_set():
+        if (self.session.busy and self.session.kind == 'run' and not self.session.operation_finished
+                and not self.session.stopped() and self._run_pause is not None):
             try:
-                self.service.control(self.current_job, 'resume')
+                self._run_pause.set(False)
                 self.pause_requested = False
                 self.controls()
                 self.report(self._t('Resume requested for this running job.'))
@@ -757,13 +787,15 @@ class TranscriptionDialog:
             self.report(self._t('Verify and select one output first.'))
             return
         identity, relative = self.current_job, self.summary['outputs'][index]['path']
+        completion_sha = self.summary['completion_sha256']
         def open_copy(project):
             from ..reader.narration import NarrationStore
             from .narration_editor import open_narration_editor
             self.session.guard()
             open_narration_editor(self.dialog, NarrationStore(self.root), project, guard=self.session.guard)
         self.session.submit(self._t('Opening a verified transcript as a reading copy'),
-            lambda: self.service.reading_copy(identity, relative, cancelled=self.session.stopped),
+            lambda: self.service.reading_copy(identity, relative, expected_completion_sha256=completion_sha,
+                                              cancelled=self.session.stopped),
             open_copy, kind='reading')
 
     def open_subtitles(self, event=None):
@@ -799,13 +831,15 @@ class TranscriptionDialog:
             return
         from ..transcription_subtitles import from_verified
         identity, relative = self.current_job, self.summary['outputs'][index]['path']
+        completion_sha = self.summary['completion_sha256']
         def opened(project):
             from .transcription_subtitle_editor import open_subtitle_editor
             self.session.guard()
             open_subtitle_editor(self.dialog, project, frame=self.frame,
                 private_root=self.root, guard=self.session.guard)
         self.session.submit(self._t('Opening timed transcript segments'),
-            lambda: from_verified(self.service, identity, relative, cancelled=self.session.stopped),
+            lambda: from_verified(self.service, identity, relative, expected_completion_sha256=completion_sha,
+                                        cancelled=self.session.stopped),
             opened, kind='subtitles')
 
     def export(self, event=None):
@@ -816,6 +850,7 @@ class TranscriptionDialog:
         from .research_actions import NativeDialogs
 
         identity = self.current_job
+        completion_sha = self.summary['completion_sha256']
         available = {row['format'] for row in self.summary['outputs']}
         formats = tuple(name for name in FORMATS if name in available)
         if not formats:
@@ -854,7 +889,7 @@ class TranscriptionDialog:
         def copy_outputs():
             try:
                 return export_results(self.service, identity, parent / name, formats=chosen,
-                                      cancelled=self.session.stopped)
+                                      expected_completion_sha256=completion_sha, cancelled=self.session.stopped)
             except PublishedExportError as exc:
                 return {'path': str(exc.destination), 'directory_sync_pending': True}
 
@@ -888,6 +923,7 @@ class TranscriptionDialog:
         from ..transcription_quality import review_recognized_text
 
         identity, dialogs = self.current_job, NativeDialogs()
+        completion_sha = self.summary['completion_sha256']
         relative, kind = selected
         expected = dialogs.text(self.dialog, self._t('Verify the spoken words'), self._t('Expected verbatim words'), multiline=True)
         if expected is None:
@@ -896,10 +932,12 @@ class TranscriptionDialog:
         def compare():
             if kind == 'json':
                 from ..transcription_subtitles import from_verified
-                project = from_verified(self.service, identity, relative, cancelled=self.session.stopped)
+                project = from_verified(self.service, identity, relative, expected_completion_sha256=completion_sha,
+                                        cancelled=self.session.stopped)
                 recognized = ' '.join(cue['text'] for cue in project['cues'])
             else:
-                transcript = self.service.reading_copy(identity, relative, cancelled=self.session.stopped)
+                transcript = self.service.reading_copy(identity, relative, expected_completion_sha256=completion_sha,
+                                              cancelled=self.session.stopped)
                 recognized = transcript.original_text
             return review_recognized_text(expected, recognized, cancelled=self.session.stopped)
 
