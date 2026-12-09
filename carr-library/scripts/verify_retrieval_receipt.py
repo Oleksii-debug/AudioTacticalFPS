@@ -140,6 +140,7 @@ def verify_p4_admission_catalog(report):
     runtime = report['runtime_profile']
     expected = admission_policy_catalog()
     require(runtime.get('admission_generation') == 'p4'
+            and report.get('candidate_class') == 'carr_library.semantic_p4.P4OfflineSemanticRanker'
             and report.get('semantic_status') == 'EXECUTED'
             and same_execution_identity(runtime.get('admission_policy_catalog'), expected),
             'P4 admission generation or complete frozen profile mismatch.')

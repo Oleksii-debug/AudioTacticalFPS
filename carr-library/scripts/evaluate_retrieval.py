@@ -485,6 +485,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
     if ranker is not None:
         report['runtime_profile']['admission_policy_catalog'] = admission_catalog(ranker)
     if admission_generation == 'p4':
+        report['candidate_class'] = type(ranker).__module__ + '.' + type(ranker).__qualname__
         report['runtime_profile'].update(
             admission_generation='p4', minimum_atomic_coverage=semantic_p4.ATOMIC_FLOOR,
             atomic_coverage_protocol=semantic_p4.atomic_runtime_protocol())
