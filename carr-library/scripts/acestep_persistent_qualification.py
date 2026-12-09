@@ -7,6 +7,7 @@ The bounded 2–12-window diagnostic remains a separate test.
 """
 import argparse
 from array import array
+from contextlib import nullcontext
 import hashlib
 import json
 import math
@@ -120,9 +121,9 @@ def require_profile(m):
         raise ValueError("Require the exact reviewed test-only outpainting profile")
 
 
-def stage(a, network, invocation):
+def stage(a, network, invocation, memory=None):
     from carr_library.audio import music
-    from carr_library.audio.jobs import atomic_json
+    from carr_library.audio.jobs import atomic_json, regular_file
     from carr_library.audio.model_manifest import LocalModelManifest, digest_file, local_path, read_json
     seconds = long_plan(a.windows, a.stop_after)
     root, work, source = map(local_path, (a.root, a.work, a.source_root))
@@ -140,7 +141,10 @@ def stage(a, network, invocation):
                 source_revision=PIN, ffmpeg_sha256=binary_sha, windows=a.windows, **opts)
     plan_file, target = work/"plan.json", work/"long.wav"
     checkpoint = work/"long.music-work"
+    dest = work/(f"stop-{a.stop_after:08d}.json" if a.stop_after is not None else "final-acceptance.json")
     with music._audio_cue_lock(work/"qualification.wav"):
+        if dest.exists():
+            raise FileExistsError(dest)
         if plan_file.exists():
             if read_json(plan_file) != plan:
                 raise ValueError("Persistent qualification plan changed; use a different directory")
@@ -167,8 +171,11 @@ def stage(a, network, invocation):
             rows = verify_prefix(checkpoint, len(admitted), seconds) if (checkpoint/"state.json").exists() else []
             if [(r["number"],r["sha256"]) for r in rows] != list(admitted):
                 raise ValueError("Checkpoint bytes differ from admitted prefix")
-        stops = [validate_stop(read_json(p), rows, plan_digest)
-                 for p in sorted(work.glob("stop-*.json"))]
+        stops = []
+        for p in sorted(work.glob("stop-*.json")):
+            if regular_file(p).st_nlink != 1:
+                raise ValueError("Linked qualification receipt")
+            stops.append(validate_stop(read_json(p), rows, plan_digest))
         if a.stop_after is None and not stops:
             raise ValueError("Final qualification requires a previous controlled-Stop receipt")
         if a.stop_after is not None and a.stop_after <= len(rows):
@@ -211,6 +218,19 @@ def stage(a, network, invocation):
                     or provenance["reused_chunks"] < max(stops)
                     or "right-outpainting" not in provenance["assembly"]):
                 raise ValueError("Final output differs from accepted neural continuation")
+            state = read_json(checkpoint/"state.json", max_bytes=16*1024**2)
+            settings = state["settings"]
+            expected_settings = dict(engine="ace-step", frames=seconds*RATE, sample_rate=RATE,
+                mood=opts["mood"], tempo=opts["tempo"], seed=opts["seed"], gain=opts["gain"],
+                model=m.cache_identity(), ffmpeg_sha256=binary_sha, description=DESCRIPTION,
+                acestep_outpaint_revision=1)
+            if (any(settings.get(k) != v for k,v in expected_settings.items())
+                    or state["settings_sha256"] != provenance["settings_sha256"]
+                    or hashlib.sha256(json.dumps(settings, sort_keys=True, separators=(",", ":"),
+                            allow_nan=False).encode("utf-8")).hexdigest() != state["settings_sha256"]
+                    or (not already_published and provenance["reused_chunks"] != old_count)):
+                raise ValueError("Final score or resume identity differs from persistent plan")
+            state_hash = digest_file(checkpoint/"state.json")
             final_hash = digest_file(target)
             if final_hash != provenance["sha256"]:
                 raise ValueError("Published WAV digest differs from provenance")
@@ -224,8 +244,9 @@ def stage(a, network, invocation):
             lufs, peak = float(metrics["input_i"]), float(metrics["input_tp"])
             if not math.isfinite(lufs) or not math.isfinite(peak) or peak > -1:
                 raise ValueError("Unmeasurable actual output or excessive true peak")
-            if digest_file(target) != final_hash:
-                raise ValueError("Published WAV changed during audit")
+            if (digest_file(target) != final_hash or digest_file(checkpoint/"state.json") != state_hash
+                    or chain_identity(verify_prefix(checkpoint,a.windows,seconds)) != chain_identity(final)):
+                raise ValueError("Published WAV or checkpoint chain changed during audit")
             receipt = dict(status="ACTUAL_MULTI_HOUR_PCM_PASS", duration_seconds=seconds,
                 windows=a.windows, controlled_stop_boundaries=stops, prefix_sha256=chain_identity(final),
                 final_sha256=final_hash, pcm=pcm, joins=joins, integrated_lufs=lufs, true_peak_dbtp=peak,
@@ -242,10 +263,10 @@ def stage(a, network, invocation):
         if sys.platform == "win32":
             from acestep_windows_qualification import require_blocked
             receipt["post_render_outbound_block_probe"] = require_blocked(a.blocked_ip)
+            receipt["sampled_process_tree_memory"] = memory.receipt()
         else:
             import resource
             receipt["child_peak_rss_kib"] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
-        dest = work/(f"stop-{a.stop_after:08d}.json" if a.stop_after is not None else "final-acceptance.json")
         if dest.exists():
             raise FileExistsError(dest)
         atomic_json(dest, receipt)
@@ -269,7 +290,13 @@ def main():
     if any(os.environ.get(k) != "1" for k in ("HF_HUB_OFFLINE","TRANSFORMERS_OFFLINE")):
         raise ValueError("Explicit offline flags required")
     sys.path.insert(0,str(a.source_root.absolute()/"src"))
-    stage(a,network_boundary(a),uuid.uuid4().hex)
+    if sys.platform == "win32":
+        from acestep_windows_qualification import TreeRSS
+        context = TreeRSS()
+    else:
+        context = nullcontext()
+    with context as memory:
+        stage(a,network_boundary(a),uuid.uuid4().hex,memory)
 
 
 if __name__ == "__main__":
