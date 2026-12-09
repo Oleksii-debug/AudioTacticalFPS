@@ -497,6 +497,11 @@ def child(args):
     def permissions():
         tr = lambda value: ASSISTANT_UK.get(value, value) if args.ui_language == 'uk' else value
         title = tr('Local assistant — review and run a bounded plan')
+        original_heading = tr('Original approved scope and steps:')
+        unapproved_notice = tr('The goal field contains an unapproved copy of the original steps. '
+            'Choose the current library and input/output folders, edit path arguments if necessary, '
+            'then choose Preview and Run to approve a new job. '
+            'The saved job and its original permissions remain unchanged.')
         yield from native_chord(simulator, (wx.WXK_CONTROL, wx.WXK_ALT, ord('J')),
             lambda: require(native.owner()[1] == os.getpid(), 'Assistant chord lost native foreground ownership.'),
             report['keyboard_events'], wait)
@@ -514,7 +519,8 @@ def child(args):
         press(wx.WXK_HOME)
         press(wx.WXK_RETURN)
         review = named(dialog, accessible('Plan pre&view and actual results'))
-        yield from wait(lambda: wx.Window.FindFocus() == review and 'unapproved copy' in review.GetValue(),
+        yield from wait(lambda: wx.Window.FindFocus() == review and original_heading in review.GetValue()
+                        and unapproved_notice in review.GetValue(),
                         'ordinary restored permission review')
         require(not named(dialog, accessible('&Run / resume')).IsEnabled(), 'Restored permissions enabled Run.')
         for name in ('Allowed &input folder (optional; no other folders are readable)',
@@ -524,10 +530,10 @@ def child(args):
                 'Original scope not shown for review.')
         mark = len(support.read_events(args.events))
         reader = probe.NativeReadAll(wx, simulator, native.user.GetForegroundWindow,
-                    report['keyboard_events'], review, 'Original approved scope and steps:', True)
+                    report['keyboard_events'], review, original_heading, True)
         try:
             yield from wait(lambda: reader(), 'native NVDA permission reading gesture')
-            yield from speech(mark, ['Original approved scope and steps'], 'restored original permission review')
+            yield from speech(mark, [original_heading.rstrip(':')], 'restored original permission review')
         finally:
             reader.close()
         report['permission_ui'] = dict(original_scope_visible=True, original_record_unchanged=True,
