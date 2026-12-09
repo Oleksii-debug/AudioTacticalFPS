@@ -167,7 +167,7 @@ jobs:
           Path("nvda-source-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun >= 440 and result.wasSuccessful()
+          assert result.testsRun >= 442 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -281,6 +281,10 @@ jobs:
           assert len({row['product_pid'] for row in report['phases']}) == 4
           for phase in report['phases']:
               assert phase['status'] == 'PASS'
+              assert phase['product_pid'] in phase['owned_family_pids']
+              assert phase['launcher_pid'] in phase['owned_family_pids']
+              assert phase['launcher_exit_code'] == phase['exit_code']
+              assert phase['actor_identity'] == 'retained native handle; IsProcessInJob; signaled; actual GetExitCodeProcess before cleanup'
               receipt = directory / (phase['phase'] + '.json')
               assert sha256(receipt.read_bytes()).hexdigest() == phase['receipt_sha256']
               row = json.loads(receipt.read_text(encoding='utf-8'))

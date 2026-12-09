@@ -143,6 +143,30 @@ def validate_phase(row, *, phase, pid, exit_code, source_commit, events, nvda_pi
         require(all(part.casefold() in text for part in assertion['required_text']), 'Required NVDA speech is absent.')
 
 
+def owned_actor_result(process, row):
+    """Bind the GUI interpreter, including a Windows venv redirector child.
+
+The launcher PID is not necessarily os.getpid() in a Windows virtualenv.
+Only a previously retained handle from this private Job can establish the
+application actor. Check membership and termination before owner cleanup can
+terminate anything or release its handles; a receipt alone grants no identity.
+    """
+    pid = row.get('product_pid')
+    require(type(pid) is int and pid in process._members, 'Application actor was not observed in the owned process family.')
+    handle = process._members[pid]
+    belongs = ctypes.c_int32()
+    require(process._api.IsProcessInJob(handle, process._job, ctypes.byref(belongs)) and belongs.value,
+            'Retained application actor does not belong to this owned Job.')
+    require(process._api.WaitForSingleObject(handle, 0) == 0, 'Application actor is still running after launcher exit.')
+    code = ctypes.c_uint32()
+    require(process._api.GetExitCodeProcess(handle, ctypes.byref(code)), 'Application actor exit code is unavailable.')
+    expected = CRASH_EXIT if row.get('phase') == 'save-crash' else 0
+    require(code.value == expected and process.returncode == expected, 'Actor and launcher did not both reach the required exit.')
+    return dict(product_pid=pid, launcher_pid=process.pid, exit_code=code.value,
+                launcher_exit_code=process.returncode, owned_family_pids=sorted(process._members),
+                actor_identity='retained native handle; IsProcessInJob; signaled; actual GetExitCodeProcess before cleanup')
+
+
 class Foreground:
     """Read native ownership/focus; all UI changes use real keyboard input."""
     def __init__(self):
@@ -637,12 +661,19 @@ def run(args):
                                    '--ui-language', args.ui_language, '--output', str(args.output),
                                    '--sandbox', str(args.sandbox), '--fixture', str(args.fixture), '--events', str(events_path)]
                         process = start_owned_process(command, stdout=log, stderr=log)
-                        phase_result['product_pid'] = process.pid
+                        phase_result['launcher_pid'] = process.pid
                         deadline = monotonic() + 165
                         while process.poll() is None and monotonic() < deadline:
+                            # Retain exact Job-member handles while the live app
+                            # performs its native journey. Do not equate the
+                            # virtualenv redirector with the GUI interpreter.
+                            process._capture_members(deadline)
                             sleep(.1)
                         require(process.poll() is not None, 'Owned application phase exceeded its 165-second process bound.')
-                        phase_result['exit_code'] = process.returncode
+                        phase_path = args.output / (phase + '.json')
+                        require(phase_path.is_file(), 'Native application exited without its complete phase receipt.')
+                        row = json.loads(phase_path.read_text(encoding='utf-8'))
+                        phase_result.update(owned_actor_result(process, row))
                         support.record_capture_boundary(phase_result, 'end')
                 finally:
                     if process is not None:
@@ -657,9 +688,6 @@ def run(args):
                         'A native phase did not produce bounded endpoint-bound WASAPI speech output.')
                 require(sha256((args.output / (phase + '.wav')).read_bytes()).hexdigest() == audio['wav_sha256'],
                         'Captured waveform does not match its evidence receipt.')
-                phase_path = args.output / (phase + '.json')
-                require(phase_path.is_file(), 'Native application exited without its complete phase receipt.')
-                row = json.loads(phase_path.read_text(encoding='utf-8'))
                 validate_phase(row, phase=phase, pid=phase_result['product_pid'], exit_code=phase_result['exit_code'],
                                source_commit=args.source_commit, events=support.read_events(events_path), nvda_pid=nvda.pid)
                 phase_result['receipt_sha256'] = sha256(phase_path.read_bytes()).hexdigest()

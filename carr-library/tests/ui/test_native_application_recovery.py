@@ -13,6 +13,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from types import SimpleNamespace
 
 
 SCRIPT = Path(__file__).with_name('native_application_recovery_smoke.py')
@@ -124,6 +125,36 @@ class RealDurability(unittest.TestCase):
             assistant = AssistantService(LibraryApp(recovered))
             self.assertEqual(sha256(assistant.store.path(data['assistant_job']).read_bytes()).hexdigest(),
                              data['assistant_sha256'])
+
+
+class OwnedActorIdentity(unittest.TestCase):
+    def owner(self, *, belongs=True, wait=0, code=73, launcher_code=73):
+        class API:
+            def IsProcessInJob(self, handle, job, value):
+                value._obj.value = belongs
+                return True
+            def WaitForSingleObject(self, handle, milliseconds):
+                return wait
+            def GetExitCodeProcess(self, handle, value):
+                value._obj.value = code
+                return True
+        return SimpleNamespace(pid=100, returncode=launcher_code, _job=200,
+                               _members={100: 300, 101: 301}, _api=API())
+
+    def test_virtualenv_redirector_is_separate_from_owned_gui_actor(self):
+        value = probe.owned_actor_result(self.owner(), {'product_pid': 101, 'phase': 'save-crash'})
+        self.assertEqual(value['product_pid'], 101)
+        self.assertEqual(value['launcher_pid'], 100)
+        self.assertEqual(value['exit_code'], 73)
+        self.assertEqual(value['owned_family_pids'], [100, 101])
+
+    def test_unobserved_foreign_live_or_wrongly_exited_actor_is_rejected(self):
+        for kwargs in ({'belongs': False}, {'wait': 0x102}, {'code': 1}, {'launcher_code': 1}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(AssertionError):
+                probe.owned_actor_result(self.owner(**kwargs), {'product_pid': 101, 'phase': 'save-crash'})
+        for pid in (None, 102, True):
+            with self.subTest(pid=pid), self.assertRaises(AssertionError):
+                probe.owned_actor_result(self.owner(), {'product_pid': pid, 'phase': 'save-crash'})
 
 
 if __name__ == '__main__':
