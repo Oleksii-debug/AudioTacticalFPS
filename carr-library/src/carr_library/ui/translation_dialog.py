@@ -6,7 +6,8 @@ import threading
 from uuid import uuid4
 
 from ..assistant.translation import (
-    TranslationService, language_approval, translation_approval)
+    TranslationService, language_approval, translation_approval, terminology_fragments)
+from .translation_terminology import edit_terminology, terminology_key
 from ..assistant.translation_state import MAX_SOURCE_CHARACTERS, rendered_translation, text_hash
 from ..assistant.models import canonical
 from ..providers import (HYMT_CONTEXT_MODEL, LOCAL_TRANSLATION_PROVIDER,
@@ -32,6 +33,7 @@ class TranslationController:
             raise ValueError('Translation belongs to the selected library root.')
         self.reviewed = None
         self._reviewed_catalog = None
+        self.terminology_selection = None
         self.task_policy = task_policy
         self.preferences = preference_store
         if task_policy is not None and (type(task_policy) is not TaskPolicy or preference_store is None):
@@ -176,7 +178,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     source_row = wx.WrapSizer(wx.HORIZONTAL)
     for key, label in (('documents', 'Choose documents or chapters...'),
                        ('structure', 'Preserve paragraph or Markdown structure...'),
-                       ('editable', 'Use editable selected text')):
+                       ('editable', 'Use editable selected text'),
+                       ('terminology', 'Review local &terminology...')):
         caption = t(label)
         button = wx.Button(dialog, label=caption)
         button.SetName(accessible_caption(caption))
@@ -282,6 +285,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         context_editable = editable and 0 <= index < len(profiles) and supports_background(profiles[index])
         background.Enable(context_editable or (not busy and current_job is not None and bool(background.GetValue())))
         background.SetEditable(context_editable)
+        source_buttons['terminology'].Enable(editable and (context_editable or controller.terminology_selection is not None))
         if 0 <= index < len(profiles) and profiles[index].provider in LOCAL_TRANSLATION_PROVIDERS:
             rate.Enable(False)
             budget.Enable(False)
@@ -566,11 +570,56 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         first, last = pair()
         return (profile(), selected.GetValue(), first, last, budget.GetValue().strip())
 
+    def selected_terminology():
+        saved = controller.terminology_selection
+        if saved is None:
+            return None
+        account, value, first, last, _ = values()
+        if saved[0] != terminology_key(account, value, first, last, structured_source):
+            raise ValueError('The terminology source, account or language pair changed. Review or clear terminology.')
+        return json.loads(saved[1])
+
+    def review_terms(event=None):
+        if busy or current_job is not None or not scope_current():
+            return
+        try:
+            account, value, first, last, _ = values()
+            controller.check_policy(account)
+            if not supports_background(account):
+                if controller.terminology_selection is not None and wx.MessageBox(
+                        t('Clear the previous local terminology review?'), t('Local terminology'),
+                        wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, dialog) == wx.YES:
+                    controller.terminology_selection = controller.reviewed = None
+                    report('Local terminology cleared. Preview again.')
+                    controls()
+                return
+            key = terminology_key(account, value, first, last, structured_source)
+            fragments = terminology_fragments(account, value, structure=structured_source)
+            saved = controller.terminology_selection
+            previous = json.loads(saved[1]) if saved is not None and saved[0] == key else None
+            accepted, terms = edit_terminology(dialog, t, fragments, previous)
+            if not accepted or busy or current_job is not None or not scope_current():
+                return
+            account_now, value_now, first_now, last_now, _ = values()
+            if key != terminology_key(account_now, value_now, first_now, last_now, structured_source):
+                raise ValueError('The terminology source, account or language pair changed. Review or clear terminology.')
+            controller.check_policy(account_now)
+            controller.terminology_selection = None if terms is None else (key, canonical(terms))
+            controller.reviewed = None
+            if terms is None:
+                report('Local terminology cleared. Preview again.')
+            else:
+                report(t('Reviewed local terminology; preview before approval.\n{terms}',
+                         terms=json.dumps(terms, ensure_ascii=False, indent=2)))
+            controls()
+        except Exception as exc:
+            report(str(exc))
+
     def preview(event=None):
         try:
             result = controller.preview(*values(), title=job_title.GetValue(), rate=rate.GetValue().strip(),
                                         glossary=glossary.GetValue().strip(), structure=structured_source,
-                                        background=background.GetValue() or None)
+                                        background=background.GetValue() or None, terminology=selected_terminology())
             result_view.ChangeValue('')
             report(json.dumps(result, ensure_ascii=False, indent=2) +
                    t('\n\nNo text sent. Translate asks permission for these exact data. '
@@ -595,7 +644,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             if current_job is None:
                 chosen = values()
                 exact = controller.selection(*chosen, job_title.GetValue(), rate.GetValue().strip(),
-                    glossary.GetValue().strip(), structured_source, background.GetValue() or None)
+                    glossary.GetValue().strip(), structured_source, background.GetValue() or None, selected_terminology())
                 if exact != controller.reviewed:
                     raise ValueError('Preview the current exact account, text, language pair and budget first.')
                 policy_notice = ('' if controller.task_policy is None else t(
@@ -610,6 +659,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                           source=chosen[2], target=chosen[3], amount=Decimal(exact[4]) / 1000000)
                         + (t('Explicit translation background (sent only to the selected local endpoint):\n{background}\n',
                              background=exact[9]) if exact[9] is not None else '')
+                         + (t('Explicit reviewed local terminology SHA-256: {digest}\n',
+                              digest=text_hash(exact[10])) if exact[10] is not None else '')
                         + (t('Send this selected text to the displayed local endpoint? Zero remote reservation. '
                            'The local API does not attest runtime identity, offline egress or language quality. ')
                            if chosen[0].local else
@@ -619,9 +670,11 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                         dialog) != wx.YES:
                     return
                 current_exact = controller.selection(*values(), job_title.GetValue(), rate.GetValue().strip(),
-                                    glossary.GetValue().strip(), structured_source, background.GetValue() or None)
+                                    glossary.GetValue().strip(), structured_source, background.GetValue() or None, selected_terminology())
                 if current_exact != exact:
                     controller.reviewed = None
+                    if current_exact[10] != exact[10]:
+                        raise ValueError('The terminology changed during approval. Preview it again.')
                     if current_exact[9] != exact[9]:
                         raise ValueError('The translation background changed during approval. Preview it again.')
                     raise ValueError('The selected text, account or glossary changed during approval. Preview it again.')
@@ -637,7 +690,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                     selected_identity = controller.submit(*chosen, approved=True,
                         title=exact[5], rate=exact[6], glossary=exact[7], structure=document,
                         cancelled=provider_stopped if controller.preferences is not None else stopped,
-                        background=exact[9])
+                        background=exact[9], terminology=None if exact[10] is None else json.loads(exact[10]))
                     # Commit ownership before resume or later inspection can
                     # fail. Only UI-thread completion callbacks touch widgets.
                     current_job = selected_identity
@@ -662,6 +715,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         nonlocal current_job
         current_job = None
         controller.reviewed = None
+        controller.terminology_selection = None
         budget.ChangeValue('')
         glossary.ChangeValue('')
         background.ChangeValue('')
@@ -733,6 +787,9 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                     'Resume uses the original account, pair and reservation. '
                     'Moved libraries, changed profiles and unresolved charges cannot borrow old permission.',
                     account=job['profile']['name'], endpoint=job['profile']['endpoint'])
+                if 'terminology' in job:
+                    message += '\n' + t('Saved local terminology (read-only):\n{terms}',
+                                         terms=json.dumps(job['terminology'], ensure_ascii=False, indent=2))
                 if policy_error is not None:
                     message += '\n' + t(policy_error)
                 if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
@@ -753,6 +810,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 rate.ChangeValue('')
                 current_job = result['id']
                 controller.reviewed = None
+                controller.terminology_selection = None
                 controller.task_policy = saved_policy
                 policy_admission_failed = saved_policy is None
                 report(message)
@@ -816,6 +874,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     source_buttons['documents'].Bind(wx.EVT_BUTTON, choose_documents)
     source_buttons['structure'].Bind(wx.EVT_BUTTON, preserve_structure)
     source_buttons['editable'].Bind(wx.EVT_BUTTON, use_editable_text)
+    source_buttons['terminology'].Bind(wx.EVT_BUTTON, review_terms)
     provider.Bind(wx.EVT_CHOICE, load_languages)
     dialog.Bind(wx.EVT_CLOSE, close)
     try:
