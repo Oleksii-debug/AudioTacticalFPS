@@ -1,0 +1,392 @@
+name: Retain qualified Resonance 398 as exact raw parts
+
+on:
+  push:
+    branches: ['resonance/retain-qualified-398-4f0c']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: resonance-retain-qualified-398-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  retain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Read only the transport helper from this exact transport revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts/retain_online_transfer_parts.py
+          sparse-checkout-cone-mode: false
+      - name: Wait only for the exact qualified source run and record artifact identities
+        timeout-minutes: 16
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          python3 -I -B .github/scripts/retain_online_transfer_parts.py preflight
+          --state "${{ runner.temp }}/retain-qualified-398/preflight.json"
+      - name: Download the exact named qualified product through the official GitHub action
+        # Official v4 pin and cross-run inputs verified against its action.yml.
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: Resonance-Online-Windows-398638bf90726c884ab838c280d2da7b1a98d025
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: 48432167127
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/retain-qualified-398/product
+      - name: Download the original qualification receipts from the same exact run
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: Resonance-Online-Qualification-398638bf90726c884ab838c280d2da7b1a98d025
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: 48432167127
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/retain-qualified-398/qualification
+      - name: Verify the original PASS receipts and retain forty exact raw parts
+        run: >-
+          python3 -I -B .github/scripts/retain_online_transfer_parts.py split
+          --state "${{ runner.temp }}/retain-qualified-398/preflight.json"
+          --product "${{ runner.temp }}/retain-qualified-398/product"
+          --qualification "${{ runner.temp }}/retain-qualified-398/qualification"
+          --output "${{ runner.temp }}/retain-qualified-398/transport"
+      - name: Retain raw part 001 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-001-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-001-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 002 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-002-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-002-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 003 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-003-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-003-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 004 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-004-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-004-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 005 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-005-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-005-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 006 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-006-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-006-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 007 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-007-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-007-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 008 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-008-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-008-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 009 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-009-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-009-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 010 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-010-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-010-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 011 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-011-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-011-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 012 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-012-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-012-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 013 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-013-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-013-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 014 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-014-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-014-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 015 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-015-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-015-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 016 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-016-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-016-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 017 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-017-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-017-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 018 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-018-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-018-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 019 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-019-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-019-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 020 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-020-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-020-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 021 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-021-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-021-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 022 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-022-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-022-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 023 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-023-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-023-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 024 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-024-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-024-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 025 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-025-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-025-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 026 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-026-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-026-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 027 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-027-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-027-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 028 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-028-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-028-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 029 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-029-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-029-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 030 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-030-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-030-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 031 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-031-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-031-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 032 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-032-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-032-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 033 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-033-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-033-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 034 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-034-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-034-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 035 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-035-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-035-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 036 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-036-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-036-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 037 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-037-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-037-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 038 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-038-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-038-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 039 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-039-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-039-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain raw part 040 of 040
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Part-040-of-040
+          path: ${{ runner.temp }}/retain-qualified-398/transport/parts/Resonance-Online-Windows-398638bf9072.zip.part-040-of-040
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain exact-byte manifest and original bounded receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-398-Raw-Parts-Manifest
+          path: |
+            ${{ runner.temp }}/retain-qualified-398/preflight.json
+            ${{ runner.temp }}/retain-qualified-398/transport/parts-manifest.json
+            ${{ runner.temp }}/retain-qualified-398/transport/receipts/
+          if-no-files-found: error
+          retention-days: 7
