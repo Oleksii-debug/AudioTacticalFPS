@@ -199,7 +199,7 @@ jobs:
           set -euo pipefail
           # Preserve the ordinary runner identity inside an isolated network
           # namespace. Native ASR/Piper/OCR/Qwen descendants have only loopback.
-          sudo -E unshare --net bash -c 'ip link set lo up; runner_uid="$1"; shift; runner_gid="$1"; shift; exec setpriv --reuid "$runner_uid" --regid "$runner_gid" --init-groups "$@"' -- "$(id -u)" "$(id -g)" "$(command -v python)" -B scripts/qualification/res12/qualify_public_neural_graph.py numeric-loopback --junitxml=res12-neural-results/neural-graph.xml 2>&1 | tee res12-neural-results/neural-graph.txt
+          sudo -E unshare --net bash -c 'ip link set lo up; runner_uid="$1"; shift; runner_gid="$1"; shift; exec setpriv --reuid "$runner_uid" --regid "$runner_gid" --init-groups "$@"' -- "$(id -u)" "$(id -g)" /usr/bin/env "PYTHONPATH=$PYTHONPATH" "$(command -v python)" -B scripts/qualification/res12/qualify_public_neural_graph.py numeric-loopback --junitxml=res12-neural-results/neural-graph.xml 2>&1 | tee res12-neural-results/neural-graph.txt
       - name: Execute every complete graph with Windows native egress blocked
         if: runner.os == 'Windows'
         timeout-minutes: 28

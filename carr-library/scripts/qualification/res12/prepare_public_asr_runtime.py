@@ -95,10 +95,11 @@ def linux_runtime(work, evidence):
 def asr(work, evidence, commit):
     selected = versions()
     if sys.platform == 'win32':
-        public.host_probe(SimpleNamespace(work_dir=work / 'windows-acquisition',
+        acquisition = work.parent / 'windows-asr-acquisition'
+        public.host_probe(SimpleNamespace(work_dir=acquisition,
             evidence_dir=evidence / 'windows-asr', source_commit=commit, imports_only=True))
         runtime = work / 'runtime'
-        shutil.move(str(work / 'windows-acquisition/extracted/python'), runtime)
+        shutil.move(str(acquisition / 'extracted/python'), runtime)
         interpreter = 'runtime/python.exe'
     else:
         runtime, interpreter = linux_runtime(work, evidence)
@@ -117,11 +118,12 @@ def asr(work, evidence, commit):
     public.write_json(evidence / 'model-acquisition.json', {
         'repository': public.MODEL_REPOSITORY, 'revision': public.MODEL_REVISION,
         'license': 'MIT', 'files': records})
-    # Acquisition caches and provenance are evidence outside the reviewed root.
-    for name in ('windows-acquisition', 'wheelhouse'):
-        folder = work / name
-        if folder.exists():
-            shutil.rmtree(folder)
+    # Keep Windows native notices/provenance in disposable runner work outside
+    # the complete reviewed root, as required by the existing acquisition probe.
+    # They are not uploaded with public reports or redistributed with the app.
+    wheelhouse = work / 'wheelhouse'
+    if wheelhouse.exists():
+        shutil.move(str(wheelhouse), work.parent / 'linux-asr-wheelhouse')
     manifest = {'schema_version': 1, 'engine': 'supplied-whisper',
         'model_id': 'qualification-public-faster-whisper-small',
         'revision': public.MODEL_REVISION, 'license': 'MIT',
