@@ -5,6 +5,7 @@ import hashlib
 import importlib.util
 from pathlib import Path
 import stat
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -176,6 +177,89 @@ class OwnerLocalAdmissionTests(unittest.TestCase):
         self.assertEqual(assemble.call_args_list, [
             mock.call(self.root / "new", self.commit, local_only=False),
             mock.call(self.root / "new", self.commit, local_only=True)])
+
+
+class OwnerLocalCheckoutTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.repo = self.root / "source"
+        self.repo.mkdir()
+        self.product = self.repo / "carr-library"
+        self.product.mkdir()
+        self.fixture = self.product / "packaging.py"
+        self.fixture.write_text("original\n", encoding="utf-8")
+        self.git("init", "-q")
+        self.git("add", ".")
+        self.git("-c", "user.name=Resonance Test", "-c",
+                 "user.email=synthetic@example.invalid", "-c", "commit.gpgsign=false",
+                 "commit", "-qm", "synthetic input")
+        self.commit = self.git("rev-parse", "HEAD").decode("ascii").strip()
+        patch = mock.patch.object(ASSEMBLY, "ROOT", self.product)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], cwd=self.repo)
+
+    def test_exact_clean_checkout_outside_repository(self):
+        target = self.root / "new"
+        self.assertEqual(ASSEMBLY._local_preflight(target, self.commit), target.resolve())
+        self.assertFalse(target.exists())
+
+    def test_changed_tracked_input_rejected(self):
+        self.fixture.write_text("changed\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "clean checkout"):
+            ASSEMBLY._local_preflight(self.root / "new", self.commit)
+
+    def test_staged_input_rejected(self):
+        self.fixture.write_text("changed\n", encoding="utf-8")
+        self.git("add", ".")
+        with self.assertRaisesRegex(ValueError, "clean checkout"):
+            ASSEMBLY._local_preflight(self.root / "new", self.commit)
+
+    def test_untracked_packaging_input_rejected(self):
+        (self.product / "unexpected.py").write_text("extra\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "clean checkout"):
+            ASSEMBLY._local_preflight(self.root / "new", self.commit)
+
+    def test_ignored_input_rejected(self):
+        (self.repo / ".gitignore").write_text("*.pyc\n", encoding="utf-8")
+        self.git("add", ".gitignore")
+        self.git("-c", "user.name=Resonance Test", "-c",
+                 "user.email=synthetic@example.invalid", "-c", "commit.gpgsign=false",
+                 "commit", "-qm", "ignore synthetic caches")
+        commit = self.git("rev-parse", "HEAD").decode("ascii").strip()
+        (self.product / "stale.pyc").write_bytes(b"synthetic stale cache")
+        with self.assertRaisesRegex(ValueError, "clean checkout"):
+            ASSEMBLY._local_preflight(self.root / "new", commit)
+
+    def test_mismatched_and_abbreviated_source_rejected(self):
+        for commit in ("0" * 40, self.commit[:7], "HEAD"):
+            with self.subTest(commit=commit):
+                with self.assertRaisesRegex(ValueError, "source commit"):
+                    ASSEMBLY._local_preflight(self.root / "new", commit)
+
+    def test_work_inside_checkout_rejected_before_creation(self):
+        for target in (self.repo, self.product / "new"):
+            with self.subTest(target=target):
+                with self.assertRaisesRegex(ValueError, "outside the checkout"):
+                    ASSEMBLY._local_preflight(target, self.commit)
+        self.assertFalse((self.product / "new").exists())
+
+    def test_dirty_local_mode_never_loads_builder_or_creates_output(self):
+        target = self.root / "new"
+        self.fixture.write_text("changed\n", encoding="utf-8")
+        with (
+            mock.patch.dict(ASSEMBLY.os.environ, {"CI": "", "GITHUB_ACTIONS": ""}),
+            mock.patch.object(ASSEMBLY.sys, "platform", "win32"),
+            mock.patch.object(ASSEMBLY, "load") as load,
+        ):
+            with self.assertRaisesRegex(ValueError, "clean checkout"):
+                ASSEMBLY.assemble(target, self.commit, local_only=True)
+            load.assert_not_called()
+        self.assertFalse(target.exists())
 
 
 if __name__ == "__main__":
