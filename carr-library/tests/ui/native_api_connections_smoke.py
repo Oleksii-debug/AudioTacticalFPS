@@ -341,6 +341,7 @@ def native_worker(args):
             keys.press(wx.WXK_RETURN)
             yield from wait(lambda: keys.native.GetForegroundWindow() != hwnd, 'native save dialog closes')
         def reviewed_task(destination, approve):
+            speech_start = len(support.read_events(events_path))
             yield from button(modal('AI and API connections'), 'Run a re&viewed task')
             yield from choice('Task')
             yield from prompt('Task data', PUBLIC_TEXT)
@@ -353,6 +354,18 @@ def native_worker(args):
             yes_button = keys.native.GetDlgItem(hwnd, 6)
             require(no_button and yes_button and keys.focus() == no_button,
                     'Native task consent must initially focus No.')
+            heard = {}
+            def announced():
+                rows = [r for r in support.read_events(events_path)[speech_start:]
+                        if r['kind'] == 'synth_speech' and r.get('pid') == process.pid
+                        and r.get('focus', {}).get('process_id') == os.getpid()]
+                if title.casefold() in ' '.join(r['text'] for r in rows).casefold():
+                    heard['rows'] = rows
+                    return True
+                return False
+            yield from wait(announced, 'actual NVDA announces native per-task consent', 12)
+            report['speech_assertions'].append(dict(name='native exact-task consent', required_text=title,
+                sequences=[r['sequence'] for r in heard['rows']], actual_text=[r['text'] for r in heard['rows']]))
             report.setdefault('native_consents', []).append(dict(title=title, default='No', approved=approve))
             if approve:
                 keys.press(wx.WXK_LEFT)
@@ -605,8 +618,12 @@ def translation_fixture(library, output, setup):
         exported = output / (source + '-' + target)
         service.export(identity, exported)
         require((exported / 'original.txt').read_bytes() == text.encode('utf-8'), 'Translation changed its original.')
+        provenance = read_record(exported / 'translation-provenance.json')
+        require(provenance['decoded_receipt_evidence'] == [
+            'literal' if row['operation_id'] is None else 'ledger-bound' for row in job['receipts']],
+            'Live local export does not declare its exact current ledger evidence.')
         jobs.append(dict(id=identity, source=source, target=target, decoded_receipts=decoded,
-                         export=inventory(exported), operations=ledger.report(identity)))
+                         export=inventory(exported), provenance=provenance, operations=ledger.report(identity)))
     text = 'This queued public task requires a new review after restoration.'
     structure = capture_text(text)
     queued = service.submit(profile, text, 'en', 'uk',
@@ -740,9 +757,17 @@ def parent(args):
                             'Restoration changed completed translation receipts.')
                     destination = output / ('restored-' + job['source'] + '-' + job['target'])
                     require(moved.export(job['id'], destination)['status'] == 'complete', 'Completed local result did not export offline.')
-                    for leaf in ('original.txt', 'translated.txt', 'structured-translation.json'):
-                        require(sha256((destination / leaf).read_bytes()).hexdigest() == job['export'][leaf],
-                                'Completed local result changed after relocation: ' + leaf)
+                    marker = 'translation-provenance.json'
+                    after = inventory(destination)
+                    require(set(after) == set(job['export']) and
+                            {name: value for name, value in after.items() if name != marker} ==
+                            {name: value for name, value in job['export'].items() if name != marker},
+                            'Completed local payload changed after relocation.')
+                    expected = dict(job['provenance'], decoded_receipt_evidence=[
+                        'literal' if row['operation_id'] is None else 'checkpoint-only'
+                        for row in moved.jobs.load(job['id'])['receipts']])
+                    require(read_record(destination / marker) == expected,
+                            'Restored provenance changed beyond its required loss of live-ledger authority.')
                 try:
                     moved.resume(translations['queued'])
                 except PermissionError as error:
@@ -760,6 +785,7 @@ def parent(args):
                 report['restore'] = dict(status='PASS', original_bytes_equal=True, completed_local_results_equal=True,
                     pending_execution='REFUSED_PENDING_FRESH_REVIEW', profiles_restored=False, original_ledger_unchanged=True,
                     restored_ledger_empty=True, archive_unchanged=True, native_offline='PASS', provider_calls=0,
+                    restored_provenance='ledger-bound to checkpoint-only; every other field unchanged',
                     manifest_sha256=digest, restored_at_new_root=True)
                 report['status'] = 'PASS'
     except BaseException:

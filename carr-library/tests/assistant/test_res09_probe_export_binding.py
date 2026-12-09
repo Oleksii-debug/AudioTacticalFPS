@@ -25,13 +25,21 @@ def section_parts(section):
     return ('Heading ', '42') if section['text'] == 'Heading 42' else (section['text'],)
 
 
-def render_html(documents):
-    result = '<!doctype html><html><head><meta charset="utf-8"><title>Translation derivative</title></head><body><p>Machine translation derivative; original source retained.</p>'
+def render_html(documents, *, source='en', target='uk'):
+    # Fixtures specify their presentation blocks explicitly. This helper does
+    # not discover source groups or invoke either renderer under test.
+    result = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Translation derivative</title></head><body><p>Machine translation derivative; original source retained.</p>'
     for document in documents:
-        result += '\n<article><h1>' + escape(document['title']) + '</h1>'
+        result += '\n<article><h1 lang="">' + escape(document['title']) + '</h1>'
         for section in document['sections']:
             tag = {'heading': 'h2', 'paragraph': 'p', 'literal': 'pre'}[section['kind']]
-            result += f'\n<section><{tag}>{escape(section["translated"])}</{tag}><details><summary>Original</summary><pre>{escape(section["text"])}</pre></details></section>'
+            literal = section['kind'] == 'literal'
+            translated_language = '' if literal else target
+            original_language = '' if literal or source == 'auto' else source
+            body = escape(section['translated'])
+            if section.get('code'):
+                body = '<code>' + body + '</code>'
+            result += f'\n<section lang="{translated_language}"><{tag}>{body}</{tag}><details lang="en"><summary>Original</summary><pre lang="{original_language}">{escape(section["text"])}</pre></details></section>'
         result += '\n</article>'
     return result + '\n</body></html>'
 
@@ -39,18 +47,31 @@ def render_html(documents):
 @pytest.fixture
 def exported(tmp_path):
     documents = [dict(title='Note <&>', sections=[dict(kind='heading', level=2, text='Heading 42'),
-                  dict(kind='paragraph', text='Olena'), dict(kind='literal', text='\n```<x>\n```')]),
-                 dict(title='Second', sections=[dict(kind='paragraph', text='bank')])]
-    parts = ['Heading ', '42', 'Olena', '\n```<x>\n```', '\n\n', 'bank']
-    outputs = ['Заголовок ', '42', 'Олена', parts[3], parts[4], 'банк']
+                  dict(kind='paragraph', text='Olena'), dict(kind='literal', text='\n'),
+                  dict(kind='literal', text='```text\n'),
+                  dict(kind='literal', text='KEEP_LITERAL_42 <x> &amp;\n'),
+                  dict(kind='literal', text='```\n')]),
+                 dict(title='Second', sections=[dict(kind='paragraph', text='bank '),
+                  dict(kind='literal', text='QX-17'), dict(kind='paragraph', text=' river')])]
+    parts = ['Heading ', '42', 'Olena', '\n', '```text\n', 'KEEP_LITERAL_42 <x> &amp;\n',
+             '```\n', '\n\n', 'bank ', 'QX-17', ' river']
+    outputs = ['Заголовок ', '42', 'Олена', *parts[3:8], 'банк ', 'QX-17', ' річка']
     source, translation = ''.join(parts), ''.join(outputs)
     receipts = [dict(index=i, text=output, source_sha256=probe.digest(part.encode()),
                      translation_sha256=probe.digest(output.encode())) for i, (part, output) in enumerate(zip(parts, outputs))]
     job = dict(id='job', source_text=source, source_language='en', target_language='uk', receipts=receipts,
                structure={'documents': documents}, profile=dict(provider='libretranslate-local', endpoint='http://127.0.0.1:5000', model='fixture'))
     structured = deepcopy(documents)
-    for row, output in zip(structured[0]['sections'] + structured[1]['sections'], [outputs[0]+outputs[1], outputs[2], outputs[3], outputs[5]]):
+    for row, output in zip(structured[0]['sections'] + structured[1]['sections'],
+                           [outputs[0]+outputs[1], *outputs[2:7], *outputs[8:]]):
         row['translated'] = output
+    # These are the prescribed display blocks, independent of the source
+    # section grouping implemented by the probe or application.
+    presentation = deepcopy(structured)
+    presentation[0]['sections'][3:] = [dict(kind='literal', code=True,
+        text='```text\nKEEP_LITERAL_42 <x> &amp;\n```\n', translated='KEEP_LITERAL_42 <x> &amp;\n')]
+    presentation[1]['sections'] = [dict(kind='paragraph',
+        text='bank QX-17 river', translated='банк QX-17 річка')]
     (tmp_path/'original.txt').write_bytes(source.encode())
     (tmp_path/'translated.txt').write_bytes(translation.encode())
     (tmp_path/'bilingual.txt').write_bytes(('MACHINE TRANSLATION DERIVATIVE; NOT SOURCE QUOTATION AUTHORITY\n\n' + '\n\n'.join('ORIGINAL\n'+p+'\nTRANSLATION\n'+o for p,o in zip(parts,outputs))).encode())
@@ -61,7 +82,7 @@ def exported(tmp_path):
                     reason='Machine translation derivative; not a source quotation', substitutions=[])]))
     write_json(tmp_path/'structured-translation.json', dict(schema='carr-structured-translation-export/1',
         documents=structured, source_is_immutable=True, quotation_authority=False))
-    (tmp_path/'structured-bilingual.html').write_bytes(render_html(structured).encode())
+    (tmp_path/'structured-bilingual.html').write_bytes(render_html(presentation).encode())
     report = dict(schema='carr-translation-export/4', job_id='job', source_sha256=probe.digest(source.encode()),
         documents=2, source_language='en', target_language='uk', quotation_authority=False, source_is_immutable=True,
         local_runtime_identity='not attested by the local API', **job['profile'],
@@ -82,9 +103,40 @@ def test_exact_all_exports(exported):
     verify(folder, job, parts)
 
 
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en'), ('auto', 'uk')])
+def test_exact_selected_html_language_direction(exported, source, target):
+    folder, job, parts, report = exported
+    job.update(source_language=source, target_language=target)
+    report.update(source_language=source, target_language=target)
+    path = folder / 'structured-bilingual.html'
+    page = path.read_text(encoding='utf-8').replace('<section lang="uk">', f'<section lang="{target}">')
+    page = page.replace('<pre lang="en">', f'<pre lang="{"" if source == "auto" else source}">')
+    path.write_bytes(page.encode())
+    report['files'][path.name] = probe.digest(path.read_bytes())
+    write_json(folder / 'translation-provenance.json', report)
+    verify(folder, job, parts)
+
+
 def mutate_export(exported, case):
     folder, job, parts, report = exported
-    if case in ('bilingual', 'html'):
+    if case.startswith('html_'):
+        name = 'structured-bilingual.html'
+        substitutions = {
+            'html_document_language': ('<html lang="en">', '<html lang="uk">'),
+            'html_title_language': ('<h1 lang="">', '<h1 lang="uk">'),
+            'html_target_language': ('<section lang="uk">', '<section lang="en">'),
+            'html_source_language': ('<pre lang="en">', '<pre lang="uk">'),
+            'html_literal_language': ('<section lang=""><pre><code>', '<section lang="uk"><pre><code>'),
+            'html_code_escape': ('&lt;x&gt;', '<x>'),
+            'html_code_text': ('KEEP_LITERAL_42', 'KEEP_LITERAL_43'),
+            'html_code_boundary': ('<pre><code>', '<pre>'),
+            'html_identifier_boundary': ('<p>банк QX-17 річка</p>', '<p>банк </p><pre>QX-17</pre><p> річка</p>'),
+        }
+        old, new = substitutions[case]
+        page = (folder/name).read_text(encoding='utf-8')
+        assert old in page
+        (folder/name).write_bytes(page.replace(old, new, 1).encode())
+    elif case in ('bilingual', 'html'):
         name = 'bilingual.txt' if case == 'bilingual' else 'structured-bilingual.html'
         (folder/name).write_bytes(b'<script>unrelated</script>')
     elif case.startswith('narration'):
@@ -115,11 +167,13 @@ def mutate_export(exported, case):
 
 
 @pytest.mark.parametrize('case', ['bilingual', 'html', 'narration_text', 'narration_source', 'narration_hash',
-    'narration_edit', 'section_shift', 'profile_model', 'profile_endpoint', 'profile_provider', 'structure_hash', 'chunk_hash', 'chunk_order'])
+    'narration_edit', 'section_shift', 'profile_model', 'profile_endpoint', 'profile_provider', 'structure_hash', 'chunk_hash', 'chunk_order',
+    'html_document_language', 'html_title_language', 'html_target_language', 'html_source_language',
+    'html_literal_language', 'html_code_escape', 'html_code_text', 'html_code_boundary', 'html_identifier_boundary'])
 def test_rehashed_export_cannot_pass_acceptance(exported, case):
     mutate_export(exported, case)
     folder, job, parts, _ = exported
-    with pytest.raises(RuntimeError):
+    with pytest.raises(RuntimeError, match='Structured HTML derivative changed' if case.startswith('html_') else None):
         verify(folder, job, parts)
 
 
