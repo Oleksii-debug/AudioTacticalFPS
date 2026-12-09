@@ -1462,6 +1462,7 @@ class DesktopFrame(WorkspaceFrame):
                 tr('Resume import'), [f'{i}. {row["file"]}: {import_state_caption(self, row["state"])}'
                               for i,row in enumerate(rows,1)])
             try:
+                dialog.SetName(tr('Resume import'))
                 localize_dialog_buttons(dialog, self, wx)
                 if dialog.ShowModal() != wx.ID_OK:
                     return
@@ -1500,6 +1501,7 @@ class DesktopFrame(WorkspaceFrame):
                 tr('Review imported page'), [f'{i}. {row["file"]}: {import_state_caption(self, row["state"])}'
                               for i,row in enumerate(rows,1)])
             try:
+                dialog.SetName(tr('Review imported page'))
                 localize_dialog_buttons(dialog, self, wx)
                 if dialog.ShowModal() != wx.ID_OK:
                     return
