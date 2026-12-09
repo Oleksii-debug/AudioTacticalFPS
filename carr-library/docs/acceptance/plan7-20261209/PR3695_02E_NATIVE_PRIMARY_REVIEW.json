@@ -1,0 +1,1027 @@
+{
+  "source_commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+  "source_tree": "928946dacfafc9e667bec36e52fec9755af333c9",
+  "production_tree": "a094c948d9354675c4d192a889132d9d907fc84d",
+  "comparison_production_ref": "49e9056c8cc982f03068cb3b9b17fed579e90edc",
+  "method": "independent existing-artifact review; no workflow/native/model execution",
+  "shared": {
+    "en": {
+      "status": "PASS",
+      "artifact_sha256": "e233be9b33243e15faf98668662955a6c0a7303104324e5ad9b71a16d5ff69d6",
+      "result_sha256": "2ae5e4195fbfd67291b7dc00e6bf04d01a1cf8682105aaa05811800758d64ed7",
+      "checks": 1405,
+      "native_key_actions": 1229,
+      "per_edge_keys_verified": 204,
+      "loaded_source_hashes_verified": 304,
+      "transcript_sha256": "2cb4d86347503e5697aef0985346420e14aa6e3ca38a72018efaa6cd174d81a9",
+      "raw_events": 3067,
+      "speech_assertions": 56,
+      "unique_causal_observations_verified": 22,
+      "causal_bindings_verified": 22,
+      "three_exact_completed_control_readbacks": [
+        {
+          "name": "provider-result",
+          "control_hwnd": 66200,
+          "control_value": "Provider output saved: D:\\a\\_temp\\res14-native-8_6njrve\\accepted.txt. Recorded cost is an estimate; actual billing was not supplied by the provider.",
+          "control_sha256": "1f015bb26492ff2521c5c9bfab48491f92abb6a6a3edb01286bfee1f8f2761c3"
+        },
+        {
+          "name": "default task result",
+          "control_hwnd": 131902,
+          "control_value": "Provider output saved: D:\\a\\_temp\\res14-native-8_6njrve\\preferences-accepted.txt. Recorded cost is an estimate; actual billing was not supplied by the provider.",
+          "control_sha256": "f0abc03a1a9110180ebc99c93c03b25898d0280998592ede161bef9df437f496"
+        },
+        {
+          "name": "connection Test result",
+          "control_hwnd": 131902,
+          "control_value": "Provider output saved: D:\\a\\_temp\\res14-native-8_6njrve\\connection-test-accepted.txt. Recorded cost is an estimate; actual billing was not supplied by the provider.",
+          "control_sha256": "56924041a0d08764301e658abd31029f4fc58ba1922cde22daaec1d1f1b6708d"
+        }
+      ],
+      "added_stage_seconds": {
+        "preferences": 71.656,
+        "preferences_restore": 45.0,
+        "ocr": 49.81299999999999
+      },
+      "gui_seconds": 196.17200000000003,
+      "provider_requests": {
+        "core": 1,
+        "preferences_default": 1,
+        "connection_test": 1,
+        "restored_choices": 0,
+        "ocr": 2,
+        "remote_override_declined": 0,
+        "profile_import": 0
+      },
+      "captures": {
+        "connections": {
+          "wav_sha256": "b984ede80c56961ed1fe30168a145c7ba74f0742f39bbacdee0ebdb58fc548d3",
+          "audio_sha256": "bb58024ad2454a8ffcb09ebcbfe871a0a22cd1fdc88eceaade04a447eab2e638",
+          "packet_count": 2904,
+          "captured_bytes": 11151360,
+          "capture_seconds": 29.062000000000012,
+          "signal_packets": 1878,
+          "nonzero_samples": 1589850,
+          "binding_status": "PASS"
+        },
+        "preferences": {
+          "wav_sha256": "b014843fd6982013debea946034e86c9412eac906d96502e682b730c5e841470",
+          "audio_sha256": "9daf4afac388b9fe43ed91e2c505be76c8dd0c1a9a57e90723883ddbbab38a2d",
+          "packet_count": 7151,
+          "captured_bytes": 27459840,
+          "capture_seconds": 71.53199999999998,
+          "signal_packets": 4308,
+          "nonzero_samples": 3760874,
+          "binding_status": "PASS"
+        },
+        "preferences_restore": {
+          "wav_sha256": "d0ef2a6cdcb137996d99a045b6b8b500afc6f745d042640b30d6fff25a1b77bf",
+          "audio_sha256": "0fe5b2855a0e4e7cb1a96c416b916a225afc9959f565d41c4853369864064699",
+          "packet_count": 4485,
+          "captured_bytes": 17222400,
+          "capture_seconds": 44.875,
+          "signal_packets": 2992,
+          "nonzero_samples": 2659110,
+          "binding_status": "PASS"
+        },
+        "ocr": {
+          "wav_sha256": "3ad68dbd8a086a4103fee593d7706821de4e2297f0030db432685438771cfe77",
+          "audio_sha256": "4862ad67541a5057a54301277506e27e0796fb13a30a51d60bb6415feeff2bd8",
+          "packet_count": 4966,
+          "captured_bytes": 19069440,
+          "capture_seconds": 49.68799999999999,
+          "signal_packets": 2797,
+          "nonzero_samples": 2447902,
+          "binding_status": "PASS"
+        }
+      },
+      "source_preflight": {
+        "modules": 8,
+        "passed": 441,
+        "failed": 0,
+        "skipped": 0,
+        "subtests_passed": 53,
+        "suites": [
+          {
+            "path": "tests/ui/test_res14_connections_native_probe.py",
+            "passed": 78
+          },
+          {
+            "path": "tests/ui/test_native_res12_merge_journey.py",
+            "passed": 31
+          },
+          {
+            "path": "tests/ui/test_res14_provider_probe_receipt.py",
+            "passed": 184
+          },
+          {
+            "path": "tests/ui/test_native_provider_preferences_journey.py",
+            "passed": 44
+          },
+          {
+            "path": "tests/ui/test_native_provider_preference_recovery_journey.py",
+            "passed": 17
+          },
+          {
+            "path": "tests/ui/test_nvda_feed_integration.py",
+            "passed": 27
+          },
+          {
+            "path": "tests/ui/test_native_provider_ocr_journey.py",
+            "passed": 52
+          },
+          {
+            "path": "tests/ui/test_provider_connection_test.py",
+            "passed": 8
+          }
+        ]
+      },
+      "nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 3768,
+        "forced_termination": false,
+        "window_handle": 197052,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "owned_credential_cleanup": "PASS",
+      "application_build": "NOT_RUN",
+      "application_install": "NOT_RUN",
+      "real_model_inference": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "manual_listening": "NOT_RUN",
+      "owned_hwnd_per_edge_records": 184,
+      "other_accepted_balanced_directory_chord_edges": 20,
+      "completion_reader_timeout_seconds": 12,
+      "nvda_identity": {
+        "pid": 3768,
+        "nvda_version": "2026.3.2",
+        "synth": "espeak",
+        "voice": "en",
+        "voice_language": "en-gb"
+      },
+      "helper_sha256": {
+        "host": "0cb172d2c5cf9031b7613c52660444f23248ce201e5413f84083cd254baa67b3",
+        "preferences": "298afac96a2e0128e7b2d5b0ea7457533d6aa7cdb21bbff3edc3fdfba095e7e5",
+        "preferences_restore": "2375e6249132edae792f379ba5e4f834dc0e2870dda52ab7d3e6d22a172de5a0",
+        "ocr": "888861ede523e0399b16e4da382fdbd7603f09518248464d19193936969525b3",
+        "nvda_reader": "de593da4ce40b964220d50d30ea2c6f5d4c1c26e81a7f3dd7157a32fa74dafa6",
+        "nvda_plugin": "5cd80e6da3b604378f7f25c7f7f7b9da9131a18bf45220a31ffe4d26330c0599",
+        "consent_observer": "53bc8bcd5de44afe39be2b65aba29ba5cd674e75d9c20446c8db67618e8823ec"
+      },
+      "preferences": {
+        "mode": "HYBRID",
+        "project": "library",
+        "default_no": true,
+        "additional_requests": 2,
+        "default_task_requests": 1,
+        "capability_schema": "carr-provider-capability/1",
+        "reopened": true,
+        "reopened_default_denied": true,
+        "task_disclosures": 3,
+        "task_override": {
+          "status": "PASS",
+          "saved_mode": "LOCAL_ONLY",
+          "selected_mode": "APPROVED_REMOTE",
+          "exact_profile_id": "native-remote-review",
+          "default_no": true,
+          "declined_unchanged": true,
+          "additional_requests": 0
+        },
+        "profile_import": {
+          "status": "PASS",
+          "fixture_initiation": "ProfileStore.export_profiles",
+          "default_no": true,
+          "declined_unchanged": true,
+          "accepted_fresh_profiles": 2,
+          "usable_credentials": false,
+          "approvals_imported": false,
+          "additional_requests": 0,
+          "fixture_sha256": "dc863280f8d9f7750af9a7418e8293425b8fd82e6c84fb83d5da3a411ae26862"
+        },
+        "connection_test": {
+          "job_id": "c30d5a1a040c4240b6238a2372266179",
+          "operation_id": "2c2088e2589f47adb8a9953adacf641b",
+          "request_sha256": "67521c949972b6b6fa603bd12030311f1f73b6b71af0d111077abb51cc521187",
+          "task_fingerprint": "58159ce8c5ee2e00261bf3036f3d1b9a3ab6a2a34304032c86063453de231d32",
+          "data_sha256": "ce4545c6e984d20edcf7baa9b258b491741f6661b9f1eebacff76ca4ad17d215",
+          "raw_sha256": "b0cc8bc14b4503cdfe17d2329ca7f698f563e81aaca9f821cb94003837094678",
+          "output_sha256": "89d2f797ba3333e0d7c94229e7966f3b53ed119e54f6a32738bb926067ec2010",
+          "completed_history": true,
+          "status": "PASS",
+          "default_no": true,
+          "declined_unchanged": true,
+          "additional_requests": 1,
+          "mode": "LOCAL_ONLY",
+          "selected_profile_id": "d410c3bc5a5842d18bc596c7eca3cbe9",
+          "selected_profile_fingerprint": "71888e6d9eb2877c775c75ed639b2734ef00b6242d35693996679cdb1f65cbf1",
+          "review_sha256": "94db736e7081e11605e7ce72a7316e72d9b56eebc574bab2aaa183d0afd5520f",
+          "history_context_sha256": "82d59f538ec2019c94b814de6c3d2c79d864fe2fc52c30f2210a3b22f9acffa5",
+          "saved_preferences_unchanged": true,
+          "response_kind": "owned_synthetic_loopback",
+          "real_model_inference": "NOT_RUN"
+        }
+      },
+      "restored_choices": {
+        "default_no": true,
+        "cancelled_unchanged": true,
+        "final_no_unchanged": true,
+        "explicit_two_scope_rebind": true,
+        "additional_requests": 0,
+        "same_frame": true,
+        "result": {
+          "preferences_sha256": "6e968fc3308561090f381932b9162134363d13a5c1ca4313fd28d393de4ee489",
+          "retained_sha256": "3c0f1f5d54373a7b9f9a7c6990ea456daf0d47eb13bae9796b2ca51daae050aa",
+          "current_profile_id": "f18850b0fbbb4b69b2ee30b30cd90d88",
+          "current_profile_fingerprint": "e97843d93b5b234a786b78198e5a8a62bb9cf06cbb4ccc488a1830582bb6f951",
+          "scopes": {
+            "library": "LOCAL_ONLY",
+            "571f7b561480406a817991ae047842e9": "HYBRID"
+          },
+          "source_and_backup_unchanged": true,
+          "original_text_exact": true,
+          "request_authority_created": false,
+          "credentials_restored": false
+        }
+      },
+      "ocr": {
+        "rights_no": true,
+        "data_no": true,
+        "output_file_cancel": true,
+        "additional_requests": 2,
+        "empty_result": true,
+        "source_unchanged": true,
+        "source_sha256": "7f74252b6c4105cd80e5892043ffbb3950727f1da7e65d6dc3a7589e7af97888",
+        "source_bytes": 76,
+        "results": [
+          {
+            "operation_id": "9969f17a79a64a1e9c7ac99f61419a0a",
+            "job_id": "534bfac2d36f4e4084f70d8a8dd2f1b2",
+            "request_sha256": "405336975a2c69294baad1e5384aa1ec36e6b4dd616fcece5edff052052e5115",
+            "raw_sha256": "935db8b09517ab62e9ffd53b00cbc43834109471b74ab95e9ec0a8af2c551e4e",
+            "output_sha256": "1f56c7796b2a78fbbe30ccef319bad6c275acdf1eb054441df6789fd5565fd50",
+            "output_bytes": 64,
+            "output_utf8": "Controlled image derivative.\nУкраїнський рядок.\n",
+            "billed_cost": "unknown"
+          },
+          {
+            "operation_id": "b0f9f732855d45eea3ab66a4dd9fc666",
+            "job_id": "4c416341715c462ea328704715b2e264",
+            "request_sha256": "405336975a2c69294baad1e5384aa1ec36e6b4dd616fcece5edff052052e5115",
+            "raw_sha256": "d8c928f28915185fc084169487cbcf979e08b9632b3899b2c0d653965f86291c",
+            "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "output_bytes": 0,
+            "output_utf8": "",
+            "billed_cost": "unknown"
+          }
+        ],
+        "wire_sha256": [
+          "dd0dcae4f94d04cc317da9db9ce57adbd6d7d2bcae6f9689274c485785376125",
+          "dd0dcae4f94d04cc317da9db9ce57adbd6d7d2bcae6f9689274c485785376125"
+        ],
+        "hash_semantics": "Wire request SHA-256 hashes the HTTP JSON bytes; retained request_sha256 binds the canonical image/profile request fingerprint. Both were independently recomputed; they intentionally differ."
+      }
+    },
+    "uk": {
+      "status": "PASS",
+      "artifact_sha256": "a65abc73dfcce3f69acc880c6bbc6d869bb7983ff4569e55f6f009f55c4e4f46",
+      "result_sha256": "3952988b7170a967cedfdb8d3347c507e3a2a977c937fa333cabf1e51ae3ebdd",
+      "checks": 1405,
+      "native_key_actions": 1229,
+      "per_edge_keys_verified": 204,
+      "loaded_source_hashes_verified": 304,
+      "transcript_sha256": "c043614de3ebdf1ca60ff415ff255b84d0c1cdb5702273110079e77021528730",
+      "raw_events": 3032,
+      "speech_assertions": 56,
+      "unique_causal_observations_verified": 22,
+      "causal_bindings_verified": 22,
+      "three_exact_completed_control_readbacks": [
+        {
+          "name": "provider-result",
+          "control_hwnd": 66172,
+          "control_value": "Результат постачальника збережено: D:\\a\\_temp\\res14-native-ez6ovt3o\\accepted.txt. Записана вартість є оцінкою; постачальник не надав фактичного рахунку.",
+          "control_sha256": "ac061dbc134ddeba2285f58b5c4fb336a7943fba383b383c398ea0fde8e9b7e1"
+        },
+        {
+          "name": "default task result",
+          "control_hwnd": 131876,
+          "control_value": "Результат постачальника збережено: D:\\a\\_temp\\res14-native-ez6ovt3o\\preferences-accepted.txt. Записана вартість є оцінкою; постачальник не надав фактичного рахунку.",
+          "control_sha256": "8b792496c0eb5d7021a0abb66a92cd378b24d9ce19c6c7b44c8ae5f0b5230432"
+        },
+        {
+          "name": "connection Test result",
+          "control_hwnd": 131876,
+          "control_value": "Результат постачальника збережено: D:\\a\\_temp\\res14-native-ez6ovt3o\\connection-test-accepted.txt. Записана вартість є оцінкою; постачальник не надав фактичного рахунку.",
+          "control_sha256": "f0290e638ac9631eb52ab9e8b7f8c5ca2df2b0b7091108cda64d8f5eea4c378f"
+        }
+      ],
+      "added_stage_seconds": {
+        "preferences": 74.34399999999982,
+        "preferences_restore": 48.10900000000015,
+        "ocr": 56.297000000000025
+      },
+      "gui_seconds": 210.03099999999995,
+      "provider_requests": {
+        "core": 1,
+        "preferences_default": 1,
+        "connection_test": 1,
+        "restored_choices": 0,
+        "ocr": 2,
+        "remote_override_declined": 0,
+        "profile_import": 0
+      },
+      "captures": {
+        "connections": {
+          "wav_sha256": "8d4fb9d54649efcdf8fa9f6ce3071aa5bcbd22fb82022bee7aa471d5b49be1bb",
+          "audio_sha256": "525efbed4bf7f66bf01e3f6a5ccf3d5155f771ada1d06c522813e22f54616249",
+          "packet_count": 3035,
+          "captured_bytes": 11654400,
+          "capture_seconds": 30.375,
+          "signal_packets": 1804,
+          "nonzero_samples": 1584996,
+          "binding_status": "PASS"
+        },
+        "preferences": {
+          "wav_sha256": "6b0ef71d739928a9a6b68d3743cc451140e47be0600234736192746b19d30355",
+          "audio_sha256": "fa19b309fd662bbb322b3f810a993a12456b8de925b3e4c7b715eff51220ad9b",
+          "packet_count": 7418,
+          "captured_bytes": 28485120,
+          "capture_seconds": 74.20399999999995,
+          "signal_packets": 4221,
+          "nonzero_samples": 3683170,
+          "binding_status": "PASS"
+        },
+        "preferences_restore": {
+          "wav_sha256": "c15c1a2abf8b7d54dd89d8bc1488351d4a65f3cd306a396d37e07f9eceb0dcd8",
+          "audio_sha256": "c38b43742381cea3afc838e2c7d9ffd463d1fa273fcb3937f09c78c40be938e5",
+          "packet_count": 4795,
+          "captured_bytes": 18412800,
+          "capture_seconds": 47.968999999999824,
+          "signal_packets": 3046,
+          "nonzero_samples": 2697958,
+          "binding_status": "PASS"
+        },
+        "ocr": {
+          "wav_sha256": "67abad43979dbe7202397b989624626580865fbb6208881f29a859e73e1bca62",
+          "audio_sha256": "1451ebfab60c222883b3a33f67401c27c2e89b4f3bfcea166e07642061cc0ec9",
+          "packet_count": 5613,
+          "captured_bytes": 21553920,
+          "capture_seconds": 56.14099999999985,
+          "signal_packets": 2937,
+          "nonzero_samples": 2569748,
+          "binding_status": "PASS"
+        }
+      },
+      "source_preflight": {
+        "modules": 8,
+        "passed": 441,
+        "failed": 0,
+        "skipped": 0,
+        "subtests_passed": 53,
+        "suites": [
+          {
+            "path": "tests/ui/test_res14_connections_native_probe.py",
+            "passed": 78
+          },
+          {
+            "path": "tests/ui/test_native_res12_merge_journey.py",
+            "passed": 31
+          },
+          {
+            "path": "tests/ui/test_res14_provider_probe_receipt.py",
+            "passed": 184
+          },
+          {
+            "path": "tests/ui/test_native_provider_preferences_journey.py",
+            "passed": 44
+          },
+          {
+            "path": "tests/ui/test_native_provider_preference_recovery_journey.py",
+            "passed": 17
+          },
+          {
+            "path": "tests/ui/test_nvda_feed_integration.py",
+            "passed": 27
+          },
+          {
+            "path": "tests/ui/test_native_provider_ocr_journey.py",
+            "passed": 52
+          },
+          {
+            "path": "tests/ui/test_provider_connection_test.py",
+            "passed": 8
+          }
+        ]
+      },
+      "nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 1188,
+        "forced_termination": false,
+        "window_handle": 458820,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "owned_credential_cleanup": "PASS",
+      "application_build": "NOT_RUN",
+      "application_install": "NOT_RUN",
+      "real_model_inference": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "manual_listening": "NOT_RUN",
+      "owned_hwnd_per_edge_records": 184,
+      "other_accepted_balanced_directory_chord_edges": 20,
+      "completion_reader_timeout_seconds": 12,
+      "nvda_identity": {
+        "pid": 1188,
+        "nvda_version": "2026.3.2",
+        "synth": "espeak",
+        "voice": "uk",
+        "voice_language": "uk"
+      },
+      "helper_sha256": {
+        "host": "0cb172d2c5cf9031b7613c52660444f23248ce201e5413f84083cd254baa67b3",
+        "preferences": "298afac96a2e0128e7b2d5b0ea7457533d6aa7cdb21bbff3edc3fdfba095e7e5",
+        "preferences_restore": "2375e6249132edae792f379ba5e4f834dc0e2870dda52ab7d3e6d22a172de5a0",
+        "ocr": "888861ede523e0399b16e4da382fdbd7603f09518248464d19193936969525b3",
+        "nvda_reader": "de593da4ce40b964220d50d30ea2c6f5d4c1c26e81a7f3dd7157a32fa74dafa6",
+        "nvda_plugin": "5cd80e6da3b604378f7f25c7f7f7b9da9131a18bf45220a31ffe4d26330c0599",
+        "consent_observer": "53bc8bcd5de44afe39be2b65aba29ba5cd674e75d9c20446c8db67618e8823ec"
+      },
+      "preferences": {
+        "mode": "HYBRID",
+        "project": "library",
+        "default_no": true,
+        "additional_requests": 2,
+        "default_task_requests": 1,
+        "capability_schema": "carr-provider-capability/1",
+        "reopened": true,
+        "reopened_default_denied": true,
+        "task_disclosures": 3,
+        "task_override": {
+          "status": "PASS",
+          "saved_mode": "LOCAL_ONLY",
+          "selected_mode": "APPROVED_REMOTE",
+          "exact_profile_id": "native-remote-review",
+          "default_no": true,
+          "declined_unchanged": true,
+          "additional_requests": 0
+        },
+        "profile_import": {
+          "status": "PASS",
+          "fixture_initiation": "ProfileStore.export_profiles",
+          "default_no": true,
+          "declined_unchanged": true,
+          "accepted_fresh_profiles": 2,
+          "usable_credentials": false,
+          "approvals_imported": false,
+          "additional_requests": 0,
+          "fixture_sha256": "b0fc4f085c7f036e706848ab227cb156775558391023a15919d0d628359d5eb3"
+        },
+        "connection_test": {
+          "job_id": "5a5352473e4d4f6cb2d5f2d2db300903",
+          "operation_id": "0c9de77f21bf42fabdd2453b95da0c1f",
+          "request_sha256": "67521c949972b6b6fa603bd12030311f1f73b6b71af0d111077abb51cc521187",
+          "task_fingerprint": "63535d3eb31b9d363be640d70bc66d07648158d32e61bf2e8259ac8d689a469b",
+          "data_sha256": "ce4545c6e984d20edcf7baa9b258b491741f6661b9f1eebacff76ca4ad17d215",
+          "raw_sha256": "b0cc8bc14b4503cdfe17d2329ca7f698f563e81aaca9f821cb94003837094678",
+          "output_sha256": "89d2f797ba3333e0d7c94229e7966f3b53ed119e54f6a32738bb926067ec2010",
+          "completed_history": true,
+          "status": "PASS",
+          "default_no": true,
+          "declined_unchanged": true,
+          "additional_requests": 1,
+          "mode": "LOCAL_ONLY",
+          "selected_profile_id": "24a492756c144f5195944ea990a1e8fc",
+          "selected_profile_fingerprint": "e6279bc3119c720c0d66f15dc02b3bccaff95c6ef8b7262fe58d9882b0298373",
+          "review_sha256": "f538c465b48ba490f0f950f45fe3cb52533de15a6a15595b63ddafe71fd109a4",
+          "history_context_sha256": "d0d28d91e6a27c1f1fcf6568651e541e9073790deb67b6cc8c4058dc2c76a919",
+          "saved_preferences_unchanged": true,
+          "response_kind": "owned_synthetic_loopback",
+          "real_model_inference": "NOT_RUN"
+        }
+      },
+      "restored_choices": {
+        "default_no": true,
+        "cancelled_unchanged": true,
+        "final_no_unchanged": true,
+        "explicit_two_scope_rebind": true,
+        "additional_requests": 0,
+        "same_frame": true,
+        "result": {
+          "preferences_sha256": "e7caa4b730b865aa7406778e154a1059044e7b9e00ae4b49dc2755c350b70874",
+          "retained_sha256": "77a0d3e881764b8b4f264ee57e09027a6b4ea6bb0cd5186526c6e4ab31a8f4e4",
+          "current_profile_id": "372a0eea5c364c9ba638c221df6d17bf",
+          "current_profile_fingerprint": "2bb63659a0dcacf0182daf33e815d9081d5eff3f7b6ccf61a5fcb98e11775774",
+          "scopes": {
+            "library": "LOCAL_ONLY",
+            "fb55eb32cefa461cb542e469232b4c84": "HYBRID"
+          },
+          "source_and_backup_unchanged": true,
+          "original_text_exact": true,
+          "request_authority_created": false,
+          "credentials_restored": false
+        }
+      },
+      "ocr": {
+        "rights_no": true,
+        "data_no": true,
+        "output_file_cancel": true,
+        "additional_requests": 2,
+        "empty_result": true,
+        "source_unchanged": true,
+        "source_sha256": "7f74252b6c4105cd80e5892043ffbb3950727f1da7e65d6dc3a7589e7af97888",
+        "source_bytes": 76,
+        "results": [
+          {
+            "operation_id": "054fb330f38a4d0f88449d4c120c55b1",
+            "job_id": "7c785ebf7c74421c8864dc18468d2001",
+            "request_sha256": "e0da21dd203211f50a92ba3900779bd5bf58969494b58347db774223a3fc5e56",
+            "raw_sha256": "935db8b09517ab62e9ffd53b00cbc43834109471b74ab95e9ec0a8af2c551e4e",
+            "output_sha256": "1f56c7796b2a78fbbe30ccef319bad6c275acdf1eb054441df6789fd5565fd50",
+            "output_bytes": 64,
+            "output_utf8": "Controlled image derivative.\nУкраїнський рядок.\n",
+            "billed_cost": "unknown"
+          },
+          {
+            "operation_id": "c404a8475d2e43fda512420779d7a42b",
+            "job_id": "afbf4d044f494c53afa605dc3582d966",
+            "request_sha256": "e0da21dd203211f50a92ba3900779bd5bf58969494b58347db774223a3fc5e56",
+            "raw_sha256": "d8c928f28915185fc084169487cbcf979e08b9632b3899b2c0d653965f86291c",
+            "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "output_bytes": 0,
+            "output_utf8": "",
+            "billed_cost": "unknown"
+          }
+        ],
+        "wire_sha256": [
+          "dd0dcae4f94d04cc317da9db9ce57adbd6d7d2bcae6f9689274c485785376125",
+          "dd0dcae4f94d04cc317da9db9ce57adbd6d7d2bcae6f9689274c485785376125"
+        ],
+        "hash_semantics": "Wire request SHA-256 hashes the HTTP JSON bytes; retained request_sha256 binds the canonical image/profile request fingerprint. Both were independently recomputed; they intentionally differ."
+      }
+    }
+  },
+  "selected": {
+    "en": {
+      "status": "PASS",
+      "artifact_sha256": "2a0384d40f693a59a564afdd2246bbd6276734cdc0b4bab4c6697ef7996a28ed",
+      "result_sha256": "9bfeaeaac29c6971565d93d09156988ae8c077526c6de3425a7f1f098b73c3e2",
+      "checks": 232,
+      "keyboard_actions": 154,
+      "loaded_source_hashes_verified": 299,
+      "namespace_packages": 11,
+      "raw_events": 424,
+      "owned_consent_observations": 4,
+      "generated_text_observations": 4,
+      "accepted_requests": [
+        "GET /languages",
+        "POST /translate"
+      ],
+      "refusal": {
+        "stage": "current-profile-admission",
+        "observed_status": "Choose an explicit Google or local translation profile in AI/API connections.",
+        "status_hwnd": 197434,
+        "current_profiles": 0,
+        "queued_ledger_entries": 0
+      },
+      "unchanged_export_payloads": 6,
+      "provenance_transition": {
+        "decoded_receipt_evidence": {
+          "before": [
+            "ledger-bound"
+          ],
+          "after": [
+            "checkpoint-only"
+          ]
+        }
+      },
+      "nvda": "GENERATED_TEXT_PASS",
+      "audio_synthesis": "NOT_RUN",
+      "real_model_inference": "NOT_RUN"
+    },
+    "uk": {
+      "status": "PASS",
+      "artifact_sha256": "082e5ea63551259c855d781c68571154ba2417059d4931908cb7384372685357",
+      "result_sha256": "a3d83aca5d94031624ce13cd1f589059f5facdcaf8537972d5d4e13c40270c4f",
+      "checks": 232,
+      "keyboard_actions": 154,
+      "loaded_source_hashes_verified": 299,
+      "namespace_packages": 11,
+      "raw_events": 429,
+      "owned_consent_observations": 4,
+      "generated_text_observations": 4,
+      "accepted_requests": [
+        "GET /languages",
+        "POST /translate"
+      ],
+      "refusal": {
+        "stage": "current-profile-admission",
+        "observed_status": "Виберіть конкретний профіль Google або локального перекладача в підключеннях ШІ/API.",
+        "status_hwnd": 197470,
+        "current_profiles": 0,
+        "queued_ledger_entries": 0
+      },
+      "unchanged_export_payloads": 6,
+      "provenance_transition": {
+        "decoded_receipt_evidence": {
+          "before": [
+            "ledger-bound"
+          ],
+          "after": [
+            "checkpoint-only"
+          ]
+        }
+      },
+      "nvda": "GENERATED_TEXT_PASS",
+      "audio_synthesis": "NOT_RUN",
+      "real_model_inference": "NOT_RUN"
+    }
+  },
+  "preserved_prior_outcome": {
+    "commit": "ba9f0e7d8aa2115efd4f289bf8fe98a0f663a5be",
+    "run": 48352684984,
+    "EN": "FAIL before added journeys",
+    "UK": "FAIL before added journeys",
+    "first_failure": "NVDA announces actual local provider output",
+    "completed_control_value": "NOT_CAPTURED"
+  },
+  "schema": "plan7-common-provider-native-primary-review/1",
+  "reviewer": "provider_route independent source and primary artifact review",
+  "reviewed_utc": "2026-12-09",
+  "shared_workflow": {
+    "run_id": 48356398720,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48356398720",
+    "event": "push",
+    "jobs": {
+      "en": 148490684059,
+      "uk": 148490683490
+    },
+    "artifact_ids": {
+      "en": 16311406702,
+      "uk": 16311152411
+    },
+    "conclusion": "success"
+  },
+  "selected_workflow": {
+    "run_id": 48356410905,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48356410905",
+    "event": "pull_request",
+    "native_jobs": {
+      "en": 148490724468,
+      "uk": 148490724512
+    },
+    "source_jobs": {
+      "ubuntu-24.04": 148490723754,
+      "windows-2022": 148490724321
+    },
+    "artifact_ids": {
+      "en": 16311645613,
+      "uk": 16310701925
+    },
+    "all_four_jobs": "success"
+  },
+  "handoff": {
+    "status": "PASS",
+    "run": 48356411162,
+    "job": 148490725035,
+    "artifact": 16312340201,
+    "source_commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+    "source_tree": "a094c948d9354675c4d192a889132d9d907fc84d",
+    "source_modules_exact": 81,
+    "namespace_entries": 9,
+    "probe_sha256": "53cc59896776126eef16077aa2690eb6d2174d8bdce5b221a80351939527df66",
+    "progress_events": 89,
+    "progress_sha256": "36bb86d6a8a2e49ec1403e8b4a1cd52be297d04e5ab2f0110e79bfb05aee2842",
+    "result_sha256": "e604ad48306dbfd08d724a455940b419447626a1fb28bd69550c4412708dd060",
+    "last_stage": "qualification_complete",
+    "cases": 8,
+    "zero_provider_transport": 0,
+    "input_method": "programmatic native selection and button events",
+    "artifact_sha256": "258a3adc84af2177fdbc183fb058dfa447c8fd218fa1219cb1ef77437b0d47bb",
+    "workflow_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48356411162",
+    "event": "pull_request",
+    "linux_job": 148490724665,
+    "both_jobs": "success",
+    "nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN"
+  },
+  "scope": {
+    "shared": "Native wx foreground emulated keyboard, selected owned synthetic provider, native credential roundtrip, full result-status control readback through actual NVDA eSpeak, exact causal consent text, profile defaults/import/task-mode override/refusal, real Test review/refusal/one request/history, explicit restored two-scope rebind, OCR rights/data/output-cancel/nonempty/empty controlled results, owned WASAPI capture and cleanup.",
+    "selected": "Actual foreground native keyboard and NVDA generated text with silence synth; two ordered local profiles, exact second-profile handoff, discovery/text No/Yes, one text request, six unchanged derivative payloads and truthful ledger-bound to checkpoint-only provenance transition, current-profile restored refusal.",
+    "handoff": "Actual native wx selection/button events, EN/UK unchanged/changed/removed/library_changed after modal retirement, zero transport. This is separate from NVDA/keyboard proof.",
+    "limits": [
+      "Source execution only: application build and installation NOT_RUN.",
+      "Synthetic numeric-loopback fixtures: real model inference, vendor/network quality and paid remote usage NOT_RUN.",
+      "Physical keyboard and human listening NOT_RUN.",
+      "WASAPI capture does not independently establish a human hearing or speaker/process identity claim.",
+      "Historical ba9 native EN/UK remains FAIL; corrected 02e is separately accepted."
+    ]
+  },
+  "control_recommendation": "Accept these exact provider-native scopes on 02e/a094 and carry only through explicit current source comparison; no additional native run is requested by this review. Root retains whole original Plan7 control and non-provider acceptance.",
+  "identical_shared_loaded_source_modules": 304,
+  "common_shared_loaded_source_module_sha256": {
+    "bootstrap": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930",
+    "carr_library.offline_policy": "d185c588089aa04d102cc1e7e416723f1bc0defb3e3e21ea2b1d6f3c10162e3a",
+    "carr_library": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25",
+    "carr_library.native_file_metadata": "72fe4a63c0f45ae6917d1fd278f22b896fd5f2fcfc70934195802f18419d386b",
+    "carr_library.catalog._filetype.base": "76fbea563b92ab0b5b876ab23fb42799e594594b1fac7c09feb384809983419f",
+    "carr_library.catalog._filetype.archive": "2be41e49c62fb03c9e615c77f6f4ba32b545f850a65cdc884e347e2e8f65e0b3",
+    "carr_library.catalog.office_archive": "bec65582161ee463f2472f1216d98c8241b3e38660ae5f2c0078d5f30f36ad6b",
+    "carr_library.catalog.intake": "8e36c232bafb52a46b60cb521b033f30cfe28cb7babbfc01e6987ec0f8e14d72",
+    "carr_library.catalog.membership": "ba7794fded1d551c9c2fbaada7910ef122cde23d58f8acab9cbeec06dd051bc0",
+    "carr_library.catalog.read_views": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746",
+    "carr_library.catalog.registration": "d51ace5a5feba65b426ea9a2820e0f3ea852acb256b7dead1b5dabc983eb27a1",
+    "carr_library.citations.anchors": "0b006fcfaa1e0d70b5ba61f2a31a1dcf68e6597b306e0c80bd15d0362ce00535",
+    "carr_library.citations.historical": "8c07b12a41a4189519dc786aa8f007e06ba5da6fcf11b54ccc4dbc11cb753b90",
+    "carr_library.citations.text_attestation": "875c9adba171156ebd8c6c8ef6a06425c3f75febac420c3ae51998d9aa1d2192",
+    "carr_library.citations.pdf_review_attestation": "adcd3a922a218e9aa4bf7aaebc1331bef5322f807383c37dced26dafbdbe14fd",
+    "carr_library.citations.printed_label_attestation": "1b110ae47e19137045556285f2e9925696913abeb04b1e2817005fd1925bea7c",
+    "carr_library.extract.pinned_tessdata": "7d249256f8912fa8778dc008999d593b6fc37baf544b3956b621827e85e8c273",
+    "carr_library.audio": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f",
+    "carr_library.audio.paths": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308",
+    "carr_library.audio.jobs": "68867fcc835d0390ea6130269bd796689066041a4f6ebaf5e7c11d86d741c45d",
+    "carr_library.extract.ocr_languages": "8b967c15d0c69fa2ce7221e05ca7000095d6cba2febd82fdb4ae615277df28b3",
+    "carr_library.extract.ocr_runtime": "ae66e7aa566ff89410a34db4781a003b6c866a713167cae6b87f29baae5bd6b8",
+    "carr_library.extract.ocr_process": "9f7142d85bb8214a1e3c62bcbdab4e1cbc91a851b468e980d52bbd357860431e",
+    "carr_library.installation_lease": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a",
+    "carr_library.extract.ocr_model_catalog": "2f5d7660f7aeeb8c73f5d0a92aacfac0e81374389c0b84c99eb81c53c002ac0a",
+    "carr_library.extract.language_manager": "3abd63da47ce1d9dfce31fb782de9467566db490d0bddf25554f5389a7f38b5f",
+    "carr_library.extract.page_ocr": "922be61b5c9174d7cc17717eed269db131f4d020ea6e59982beb42a622a2d7a6",
+    "carr_library.storage.research_schema": "6aa83f731b3b85fa5da69b3edf4df410cea74ed1970d3d993e09dd9361567e90",
+    "carr_library.storage.academic_schema": "c3fcb4b45678264ab1d1863dda974cb1fc7ef95c05158f5bd6ffbbe40a2b02c0",
+    "carr_library.storage.revisions": "21fc15783f696950fd17112a0e67044142e6877d17f454ab0d4787658866f130",
+    "bootstrap.vendor": "8f17e00a2c1af36780350b8fc4e599391d0f3b1d0b602526175a90fb303b7858",
+    "bootstrap.vendor.cairn_extractors": "5cfe4d235642e2dc5d0560660168817947750552a1a536f00aaefb9a356ec23f",
+    "bootstrap.vendor.cairn_extractors.hasher": "819a0f42a2d526734637316532aad16313156b970a3ee7590093e6031dbec46b",
+    "carr_library.ingest.publication_settlement": "46ee504fd24302997cfe73601f9bb74c3f74a19c522032e48ef805d8571b1618",
+    "carr_library.ingest.pipeline": "92baefff808a6f155bf6ba7cdd2affa11539b60bdf7cf7151f1a4d0a5710c0e9",
+    "carr_library.extract.document_formats": "ef8b90ba1a56f124cd859c1994b6db5415dc01e06d7d4281d944b396c1375b9c",
+    "carr_library.ingest.retained_assets": "a9e4ee824114981326021579d8874ea739b2f616b3e2caec1fa35aa202ea9bc7",
+    "carr_library.ingest.writer_guard": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692",
+    "carr_library.reader.context": "a0f5c24d1f67348c93eb95851d839cdc79a41450b8195ae67b1819f5c0c031e9",
+    "carr_library.research.topic_tree": "9a34f4c1369011c19db7f272361b5c7f840011331e0b0dc97fc1043d7f7748a7",
+    "carr_library.research.evidence_export": "8aba067ef6fdd524fef0d53c0505b4d1f2e2d226fbc7bf3dc51fd7c19715e889",
+    "carr_library.research.anchored_export": "f0ce576d445353d5e8bed658ff956da8d3d11435f3e7ee4852e40fe38e7832cf",
+    "carr_library.research.span_snapshot": "4ed32634c1e2a2ba52a0afcfbd81baa9dfc75fc0207ff0c184a78d2bdec20f73",
+    "carr_library.research.saved_evidence": "8313862ee8d7d17c906feaf131ba990e8332129af94ee1d476ca9a28c32b9407",
+    "carr_library.research.topic_search": "989bce141cd2d19bfc95d41f5ff74ba6db0cb18cc9f0b60da10f7ad779feb085",
+    "carr_library.research.saved_topic_query": "7dab20027b312c8d9413c76b92816f83737cb616e780f56dab09fa12c032dd9e",
+    "carr_library.search.ranking": "de72e575d02a974bebe8dea1b5598168306f0f4c9b33e96b044383758e13d5d2",
+    "carr_library.search.thematic": "114dea3b7d45d88d95ad12f17628a1f13af4df43132e9768a64fe7e66c8324c7",
+    "carr_library.search.literal": "1d02402483b66ea619998ccb1fccf5a69967a2e123e97f21811d6e1e811c2fbf",
+    "carr_library.data_paths": "e7136a7538df7b3549c87ab1b2a260dee9677c9e4073f3d0d399dea0ced285c1",
+    "carr_library.application": "767f3cf1e1671346287f1c2ab87240f4fde4f1b591a21b3bd5550ef66713a26b",
+    "carr_library.provider_audio": "407a18a32b371170b88069a50323ae1e58cdf20fdd78ea60e00e6aaf9755210f",
+    "carr_library.security": "389f550afdf98ef55194cefa91b815f82b6fc21475bb4a0a1080ffbed1d8d32f",
+    "carr_library.security._files": "254d4aadd7aa20ad178b7efee91b17b129007398c2125acb5ebe7b6c8d6ca154",
+    "carr_library.provider_ocr": "3abd8f03a7ab39f64641318daeb53a2ef8672bfb37100260ca4c376224c3d9ae",
+    "carr_library.providers": "bdcd44d0d46f294fe5d9821b202b83ea0287656a5318390db4ebbd66a6dd297d",
+    "carr_library.ui": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "carr_library.research.export_file": "090a8dbf754abfd8d1e572fbc19990449dcfedfc9e972cf0e9ee9def9d0929d3",
+    "carr_library.ui.progress_labels": "2732134baac8c288c90cce5912595e5a49e44a7d896bd2ab61ad987f2a4ccd05",
+    "carr_library.ui.studio_dialog_language": "08fc1f377df7ec65425db569c6e4928f5bbf8ff1acdf7d969a9e20d668525f3b",
+    "carr_library.ui.export_destination": "c7070aec9ef76a84c9b6b556f41e9ce07a83c5b2ee8a58c0e43162cdb0429952",
+    "carr_library.ingest.streamed_text": "3addaf5a07747285e0f3be60785c7b2ae01462b76f0ef0cbf94e2d11cdaf8f84",
+    "carr_library.reader.source_file": "38854d62307c58be91c97a346f31a0247194444ba99d1025bcd1fb6ad654188c",
+    "carr_library.ui.source_launch": "8c2e87eee3a0e0437ac8518f98f1219affd4cbfea8412a6fc954bd59939dc92d",
+    "carr_library.citations.csl": "daa1e3f88db3a61b1617fe20f81268f7e3c01a20850255d9e34c8531ba190199",
+    "carr_library.ui._vendor.wx_grid": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "carr_library.ui._vendor.wx_grid.model": "4641a35dcaf106cf5b4b14ca5be0fe6091a57e79c98c1d2f138c052f42911ace",
+    "carr_library.ui.search_labels": "72fb8d647e42d907d69117c6f74097b8dc9c43892064ff62398ced61c813fb8c",
+    "carr_library.ui.search_model": "4ea39bcc46e384b259affde54fc31439856c033d8c7681e9c76ccd11d1486c73",
+    "carr_library.ui._vendor.wx_grid.grid": "a882fbd283b30b20b139fe2e6ce7ef42f67dbabad57f9fa2f53109f4b04756ff",
+    "carr_library.ui.search_panel": "10b0c754a1feea34cd7bcfbe5511c40e01fb26baf4bd26545ad0fec937c6472a",
+    "carr_library.ui.page_context_dialog": "2c344e9eb9c7dd86b916ff851a5d57d5870c3985f0c070115cdb1882239fafd6",
+    "carr_library.ui.paged_search_panel": "57920f7e170dd43621245b856df8e60ce0519626a471da4a39db610a3aaf4db9",
+    "carr_library.ui.catalog_panel": "9782ca4502fcd9ee649ff8e9a14a550f0ed4b99829c3aec447fe475ea087e70e",
+    "carr_library.ui.topic_panel": "ff2d8a739a8dc969bb3d856ec9eeef60dc859fa18adc0bb4b63cb06bec833ed3",
+    "carr_library.ui.evidence_panel": "fd4896a3cfec1555129a85a76e4f64a854bc3c4ed33c1a467b42fd899b1c1b28",
+    "carr_library.ui.scope_bindings": "f49c59508a7f08df4b4e8d9b898992fd1200386223cddf18a1f9c95fc96e06f8",
+    "carr_library.ui.workspace_shell": "f07253c61af0b45d6ea47ae288ec4e03a3d6f62f6c15b745b7d2bd2a7c08681a",
+    "carr_library.ui.catalog_metadata_dialog": "5c685114241e00b16021a266f7239541d30a9abaf7b69c11c100401f67eba11f",
+    "carr_library.ui.catalog_tools_dialog": "1c8f6571248c879f58faa08d50d62c7843a04f34060235dd9f6769523c5d48ce",
+    "carr_library.ui.desktop_evidence_panel": "1763f84f311da3c38ba3f9539416d9eb30b8af075a0384cc62b5c305ae8435ca",
+    "carr_library.ui.research_actions": "62bc382ce10927936e164c3ebca13cb3c6e2dc4ca540e13ca1e65034e1a6bbdc",
+    "carr_library.ui.source_review": "f383f47ce12a8cd2caab657f33494322d9242ec7ef10a0b9d0cda0384b664185",
+    "carr_library.research._vendor_rispy.config": "ea3484cac636d44c03f7f9e5177bc90565b237c156166adecbaeca3eb6a79f73",
+    "carr_library.catalog._rispy_parser": "3d4f950a14c6830ff9eda9dbafc7cad91bb1814703b07dc4d0251e623bdd551d",
+    "carr_library.catalog.ris_preview": "9ecfa50652d157722063b2668229a521471990d47e772a1c2e3efe7b829320cf",
+    "carr_library.catalog.reference_exchange": "8e39d888998cebf4811f3e1215e07514d7f7ca696cdce0dd33cc6b4af1129cdf",
+    "carr_library.ui.academic_actions": "1077adc06649a1eedc3df126c739bcf641dd7bc0eb4c3fd19e925bd64be2ddd3",
+    "carr_library.ui.notebook_search": "e33db7cdad41674251e6f2d68d35d7b7df4cd56b805de297523afe247610782d",
+    "carr_library.research.topic_literature_matrix": "5ca49d0bf68dbaba32e3a9569fe27aa5da07fd708715659dbf2cbc04e8f2f7cd",
+    "carr_library.research.outline_export": "44c9791cce5b0dbcf3b17f17899eea56a1eb3d28697df57aecd613b2c275e11c",
+    "carr_library.ui.literature_matrix": "70bfc59f6b082c3acd864882e353841ccde7a768797e40e40abfdf9f8e8f43a5",
+    "carr_library.ui.academic_tools": "35577518430e8062d1244b7c4887144c9f509afa708be4a677a8c816de516d40",
+    "carr_library.reader.reading_state": "1b891e02bf988f5ee7328b72d7e116fb9d84a3b86fba473e6cea67207d6058de",
+    "carr_library.reader.reading_desk": "43f96cce389a371cb2d7af694ad4c46525e2847335e0a79208391bb7e85ae15b",
+    "carr_library.ui.reader_labels": "f290c02d1416ccd01e180a3b14972ccaab24f8ffb8dae126e2d850b28ccf0bb5",
+    "carr_library.ui.reading_desk": "b34b8ea2c315fcb4c5cb8b93b6633f97b15341c57b00b19442a182a961f2e8e4",
+    "carr_library.catalog.insights": "fa7a5b5c238aac74043fb3eaa7596f6495ad7bdb4fe75cf6fcf394b127f6b786",
+    "carr_library.ui.catalog_insights_actions": "e3ddb33734f4f824e4352a0e95690e90b8f377f53e08ad21688ab5fd93088ed0",
+    "carr_library.extract.epub_ordered": "61d1e23bf795b93e1c0e81db69c0a706f9d7543f0b0edcda1e4872385019208b",
+    "carr_library.reader.ebook": "762ddc70867cddb5678789d03d21022b4a8771a768ce40add215acaabed15591",
+    "carr_library.reader.ebook_contents": "775090289588bbad23a4a1ec6700da5874e1596529e0b5826fc99caae047234d",
+    "carr_library.ui.ebook_locale": "a83337c151896da6bafc6118d14ef9db85ee866295675437c14942b6b14488ec",
+    "carr_library.ui.ebook_model": "f0388e505baa9e7109720f2fac96f4a5e832d8486c65d3c0946e9cec4b0bb461",
+    "carr_library.ui.ebook_dialog": "aea57d98abbd24cd191a4f2d0199800a81b808fe6e908e5d767ca472c9d11686",
+    "carr_library.ui.ebook_reader": "fa5e1bfb9aff2ca3625805ba6d8c9d4e2c3a9f9331ba1b6a7e589a0b12803f44",
+    "carr_library.ui.ebook_actions": "35d8ecec3bee5bbd336329593e00a4961695c4556b33ff0ffa63003be15f4af7",
+    "carr_library.audio.loudness_measurement": "16543fe732e79e14131da48235fb4cbe0e4fc703713214e42ba685dd1f3422c6",
+    "carr_library.audio.models": "0f76b820e480eb7a5802670230becd08fde133ae8f5280cd0f0f240cc5321888",
+    "carr_library.audio.mp3_gapless": "5e9b6854826e8fad2218aed21b748cd335f1119af1abbe0d37aacf1fa826dfe3",
+    "carr_library.audio.pcm_peak": "793aa334d5a7c53a8755312564388123afb269eb2c8f4894960d1debca079b63",
+    "carr_library.audio.capture_types": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb",
+    "carr_library.audio.capture_process": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d",
+    "carr_library.audio.ffmpeg": "fecd5e1f385927a6190da27b6bbc58c84e8ed919854243c36a09c0e1b89a57bd",
+    "carr_library.audio.model_manifest": "df9fbdaf07da5b7265555b894404318e4938e7a928a5b4f1f985b3932dd1d9d4",
+    "carr_library.audio.playback": "5bbe15c39c0aadf1d43db38f4bc45a06f0cc9352e7632ae3002ba540f6cd1b23",
+    "carr_library.audio.player": "add71d0aa3340cba13255ff6c5c02f92b11b6b96b788ac20dea3c22a35ee96e6",
+    "carr_library.operations.models": "35fe34c16dbcfb3b5764c0f537c6152d3bb145ad0304b53917e8e8a75a2198e6",
+    "carr_library.operations._state": "1646abc27c420bcff9d6e1c2d94a6baabd1317aebd602dd5c0835e93b51d2157",
+    "carr_library.operations._locks": "019b85d516446f1ffab0e3f743d8dfb78ccaec825ff18262d908e9d6ee8a9e7a",
+    "carr_library.operations.broker": "d794c68b115d185e04ca40490c24c63cfdd7bda8cabf8aad5539835ccec615ab",
+    "carr_library.operations.facade": "72c0af4ce17ad0f723a400ce2943ba1ee81157953eb11d19849ca04d13feebcd",
+    "carr_library.operations": "ebdea3c82f21127155b3be7f6823ff75292644e9abd93857cff7660543c80bf7",
+    "carr_library.audio.runtime": "f9febdfd4d2850ca62507b5b58ee1a6c66e5064b01da3b99d067478793eb565b",
+    "carr_library.audio.playback_processing": "fe785d1e35795c18665fe0c33f1f36ff2842708aa498b97748913f673d382f07",
+    "carr_library.audio.publishing": "e7ef118c213477f3df11332445c9269b35ce6e560fab86a61e7ba6ab275f5fc3",
+    "carr_library.audio.daisy": "cd4caf7679d878ad1acbae6791b5293bbe3a5205ae8606f76a38fa2a452b8bf0",
+    "carr_library.reader.media_overlay": "53b5bb70f8df3830b49f9f3f0ffaa3384602f94834863f544736eb69337ad091",
+    "carr_library.backup_files": "9ce3c55a88055a28a723ab9b99c52993463fa6c92972e3357aec0f325a64c8e0",
+    "carr_library.reader.publication_state": "b98254d80a20da3318e17be461bf3a72e45cfe7d324e6e25467772e8d18a0815",
+    "carr_library.ui.publication_labels": "4f2176cb7d33aa6a49f3b53fa0b3b64876aff19b5ff7aa78edf9ca461ce26eb1",
+    "carr_library.ui.media_overlay_dialog": "a6eaad1ded465679ce5c426e2c5b4b6e96fd6d686124b4c5ace76b34a43a43f6",
+    "carr_library.search.federated": "59948cc8c14588613b9bb8adf2a53bdc90477f7587fd73340e40bfc10fcda38b",
+    "carr_library.ui.federated_search": "523e9be011b82a674410a8730c6bc03b6b20be7cc5a69e5d71d6daef008c18dc",
+    "carr_library.research.query_manager": "f92ef0c3a354499cac438a6012eaca74eb5d2d17bc0c6e41a5418e3d08ab03ca",
+    "carr_library.ui.saved_search_labels": "01aa9237ddcf3e7192267c80aa62660244cf376ddfc67730041f0a0a47edcd7c",
+    "carr_library.ui.query_manager": "b7c51f839f8f97217d265d28f0dd27a8a506fb69d9352282caa5eaff4ebecb02",
+    "carr_library.reader.narration_text": "24688a902d2a41e1572577882b0681351b19812923e4a7056946ef2cbfd23b18",
+    "carr_library.ui.studio_labels": "a096702087d0d9fc10d833196b46fa5cec16d2b26929c1ad65c0d33af489c92e",
+    "carr_library.audio.managed": "a762af041e98ff027eb9c74bde7dd1a0f064dc5fda0daec017cade9de2de0d48",
+    "carr_library.audio.studio_document": "9856e73d4a7d3af6a5bb0931891f8349ff4167c27ee14bce887f17e2e2225414",
+    "carr_library.ui.audio_studio": "b3775d35c5feead2432f594f5fa9ec2bcd2bd01bbf2b7d2f9d928b4dbd37bc90",
+    "carr_library.reader.legacy_reading": "026fb717301f432339ee0bcbdcce667a1326cd3b0c9e5c1560143b4d9d4fad11",
+    "carr_library.reader._capture_original": "28ed744d71ff8fe4eaa9a2e12a6056ceda16364c78603c5ff232244192dc1d19",
+    "carr_library.reader.book_source": "a506dbf9cc7b7a4522d87f8e1e7ae35d9730676772386d9977eedaa4c48b3230",
+    "carr_library.audio.book_plan": "5d8063e4ecfdd3c8c53c1cb8e063727c9d87f23237cefea82e8897bb6d7de756",
+    "carr_library.audio.book_batch": "bf9b64d7615b1483e2c9286540063e9a480107c0d970d820a80818dcc940d030",
+    "carr_library.audio.book_store": "fab45276aecf48e3b51dd4c4a8208db43a16781e46c754bfb6c23015ed232c07",
+    "carr_library.audio.dordiai_discovery": "80e0570a277eb7002c1b72bec019fc998034ef73241d8264f41a5dc7431f0759",
+    "carr_library.audio.dordiai_worker": "d9e0185a935e38cc2e41803e10642e1714ded4a89070241123b0c1127f5aaa13",
+    "carr_library.audio.engines": "327b79b99158e83f969086c0c05c327d8419fa779fb67d61c9638482f00b33a9",
+    "carr_library.audio.export_measurement": "ead1808fb94107a469c875db21f7037106ae4a1a05daca3290a2c9e5fe8c53e1",
+    "carr_library.audio.peak_guard": "115500f0aa477e4c7c7cbe52a5d17c7921a46a4a2130cad8f2a246fab592d0f4",
+    "carr_library.audio.media_types": "0cf95d4c1aff1e4886179d73aba365100eb09667f0ef3e67f8eb8227d6af36e9",
+    "carr_library.audio.media_worker": "af2f704f613575fd3f7dd588c1493c623d0b38afaa6c96c855d4be8ee0aa619a",
+    "carr_library.audio.media_conversion": "669cc49b240eeff9b8943a9d85645635334f99a22d9a88420ca8d5fee4a5b8df",
+    "carr_library.audio.production_markers": "54d6d9833c6fa53e95a8c4ffae371178a56d43516c1dfa93f251677991dc1c8c",
+    "carr_library.audio.production": "135e9e18ad8b10b4961c3f07ae7f09b1a6c3094b6a6574ca4d30eb2fc3fbf894",
+    "carr_library.audio.book_export": "97c011d51b8efa85f7ce2bd042e20ddaea0d235ac27c5453a30ed1776a1dd600",
+    "carr_library.audio.book_audio": "2a5849e1af69496193519ad61dbfecdbd226f426540a029844ff4f4a4ccd3f12",
+    "carr_library.ui.book_batch_dialog": "b8f685ee88cdd23f52de398a9eda014f745862110e412ac1476a72ffd9c173b4",
+    "carr_library.audio.recording": "648b3a9d384de56b2f8aa561c2acab51b8a3795d02fd411882b0ddfda4d21cf3",
+    "carr_library.progress": "0205d2ef06f0b26def5dd20410f5869d908af2cfcb4b0935b9941a977bca43b4",
+    "carr_library.progress_audio": "28f485dcfeb663327c0183a30a2b7bd3a7f21ab9b6ededfd3621182924ec515f",
+    "carr_library.ui.operation_progress": "066aa01e652708ef8c1dcbf5ddc9e583ef755c2983045ea9da824bdbf26624a5",
+    "carr_library.ui.recording_labels": "168dbb436704575250c7f9046f8522b97e5833d7c80ee12355d12daac457bcf2",
+    "carr_library.ui.recording_dialog": "0021495a183f1bdef5057790e97f9e1a037fd6e58871573106d1f89927dffff2",
+    "carr_library.provider_preferences": "950bbdb6ce2c79b042485d5118b41c2ce8177b4ddf68c96917e6c7bfe4bb7ef8",
+    "carr_library.provider_capabilities": "e3d302b12d1adb6f267eb7193bfc4a41e1f2fc64b463ffb0b69175fe8938a9dc",
+    "carr_library.ui.provider_ocr_labels": "7fd1d5c8413b094aa32c688db4d48fc48f6bfbdd7ab540ff53262fd488563480",
+    "carr_library.ui.api_connection_labels": "73be50c6bbe31a1c8a7c54552deb1ff6795780f0eb167aaffac24814b2e19a70",
+    "carr_library.ui.api_connections": "c48430542be10cfe0df220c38c81bb445483d969f9d09960cd2ad6de78d1b077",
+    "carr_library.ui.acquisition_labels": "36f23156b9d3d161f0023d85a24e7d693aaaaba1c0f0f425e031a76151fbc500",
+    "carr_library.ui.acquisition_dialog": "2447b8bf95c1e96d140ed50304f45ac82e0c40bb8bc5fc2fea64f7975c5a653d",
+    "carr_library.ui.assistant_dialog": "9aac7ba81648ec6f61619406cc4ed4b098f7c843bbfd7088be5bd806ad960d94",
+    "carr_library.ui.portable_sync": "d31343eeed0fed10e963963ec658c6ee04401e6b4e6b7941615be8a523688c70",
+    "carr_library.ingest.restore": "d5c32b90c6abb1b516bb61a737c46563f109e8c05b271c97b12847ddcbbedb6d",
+    "carr_library.ingest.bundle": "2a277135bf517dcd63b954e883ddb28a443232da2dc10db902aaf5bf6e2b2008",
+    "carr_library.ingest.catalog_asset_copy": "6bf2c048b25176dda254f6ff53fb84d5854b4a11ebbd0cc404273dc6b18208c0",
+    "carr_library.backup_merge_history": "7ed23f34d3a57ff394913b0aee167665e5dc1a9b0e9c41cc175f94dbacc0c0ee",
+    "carr_library.backup_capacity": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5",
+    "carr_library.audio.cleanup": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e",
+    "carr_library.audio.voice_profiles": "84b0b0be014f2c493675c5d47b617b17f12d0eed9ba2f2995092a3f4044f2132",
+    "carr_library.audio.voice_profile_backup": "b3333e729f241d6fb837ad1cb2ec8f3b6772f2410ffaa6b7c99cb50114c49725",
+    "carr_library.backup_legacy_state": "48653ac2d6ae93bc887bd8ef00e8e6da9de284d5ebb8f4e0f82c8b9c4dbf45e8",
+    "carr_library.audio.legacy_playlist_state": "954adc6fe50385a36ae58df0de9b7b1fa22164e1786f29a28445d60f1c015f38",
+    "carr_library.backup_historical": "860658622ea83a6d5aa7f77d856ac50a3ebb81c718ca20f28216caa261da63fa",
+    "carr_library.legacy_transcription_values": "55503ace0d026b6b1017017d56b6668c94fb21ca33db9f0147849f224518da81",
+    "carr_library.legacy_transcription_schema": "2e51774766e81d9396bd6d55a6dec48365a665753551f3150bb0575e7df895b4",
+    "carr_library.legacy_transcription": "72d8794c577e02a5ff9680ea7776f2ccca778514911ca0ee45b1846130e6ac54",
+    "carr_library.operations.policy_backup": "7a5b9098bfbd1c8f23c69f9df45353ccb839dcea711c388dcd6e91cd7cc72e4c",
+    "carr_library.audio.recording_backup": "5e58a2ddd77c189f71e790bc00bc5e540bdc3a67012b4fc3eb432c5a98cc28b4",
+    "carr_library.audio.media_backup": "a17ea3b8ebb88cef27c6bf59dae64bec80a5b37444a236453dfe442d87525b62",
+    "carr_library.provider_history": "36b3187a68784a78b055004e62f512afff18bce125948379f990ae66ceb54d83",
+    "carr_library.provider_jobs": "065a5ada0631f9def32d25dad10c877b89dfb5f4622e22677d63b69a79478fca",
+    "carr_library.provider_job_backup": "1cbaf53a06fd2c3b13cc7057e41072eeb223daf752ce90976996039273012654",
+    "carr_library.storage.schema_identity": "1b695fe4e8601897d40d50b451854f0963913976b20d90726a7c7a6e161abbf0",
+    "carr_library.reader.appearance": "b157f77a420bb0640f319751378108673f77024ca00d9382d32db69f21e2b4c2",
+    "carr_library.operations.admission": "523a283dd3f5d6aa7ebd4b83b07b1cc423c21de4270a9aea588a5d7ff71b9a91",
+    "carr_library.reader.language_routing": "2f9a6771633a3bc7c24129f5318ad75d60a2a4024b3c243edad3135e4f6bbd03",
+    "carr_library.reader.live_speech": "26a32c78f178590efb0efb08729c1cc0af52e6438210d039514abc0741a95c72",
+    "carr_library.reader.narration": "915b2b7ca7254f4bf6512815b1b9a1bac9db3078eb318488f321dc2d6d685214",
+    "carr_library.keybindings": "85a4c837ccc9880b15c1e39ae1534ce5fec432a52b0bac710e603b0068399ef6",
+    "carr_library.ui.command_registry": "002ef11548d7fce9544be7fc7cfe423cfa9a9f764fe89920dd32a866b33ec414",
+    "carr_library.keyboard_preferences": "227e349100dd6bd0f78579bf7c004ef2044f54e7e2bb821e29b79171f72eeb9b",
+    "carr_library.legacy_ui_preferences": "4a75701436ac5396e4fcbf0fe12aba8dc07f546214b414e8da9eb46737194919",
+    "carr_library.provider_preference_transfer": "e99e18820878fcaadbbba58bbc682ddc8452b25e91dc9a7d4556d89e8e7cfd21",
+    "carr_library.evidence_drafts": "a2ab87f9b1fca0768b6e46dbb34cbe85fd84d584638d79d70b197dd14afb2cab",
+    "carr_library.assistant.models": "12d0bff498628255c61eb7d750fb67b22bca9706ff8f530558ed7d7f44d910f0",
+    "carr_library.assistant.planner": "cd6c55a000a5cf4cdd62427abf0e9feb8d4ea8138525afeec891e7014fa49c73",
+    "carr_library.assistant.backup_receipt": "d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336",
+    "carr_library.assistant.local_tools": "65dff85908d68c8ca68bd73f93f49c46d1f2b8bf63c4f9eff0ad3687c0a6e537",
+    "carr_library.assistant.schedule_model": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e",
+    "carr_library.assistant.validation": "5f22f52bfb2fa19576acf8e8d846ad1ed70bcf0d55ac6308839975224b894fda",
+    "carr_library.assistant.state": "b65c97e25c3113457f9117e1bea5e74ff325feee00e7817fd40a4542cd68d704",
+    "carr_library.assistant.service": "0bcd11827abc774dad9b5675f11a4fa357416b6c96b2201b6241610b5395412b",
+    "carr_library.assistant": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f",
+    "carr_library.assistant.templates": "f71d71eab43c9e570029d5dc8997063b2a567ab8c3e889deeebdd36a47037ecf",
+    "carr_library.assistant.snapshots": "04264de851e9a650ece840df24ad7b1085a1130942a9f3088201d3e2a9570051",
+    "carr_library.library_backup": "daa6da07f6faaf8b616619e109cfedb05d639b94f4db2d7710919b323db09114",
+    "carr_library.ingest.batch_scan": "f017c66d1668faf96cabca43da649e3aa779fea40cd8e8bed8f950cde318e961",
+    "carr_library.ingest.worker": "497cdaef3f00ec11c488e97a9c2c92a864abf28fb1d5f1fd651612ec02a397fa",
+    "carr_library.ingest.batches": "3e933d41f7c08fc8bf9fbc1d1a4600dbfaf5d5cb884d6e0aa20ffd58264f731f",
+    "carr_library.ingest.source_profiles": "f2415185135869592d689e80c2399d50e25d2709436c2a491b88559c139aaa4b",
+    "carr_library.pending_backup": "5bf28e43a4c88da7e6ee991b10e5f2251d5d93a3a3fd228bf1530c79fdab428c",
+    "carr_library.file_publication": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3",
+    "carr_library.sync": "c07c744635107ad836290ea07ac9817383cf8c1f70e4548aff678299679ec7c9",
+    "carr_library.sync.vault": "0e391714ad1d8e88c93b8a3081e5186c36c3da8da03ffc4210c2189e5e772861",
+    "carr_library.incremental_backup": "93ff2265df0a8dad7dfd240b1dc284d9f07e24f8a737d33ea0402029a832e463",
+    "carr_library.ui.backup_dialog_labels": "68270d9b349e66817cac2add88f901cfbc203862fcfb9b757af18a34060cc33f",
+    "carr_library.ui.incremental_backup_dialog": "823f38c3a48d6269e6a7950ef335f7230e6103d9d3b1fced752318d2522e0592",
+    "carr_library.backup_merge_catalog": "279a5845da79e16a90f017561d758a476f619cc03e5c83dd65fae5d8c68860e7",
+    "carr_library.backup_merge_pending": "db5dcaca5570b383f82ee4e7e078030b22c5997a327bc2efc65b7ca01c125985",
+    "carr_library.backup_merge": "bbf0e4810db79e5c1424feffe9526d1b2c73964f9024d4a859fbc318f68362dd",
+    "carr_library.ui.backup_merge_labels": "dcfb63dae79718e6e021103a75f2c9408715f4d4e43afc0441300070c1976679",
+    "carr_library.ui.backup_merge_dialog": "b8838e661d2c1f8b2e87dca5748b2193b5afc89ba6c707bda284a59a460bd8ea",
+    "carr_library.language_qualification.catalog": "9bf7c63ddf8c58ffc6f6a0147f98d9b62876f29e7188e4151922550a3d64ae92",
+    "carr_library.language_qualification": "179c764d00373e7d0d856c22f80c2a7bc91a557cb666e79ca38b3e4faf4b0955",
+    "carr_library.ui.language_matrix_labels": "6b57cef9e6bc2d6fde340a22d9368890e46defbd4760b812c6ebaf41d966f9e1",
+    "carr_library.ui.language_matrix": "91196f8fb50209074ab99fbaa5086068b3a601df8cbcb2fdb166b79b08fcb861",
+    "carr_library.assistant.translation_state": "026447ea91e7c364e39a12e71ebf7b2800c7a3c41314a866921032a194fbca3c",
+    "carr_library.assistant.translation_structure": "bb0439bbfc5e8c502ecef195cff92963f562555d4d41cc57881ed75a8d6b9608",
+    "carr_library.assistant.translation": "e9e60de336307853f3c8d8a6134ba1568132ed19c965877ee8437003c3f7c428",
+    "carr_library.ui.translation_labels": "d1355c2ce5d61674855a4770a559c94c6b3c36c93d6f404bb43fa64b1110a4ab",
+    "carr_library.ui.translation_dialog": "8a97dc12188c71a2fb00816215203bb04a7bdb5d4d62dae0096c6f9fe36eb360",
+    "carr_library.conversion.models": "aeab66f4e535308ffb7b69b560c4c3af2bd2cbb491438da70c5afaa8af43bf27",
+    "carr_library.conversion.office_profile": "495a8fbe4530e43eec7a9c0cf94230b648c5811d4717cc28ea34256de59b1327",
+    "carr_library.conversion.office": "002f1df757b793a41c56e5f056107045fd803b1ae608ec1e5b31f35117336bde",
+    "carr_library.conversion.calibre": "31208ff3c3320bb6e1ce662f962ed7d35ab58667f8789de878ddf38c27ed4696",
+    "carr_library.conversion.capabilities": "f72969b72764c2fe9696172687b0a60974147f3938ee51f9570d872bf8ddda80",
+    "carr_library.conversion.service": "93a8bd3c3839add413c6dfa881f969a6e38be1a5bbe731790b692b792f1e45e0",
+    "carr_library.conversion": "f03ec241d7df3697d80f4b288fdaca70125b841410d8532665c2859f3448865f",
+    "carr_library.ui.document_conversion": "58f22d50e7826926a5a7a3be2a6e9fb6a0d4d734c0b768bc2fa9f09c882ecc20",
+    "carr_library.transcription_receipt": "8a164070f6e498ba7cef07450a63f115efc48a50dc443161b486619052398d5e",
+    "carr_library.transcription_state": "eca24fe253008ee48dc08d5a4ece35b866a4ae2a87104d29c8ff5b5b247a08fa",
+    "carr_library.transcription_service": "70094551d97689c2b8a1bb3d6f8c915d9f62a25231f512529acc140de000a9e0",
+    "carr_library.ui.transcription_labels": "200df2af9a6c7b13a5bf80eeaac76f579cb68beac791b555878742442efe955c",
+    "carr_library.ui.transcription_dialog": "6981d49fd05406caf94e9628b748843ac2771674a408ef907bf8fc47a79c4ddf",
+    "carr_library.ui.media_conversion": "cf62a6373ce7d77afa8e40794282461563b9cb05bea571de84e228655a33b644",
+    "carr_library.runtime_settings": "26832facdf0b2a836e8a5ee3f7212f8388fbec925f675cac597404d597cc3615",
+    "carr_library.ui.engine_settings_labels": "4a69a26a6c2b12be09cd5df2f40f6552080347222a0ef7bcf8829a7e634d3607",
+    "carr_library.ui.engine_settings": "5820796513531386d9d0eda51141cd92a735fb13f7c058053b723c659e0eae60",
+    "carr_library.ui.operations_labels": "601b7c453a99b52222a50bcd3c6603788f0596d6f9f253f5c343ce816af8ddee",
+    "carr_library.ui.operations_dialog": "c28e9d19209e06c2e2fa1c73d1a8d1d124e5d83b794b092ff83921339a6b6b74",
+    "carr_library.ui.narration_editor_labels": "7daf4350c120289d1448c303f836627ff9c31a4d48e65ad550ff02b9a21404bf",
+    "carr_library.ui.narration_editor": "dc85a048084de9122f4e7c377539d4112e4190a311a6ee16f1bc59084538ea0c",
+    "carr_library.ui.reading_history_labels": "9d862d7dc9cb98c8bd2bc173a6579f9c55547ffd0ecab2756c97437b7bf91ee1",
+    "carr_library.ui.reading_import": "49fb2d736e3003fbe6a011eee41255702750dd602d25bd2dcebd3ee5fd552df3",
+    "carr_library.delivery_contract": "81e68750c679eb247e85c33adde291806202b2e7e5d1e1cf96dc4573ce9dfba9",
+    "carr_library.security.credentials": "c3bda6cd7f4d0647bf663ffae8d684faf24cae23a1f8ace77636d19e10dee77e",
+    "carr_library.security.anchors": "81d59f23da6710d654e027ec26230cb603c25581771dea09ed51da584fe6cb26",
+    "carr_library.security.entitlements": "45bb0c5669993bb2ffe33575092f011086f4427c5972b4e5c4495eecb8c7622e",
+    "carr_library.security.boundary": "60fe38d06826ed0822d565742e2c6ce744c85dbb6ebd3b2277d6990f72a579ec",
+    "carr_library.security.updates": "0fdde6aceac3bc7499baeb76e211e1a71c938cf395f545d6b327e9742f6b1f03",
+    "carr_library.security.controller": "0ecc23fbae2e033595ceae7af9334566d9054115eb8f9a5cc34bf2e045955d5e",
+    "carr_library.security.refresh": "382513d02e2b832f4ef0a7a268aa70b968efd07cc6733652f142d562c52f91b7",
+    "carr_library.ui.builtin_keyboard_commands": "41e130ea8f677a3f28e258accb9c259a2156d5507b3905272b65169337762d0a",
+    "carr_library.ui.menu_localization": "5202b2e1fef24e069d35677ad9f73130b5752534d4ca3c0eed360f5bad7f941c",
+    "carr_library.ui.keyboard_labels": "e71df89929559b8984174dee55392496f393e0b62dcf68540b3aabf84da05acb",
+    "carr_library.ui.keyboard_settings": "b0d32bb4db10fa423221a16deead68b542df60513a3583b45e05b098d6cef486",
+    "carr_library.ui.pdfium_credits": "b32ef9fbc9dca6b0b64e66c27c425e4c2c8080113ebe6a67adc9737b1ff9e525",
+    "carr_library.ui.trust_status": "997dbe79e70671621092223e404dcbce61de5ed748f818b86f665a78b9c21c7c",
+    "carr_library.ui.desktop_app": "75428e62265a2e1858e05a50955f86beb7b438381193a328c0bac25141865086",
+    "carr_library.research.academic_library": "c7e1802626bf5c16ed2aa82609c827440a1e717e53e23c65053e1d1d3f0b727e",
+    "carr_library.audio.windows_job": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f",
+    "carr_library.research.bibliography_file": "249874a8fc2daf36c08f24d7450b18cedcfaeab6fe0933a901df587333fc0546",
+    "carr_library.catalog.ris_apply": "f34c3fa98df9fdbb7df8200032c98c37bff3d12713394a3c437f50cb1a686203",
+    "carr_library.ui.bibliography_import": "7697ad7565bdb2db27102a2aea94cc3c787823b50f70a2e7ca524a621d8d5b8b",
+    "carr_library.catalog.quality": "e770dc72c855be43bfba8095231f81fdefd3c41b02eedcbae655c91573dd5fab",
+    "carr_library.ui.catalog_quality": "4c031ee7c1ece6d4a26e915a7e39d2511df026038840eab0d060002383d7cbe7",
+    "carr_library.ui.productivity": "d65aa06113aa46ed00f8d02dad6d3ece65db7e5c3dc18d8e2c480048ca066529",
+    "carr_library.ui.save_all": "23558680c72e8a66f28146202e2e3becd76394b4dc9c0a1c2bf68d159dc890e6",
+    "carr_library.ui.edition_search": "0084ceafab6f82168bc54f3a77e4fcecfe9cc96b21b198bd6b20f12e0988d60b",
+    "carr_library.ui.literal_static_text": "4afb17a4561158a526669458ae7675738b9e38ee5449ff9e1a693cb254d50e44",
+    "carr_library.ui.accessible_edit_name": "e3762fd5e529f86a29cc2e3ca776d849e0aadf55e88983bb181192deb9f1eda6",
+    "carr_library.ui.search_paging": "584afdfd43ef864d783b2b2c89bf838a8934d5e9d1df76b864ef26dd7a4888ca",
+    "carr_library.ui.job_control_state": "74600c11871bc30fa772046372a2418d051140a6e6b0e8b063a4f59c1073949c",
+    "carr_library.ingest.scan_pages": "fc4292b04847aee8ad0b17905b3cc786032906ae951310acf0cba1fd6558e5c8",
+    "carr_library.citations.streamed_text_attestation": "2ad7e3a4ab75c9d6e1ee43f34357a65c721d61e8d63b0f8a05696f4416b2341f",
+    "carr_library.citations.file_pdf_attestation": "a36ae644337b17b12f87fdd00f43ee203d468824568df99c93796b182e3583f3",
+    "carr_library.ui.provider_request_input": "e8e059180697634080fa9b52f693c3513754c4ad1a76736ad5e922185d5ff637",
+    "carr_library.ui.library_lifecycle_labels": "9796bdc0b4a3815e338f9d632afe3d6564656026d258a44b475aff9780ca24d5",
+    "carr_library.ui.provider_preference_recovery": "9be989b2ea86dd5d2bbbb2f6830d837baf4bc6bba204fe084d5fbd989d547cc3",
+    "carr_library.ui.provider_ocr_tasks": "fe74505da8630c20ba1c41b7fe87c3a7fd9a408166bc61c656bfaec4eb81781c"
+  }
+}
