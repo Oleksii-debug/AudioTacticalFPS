@@ -1,0 +1,125 @@
+name: RES-14 exact received transition health source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - '.github/workflows/res14-received-health-source.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event.pull_request.head.ref == 'res14/qualify-received-health-20261208'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 209f8dd0045184f476f92136c46ed38fdbf8c896
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record exact source and acquire test dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res14-health-results
+          test "$(git rev-parse HEAD)" = "209f8dd0045184f476f92136c46ed38fdbf8c896"
+          git rev-parse HEAD | tee res14-health-results/tested-commit.txt
+          git rev-parse HEAD^{tree} | tee res14-health-results/tested-tree.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+                                 *project['dependencies'],
+                                 *[s for s in project['optional-dependencies']['test'] if s.startswith('pytest==')]])
+          PY
+          python - <<'PY'
+          from importlib.util import find_spec
+          assert find_spec('bs4') is None, 'Minimal host must not contain optional HTML dependency'
+          PY
+          python -m pytest --noconftest -ra -q tests/packaging/test_managed_maintenance_host.py::test_reviewed_package_imports_actual_maintenance_closure_in_fresh_process --junitxml=res14-health-results/minimal-closure.xml 2>&1 | tee res14-health-results/minimal-closure.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-health-results/minimal-closure.xml').getroot().iter('testcase'))
+          assert len(cases) == 1 and not any(cases[0].find(tag) is not None for tag in ('failure', 'error', 'skipped'))
+          print('Minimal real reviewed closure: 1 passed, 0 failed, 0 skipped; bs4 absent.')
+          PY
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+                                 *project['optional-dependencies']['test']])
+          for spec in project['optional-dependencies']['trusted-client']:
+              name, version = spec.split('==')
+              assert m.version(name) == version
+          try:
+              m.distribution(project['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source-only gate must not install the application.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res14-health-results/dependencies.json
+      - name: Execute every transition health case
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/security/test_schema_transition_health.py --junitxml=res14-health-results/health.xml 2>&1 | tee res14-health-results/health.txt
+          python - <<'PY'
+          from collections import Counter
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-health-results/health.xml').getroot().iter('testcase'))
+          names = [c.get('name', '') for c in cases]
+          assert len(cases) == 57 and len(set(names)) == 57, len(cases)
+          assert all(c.get('classname', '').split('.')[-1] == 'test_schema_transition_health' for c in cases)
+          assert not any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped'))
+          prefixes = Counter(n.split('[')[0] for n in names)
+          expected = {'test_payload_snapshot_refuses_incomplete_enumeration': 8,
+                      'test_staged_migration_refuses_incomplete_enumeration': 4,
+                      'test_cli_failure_does_not_disclose_private_error_or_notes': 6,
+                      'test_cli_success_preserves_machine_readable_receipt': 1,
+                      'test_cli_parse_error_never_echoes_private_arguments': 7,
+                      'test_cli_help_never_echoes_ambient_program_name': 1}
+          assert all(prefixes[k] == v for k,v in expected.items()), prefixes
+          print('Exact health module: 57 PASS, zero FAIL/SKIP; all 27 added cases present.')
+          PY
+      - name: Verify unchanged source and no application installation
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "209f8dd0045184f476f92136c46ed38fdbf8c896"
+          test "$(git rev-parse HEAD^{tree})" = "$(cat res14-health-results/tested-tree.txt)"
+          git diff --exit-code HEAD --
+          python -c "import importlib.metadata as m; assert not any(d.metadata.get('Name','').lower() == 'universal-research-library' for d in m.distributions())"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-received-health-${{ matrix.os }}-209f8dd0045184f476f92136c46ed38fdbf8c896
+          path: carr-library/res14-health-results/
+          if-no-files-found: error
+          retention-days: 7
