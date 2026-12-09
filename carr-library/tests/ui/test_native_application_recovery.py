@@ -157,5 +157,39 @@ class OwnedActorIdentity(unittest.TestCase):
                 probe.owned_actor_result(self.owner(), {'product_pid': pid, 'phase': 'save-crash'})
 
 
+class NativeChordOwnership(unittest.TestCase):
+    def test_interrupted_chord_releases_only_attempted_keys(self):
+        events = []
+        simulator = SimpleNamespace(KeyDown=lambda key: events.append(('down', key)) or True,
+                                    KeyUp=lambda key: events.append(('up', key)) or True)
+        def wait(predicate, label):
+            yield predicate, label, 1
+        actions = []
+        driver = probe.native_chord(simulator, (17, 18, 74), lambda: None, actions, wait)
+        next(driver)
+        self.assertEqual(events, [('down', 17)])
+        next(driver)
+        self.assertEqual(events, [('down', 17), ('down', 18)])
+        driver.close()
+        self.assertEqual(events, [('down', 17), ('down', 18), ('up', 18), ('up', 17)])
+        self.assertTrue(all(row['cleanup'] for row in actions[-2:]))
+
+    def test_foreground_loss_never_emits_the_unowned_next_key(self):
+        events, calls = [], []
+        simulator = SimpleNamespace(KeyDown=lambda key: events.append(('down', key)) or True,
+                                    KeyUp=lambda key: events.append(('up', key)) or True)
+        def wait(predicate, label):
+            yield predicate, label, 1
+        def guard():
+            calls.append(True)
+            if len(calls) > 1:
+                raise RuntimeError('foreground moved')
+        driver = probe.native_chord(simulator, (17, 18, 74), guard, [], wait)
+        next(driver)
+        with self.assertRaisesRegex(RuntimeError, 'foreground moved'):
+            next(driver)
+        self.assertEqual(events, [('down', 17), ('up', 17)])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -161,10 +161,42 @@ terminate anything or release its handles; a receipt alone grants no identity.
     code = ctypes.c_uint32()
     require(process._api.GetExitCodeProcess(handle, ctypes.byref(code)), 'Application actor exit code is unavailable.')
     expected = CRASH_EXIT if row.get('phase') == 'save-crash' else 0
-    require(code.value == expected and process.returncode == expected, 'Actor and launcher did not both reach the required exit.')
+    require(code.value == expected and process.returncode == expected,
+            f'Actor/launcher exit {code.value}/{process.returncode}; required {expected}. '
+            + '; '.join(row.get('failures', ())))
     return dict(product_pid=pid, launcher_pid=process.pid, exit_code=code.value,
                 launcher_exit_code=process.returncode, owned_family_pids=sorted(process._members),
                 actor_identity='retained native handle; IsProcessInJob; signaled; actual GetExitCodeProcess before cleanup')
+
+
+def native_chord(simulator, keys, guard, actions, wait):
+    """One key edge per event-loop turn, including NVDA gesture reinjection.
+
+UIActionSimulator.Char emits the whole chord without yielding. NVDA's native
+hook can asynchronously reinject it after an early modifier release. Keep all
+attempted modifiers held until their own observed turn; on failure release only
+keys this helper attempted, using the existing reader probe's same discipline.
+    """
+    held = []
+    try:
+        for key in keys:
+            guard()
+            held.append(key)
+            accepted = bool(simulator.KeyDown(key))
+            actions.append(dict(event='key_down', key=key, wx_accepted=accepted))
+            require(accepted, 'Native chord key-down was rejected.')
+            yield from wait(lambda: True, 'native chord key-down delivery')
+        for key in reversed(keys):
+            guard()
+            accepted = bool(simulator.KeyUp(key))
+            actions.append(dict(event='key_up', key=key, wx_accepted=accepted))
+            require(accepted, 'Native chord key-up was rejected.')
+            held.remove(key)
+            yield from wait(lambda: True, 'native chord key-up delivery')
+    finally:
+        for key in reversed(held):
+            accepted = bool(simulator.KeyUp(key))
+            actions.append(dict(event='key_up', key=key, wx_accepted=accepted, cleanup=True))
 
 
 class Foreground:
@@ -339,10 +371,15 @@ def child(args):
 
     def read_note(label):
         yield from tab_to(frame.evidence.note)
+        expected = frame.evidence.note.GetValue()
         mark = len(support.read_events(args.events))
         press(ord('A'), wx.MOD_CONTROL)
-        yield from speech(mark, [frame.evidence.note.GetValue()], label)
+        yield from speech(mark, [expected], label)
         press(wx.WXK_RIGHT)
+        yield from wait(lambda: frame.evidence.note.GetSelection()[0] == frame.evidence.note.GetSelection()[1]
+                        and not any(wx.GetKeyState(key) for key in (wx.WXK_CONTROL, wx.WXK_ALT, wx.WXK_SHIFT)),
+                        'native note selection and modifiers settled')
+        require(frame.evidence.note.GetValue() == expected, 'Native note reading changed the text.')
 
     def choose_scope(*, recovery=False):
         yield from wait(lambda: not frame.working, 'desktop idle before scope selection')
@@ -460,7 +497,9 @@ def child(args):
     def permissions():
         tr = lambda value: ASSISTANT_UK.get(value, value) if args.ui_language == 'uk' else value
         title = tr('Local assistant — review and run a bounded plan')
-        press(ord('J'), wx.MOD_CONTROL | wx.MOD_ALT)
+        yield from native_chord(simulator, (wx.WXK_CONTROL, wx.WXK_ALT, ord('J')),
+            lambda: require(native.owner()[1] == os.getpid(), 'Assistant chord lost native foreground ownership.'),
+            report['keyboard_events'], wait)
         yield from wait(lambda: modal(title), 'ordinary local assistant accelerator')
         dialog = modal(title)
         accessible = lambda value: re.sub(r'\s*\(&.\)', '', tr(value)).replace('&', '')
@@ -673,6 +712,8 @@ def run(args):
                         phase_path = args.output / (phase + '.json')
                         require(phase_path.is_file(), 'Native application exited without its complete phase receipt.')
                         row = json.loads(phase_path.read_text(encoding='utf-8'))
+                        phase_result['child_status'] = row.get('status')
+                        phase_result['child_failures'] = row.get('failures')
                         phase_result.update(owned_actor_result(process, row))
                         support.record_capture_boundary(phase_result, 'end')
                 finally:
