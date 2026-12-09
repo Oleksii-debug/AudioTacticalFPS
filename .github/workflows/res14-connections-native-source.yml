@@ -195,6 +195,7 @@ jobs:
           shutdown = report['nvda_shutdown']
           assert shutdown['status'] == 'PASS' and not shutdown['forced_termination'] and shutdown['exit_code'] == 0
           assert shutdown['owned_pid'] == report['nvda']['pid']
+          assert report['nvda_shutdown_dispatch'] == 'native_main_loop'
           audio = report['loopback_render_audio']
           assert audio['status'] == 'PASS' and audio['backend'] == 'wasapi-loopback'
           assert audio['binding_status'] == 'PASS' and audio['actual_native'] == 'WASAPI_CAPTURED'
