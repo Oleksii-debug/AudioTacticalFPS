@@ -1,0 +1,365 @@
+{
+  "schema": "res11-shared-evidence-storage-compatibility/1",
+  "recorded_utc": "2026-12-09T15:22:45Z",
+  "receiver": "99c895e454ed81dff8cc57db4132f83822c63f68",
+  "candidate": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+  "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3668",
+  "verdict": "ACCEPT_SHARED_STORAGE_SCOPE_FOR_COMPOSITION_AFTER_SEPARATE_MODEL_AND_NATIVE_ACCEPTANCE",
+  "scope": "Four shared storage/catalog files only; original D11/D13/backup contracts plus v2 durable source references. No new model/native execution and no fresh-cohort contents read.",
+  "source_identity": [
+    {
+      "path": "carr-library/src/carr_library/catalog/insights.py",
+      "receiver_git_blob": "07d8337b85e82d4bd3dd81223243e76fa31e70c5",
+      "candidate_git_blob": "f139517bfb6b3d5d5d8b0f3a29035dc1dc5d3909",
+      "receiver_sha256": "4a26b578baeb862312e7618c904338767df7c4bdaf02ae059b30592fee087ecc",
+      "candidate_sha256": "fa7a5b5c238aac74043fb3eaa7596f6495ad7bdb4fe75cf6fcf394b127f6b786",
+      "candidate_identical_to_prior_qualified_source": "7ac6ecfae8117b86adb05da9df8b6c996070bf21",
+      "raw_bytes_verified_against_git_blob": true
+    },
+    {
+      "path": "carr-library/src/carr_library/research/saved_evidence.py",
+      "receiver_git_blob": "906025aef360cdab4eb14dba29f0bd54120d7776",
+      "candidate_git_blob": "0880029ed06b497e427a4bed1248e7448be3f113",
+      "receiver_sha256": "5e3c6788d36b1d531c644dda7caff202ac828f8ed4c115a1c0878a925fbc360b",
+      "candidate_sha256": "8313862ee8d7d17c906feaf131ba990e8332129af94ee1d476ca9a28c32b9407",
+      "candidate_identical_to_prior_qualified_source": "7ac6ecfae8117b86adb05da9df8b6c996070bf21",
+      "raw_bytes_verified_against_git_blob": true
+    },
+    {
+      "path": "carr-library/src/carr_library/research/span_snapshot.py",
+      "receiver_git_blob": "60bdf5d61a5d83e7763960a584293f3d11c199db",
+      "candidate_git_blob": "390b8a128026fb350d34a7e8e743b6d12a975129",
+      "receiver_sha256": "cbd3063b2677b4b47b922b2ba0204b808942fa9aa0691c72ce3fb25e9ebed224",
+      "candidate_sha256": "4ed32634c1e2a2ba52a0afcfbd81baa9dfc75fc0207ff0c184a78d2bdec20f73",
+      "candidate_identical_to_prior_qualified_source": "7ac6ecfae8117b86adb05da9df8b6c996070bf21",
+      "raw_bytes_verified_against_git_blob": true
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "receiver_git_blob": "332d13e5354a696b934700e941b883b31caed3d5",
+      "candidate_git_blob": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+      "receiver_sha256": "3bd86fd33c4c351f392b6bb3408723a62dc012168519c48fe44d0fa1ac07f9e0",
+      "candidate_sha256": "21fc15783f696950fd17112a0e67044142e6877d17f454ab0d4787658866f130",
+      "candidate_identical_to_prior_qualified_source": "7ac6ecfae8117b86adb05da9df8b6c996070bf21",
+      "raw_bytes_verified_against_git_blob": true
+    }
+  ],
+  "prior_primary": {
+    "source": "7ac6ecfae8117b86adb05da9df8b6c996070bf21",
+    "run_id": 48323526968,
+    "job_id": 148372260149,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48323526968/job/148372260149",
+    "strict_suites": 19,
+    "passed": 449,
+    "failed": 0,
+    "skipped": 0,
+    "all_pytest_exits": 0,
+    "primary_job_log_independently_read": true,
+    "direct_storage_suites": 14,
+    "direct_storage_pass": 310,
+    "all14_direct_storage_test_blobs_identical_to_candidate": true,
+    "whole_job_model_quality_verdict": "Historical independent semantic FAIL preserved; source PASS is separate."
+  },
+  "current_primary_status": {
+    "source": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+    "run_id": 48333768624,
+    "job_id": 148409054303,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48333768624/job/148409054303",
+    "step": "Require all-source snapshot, ordinary recovery and existing research regressions",
+    "status": "completed",
+    "conclusion": "success",
+    "raw_current_source_log": "NOT_YET_DOWNLOADED: actual model job still running at observation; no new numeric count claimed.",
+    "selected_source_suites": 19,
+    "native_job": 148409053609,
+    "native_status": "FAILURE_IN_SEPARATE_OWNED_LANE",
+    "model_status": "RUNNING_SEPARATE_OWNED_LANE"
+  },
+  "test_module_compatibility": [
+    {
+      "path": "tests/research/test_local_answer_qualification.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "0c50169652497e2d646a69a52e3ed4ed77547b7a",
+      "candidate_blob": "1a4e8ec50b6f0f50fe373b949f6fee1656a50fea",
+      "same_blob": false
+    },
+    {
+      "path": "tests/reader/test_referenced_span_snapshot.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "015669dad43dcbae168a78735aeea30c968525ab",
+      "candidate_blob": "015669dad43dcbae168a78735aeea30c968525ab",
+      "same_blob": true
+    },
+    {
+      "path": "tests/reader/test_span_snapshot.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "35352ecf6cd2b8be4c122c171dc0f7f52a86a475",
+      "candidate_blob": "35352ecf6cd2b8be4c122c171dc0f7f52a86a475",
+      "same_blob": true
+    },
+    {
+      "path": "tests/reader/test_saved_span_compatibility.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "12ed41cf62293dcea68c98f8e7266951a698b0b0",
+      "candidate_blob": "12ed41cf62293dcea68c98f8e7266951a698b0b0",
+      "same_blob": true
+    },
+    {
+      "path": "tests/reader/test_saved_evidence.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "e166b5207e0cbfc7b8cb5b52533502737273657d",
+      "candidate_blob": "e166b5207e0cbfc7b8cb5b52533502737273657d",
+      "same_blob": true
+    },
+    {
+      "path": "tests/research/test_saved_evidence_read_bounds.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "5d4bed04d534de785a46ce9c5376ff5dd5521610",
+      "candidate_blob": "5d4bed04d534de785a46ce9c5376ff5dd5521610",
+      "same_blob": true
+    },
+    {
+      "path": "tests/citations/test_res11_span_preflight.py",
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "c52f7958db812bb7116e7e0c296d5ae3ac887e27",
+      "candidate_blob": "c52f7958db812bb7116e7e0c296d5ae3ac887e27",
+      "same_blob": true
+    },
+    {
+      "path": "tests/research/test_local_answers.py",
+      "passed": 52,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "1a7312b430639385220afbc9e36a5b51cc32a0b4",
+      "candidate_blob": "1a7312b430639385220afbc9e36a5b51cc32a0b4",
+      "same_blob": true
+    },
+    {
+      "path": "tests/storage/test_library_backup.py",
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "e24e6b50ff4e31010970ccc212d19933ef33d8a1",
+      "candidate_blob": "e24e6b50ff4e31010970ccc212d19933ef33d8a1",
+      "same_blob": true
+    },
+    {
+      "path": "tests/catalog/test_quality.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "62ec4487bcdd339d81b42a7a04dce37ff2a5d1c5",
+      "candidate_blob": "62ec4487bcdd339d81b42a7a04dce37ff2a5d1c5",
+      "same_blob": true
+    },
+    {
+      "path": "tests/catalog/test_insights_budget.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "850455b9c9ec061bc3f7da6a27bed02d5cedbe5f",
+      "candidate_blob": "850455b9c9ec061bc3f7da6a27bed02d5cedbe5f",
+      "same_blob": true
+    },
+    {
+      "path": "tests/catalog/test_res11_catalog_report_boundaries.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "73a9329b1a818ef0d7d6260aa68f2164ebe07d3b",
+      "candidate_blob": "73a9329b1a818ef0d7d6260aa68f2164ebe07d3b",
+      "same_blob": true
+    },
+    {
+      "path": "tests/research/test_outline_export.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "c76c8fb3499c629c4efa215cf1ff224e428a0fb0",
+      "candidate_blob": "c76c8fb3499c629c4efa215cf1ff224e428a0fb0",
+      "same_blob": true
+    },
+    {
+      "path": "tests/storage/test_library_backup_reading_state.py",
+      "passed": 54,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "eaef660c37d3e3646bb1b1d1cf61b1912154cdea",
+      "candidate_blob": "eaef660c37d3e3646bb1b1d1cf61b1912154cdea",
+      "same_blob": true
+    },
+    {
+      "path": "tests/research/test_review_matrix.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "f6f6d2b5db54bbd322f069ba946d6a9d672073a1",
+      "candidate_blob": "f6f6d2b5db54bbd322f069ba946d6a9d672073a1",
+      "same_blob": true
+    },
+    {
+      "path": "tests/ui/test_res13_academic_locale.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "9ec7bd04c724f872cbed88c015172b3dc689008d",
+      "candidate_blob": "9ec7bd04c724f872cbed88c015172b3dc689008d",
+      "same_blob": true
+    },
+    {
+      "path": "tests/ui/test_res13_main_menu_caption_coverage.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "c6250f342d4a374db40d650462b8376404cd88b4",
+      "candidate_blob": "c6250f342d4a374db40d650462b8376404cd88b4",
+      "same_blob": true
+    },
+    {
+      "path": "tests/ui/test_academic_tools.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "4829886cb8c33ae08307643b1d98a4c9c238aa8d",
+      "candidate_blob": "4829886cb8c33ae08307643b1d98a4c9c238aa8d",
+      "same_blob": true
+    },
+    {
+      "path": "tests/ui/test_desktop_handlers.py",
+      "passed": 104,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "prior_blob": "777dc2b9caf50f83a868c49f4cc36437100a042d",
+      "candidate_blob": "777dc2b9caf50f83a868c49f4cc36437100a042d",
+      "same_blob": true
+    }
+  ],
+  "ast_findings": [
+    {
+      "path": "storage/revisions.py",
+      "changed": [
+        "Storage._check_research"
+      ],
+      "other_named_nodes_identical": 19,
+      "all_other_module_statements_and_schema_identical": true
+    },
+    {
+      "path": "catalog/insights.py",
+      "changed": [
+        "_evidence_links"
+      ],
+      "other_named_nodes_identical": 14
+    },
+    {
+      "path": "research/saved_evidence.py",
+      "changed": [
+        "SavedEvidenceStore.save",
+        "SavedEvidenceStore.get_saved",
+        "SavedEvidenceStore.iter_saved"
+      ],
+      "added": [
+        "SavedEvidenceStore._reference_membership"
+      ],
+      "other_named_nodes_identical": 9
+    },
+    {
+      "path": "research/span_snapshot.py",
+      "changed": [
+        "restore_span",
+        "restore_anchors"
+      ],
+      "original_functions_identical": [
+        "_encode",
+        "_verify",
+        "seal_span",
+        "_decode_snapshot"
+      ]
+    }
+  ],
+  "review": [
+    {
+      "contract": "Legacy/no-reference",
+      "finding": "references=() is optional and delegates to unchanged seal_span. Existing unversioned/v1 snapshots retain original payload/checksum and exact source span. Decoder delegates existing formats to unchanged strict decoder; no database rewrite or joined source quote.",
+      "proof": [
+        "test_unreferenced_legacy_span_bytes_are_unchanged",
+        "test_legacy_copy_binds_original_checksum_without_rewrite",
+        "test_mixed_rows_reopen_and_preserve_all_source_slices",
+        "test_displayed_checksum_and_immutable_storage"
+      ]
+    },
+    {
+      "contract": "V2 membership and immutable sources",
+      "finding": "Version2 is canonical, bounded and checksum-bound. Same workspace/topic lookup, distinct saved source record identity, exact source-row checksum and every referenced anchor are required. Envelopes/scopes are validated before historical page reads. Primary context is returned only after all referenced originals and metadata verify.",
+      "bounds": {
+        "max_references": 32,
+        "max_total_pages": 64,
+        "max_payload_utf8_bytes": 2000000
+      },
+      "proof": [
+        "test_strict_version_reference_fields_and_canonical_envelope",
+        "test_missing_or_refused_membership_never_opens_the_primary",
+        "test_foreign_source_scope_is_rejected_before_historical_reads",
+        "test_reference_iterator_and_payload_budgets_are_finite",
+        "test_real_multi_page_primary_is_not_joined_with_the_other_edition"
+      ]
+    },
+    {
+      "contract": "Reopen and physical restore",
+      "finding": "Existing SQLite research_evidence payload carries references; no filesystem sidecars/new tables. Actual ordinary create_backup/restore_backup tests preserve reference bindings and recheck the second original after restore. Mutable note edits cannot remove immutable reference validation.",
+      "proof": [
+        "test_save_creates_ordinary_note_and_reopen_uses_no_model",
+        "test_all_references_survive_restore_and_second_original_is_rechecked[corrupt]",
+        "test_all_references_survive_restore_and_second_original_is_rechecked[delete]",
+        "test_reopen_rejects_missing_or_stale_second_reference_record[membership]",
+        "test_reopen_rejects_missing_or_stale_second_reference_record[checksum]",
+        "test_editable_note_cannot_remove_immutable_reference_checks",
+        "test_repeated_answers_bind_original_records_without_reference_chains"
+      ]
+    },
+    {
+      "contract": "Backup source graph and historical D13",
+      "finding": "Storage._check_research validates primary and each reference independently against scoped sealed revisions, raw slices and source metadata. Existing schema, transactions, publication, backup manifest/version and retained-asset code are unchanged. Catalog insights counts a primary stored link without granting quotation/source authority. Legacy export/reopen/rollback/metadata-revocation/preflight and full backup regressions actually pass."
+    },
+    {
+      "contract": "Capacity and 2GiB carry",
+      "finding": "No per-source catalog/import/backup algorithm or capacity-policy change. New validation work applies to saved evidence envelopes, bounded by existing payload/page limits and32 references; historical no-reference notes follow the original codec. Exact historical timings remain historical. No mass/2GiB rerun is justified by these scoped changes."
+    }
+  ],
+  "remaining_source_blockers": [],
+  "new_tests_or_runs_started": false,
+  "repository_edits": false,
+  "remote_writes": false,
+  "integration_condition": "Retain exact four reviewed candidate blobs and reconcile final merge ownership. Independently accepted actual answer quality and repaired native keyboard/accessibility remain required; source storage acceptance does not close either gate or whole Plan6."
+}

@@ -55,10 +55,14 @@ def test_merge_keeps_whole_preference_choice_and_inert_history_until_explicit_re
     assert not receipt['credentials_copied'] and not receipt['execution_resumed']
     for name in ('api-connections.json', 'api-task-reviews', 'api-operations.sqlite'):
         assert not (destination / name).exists()
-    with pytest.raises(ProviderError, match='another library'):
-        ProviderPreferenceStore(destination).load()
-    with pytest.raises(ProviderError, match='another library'):
-        ProviderPreferenceStore(destination).task('translation')
+    inactive_store = ProviderPreferenceStore(destination)
+    inactive = inactive_store.load()
+    assert inactive.restored_inactive is True
+    assert inactive.preferences.mode == 'LOCAL_ONLY'
+    assert inactive.preferences.allowed == () and inactive.preferences.defaults == ()
+    with pytest.raises(ProviderError, match='No default account'):
+        inactive_store.task('translation')
+    assert (destination / FILENAME).read_bytes() == originals[selected]
     archive = destination / history.DIRECTORY / receipt['history_sha256']
     manifest = json.loads((archive / 'manifest.json').read_bytes())
     losing, = [row for row in manifest['entries'] if row['kind'] == 'component' and row['label'] == FILENAME]

@@ -379,3 +379,84 @@ def test_every_existing_typed_complete_graph_survives_one_real_merge(combined, t
         moved.resume(queued)
     assert tree_bytes(source) == before
     assert not (destination / INCOMPLETE).exists()
+
+
+def test_referenced_note_conflict_preserves_losing_history_and_restored_sources(tmp_path):
+    from uuid import uuid4
+    from carr_library.research.span_snapshot import EvidenceReference, decode_evidence_snapshot
+
+    original = LibraryApp(tmp_path / 'referenced-original')
+    workspace = original.create_workspace('Referenced source library')
+    topic = original.create_topic(workspace, 'Referenced research')
+    sources = []
+    for title, text in (('First original', 'First immutable observation. Перше джерело.'),
+                        ('Second original', 'Second independent observation. Друге джерело.')):
+        original.add_text(workspace, title, text)
+        hit, = original.search(workspace, text)
+        sources.append(original.save_hit(workspace, topic, hit.ref, hit.revision))
+    evidence = uuid4().hex
+    with original.evidence_transaction(workspace) as notes:
+        saved_sources = tuple(notes.get_saved(topic, identity) for identity in sources)
+        references = []
+        for identity, saved in zip(sources, saved_sources):
+            checksum, = notes.db.execute('SELECT checksum FROM research_evidence '
+                'WHERE workspace=? AND topic=? AND id=?', (workspace, topic, identity)).fetchone()
+            references.append(EvidenceReference(topic, identity, checksum, saved.anchors))
+        notes.save(topic, evidence, saved_sources[0].anchors, 'Original referenced note',
+                   references=references)
+    with original.read(workspace) as db:
+        snapshot = db.execute('SELECT payload,checksum FROM research_evidence '
+            'WHERE workspace=? AND topic=? AND id=?', (workspace, topic, evidence)).fetchone()
+    primary, references = decode_evidence_snapshot(*snapshot)
+    assert primary == saved_sources[0].anchors and len(references) == 2
+    originals = {saved.anchor.identity.asset_sha256:
+        original.assets.resolve(saved.anchor.identity.asset_sha256).read_bytes() for saved in saved_sources}
+    base = tmp_path / 'referenced-base-backup'
+    base_sha = create_backup(original, base)
+    values, folders = [], []
+    for side in ('first', 'second'):
+        branch = LibraryApp(restore_backup(base, tmp_path / (side + '-referenced-library'), base_sha))
+        with branch.evidence_transaction(workspace) as notes:
+            notes.edit_note(topic, evidence, side + ' independently edited note')
+        folder = tmp_path / (side + '-referenced-backup')
+        values.extend((folder, create_backup(branch, folder)))
+        folders.append(folder)
+    inputs_before = [tree_bytes(folder) for folder in folders]
+    original_before = tree_bytes(original.root)
+    destination = tmp_path / 'referenced-merged'
+    review = merge.preview_merge(*values, destination)
+    assert not destination.exists() and not review['blockers']
+    conflict, = review['conflicts']
+    assert conflict['display_type'] == 'Research note'
+    assert conflict['display_name'] == 'Referenced research' and conflict['source_name'] == 'First original'
+    assert conflict['first_preview'] == {'note': 'first independently edited note'}
+    receipt = merge.merge_backups(*values, destination, review_sha256=review['review_sha256'],
+                                  decisions={conflict['id']: 'second'})
+    merged = LibraryApp(destination)
+    selected = merged.get_notebook_hit(workspace, topic, evidence).evidence
+    assert selected.note == 'second independently edited note' and selected.anchors == primary
+    archived = merged.root / history.DIRECTORY / receipt['history_sha256']
+    manifest = json.loads((archived / 'manifest.json').read_bytes())
+    lost, = [row for row in manifest['entries'] if row['kind'] == 'catalog']
+    losing = json.loads((archived / 'files' / lost['sha256']).read_bytes())
+    assert lost['source'] == 'first' and losing['record']['id'] == evidence
+    assert losing['record']['note'] == 'first independently edited note'
+    assert (losing['record']['payload'], losing['record']['checksum']) == tuple(snapshot)
+    assert [tree_bytes(folder) for folder in folders] == inputs_before
+    assert tree_bytes(original.root) == original_before
+    retained_history = tree_bytes(merged.root / history.DIRECTORY)
+    merged_backup = tmp_path / 'referenced-merged-backup'
+    merged_sha = create_backup(merged, merged_backup)
+    shutil.rmtree(destination)
+    assert not destination.exists()
+    restored = LibraryApp(restore_backup(merged_backup, tmp_path / 'referenced-restored', merged_sha))
+    assert restored.get_notebook_hit(workspace, topic, evidence).evidence == selected
+    assert tree_bytes(restored.root / history.DIRECTORY) == retained_history
+    with restored.read(workspace) as db:
+        assert tuple(db.execute('SELECT payload,checksum FROM research_evidence '
+            'WHERE workspace=? AND topic=? AND id=?', (workspace, topic, evidence)).fetchone()) == tuple(snapshot)
+    for digest, raw in originals.items():
+        assert restored.assets.resolve(digest).read_bytes() == raw
+    restored.assets.resolve(saved_sources[1].anchor.identity.asset_sha256).write_bytes(b'Changed second original')
+    with pytest.raises(ValueError):
+        restored.get_notebook_hit(workspace, topic, evidence)

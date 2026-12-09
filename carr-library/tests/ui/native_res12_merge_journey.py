@@ -30,6 +30,14 @@ def require(condition, message):
         raise AssertionError(message)
 
 
+def spoken_from_control(rows, expected, hwnd):
+    """Require synthesized speech from the already observed owned control."""
+    return any(row.get('kind') == 'synth_speech'
+               and row.get('focus', {}).get('window_handle') == hwnd
+               and isinstance(row.get('text'), str)
+               and expected.casefold() in row['text'].casefold() for row in rows)
+
+
 def tree_identity(root):
     """The tiny authored fixture is bounded before any full-file read."""
     paths = sorted(path for path in root.rglob('*') if path.is_file())
@@ -460,8 +468,31 @@ def run_merge_journey(context):
             controls=rows, focus_moved_by_probe=False)
         return True
     yield from o.wait(default_open_later, 'exact owned default Open later button has actual native focus')
-    yield from o.wait(lambda: o.spoken('merge-open-default', [complete_title, tr('Open later')]),
-                      'actual NVDA merge completion and default Open later', 20)
+    # Keep the untouched native default observation. Its short button utterance
+    # can be queued behind the full path/hash disclosure; an ordinary NVDA
+    # report-current-focus gesture requests it without moving keyboard focus.
+    speech_deadline = monotonic() + 20
+    default_hwnd = report['open_confirmation']['focused_hwnd']
+    def owned_default():
+        require(monotonic() < speech_deadline,
+                'Actual NVDA merge completion exceeded its existing twenty-second bound.')
+        require(default_open_later()
+                and report['open_confirmation']['focused_hwnd'] == default_hwnd,
+                'The observed owned default Open later focus changed.')
+    yield from o.wait(lambda: spoken_from_control(o.speech_rows('merge-open-default'),
+                        complete_title, completion_hwnd),
+                      'actual NVDA merge completion title', speech_deadline - monotonic())
+    yield from recovery.native_chord(o.simulator, (wx.WXK_INSERT, wx.WXK_TAB),
+                                    owned_default, o.actions, o.wait)
+    owned_default()
+    yield from o.wait(lambda: o.spoken('merge-open-default', [complete_title, tr('Open later')])
+                      and spoken_from_control(o.speech_rows('merge-open-default'),
+                                              tr('Open later'), default_hwnd),
+                      'actual NVDA merge completion and default Open later', speech_deadline - monotonic())
+    owned_default()
+    report['open_focus_report'] = dict(dialog_hwnd=completion_hwnd, focused_hwnd=default_hwnd,
+        input='owned native Insert+Tab with separately pumped key edges', focus_moved_by_probe=False,
+        elapsed_seconds=20 - (speech_deadline - monotonic()), budget_seconds=20)
     spoken_default = dict(name='merge-open-default', required_text=tr('Open later'),
                          required_parts=[complete_title, tr('Open later')],
                          events=o.speech_rows('merge-open-default'))

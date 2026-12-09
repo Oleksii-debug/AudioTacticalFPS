@@ -3,6 +3,8 @@ from dataclasses import replace
 from hashlib import sha256
 import json
 import os
+from pathlib import Path
+import shutil
 import socket
 
 import pytest
@@ -11,7 +13,8 @@ from carr_library.application import LibraryApp
 from carr_library.library_backup import create_backup, restore_backup
 from carr_library.ingest.writer_guard import WriterBusy, exclusive_writer
 from carr_library.provider_preferences import (
-    FILENAME, ProfileChoice, ProviderPreferences, ProviderPreferenceStore,
+    FILENAME, LEGACY_SCHEMA, SCHEMA, SCOPE_FILENAME, ProfileChoice,
+    ProviderPreferences, ProviderPreferenceStore,
 )
 from carr_library import provider_preference_transfer as transfer
 from carr_library.providers import (
@@ -35,6 +38,14 @@ def local_profile(identity='local-translation'):
 def remote_profile(identity='remote-reasoning'):
     return ProviderProfile(identity, 'Explicit remote reasoning', 'openai-compatible',
                            'https://example.invalid/v1', 'selected-model', ('llm',))
+
+
+def archived_preferences(backup):
+    """Use the declared member in either reading-state or complete archives."""
+    manifest = json.loads((backup / 'manifest.json').read_bytes())
+    entry, = [row for row in manifest['sidecars']
+              if row.get('path', row.get('filename')) == FILENAME]
+    return backup / ('sidecars' if 'path' in entry else '') / FILENAME
 
 
 @pytest.fixture
@@ -66,16 +77,18 @@ def test_complete_backup_retains_exact_choices_without_profiles_or_task_grants(s
     original = (app.root / FILENAME).read_bytes()
     backup = tmp_path / 'backup'
     digest = create_backup(app, backup)
-    assert (backup / FILENAME).read_bytes() == original
+    assert archived_preferences(backup).read_bytes() == original
     restored_root = restore_backup(backup, tmp_path / 'restored', digest)
     assert (restored_root / FILENAME).read_bytes() == original
     assert (restored_root / FILENAME).stat().st_nlink == 1
-    assert (backup / FILENAME).stat().st_nlink == 1
+    assert archived_preferences(backup).stat().st_nlink == 1
     assert not (restored_root / 'api-connections.json').exists()
     assert not (restored_root / 'api-task-reviews').exists()
     assert not (restored_root / 'api-operations.sqlite').exists()
-    with pytest.raises(ProviderError, match='another library'):
-        ProviderPreferenceStore(restored_root).load(project)
+    restored = ProviderPreferenceStore(restored_root).load(project)
+    assert restored.preferences == ProviderPreferences() and restored.restored_inactive
+    assert not list(backup.rglob(SCOPE_FILENAME))
+    assert not (restored_root / SCOPE_FILENAME).exists()
     assert (app.root / FILENAME).read_bytes() == original
 
 
@@ -117,6 +130,23 @@ def test_restored_review_reads_no_profile_secret_or_foreign_directory(restored_c
     assert sorted(path.relative_to(root).as_posix() for path in root.rglob('*')) == before
 
 
+def test_ordinary_save_cannot_discard_any_inert_restored_workspace(restored_choices):
+    app, project, local, remote, backup, root = restored_choices
+    store = ProviderPreferenceStore(root)
+    original = store.path.read_bytes()
+    historical = transfer.review_restored_preferences(root).projects
+    assert len(historical) == 2
+    for selected_scope in ('library', project, 'new-workspace'):
+        snapshot = store.load(selected_scope)
+        with pytest.raises(ProviderError, match='Review restored choices'):
+            store.save(ProviderPreferences('HYBRID'), project=selected_scope,
+                expected_token=snapshot.token)
+        assert store.path.read_bytes() == original
+        assert transfer.review_restored_preferences(root).projects == historical
+        assert store.load(selected_scope).preferences == ProviderPreferences()
+        assert not (root / SCOPE_FILENAME).exists()
+
+
 def test_explicit_rebind_uses_current_accounts_preserves_source_and_creates_no_grant(restored_choices):
     app, project, local, remote, backup, root = restored_choices
     old = (root / FILENAME).read_bytes()
@@ -133,7 +163,7 @@ def test_explicit_rebind_uses_current_accounts_preserves_source_and_creates_no_g
     assert not policy.explicit_override
     assert not (root / 'api-task-reviews').exists()
     assert not (root / 'api-operations.sqlite').exists()
-    assert (app.root / FILENAME).read_bytes() == (backup / FILENAME).read_bytes() == old
+    assert (app.root / FILENAME).read_bytes() == archived_preferences(backup).read_bytes() == old
     assert (app.root / 'api-operations.sqlite').exists()
 
 
@@ -249,10 +279,10 @@ def test_linked_restored_preferences_refuse_without_changing_original(restored_c
     app, project, local, remote, backup, root = restored_choices
     raw = (root / FILENAME).read_bytes()
     (root / FILENAME).unlink()
-    os.link(backup / FILENAME, root / FILENAME)
+    os.link(archived_preferences(backup), root / FILENAME)
     with pytest.raises(ValueError, match='unlinked'):
         transfer.review_restored_preferences(root)
-    assert (backup / FILENAME).read_bytes() == raw
+    assert archived_preferences(backup).read_bytes() == raw
 
 
 @pytest.mark.parametrize('origin', ['/old/library', r'C:\Users\Synthetic\Library'])
@@ -299,12 +329,14 @@ def test_resealed_outer_manifest_cannot_admit_secret_fields(saved_choices, tmp_p
     app, project, local, remote = saved_choices
     backup = tmp_path / 'backup'
     create_backup(app, backup)
-    value = json.loads((backup / FILENAME).read_bytes())
+    member = archived_preferences(backup)
+    value = json.loads(member.read_bytes())
     value['projects'][project]['defaults']['llm']['credential_ref'] = 'SYNTHETIC DO NOT RESTORE'
     raw = json.dumps(value).encode()
-    (backup / FILENAME).write_bytes(raw)
+    member.write_bytes(raw)
     manifest = json.loads((backup / 'manifest.json').read_bytes())
-    entry, = [row for row in manifest['sidecars'] if row['filename'] == FILENAME]
+    entry, = [row for row in manifest['sidecars']
+              if row.get('path', row.get('filename')) == FILENAME]
     entry.update(sha256=sha256(raw).hexdigest(), size_bytes=len(raw))
     manifest_raw = json.dumps(manifest).encode()
     (backup / 'manifest.json').write_bytes(manifest_raw)
@@ -314,20 +346,90 @@ def test_resealed_outer_manifest_cannot_admit_secret_fields(saved_choices, tmp_p
     assert not destination.exists()
 
 
-def test_restore_to_vacated_original_path_still_requires_reconnected_accounts(saved_choices, tmp_path):
+@pytest.mark.parametrize('historical_layout', [False, True])
+@pytest.mark.parametrize('recycled_directory_id', [False, True])
+def test_full_restore_to_same_path_retains_inert_choices_until_explicit_review(
+        saved_choices, tmp_path, monkeypatch, recycled_directory_id, historical_layout):
     app, project, local, remote = saved_choices
+    original = (app.root / FILENAME).read_bytes()
+    live_identity = (app.root / SCOPE_FILENAME).read_bytes()
+    original_stat = app.root.stat()
     backup = tmp_path / 'backup'
     digest = create_backup(app, backup)
+    if historical_layout:
+        from .backup_compat_fixture import historical_backup
+        digest = historical_backup(backup)
     original_root = app.root
-    original_root.rename(tmp_path / 'retained-original')
+    retained = tmp_path / 'retained-original'
+    # Keep the old directory allocated until the replacement exists, then
+    # delete it. The original pathname is genuinely absent during restore.
+    original_root.rename(retained)
     root = restore_backup(backup, original_root, digest)
+    shutil.rmtree(retained)
+    assert root == original_root and not retained.exists()
+    assert (root / FILENAME).read_bytes() == archived_preferences(backup).read_bytes() == original
+    assert not (root / SCOPE_FILENAME).exists()
+    assert not list(backup.rglob(SCOPE_FILENAME))
     preferences = ProviderPreferenceStore(root)
-    assert preferences.load(project).preferences.mode == 'HYBRID'
+    with monkeypatch.context() as recycled:
+        if recycled_directory_id:
+            real_stat = Path.stat
+            def same_file_id(path, *args, **kwargs):
+                return original_stat if path == root else real_stat(path, *args, **kwargs)
+            recycled.setattr(Path, 'stat', same_file_id)
+        restored = preferences.load(project)
+        assert restored.preferences == ProviderPreferences() and restored.restored_inactive
+        assert restored.library_scope is None
+        assert dict(transfer.review_restored_preferences(root).projects)[project].mode == 'HYBRID'
     assert preferences.profiles.profiles() == ()
-    with pytest.raises(ProviderError, match='changed or was removed'):
+    with pytest.raises(ProviderError, match='Choose an account'):
         preferences.task('llm', project=project)
+    with pytest.raises(ProviderError, match='Review restored choices'):
+        preferences.save(ProviderPreferences(), expected_token=preferences.load().token)
+    assert (root / FILENAME).read_bytes() == original
+    assert not (root / SCOPE_FILENAME).exists()
+    reviewed = transfer.review_restored_preferences(root)
+    assert reviewed.source_library_root == str(root)
+    choices, current_local, current_remote = reconnect(root, project, local, remote)
+    transfer.apply_restored_preferences(reviewed, choices)
+    selected, policy = preferences.task('llm', project=project)
+    assert selected == current_remote and policy.mode == 'HYBRID'
+    assert (root / SCOPE_FILENAME).read_bytes() != live_identity
+    assert not preferences.load(project).restored_inactive
+    assert archived_preferences(backup).read_bytes() == original
     assert not (root / 'api-operations.sqlite').exists()
     assert not (root / 'api-task-reviews').exists()
+
+
+def test_legacy_v1_is_passive_even_at_original_path_and_migrates_only_after_review(saved_choices):
+    app, project, local, remote = saved_choices
+    path = app.root / FILENAME
+    value = json.loads(path.read_bytes())
+    value['schema'] = LEGACY_SCHEMA
+    del value['root_scope']
+    original = json.dumps(value, ensure_ascii=False).encode('utf-8')
+    path.write_bytes(original)
+    (app.root / SCOPE_FILENAME).unlink()
+    before = sorted(p.relative_to(app.root).as_posix() for p in app.root.rglob('*'))
+    store = ProviderPreferenceStore(app.root)
+    snapshot = store.load(project)
+    assert snapshot.preferences == ProviderPreferences() and snapshot.restored_inactive
+    assert snapshot.token == sha256(original).hexdigest() and snapshot.library_scope is None
+    reviewed = transfer.review_restored_preferences(app.root)
+    assert dict(reviewed.projects)[project].mode == 'HYBRID'
+    assert path.read_bytes() == original
+    assert sorted(p.relative_to(app.root).as_posix() for p in app.root.rglob('*')) == before
+    with pytest.raises(ProviderError, match='Review restored choices'):
+        store.save(ProviderPreferences(), project=project, expected_token=snapshot.token)
+    assert path.read_bytes() == original and not (app.root / SCOPE_FILENAME).exists()
+    # Explicitly choosing LOCAL ONLY for every restored scope must not inherit
+    # any historical account/default or require an old remote credential.
+    choices = tuple((name, ProviderPreferences()) for name, _ in reviewed.projects)
+    transfer.apply_restored_preferences(reviewed, choices)
+    current = store.load(project)
+    assert current.preferences == ProviderPreferences() and not current.restored_inactive
+    assert current.library_scope and json.loads(path.read_bytes())['schema'] == SCHEMA
+    assert path.read_bytes() != original
 
 
 def test_unpublished_save_failure_retains_the_exact_inert_record(restored_choices, monkeypatch):

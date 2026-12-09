@@ -1,0 +1,445 @@
+{
+  "schema": "plan7-independent-provider-physical-root-review/1",
+  "verdict": "ACCEPT_COMPOSED_SOURCE_BOTH_OS_NATIVE_PENDING",
+  "public_source": "7c7b990f32a0344944fdaa7c2809ad6d157c2c8f",
+  "tested_local_source": "9de616c0dfd060e5f4cce056a3a00825f0808ffc",
+  "parent": "f742842d724c4c80d10e022478184050b5153f38",
+  "tree": "161f28e3576f0da29e8504616805e428e1ecdd25",
+  "source_tree": "9c7fceb6a706f84f5c337a4978171b6e65f9def1",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/provider_preference_transfer.py",
+      "blob": "64acf662d7e2820fc151690fff28489a2d6337eb",
+      "sha256": "e99e18820878fcaadbbba58bbc682ddc8452b25e91dc9a7d4556d89e8e7cfd21",
+      "bytes": 5276,
+      "equals_tested_donor": true
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_preferences.py",
+      "blob": "142e98382c806d47f67f44f3674113b41edb8673",
+      "sha256": "950bbdb6ce2c79b042485d5118b41c2ce8177b4ddf68c96917e6c7bfe4bb7ef8",
+      "bytes": 19497,
+      "equals_tested_donor": true
+    },
+    {
+      "path": "carr-library/tests/e2e/test_provider_preferences.py",
+      "blob": "d9493f886d0c5482837f085b7cdf889451112b6c",
+      "sha256": "211645b987368df0923866cd4c17733cffa8627f43f82a17df6990eddbe55203",
+      "bytes": 16212,
+      "equals_tested_donor": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_provider_preference_transfer.py",
+      "blob": "c5cebd184ac177758838acfc4ec707778b2b191e",
+      "sha256": "61e03264c6e9b2caba97cf4adbd0743787044c42e336b875beccc8d382e8bdaa",
+      "bytes": 23419,
+      "equals_tested_donor": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_provider_preference_recovery.py",
+      "blob": "a90c38454cc263c7dbea2444c19294bbc2b82ad4",
+      "sha256": "65a08fc188391b6dd06d9ea267d50b9acaa50ca3b73b40c09c99a03b8313a44d",
+      "bytes": 7061,
+      "equals_tested_donor": true
+    }
+  ],
+  "primary_source_review": {
+    "local_source": "9de616c0dfd060e5f4cce056a3a00825f0808ffc",
+    "parent": "f742842d724c4c80d10e022478184050b5153f38",
+    "tree": "161f28e3576f0da29e8504616805e428e1ecdd25",
+    "source_tree": "9c7fceb6a706f84f5c337a4978171b6e65f9def1",
+    "primary_receipt": {
+      "schema": "res14-physical-root-source/1",
+      "status": "PASS",
+      "source": "9de616c0dfd060e5f4cce056a3a00825f0808ffc",
+      "tree": "161f28e3576f0da29e8504616805e428e1ecdd25",
+      "parent": "f742842d724c4c80d10e022478184050b5153f38",
+      "suites": [
+        {
+          "path": "tests/e2e/test_provider_capabilities.py",
+          "passed": 57
+        },
+        {
+          "path": "tests/ui/test_provider_preferences_dialog.py",
+          "passed": 16
+        },
+        {
+          "path": "tests/e2e/test_provider_preferences.py",
+          "passed": 18
+        },
+        {
+          "path": "tests/ui/test_provider_preference_recovery.py",
+          "passed": 16
+        },
+        {
+          "path": "tests/ui/test_translation_provider_preferences.py",
+          "passed": 5
+        },
+        {
+          "path": "tests/ui/test_provider_preference_dispatch_review.py",
+          "passed": 11
+        },
+        {
+          "path": "tests/ui/test_api_connections.py",
+          "passed": 7
+        },
+        {
+          "path": "tests/ui/test_api_connections_locale.py",
+          "passed": 55
+        },
+        {
+          "path": "tests/ui/test_res14_connections_lifecycle.py",
+          "passed": 32
+        },
+        {
+          "path": "tests/ui/test_translation_dialog.py",
+          "passed": 16
+        },
+        {
+          "path": "tests/ui/test_translation_locale.py",
+          "passed": 25
+        },
+        {
+          "path": "tests/e2e/test_provider_audio.py",
+          "passed": 55
+        },
+        {
+          "path": "tests/ui/test_translation_structure.py",
+          "passed": 9
+        },
+        {
+          "path": "tests/ui/test_provider_audio_tasks.py",
+          "passed": 78
+        },
+        {
+          "path": "tests/storage/test_provider_preference_transfer.py",
+          "passed": 34
+        },
+        {
+          "path": "tests/storage/test_library_backup.py",
+          "passed": 42
+        },
+        {
+          "path": "tests/storage/test_backup_content_revalidation.py",
+          "passed": 3
+        },
+        {
+          "path": "tests/assistant/test_translation.py",
+          "passed": 50
+        },
+        {
+          "path": "tests/storage/test_library_backup_reading_state.py",
+          "passed": 54
+        },
+        {
+          "path": "tests/loopback/test_provider_audio_upload.py",
+          "passed": 4
+        },
+        {
+          "path": "tests/e2e/test_res14_profile_restore.py",
+          "passed": 15
+        }
+      ],
+      "passed": 602,
+      "expected_suites": 21,
+      "exits": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "native_windows": "NOT_RUN",
+      "paid_provider": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "log_sha256": "39c9064a83afa3deef4a6ce0b3888b21da1fb5339f92faa7e6f927dd560de910"
+    },
+    "source_hashes": 490,
+    "source_mismatches": [],
+    "complete_modules": 21,
+    "passed": 602,
+    "log_sha256": "39c9064a83afa3deef4a6ce0b3888b21da1fb5339f92faa7e6f927dd560de910",
+    "receipt_sha256": "cfb10a74c3c00e108bcde99a2215d5cffa93914f4a95bb00e3a6a042949873a9",
+    "suite_rows_match": true
+  },
+  "source_contract_review": {
+    "live_binding": "absolute pathname + physical directory identity + non-backup random continuity nonce",
+    "ordinary_restart": "retains existing choices and policy binding",
+    "same_path_or_recycled_directory_id": "restored bytes remain inactive with LOCAL_ONLY and no inherited choices",
+    "legacy_v1": "strictly validated passive data until existing all-scope rebind",
+    "ordinary_inactive_save": "refuses before nonce creation or historical data replacement",
+    "all_scope_rebind": "existing explicit reviewed typed current-account route retained",
+    "validator_return_shape": "exactly (origin, projects)",
+    "task_policy_factory": "existing factory, no second policy store",
+    "backup_nonce": "excluded in real canonical and historical-layout backup tests"
+  },
+  "compatible_receive": {
+    "target": "e7a414bd2ea64ad12db438aca716c97d1578b158",
+    "paths_do_not_overlap_f742_to_e7a": true,
+    "preserve": "both explicit-mode assignments, exact saved-job policy guard, accepted importer and actual-destruction barrier"
+  },
+  "required_native_adaptation": {
+    "owner": "existing restoration helper owner; no duplicate implementation",
+    "inert": "restored_inactive is True; preferences exactly ProviderPreferences(); retained raw bytes/token; no account or task authority",
+    "library_scope": "may be non-None for an already active destination; fresh canonical backup restoration has no marker",
+    "not_valid": "obsolete expectation that load() raises another-library exception"
+  },
+  "uk_labels": "single receiver uses e65f8f1044a977c614253bd87d0c2779978afdeb in BOTH API and Translation maps; older one-map b712 is superseded",
+  "new_test_or_workflow_run_by_this_review": "NONE",
+  "common_native_acceptance": "PENDING_EXISTING_SINGLE_COMMON_JOURNEY",
+  "earlier_failed_receipt": "preserved separately; final receipt and log were independently parsed rather than replacing original FAIL",
+  "qualified_composed_source": {
+    "sha": "53165da2863dc6c4c2b9c82d51a3bc410d2a82da",
+    "run": 48342875725,
+    "scope": "complete source component only; common native pending",
+    "integration_review": {
+      "head": "53165da2863dc6c4c2b9c82d51a3bc410d2a82da",
+      "tree": "63e5502df3e786b3c051b868c37af4199564475b",
+      "source_tree": "f3dd55a5d6c2bb8c8e20fa0cd20addfb160075a0",
+      "checks": {
+        "carr-library/src/carr_library/provider_preferences.py_equals_7c": true,
+        "carr-library/src/carr_library/provider_preference_transfer.py_equals_7c": true,
+        "carr-library/tests/e2e/test_provider_preferences.py_equals_7c": true,
+        "carr-library/tests/storage/test_provider_preference_transfer.py_equals_7c": true,
+        "carr-library/src/carr_library/ui/translation_dialog.py_equals_e7a": true,
+        "carr-library/src/carr_library/ui/api_connections.py_equals_e7a": true,
+        "carr-library/src/carr_library/ui/provider_audio_tasks.py_equals_e7a": true,
+        "carr-library/src/carr_library/provider_capabilities.py_equals_e7a": true,
+        "carr-library/src/carr_library/providers.py_equals_e7a": true,
+        ".github/workflows/res14-provider-preferences-source.yml_equals_e7a": true,
+        "all_original_recovery_test_functions_unchanged": true,
+        "exactly_one_added_two_locale_test_function": true,
+        "carr-library/src/carr_library/ui/api_connection_labels.py_all_existing_labels_unchanged": true,
+        "carr-library/src/carr_library/ui/api_connection_labels.py_nine_new": true,
+        "carr-library/src/carr_library/ui/translation_labels.py_all_existing_labels_unchanged": true,
+        "carr-library/src/carr_library/ui/translation_labels.py_nine_new": true,
+        "new_messages_identical_in_both_maps": true
+      },
+      "label_counts": [
+        {
+          "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+          "retained": 240,
+          "added": 9
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/translation_labels.py",
+          "retained": 96,
+          "added": 9
+        }
+      ],
+      "all_pass": true
+    },
+    "primary_artifact_review": [
+      {
+        "platform": "windows",
+        "artifact": 16304536956,
+        "job": 148441914357,
+        "path": "/tmp/provider-pref-531-windows.zip",
+        "zip_bytes": 39024,
+        "zip_sha256": "82867fe7e6bd5fd6f8b3dfc7eb48839be54937bc749992317491fb03f4409a7e",
+        "receipt_sha256": "580f50725635983468d05a70a2763b7b51ed144d44fd2638f4f868c6d8a94543",
+        "source_log_sha256": "833f35e70395bb4b431999bafb29e2df54b6d9662ebf878a3718aec611f52aae",
+        "tested_commit": "53165da2863dc6c4c2b9c82d51a3bc410d2a82da",
+        "source_tree": "f3dd55a5d6c2bb8c8e20fa0cd20addfb160075a0",
+        "receipt_source": "53165da2863dc6c4c2b9c82d51a3bc410d2a82da",
+        "status": "PASS",
+        "modules": 22,
+        "passed": 608,
+        "failed": 0,
+        "skipped": 0,
+        "source_hashes": 490,
+        "source_hash_mismatches": [],
+        "source_inventory_complete": true,
+        "source_unchanged": true,
+        "suite_rows_match": true,
+        "pdf_fixture_dependencies": {
+          "reportlab": "4.4.9",
+          "pypdf": "7.1.1",
+          "pypdfium2": "5.13.0",
+          "pillow": "13.0.0",
+          "charset-normalizer": "3.5.3"
+        },
+        "native_ui_nvda": "NOT_RUN"
+      },
+      {
+        "platform": "linux",
+        "artifact": 16305366017,
+        "job": 148441915031,
+        "path": "/tmp/provider-pref-531-linux.zip",
+        "zip_bytes": 38694,
+        "zip_sha256": "358d16247807fc2e9d0dbeb11dd80bb81b1c5c7c1273747aab9970ddc6387689",
+        "receipt_sha256": "fbcc1771e65e57481f9bcfd6b5937cd2b990a38aca55652346427253859a7a72",
+        "source_log_sha256": "ee4fc5abfab053fd72e0bf27052624d112a3766964ce383e12533a5a8d09402d",
+        "tested_commit": "53165da2863dc6c4c2b9c82d51a3bc410d2a82da",
+        "source_tree": "f3dd55a5d6c2bb8c8e20fa0cd20addfb160075a0",
+        "receipt_source": "53165da2863dc6c4c2b9c82d51a3bc410d2a82da",
+        "status": "PASS",
+        "modules": 22,
+        "passed": 608,
+        "failed": 0,
+        "skipped": 0,
+        "source_hashes": 490,
+        "source_hash_mismatches": [],
+        "source_inventory_complete": true,
+        "source_unchanged": true,
+        "suite_rows_match": true,
+        "pdf_fixture_dependencies": {
+          "reportlab": "4.4.9",
+          "pypdf": "7.1.1",
+          "pypdfium2": "5.13.0",
+          "pillow": "13.0.0",
+          "charset-normalizer": "3.5.3"
+        },
+        "native_ui_nvda": "NOT_RUN"
+      }
+    ]
+  },
+  "native_recovery_helper_source_review": {
+    "new_source": "4cca258216b8bc85a9ef182b9884d532be1b175b",
+    "old_source": "92e8eca0765f5ed43456e90f16073ac11a707658",
+    "changed_helper_functions": [
+      "verify_inert",
+      "verify_result"
+    ],
+    "all_other_helper_functions_unchanged": true,
+    "native_keyboard_speech_deadline_function_unchanged": true,
+    "blobs": {
+      "new_helper": "f667fc1f62811d8db4665885f3acaa40ac2ba4b6",
+      "old_helper": "b43c4851c90fd7506432cfdf8dfd2d0cf6e97583",
+      "new_tests": "43184b912dd8363a95f41d72151b59fd147d12b1",
+      "old_tests": "9a1916229b2853d61770bbeb9c7497edfc579404"
+    },
+    "sha256": {
+      "new_helper": "e0f2def5830e3396efa96d1f409c8445bd1934bffdced2b83a2430877801e0ed",
+      "old_helper": "eafaa33436026251cd0c2c5b837b915bdb60cf31795568ea927f03ebf250c58e",
+      "new_tests": "27359ff3bae9846eab33ef429b5038500342827778af9896ae468e6a9aa6cbfe",
+      "old_tests": "47a44e72cdd9b97d3ef9093d67e72ed87fea79eae270e95d98403aaf9e91bdef"
+    },
+    "scope": "independent source comparison; native execution pending; no new tests run",
+    "primary_source_review": {
+      "product_source": "53165da2863dc6c4c2b9c82d51a3bc410d2a82da",
+      "tested_local_source": "20fcfae711449dccfad978f4fde4acb8e41b4699",
+      "public_source": "4cca258216b8bc85a9ef182b9884d532be1b175b",
+      "complete_module_cases": 17,
+      "failed": 0,
+      "skipped": 0,
+      "source_inventory_count": 492,
+      "all_source_hashes_match": true,
+      "log_sha256": "657906bbaab8550a6c2e318d897ca55dbee6e11a59537497e1fdd1720f89ede5",
+      "source_unchanged": true,
+      "native": "NOT_RUN"
+    },
+    "verdict": "ACCEPT_SCOPED_V2_NATIVE_HELPER_SOURCE",
+    "fixture_boundary": "library_scope=None is correct for this actual fresh backup restore, not a universal rule for every inert import into a previously active destination"
+  },
+  "receiver_carry": {
+    "receiver": "fb99c6f663aa1f047803d96054fca1dd9277c1f8",
+    "qualified_source": "53165da2863dc6c4c2b9c82d51a3bc410d2a82da",
+    "readback": "GitHub primary exact commit/file blobs; local fetch failed one unresolved delta and was not retried",
+    "files": [
+      {
+        "path": "carr-library/src/carr_library/provider_preferences.py",
+        "blob": "142e98382c806d47f67f44f3674113b41edb8673",
+        "qualified_blob": "142e98382c806d47f67f44f3674113b41edb8673",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/provider_preference_transfer.py",
+        "blob": "64acf662d7e2820fc151690fff28489a2d6337eb",
+        "qualified_blob": "64acf662d7e2820fc151690fff28489a2d6337eb",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+        "blob": "34685b5850cb167dfc1207435593b205908c464a",
+        "qualified_blob": "34685b5850cb167dfc1207435593b205908c464a",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/api_connections.py",
+        "blob": "411e70960041c590974c627880c496e2249ffb57",
+        "qualified_blob": "411e70960041c590974c627880c496e2249ffb57",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+        "blob": "cd64d7a33f10abd055db6da00b368c478729d738",
+        "qualified_blob": "cd64d7a33f10abd055db6da00b368c478729d738",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/translation_labels.py",
+        "blob": "7e52c68a3808a779cabddc3562480759ba459b30",
+        "qualified_blob": "7e52c68a3808a779cabddc3562480759ba459b30",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/providers.py",
+        "blob": "1e25483926dd4f657c75cd40cbb64be3f8369506",
+        "qualified_blob": "1e25483926dd4f657c75cd40cbb64be3f8369506",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/provider_capabilities.py",
+        "blob": "e9edfa06fbf6a3599f4fd2c907a747b900206f0b",
+        "qualified_blob": "e9edfa06fbf6a3599f4fd2c907a747b900206f0b",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/provider_audio.py",
+        "blob": "596c5052bda46109fdda070548d234ca938ec85f",
+        "qualified_blob": "596c5052bda46109fdda070548d234ca938ec85f",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/provider_audio_tasks.py",
+        "blob": "49f4a39ab7c1d414514805be27c986c0c2ae94dd",
+        "qualified_blob": "49f4a39ab7c1d414514805be27c986c0c2ae94dd",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/provider_preference_recovery.py",
+        "blob": "5ee0001a38321efb1f8607baafc30dfd623ddc62",
+        "qualified_blob": "5ee0001a38321efb1f8607baafc30dfd623ddc62",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/library_backup.py",
+        "blob": "d690d5f3750eebeb11712e432bb30365c058cdb2",
+        "qualified_blob": "897ef9079718eaa478da046f6e5dfd5d27eba221",
+        "same": false
+      }
+    ],
+    "exact_provider_paths": 11,
+    "library_backup_delta": "--- 531/library_backup.py\n+++ fb99/library_backup.py\n@@ -37,6 +37,7 @@\n from .ingest.writer_guard import exclusive_writer, _regular_if_present\n from .data_paths import guard_data_directory\n from .backup_files import local_path, publish_tree, optional_present\n+from . import backup_merge_history\n from .backup_capacity import capacity, manifest_capacity, LARGE_SOURCE_PROFILE\n from .audio import jobs as file_jobs, voice_profile_backup\n from .audio.jobs import sha256_file, file_identity, verified_reader\n@@ -381,6 +382,7 @@\n def _sidecar_allowed(value):\n     parts = _portable_relative(value)\n     if (_reader_path(value) or _assistant_path(value) or _historical_path(value) or _legacy_asr_path(value)\n+            or backup_merge_history.is_state_path(value)\n             or _translation_path(value) or _transcription_path(value) or _resource_policy_path(value)\n             or _recording_path(value) or _media_path(value) or _book_path(value)\n             or voice_profile_backup.is_state_path(value)):\n@@ -479,7 +481,8 @@\n              voice_profile_backup.state_limit(relative) if voice_profile_backup.is_state_path(relative) else\n              MAX_RESOURCE_POLICY if _resource_policy_path(relative) else\n              MAX_SIDECAR_JSON_BYTES if relative.lower().endswith('.json') else MAX_SIDECAR_FILE_BYTES)\n-    minimum = 0 if (_historical_path(relative) or _legacy_asr_path(relative) or relative.lower().endswith(('.srt', '.vtt', '.ffmeta'))\n+    minimum = 0 if (_historical_path(relative) or _legacy_asr_path(relative) or backup_merge_history.is_state_path(relative)\n+        or relative.lower().endswith(('.srt', '.vtt', '.ffmeta'))\n         or _transcription_path(relative) and _transcription_adapter().allows_empty(relative)\n         or _recording_empty(relative)) else 1\n     if not minimum <= info.st_size <= limit:\n@@ -825,6 +828,8 @@\n         add(path)\n     for path in _historical_files(root, cancelled=cancelled):\n         add(path)\n+    for path in backup_merge_history.state_paths(root, cancelled=cancelled):\n+        add(path)\n     for path in _legacy_asr_files(root, cancelled=cancelled):\n         add(path)\n     for path in _translation_files(root, cancelled=cancelled):\n@@ -1564,6 +1569,7 @@\n                 _validate_studios(snapshot_storage.db, app.root, cancelled=cancelled)\n                 _validate_assistants(snapshot_storage.db, app.root, cancelled=cancelled)\n                 _validate_historical(app.root, cancelled=cancelled)\n+                backup_merge_history.validate_state_tree(app.root, cancelled=cancelled)\n                 _validate_legacy_asr(snapshot_storage.db, app.root, cancelled=cancelled)\n                 _validate_translations(snapshot_storage.db, app.root, cancelled=cancelled)\n                 _validate_resource_policy(snapshot_storage.db, app.root, cancelled=cancelled)\n@@ -1902,6 +1908,7 @@\n                     or (not subdirectory and not _reader_path(entry[field]))\n                     or type(entry['size_bytes']) is not int or not 0 <= entry['size_bytes'] <= MAX_SIDECAR_FILE_BYTES\n                     or (entry['size_bytes'] == 0 and not _historical_path(entry[field]) and not _legacy_asr_path(entry[field])\n+                        and not backup_merge_history.is_state_path(entry[field])\n                         and not entry[field].lower().endswith(('.srt', '.vtt', '.ffmeta'))\n                         and not (_transcription_path(entry[field])\n                                  and _transcription_adapter().allows_empty(entry[field]))\n@@ -2081,6 +2088,7 @@\n                 _validate_studios(storage.db, checked_root, strict_assets=True, cancelled=cancelled)\n                 _validate_assistants(storage.db, checked_root, cancelled=cancelled)\n                 _validate_historical(checked_root, cancelled=cancelled)\n+                backup_merge_history.validate_state_tree(checked_root, cancelled=cancelled)\n                 _validate_legacy_asr(storage.db, checked_root, cancelled=cancelled)\n                 _validate_translations(storage.db, checked_root, cancelled=cancelled)\n                 _validate_resource_policy(storage.db, checked_root, cancelled=cancelled)\n",
+    "library_backup_classification": "seven explicit typed B merge-history integration hooks; provider preference sidecar/decoder retained",
+    "library_backup_snapshot_blob_verified": "d690d5f3750eebeb11712e432bb30365c058cdb2"
+  },
+  "native_pre_dispatch_dependencies": [
+    {
+      "scope": "normal preferences helper",
+      "retain": "50bd live checked-item observer +92e task_disclosures and three paired observations +c5f6/eb893 LOCAL_ONLY/task_override/fresh-No phase",
+      "owner_comment": 7557184157,
+      "review_comments": [
+        7557521815,
+        7557606173,
+        7557629201
+      ],
+      "state": "EXISTING_COMMON_INTEGRATOR_COMPOSING_UNION; FROZEN_POSTIMAGE_PENDING"
+    },
+    {
+      "scope": "restored choices helper",
+      "retain": "4cca inert-v2 predicates with existing live-control selection observer; Space/exact-current-checkbox/Enter, every No/Cancel/reopen and deadline unchanged",
+      "owner_comment": 7557608989,
+      "review_comment": 7557529636,
+      "state": "EXISTING_OWNER_CORRECTING_STALE_DIALOG_SELECTION_CACHE; FROZEN_POSTIMAGE_PENDING"
+    }
+  ],
+  "caption_carry": {
+    "donor": "aa64bef0431d99a95ead1c371ebab150957f65e7",
+    "parent": "fdb599e41236663369052d045730e0eb0c3d2467",
+    "new_api_blob": "93aa766b8b3ee85d30e4e6bc5b53b3f207c3480e",
+    "exact_whole_file_comparison": "only describe capabilities expression adds t(value); importer unchanged",
+    "recommendation": "receive only exact expression on current common successor, preserve newer file changes",
+    "review_comment": 7557676849,
+    "additional_test_run": "NOT_REQUIRED_TEXT_ONLY"
+  }
+}

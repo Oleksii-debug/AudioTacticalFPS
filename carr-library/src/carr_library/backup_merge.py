@@ -103,8 +103,11 @@ def component_owner(name):
         return '/'.join(parts[:2]) + '/' + parts[2].split('.')[0]
     if parts[:2] == ['state', 'translation']:
         return '/'.join(parts[:2]) + '/' + parts[2].split('.')[0]
-    if parts[:3] == ['state', 'studio', 'recordings'] and len(parts) >= 5:
-        return '/'.join(parts[:4])
+    if backup._recording_path(name):
+        # A completed WAV and its receipt are one choice; unfinished captures
+        # retain their whole canonical staging-directory owner.
+        identity = parts[3].rsplit('.', 1)[0] if len(parts) == 4 else parts[3]
+        return '/'.join((*parts[:3], identity))
     if parts[:3] in (['state', 'studio', 'voice-profiles'], ['state', 'audio', 'books']):
         return '/'.join(parts[:3])
     if parts[:2] in (['state', 'historical-backups'], ['state', 'merge-history'],
@@ -112,6 +115,12 @@ def component_owner(name):
         return '/'.join(parts[:3])
     if parts[:2] == ['state', 'transcription-imports']:
         return '/'.join(parts[:2])
+    if parts[:2] == ['state', 'provider-jobs']:
+        from .provider_job_backup import is_state_path
+        if is_state_path(name):
+            # The singleton history index binds plans and both result forms.
+            # A user must choose this complete graph, never individual files.
+            return 'state/provider-jobs'
     if parts[:2] == ['state', 'operations'] or backup._reader_path(name):
         return name
     if parts[0] == 'import-requests':
@@ -184,6 +193,26 @@ def _json(path):
 
 def _immutable_component(name, first, second, binding):
     """Return a reason only for explicitly owned immutable definitions."""
+    if name.startswith('state/provider-jobs/'):
+        from .provider_history import HISTORY, MAX_HISTORY_BYTES, validate_history
+        if name.endswith('.plan.json'):
+            return 'The same provider operation has contradictory review or result identity.'
+        # A partial raw/decoded file without an accepted receipt is diagnostic
+        # history, not an immutable completed result. Both input graphs already
+        # passed their producer validator; compare accepted receipts below and
+        # preserve any other differing bytes through the whole-graph choice.
+        if name == 'state/provider-jobs/' + HISTORY:
+            def rows(path):
+                value = validate_history(pending_backup._read(path, MAX_HISTORY_BYTES))
+                return {row['context']['operation']: row for row in value['operations']}
+            left, right = rows(first), rows(second)
+            for operation in left.keys() & right.keys():
+                a, b = left[operation], right[operation]
+                if (a['context_sha256'] != b['context_sha256']
+                        or a['receipt'] is not None and b['receipt'] is not None
+                        and a['receipt'] != b['receipt']):
+                    return 'The same provider operation has contradictory review or result identity.'
+        return None
     if ((name.startswith(('transcription-jobs/', 'remote-transcription-jobs/'))
             and name.endswith(('/job.json', '/definition.json')))
             or name.startswith('media-conversion-jobs/') and name.endswith('/definition.json')):
@@ -246,6 +275,10 @@ def _component_display(owner, root, files):
         kind = 'Voice profiles'
     elif owner == 'state/audio/books':
         kind = 'Book reading plans'
+    elif owner == 'api-preferences.json':
+        kind = 'Library settings'
+    elif owner == 'state/provider-jobs':
+        kind = 'Provider task history'
     if candidate is not None and candidate in files:
         value = _json(root / candidate)
         name = (value.get('title') or (value.get('metadata') or {}).get('title')
@@ -267,11 +300,31 @@ def _component_preview(roots, binding, inventories, cancelled):
                         'first_sha256': identities[0], 'second_sha256': identities[1]})
         if not first or not second or identities[0] == identities[1]:
             continue
-        def display(files):
-            return {'files': list(files)[:100], 'file_count': len(files), 'truncated': len(files) > 100}
+        def display(files, root):
+            value = {'files': list(files)[:100], 'file_count': len(files), 'truncated': len(files) > 100}
+            if owner == 'api-preferences.json':
+                # The canonical bounded validator exposes only inert choices.
+                # Show what differs before the user chooses the retained copy.
+                maximum, validate = backup._SIMPLE_SIDECARS[owner]
+                origin, projects = validate(pending_backup._read(root / owner, maximum))
+                value['provider_preferences'] = {'library_root': origin,
+                    'projects': {scope: prefs.to_dict() for scope, prefs in projects}}
+            elif owner == 'state/provider-jobs':
+                from .provider_history import HISTORY, MAX_HISTORY_BYTES, validate_history
+                name = owner + '/' + HISTORY
+                rows = (validate_history(pending_backup._read(root / name, MAX_HISTORY_BYTES))['operations']
+                        if name in files else [])
+                value['provider_history'] = {'operation_count': len(rows),
+                    'complete_result_count': sum(row['receipt'] is not None for row in rows),
+                    'operations': [{'operation': row['context']['operation'],
+                        'capability': row['context']['request']['capability'],
+                        'model': row['context']['profile']['model'],
+                        'state': row['recorded_state']} for row in rows[:100]],
+                    'truncated': len(rows) > 100}
+            return value
         item = {'id': catalog.conflict_id('component', owner, ()), 'kind': 'component',
             'label': owner, 'first_sha256': identities[0], 'second_sha256': identities[1],
-            'first_preview': display(first), 'second_preview': display(second),
+            'first_preview': display(first, roots[0]), 'second_preview': display(second, roots[1]),
             **_component_display(owner, roots[0], first)}
         reason = None
         for name in first.keys() & second.keys():

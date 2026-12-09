@@ -1,19 +1,34 @@
-name: RES-12 actual reviewed backup merge and NVDA from source
+name: Plan 7 reviewed merge, preferences and image tasks with native NVDA
 
 on:
   push:
-    branches: ['res12/plan7-merge-20261209']
+    branches: ['res12/plan7-merge-20261209', 'res12/plan7-completion-20261209']
     paths:
       - '.github/workflows/res14-connections-native-source.yml'
       - 'carr-library/tests/ui/native_res14_connections_smoke.py'
       - 'carr-library/tests/ui/test_res14_connections_native_probe.py'
       - 'carr-library/tests/ui/native_res12_merge_journey.py'
       - 'carr-library/tests/ui/test_native_res12_merge_journey.py'
+      - 'carr-library/tests/ui/native_provider_preferences_journey.py'
+      - 'carr-library/tests/ui/test_native_provider_preferences_journey.py'
+      - 'carr-library/tests/ui/native_provider_preference_recovery_journey.py'
+      - 'carr-library/tests/ui/test_native_provider_preference_recovery_journey.py'
+      - 'carr-library/tests/ui/native_provider_ocr_journey.py'
+      - 'carr-library/tests/ui/test_native_provider_ocr_journey.py'
       - 'carr-library/tests/ui/native_res14_provider_translation_smoke.py'
       - 'carr-library/tests/ui/test_res14_provider_probe_receipt.py'
+      - 'carr-library/tests/ui/nvda_capture_plugin.py'
+      - 'carr-library/tests/ui/test_nvda_feed_integration.py'
       - 'carr-library/src/carr_library/backup_merge*.py'
       - 'carr-library/src/carr_library/ui/backup_merge*.py'
       - 'carr-library/src/carr_library/library_backup.py'
+      - 'carr-library/src/carr_library/provider_preferences.py'
+      - 'carr-library/src/carr_library/provider_preference_transfer.py'
+      - 'carr-library/src/carr_library/provider_ocr.py'
+      - 'carr-library/src/carr_library/provider_history.py'
+      - 'carr-library/src/carr_library/ui/provider_ocr_tasks.py'
+      - 'carr-library/src/carr_library/ui/provider_preference_recovery.py'
+      - 'carr-library/src/carr_library/ui/api_connections.py'
   workflow_dispatch:
 
 permissions:
@@ -36,6 +51,7 @@ jobs:
         shell: pwsh
         working-directory: carr-library
     env:
+      NATIVE_JOURNEYS: ${{ github.ref_name == 'res12/plan7-completion-20261209' && 'preferences preferences_restore ocr' || 'merge' }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -109,7 +125,7 @@ jobs:
       - name: Verify the native qualification observer and exact synthetic boundaries
         id: contracts
         run: |
-          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/ui/test_res14_connections_native_probe.py tests/ui/test_native_res12_merge_journey.py tests/ui/test_res14_provider_probe_receipt.py 2>&1 | Tee-Object res14-native-results/probe-contracts.txt
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/ui/test_res14_connections_native_probe.py tests/ui/test_native_res12_merge_journey.py tests/ui/test_res14_provider_probe_receipt.py tests/ui/test_native_provider_preferences_journey.py tests/ui/test_native_provider_preference_recovery_journey.py tests/ui/test_nvda_feed_integration.py tests/ui/test_native_provider_ocr_journey.py tests/ui/test_provider_connection_test.py 2>&1 | Tee-Object res14-native-results/probe-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Qualify the actual signed WDK device tool and held copy
         id: native_contracts
@@ -123,13 +139,14 @@ jobs:
         run: |
           pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory res14-native-results -PythonExecutable $env:NVDA_SOURCE_PYTHON 2>&1 | Tee-Object res14-native-results/preparation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Execute original connections and the bounded reviewed merge journey
+      - name: Execute original connections and the selected bounded journeys
         id: native
-        timeout-minutes: 10
+        timeout-minutes: 13
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $false
-          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 tests/ui/native_res14_connections_smoke.py --nvda-receipt res14-native-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --language $env:ACCEPTANCE_LANGUAGE --output res14-native-results/scenario --journeys merge 2>&1 | Tee-Object res14-native-results/native-console.txt
+          $journeys = $env:NATIVE_JOURNEYS.Split(' ', [System.StringSplitOptions]::RemoveEmptyEntries)
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 tests/ui/native_res14_connections_smoke.py --nvda-receipt res14-native-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --language $env:ACCEPTANCE_LANGUAGE --output res14-native-results/scenario --journeys $journeys 2>&1 | Tee-Object res14-native-results/native-console.txt
           $nativeCode = $LASTEXITCODE
           [ordered]@{ source_commit = $env:EXPECTED_SOURCE; process_exit_code = $nativeCode; final_receipt_exists = (Test-Path -LiteralPath 'res14-native-results/scenario/result.json') } | ConvertTo-Json | Set-Content -Encoding utf8 res14-native-results/native-process-exit.json
           if ($nativeCode -ne 0) { exit $nativeCode }
@@ -256,15 +273,39 @@ jobs:
           assert provider['operations'][0][:2] == [0, 'complete']
           assert provider['ledger_text_absent'] is True
           assert provider['local_connections'] and all(row['allowed'] for row in provider['local_connections'])
+          def require_paired_observation(observation, required_parts):
+              raw, audible, bindings = observation['events'], observation['audible_events'], observation['bindings']
+              assert raw and len(raw) == len(audible) == len(bindings)
+              assert observation['observed_content'] == '\n'.join(row['text'] for row in raw)
+              assert observation['audible_content'] == '\n'.join(row['text'] for row in audible)
+              assert all(part in observation['observed_content'] for part in required_parts)
+              for generated, spoken, binding in zip(raw, audible, bindings):
+                  assert generated in events and spoken in events
+                  assert generated['kind'] == 'generated_speech' and spoken['kind'] == 'synth_speech'
+                  assert generated['synth'] == spoken['synth'] == 'espeak'
+                  assert generated['pid'] == spoken['pid'] == report['nvda']['pid']
+                  assert generated['focus'] == spoken['focus'] and generated['focus']['process_id'] == report['product_pid']
+                  assert generated['sequence'] == binding['generated_sequence'] < binding['synth_sequence'] == spoken['sequence']
+                  assert generated['perf_counter_ns'] < spoken['perf_counter_ns']
+                  assert spoken['speech_link'] == {key: binding[key] for key in ('schema', 'generated_sequence', 'utterance_index')}
+                  assert binding['schema'] == 'nvda-generated-synth-link/1'
+                  assert binding['utterance_index'] in spoken['speech_indices']
+              return audible
           # Each extension has explicit semantic proof and its own unchanged
           # bounded render capture. The original 165-second budget is paused,
           # never reset or enlarged, and every original assertion still runs.
-          assert report['requested_journeys'] == ['merge']
-          assert report['gui_budget_seconds'] == 330 and 0 < report['gui_elapsed_seconds'] <= 330
+          expected_journeys = os.environ['NATIVE_JOURNEYS'].split()
+          assert expected_journeys in (['merge'], ['preferences', 'preferences_restore', 'ocr'])
+          assert report['requested_journeys'] == expected_journeys
+          aggregate_budget = 165 * (1 + len(expected_journeys))
+          assert report['gui_budget_seconds'] == aggregate_budget and 0 < report['gui_elapsed_seconds'] <= aggregate_budget
           assert 0 < report['original_budget_remaining_seconds'] <= 165
           stages = report['native_journeys']
-          assert set(stages) == {'merge'}
-          expected_helpers = dict(merge='native_res12_merge_journey.py')
+          assert set(stages) == set(expected_journeys)
+          expected_helpers = dict(merge='native_res12_merge_journey.py',
+              preferences='native_provider_preferences_journey.py',
+              preferences_restore='native_provider_preference_recovery_journey.py',
+              ocr='native_provider_ocr_journey.py')
           assert report['original_checks'] == len(report['checks']) - sum(row['checks_added'] for row in stages.values())
           assert report['original_checks'] >= 214
           for name, stage in stages.items():
@@ -288,45 +329,196 @@ jobs:
               assert sha256(stage_wav.read_bytes()).hexdigest() == capture['wav_sha256']
               for helper_name, digest in capture['source_helper_sha256'].items():
                   assert sha256((root / 'scripts' / helper_name).read_bytes()).hexdigest() == digest
-          merge = stages['merge']['result']
-          assert merge == report['merge_journey'] and merge['same_frame'] is True
-          assert len(merge['menus']) == 4 and len(merge['directories']) == 8 and len(merge['speech_assertions']) == 9
-          assert merge['result']['exact_source_and_citation'] is True
-          assert merge['result']['losing_note_retained'] is True
-          assert merge['result']['opposite_component_choice'] is True and merge['result']['losing_component_retained'] is True
-          assert merge['result']['decisions'] == merge['explicit_decisions']
-          assert len(merge['explicit_decisions']) == 2 and set(merge['explicit_decisions'].values()) == {'first', 'second'}
-          assert merge['result']['selected_reading_sha256'] != merge['result']['losing_reading_sha256']
-          assert merge['open_confirmation']['focus_moved_by_probe'] is False
-          focused = merge['open_confirmation']['focused_hwnd']
-          controls = [row for row in merge['open_confirmation']['controls'] if row['hwnd'] == focused]
-          assert len(controls) == 1 and controls[0]['owned'] is True and controls[0]['visible'] is True and controls[0]['enabled'] is True
-          assert controls[0]['class_name'].casefold() == 'button' and controls[0]['control_id'] in (0, 7, 5104)
-          assert len(merge['previews']) == 2
-          for preview in merge['previews']:
-              assert sha256(preview['summary'].encode()).hexdigest() == preview['summary_sha256']
-              assert all(value in preview['summary'] for value in [*merge['fixture']['input_sha256'], *merge['fixture']['input_backups'], merge['fixture']['destination']])
-              assert len(preview['conflicts']) == 2 and {row['kind'] for row in preview['conflicts']} == {'catalog', 'component'}
-          from pathlib import PureWindowsPath
-          for directory in merge['directories']:
-              assert directory['exact_address_observed'] is True and directory['address_edit_closed'] is True
-              assert directory['shell_address'] and directory['provider_observations']
-              assert all(PureWindowsPath(row['current_path']) == PureWindowsPath(directory['requested_path']) for row in directory['shell_address'])
-          for name, digest in merge['helper_sha256'].items():
-              assert sha256((root / 'tests/ui' / name).read_bytes()).hexdigest() == digest
-          assert merge['probe_sha256'] == stages['merge']['helper_sha256']
-          assert all(report['product_module_sha256'].get(name) == digest for name, digest in merge['product_sha256'].items())
-          assert {row['name'] for row in merge['speech_assertions']} == {'merge-unresolved-1', 'merge-source-and-topic',
-              'merge-first-version', 'merge-second-version', 'merge-unresolved-2', 'merge-explicit-catalog-choice',
-              'merge-saved-component', 'merge-explicit-component-choice', 'merge-open-default'}
-          for assertion in merge['speech_assertions']:
-              assert assertion in report['speech_assertions'] and assertion['events']
-              assert all(row in events and row['kind'] == 'synth_speech' and row['synth'] == 'espeak'
-                  and row['pid'] == report['nvda']['pid'] and row['focus']['process_id'] == report['product_pid'] for row in assertion['events'])
-              spoken = ' '.join(row['text'] for row in assertion['events']).casefold()
-              assert all(part.casefold() in spoken for part in assertion['required_parts'])
-          assert merge['result']['input_backups_unchanged'] is True and merge['result']['authored_library_unchanged'] is True
-          assert merge['old_root'] == merge['final_root'] and len(merge['opened_libraries']) == 2
+          if 'merge' in stages:
+              merge = stages['merge']['result']
+              assert merge == report['merge_journey'] and merge['same_frame'] is True
+              assert len(merge['menus']) == 4 and len(merge['directories']) == 8 and len(merge['speech_assertions']) == 9
+              assert merge['result']['exact_source_and_citation'] is True
+              assert merge['result']['losing_note_retained'] is True
+              assert merge['result']['opposite_component_choice'] is True and merge['result']['losing_component_retained'] is True
+              assert merge['result']['decisions'] == merge['explicit_decisions']
+              assert len(merge['explicit_decisions']) == 2 and set(merge['explicit_decisions'].values()) == {'first', 'second'}
+              assert merge['result']['selected_reading_sha256'] != merge['result']['losing_reading_sha256']
+              assert merge['open_confirmation']['focus_moved_by_probe'] is False
+              focused = merge['open_confirmation']['focused_hwnd']
+              controls = [row for row in merge['open_confirmation']['controls'] if row['hwnd'] == focused]
+              assert len(controls) == 1 and controls[0]['owned'] is True and controls[0]['visible'] is True and controls[0]['enabled'] is True
+              assert controls[0]['class_name'].casefold() == 'button' and controls[0]['control_id'] in (0, 7, 5104)
+              assert len(merge['previews']) == 2
+              for preview in merge['previews']:
+                  assert sha256(preview['summary'].encode()).hexdigest() == preview['summary_sha256']
+                  assert all(value in preview['summary'] for value in [*merge['fixture']['input_sha256'], *merge['fixture']['input_backups'], merge['fixture']['destination']])
+                  assert len(preview['conflicts']) == 2 and {row['kind'] for row in preview['conflicts']} == {'catalog', 'component'}
+              from pathlib import PureWindowsPath
+              for directory in merge['directories']:
+                  assert directory['exact_address_observed'] is True and directory['address_edit_closed'] is True
+                  assert directory['shell_address'] and directory['provider_observations']
+                  assert all(PureWindowsPath(row['current_path']) == PureWindowsPath(directory['requested_path']) for row in directory['shell_address'])
+              for name, digest in merge['helper_sha256'].items():
+                  assert sha256((root / 'tests/ui' / name).read_bytes()).hexdigest() == digest
+              assert merge['probe_sha256'] == stages['merge']['helper_sha256']
+              assert all(report['product_module_sha256'].get(name) == digest for name, digest in merge['product_sha256'].items())
+              assert {row['name'] for row in merge['speech_assertions']} == {'merge-unresolved-1', 'merge-source-and-topic',
+                  'merge-first-version', 'merge-second-version', 'merge-unresolved-2', 'merge-explicit-catalog-choice',
+                  'merge-saved-component', 'merge-explicit-component-choice', 'merge-open-default'}
+              for assertion in merge['speech_assertions']:
+                  assert assertion in report['speech_assertions'] and assertion['events']
+                  assert all(row in events and row['kind'] == 'synth_speech' and row['synth'] == 'espeak'
+                      and row['pid'] == report['nvda']['pid'] and row['focus']['process_id'] == report['product_pid'] for row in assertion['events'])
+                  spoken = ' '.join(row['text'] for row in assertion['events']).casefold()
+                  assert all(part.casefold() in spoken for part in assertion['required_parts'])
+              assert merge['result']['input_backups_unchanged'] is True and merge['result']['authored_library_unchanged'] is True
+              assert merge['old_root'] == merge['final_root'] and len(merge['opened_libraries']) == 2
+          if 'preferences' in stages:
+              preferences = stages['preferences']['result']
+              assert preferences == report['provider_preferences_journey']
+              assert preferences['mode'] == 'HYBRID' and preferences['project'] == 'library'
+              assert all(preferences[key] is True for key in ('default_no', 'reopened', 'reopened_default_denied'))
+              assert preferences['additional_requests'] == 2 and preferences['default_task_requests'] == 1
+              assert preferences['response_kind'] == 'owned_synthetic_loopback'
+              connection_test = preferences['connection_test']
+              assert connection_test['status'] == 'PASS' and connection_test['additional_requests'] == 1
+              assert connection_test['mode'] == 'LOCAL_ONLY'
+              assert all(connection_test[key] is True for key in ('default_no', 'declined_unchanged',
+                  'saved_preferences_unchanged', 'completed_history'))
+              assert connection_test['selected_profile_id'] == preferences['selected_profile_id']
+              assert connection_test['selected_profile_fingerprint'] == preferences['selected_profile_fingerprint']
+              assert connection_test['response_kind'] == 'owned_synthetic_loopback'
+              assert connection_test['real_model_inference'] == 'NOT_RUN'
+              assert connection_test['operation_id'] != preferences['operation_id']
+              assert connection_test['job_id'] != preferences['job_id']
+              assert len(connection_test['review_sha256']) == len(connection_test['history_context_sha256']) == 64
+              import sys
+              sys.path.insert(0, str(root / 'src'))
+              from carr_library.ui.provider_request_input import TEST_TEXT
+              wire = connection_test['wire']
+              assert wire['fixture'] == 'owned-connection-test' and wire['credential_headers'] is False
+              assert wire['path'] == '/v1/chat/completions'
+              sent = wire['request_utf8'].encode('utf-8')
+              assert wire['bytes'] == len(sent) and sha256(sent).hexdigest() == wire['request_sha256'] == connection_test['request_sha256']
+              body = json.loads(sent)
+              assert set(body) == {'model', 'stream', 'messages'} and body['model'] and body['stream'] is False
+              assert body['messages'] == [{'role': 'user', 'content': TEST_TEXT}]
+              assert connection_test['data_sha256'] == sha256(TEST_TEXT.encode('utf-8')).hexdigest()
+              raw = wire['response_utf8'].encode('utf-8')
+              assert sha256(raw).hexdigest() == wire['response_sha256'] == connection_test['raw_sha256']
+              answer = json.loads(raw)['choices'][0]['message']['content']
+              assert connection_test['output_sha256'] == sha256(answer.encode('utf-8')).hexdigest()
+              assert len(connection_test['disclosures']) == 2
+              for disclosure in connection_test['disclosures']:
+                  audible = require_paired_observation(disclosure['observation'], disclosure['required_parts'])
+                  matches = [row for row in report['speech_assertions'] if row['name'] == disclosure['name']]
+                  assert len(matches) == 1 and matches[0]['events'] == audible
+              test_speech = [row for row in report['speech_assertions'] if row['name'] == 'connection Test result']
+              assert len(test_speech) == 1 and test_speech[0]['events']
+              assert preferences['real_model_inference'] == 'NOT_RUN'
+              assert preferences['capability_schema'] == 'carr-provider-capability/1'
+              assert preferences['selected_profile_id'] and preferences['selected_profile_fingerprint']
+              assert preferences['job_id'] and preferences['operation_id']
+              assert len(preferences['review_sha256']) == 64
+              assert preferences['helper_sha256'] == stages['preferences']['helper_sha256']
+              assert len(preferences['task_disclosures']) == 3
+              for disclosure in preferences['task_disclosures']:
+                  audible = require_paired_observation(disclosure['observation'], disclosure['required_parts'])
+                  matches = [row for row in report['speech_assertions'] if row['name'] == disclosure['name']]
+                  assert len(matches) == 1 and matches[0]['events'] == audible
+              override = preferences['task_override']
+              assert override['status'] == 'PASS' and override['saved_mode'] == 'LOCAL_ONLY'
+              assert override['selected_mode'] == 'APPROVED_REMOTE'
+              assert override['exact_profile_id'] == 'native-remote-review'
+              assert override['default_no'] is True and override['declined_unchanged'] is True
+              assert override['additional_requests'] == 0
+              audible = require_paired_observation(override['disclosure'],
+                  ['APPROVED_REMOTE', 'Explicit remote review account', 'https://example.com/v1'])
+              matches = [row for row in report['speech_assertions']
+                  if row['name'] == 'explicit one-task remote override disclosure']
+              assert len(matches) == 1 and matches[0]['events'] == audible
+              imported = preferences['profile_import']
+              assert imported['status'] == 'PASS' and imported['default_no'] is True
+              assert imported['declined_unchanged'] is True and imported['accepted_fresh_profiles'] == 2
+              assert imported['usable_credentials'] is False and imported['approvals_imported'] is False
+              assert imported['additional_requests'] == 0 and len(imported['disclosures']) == 2
+              for observation in imported['disclosures']:
+                  require_paired_observation(observation, [])
+          if 'preferences_restore' in stages:
+              restored = stages['preferences_restore']['result']
+              assert restored == report['provider_preference_recovery_journey']
+              assert all(restored[key] is True for key in ('default_no', 'cancelled_unchanged',
+                  'final_no_unchanged', 'explicit_two_scope_rebind', 'same_frame'))
+              assert restored['additional_requests'] == 0 and restored['final_root'] == restored['old_root']
+              assert restored['frame_hwnd'] == stages['preferences_restore']['same_desktop_hwnd']
+              assert restored['helper_sha256'] == stages['preferences_restore']['helper_sha256']
+              result = restored['result']
+              assert result['source_and_backup_unchanged'] is True and result['original_text_exact'] is True
+              assert result['credentials_restored'] is False and result['request_authority_created'] is False
+              assert result['scopes']['library'] == 'LOCAL_ONLY' and sorted(result['scopes'].values()) == ['HYBRID', 'LOCAL_ONLY']
+              assert result['preferences_sha256'] != result['retained_sha256']
+              assert [row['accepted'] for row in restored['confirmations']] == [False, True, True, False, True, True]
+              assert all(row['default_no'] is True for row in restored['confirmations'])
+              for confirmation in restored['confirmations']:
+                  observation = confirmation['disclosure']
+                  assert observation['dialog_hwnd'] == confirmation['dialog_hwnd']
+                  require_paired_observation(observation, [confirmation['title']])
+              assert len(restored['menus']) == len(restored['directories']) == 2
+              from pathlib import PureWindowsPath
+              for directory in restored['directories']:
+                  assert directory['exact_address_observed'] is True and directory['address_edit_closed'] is True
+                  assert directory['shell_address'] and directory['provider_observations']
+                  assert all(PureWindowsPath(row['current_path']) == PureWindowsPath(directory['requested_path']) for row in directory['shell_address'])
+              assert len(restored['speech_assertions']) == 6
+              disclosures = {row['label']: row['disclosure'] for row in restored['confirmations']}
+              for assertion in restored['speech_assertions']:
+                  assert assertion in report['speech_assertions'] and assertion['events']
+                  assert all(row in events and row['kind'] == 'synth_speech' and row['synth'] == 'espeak'
+                      and row['pid'] == report['nvda']['pid'] and row['focus']['process_id'] == report['product_pid'] for row in assertion['events'])
+                  assert assertion['events'] == require_paired_observation(
+                      disclosures[assertion['name']], assertion['required_parts'])
+              assert all(report['product_module_sha256'].get(name) == digest for name, digest in restored['product_sha256'].items())
+          if 'ocr' in stages:
+              import importlib.util
+              ocr = stages['ocr']['result']
+              assert ocr == report['provider_ocr_journey'] and ocr['status'] == 'PASS'
+              assert all(ocr[key] is True for key in ('actual_native_keys', 'owned_nvda',
+                  'default_no', 'rights_no', 'data_no', 'output_file_cancel', 'empty_result', 'source_unchanged'))
+              assert ocr['additional_requests'] == 2 and ocr['response_kind'] == 'owned_synthetic_loopback'
+              assert all(ocr[key] == 'NOT_RUN' for key in ('real_model_inference', 'external_provider', 'manual_listening'))
+              assert ocr['helper_sha256'] == stages['ocr']['helper_sha256']
+              assert ocr['native_actions_added'] > 0
+              assert stages['ocr']['checks_added'] == ocr['checks_added'] + 2
+              assert ocr['profile_id'] and len(ocr['profile_fingerprint']) == 64
+              helper_path = root / 'tests/ui/native_provider_ocr_journey.py'
+              spec = importlib.util.spec_from_file_location('qualified_ocr_receipt', helper_path)
+              helper = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(helper)
+              assert ocr['source_sha256'] == sha256(helper.IMAGE).hexdigest() and ocr['source_bytes'] == len(helper.IMAGE)
+              assert len(ocr['results']) == len(ocr['wire']) == 2
+              for result, wire, expected in zip(ocr['results'], ocr['wire'], helper.RESULTS):
+                  observed = helper.validate_request(wire['path'], {}, wire['request_utf8'].encode('utf-8'))
+                  assert all(wire[key] == value for key, value in observed.items())
+                  raw = wire['response_utf8'].encode('utf-8')
+                  assert sha256(raw).hexdigest() == wire['response_sha256'] == result['raw_sha256']
+                  assert json.loads(raw) == {'choices': [{'message': {'content': expected}, 'finish_reason': 'stop'}]}
+                  assert result['output_utf8'] == expected and result['output_bytes'] == len(expected.encode('utf-8'))
+                  assert result['output_sha256'] == sha256(expected.encode('utf-8')).hexdigest()
+                  assert result['operation_id'] and result['job_id'] and len(result['request_sha256']) == 64
+                  assert result['billed_cost'] == 'unknown'
+              assert len({row['operation_id'] for row in ocr['results']}) == 2
+              assert [row['accepted'] for row in ocr['consents']] == [False, True, False, True, True, True, True, True]
+              assert all(row['default_no'] is True and row['owned_hwnd'] and row['focused_button'] for row in ocr['consents'])
+              for confirmation in ocr['consents']:
+                  observation = confirmation['observation']
+                  assert observation['dialog_hwnd'] == confirmation['owned_hwnd']
+                  audible = require_paired_observation(observation, [])
+                  matches = [row for row in report['speech_assertions'] if row['name'] == confirmation['name']]
+                  assert len(matches) == 1 and matches[0]['events'] == audible
+              cancellation = ocr['output_cancellation']
+              assert cancellation['native_escape'] is True and cancellation['closed'] is True and cancellation['owned_hwnd']
+              for name in ('ocr-result-0', 'ocr-result-1'):
+                  matches = [row for row in report['speech_assertions'] if row['name'] == name]
+                  assert len(matches) == 1 and matches[0]['events'] and matches[0]['required_text']
+                  assert all(row in events and row['kind'] == 'synth_speech' and row['synth'] == 'espeak'
+                      and row['pid'] == report['nvda']['pid'] and row['focus']['process_id'] == report['product_pid']
+                      for row in matches[0]['events'])
           assert report['consent_observer_sha256'] == sha256((root / 'tests/ui/native_res14_provider_translation_smoke.py').read_bytes()).hexdigest()
           assert report['probe_sha256'] == sha256((root / 'tests/ui/native_res14_connections_smoke.py').read_bytes()).hexdigest()
           assert report['owned_support_sha256'] == sha256((root / 'scripts/windows_nvda_reader_smoke.py').read_bytes()).hexdigest()

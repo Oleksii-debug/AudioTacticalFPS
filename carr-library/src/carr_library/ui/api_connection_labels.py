@@ -1,6 +1,30 @@
 """Ukrainian captions for connection settings; stored provider values stay literal."""
+from .provider_ocr_labels import UK as OCR_UK
 
 UK = {
+    **OCR_UK,
+    'Reviewed provider plans (&J)': 'Погоджені плани запитів (&J)',
+    '&History and costs': 'Історія та витрати (&H)',
+    'Test co&nnection': 'Перевірити підключення (&N)',
+    'Test connection': 'Перевірка підключення',
+    'Connection testing uses a real provider operation and may incur a charge. You must select and review the exact permitted input. Continue to the existing task review?':
+        'Перевірка підключення виконує справжню операцію провайдера й може бути платною. Потрібно вибрати й переглянути саме дозволені вхідні дані. Перейти до перегляду завдання?',
+    'Connection test: this is a real provider operation and may incur a charge. It is not a free credential-only check.':
+        'Перевірка підключення: це справжня операція провайдера, яка може бути платною. Це не безкоштовна перевірка лише облікових даних.',
+    'Text length: {characters} characters. SHA-256: {digest}':
+        'Довжина тексту: {characters} символів. SHA-256: {digest}',
+    'Exact synthetic test text: {text}': 'Точний синтетичний текст перевірки: {text}',
+    'Translate this English test text to Ukrainian.': 'Перекласти цей англійський тестовий текст українською.',
+    'Provider voice ID: {voice}': 'Ідентифікатор голосу провайдера: {voice}',
+    'Duration: {seconds} seconds': 'Тривалість: {seconds} с',
+    'Send this exact task now?': 'Надіслати саме це завдання зараз?',
+    'Add this exact task to the plan? No request will be sent until the complete plan is reviewed and approved.':
+        'Додати саме це завдання до плану? Запит не буде надіслано, доки весь план не буде переглянуто й погоджено.',
+    'The provider task review is incomplete. Reopen this dialog.':
+        'Перегляд завдання провайдера неповний. Знову відкрийте це вікно.',
+    'The provider result was saved to {output}, but its private history could not be completed. Operation {operation}. Do not repeat the paid request.':
+        'Результат провайдера збережено в {output}, але його приватну історію не вдалося завершити. Запит {operation}. Не повторюйте платний запит.',
+    'Verified raw recovery copy: {path}': 'Перевірена копія початкової відповіді для відновлення: {path}',
     "The selected library changed. Reopen translation before reviewing a request.":
         "Вибрана бібліотека змінилася. Знову відкрийте переклад перед переглядом запиту.",
     "The selected translation connection changed or was removed. Reopen AI/API connections and select it again.":
@@ -352,4 +376,13 @@ UK = {
     'Restored provider preferences changed; review them again.': 'Відновлені налаштування підключень змінилися; перегляньте їх знову.',
     'The selected current account does not support this task.': 'Вибране поточне підключення не підтримує це завдання.',
     'Preferences were published, but directory synchronization failed. Review them before use.': 'Налаштування записано, але синхронізація каталогу не вдалася. Перегляньте їх перед використанням.',
+    'Provider preferences are invalid. No default account or remote mode was enabled.': 'Налаштування підключень некоректні. Типове підключення та режим зовнішніх запитів не ввімкнено.',
+    'Provider preferences changed. Review the task again.': 'Налаштування підключень змінилися. Перегляньте завдання знову.',
+    'Restored provider choices are inactive. Use Review restored choices before saving settings.': 'Відновлені налаштування підключень неактивні. Перед збереженням скористайтеся дією «Переглянути відновлені налаштування».',
+    'Review the current physical library for this provider task.': 'Перегляньте поточну бібліотеку для цього завдання постачальника.',
+    'The current library identity is invalid. Review its settings.': 'Не вдалося підтвердити ідентичність поточної бібліотеки. Перегляньте її налаштування.',
+    'The library identity could not be synchronized. Review the settings again.': 'Не вдалося синхронізувати ідентифікатор бібліотеки. Перегляньте налаштування знову.',
+    'The selected library changed before review completed.': 'Вибрана бібліотека змінилася до завершення перегляду.',
+    'The selected library changed before settings were saved.': 'Вибрана бібліотека змінилася до збереження налаштувань.',
+    'The selected library changed during preference review.': 'Вибрана бібліотека змінилася під час перегляду налаштувань.',
 }

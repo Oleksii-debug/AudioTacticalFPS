@@ -20,6 +20,23 @@ def button(**values):
                 text='Open later', control_id=0, owned=True, **values)
 
 
+def test_default_focus_speech_requires_actual_synthesis_from_exact_observed_button():
+    rows = [dict(kind='synth_speech', text='Open later button', focus={'window_handle': 23})]
+    assert probe.spoken_from_control(rows, 'Open later', 23)
+    assert not probe.spoken_from_control(rows, 'Merge complete', 23)
+
+
+@pytest.mark.parametrize('row', [
+    dict(kind='generated_speech', text='Open later button', focus={'window_handle': 23}),
+    dict(kind='synth_speech', text='Open later button', focus={'window_handle': 24}),
+    dict(kind='synth_speech', text='Open merged library button', focus={'window_handle': 23}),
+    dict(kind='synth_speech', text='Open later button'),
+    dict(kind='synth_speech', text=None, focus={'window_handle': 23}),
+])
+def test_default_focus_speech_refuses_generated_wrong_control_or_missing_evidence(row):
+    assert not probe.spoken_from_control([row], 'Open later', 23)
+
+
 @pytest.mark.parametrize('identifier', [0, 7, 5104])
 def test_owned_completion_button_accepts_exact_negative_caption_and_admissible_id(identifier):
     row = button(); row['control_id'] = identifier

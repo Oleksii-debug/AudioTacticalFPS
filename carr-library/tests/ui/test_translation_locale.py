@@ -13,8 +13,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from carr_library.providers import LOCAL_TRANSLATION_PROVIDER, ProviderProfile
-from carr_library.provider_preferences import ProfileChoice, ProviderPreferenceStore, TaskPolicy
+from carr_library.providers import LOCAL_TRANSLATION_PROVIDER, ProfileStore, ProviderProfile
 from carr_library.ui.translation_dialog import show_translation
 
 
@@ -29,13 +28,14 @@ class PresentationService:
         self.profile = ProviderProfile('local-fixture', 'Локальний {account} & original',
             LOCAL_TRANSLATION_PROVIDER, 'http://127.0.0.1:5000', 'Synthetic {model}',
             ('translation',), local=True)
-        self.profiles = None
+        self.profiles = ProfileStore(self.root / 'api-connections.json')
+        self.profile_rows = None
         self.language_profiles = []
         self.calls = []
         self.jobs = N(load=lambda identity: {'source_text': SOURCE, 'receipts': [{'text': DERIVATIVE}]})
 
     def available_profiles(self):
-        return tuple(self.profiles) if self.profiles is not None else (self.profile,)
+        return tuple(self.profile_rows) if self.profile_rows is not None else (self.profile,)
 
     def languages(self, profile):
         assert profile in self.available_profiles()
@@ -132,6 +132,7 @@ def open_workspace(tmp_path, monkeypatch):
 
         for name in ('Dialog', 'BoxSizer', 'WrapSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
             setattr(wx, name, Widget)
+        wx.MessageBox = question
         class ChoiceDialog(Widget):
             def __init__(self, parent, message, title, items):
                 super().__init__(parent, title=title, choices=items)
@@ -143,22 +144,18 @@ def open_workspace(tmp_path, monkeypatch):
                 self.selection = answer
                 return wx.ID_OK
         wx.SingleChoiceDialog = ChoiceDialog
-        wx.MessageBox = question
         wx.CallAfter = lambda callback, *args: queued.append((callback, args))
         monkeypatch.setitem(sys.modules, 'wx', wx)
         service = PresentationService(tmp_path)
         if profiles is not None:
-            service.profiles = list(profiles)
-        # The presentation fixture controls the displayed inventory, while the
-        # real policy store rechecks a corresponding saved profile snapshot.
-        # Credential references here are inert fixture strings, never secrets.
-        (tmp_path / 'api-connections.json').write_text(json.dumps({
-            'version': 1, 'profiles': [asdict(p) for p in service.available_profiles()]}),
-            encoding='utf-8')
-        preference_store = ProviderPreferenceStore(tmp_path)
-        task_policy = (None if initial_profile is None else TaskPolicy(
-            str(tmp_path), 'library', 'LOCAL_ONLY' if initial_profile.local else 'APPROVED_REMOTE',
-            (ProfileChoice.of(initial_profile),), None, True))
+            service.profile_rows = list(profiles)
+        if hasattr(service, 'profile'):
+            # These synthetic previously connected records are presentation
+            # fixtures, not a credential-save simulation. Read them through
+            # the real ProfileStore for exact task-policy validation.
+            service.profiles.path.write_text(json.dumps({'version': 1,
+                'profiles': [asdict(row) for row in service.available_profiles()]}),
+                encoding='utf-8')
         frame = N(library=N(root=tmp_path), ui_language=language, working=False,
                   _closing=False, cancel_event=Event(), jobs=[],
                   operation_progress=N(event=N(token=object()), update=Mock()))
@@ -179,8 +176,7 @@ def open_workspace(tmp_path, monkeypatch):
 
         frame.run_job = run_job
         show_translation(frame, initial_text=SOURCE, title=TITLE, service=service,
-                         initial_profile=initial_profile, task_policy=task_policy,
-                         preference_store=preference_store)
+                         initial_profile=initial_profile)
         assert not remaining_choices
         assert all(widget.destroyed for widget in widgets if widget.title)
         return service, frame, questions
@@ -213,6 +209,8 @@ def test_handoff_opens_exact_second_account_and_still_requires_approval(
         assert choice.GetSelection() == 1
         assert view.service.language_profiles == [selected]
         assert not view.service.calls and not view.frame.jobs and not view.questions
+        if not selected.local:
+            view.click(caption(language, 'Task network mode'))
         view.find(caption(language, 'Maximum approved reservation in USD; no default price')).ChangeValue('0')
         view.click(caption(language, '&Preview'))
         assert view.service.calls[0][1] == selected
@@ -223,7 +221,7 @@ def test_handoff_opens_exact_second_account_and_still_requires_approval(
         assert [row[0] for row in view.service.calls] == ['preview']
         assert not view.frame.jobs
     open_workspace(language, inspect, profiles=[first, selected], initial_profile=selected,
-                   approve=lambda *args: False)
+                   approve=lambda *args: False, choices=[1] if not selected.local else [])
 
 
 @pytest.mark.parametrize('change', ['missing', 'endpoint', 'model', 'name', 'credential'])
@@ -261,7 +259,7 @@ def test_explicit_new_choice_replaces_handoff_and_survives_reordered_refresh(ope
         # A new explicit dropdown choice must not be pinned to the handoff.
         choice.SetSelection(0)
         choice.bindings[view.wx.EVT_CHOICE](N())
-        view.service.profiles.reverse()
+        view.service.profile_rows.reverse()
         view.click('New translation')
         assert choice.GetSelection() == 1
         assert view.service.language_profiles == [local, remote, remote]
@@ -276,7 +274,7 @@ def test_new_translation_refuses_changed_current_account_then_allows_explicit_ch
     def inspect(view):
         choice = view.find('Translation connection; Google Basic, Advanced or local')
         assert choice.GetSelection() == 1
-        view.service.profiles = ([remote] if change == 'removed' else
+        view.service.profile_rows = ([remote] if change == 'removed' else
                                 [remote, replace(local, model='New runtime')])
         view.click('New translation')
         assert choice.GetSelection() == view.wx.NOT_FOUND

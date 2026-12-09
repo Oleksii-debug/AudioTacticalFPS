@@ -21,12 +21,12 @@ from qualify_piper_studio import ObservedRegistry, sha, write
 from res03_import_probe import probe_imports
 from res03_clone_inputs import admit_pair, private_paths, select_pair
 from res03_mp3_receipt import require_exact_mp3_geometry
-from res03_stem_receipt import require_episode_stems
+from res03_stem_receipt import require_episode_stems, require_dialogue_pan
 
 RATE = 24000
 PROFILES = ('question', 'statement', 'dry', 'exclamation', 'ironic', 'statement')
-# Independently authored, unique dialogue. Two supported Ukrainian voices;
-# the third public speaker supplies the imported reaction.
+# Independently authored, unique dialogue. The public director route uses
+# all three Ukrainian speakers; the legacy/manual clone route retains two.
 CHAPTERS = (
     ('Початок подорожі', (
         'Чи пам’ятаєш ти, чому ми вирушаємо до старої бібліотеки?',
@@ -225,7 +225,8 @@ def main():
         # Three separate real synthesis calls, excluded from the render count.
         registry.synthesize('Ой, дивись!', assets / 'reaction.wav',
                             voice=reaction_voice.id, language=language)
-        take_voice = voices[EDIT_INDEX % 6 % 2].id
+        speaking_roles = ('Lada', 'Mykyta', 'Narrator') if args.authorize_local_director else ('Lada', 'Mykyta')
+        take_voice = voices[EDIT_INDEX % len(PROFILES) % len(speaking_roles)].id
         # OmniVoice exposes volume only; tempo/pitch belong to Studio processing.
         # Distinct volume takes prove selection, not independently qualified prosody.
         controls = ({'volume': .65}, {'volume': 1.0}) if clone_mode else ({'rate': -2}, {'rate': 2})
@@ -270,16 +271,14 @@ def main():
                 f'[role Mykyta voice={voices[1].id} language={language} pan=right]',
                 '[master mix=.5]', '[master-effect limiter ceiling_db=-1]']
         if args.authorize_local_director:
-            # parse_script retains its default Narrator even when not spoken.
-            # Bind that role explicitly as well as both actual speaking roles:
-            # the manual picker and assistant parser then share every field.
-            rows.insert(1, f'[role Narrator voice={voices[0].id} language={language}]')
+            # The third registered speaker is a real dialogue role, not just a clip.
+            rows.insert(1, f'[role Narrator voice={voices[2].id} language={language} pan=center]')
         for chapter_index, (title, lines) in enumerate(chapters):
             rows.append('# ' + title)
             if chapter_index == 0:
                 rows.append('[music mood=calm tempo=90 gain=0.03 seed=19]')
             for index, text in enumerate(lines):
-                role = ('Lada', 'Mykyta')[index % 2]
+                role = speaking_roles[index % len(speaking_roles)]
                 if chapter_index == index == 0:
                     rows.append('[clip reaction.wav id=reaction track=sfx start=0.25 gain_db=-12]')
                 rows += ['[delivery profile=' + PROFILES[index] + ']', role + ': ' + text]
@@ -373,7 +372,12 @@ def main():
             for path in result['stems']:
                 item = wav_info(path)
                 assert (item.rate, item.channels, item.frames) == (RATE, 2, master.frames)
-            routing = require_episode_stems(folder, receipt, timeline, RATE, master.frames)
+            routing = require_episode_stems(folder, receipt, timeline, RATE, master.frames,
+                                            dialogue_roles=len(speaking_roles))
+            if args.authorize_local_director:
+                placements = {'Lada': 'left', 'Mykyta': 'right', 'Narrator': 'center'}
+                pan = require_dialogue_pan(folder, receipt, timeline, RATE, master.frames, placements)
+                report.setdefault('dialogue_pan', []).append(dict(stage=stage, roles=pan))
             report.setdefault('stem_routing', []).append(dict(stage=stage, run_key=result['run_key'], intervals=routing))
             decoded = root / 'verify-decoded.wav'
             subprocess.run([str(args.ffmpeg), '-nostdin', '-v', 'error', '-xerror',
@@ -526,6 +530,15 @@ def main():
                             'exclude the three separately counted preparation calls. '
                             'Counterfactual only, not a second measured execution.'),
         }
+        if args.authorize_local_director:
+            from collections import Counter
+            expected_counts = Counter({voices[i].id: roles.count(role)
+                                       for i, role in enumerate(speaking_roles)})
+            expected_counts[take_voice] += 1  # one edited line; exclude three asset calls
+            observed_counts = Counter(call['voice'] for call in registry.calls[prep_calls:])
+            assert len(expected_counts) == 3 and observed_counts == expected_counts
+            report['dialogue_voice_calls'] = dict(observed_counts)
+            report['dialogue_role_lines'] = dict(Counter(roles))
         if clone_mode:
             report['voice_cloning'] = 'EXECUTED_REFERENCE_PROFILE_NOT_QUALITY_QUALIFIED'
         report.update(frames=final['frames'], sample_rate=RATE,

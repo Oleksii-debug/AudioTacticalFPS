@@ -1,0 +1,303 @@
+{
+  "schema": 1,
+  "status": "PASS_EXACT_NATIVE_SCOPE",
+  "source_commit": "a5d3ada526df9b6403d79a752c354e371e3414e3",
+  "source_tree": "9dc7240e0eba4f089104077e892102f891cfe9f4",
+  "tree": "b4bac0ce238251d043a053ed6008fef15ffc1fc9",
+  "run": 48339781479,
+  "archived_failures_preserved": [
+    "a6657b6b37010718911fb4c4d939c620de54303a",
+    "39c973331c9f4fd9b20050aba0ad95fa3a73a0d0"
+  ],
+  "new_product_execution": false,
+  "native": [
+    {
+      "language": "en",
+      "job": 148430701830,
+      "artifact": 16301653993,
+      "zip_sha256": "b2afdc48bcb2995c705713f8712c6fb58bea856db175e40c581ffbbd9be92671",
+      "zip_bytes": 7919959,
+      "source_commit": "a5d3ada526df9b6403d79a752c354e371e3414e3",
+      "source_tree": "9dc7240e0eba4f089104077e892102f891cfe9f4",
+      "status": "PASS",
+      "checks": 586,
+      "original_checks": 215,
+      "merge_checks": 45,
+      "merge_speech": 9,
+      "product_modules_verified": 292,
+      "initial_modules_verified": 3,
+      "product_pid": 5136,
+      "nvda_pid": 8036,
+      "nvda_version": "2026.3.2",
+      "transcript_sha256": "3895fc071127500564d0036ae959220ece8adab3f648449f385163678b8a0532",
+      "transcript_records": 1158,
+      "source_contracts": {
+        "modules": 3,
+        "passed": 194,
+        "failed": 0,
+        "skipped": 0
+      },
+      "focus_report": {
+        "dialog_hwnd": 918368,
+        "focused_hwnd": 1180616,
+        "input": "owned native Insert+Tab with separately pumped key edges",
+        "focus_moved_by_probe": false,
+        "elapsed_seconds": 0.6710000000000491,
+        "budget_seconds": 20
+      },
+      "actual_focus_report_synthesis": {
+        "sequence": 1046,
+        "kind": "synth_speech",
+        "pid": 8036,
+        "monotonic": 617.1236117,
+        "perf_counter_ns": 617123612000,
+        "text": "Open later   button   focused  ",
+        "commands": [
+          "LangChangeCommand",
+          "IndexCommand"
+        ],
+        "synth": "espeak",
+        "focus": {
+          "name": "Open later",
+          "role": "BUTTON",
+          "states": [
+            "FOCUSABLE",
+            "FOCUSED"
+          ],
+          "process_id": 5136,
+          "window_handle": 1180616,
+          "app_name": "python"
+        }
+      },
+      "native_focus_command_log": [
+        "IO - inputCore.InputManager.executeGesture (15:47:26.665) - winInputHook (1544):",
+        "Input: kb(desktop):NVDA+tab",
+        "IO - speech.speech.speak (15:47:26.670) - MainThread (7928):",
+        "Speaking [LangChangeCommand ('en_GB'), 'Open later', 'button', 'focused']",
+        "IO - inputCore.InputManager.executeGesture (15:47:27.183) - winInputHook (1544):"
+      ],
+      "exact_merge_result": {
+        "root": "D:\\a\\_temp\\res14-native-obyu7n1n\\native-merge-0088e0a2d0b14961ade38d96b4e238e3\\merged-library",
+        "history_sha256": "5ed4a2415ec4fc635fb17d085361c293281ca2b815b5fdaecb387a473b568e9e",
+        "review_sha256": "76442b592527bda254ddc2f47bf53fbf517d03427313e8310e5fee83e2379968",
+        "inputs": [
+          "339e9907ee608f0b0e3ea0155ee69a7d13f77488f30f0e7a8ce0f03ae93baee0",
+          "76804ab893f92ce853924df6b0f23fdc30a792498df05f95350725fc37b4d83c"
+        ],
+        "decisions": {
+          "8d4aaf69c38fb7419ca42b7c459aeb3ff42b0d7f0dc796a44f0767630a0332f0": "first",
+          "9a6485f3a7271bb875f9a72e200e3d30e62f619e1d82dd3d6d42f5c9927d257a": "second"
+        },
+        "exact_source_and_citation": true,
+        "losing_note_retained": true,
+        "selected_reading_sha256": "9c2a75a231656dee961a335dd5e9450beea1d2be4599ab5622ae8698ca43ec17",
+        "losing_reading_sha256": "a732e0ba0413d8ab40da393bf57842b7683b689e4b7e8c5f515c825a702cad2e",
+        "opposite_component_choice": true,
+        "losing_component_retained": true,
+        "nonconflicting_topics": 3,
+        "input_backups_unchanged": true,
+        "authored_library_unchanged": true
+      },
+      "source_retirement": {
+        "source_destroyed": true,
+        "source_hwnd": 66178,
+        "wx_destroy_identity_observed": false,
+        "progress_closed": true,
+        "progress_timer_stopped": true,
+        "main_loop_running": true,
+        "exit_on_frame_delete": false,
+        "initiation": "production_close_handler"
+      },
+      "final_retirement": {
+        "source_destroyed": true,
+        "source_hwnd": 131714,
+        "wx_destroy_identity_observed": false,
+        "progress_closed": true,
+        "progress_timer_stopped": true,
+        "main_loop_running": true,
+        "exit_on_frame_delete": false,
+        "initiation": "production_close_handler"
+      },
+      "nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 8036,
+        "forced_termination": false,
+        "window_handle": 131222,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "workflow_cleanup": "success",
+      "native_process_exit": 0,
+      "captures_rehashed": [
+        {
+          "name": "connections",
+          "wav_sha256": "ec14f354a10bb3d204c404676abcf8248a88f871a7d9e08829b95fb01a52ab03",
+          "audio_sha256": "da6222fcd740d0e47f2705323f7c6d3d2da7850b7c247a48c63df6b1d7b083dc",
+          "frames": 1252800,
+          "nonzero_samples": 1444328,
+          "cleanup": "OWNED_RESOURCES_CLOSED"
+        },
+        {
+          "name": "merge",
+          "wav_sha256": "c74189f96d56055c12f753cc1aef7b2e30899fd2e98fe48e8e5c7082fc55bdac",
+          "audio_sha256": "9e445d9036cf3fd83d5c5c2c09c4b67fa1bd447a4dbb3d2bfe940845e2dc5ca5",
+          "frames": 3005280,
+          "nonzero_samples": 2991394,
+          "cleanup": "OWNED_RESOURCES_CLOSED"
+        }
+      ],
+      "stage_timing": {
+        "seconds": 62.75,
+        "limit_seconds": 165,
+        "original_remaining_seconds": 139.01599999999996
+      },
+      "gui_seconds": 89.60900000000004,
+      "profiles_and_approvals_transferred": false,
+      "restored_requests": 0
+    },
+    {
+      "language": "uk",
+      "job": 148430702535,
+      "artifact": 16304046377,
+      "zip_sha256": "5b7f27aa0b948323fd3ed64c1a4644209835159bb2bd308b4ac576ef290e257f",
+      "zip_bytes": 8346983,
+      "source_commit": "a5d3ada526df9b6403d79a752c354e371e3414e3",
+      "source_tree": "9dc7240e0eba4f089104077e892102f891cfe9f4",
+      "status": "PASS",
+      "checks": 586,
+      "original_checks": 215,
+      "merge_checks": 45,
+      "merge_speech": 9,
+      "product_modules_verified": 292,
+      "initial_modules_verified": 3,
+      "product_pid": 8008,
+      "nvda_pid": 636,
+      "nvda_version": "2026.3.2",
+      "transcript_sha256": "de696ce831afccf82cda2f2c6c43416666441d64e99a428be286e8aa8083a2bf",
+      "transcript_records": 1168,
+      "source_contracts": {
+        "modules": 3,
+        "passed": 194,
+        "failed": 0,
+        "skipped": 0
+      },
+      "focus_report": {
+        "dialog_hwnd": 1508212,
+        "focused_hwnd": 1901420,
+        "input": "owned native Insert+Tab with separately pumped key edges",
+        "focus_moved_by_probe": false,
+        "elapsed_seconds": 0.6719999999999686,
+        "budget_seconds": 20
+      },
+      "actual_focus_report_synthesis": {
+        "sequence": 1052,
+        "kind": "synth_speech",
+        "pid": 636,
+        "monotonic": 365.4362615,
+        "perf_counter_ns": 365436261600,
+        "text": "Відкрити пізніше   button   focused  ",
+        "commands": [
+          "LangChangeCommand",
+          "IndexCommand"
+        ],
+        "synth": "espeak",
+        "focus": {
+          "name": "Відкрити пізніше",
+          "role": "BUTTON",
+          "states": [
+            "FOCUSABLE",
+            "FOCUSED"
+          ],
+          "process_id": 8008,
+          "window_handle": 1901420,
+          "app_name": "python"
+        }
+      },
+      "native_focus_command_log": [
+        "IO - inputCore.InputManager.executeGesture (15:48:08.551) - winInputHook (1116):",
+        "Input: kb(desktop):NVDA+tab",
+        "IO - speech.speech.speak (15:48:08.556) - MainThread (6528):",
+        "Speaking [LangChangeCommand ('uk'), 'Відкрити пізніше', 'button', 'focused']",
+        "IO - inputCore.InputManager.executeGesture (15:48:09.083) - winInputHook (1116):"
+      ],
+      "exact_merge_result": {
+        "root": "D:\\a\\_temp\\res14-native-n_o4924r\\native-merge-10b10db506924033acfb71b25315631e\\merged-library",
+        "history_sha256": "cde904d7510ea87e77efb30120eb30f2639de324f5dbc2fb603396b7fb073550",
+        "review_sha256": "6af03255007e99cc1ce1c3446bde948bc9e1b8ef6d97093fbb3e131476d27bdd",
+        "inputs": [
+          "256b18406f1e7e2760af2cebe04515d52bf17f261feeb5e673873f0447c37c89",
+          "5f58bc58e5640cb7c02077d5c3066b6c5be28de904b2f85d6e9a415821d247f6"
+        ],
+        "decisions": {
+          "c8c866518a754588d39fc445a3178f1ebfbaa874e943509f06fc785d69d522b8": "first",
+          "caae0d5cb94ff9b90042e4c3e2f850c01e68c9dbb732d30b15772429592f6d35": "second"
+        },
+        "exact_source_and_citation": true,
+        "losing_note_retained": true,
+        "selected_reading_sha256": "8a25df0b553333d5b3987729becb74115e878883f1181fab2e6fda8f1fd7107c",
+        "losing_reading_sha256": "05359b21ba91412d2c551511e101a81c881372a50fb8a9fb3bd69cd9d6898957",
+        "opposite_component_choice": true,
+        "losing_component_retained": true,
+        "nonconflicting_topics": 3,
+        "input_backups_unchanged": true,
+        "authored_library_unchanged": true
+      },
+      "source_retirement": {
+        "source_destroyed": true,
+        "source_hwnd": 66178,
+        "wx_destroy_identity_observed": false,
+        "progress_closed": true,
+        "progress_timer_stopped": true,
+        "main_loop_running": true,
+        "exit_on_frame_delete": false,
+        "initiation": "production_close_handler"
+      },
+      "final_retirement": {
+        "source_destroyed": true,
+        "source_hwnd": 131714,
+        "wx_destroy_identity_observed": false,
+        "progress_closed": true,
+        "progress_timer_stopped": true,
+        "main_loop_running": true,
+        "exit_on_frame_delete": false,
+        "initiation": "production_close_handler"
+      },
+      "nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 636,
+        "forced_termination": false,
+        "window_handle": 131652,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "workflow_cleanup": "success",
+      "native_process_exit": 0,
+      "captures_rehashed": [
+        {
+          "name": "connections",
+          "wav_sha256": "e4d6f3ca06648b7c1e9d2dd2ad303185f65391daeb770d0075d222a1e1402f7c",
+          "audio_sha256": "3dff4615f8e16ade27dfeceb87ed3829d432771b3ea24da62c6664d78d669682",
+          "frames": 1441440,
+          "nonzero_samples": 1488088,
+          "cleanup": "OWNED_RESOURCES_CLOSED"
+        },
+        {
+          "name": "merge",
+          "wav_sha256": "4239e00508a861405d25a0fae380946d8062ebd1ddc7d8c5ca4adc0b5c318506",
+          "audio_sha256": "9c990695e977897611b7129ddf92c79624fc8ab620cb883b0a7b15065b4a2da5",
+          "frames": 3048960,
+          "nonzero_samples": 3249374,
+          "cleanup": "OWNED_RESOURCES_CLOSED"
+        }
+      ],
+      "stage_timing": {
+        "seconds": 63.67099999999999,
+        "limit_seconds": 165,
+        "original_remaining_seconds": 135.171
+      },
+      "gui_seconds": 94.70400000000001,
+      "profiles_and_approvals_transferred": false,
+      "restored_requests": 0
+    }
+  ]
+}

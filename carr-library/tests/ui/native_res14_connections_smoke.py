@@ -35,6 +35,8 @@ ADDED = "Native local account"
 EDITED = "Edited native local account"
 JOURNEYS = {
     'preferences': ('native_provider_preferences_journey.py', 'run_preferences_journey'),
+    'preferences_restore': ('native_provider_preference_recovery_journey.py', 'run_restored_preferences_journey'),
+    'ocr': ('native_provider_ocr_journey.py', 'run_ocr_journey'),
     'merge': ('native_res12_merge_journey.py', 'run_merge_journey'),
     'stt': ('native_res14_stt_journey.py', 'run_stt_journey'),
 }
@@ -695,12 +697,12 @@ def main():
             if target:
                 require(target['owned_hwnd'] == hwnd, 'The task consent HWND changed.')
             rows = support.read_events(events_path)
-            evidence = consent_observer.confirmation_speech_evidence(rows, review_boundaries[name],
+            evidence = consent_observer.paired_confirmation_speech_evidence(rows, review_boundaries[name],
                 native=native, dialog_hwnd=hwnd, observer_pid=process.pid, process_id=os.getpid(),
-                required=[title, *parts], event_kind='synth_speech', synth='espeak')
+                required=[title, *parts])
             if evidence is None:
                 return False
-            accepted = {row['sequence'] for row in evidence['events']}
+            accepted = {row['sequence'] for row in evidence['audible_events']}
             target.update(owned_hwnd=hwnd, observation=evidence,
                           events=[row for row in rows if row['sequence'] in accepted])
             return True

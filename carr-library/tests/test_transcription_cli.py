@@ -194,6 +194,72 @@ def test_reprepare_uses_retained_inputs_and_keeps_old_job_immutable(
     assert service.definition(new['id'])['inputs'][0]['sha256'] == service.definition(old)['inputs'][0]['sha256']
 
 
+@pytest.mark.parametrize('mode', ['separate', 'one_per_folder', 'one_whole_job'])
+def test_reprepare_preserves_frozen_folder_groups_and_original_provenance(
+        prepared_environment, capsys, tmp_path, mode):
+    service, manifest, source, settings = prepared_environment()
+    selected = tmp_path / 'original-set'
+    nested = selected / 'chapter'
+    nested.mkdir(parents=True)
+    (selected / 'sample.wav').write_bytes(source.read_bytes())
+    (nested / 'sample.wav').write_bytes(source.read_bytes() + b'other')
+    settings = dict(settings, output_mode=mode)
+    old = service.prepare([selected, source], manifest, settings, title='Frozen batch')
+    before = service.definition(old)
+    old_file = service._job(old) / 'job.json'
+    old_bytes = old_file.read_bytes()
+    shutil.rmtree(selected)
+    source.unlink()
+    # An unlisted file in retained storage is not part of the selection.
+    (service._job(old) / before['inputs'][0]['root'] / 'extra.wav').write_bytes(b'extra')
+    manifest.write_bytes(manifest.read_bytes() + b' ')
+    code, new, _ = invoke(service, capsys, 'reprepare', old, *selection(manifest))
+    assert code == 0 and new['id'] != old and not new['executed']
+    after = service.definition(new['id'])
+    assert after['inputs'] == before['inputs']
+    assert after['source_provenance'] == before['source_provenance']
+    assert after['settings'] == before['settings']
+    assert after['title'] == before['title']
+    assert after['runtime_manifest_sha256'] == pin(manifest)
+    assert old_file.read_bytes() == old_bytes
+    assert len(after['inputs']) == 3
+    assert not list(service._job(new['id']).rglob('extra.wav'))
+
+
+@pytest.mark.parametrize('enable', [False, True])
+def test_reprepare_reverses_settings_on_retained_group_without_mutating_previous(
+        prepared_environment, capsys, tmp_path, enable):
+    service, manifest, source, settings = prepared_environment()
+    folder = tmp_path / 'recordings'
+    folder.mkdir()
+    shutil.copyfile(source, folder / 'one.mp3')
+    shutil.copyfile(source, folder / 'two.mp3')
+    settings = dict(settings, output_mode='one_per_folder',
+                    multilingual=not enable, vad_filter=not enable,
+                    include_headers=not enable, condition_on_previous_text=not enable)
+    old = service.prepare([folder], manifest, settings)
+    before = service.definition(old)
+    shutil.rmtree(folder)
+    source.unlink()
+    flags = (['--multilingual', '--vad', '--include-headers', '--previous-text']
+             if enable else
+             ['--no-multilingual', '--no-vad', '--no-include-headers', '--no-previous-text'])
+    code, new, _ = invoke(service, capsys, 'reprepare', old, *selection(manifest),
+                          *flags, '--language', 'uk',
+                          '--format', 'txt', '--format', 'srt',
+                          '--format', 'vtt', '--format', 'json')
+    assert code == 0 and not new['executed'] and new['id'] != old
+    after = service.definition(new['id'])
+    assert after['inputs'] == before['inputs']
+    assert after['source_provenance'] == before['source_provenance']
+    assert after['settings'] == dict(before['settings'], language='uk',
+        multilingual=enable, vad_filter=enable, include_headers=enable,
+        condition_on_previous_text=enable, output_txt=True, output_srt=True,
+        output_vtt=True, output_json=True)
+    assert service.definition(old) == before
+    assert not (service._job(new['id']) / 'execution.json').exists()
+
+
 def test_separate_reading_edit_and_export_preserve_accepted_transcript(
         prepared_environment, real_protocol_child, capsys, tmp_path):
     service, manifest, source, settings = prepared_environment()

@@ -126,11 +126,26 @@ class ConnectionControllerTests(unittest.TestCase):
             controller = ConnectionsController(root, transport=transport)
             profile = ProviderProfile('local', 'Local', 'openai-compatible',
                 'http://127.0.0.1:8080/v1', 'model', ('llm',), local=True)
-            with patch('os.fsync', side_effect=OSError('full disk')):
+            original_fsync = os.fsync
+            def result_fsync(fd):
+                # The durable review now precedes dispatch. Fault only the
+                # chosen output after a completed response, preserving that
+                # review and the independent private recovery artifacts.
+                info = os.fstat(fd)
+                if any(os.path.samestat(info, item.stat())
+                       for item in Path(temp).glob('.provider-result-*')):
+                    raise OSError('full disk')
+                return original_fsync(fd)
+            with patch('os.fsync', side_effect=result_fsync):
                 with self.assertRaisesRegex(ValueError, 'do not repeat the paid request'):
                     controller.run(profile, ProviderRequest('llm', 'Test'), Path(temp) / 'result.txt',
                                    approved=True, estimate_micros=0)
             self.assertEqual(transport.called, 1)
+            from carr_library.provider_history import ProviderHistory
+            history = ProviderHistory(root)
+            record, = history.records()
+            self.assertEqual(record['state'], 'complete')
+            self.assertEqual(history.artifact(record['context']['operation']), b'Local generated text')
 
 
 

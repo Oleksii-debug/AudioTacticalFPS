@@ -48,7 +48,7 @@ def settings(tmp_path, monkeypatch):
         constants = ('VERTICAL', 'HORIZONTAL', 'ALL', 'EXPAND', 'TE_MULTILINE', 'TE_READONLY',
             'TE_PASSWORD', 'ID_CLOSE', 'ID_OK', 'ID_CANCEL', 'ID_ANY', 'EVT_BUTTON',
             'EVT_LISTBOX', 'YES', 'YES_NO', 'NO_DEFAULT', 'ICON_QUESTION', 'OK', 'CANCEL',
-            'CLOSE', 'FD_SAVE', 'EVT_WINDOW_DESTROY', 'FD_OPEN', 'FD_FILE_MUST_EXIST')
+            'CLOSE', 'FD_SAVE', 'FD_OPEN', 'FD_FILE_MUST_EXIST', 'EVT_WINDOW_DESTROY')
         for index, name in enumerate(constants):
             setattr(wx, name, 1 << index)
 
@@ -216,7 +216,7 @@ def test_real_profile_form_localizes_controls_and_keeps_literal_values(
                     and (view.wx.EVT_BUTTON, None) in w.bindings]
         captions.append(view.dialog.FindWindow(view.wx.ID_CLOSE).label)
         keys = [caption.split('&')[1][0].casefold() for caption in captions]
-        assert len(keys) == 11 and len(set(keys)) == 11
+        assert len(keys) == 14 and len(set(keys)) == 14
     settings(language, inspect, choices=[index, *extra_choices],
              answers=[NAME, endpoint, *extra_answers])
 
@@ -521,6 +521,18 @@ def test_local_runtime_edit_defaults_match_selected_runtime(
 
 
 
+def assert_policy_handoff(handed, view, profile):
+    assert len(handed) == 1
+    frame, options = handed[0]
+    assert frame is view.frame and options['initial_profile'] == profile
+    assert options['preference_store'] is view.controller.preferences
+    policy = options['task_policy']
+    assert policy.allowed[0].id == profile.id and policy.allowed[0].fingerprint == profile.fingerprint
+    assert policy.mode == ('LOCAL_ONLY' if profile.local else 'APPROVED_REMOTE')
+    assert policy.project == 'library' and policy.explicit_override
+    policy.check(view.controller.preferences, profile)
+
+
 @pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('approved', [False, True])
 def test_import_form_reviews_exact_profiles_and_never_activates_provider(settings, language, approved):
@@ -576,15 +588,3 @@ def test_import_rejection_is_localized_and_keeps_settings(settings, language):
         assert not view.controller.store.path.exists()
         assert not view.questions and not view.transport.calls and not view.frame.jobs
     settings(language, inspect)
-
-
-def assert_policy_handoff(handed, view, profile):
-    assert len(handed) == 1
-    frame, options = handed[0]
-    assert frame is view.frame and options['initial_profile'] == profile
-    assert options['preference_store'] is view.controller.preferences
-    policy = options['task_policy']
-    assert policy.allowed[0].id == profile.id and policy.allowed[0].fingerprint == profile.fingerprint
-    assert policy.mode == ('LOCAL_ONLY' if profile.local else 'APPROVED_REMOTE')
-    assert policy.project == 'library' and policy.explicit_override
-    policy.check(view.controller.preferences, profile)

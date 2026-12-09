@@ -20,10 +20,11 @@ from .capture_process import run_process, wait_for_cleanup
 from .capture_types import AudioBudget, AudioCleanupPending
 from .engines import EngineUnavailable, _apply_pcm16_gain, _cancelled, _number, _output, _wave_info
 from .jobs import (_json_bytes, _replacement_identity, atomic_json, checked_directory,
-                   file_identity, publish_noreplace, regular_file, verified_reader)
+                   file_identity, publish_noreplace, regular_file, sha256_file, verified_reader)
 from .kx47_voice_profile import _copy_input
 from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path
 from .models import digest, text
+from ..native_file_metadata import stream_change_time
 
 ENGINE = 'kx47-omnivoice'
 PROFILE_FIELDS = {'profile_format', 'toolkit_root', 'owner_authorized', 'device',
@@ -365,7 +366,8 @@ def synthesize(engine, manifest, languages, spoken, output, *, voice, language, 
                     raise ModelManifestError('The exact request changed during synthesis.')
             with ExitStack() as held:
                 raw_stat = regular_file(ready)
-                held.enter_context(verified_reader(ready, expected_identity=file_identity(raw_stat)))
+                output_reader = held.enter_context(verified_reader(ready, expected_identity=file_identity(raw_stat)))
+                output_change_time = stream_change_time(output_reader)
                 receipt = _worker_result(result.stdout, manifest, language, spoken, ready)
                 info = _wave_info(ready, cancelled=stopped)
                 if ((info['sample_rate'], info['channels'], info['frames']) !=
@@ -376,17 +378,32 @@ def synthesize(engine, manifest, languages, spoken, output, *, voice, language, 
                     adjusted = stage / 'gain.wav'
                     _apply_pcm16_gain(ready, adjusted, volume, stopped)
                     adjusted_stat = regular_file(adjusted)
-                    held.enter_context(verified_reader(adjusted, expected_identity=file_identity(adjusted_stat)))
+                    output_reader = held.enter_context(verified_reader(adjusted, expected_identity=file_identity(adjusted_stat)))
+                    output_change_time = stream_change_time(output_reader)
                     if _wave_info(adjusted, cancelled=stopped) != info:
                         raise ModelManifestError('OmniVoice gain changed output geometry.')
                     ready, output_identity = adjusted, _replacement_identity(adjusted_stat)
+                output_sha256 = sha256_file(ready, cancelled=stopped,
+                                            expected_identity=output_identity[:5])
                 current, _ = engine._selected(voice, stopped)
                 if current.manifest_sha256 != manifest.manifest_sha256:
                     raise ModelManifestError('The registration changed during local synthesis.')
-        stopped()
+        # Preserve the admitted PCM after readers close for the writable flush.
+        def publication_cancelled():
+            stopped()
+            if _replacement_identity(regular_file(ready)) != output_identity:
+                raise ModelManifestError('Publication stage changed before admission.')
+            with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
+                if stream_change_time(stream) != output_change_time:
+                    raise ModelManifestError('OmniVoice output changed after validation.')
+                if sha256_file(ready, expected_identity=output_identity[:5]) != output_sha256:
+                    raise ModelManifestError('OmniVoice output changed after validation.')
+            return False
+
+        publication_cancelled()
         if not os.path.samestat(parent, checked_directory(output.parent).stat()):
             raise ModelManifestError('The output folder changed during local synthesis.')
-        publish_noreplace(ready, output, cancelled=stopped,
+        publish_noreplace(ready, output, cancelled=publication_cancelled,
                           expected_stage_identity=output_identity,
                           expected_parent_identity=(parent.st_dev, parent.st_ino))
     return output

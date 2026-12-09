@@ -1,4 +1,4 @@
-"""Regression candidates for two observed preference integration defects.
+"""Regression cases for observed preference integration defects.
 
 All service, policy, ledger and UI handlers are real. Existing controlled
 widgets, fake Vault and in-process transport prevent external calls. These
@@ -127,3 +127,110 @@ def test_ordinary_translation_uses_exact_workspace_default_over_library_and_firs
         assert record['allowed_profiles'] == [{'id': second.id, 'fingerprint': second.fingerprint}]
         assert preferences.path.read_bytes() == original
     open_view('en', inspect, workspace='workspace-a')
+
+
+@pytest.mark.parametrize('mode,index', [('APPROVED_REMOTE', 1), ('HYBRID', 2)])
+def test_rejected_default_stays_rejected_on_new_translation_until_explicit_override(
+        tmp_path, monkeypatch, mode, index):
+    """The account allowlist cannot become an override merely by refreshing."""
+    service, remote, vault, transport = ready.__wrapped__(tmp_path, monkeypatch)
+    preferences = ProviderPreferenceStore(service.root, service.profiles)
+    preferences.save(ProviderPreferences(mode, (),
+        (('translation', ProfileChoice.of(remote)),)))
+    original = preferences.path.read_bytes()
+    before_calls = len(transport.calls)
+    before_ledger = service.gateway.ledger.path.read_bytes()
+    vault_reads = []
+    vault.on_get = lambda: vault_reads.append(True)
+    monkeypatch.setattr(locale_fixture, 'PresentationService', lambda root: service)
+    open_view = locale_fixture.open_workspace.__wrapped__(service.root, monkeypatch)
+
+    def inspect(view):
+        for refresh in (False, True):
+            if refresh:
+                view.click('New translation')
+            view.find('Maximum approved reservation in USD; no default price').ChangeValue('0')
+            view.click('Preview')
+            view.click('Translate / resume')
+            view.drain()
+            assert len(transport.calls) == before_calls, 'A refused default silently became an override.'
+            assert not vault_reads and not service.list() and not view.frame.jobs
+            assert not (service.root / 'api-task-reviews').exists()
+            assert service.gateway.ledger.path.read_bytes() == before_ledger
+            assert preferences.path.read_bytes() == original
+
+        # A real mode choice is an explicit task override, still followed by
+        # the ordinary exact-text/cost consent. It never rewrites the default.
+        view.click('Task network mode')
+        assert len(transport.calls) == before_calls and not vault_reads
+        view.click('Preview')
+        view.click('Translate / resume')
+        view.drain()
+        assert len(text_calls(transport)) == 1 and text_calls(transport)[0][1] == remote.id
+        assert vault_reads == [True] and len(service.list()) == 1
+        path, = (service.root / 'api-task-reviews').glob('*.json')
+        record = json.loads(path.read_text())
+        assert record['mode'] == mode and record['explicit_override'] is True
+        assert record['allowed_profiles'] == [{'id': remote.id, 'fingerprint': remote.fingerprint}]
+        assert preferences.path.read_bytes() == original
+
+    open_view('en', inspect, choices=[index], approve=lambda *args: True)
+
+
+@pytest.mark.parametrize('saved_mode,mode_index', [('HYBRID', 2), ('APPROVED_REMOTE', 1)])
+@pytest.mark.parametrize('refresh', ['New translation', 'AI/API connections'])
+def test_failed_explicit_local_mode_survives_refresh_until_real_choice(
+        tmp_path, monkeypatch, saved_mode, mode_index, refresh):
+    from carr_library.ui import api_connections
+
+    service, remote, vault, transport = ready.__wrapped__(tmp_path, monkeypatch)
+    preferences = ProviderPreferenceStore(service.root, service.profiles)
+    preferences.save(ProviderPreferences(saved_mode, (ProfileChoice.of(remote),),
+        (('translation', ProfileChoice.of(remote)),)))
+    original = preferences.path.read_bytes()
+    before_calls = len(transport.calls)
+    before_ledger = service.gateway.ledger.path.read_bytes()
+    vault_reads = []
+    vault.on_get = lambda: vault_reads.append(True)
+    monkeypatch.setattr(locale_fixture, 'PresentationService', lambda root: service)
+    # Closing Settings unchanged exercises its actual translation refresh
+    # callback without claiming a second native Settings interaction.
+    settings_returns = []
+    monkeypatch.setattr(api_connections, 'show_api_connections',
+                        lambda frame: settings_returns.append(frame))
+    open_view = locale_fixture.open_workspace.__wrapped__(service.root, monkeypatch)
+
+    def inspect(view):
+        view.click('Task network mode')  # actual explicit LOCAL_ONLY choice
+        for stage in ('initial_refusal', 'ordinary_refresh'):
+            if stage == 'ordinary_refresh':
+                view.click(refresh)
+            view.find('Maximum approved reservation in USD; no default price').ChangeValue('0')
+            view.click('Preview')
+            view.click('Translate / resume')
+            view.drain()
+            assert len(transport.calls) == before_calls, (
+                saved_mode, refresh, stage, 'Failed LOCAL_ONLY choice was lost.')
+            assert not text_calls(transport) and not vault_reads
+            assert not service.list() and not view.frame.jobs
+            assert not (service.root / 'api-task-reviews').exists()
+            assert service.gateway.ledger.path.read_bytes() == before_ledger
+            assert preferences.path.read_bytes() == original
+
+        # A fresh explicit remote-mode choice remains usable with separate
+        # ordinary data consent. Its review binds the exact selected account.
+        view.click('Task network mode')
+        view.click('Preview')
+        view.click('Translate / resume')
+        view.drain()
+        assert len(text_calls(transport)) == 1 and text_calls(transport)[0][1] == remote.id
+        assert vault_reads == [True] and len(service.list()) == 1
+        review, = (service.root / 'api-task-reviews').glob('*.json')
+        record = json.loads(review.read_text())
+        assert record['mode'] == saved_mode and record['explicit_override'] is True
+        assert record['allowed_profiles'] == [
+            {'id': remote.id, 'fingerprint': remote.fingerprint}]
+        assert preferences.path.read_bytes() == original
+
+    open_view('en', inspect, choices=[0, mode_index], approve=lambda *args: True)
+    assert len(settings_returns) == (1 if refresh == 'AI/API connections' else 0)
