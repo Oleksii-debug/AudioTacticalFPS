@@ -1,0 +1,112 @@
+name: Plan 7 ordinary API settings native NVDA
+on:
+  push:
+    branches: ['resonance/plan7-api-native-nvda-20261209']
+permissions:
+  contents: read
+concurrency:
+  group: plan7-api-native-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  native-api:
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [en, uk]
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+      - name: Preserve source bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit exact source and owned runtime directories
+        id: identity
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force api-native-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout.' }
+          $sha | Set-Content api-native-results/tested-commit.txt
+          $suffix = $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT
+          $work = Join-Path $env:RUNNER_TEMP ('api-nvda-' + $suffix)
+          $venv = Join-Path $env:RUNNER_TEMP ('api-python-' + $suffix)
+          if ((Test-Path -LiteralPath $work) -or (Test-Path -LiteralPath $venv)) { throw 'Owned directories must be absent.' }
+          "NVDA_SOURCE_WORK=$work" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "NVDA_SOURCE_VENV=$venv" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare pinned third party source runtime
+        id: dependencies
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 -m venv $env:NVDA_SOURCE_VENV
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $env:NVDA_SOURCE_VENV 'Scripts/python.exe'
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip check | Tee-Object api-native-results/pip-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -c "import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "NVDA_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Qualify owned signed WDK prerequisite
+        id: wdk
+        timeout-minutes: 2
+        run: |
+          pwsh -NoProfile -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory api-native-results 2>&1 | Tee-Object api-native-results/devcon-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare signed owned audio and official portable NVDA
+        id: prepare
+        timeout-minutes: 8
+        run: |
+          pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory api-native-results -PythonExecutable $env:NVDA_SOURCE_PYTHON -SourceCommit $env:EXPECTED_SOURCE 2>&1 | Tee-Object api-native-results/preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual bilingual ordinary API settings keyboard and NVDA
+        id: route
+        timeout-minutes: 6
+        run: |
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/windows_api_connections_nvda_smoke.py --nvda-root (Join-Path $env:NVDA_SOURCE_WORK 'portable') --output api-native-results/route-${{ matrix.language }} --ui-language ${{ matrix.language }} --owned-source-receipt api-native-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE 2>&1 | Tee-Object api-native-results/route-${{ matrix.language }}.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $receipt = Get-Content -Raw -Encoding utf8 api-native-results/route-${{ matrix.language }}/result.json | ConvertFrom-Json
+          if ($receipt.status -ne 'PASS' -or $receipt.failures.Count -ne 0 -or $receipt.source_commit -cne $env:EXPECTED_SOURCE -or $receipt.ui_language -ne '${{ matrix.language }}' -or $receipt.local_calls.Count -ne 1 -or $receipt.speech_assertions.Count -lt 6 -or $receipt.real_model_inference -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.nvda_shutdown.status -ne 'PASS' -or $receipt.nvda_shutdown.forced_termination -ne $false) { throw 'Incomplete native API acceptance receipt.' }
+      - name: Remove only this run owned audio endpoint
+        id: cleanup
+        if: ${{ always() && steps.identity.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory api-native-results -CleanupAudio 2>&1 | Tee-Object api-native-results/cleanup.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require actual route and owned cleanup
+        if: always()
+        run: |
+          if ('${{ steps.route.outcome }}' -ne 'success' -or '${{ steps.cleanup.outcome }}' -ne 'success') { throw 'Native API route or owned cleanup did not pass.' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: plan7-api-native-${{ matrix.language }}-${{ github.sha }}
+          path: carr-library/api-native-results/
+          if-no-files-found: error
+          retention-days: 7
