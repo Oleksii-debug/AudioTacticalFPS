@@ -379,10 +379,17 @@ class NativeFeedIntegrationTests(unittest.TestCase):
     def test_research_actual_capture_blocks_record_inside_successful_entry_and_exit(self):
         tree = ast.parse((ROOT / 'tests/ui/native_nvda_research_smoke.py').read_text(encoding='utf-8'))
         main = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'main')
+
+        def capture_creation(item, filename):
+            return (isinstance(item, ast.Assign) and isinstance(item.value, ast.Call)
+                    and isinstance(item.value.func, ast.Attribute)
+                    and item.value.func.attr == 'create_render_capture'
+                    and any(isinstance(part, ast.Constant) and part.value == filename
+                            for part in ast.walk(item.value)))
+
         start, = [node for node in ast.walk(main) if isinstance(node, ast.If)
-                  and any(isinstance(item, ast.Assign) and isinstance(item.value, ast.Call)
-                          and isinstance(item.value.func, ast.Attribute)
-                          and item.value.func.attr == 'create_render_capture' for item in node.body)]
+                  and any(capture_creation(item, 'synthetic-research-output.wav')
+                          for item in node.body)]
         end, = [node for node in ast.walk(main) if isinstance(node, ast.If)
                 and isinstance(node.test, ast.Compare) and isinstance(node.test.left, ast.Name)
                 and node.test.left.id == 'capture']
@@ -419,6 +426,96 @@ class NativeFeedIntegrationTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 execute(start)
         self.assertEqual(order, [])
+
+        # Execute both real capture phases of the crash/reopen route, not a
+        # hand-written surrogate. Keep the original one-phase contract above.
+        recovery, = [node for node in ast.walk(main) if isinstance(node, ast.If)
+                     and any(capture_creation(item, 'synthetic-recovered-note-output.wav')
+                             for item in node.body)]
+        body = recovery.body
+        first_end, = [i for i, item in enumerate(body) if isinstance(item, ast.Expr)
+                      and isinstance(item.value, ast.Call)
+                      and isinstance(item.value.func, ast.Attribute)
+                      and item.value.func.attr == 'record_capture_boundary'
+                      and isinstance(item.value.args[-1], ast.Constant)
+                      and item.value.args[-1].value == 'end']
+        first_reset, = [i for i, item in enumerate(body) if isinstance(item, ast.Assign)
+                        and any(isinstance(t, ast.Name) and t.id == 'capture_started'
+                                for t in item.targets)
+                        and isinstance(item.value, ast.Constant) and item.value.value is False]
+        second_start, = [i for i, item in enumerate(body)
+                         if capture_creation(item, 'synthetic-recovered-note-output.wav')]
+        second_boundary, = [i for i, item in enumerate(body) if i > second_start
+                            and isinstance(item, ast.Expr) and isinstance(item.value, ast.Call)
+                            and isinstance(item.value.func, ast.Attribute)
+                            and item.value.func.attr == 'record_capture_boundary']
+        self.assertLess(first_end, first_reset)
+        self.assertLess(first_reset, second_start)
+        self.assertLess(second_start, second_boundary)
+        first_close = body[first_end:first_reset + 1]
+        second_open = body[second_start:second_boundary + 1]
+        execute_statements = lambda statements: exec(compile(ast.Module(
+            body=statements, type_ignores=[]), '<actual split capture phase>', 'exec'), namespace)
+
+        order.clear()
+        created, boundaries = [], []
+
+        def create(receipt, path):
+            name = path.name
+            created.append(name)
+            instance = Capture()
+            instance.evidence = lambda: {'fixture_name': name}
+            return instance
+
+        def boundary(report, phase):
+            boundaries.append((report, phase))
+            order.append(phase)
+
+        support.create_render_capture = create
+        support.record_capture_boundary = boundary
+        namespace.update(capture=None, capture_started=False, report={'failures': []})
+        execute(start)
+        execute_statements(first_close)
+        self.assertIsNone(namespace['capture'])
+        self.assertFalse(namespace['capture_started'])
+        execute_statements(second_open)
+        self.assertTrue(namespace['capture_started'])
+        execute(end)
+        self.assertEqual(created, ['synthetic-research-output.wav',
+                                   'synthetic-recovered-note-output.wav'])
+        self.assertEqual(order, ['capture_enter', 'start', 'sampler', 'end', 'capture_exit',
+                                 'capture_enter', 'start', 'end', 'capture_exit'])
+        report = namespace['report']
+        self.assertEqual(report['failures'], [])
+        self.assertEqual(report['loopback_render_audio'],
+                         {'fixture_name': created[0]})
+        self.assertEqual(report['recovered_note_render_audio'],
+                         {'fixture_name': created[1]})
+        self.assertEqual([phase for _, phase in boundaries], ['start', 'end', 'start', 'end'])
+        self.assertIs(boundaries[0][0], report)
+        self.assertIs(boundaries[1][0], report)
+        self.assertIs(boundaries[2][0], report['recovered_note_capture_window'])
+        self.assertIs(boundaries[3][0], report['recovered_note_capture_window'])
+
+        # Silent first phase must fail before any second capture is created.
+        namespace.update(capture=None, capture_started=False, report={'failures': []})
+        execute(start)
+        namespace['capture'].nonzero_packets = 0
+        with self.assertRaises(AssertionError):
+            execute_statements(first_close)
+        self.assertEqual(created[-1], 'synthetic-research-output.wav')
+        self.assertNotIn('recovered_note_render_audio', namespace['report'])
+
+        # Silent recovered phase must also fail the final gate and remain in
+        # the report; no native-feed diagnostic can substitute for PCM.
+        namespace.update(capture=None, capture_started=False, report={'failures': []})
+        execute(start)
+        execute_statements(first_close)
+        execute_statements(second_open)
+        namespace['capture'].nonzero_packets = 0
+        execute(end)
+        self.assertTrue(namespace['report']['failures'])
+        self.assertIn('non-silent loopback PCM', namespace['report']['failures'][0])
 
 
 if __name__ == '__main__':
