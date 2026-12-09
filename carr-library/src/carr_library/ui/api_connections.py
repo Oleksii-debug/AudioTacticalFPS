@@ -54,6 +54,18 @@ def parse_budget(text):
     return micros * 10 ** scale
 
 
+class ProviderOutputSaveError(ProviderError):
+    """Keep a completed request's recovery identity separate from its caption."""
+    def __init__(self, recovery_path, operation, *, durable):
+        self.recovery_path = str(recovery_path)
+        self.operation = operation
+        self.durable = durable
+        state = (f'Recover the complete result from {self.recovery_path}' if durable else
+                 f'A partial result may remain at {self.recovery_path}')
+        super().__init__('The provider completed but its output could not be saved. '
+                         f'{state}. Operation {operation}; do not repeat the paid request.')
+
+
 class ConnectionsController:
     def __init__(self, root, *, vault=None, transport=None):
         self.root = Path(root)
@@ -77,7 +89,7 @@ class ConnectionsController:
         operation = uuid.uuid4().hex
         # Prove basic output access before incurring a provider request.
         fd, temporary = tempfile.mkstemp(prefix='.provider-result-', dir=output.parent)
-        completed, durable = False, False
+        completed, durable, audio_result = False, False, None
         try:
             with os.fdopen(fd, 'wb') as stream:
                 result = gateway.perform(profile, request, approval=approval, operation_id=operation,
@@ -85,6 +97,9 @@ class ConnectionsController:
                 completed = True
                 if request.capability == 'llm':
                     result = json.loads(result)['choices'][0]['message']['content'].encode('utf-8')
+                elif request.capability in ('voice_cloning', 'transcription'):
+                    from ..provider_audio import decode_audio_response
+                    audio_result = decode_audio_response(request, result)
                 stream.write(result)
                 stream.flush()
                 os.fsync(stream.fileno())
@@ -103,9 +118,7 @@ class ConnectionsController:
                 raise
         except Exception as failure:
             if completed:
-                state = f'Recover the complete result from {temporary}' if durable else f'A partial result may remain at {temporary}'
-                raise ProviderError(f'The provider completed but its output could not be saved. '
-                    f'{state}. Operation {operation}; do not repeat the paid request.') from None
+                raise ProviderOutputSaveError(temporary, operation, durable=durable) from None
             try:
                 os.unlink(temporary)
             except OSError as cleanup_error:
@@ -114,8 +127,11 @@ class ConnectionsController:
                 failure.add_note('Temporary provider result cleanup failed: ' +
                                  type(cleanup_error).__name__)
             raise
-        return {'output': str(output), 'operation': operation,
-                'estimated_micros': estimate_micros, 'billed_cost': 'unknown'}
+        receipt = {'output': str(output), 'operation': operation,
+                   'estimated_micros': estimate_micros, 'billed_cost': 'unknown'}
+        if audio_result is not None:
+            receipt['audio_result'] = audio_result
+        return receipt
 
 
 def show_api_connections(frame):
@@ -142,6 +158,7 @@ def show_api_connections(frame):
             buttons = wx.WrapSizer(wx.HORIZONTAL)
             for label, action in [('&Add profile', self.add), ('&Edit profile', self.edit),
                                   ('&Remove profile and key', self.remove), ('E&xport profiles', self.export),
+                                  ('&Import profiles', self.import_profiles),
                                   ('Run a re&viewed task', self.run)]:
                 caption = t(label)
                 button = wx.Button(self, label=caption)
@@ -189,7 +206,7 @@ def show_api_connections(frame):
             self.status.ChangeValue(t('{name}\nEndpoint: {endpoint}\nModel: {model}\n'
                 'Capabilities: {capabilities}\nCredential: {credential}\n'
                 'No requests have been sent by opening this dialog.',
-                name=p.name, endpoint=p.endpoint, model=p.model, capabilities=', '.join(p.capabilities),
+                name=p.name, endpoint=p.endpoint, model=p.model, capabilities=', '.join(t(value) for value in p.capabilities),
                 credential=t('stored in Windows vault' if p.credential_ref else 'not connected')))
 
         def prompt(self, title, label, value='', *, password=False, multiline=False):
@@ -215,12 +232,16 @@ def show_api_connections(frame):
                 'Google Cloud Translation Advanced v3 (NMT; IAM/ADC OAuth)',
                 'Local LibreTranslate service (explicit loopback; no credentials)',
                 'Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)',
-                'Local English/Ukrainian translator (Hy-MT3)'])
+                'Local English/Ukrainian translator (Hy-MT3)',
+                'OpenAI-compatible speech recognition (reviewed audio upload)',
+                'ElevenLabs voice cloning (authorized recordings)'])
             if provider_index is None:
                 return
             provider = ('openai-compatible', 'elevenlabs', *TRANSLATION_PROVIDERS,
-                        LOCAL_TRANSLATION_PROVIDER)[provider_index]
+                        LOCAL_TRANSLATION_PROVIDER, 'openai-compatible', 'elevenlabs')[provider_index]
             hymt3 = provider_index == 2 + len(TRANSLATION_PROVIDERS)
+            transcription = provider_index == 3 + len(TRANSLATION_PROVIDERS)
+            cloning = provider_index == 4 + len(TRANSLATION_PROVIDERS)
             fields = {}
             prompts = [('name', 'Friendly account name',
                         t('Local English/Ukrainian translator (Hy-MT3)') if hymt3 else '')]
@@ -256,12 +277,19 @@ def show_api_connections(frame):
                     prompts.extend([
                         ('endpoint', 'Selected local translator origin; loopback IP and port', 'http://127.0.0.1:5000'),
                         ('model', 'Your reviewed local runtime label; the API does not attest model files', '')])
+            elif cloning:
+                fields.update(model='instant-voice-cloning', endpoint='https://api.elevenlabs.io/v1')
             else:
                 prompts.extend([
                     ('endpoint', 'API base URL (loopback IP for local service)',
+                     'https://api.openai.com/v1' if transcription else
                      'http://127.0.0.1:8080/v1' if provider_index == 0 else 'https://api.elevenlabs.io/v1'),
-                    ('model', 'Installed model ID or provider model ID', '')])
+                    ('model', 'Installed model ID or provider model ID', 'whisper-1' if transcription else '')])
             unchanged_adapter = previous is not None and previous.provider == provider
+            if unchanged_adapter and provider == 'openai-compatible':
+                unchanged_adapter = (previous.capabilities == ('transcription',)) == transcription
+            if unchanged_adapter and provider == 'elevenlabs':
+                unchanged_adapter = (previous.capabilities == ('voice_cloning',)) == cloning
             if unchanged_adapter and provider == LOCAL_TRANSLATION_PROVIDER:
                 # The generic and Hy-MT3 choices share a provider ID but not
                 # their default endpoint or model. Retain the old values only
@@ -274,11 +302,13 @@ def show_api_connections(frame):
                 if value is None:
                     return
                 fields[key] = value.strip()
-            if provider_index == 0:
+            if provider_index == 0 or transcription:
                 kind = self.choose('Network location', ['User-installed loopback service', 'Remote HTTPS provider; per-task approval required'])
                 if kind is None:
                     return
-                local, capabilities = kind == 0, ('llm',)
+                local, capabilities = kind == 0, ('transcription',) if transcription else ('llm',)
+            elif cloning:
+                local, capabilities = False, ('voice_cloning',)
             elif provider in TRANSLATION_PROVIDERS:
                 local, capabilities = provider in LOCAL_TRANSLATION_PROVIDERS, ('translation',)
             else:
@@ -369,6 +399,39 @@ def show_api_connections(frame):
                 self.status.SetValue(t(str(exc)))
                 self.status.SetFocus()
 
+        def import_profiles(self, event):
+            dialog = wx.FileDialog(self, t('Import profiles without API keys'),
+                wildcard=t('JSON files (*.json)|*.json'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+            try:
+                if dialog.ShowModal() != wx.ID_OK:
+                    return
+                path = Path(dialog.GetPath())
+            finally:
+                dialog.Destroy()
+            try:
+                reviewed = controller.store.preview_import(path)
+                profiles = '\n\n'.join(t('{name}\nEndpoint: {endpoint}\nModel: {model}\n'
+                    'Capabilities: {capabilities}\nLocation: {scope}',
+                    name=p.name, endpoint=p.endpoint, model=p.model,
+                    capabilities=', '.join(p.capabilities),
+                    scope=t('local service' if p.local else 'remote, approval required'))
+                    for p in reviewed)
+                notice = t('Add {count} connection profiles?\n\n{profiles}\n\n'
+                    'Existing profiles will be kept. Keys and task approvals are not imported. '
+                    'Reconnect external accounts before use. Every task still needs separate approval.',
+                    count=len(reviewed), profiles=profiles)
+                if wx.MessageBox(notice, t('Review imported connection profiles'),
+                    wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
+                    return
+                imported = controller.store.import_profiles(reviewed, approved=True)
+                self.refresh()
+                self.status.SetValue(t('Imported {count} profiles. No requests were sent. '
+                    'Reconnect external accounts and review each task before running it.', count=len(imported))
+                    + (' ' + t(controller.store.warning) if controller.store.warning else ''))
+            except Exception as exc:
+                self.status.SetValue(t(str(exc)))
+            self.status.SetFocus()
+
         def run(self, event):
             try:
                 profile = self.selected()
@@ -398,6 +461,11 @@ def show_api_connections(frame):
                 if index is None:
                     return
                 capability = profile.capabilities[index]
+                if capability in ('voice_cloning', 'transcription'):
+                    from .provider_audio_tasks import run_audio_provider_task
+                    run_audio_provider_task(frame, self, controller, profile, capability,
+                        prompt=self.prompt, translate=t, parse_budget=parse_budget)
+                    return
                 text = self.prompt('Task data', 'Only this exact text will be sent to the selected service.', multiline=True)
                 if text is None:
                     return

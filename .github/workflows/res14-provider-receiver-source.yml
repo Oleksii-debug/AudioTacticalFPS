@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/res14-provider-receiver-source.yml'
       - 'carr-library/src/carr_library/providers.py'
+      - 'carr-library/src/carr_library/provider_audio.py'
       - 'carr-library/tests/e2e/test_provider*.py'
       - 'carr-library/src/carr_library/ui/api_connections.py'
       - 'carr-library/src/carr_library/ui/api_connection_labels.py'
@@ -46,6 +47,7 @@ on:
     paths:
       - '.github/workflows/res14-provider-receiver-source.yml'
       - 'carr-library/src/carr_library/providers.py'
+      - 'carr-library/src/carr_library/provider_audio.py'
       - 'carr-library/tests/e2e/test_provider*.py'
       - 'carr-library/src/carr_library/ui/api_connections.py'
       - 'carr-library/src/carr_library/ui/api_connection_labels.py'
@@ -179,6 +181,7 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --allow-loopback --jobs 2 \
+            tests/e2e/test_res14_profile_restore.py \
             tests/loopback/test_translation_local_adapter.py \
             tests/loopback/test_res09_context_gateway.py \
             tests/loopback/test_translation_qwen_adapter.py \
