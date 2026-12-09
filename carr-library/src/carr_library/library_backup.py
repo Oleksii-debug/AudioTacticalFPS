@@ -112,6 +112,10 @@ from .reader.legacy_reading import (
 from .keybindings import FILENAME as KEYBINDINGS, MAX_BYTES as MAX_KEYBINDINGS, decode_preferences
 from .keyboard_preferences import MAX_BYTES as MAX_KEYMAP_BYTES, validate_keymap
 from .legacy_ui_preferences import VALIDATORS as LEGACY_UI_PREFERENCES, snapshot_guard as _legacy_ui_guard
+from .provider_defaults import (
+    FILENAME as PROVIDER_DEFAULTS, MAX_BYTES as MAX_PROVIDER_DEFAULTS,
+    decode_preferences as decode_provider_defaults,
+)
 from .evidence_drafts import (
     FILENAME as EVIDENCE_DRAFTS, MAX_BYTES as MAX_EVIDENCE_DRAFTS, validate_evidence_drafts,
 )
@@ -155,6 +159,7 @@ _SIMPLE_SIDECARS = {
     EVIDENCE_DRAFTS: (MAX_EVIDENCE_DRAFTS, validate_evidence_drafts),
     PROGRESS_PREFERENCES: (MAX_PROGRESS_PREFERENCES, decode_progress_preferences),
     OCR_PRESETS: (MAX_PRESET_BYTES, validate_presets_bytes),
+    PROVIDER_DEFAULTS: (MAX_PROVIDER_DEFAULTS, decode_provider_defaults),
     **LEGACY_UI_PREFERENCES,
 }
 MAX_READER_BYTES = (MAX_READING_STATE + MAX_NARRATION_BYTES + MAX_READING_IMPORT_BYTES + MAX_SESSION_SNAPSHOT_BYTES

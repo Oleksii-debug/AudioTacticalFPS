@@ -82,3 +82,14 @@ def test_existing_translation_versions_and_local_context_remain_distinct():
 def test_unknown_untyped_profile_cannot_advertise_capabilities():
     with pytest.raises(ProviderError):
         capability_manifest({'capabilities': ['uninstalled-extension']})
+
+
+def test_combined_remote_image_and_chat_account_describes_actual_transport_bound():
+    from carr_library.provider_media import MAX_OCR_RESPONSE
+    from carr_library.providers import _response_budget
+    profile = ProviderProfile('combined', 'Image and chat', 'openai-compatible',
+                              'https://example.com/v1', 'user-model', ('llm', 'ocr'))
+    row = capability_manifest(profile)['capabilities'][0]
+    assert row['capability'] == 'llm'
+    assert row['app_response_bytes'] == _response_budget(profile, '/chat/completions') == MAX_OCR_RESPONSE
+    assert row['app_total_seconds'] == 120

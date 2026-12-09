@@ -48,7 +48,7 @@ jobs:
       - name: Require immutable file admission, explicit authority and durable settlement
         run: |
           set -euo pipefail
-          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_provider_transcription.py tests/e2e/test_provider_media.py tests/e2e/test_provider_capabilities.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_provider_optional_modes.py tests/e2e/test_provider_budget_transitions.py tests/e2e/test_res14_provider_composition.py 2>&1 | tee plan7-original-api-results/source.txt
+          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_provider_transcription.py tests/e2e/test_provider_media.py tests/e2e/test_provider_capabilities.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_provider_optional_modes.py tests/e2e/test_provider_budget_transitions.py tests/e2e/test_res14_provider_composition.py tests/e2e/test_provider_defaults.py tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py tests/storage/test_provider_defaults_backup.py tests/storage/test_backup_productivity_state.py 2>&1 | tee plan7-original-api-results/source.txt
       - name: Require exact binary upload and no replay against owned numeric TCP only
         run: |
           set -euo pipefail

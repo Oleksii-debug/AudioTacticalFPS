@@ -42,9 +42,13 @@ def _capability(profile, capability):
         common.update(route='/chat/completions', caller_parameters=['text'],
             app_text_utf8_bytes=MAX_REQUEST // 2, documentation=[OPENAI_CHAT],
             response='one complete assistant text; executable calls are refused')
+        if profile.local or 'ocr' in profile.capabilities:
+            # The transport selects its bound from this shared chat route.
+            # A combined OCR/LLM account therefore retains the OCR response
+            # cap even when this particular request is an LLM task.
+            common['app_response_bytes'] = MAX_LOCAL_LLM_RESPONSE if profile.local else MAX_OCR_RESPONSE
         if profile.local:
-            common.update(app_response_bytes=MAX_LOCAL_LLM_RESPONSE,
-                          app_total_seconds=LOCAL_LLM_TOTAL_SECONDS)
+            common['app_total_seconds'] = LOCAL_LLM_TOTAL_SECONDS
     elif capability == 'stt':
         common.update(route='/audio/transcriptions', request_type='TranscriptionRequest',
             request_encoding='multipart/form-data', caller_parameters=['selected_audio'],
