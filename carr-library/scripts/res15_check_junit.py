@@ -58,7 +58,13 @@ def run_required_pytest(args: list[str]) -> int:
             self.selected = Counter()
             self.completed = Counter()
 
+        def pytest_configure(self, config):
+            if config.getoption('runxfail'):
+                self.reasons.add('--runxfail disables required XFAIL/XPASS detection')
+
+        @pytest.hookimpl(trylast=True)
         def pytest_collection_finish(self, session):
+            self.pytest_configure(session.config)
             self.selected = Counter(item.nodeid for item in session.items)
             if any(count != 1 for count in self.selected.values()):
                 self.reasons.add('duplicate selected pytest node ID')
@@ -79,6 +85,12 @@ def run_required_pytest(args: list[str]) -> int:
                 self.reasons.add('skipped collection')
             elif report.failed:
                 self.reasons.add('failed collection')
+
+        def pytest_keyboard_interrupt(self, excinfo):
+            self.reasons.add('interrupted pytest session')
+
+        def pytest_internalerror(self, excrepr, excinfo):
+            self.reasons.add('internal pytest error')
 
         def pytest_deselected(self, items):
             if items:
