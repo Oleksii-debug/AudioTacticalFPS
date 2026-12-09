@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 
 from .command_registry import ShortcutConflictError
-from .menu_localization import _ACTION_UK, UI_LANGUAGES
+from .menu_localization import _ACTION_UK, _MENU_UK, UI_LANGUAGES
 from .builtin_keyboard_commands import plain_caption
 
 _TEXT_UK = {
@@ -193,7 +193,18 @@ def dialog_text(language, message):
 def command_label(language, command):
     if language != 'uk':
         return command.label
-    return _READER_UK.get(command.command_id, _MENU_LABELS_UK.get(plain_caption(command.label), command.label))
+    translated = _READER_UK.get(command.command_id, _MENU_LABELS_UK.get(plain_caption(command.label)))
+    if translated is not None:
+        return translated
+    # Legacy menu registrations store a canonical path, not merely a leaf
+    # caption. Translate its owned components without changing its stable ID
+    # or the original English label used by the search and keymap.
+    parts = command.label.split(' — ')
+    if command.command_id.startswith('menu.') and len(parts) > 1 and parts[0] in _MENU_UK:
+        top = _MENU_UK[parts[0]].rsplit(' (&', 1)[0]
+        return ' — '.join([top, *(_MENU_LABELS_UK.get(plain_caption(part), part)
+                                   for part in parts[1:])])
+    return command.label
 
 
 def matches_command(language, command, shortcut, query):
