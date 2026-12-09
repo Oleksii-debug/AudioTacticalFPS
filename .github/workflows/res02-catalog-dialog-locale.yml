@@ -168,11 +168,13 @@ jobs:
                 assert data[key]=='NOT_RUN'
             assert data['native_keyboard']=='EXECUTED'
             assert data['menu_dispatch']=='REAL_BOUND_WX_MENU_EVENTS'
-        initial=data['native_initialization']['after']
-        assert initial['enabled'] is True and initial['working'] is False and initial['busy'] is False
-        assert initial['dirty_note'] is True and initial['selected_page']==1
-        assert initial['foreground_hwnd']==initial['frame_hwnd'] and type(initial['frame_hwnd']) is int
-        assert initial['focus_hwnd']==initial['books_hwnd'] and type(initial['books_hwnd']) is int
+            initial=data['native_initialization']['after']
+            assert initial['enabled'] is True and initial['working'] is False and initial['busy'] is False
+            assert initial['dirty_note'] is True and initial['selected_page']==1
+            assert initial['foreground_hwnd']==initial['frame_hwnd'] and type(initial['frame_hwnd']) is int
+            assert initial['focus_hwnd']==initial['books_hwnd'] and type(initial['books_hwnd']) is int
+            assert data['native_initialization']['saved_note_sha256']==hashlib.sha256('PRIVATE SAVED NOTE {literal} & Україна'.encode('utf-8')).hexdigest()
+            assert data['native_initialization']['draft_sha256']==hashlib.sha256('UNSAVED DRAFT {literal} & Україна'.encode('utf-8')).hexdigest()
             cases = ['metadata_cancel','metadata_save','metadata_invalid','reference_file_cancel',
                 'reference_review_cancel','reference_save','reference_invalid','bibliography_cancel',
                 'bibliography_save','outline_cancel','outline_save','overview_cancel','overview',

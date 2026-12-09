@@ -290,7 +290,6 @@ def run_native(report, timeout):
         panel.books.SetSelection(panel.book_ids.index(imported['edition']))
         note = frame.evidence.note
         draft = 'UNSAVED DRAFT {literal} & Україна'
-        note.SetValue(draft)
         origin_book = frame.book
         published = {}
 
@@ -375,8 +374,19 @@ def run_native(report, timeout):
             yield from wait(lambda: settled() and frame.IsShownOnScreen()
                             and foreground() == int(frame.GetHandle()),
                             'The owned native frame did not finish its initial show.')
-            # Fixture setup must follow the first real Windows show/activation.
-            # No command completion or modal focus is repaired by this setup.
+            # Wait for the actual asynchronous evidence refresh before editing the fixture.
+            # Editing an unattached note before the initial worker loads the saved row is invalid.
+            yield from wait(lambda: settled() and frame.evidence.note is note
+                            and frame.evidence.displayed is not None
+                            and frame.evidence.displayed.note == 'PRIVATE SAVED NOTE {literal} & Україна'
+                            and note.GetValue() == frame.evidence.displayed.note,
+                            'The original saved evidence did not finish its actual initial load.')
+            report['native_initialization']['saved_note_sha256'] = sha256(note.GetValue().encode('utf-8')).hexdigest()
+            note.SetValue(draft)
+            yield from wait(lambda: frame._dirty() and note.GetValue() == draft,
+                            'The actual displayed evidence did not retain the fixture edit.')
+            report['native_initialization']['draft_sha256'] = sha256(note.GetValue().encode('utf-8')).hexdigest()
+            # No command completion or modal focus is repaired by this fixture setup.
             frame.book.SetSelection(1)
             yield
             panel.books.SetFocus()
