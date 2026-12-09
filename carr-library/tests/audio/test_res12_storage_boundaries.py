@@ -152,12 +152,11 @@ def test_storage_rechecks_discovered_directory(tmp_path, monkeypatch):
     directory_link(probe, outside)
     original = jobs.os.scandir
     class Scan:
-        def __enter__(self):
+        def __init__(self):
             self.iterator = original(root)
-            return self
         def __iter__(self):
             return self.iterator
-        def __exit__(self, *exc):
+        def close(self):
             self.iterator.close()
             child.rmdir()
             probe.rename(child)

@@ -36,8 +36,19 @@ class ObservedRegistry:
         return getattr(self.registry, name)
 
     def synthesize(self, text, output, **settings):
+        return self._observe(self.registry.synthesize, text, output, **settings)
+
+    def synthesize_admitted(self, text, output, *, resource_lease, **settings):
+        # The production renderer passes an existing resource lease. Observe
+        # that real call without dropping the lease or dispatching twice.
+        from carr_library.audio.engines import synthesize_with_resources
+        return self._observe(synthesize_with_resources, self.registry, text, output,
+                             resource_lease=resource_lease, **settings)
+
+    def _observe(self, operation, *args, **settings):
+        text, output = args[-2:]
         started = time.monotonic()
-        result = self.registry.synthesize(text, output, **settings)
+        result = operation(*args, **settings)
         self.calls.append({'text_sha256': hashlib.sha256(text.encode()).hexdigest(),
                            'voice': settings['voice'], 'language': settings['language'],
                            'pcm_sha256': sha(output), 'elapsed_seconds': time.monotonic() - started})

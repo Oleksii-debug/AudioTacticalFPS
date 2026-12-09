@@ -20,7 +20,7 @@ def db(tmp_path):
     connection = sqlite3.connect(tmp_path / 'academic.sqlite', isolation_level=None)
     connection.execute('PRAGMA foreign_keys=ON')
     connection.execute('PRAGMA recursive_triggers=ON')
-    connection.executescript('BEGIN;\n' + SCHEMAS[CURRENT_SCHEMA_VERSION] + '\nCOMMIT;')
+    connection.executescript(SCHEMAS[CURRENT_SCHEMA_VERSION])
     for identity in ('first', 'second'):
         connection.execute('INSERT INTO workspace VALUES(?)', (identity,))
         connection.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)', (identity, identity))
@@ -756,3 +756,178 @@ def test_duplicate_lookup_keeps_complete_stored_metadata_validation(library, db,
     with pytest.raises(ValueError):
         library.import_preview(b'[{"title":"Incoming"}]', format='csl-json')
     assert db.total_changes == before
+
+
+@pytest.mark.parametrize(('tag', 'field'), [
+    ('AB', 'abstract'), ('N2', 'abstract'), ('N1', 'notes'), ('RN', 'notes'),
+])
+@pytest.mark.parametrize('newline', ['\n', '\r\n', '\r'])
+def test_res11_ris_continuations_fold_before_vendor(monkeypatch, tag, field, newline):
+    from carr_library.catalog._rispy_parser import RisParser
+    original = RisParser.parse_lines
+    seen = []
+
+    def observe(self, lines):
+        physical = list(lines)
+        seen.extend(physical)
+        return original(self, iter(physical))
+
+    monkeypatch.setattr(RisParser, 'parse_lines', observe)
+    parts = ['Початок', 'Štúdia', '', '  leading', 'ER  -', 'TY  - BOOK', 'Кінець']
+    data = newline.join(['1.', 'TY  - BOOK', 'TI  - Study',
+        tag + '  - ' + parts[0], *('      ' + part for part in parts[1:]),
+        'ER  -', '', '2.', 'TY  - BOOK', 'TI  - Next', 'ER  -', ''])
+    parsed, _ = academic._parse_import(data.encode(), 'ris')
+    assert len(parsed) == 2
+    assert parsed[0][0][field] == '\n'.join(parts)
+    assert parsed[1][0]['title'] == 'Next'
+    assert parsed[1][0][field] == ''
+    assert seen == ['TY  - BOOK', 'TI  - Study',
+        tag + '  - ' + '\n'.join(parts), 'ER  -',
+        'TY  - BOOK', 'TI  - Next', 'ER  -']
+
+
+@pytest.mark.parametrize(('tag', 'field'), [
+    ('AB', 'abstract'), ('N2', 'abstract'), ('N1', 'notes'), ('RN', 'notes'),
+])
+def test_res11_ris_multiline_bound_before_vendor(monkeypatch, tag, field):
+    from carr_library.catalog._rispy_parser import RisParser
+
+    def unexpected(*args, **kwargs):
+        pytest.fail('oversized field reached the vendor parser')
+
+    monkeypatch.setattr(RisParser, 'parse_lines', unexpected)
+    data = ('TY  - BOOK\nTI  - Study\n' + tag + '  - ' + 'ї' * 50000
+            + '\n      ' + 'x' * 50000 + '\nER  -\n').encode()
+    with pytest.raises(ValueError, match='RIS multiline field exceeds 100,000 characters'):
+        academic._parse_import(data, 'ris')
+
+
+@pytest.mark.parametrize(('tag', 'field'), [
+    ('AB', 'abstract'), ('N2', 'abstract'), ('N1', 'notes'), ('RN', 'notes'),
+])
+def test_res11_ris_multiline_exact_bound(tag, field):
+    # 100,000 Unicode code points, not bytes; preserve the exact boundary.
+    body = 'ї' * 49999 + '\n' + 'x' * 50000
+    data = ('TY  - BOOK\nTI  - Study\n' + tag + '  - '
+            + body.replace('\n', '\n      ') + '\nER  -\n').encode()
+    parsed, _ = academic._parse_import(data, 'ris')
+    assert parsed[0][0][field] == body
+
+
+def test_res11_ris_repeated_notes_remain_distinct_and_ordered():
+    data = ('TY  - BOOK\nTI  - Study\nN1  - First\n      one\n'
+            'N1  - Second\n      two\nRN  - Third\n      three\nER  -\n')
+    parsed, _ = academic._parse_import(data.encode(), 'ris')
+    assert parsed[0][0]['notes'] == 'First\none\n\nSecond\ntwo\n\nThird\nthree'
+
+
+@pytest.mark.parametrize(('tag', 'field'), [
+    ('AB', 'abstract'), ('N2', 'abstract'), ('N1', 'notes'), ('RN', 'notes'),
+])
+@pytest.mark.parametrize('wrapped', [False, True])
+def test_res11_ris_full_field_limit_accounts_for_framing(tag, field, wrapped):
+    # The six-character syntax is not part of the stored metadata limit.
+    body = '\n' + 'ї' * 99999 if wrapped else 'ї' * 100000
+    framed = body.replace('\n', '\n      ')
+    data = ('TY  - BOOK\nTI  - Study\n' + tag + '  - ' + framed + '\nER  -\n').encode()
+    parsed, _ = academic._parse_import(data, 'ris')
+    assert parsed[0][0][field] == body
+
+
+@pytest.mark.parametrize('tag', ['AB', 'N2', 'N1', 'RN'])
+@pytest.mark.parametrize('wrapped', [False, True])
+def test_res11_ris_still_refuses_oversized_field(tag, wrapped):
+    body = '\n' + 'ї' * 100000 if wrapped else 'ї' * 100001
+    data = ('TY  - BOOK\nTI  - Study\n' + tag + '  - '
+            + body.replace('\n', '\n      ') + '\nER  -\n').encode()
+    with pytest.raises(ValueError, match='RIS (line or line-count limit exceeded|multiline field exceeds)'):
+        academic._parse_import(data, 'ris')
+
+
+@pytest.mark.parametrize('body', [' ' * 100001, '1' * 100000 + '.'], ids=['blank', 'numbered'])
+def test_res11_ris_unframed_line_limit_unchanged(body):
+    data = (body + '\nTY  - BOOK\nTI  - Study\nER  -\n').encode()
+    with pytest.raises(ValueError, match='RIS line or line-count limit exceeded'):
+        academic._parse_import(data, 'ris')
+
+
+@pytest.mark.parametrize('body', ['ї' * 100000, '\n' + 'ї' * 99999], ids=['single', 'wrapped'])
+def test_res11_ris_export_roundtrip_at_field_limit(library, body):
+    original = library.create(title='Boundary', abstract=body, notes=body)
+    exported = library.export((original.id,), format='ris', include_notes=True)
+    preview = library.import_preview(exported.encode(), format='ris')
+    assert len(preview.entries) == 1
+    assert preview.entries[0].fields['abstract'] == original.abstract
+    assert preview.entries[0].fields['notes'] == original.notes
+
+
+@pytest.mark.parametrize('tags', [
+    ('N1', 'RN', 'N1'), ('RN', 'N1', 'RN'), ('RN', 'N1'),
+    ('N1', 'RN'), ('RN', 'RN'), ('N1', 'N1'),
+])
+@pytest.mark.parametrize('newline', ['\n', '\r\n'], ids=['lf', 'crlf'])
+def test_res11_ris_note_aliases_preserve_physical_order(tags, newline):
+    notes = tuple(f'{i}: Україна / Slovensko / English\n  continuation {i}'
+                  for i in range(len(tags)))
+    def framed(tag, value):
+        return tag + '  - ' + value.replace('\n', '\n      ')
+    lines = ['TY  - BOOK', 'TI  - Study',
+             *(framed(tag, value) for tag, value in zip(tags, notes)),
+             'ER  -', 'TY  - BOOK', 'TI  - Second', 'RN  - Separate',
+             'ER  -', '']
+    data = newline.join('\n'.join(lines).split('\n')).encode()
+    parsed, _ = academic._parse_import(data, 'ris')
+    assert len(parsed) == 2
+    assert parsed[0][0]['notes'] == '\n\n'.join(notes)
+    assert parsed[1][0]['notes'] == 'Separate'
+    assert parsed[0][0]['abstract'] == ''
+
+
+@pytest.mark.parametrize('tags', [
+    ('UK', 'ZZ'), ('ZZ', 'UK', 'Z0'), ('UK', 'UK', 'Z9'), ('ZZ', 'UK', 'ZZ'),
+])
+@pytest.mark.parametrize('newline', ['\n', '\r\n', '\r'], ids=['lf', 'crlf', 'cr'])
+def test_res11_ris_reserved_unknown_tag_does_not_corrupt_parser(library, tags, newline):
+    lines = ['TY  - BOOK', 'TI  - Дослідження — Štúdia — Study', 'AU  - Šimko, Ján',
+             'A1  - Іваненко, Олена', 'ET  - Друге', 'SP  - iv', 'EP  - x',
+             'N1  - First', '      line', 'RN  - Друге',
+             *(f'{tag}  - PRIVATE-{i}' for i, tag in enumerate(tags)),
+             'L1  - PRIVATE-PATH', 'AB  - Before', '      UK  - literal',
+             '      ZZ  - literal', 'ER  -', 'TY  - JOUR', 'TI  - Second', 'ER  -', '']
+    data = newline.join(lines).encode()
+    existing = library.create(title='Existing local reference', notes='Unchanged')
+    preview = library.import_preview(data, format='ris')
+    first, second = preview.entries
+    fields = first.fields
+    assert fields['title'] == 'Дослідження — Štúdia — Study'
+    assert fields['authors'] == ('Šimko, Ján', 'Іваненко, Олена')
+    assert fields['edition'] == 'Друге'
+    assert fields['pages'] == 'iv-x'
+    assert fields['notes'] == 'First\nline\n\nДруге'
+    assert fields['abstract'] == 'Before\nUK  - literal\nZZ  - literal'
+    assert first.warnings == ('RIS fields not imported: ' + ', '.join(sorted(set(tags) | {'L1'})) + '.',
+                              'Attachment paths are ignored; no referenced file is opened.')
+    assert 'PRIVATE-' not in repr(first)
+    assert second.title == 'Second' and not second.warnings
+    assert library.list() == (existing,)
+    assert library.get(existing.id) == existing
+
+
+@pytest.mark.parametrize('tags', [('UK',), ('ZZ', 'Z0'), ('C1', 'L4')])
+def test_res11_ris_unsupported_tag_warning_stays_explicit(tags):
+    wire = '\n'.join(['TY  - BOOK', 'TI  - Control',
+                      *(tag + '  - hidden' for tag in tags), 'ER  -'])
+    [(fields, warnings)], _ = academic._parse_import(wire.encode(), 'ris')
+    assert fields['title'] == 'Control'
+    assert warnings[0] == 'RIS fields not imported: ' + ', '.join(sorted(tags)) + '.'
+    assert 'hidden' not in repr((fields, warnings))
+
+
+@pytest.mark.parametrize('wire', [
+    'UK  - outside\nTY  - BOOK\nTI  - Valid\nER  -',
+    'TY  - BOOK\nTI  - Valid\nUK  - unsupported\n      ambiguous\nER  -',
+])
+def test_res11_ris_unsupported_tag_does_not_bypass_framing(wire):
+    with pytest.raises(ValueError, match='outside a record|Malformed RIS'):
+        academic._parse_import(wire.encode(), 'ris')
