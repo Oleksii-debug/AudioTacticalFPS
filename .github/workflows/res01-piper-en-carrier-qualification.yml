@@ -46,6 +46,7 @@ jobs:
         run: |
           python -B diagnostic/carr-library/scripts/res01_piper_en_carrier_qualification.py --phase prepare --output $env:OUTPUT --product $env:PRODUCT --commit 21c4ebbcaf8106cc66f8c5127ab75dd31ca32887
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Content (Join-Path $env:OUTPUT 'admission.json') -Raw
       - name: Actual local source-host English carrier synthesis, outbound executable blocks
         run: |
           $ErrorActionPreference = 'Stop'
@@ -55,10 +56,11 @@ jobs:
             $programs = @((Get-Command python).Source, (Join-Path $env:OUTPUT 'pack/piper.exe'))
             foreach ($program in $programs) {
               $name = "res01-en-$env:GITHUB_RUN_ID-$($names.Count)"
-              New-NetFirewallRule -Name $name -Direction Outbound -Action Block -Program $program -Profile Any -Enabled True | Out-Null
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -Enabled True | Out-Null
               $names += $name
-              $rule = Get-NetFirewallRule -Name $name -PolicyStore ActiveStore
-              if ($rule.Action -ne 'Block' -or $rule.Enabled -ne 'True') { throw 'Egress block not active' }
+              $rule = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore)
+              $filter = @($rule | Get-NetFirewallApplicationFilter)
+              if ($rule.Count -ne 1 -or $filter.Count -ne 1 -or $rule[0].Action -ne 'Block' -or $rule[0].Enabled -ne 'True' -or $rule[0].Direction -ne 'Outbound' -or $filter[0].Program -ine (Resolve-Path -LiteralPath $program).Path) { throw 'Egress block not active' }
             }
             $env:HF_HUB_OFFLINE = '1'
             python -B diagnostic/carr-library/scripts/res01_piper_en_carrier_qualification.py --phase qualify --output $env:OUTPUT --product $env:PRODUCT --commit 21c4ebbcaf8106cc66f8c5127ab75dd31ca32887
