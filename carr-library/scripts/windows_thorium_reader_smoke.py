@@ -303,6 +303,20 @@ def native_source_candidate(row, text, identity, ancestors, document):
                 and containing['process_id'] == document['process_id'])
 
 
+def native_chapter_candidate(row, name, identity, ancestors, title, outer):
+    """The real destination of TOC navigation, not a toolbar or old source."""
+    if (not ancestors or len(ancestors) > 64 or outer['role'] != DOCUMENT
+            or outer['name'] != 'Thorium - ' + title):
+        return False
+    document = next((item for item in ancestors if item['role'] == DOCUMENT), None)
+    return bool(row['name'] == name and row['role'] == GROUP and not row['offscreen']
+        and row['enabled'] and row['focusable'] and row['automation_id'] == identity
+        and 'r2-link-target' in row['class_name'].split()
+        and row['process_id'] == outer['process_id'] and document
+        and document['name'] == title and document['process_id'] == outer['process_id']
+        and document['runtime_id'] != outer['runtime_id'])
+
+
 class NativeDesktop:
     """Observe only one owned Thorium window, then inject ordinary native keys."""
     def __init__(self, process, record, output, events, support):
@@ -568,6 +582,62 @@ def wait_caption(desktop, text, baseline_ids, *, source_text=None, source_id=Non
             return evidence
     result = desktop.wait(observed, 'No independent outer-reader caption for expected text: ' + text, seconds)
     desktop.record.setdefault('captions', []).append(result)
+    return result
+
+
+def wait_chapter_navigation(desktop):
+    """Wait for the reader's deferred native TOC focus before toolbar input.
+
+    Pinned Thorium closes the navigation panel before focusing its destination
+    inside the book webview. A visible toolbar alone is not that completion.
+    No input or synthetic event is issued while observing this native boundary.
+    """
+    report = desktop.record
+    require(report['role'] == 'product' and report['format'] in ('epub', 'daisy-2.02'),
+            'Chapter settlement belongs only to the two retained product publications.')
+    epub = report['format'] == 'epub'
+    name = 'Closing Narrator: ' + THIRD if epub else 'Closing'
+    identity, role = ('chapter-2', 'SECTION') if epub else ('par-interval-4', 'PARAGRAPH')
+    key_index = len(report['keyboard_events']) - 1
+    key = report['keyboard_events'][key_index]
+    require(key['vk'] == 13 and key['control'] is False and key['hwnd'] == desktop.hwnd,
+            'Chapter settlement requires the preceding owned native TOC Return.')
+    since = key['perf_counter_ns']
+    stable_since = None
+    def observed():
+        nonlocal stable_since
+        require(desktop.user.GetForegroundWindow() == desktop.hwnd
+                and desktop.pid(desktop.hwnd) in desktop.process._process_ids(),
+                'Chapter settlement lost the owned foreground reader.')
+        candidates = []
+        for element, row in desktop.elements():
+            if row['automation_id'] != identity:
+                continue
+            ancestors = desktop.caption_ancestors(element)
+            if native_chapter_candidate(row, name, identity, ancestors, report['title'], desktop.main_document):
+                candidates.append((element, row, ancestors))
+        require(len(candidates) <= 1, 'The native chapter navigation destination is ambiguous.')
+        focus = observed_nvda_focus(desktop.support.read_events(desktop.events),
+            target_pid=desktop.process.pid, name=name, since_ns=since)
+        if not candidates or focus is None or focus['focus']['focus'].get('role') != role:
+            stable_since = None
+            return None
+        if stable_since is None:
+            stable_since = monotonic()
+        if monotonic() - stable_since < .2:
+            return None
+        element, before, ancestors = candidates[0]
+        after = desktop.describe(element)
+        if (after['runtime_id'] != before['runtime_id']
+                or not native_chapter_candidate(after, name, identity, ancestors, report['title'], desktop.main_document)):
+            stable_since = None
+            return None
+        return dict(name=name, identity=identity, nvda_role=role, provider=before, after=after,
+            ancestors=ancestors, outer_document=desktop.main_document, provider_rows=desktop.last, **focus)
+    result = desktop.wait(observed, 'The actual native chapter destination focus and speech did not settle.', 8)
+    result.update(hwnd=desktop.hwnd, navigation_key_index=key_index, requested_after_ns=since,
+        confirmed_at_ns=perf_counter_ns(), next_focus_observation_index=len(report.get('focus_observations', [])))
+    report['chapter_navigation_focus'] = result
     return result
 
 
@@ -871,6 +941,7 @@ def one(executable, fixtures, row, output, receipt, runtime, support, runner_tem
                         desktop.focus(chapter[0])
                         desktop.key(13)
                         desktop.wait(lambda: desktop.find('Activate Readaloud', BUTTON), 'Chapter navigation did not return to the reader.')
+                        wait_chapter_navigation(desktop)
                         desktop.activate('Activate Readaloud')
                         pause_state(desktop, False)
                         observe_caption(2, baseline)

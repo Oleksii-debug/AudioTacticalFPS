@@ -158,6 +158,123 @@ class NativeReceiptContracts(unittest.TestCase):
                        runtime_id=[1, 2, 9], process_id=123)
         return caption, document
 
+    def chapter_fixture(self, format_name='epub'):
+        epub = format_name == 'epub'
+        name, identity, role = ('Closing Narrator: The final line.', 'chapter-2', 'SECTION') if epub else (
+            'Closing', 'par-interval-4', 'PARAGRAPH')
+        outer = dict(name='Thorium - Audio project', role=probe.DOCUMENT, runtime_id=[1, 1], process_id=123)
+        document = dict(outer, name='Audio project', runtime_id=[1, 2])
+        row = dict(name=name, role=probe.GROUP, runtime_id=[1, 2, 4], process_id=123,
+                   automation_id=identity, class_name='r2-link-target r2-no-focus-outline',
+                   enabled=True, focusable=True, offscreen=False, focused=False)
+        focus, speech = self.nvda_event('focus', 300, name), self.nvda_event('speech', 310, name)
+        focus['focus']['role'] = speech['focus']['role'] = role
+        speech['text'] = [name]
+        events = [focus, speech]
+        record = dict(role='product', format=format_name, title='Audio project', keyboard_events=[
+            dict(vk=13, control=False, hwnd=456, perf_counter_ns=100)], focus_observations=[])
+        def wait(action, message, seconds):
+            self.assertEqual(seconds, 8)
+            for _ in range(10):
+                result = action()
+                if result:
+                    return result
+            raise TimeoutError(message)
+        desktop = SimpleNamespace(hwnd=456, user=SimpleNamespace(GetForegroundWindow=lambda: 456),
+            pid=lambda hwnd:123, process=SimpleNamespace(pid=123, _process_ids=lambda:[123]),
+            support=SimpleNamespace(read_events=lambda path:events), events=self.root/'chapter.ndjson',
+            record=record, main_document=outer, wait=wait, last=[row, document],
+            elements=lambda:[('chapter', row)], caption_ancestors=lambda element:[document],
+            describe=lambda element:dict(row))
+        return desktop, row, document, events
+
+    def chapter_clock(self):
+        counter = [0]
+        def tick():
+            counter[0] += 1
+            return counter[0] / 10
+        return tick
+
+    def test_chapter_target_requires_current_owned_destination_and_book_document(self):
+        desktop, row, document, _ = self.chapter_fixture()
+        def accepted(candidate, ancestors):
+            return probe.native_chapter_candidate(candidate, row['name'], 'chapter-2', ancestors,
+                                                   'Audio project', desktop.main_document)
+        self.assertTrue(accepted(row, [document]))
+        for delta in (dict(name='Closing'), dict(role=probe.TEXT), dict(offscreen=True), dict(enabled=False), dict(focusable=False),
+                      dict(automation_id='chapter-1'), dict(class_name='r2-no-focus-outline'), dict(process_id=456)):
+            with self.subTest(delta=delta):
+                self.assertFalse(accepted(dict(row, **delta), [document]))
+        for ancestors in ([], [desktop.main_document], [dict(document, name='Another book')],
+                          [dict(document, process_id=456)], [document] * 65):
+            with self.subTest(ancestors=ancestors):
+                self.assertFalse(accepted(row, ancestors))
+
+    def test_chapter_settlement_waits_for_deferred_real_content_focus_without_input(self):
+        for format_name in ('epub', 'daisy-2.02'):
+            with self.subTest(format_name=format_name):
+                desktop, row, document, good = self.chapter_fixture(format_name)
+                reads = []
+                toolbar = [self.nvda_event('focus', 200, 'Activate Readaloud'),
+                           self.nvda_event('speech', 210, 'Activate Readaloud')]
+                def read(path):
+                    reads.append(path)
+                    return toolbar if len(reads) <= 2 else toolbar + good
+                desktop.support.read_events = read
+                original_keys = list(desktop.record['keyboard_events'])
+                with patch.object(probe, 'monotonic', side_effect=self.chapter_clock()), \
+                     patch.object(probe, 'perf_counter_ns', return_value=500):
+                    result = probe.wait_chapter_navigation(desktop)
+                self.assertGreater(len(reads), 2)
+                self.assertEqual(result['focus'], good[0])
+                self.assertEqual(result['speech'], good[1])
+                self.assertEqual(result['provider'], row)
+                self.assertFalse(result['provider']['focused'])  # Raw nested UIA state remains truthful.
+                self.assertEqual(result['navigation_key_index'], 0)
+                self.assertEqual(result['requested_after_ns'], 100)
+                self.assertEqual(desktop.record['keyboard_events'], original_keys)
+                self.assertEqual(desktop.record['chapter_navigation_focus'], result)
+
+    def test_chapter_settlement_rejects_stale_link_toolbar_or_incomplete_focus(self):
+        desktop, row, _, good = self.chapter_fixture()
+        wrong_role = json.loads(json.dumps(good))
+        wrong_role[0]['focus']['role'] = 'LINK'
+        stale = json.loads(json.dumps(good))
+        stale[0]['perf_counter_ns'], stale[1]['perf_counter_ns'] = 50, 60
+        foreign = json.loads(json.dumps(good))
+        foreign[0]['focus']['process_id'] = 456
+        for events in ([], good[:1], stale, wrong_role, foreign,
+                       good + [self.nvda_event('focus', 400, 'Activate Readaloud')]):
+            with self.subTest(events=events), patch.object(probe, 'monotonic', side_effect=self.chapter_clock()):
+                desktop.support.read_events = lambda path: events
+                with self.assertRaisesRegex(TimeoutError, 'chapter destination focus'):
+                    probe.wait_chapter_navigation(desktop)
+                self.assertNotIn('chapter_navigation_focus', desktop.record)
+
+    def test_chapter_settlement_refuses_foreign_foreground_and_ambiguous_source(self):
+        desktop, row, _, _ = self.chapter_fixture()
+        desktop.user.GetForegroundWindow = lambda:999
+        with self.assertRaisesRegex(AssertionError, 'owned foreground'):
+            probe.wait_chapter_navigation(desktop)
+        desktop.user.GetForegroundWindow = lambda:456
+        desktop.elements = lambda:[('first',row), ('duplicate',dict(row, runtime_id=[1, 2, 5]))]
+        with self.assertRaisesRegex(AssertionError, 'destination is ambiguous'):
+            probe.wait_chapter_navigation(desktop)
+        self.assertNotIn('chapter_navigation_focus', desktop.record)
+
+    def test_chapter_settlement_cannot_accept_control_or_an_unrelated_native_key(self):
+        desktop, _, _, _ = self.chapter_fixture()
+        desktop.record['role'] = 'experimental-control'
+        with self.assertRaisesRegex(AssertionError, 'retained product'):
+            probe.wait_chapter_navigation(desktop)
+        desktop.record['role'] = 'product'
+        for delta in (dict(vk=9), dict(control=True), dict(hwnd=999)):
+            with self.subTest(delta=delta):
+                desktop.record['keyboard_events'][0] = dict(vk=13, control=False, hwnd=456,
+                                                           perf_counter_ns=100) | delta
+                with self.assertRaisesRegex(AssertionError, 'preceding owned native TOC Return'):
+                    probe.wait_chapter_navigation(desktop)
+
     def test_caption_accepts_exact_visible_outer_reader_text(self):
         caption, document = self.caption_rows()
         ancestors = [dict(role=50026, name='', runtime_id=[1, 2, 8], process_id=123), document]
