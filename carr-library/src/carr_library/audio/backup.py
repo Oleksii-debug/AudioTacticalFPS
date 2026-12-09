@@ -163,15 +163,18 @@ def _read_admitted_json(path, *, budget=MANIFEST_BUDGET, expected_identity=None,
     with verified_reader(path, expected_identity=identity) as stream:
         raw = _read_exact_metadata(stream, info.st_size, cancelled=cancelled,
                                    message='Project metadata changed during snapshot reading.')
-    check_cancelled(cancelled)
+        # Keep the verified input lease through parsing and the final Stop probe.
+        check_cancelled(cancelled)
+        if file_identity(_safe(path)) != identity:
+            raise ValueError('Project metadata changed during snapshot reading.')
+        digest = hashlib.sha256(raw).hexdigest()
+        if expected_sha256 is not None and digest != expected_sha256:
+            raise ValueError('Snapshot metadata differs from its manifest checksum.')
+        check_cancelled(cancelled)
+        value = decode_json(raw.decode('utf-8'))
+        check_cancelled(cancelled)
     if file_identity(_safe(path)) != identity:
         raise ValueError('Project metadata changed during snapshot reading.')
-    digest = hashlib.sha256(raw).hexdigest()
-    if expected_sha256 is not None and digest != expected_sha256:
-        raise ValueError('Snapshot metadata differs from its manifest checksum.')
-    check_cancelled(cancelled)
-    value = decode_json(raw.decode('utf-8'))
-    check_cancelled(cancelled)
     return value, digest
 
 
@@ -241,6 +244,25 @@ def _validate_recovery(value, project):
     return value
 
 
+def _scan_asset_names(directory, required, *, strict, file_budget, cancelled):
+    """Bound input enumeration before retaining names and preserve Stop on cleanup."""
+    check_cancelled(cancelled)
+    names = set(required)
+    with _close_stage_resource(os.scandir(directory), label='Audio input inventory') as entries:
+        for count, entry in enumerate(entries, 1):
+            check_cancelled(cancelled)
+            if count > file_budget:
+                raise ValueError('Sound inputs exceed the snapshot file budget.')
+            if entry.name.lower().endswith('.wav'):
+                names.add(entry.name)
+            elif strict and entry.name not in required:
+                raise ValueError('An archived asset is not a referenced sound input.')
+        check_cancelled(cancelled)
+        if len(names) > file_budget:
+            raise ValueError('Sound inputs exceed the snapshot file budget.')
+    return names
+
+
 def _input_assets_from_projects(project, recovery, project_dir, *, strict, file_budget, cancelled):
     """Use exactly the admitted saved/recovery payloads for all asset checks."""
     check_cancelled(cancelled)
@@ -293,17 +315,8 @@ def _input_assets_from_projects(project, recovery, project_dir, *, strict, file_
         check_cancelled(cancelled)
         return {'audio/' + name: path for name, path in original_queue.items()}
     _safe(directory, directory=True)
-    names = set(required)
-    for count, path in enumerate(directory.iterdir(), 1):
-        check_cancelled(cancelled)
-        if count > file_budget:
-            raise ValueError('Sound inputs exceed the snapshot file budget.')
-        if path.name.lower().endswith('.wav'):
-            names.add(path.name)
-        elif strict and path.name not in required:
-            raise ValueError('An archived asset is not a referenced sound input.')
-    if len(names) > file_budget:
-        raise ValueError('Sound inputs exceed the snapshot file budget.')
+    names = _scan_asset_names(directory, required, strict=strict,
+                              file_budget=file_budget, cancelled=cancelled)
     from .ffmpeg import wav_info
     files, folded = {}, set()
     for name in sorted(names):
@@ -356,35 +369,34 @@ def _inventory(project_file, project_dir, *, include_cache, include_audio,
         raise ValueError('The project exceeds the configured snapshot file budget.')
     if project_dir is None:
         return files
-    def scan_error(error):
-        raise error
+    # os.walk materializes every immediate entry before exposing a directory.
+    # The permitted tree is at most two directories deep, so scan it directly
+    # with at most three open iterators and cancellation before each entry.
+    permitted = ({'cache'} if include_cache else set()) | ({'renders'} if include_audio else set())
 
-    for base, directories, names in os.walk(project_dir, followlinks=False, onerror=scan_error):
+    def scan(directory, relative):
         check_cancelled(cancelled)
-        directory = Path(base)
-        relative = directory.relative_to(project_dir)
-        if relative == Path('.'):
-            permitted = ({'cache'} if include_cache else set()) | ({'renders'} if include_audio else set())
-            directories[:] = [name for name in directories if name in permitted]
-        elif relative.parts[0] == 'cache':
-            directories[:] = []  # Corrupt/quarantined chunks are never resumed.
-        elif relative.parts[0] == 'renders' and len(relative.parts) == 1:
-            directories[:] = [name for name in directories if re.fullmatch(_HEX, name)]
-        else:
-            directories[:] = []
-        for child in directories:
+        with _close_stage_resource(os.scandir(directory), label='Audio project inventory') as entries:
+            for entry in entries:
+                check_cancelled(cancelled)
+                path = directory / entry.name
+                child = relative / entry.name
+                if entry.is_dir():
+                    if (not relative.parts and entry.name in permitted
+                            or relative.parts == ('renders',) and re.fullmatch(_HEX, entry.name)):
+                        _safe(path, directory=True)
+                        scan(path, child)
+                    continue
+                member = 'audio/' + child.as_posix()
+                if _allowed(member):
+                    if member not in files and len(files) >= file_budget:
+                        raise ValueError('The project exceeds the configured snapshot file budget.')
+                    _member(member)
+                    _safe(path)
+                    files[member] = path
             check_cancelled(cancelled)
-            _safe(directory / child, directory=True)
-        for name in sorted(names):
-            check_cancelled(cancelled)
-            path = directory / name
-            member = 'audio/' + path.relative_to(project_dir).as_posix()
-            if _allowed(member):
-                if member not in files and len(files) >= file_budget:
-                    raise ValueError('The project exceeds the configured snapshot file budget.')
-                _member(member)
-                _safe(path)
-                files[member] = path
+
+    scan(project_dir, Path('.'))
     check_cancelled(cancelled)
     return files
 
@@ -676,11 +688,21 @@ def _verify_restore_tree(root, expected, *, cancelled):
         _safe(directory, directory=True)
         _sync_directory(directory)
     observed, pending = {}, [root]
+    native_stamps = {}
+
+    def native_stamp(path, identity):
+        # Ordinary Windows stat uses creation time, not native change time.
+        # Capture before hashing, then retain it through the final callbacks.
+        if os.name == 'nt':
+            with verified_reader(path, expected_identity=identity) as stream:
+                return stream_change_time(stream)
+        return None
+
     while pending:
         check_cancelled(cancelled)
         directory = pending.pop()
         observed[directory] = (True, _replacement_identity(_safe(directory, directory=True)))
-        with os.scandir(directory) as entries:
+        with _close_stage_resource(os.scandir(directory), label='Audio restore inventory') as entries:
             for entry in entries:
                 check_cancelled(cancelled)
                 path = Path(entry.path)
@@ -692,6 +714,7 @@ def _verify_restore_tree(root, expected, *, cancelled):
                 elif name in remaining:
                     size, digest = remaining.pop(name)
                     info = _safe(path)
+                    native_stamps[path] = native_stamp(path, file_identity(info))
                     if (info.st_size != size or sha256_file(path, cancelled=cancelled,
                             expected_identity=file_identity(info)) != digest):
                         raise ValueError('Restored snapshot file differs from its expected checksum.')
@@ -705,7 +728,34 @@ def _verify_restore_tree(root, expected, *, cancelled):
         check_cancelled(cancelled)
         if _replacement_identity(_safe(path, directory=directory)) != admitted:
             raise ValueError('Restored snapshot tree changed during verification.')
-    return observed[root][1]
+    children = {path: set() for path, (directory, _) in observed.items() if directory}
+    for path in observed:
+        if path != root:
+            children[path.parent].add(path.name)
+
+    def require_admitted_tree():
+        # A later Stop callback can edit a file whose identity was already
+        # checked. Do not dispatch callbacks inside this final metadata pass.
+        for path, (directory, admitted) in observed.items():
+            info = _safe(path, directory=directory)
+            if _replacement_identity(info) != admitted:
+                raise ValueError('Restored snapshot tree changed during verification.')
+            if directory:
+                # Directory timestamps can be restored by a late writer.
+                # Compare exact immediate names, bounded by the admitted set.
+                unseen = children[path].copy()
+                with _close_stage_resource(os.scandir(path), label='Audio restore settlement') as entries:
+                    for entry in entries:
+                        if entry.name not in unseen:
+                            raise ValueError('Restored snapshot tree changed during verification.')
+                        unseen.remove(entry.name)
+                if unseen:
+                    raise ValueError('Restored snapshot tree changed during verification.')
+            elif native_stamp(path, file_identity(info)) != native_stamps[path]:
+                raise ValueError('Restored snapshot tree changed during verification.')
+
+    require_admitted_tree()
+    return observed[root][1], require_admitted_tree
 
 
 def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
@@ -817,13 +867,20 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
             # Use update mode so Windows can durably flush the relocated state.
             with _close_stage_resource(changed.open('r+b'), label='Restore relocated file sync') as stream:
                 os.fsync(stream.fileno())
-        stage_identity = _verify_restore_tree(Path(temporary), expected, cancelled=cancelled)
+        stage_identity, require_admitted_tree = _verify_restore_tree(
+            Path(temporary), expected, cancelled=cancelled)
+
+        def publication_cancelled():
+            # Root identity alone cannot detect an edited nested file.
+            check_cancelled(cancelled)
+            require_admitted_tree()
+            return False
         if file_identity(_safe(target.parent, directory=True))[:2] != parent_id:
             raise ValueError('The restore destination parent changed.')
         # The private temporary directory already contains the complete
         # project tree. Publish it in one no-replace move, avoiding an empty
         # destination left by a crash between reservation and publication.
-        publish_noreplace(Path(temporary), target, cancelled=cancelled,
+        publish_noreplace(Path(temporary), target, cancelled=publication_cancelled,
                           expected_stage_identity=stage_identity, expected_parent_identity=parent_id)
     return {'directory': str(target / 'project'), 'project_file': str(target / 'project' / 'studio' / 'project.json'),
             'project_dir': str(output_root), 'files': len(records), 'bytes': manifest['total_bytes'],
