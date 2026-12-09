@@ -100,7 +100,7 @@ jobs:
       - name: Real controller and sealed bundle source regressions
         shell: pwsh
         run: |
-          $env:PYTHONPATH = Join-Path $PWD 'carr-library/src'
+          $env:PYTHONPATH = (Join-Path $PWD 'carr-library/src') + [IO.Path]::PathSeparator + (Join-Path $PWD 'carr-library')
           New-Item -ItemType Directory -Path evidence -Force | Out-Null
           git rev-parse HEAD | Set-Content -LiteralPath 'evidence/tested-source.txt' -Encoding utf8
           git rev-parse HEAD:carr-library/src | Set-Content -LiteralPath 'evidence/source-tree.txt' -Encoding utf8
@@ -112,7 +112,9 @@ jobs:
       - name: Actual pinned Windows preparation, owned start, application translation and stop
         shell: pwsh
         run: |
-          $env:PYTHONPATH = Join-Path $PWD 'carr-library/src'
+          $env:PYTHONPATH = (Join-Path $PWD 'carr-library/src') + [IO.Path]::PathSeparator + (Join-Path $PWD 'carr-library')
+          & $env:QWEN_CONTROLLER -B -c "from pathlib import Path; import bootstrap, carr_library; from carr_library import application; root = (Path.cwd() / 'carr-library').resolve(); assert Path(carr_library.__file__).resolve().parent == root / 'src/carr_library'; assert Path(bootstrap.__file__).resolve().parent == root / 'bootstrap'; print('PASS: both declared package roots and application import select this exact source checkout')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $runtime = Join-Path $env:RUNNER_TEMP 'resonance-qwen-explicit-runtime'
           & $env:QWEN_CONTROLLER -B -X utf8 carr-library/scripts/res09_windows_local_model_smoke.py --product $PWD --source-commit $env:GITHUB_SHA --runtime $runtime --output evidence/native
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
