@@ -147,9 +147,8 @@ def snapshot(manager):
 
 
 @pytest.mark.parametrize('existing', [False, True], ids=['new', 'confirmed-existing'])
-def test_keymap_export_keeps_file_changed_after_approval(manager, monkeypatch, tmp_path, existing):
+def test_keymap_export_keeps_file_changed_during_validation(manager, monkeypatch, tmp_path, existing):
     from unittest.mock import Mock
-    from carr_library.ui import keyboard_settings
     private = tmp_path / 'private'
     private.mkdir()
     manager.store = KeymapStore(private / 'keyboard-shortcuts.json')
@@ -171,15 +170,14 @@ def test_keymap_export_keeps_file_changed_after_approval(manager, monkeypatch, t
     view._message = messages.append
     before = snapshot(manager)
     monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', lambda *_: True)
-    original = keyboard_settings.approve_export_destination
+    original = manager.validate
 
-    def changed_after_approval(*args, **kwargs):
-        result = original(*args, **kwargs)
-        assert result is not None
+    def changed_during_validation(values):
+        result = original(values)
         target.write_bytes(b'Newer keymap from another application')
         return result
 
-    monkeypatch.setattr(keyboard_settings, 'approve_export_destination', changed_after_approval)
+    monkeypatch.setattr(manager, 'validate', changed_during_validation)
     view.export_map()
     assert target.read_bytes() == b'Newer keymap from another application'
     assert 'destination changed' in messages[-1]
@@ -413,6 +411,37 @@ def test_valid_import_is_only_a_draft_until_save(manager, tmp_path):
     dialog.import_map()
     assert dialog.draft == {'library.import': 'Ctrl+J'}
     assert snapshot(manager) == before
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('removed_after_selection', [False, True])
+def test_missing_import_keeps_unsaved_draft_and_saved_shortcuts(
+        manager, tmp_path, language, removed_after_selection):
+    manager.frame.ui_language = language
+    manager.apply_overrides({'library.import': 'Ctrl+K'})
+    before = snapshot(manager)
+    path = tmp_path / 'selected-keymap.json'
+    dialog = dialog_double(manager)
+    dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+    draft = dict(dialog.draft)
+    dialog.wx = file_dialog_wx(path)
+    if removed_after_selection:
+        KeymapStore(path).save({'library.import': 'Ctrl+J'}, manager.registry)
+        original = dialog.wx.FileDialog
+        class RemovedSelection(original):
+            def GetPath(self):
+                result = super().GetPath()
+                path.unlink()
+                return result
+        dialog.wx.FileDialog = RemovedSelection
+    dialog.import_map()
+    assert dialog.draft == draft
+    assert snapshot(manager) == before
+    assert not path.exists()
+    assert dialog._nested is False
+    prefix = dialog_text(language, 'Keymap not imported; the current draft was kept. ')
+    detail = dialog_text(language, 'The selected keyboard settings file no longer exists. Choose it again.')
+    assert dialog.messages == [prefix + detail]
 
 
 def _shipping_audio_map(path, bindings):
