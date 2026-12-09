@@ -1,6 +1,6 @@
 """Page-preserving adapter over pypdf, PDFium and Tesseract; trusted inputs only."""
 from dataclasses import asdict, dataclass
-from contextlib import closing
+from contextlib import ExitStack, closing
 from hashlib import sha256
 from io import BytesIO, StringIO
 from pathlib import Path
@@ -263,8 +263,10 @@ def _extract_page_document(reader, doc, physical_index, config, asset_digest, *,
             result['status'] = 'review_required'
             result['warnings'].append('render_limit')
             return result
-        with closing(page.render(scale=scale)) as bitmap:
-            image = bitmap.to_pil().convert('RGB')
+        with (closing(page.render(scale=scale)) as bitmap,
+              ExitStack() as original_scope, ExitStack() as rotated_scope):
+            # Close the owned PIL copy even when an exception traceback retains it.
+            image = original_scope.enter_context(closing(bitmap.to_pil().convert('RGB')))
             provenance['render_size'] = image.size
             # Near-white marks can still contain source text. Only an
             # entirely white raster is eligible for automatic blank status.
@@ -280,9 +282,11 @@ def _extract_page_document(reader, doc, physical_index, config, asset_digest, *,
                     return seconds
 
                 if config.rotation_clockwise:
-                    original_image = image
                     image, rotation = _manual_ocr_raster(image, config.rotation_clockwise, remaining)
-                    original_image.close()
+                    rotated_scope.enter_context(closing(image))
+                    # Release the original before recognition, without losing
+                    # ownership of the rotated image if later work fails.
+                    original_scope.close()
                     provenance['manual_rotation'] = rotation
                     provenance['render_size'] = image.size
 

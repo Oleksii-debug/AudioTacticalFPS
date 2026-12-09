@@ -131,6 +131,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     scoped_library = frame.library
     profiles, source_codes, target_codes = [], [], []
     profiles_loaded = False
+    policy_admission_failed = False
     alive, busy, current_job = True, False, None
     structured_source = None
     cancel = threading.Event()
@@ -218,6 +219,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
 
     def select_policy(event=None):
         """An explicit mode/account choice creates a new review, never a grant."""
+        nonlocal policy_admission_failed
         if preference_store is None:
             return
         previous = controller.task_policy
@@ -246,6 +248,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         try:
             _, controller.task_policy = preference_store.task('translation', project=project,
                                                               override=profile(), mode=mode)
+            policy_admission_failed = False
             report(t('Task policy: {mode}. Only the selected account is allowed; preview and approval are still required.',
                      mode=mode))
         except Exception as exc:
@@ -279,7 +282,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         buttons['export'].Enable(not busy and current_job is not None)
 
     def load_languages(event=None):
-        nonlocal source_codes, target_codes
+        nonlocal source_codes, target_codes, policy_admission_failed
         if event is not None and preference_store is not None:
             previous = controller.task_policy
             controller.task_policy = None
@@ -288,6 +291,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 _, controller.task_policy = preference_store.task('translation',
                     project=preference_project, override=profile(),
                     mode=previous.mode if previous is not None else None)
+                policy_admission_failed = False
             except Exception as exc:
                 report(str(exc))
         rows = ()
@@ -325,7 +329,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         controls()
 
     def load_profiles():
-        nonlocal profiles, profiles_loaded
+        nonlocal profiles, profiles_loaded, policy_admission_failed
         previous = provider.GetSelection()
         selected_profile = (profiles[previous] if 0 <= previous < len(profiles)
                             else initial_profile if not profiles_loaded else None)
@@ -343,6 +347,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                         'translation', project=preference_project)
             except Exception as exc:
                 controller.task_policy = None
+                policy_admission_failed = True
                 policy_error = str(exc)
                 # A foreign-root or stale saved default must never silently
                 # turn into the first account in a reordered list.
@@ -364,12 +369,18 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         if selection != wx.NOT_FOUND:
             try:
                 if controller.task_policy is None:
+                    # Initial selection, New translation and Settings refresh
+                    # cannot turn a refused default into a task override. Only
+                    # an actual account/mode choice above clears this refusal.
+                    if policy_admission_failed:
+                        raise ValueError('Review the task network mode for the selected translation account.')
                     _, controller.task_policy = preference_store.task(
                         'translation', project=preference_project, override=profile())
                 else:
                     controller.check_policy(profile())
             except Exception as exc:
                 controller.task_policy = None
+                policy_admission_failed = True
                 policy_error = str(exc)
         load_languages()
         if policy_error is not None:

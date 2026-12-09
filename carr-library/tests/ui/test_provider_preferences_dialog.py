@@ -114,7 +114,3 @@ def test_reopened_active_workspace_can_explicitly_choose_library_defaults(settin
         assert view.controller.preferences.load('workspace-a').preferences==ProviderPreferences()
     settings(language,inspect,profiles=(FIRST,SECOND),choices=[0,0],
              answers=['Exact library default.','0'],workspace='workspace-a')
-
-
-
-

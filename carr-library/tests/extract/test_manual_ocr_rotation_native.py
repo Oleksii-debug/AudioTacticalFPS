@@ -130,3 +130,68 @@ def test_rotation_does_not_bypass_the_existing_render_pixel_limit(tmp_path, monk
     result = page_ocr.extract_page(path, 1, Config(rotation_clockwise=270, max_pixels=1))
     assert result['warnings'] == ['ocr_required', 'render_limit']
     assert result['status'] == 'review_required' and path.read_bytes() == original
+
+
+@pytest.mark.parametrize('mode', ['blank', 'success', 'runtime_missing',
+    'cancel', 'rotated_success', 'rotated_cancel'])
+def test_owned_page_rasters_close_even_with_retained_references(tmp_path, monkeypatch, mode):
+    """Actual PDFium raster and PIL storage, not merely garbage collection."""
+    import pypdfium2 as pdfium
+    from PIL import Image
+
+    path = tmp_path / 'незмінний-оригінал.pdf'
+    rotated = mode.startswith('rotated_')
+    original = source(path, kind='blank' if mode == 'blank' else 'eng',
+                      source_clockwise=90 if rotated else 0)
+    native_views, owned, transformed = [], [], []
+    to_pil = pdfium.PdfBitmap.to_pil
+    convert = Image.Image.convert
+    rotate = page_ocr._manual_ocr_raster
+
+    def track_view(bitmap, *args, **kwargs):
+        view = to_pil(bitmap, *args, **kwargs)
+        native_views.append(view)
+        return view
+
+    def track_convert(view, *args, **kwargs):
+        result = convert(view, *args, **kwargs)
+        if any(view is native_view for native_view in native_views):
+            owned.append(result)
+        return result
+
+    def track_rotation(image, *args, **kwargs):
+        result, evidence = rotate(image, *args, **kwargs)
+        transformed.append(result)
+        return result, evidence
+
+    monkeypatch.setattr(pdfium.PdfBitmap, 'to_pil', track_view)
+    monkeypatch.setattr(Image.Image, 'convert', track_convert)
+    monkeypatch.setattr(page_ocr, '_manual_ocr_raster', track_rotation)
+    config = Config(languages='eng', dpi=150, timeout=120,
+                    model_policy=POLICY, rotation_clockwise=270 if rotated else 0)
+    if mode == 'runtime_missing':
+        monkeypatch.setattr(page_ocr, 'discover_ocr_runtime', lambda *args, **kwargs: None)
+    if mode.endswith('cancel'):
+        def stop(*args, **kwargs):
+            raise InterruptedError('owner cancellation with retained traceback')
+        monkeypatch.setattr(page_ocr, 'discover_ocr_runtime', stop)
+        with pytest.raises(InterruptedError, match='owner cancellation') as retained:
+            page_ocr.extract_page(path, 1, config)
+        assert retained.value.__traceback__ is not None
+    else:
+        result = page_ocr.extract_page(path, 1, config)
+        if mode == 'blank':
+            assert result['status'] == 'blank'
+        elif mode == 'runtime_missing':
+            assert result['status'] == 'review_required'
+            assert 'ocr_engine_missing' in result['warnings']
+        else:
+            assert normalized(result['raw_text']) == SHORT_TEXT['eng']
+            assert result['status'] == 'review_required'
+    assert len(owned) == 1
+    assert len(transformed) == int(rotated)
+    for raster in [*owned, *transformed]:
+        # A retained Python reference must not retain accessible pixel storage.
+        with pytest.raises(ValueError, match='closed'):
+            raster.getpixel((0, 0))
+    assert path.read_bytes() == original

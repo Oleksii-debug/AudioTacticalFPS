@@ -199,8 +199,15 @@ def classify_extended(data, suffix):
     # MIME envelopes may declare an explicit body encoding; the bounded email
     # parser validates it later. Other text families use a lossless Unicode decode.
     if suffix.casefold() == '.eml':
-        prefix = data[:8192]
-        if b'\x00' in prefix or b':' not in prefix or b'\n' not in prefix:
+        # Only the envelope header is expected to be text. The MIME parser
+        # validates the transfer encoding, charset and exact body bytes; a
+        # supported binary UTF-16/32 body may legitimately contain NULs.
+        # Keep the existing bounded prefix and require header evidence, not
+        # a colon or newline supplied by the body.
+        prefix = data[:8192].replace(b'\r\n', b'\n')
+        headers, separator, _ = prefix.partition(b'\n\n')
+        if (b'\x00' in headers or b':' not in headers
+                or (not separator and b'\n' not in headers)):
             raise ValueError('The source is not a supported email message.')
     elif suffix.casefold() in ('.html', '.htm', '.xhtml'):
         # An HTML meta declaration may legitimately specify a supported legacy
@@ -300,6 +307,7 @@ def extract_document(data, suffix, *, max_bytes=64 * 1024 * 1024,
         raise ValueError('The document parser returned an invalid reading preview.')
     total = 0
     segmented = []
+    source_locations = set()
     for record in result['records']:
         check()
         if (not isinstance(record, dict) or not isinstance(record.get('raw_text'), str)
@@ -308,6 +316,11 @@ def extract_document(data, suffix, *, max_bytes=64 * 1024 * 1024,
                 or record.get('text_sha256') != sha256(record['raw_text'].encode('utf-8')).hexdigest()
                 or not _valid_locator(record.get('logical_locator'))):
             raise ValueError('The document parser returned an invalid logical segment.')
+        # Compare persisted JSON identity, not container type or dict key order.
+        location = json.dumps(record['logical_locator'], ensure_ascii=False, sort_keys=True)
+        if location in source_locations:
+            raise ValueError('The document parser returned a duplicate logical location.')
+        source_locations.add(location)
         total += len(record['raw_text'])
         if total > max_chars or len(json.dumps(record['logical_locator'], ensure_ascii=False)) > 4096:
             raise ValueError('The document reading preview exceeds its text or location budget.')
@@ -338,8 +351,16 @@ def extract_document(data, suffix, *, max_bytes=64 * 1024 * 1024,
                                            for warning in result['warnings'])):
         raise ValueError('The document parser returned invalid fidelity warnings.')
     if len(segmented) != len(result['records']):
-        if any(not _valid_locator(record['logical_locator']) for record in segmented):
-            raise ValueError('The document reading preview exceeds its location budget.')
+        final_locations = set()
+        for record in segmented:
+            check()
+            locator = record['logical_locator']
+            if not _valid_locator(locator):
+                raise ValueError('The document reading preview exceeds its location budget.')
+            location = json.dumps(locator, ensure_ascii=False, sort_keys=True)
+            if location in final_locations:
+                raise ValueError('The document preview contains a duplicate logical location.')
+            final_locations.add(location)
         if len(result['warnings']) == 100:
             raise ValueError('The document reading preview exceeds its fidelity report budget.')
         result = dict(result, records=segmented,
