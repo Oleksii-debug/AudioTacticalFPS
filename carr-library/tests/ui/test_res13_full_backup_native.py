@@ -82,15 +82,18 @@ def test_full_backup_restore_native_capacity_and_checksum(tmp_path, language):
                 assert execute.call_args.kwargs['capacity_profile'] == 'large-source-v1'
                 assert execute.call_args.kwargs['cancelled'] == frame.cancel_event.is_set
             job.reset_mock()
-            with patch.object(wx, 'TextEntryDialog', modal(real_text, 'checksum',
-                    'Перевірити резервну копію' if language == 'uk' else 'Verify backup')):
-                frame.restore_backup(None)
-            assert not errors, errors
-            job.assert_called_once()
-            assert job.call_args.args[0] == 'Restoring backup'
             restored = restore_parent / 'restored'
+            # The handler imports restore_backup before constructing its closure.
+            # Install the service fixture before dispatch, not after capture.
             with patch.object(library_backup, 'restore_backup', return_value=restored) as execute:
+                with patch.object(wx, 'TextEntryDialog', modal(real_text, 'checksum',
+                        'Перевірити резервну копію' if language == 'uk' else 'Verify backup')):
+                    frame.restore_backup(None)
+                assert not errors, errors
+                job.assert_called_once()
+                assert job.call_args.args[0] == 'Restoring backup'
                 result = job.call_args.args[1]()
+                execute.assert_called_once()
                 assert execute.call_args.args[0] == backup_source
                 assert execute.call_args.args[1].parent == restore_parent
                 assert not execute.call_args.args[1].is_relative_to(backup_source)
