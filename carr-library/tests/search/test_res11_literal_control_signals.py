@@ -20,7 +20,7 @@ def _seed(db):
         ('unrelated', 'w', 'different', 'nothing relevant'),
     ):
         db.execute('INSERT INTO active_page VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-                   (page, workspace, edition, 'rev', 'asset', 0, 0, None, 0, raw,
+                   (page, workspace, edition, 'rev', 'a' * 64, 1, 1, None, 0, raw,
                     sha256(raw.encode()).hexdigest()))
     db.commit()
 
@@ -111,6 +111,8 @@ def test_first_native_signal_and_retry(tmp_path, monkeypatch, route, phase, sign
         assert (hit['workspace_id'], hit['edition_id'], hit['revision_id'], hit['page_id']) == ('w', 'e', 'rev', 'p')
         assert hit['raw_quote'] == QUOTE == RAW[hit['start']:hit['end']]
         assert hit['raw_text_sha256'] == sha256(RAW.encode()).hexdigest()
+        assert hit['locator_kind'] == 'physical_page' and hit['physical_index'] == 1
+        assert hit['segment_index'] is None
         assert hit['printed_label'] is None and not hit['printed_label_verified']
         assert tuple(source.execute('SELECT * FROM active_page ORDER BY id')) == before
     finally:

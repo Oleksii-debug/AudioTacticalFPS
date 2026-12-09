@@ -72,8 +72,8 @@ def assert_paged_collection(app, scope, collection, expected_ids):
 
 
 def assert_paged_search(app, scope, collection, expected_ids):
-    # The large-library search API is intentionally separate from legacy
-    # search(), whose global candidate ceiling is 500 editions.
+    # Continuation additionally makes every matching source reachable beyond
+    # the complete literal query's per-request result limit.
     cursor = None
     seen = set()
     seen_cursors = set()
@@ -140,8 +140,10 @@ def test_two_libraries_mixed_batch_pause_resume_and_exact_source(tmp_path):
         for col in cols:
             assert_paged_collection(app, scope, col, expected_ids)
         if n > 500:
-            with pytest.raises(ValueError, match='at most 500 editions'):
-                app.search(scope, 'Synthetic railway evidence.', collection=cols[0])
+            complete = app.search(scope, 'Synthetic railway evidence.', collection=cols[0])
+            assert len(complete) == 100
+            assert [hit.edition_id for hit in complete] == sorted(expected_ids)[:100]
+            assert all(hit.quote == 'Synthetic railway evidence.' for hit in complete)
         assert_paged_search(app, scope, cols[0], expected_ids)
         for row in final['rows']:
             if row['state'] != 'complete':
@@ -151,9 +153,9 @@ def test_two_libraries_mixed_batch_pause_resume_and_exact_source(tmp_path):
             assert row['result']['verified'] is (kind == 'txt')
             assert sha256(app.assets.resolve(digest).read_bytes()).hexdigest() == digest
             query_started = monotonic()
-            # Keep exact marker/citation checks for every original. For large
-            # corpora, narrow legacy search by the recorded synthetic title;
-            # full-collection reachability was independently checked above.
+            # Keep exact marker/citation checks for every original. Narrow
+            # these repeated checks by title on large corpora; complete literal
+            # ordering and full paged reachability were checked above.
             filters = {'title': row['title']} if n > 500 else {}
             hit, = app.search(scope, marker, collection=cols[0], **filters)
             assert hit.edition_id == row['edition_id']
