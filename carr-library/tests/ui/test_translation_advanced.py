@@ -220,3 +220,32 @@ def test_exact_local_terminology_cannot_change_during_modal_approval(tmp_path, c
     begin.assert_not_called()
     service.submit.assert_not_called()
     assert 'terminology' in str(report.call_args.args[0]).lower()
+
+
+
+def test_native_terminology_editor_has_distinct_access_keys_and_spoken_names():
+    import ast
+    import inspect
+
+    from carr_library.ui.studio_dialog_language import accessible_caption
+    from carr_library.ui.translation_labels import UK
+    from carr_library.ui.translation_terminology import edit_terminology
+
+    calls = [
+        node.args[0].value
+        for node in ast.walk(ast.parse(inspect.getsource(edit_terminology)))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+        and node.func.id in ('field', 'button') and node.args
+        and isinstance(node.args[0], ast.Constant)
+        and isinstance(node.args[0].value, str)
+    ]
+    assert len(calls) == 11
+    keys = [label for label in calls if '&' in label]
+    assert len(keys) == 8
+    for captions in (keys, [UK[label] for label in keys]):
+        assert all(label.count('&') == 1 for label in captions)
+        mnemonics = [label.split('&')[1][0].casefold() for label in captions]
+        assert len(set(mnemonics)) == len(mnemonics)
+        names = [accessible_caption(label) for label in captions]
+        assert len(set(names)) == len(names)
+        assert all(name and '&' not in name for name in names)

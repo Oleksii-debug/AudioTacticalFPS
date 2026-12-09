@@ -126,7 +126,8 @@ class TranscriptionSession:
             self.busy = False
             self._close()
 
-    def submit(self, title, operation, complete, *, kind, total=None):
+    def submit(self, title, operation, complete, *, kind, total=None, still_current=None,
+               delivery_current=None):
         if not self.current():
             self._close()
             return False
@@ -147,6 +148,15 @@ class TranscriptionSession:
                 self._close()
                 return
             self.changed()
+            # Source ownership may expire while this same window/library stays
+            # alive. Settle the accepted operation and close first; only its
+            # result/error presentation depends on the optional source guard.
+            if still_current is not None and not still_current():
+                return
+            # Native draft fields belong to the UI arrival path only. Never
+            # call this predicate from perform() or the worker close observer.
+            if delivery_current is not None and not delivery_current():
+                return
             if error is not None:
                 self.report(_error_text(error, self.t))
                 return
@@ -161,6 +171,8 @@ class TranscriptionSession:
                 self.guard()
                 if generation != self.generation or not self.busy or self.stopped():
                     raise InterruptedError('The transcription operation is no longer active.')
+                if still_current is not None and not still_current():
+                    raise InterruptedError('The reviewed transcription source is no longer current.')
                 return operation()
             finally:
                 # This callback also settles a close if the main frame suppresses

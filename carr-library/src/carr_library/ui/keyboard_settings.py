@@ -40,7 +40,6 @@ def _canonical_bindings(bindings):
     return canonical
 
 
-
 @dataclass
 class _MenuBinding:
     item: object

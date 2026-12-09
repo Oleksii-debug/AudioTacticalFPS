@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "scope": "SAPI inventory timeout source regression, not native COM qualification",
+  "source_commit": "8b39a938da5d5488ff03a12a3ce3c5436fe458c9",
+  "tree": "c7b5e55795c09c305029a93956275c6f731c3cfc",
+  "base_commit": "352b6b5dc9703288e08868c89f978c9ad8b6029d",
+  "base_equal_tree_native_source": "86dd75ccb737ea3c41a58180de31f1f963db47a9",
+  "original_native_failure_run": 48424213607,
+  "new_module_before": {
+    "passed": 2,
+    "failed": 12,
+    "skipped": 0
+  },
+  "new_module_after": {
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0
+  },
+  "four_existing_modules_after": {
+    "passed": 165,
+    "failed": 0,
+    "skipped": 1,
+    "skip_reason": "Actual SAPI synthesis requires Windows.",
+    "modules": [
+      "tests/audio/test_engines.py",
+      "tests/audio/test_engine_boundaries.py",
+      "tests/audio/test_sapi_native_worker_admission.py",
+      "tests/audio/test_engine_profiles.py"
+    ]
+  },
+  "python": "Python 3.12.16",
+  "actual_native_windows_inventory": "NOT_RUN",
+  "actual_native_director_after_fix": "NOT_RUN",
+  "files": [
+    {
+      "path": "before.log",
+      "bytes": 13781,
+      "sha256": "38c65aa7ee8de918b4c36af70a6e2424c8abd91850256923a4bd2136117fee09"
+    },
+    {
+      "path": "after.log",
+      "bytes": 99,
+      "sha256": "408e4c482200ae381f2925b20f8ed0d574e453633beed860a04fcf78b96025ca"
+    },
+    {
+      "path": "full-relevant.log",
+      "bytes": 437,
+      "sha256": "000c41c345897a4b5657ad8f19a3502dd4a82e079603155e92ff66a6a20f1995"
+    },
+    {
+      "path": "commit-message.txt",
+      "bytes": 1200,
+      "sha256": "2ebe9a99eb164d3e630139651ebd029e27aded6a1cfba0768bb5a5349629b4fd"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "sha256": "cbd20f8314aab8ab87a6ca207675dc904094878e98e67f7d90a1e6562ae96a55",
+      "git_blob": "3e465faca88007bccf216dd55644a27bd827b712"
+    },
+    {
+      "path": "carr-library/tests/audio/test_sapi_inventory_deadline.py",
+      "sha256": "4b674d7b2ebe57c163870cae3a0efe6b21562d72880f873400c453447ba72d9a",
+      "git_blob": "95b419b68145147411b9cb58e16708bd5f4f1c4b"
+    }
+  ]
+}

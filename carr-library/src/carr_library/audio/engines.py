@@ -329,7 +329,14 @@ try {
 
 
 class SAPI5Engine:
-    def __init__(self, powershell=None, *, engine_id='sapi5', timeout=300, native_fallback=None):
+    """Keep short inventory requests independent of long speech renders.
+
+    Ten seconds per inventory request bounds stalled local registration reads.
+    A native fallback has its own allowance after the primary family is closed;
+    this is not a deadline for the complete multi-engine registry discovery.
+    """
+    def __init__(self, powershell=None, *, engine_id='sapi5', timeout=300,
+                 inventory_timeout=10, native_fallback=None):
         if native_fallback is None:
             native_fallback = (powershell is None and os.name == 'nt' and engine_id == 'sapi5'
                                and struct.calcsize('P') == 8)
@@ -340,6 +347,7 @@ class SAPI5Engine:
         self.binary = _binary(powershell)
         self.id = engine_id
         self.timeout = _timeout(timeout)
+        self.inventory_timeout = _timeout(inventory_timeout)
         self._native_fallback = native_fallback
         self._use_native = False
         self._records = {}
@@ -349,7 +357,9 @@ class SAPI5Engine:
         command = [self.binary, '-NoLogo', '-NoProfile', '-NonInteractive', '-Sta', '-EncodedCommand',
                    base64.b64encode(_SAPI_SCRIPT.encode('utf-16-le')).decode('ascii')]
         return _run(command, data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
-                    cancelled=cancelled, timeout=self.timeout, env=offline_environment(),
+                    cancelled=cancelled,
+                    timeout=self.inventory_timeout if request.get('operation') == 'voices' else self.timeout,
+                    env=offline_environment(),
                     output=request.get('output'))
 
     def _native_request(self, request, *, output=None, cancelled=lambda: False):
@@ -363,7 +373,8 @@ class SAPI5Engine:
                 request['output'] = str(rendered)
             incoming.write_bytes(json.dumps(request, ensure_ascii=False).encode('utf-8'))
             _run([executable, '-I', '-B', '-X', 'utf8', worker, incoming, reply], cancelled=cancelled,
-                 timeout=self.timeout, env=offline_environment(), output=rendered if output else reply)
+                 timeout=self.inventory_timeout if request.get('operation') == 'voices' else self.timeout,
+                 env=offline_environment(), output=rendered if output else reply)
             with reply.open('rb') as stream:
                 raw = stream.read(MAX_LOG_BYTES + 1)
             if len(raw) > MAX_LOG_BYTES:
@@ -413,6 +424,8 @@ class SAPI5Engine:
         else:
             try:
                 result = _sapi_json(self._call({'operation': 'voices'}, cancelled=cancelled))
+            except InterruptedError:
+                raise
             except (EngineUnavailable, TimeoutError, OSError):
                 if not self._native_fallback or find_spec('comtypes') is None:
                     raise

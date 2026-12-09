@@ -120,6 +120,7 @@ jobs:
           set -euo pipefail
           "$USABILITY_PYTHON" -I -B -X utf8 scripts/ci_check.py --jobs 1 \
             tests/operations/test_resources.py \
+            tests/audio/test_sapi_inventory_deadline.py \
             tests/ui/test_narration_editor.py tests/ui/test_live_reading.py \
             tests/ui/test_res02_narration_editor_localization.py tests/reader/test_narration.py \
             tests/test_reader_document_admission.py tests/reader/test_res02_document_native_freshness.py \
@@ -130,6 +131,17 @@ jobs:
             tests/ui/test_nvda_owned_research.py \
             tests/ui/test_audio_publication.py tests/ui/test_res13_studio_action_locale.py \
             2>&1 | tee usability-results/source-tests.txt
+      - name: Require actual installed Windows SAPI voices and native fallback from source
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.source.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          SAPI_NATIVE_PHASE: source
+          SAPI_NATIVE_RECEIPT: ${{ github.workspace }}/carr-library/usability-results/sapi-native-source.json
+        run: |
+          set -euo pipefail
+          "$USABILITY_PYTHON" -I -B -X utf8 scripts/ci_check.py --jobs 1 \
+            tests/audio/test_sapi_inventory_native.py \
+            2>&1 | tee usability-results/sapi-native-source.txt
       - name: Require actual Windows English source handoff
         if: ${{ !cancelled() && runner.os == 'Windows' && steps.source.outcome == 'success' }}
         timeout-minutes: 3
@@ -162,6 +174,15 @@ jobs:
           subprocess.check_call(['git', 'diff', '--exit-code', '--', 'src', 'tests', 'scripts', 'packaging', 'bootstrap', 'pyproject.toml'])
           (results / 'source-after.json').write_text(json.dumps({'source_commit': actual, 'unchanged': True, 'files': after}, indent=2) + '\n', encoding='utf-8')
           if os.name == 'nt':
+              sapi = json.loads((results / 'sapi-native-source.json').read_text(encoding='utf-8'))
+              assert sapi['status'] == 'PASS' and sapi['phase'] == 'source'
+              assert sapi['source_commit'] == actual
+              assert sapi['engine_sha256'] == after['src/carr_library/audio/engines.py']
+              assert sapi['common_canonical_voice_ids'] and 'sapi5:default' not in sapi['common_canonical_voice_ids']
+              assert [row['case'] for row in sapi['cases']] == ['ordinary', 'primary-timeout-real-native-fallback']
+              assert all(row['voices'] and row['inventory_timeout_seconds'] == 10
+                         and row['synthesis_timeout_seconds'] == 300 for row in sapi['cases'])
+              assert sapi['cases'][1]['uses_native_worker'] is True
               probe_hash = hashlib.sha256(Path('tests/ui/native_narration_source_handoff.py').read_bytes()).hexdigest()
               for language in ('en', 'uk'):
                   native = json.loads((results / ('native-' + language + '.json')).read_text(encoding='utf-8'))
@@ -219,6 +240,7 @@ jobs:
           set -euo pipefail
           "$USABILITY_PYTHON" -I -B -X utf8 scripts/ci_check.py --installed --jobs 1 \
             tests/operations/test_resources.py \
+            tests/audio/test_sapi_inventory_deadline.py \
             tests/ui/test_narration_editor.py tests/ui/test_live_reading.py \
             tests/ui/test_res02_narration_editor_localization.py tests/reader/test_narration.py \
             tests/test_reader_document_admission.py tests/reader/test_res02_document_native_freshness.py \
@@ -229,6 +251,17 @@ jobs:
             tests/ui/test_nvda_owned_research.py \
             tests/ui/test_audio_publication.py tests/ui/test_res13_studio_action_locale.py \
             2>&1 | tee usability-results/installed-tests.txt
+      - name: Require the installed package to enumerate actual Windows SAPI voices and fallback
+        if: ${{ success() && runner.os == 'Windows' && steps.wheel.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          SAPI_NATIVE_PHASE: installed
+          SAPI_NATIVE_RECEIPT: ${{ github.workspace }}/carr-library/usability-results/sapi-native-installed.json
+        run: |
+          set -euo pipefail
+          "$USABILITY_PYTHON" -I -B -X utf8 scripts/ci_check.py --installed --jobs 1 \
+            tests/audio/test_sapi_inventory_native.py \
+            2>&1 | tee usability-results/sapi-native-installed.txt
       - name: Admit the qualified first-party wheel and preserve its exact identity
         id: admit_wheel
         if: ${{ success() && runner.os == 'Windows' && steps.wheel.outcome == 'success' }}
@@ -254,6 +287,16 @@ jobs:
           wheel = Path(os.environ['USABILITY_WHEEL'])
           proof = json.loads((results / 'wheel-source-proof.json').read_text(encoding='utf-8'))
           assert runpy.run_path('packaging/source_wheel.py')['verify_application_wheel'](wheel, root.parent, actual) == proof
+          sapi = json.loads((results / 'sapi-native-installed.json').read_text(encoding='utf-8'))
+          assert sapi['status'] == 'PASS' and sapi['phase'] == 'installed'
+          assert sapi['source_commit'] == actual
+          assert sapi['engine_sha256'] == after['src/carr_library/audio/engines.py']
+          assert Path(sapi['engine_path']).resolve() == packages['carr_library'] / 'audio/engines.py'
+          assert sapi['common_canonical_voice_ids'] and 'sapi5:default' not in sapi['common_canonical_voice_ids']
+          assert [row['case'] for row in sapi['cases']] == ['ordinary', 'primary-timeout-real-native-fallback']
+          assert all(row['voices'] and row['inventory_timeout_seconds'] == 10
+                     and row['synthesis_timeout_seconds'] == 300 for row in sapi['cases'])
+          assert sapi['cases'][1]['uses_native_worker'] is True
           destination = results / 'wheels'
           destination.mkdir(exist_ok=False)
           copied = destination / wheel.name
@@ -266,7 +309,9 @@ jobs:
               wheel_sha256=proof['wheel_sha256'], wheel_bytes=copied.stat().st_size,
               installed_python_files=files, installed_package_roots={name: str(path) for name, path in packages.items()},
               selected_contract_log='installed-tests.txt', source_unchanged=True,
-              source_native_handoff='PASS_EN_UK_SOURCE_ONLY', installed_native='NOT_RUN',
+              source_native_handoff='PASS_EN_UK_SOURCE_ONLY',
+              source_native_sapi='PASS_REAL_INVENTORY_AND_NATIVE_FALLBACK',
+              installed_native='PASS_SAPI5_INVENTORY_AND_NATIVE_FALLBACK_ONLY',
               nvda='NOT_RUN', physical_keyboard='NOT_RUN', model_inference='NOT_RUN',
               speech_synthesis='NOT_RUN', third_party_dependency_payload='NOT_INCLUDED',
               full_windows_bundle='NOT_BUILT', installed_product_release='NOT_CLAIMED'), indent=2) + '\n', encoding='utf-8')
