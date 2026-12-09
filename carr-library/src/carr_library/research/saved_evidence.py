@@ -15,7 +15,7 @@ def _encode(anchor):
 def _decode(payload):
     data = json.loads(payload)
     data['identity'] = Identity(**data['identity'])
-    data['locator'] = Locator(**data['locator'])
+    data['locator'] = Locator.from_persisted(**data['locator'])
     data['metadata'] = Metadata(**data['metadata'])
     return Anchor(**data)
 
