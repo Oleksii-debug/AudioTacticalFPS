@@ -73,6 +73,14 @@ def test_native_ukrainian_keyboard_dialog_and_launcher(tmp_path):
         manager.apply_overrides({identity: 'Ctrl+Alt+9'})
         before = manager.store.path.read_bytes()
         frame.set_interface_language('uk')
+        # These are actual historical menu-path registrations, not hand-built
+        # labels. The launcher and settings must use the same presentation.
+        fallback = next(command for command in manager.registry.commands('main')
+                        if command.label == 'File — Save current changes')
+        assert fallback.command_id.startswith('menu.')
+        assert manager.bindings[fallback.command_id].item.GetItemLabel().startswith('Зберегти поточні зміни')
+        assert command_label('uk', fallback) == 'Файл — Зберегти поточні зміни'
+        assert matches_command('uk', fallback, manager.shortcut(fallback.command_id), 'поточні зміни')
         settings = KeyboardSettingsDialog(frame, manager)
         try:
             assert settings.dialog.GetTitle() == 'Клавіатурні скорочення'
@@ -135,3 +143,30 @@ def test_native_ukrainian_keyboard_dialog_and_launcher(tmp_path):
     finally:
         frame.Close()
         wx.YieldIfNeeded()
+
+
+@pytest.mark.parametrize(('path', 'translated', 'query'), [
+    ('File — Save current changes', 'Файл — Зберегти поточні зміни', 'поточні зміни'),
+    ('File — Save all changes', 'Файл — Зберегти всі зміни', 'зберегти всі'),
+    ('Research — Build advanced query', 'Дослідження — Створити розширений запит', 'розширений запит'),
+    ('Audio — Open Audio Studio', 'Аудіо — Відкрити аудіостудію', 'аудіостудію'),
+    ('Options — Interface language', 'Параметри — Мова інтерфейсу', 'мова інтерфейсу'),
+    ('File — Custom operation Ω', 'Файл — Custom operation Ω', 'файл'),
+])
+def test_legacy_menu_path_labels_are_bilingual(path, translated, query):
+    from carr_library.ui.command_registry import CommandSpec
+    from hashlib import sha256
+
+    identity = 'menu.' + sha256(path.replace(' — ', '/').encode('utf-8')).hexdigest()[:24]
+    command = CommandSpec(identity, path, 'main')
+    assert command_label('en', command) == path
+    assert command_label('uk', command) == translated
+    assert matches_command('uk', command, '', query)
+    assert matches_command('en', command, '', query)
+    assert matches_command('uk', command, '', path.split(' — ')[-1])
+    assert command.command_id == identity and command.label == path
+
+
+def test_unknown_explicit_label_is_not_interpreted_as_legacy_menu_path():
+    command = SimpleNamespace(command_id='custom.operation', label='File — Custom operation Ω')
+    assert command_label('uk', command) == command.label
