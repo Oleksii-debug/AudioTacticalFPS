@@ -22,6 +22,7 @@ import pytest
 
 from carr_library import library_backup, transcription_service
 from carr_library.application import LibraryApp
+from carr_library.assistant.state import canonical
 from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
 from carr_library.assistant.translation_qwen import ADAPTER, MODEL, CONTEXT_TOKENS, MAX_OUTPUT_TOKENS
 from carr_library.assistant.translation_state import job_parts
@@ -211,8 +212,26 @@ def actual_translation(app, workspace, info, route, tmp_path):
     assert service.export(identity, out)['status'] == 'complete'
     assert (out / 'original.txt').read_bytes() == original.encode('utf-8')
     hashes = {p.name: sha(p) for p in out.iterdir()}
-    assert len(hashes) >= 5
-    return identity, unfinished, complete, partial, hashes, calls, len(calls), source, target
+    marker = 'translation-provenance.json'
+    payloads = {'original.txt', 'translated.txt', 'bilingual.txt',
+                'translation.narration.json', 'structured-bilingual.html',
+                'structured-translation.json'}
+    assert set(hashes) == payloads | {marker}
+    provenance = json.loads((out / marker).read_bytes())
+    assert provenance['files'] == {name: hashes[name] for name in payloads}
+    assert provenance['decoded_receipt_evidence'] == [
+        'literal' if row['operation_id'] is None else 'ledger-bound'
+        for row in complete['receipts']]
+    # A backup retains exact receipts, not live provider execution authority.
+    # Require all six content payloads and every other provenance field to stay
+    # byte-identical; only this explicit authority declaration must change.
+    historical_provenance = dict(provenance, decoded_receipt_evidence=[
+        'literal' if row['operation_id'] is None else 'checkpoint-only'
+        for row in complete['receipts']])
+    historical_hashes = dict(hashes)
+    historical_hashes[marker] = digest((canonical(historical_provenance) + '\n').encode('utf-8'))
+    return (identity, unfinished, complete, partial, hashes, historical_hashes,
+            calls, len(calls), source, target)
 
 
 @pytest.mark.parametrize('route', ['direct', 'protected'])
@@ -220,8 +239,9 @@ def test_real_public_neural_complete_graph(combined, tmp_path, monkeypatch, rout
     app, _, page, *_ = combined
     manifest, manifest_identity, settings, model_identity = approved_asr
     assert not manifest.is_relative_to(app.root)
-    identity, unfinished, complete, partial, hashes, calls, before, source, target_language = actual_translation(
-        app, page.location.workspace, local_qwen, route, tmp_path)
+    (identity, unfinished, complete, partial, hashes, historical_hashes,
+     calls, before, source, target_language) = actual_translation(
+         app, page.location.workspace, local_qwen, route, tmp_path)
     retained = {}
 
     def before_snapshot(library, result):
@@ -285,7 +305,7 @@ def test_real_public_neural_complete_graph(combined, tmp_path, monkeypatch, rout
         assert restored.gateway.ledger.report(identity) == restored.gateway.ledger.report(unfinished) == []
         out = tmp_path / 'actual-translation-after'
         assert restored.export(identity, out)['status'] == 'complete'
-        assert {p.name: sha(p) for p in out.iterdir()} == hashes and len(calls) == before
+        assert {p.name: sha(p) for p in out.iterdir()} == historical_hashes and len(calls) == before
         transcript = TranscriptionService(restored_root)
         assert transcript.definition(retained['job']) == retained['definition']
         after = transcript.completed(retained['job'])
@@ -305,7 +325,10 @@ def test_real_public_neural_complete_graph(combined, tmp_path, monkeypatch, rout
         'actual_translation_calls': before, 'translation_direction': source + '-' + target_language,
         'qwen_server_sha256': local_qwen['server_sha256'],
         'qwen_model_revision': local_qwen['model_revision'],
-        'exact_translation_export': hashes, 'actual_piper_calls': 2,
+        'exact_translation_export': hashes,
+        'exact_restored_translation_export': historical_hashes,
+        'restored_translation_authority': 'checkpoint-only; provider execution not transferred',
+        'actual_piper_calls': 2,
         'actual_restore_process_exit': 73, 'plain_restore_crash_boundary': retained['crash_boundary'],
         'protected_decoder_process_death': 'NOT_RUN', 'restored_asr_launches': 0,
         'restored_translation_calls': 0, 'restored_piper_calls': 0,
