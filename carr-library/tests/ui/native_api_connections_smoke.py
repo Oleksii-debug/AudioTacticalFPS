@@ -431,6 +431,8 @@ def run(args, report):
                     record.update(value_pattern="multiline", expected_value=control.GetValue())
                 targets.append(record)
             observed = observer.observe(gui, targets, min(15, max(.1, deadline - monotonic())))
+            stage = {"phase": phase, "targets": targets, "rows": observed, "status": "FAIL"}
+            report["provider_stages"].append(stage)
             for target, row in zip(targets, observed, strict=True):
                 for layer in ("uia", "msaa"):
                     result = row[layer]
@@ -442,7 +444,7 @@ def run(args, report):
                         check(phase + " status " + layer + " full value",
                               value.get("result") == "OBSERVED" and value.get("complete") is True
                               and value.get("value", "").replace("\r\n", "\n") == target["expected_value"])
-            report["provider_stages"].append({"phase": phase, "targets": targets, "rows": observed, "status": "PASS"})
+            stage["status"] = "PASS"
 
         def mnemonic(label):
             letters = [label[index + 1] for index, char in enumerate(label[:-1])
