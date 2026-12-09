@@ -92,9 +92,9 @@ def main():
     require(manifest["schema"]=="plan6-first70-reader-manifest/1" and manifest["source_commit"]==SOURCE and manifest["run_id"]==RUN,"Reader manifest identity")
     item=next(x for x in manifest["artifacts"] if x["cohort"]==args.cohort)
     cohort=item["cohort"]
-    require(re.fullmatch(r"regression-v[1-6]|untouched-v7",cohort) is not None,"Unexpected cohort")
+    require(re.fullmatch(r"regression-v[1-6]|untouched-v7|campaign",cohort) is not None,"Unexpected cohort")
     require(type(item["artifact_id"]) is int and 0<item["bytes"]<=MAX_ZIP and re.fullmatch("[0-9a-f]{64}",item["sha256"]) is not None,"Invalid artifact binding")
-    expected_name="res11-research-cohort-"+SOURCE+"-"+cohort
+    expected_name=("res11-research-campaign-"+SOURCE if cohort=="campaign" else "res11-research-cohort-"+SOURCE+"-"+cohort)
     require(item["name"]==expected_name,"Artifact name binding")
     actual_src=subprocess.check_output(["git","rev-parse","HEAD:carr-library/src"],cwd=repo,text=True).strip()
     require(actual_src==PRODUCTION,"Reader changed original production source tree")
@@ -124,6 +124,16 @@ def main():
             with path.open("xb") as stream:stream.write(data)
             members.append(dict(path=info.filename,bytes=len(data),sha256=digest(data)))
     get=lambda name:decode((extracted/name).read_bytes())
+    if cohort=="campaign":
+        result=get("result.json")
+        require(result["source_commit"]==SOURCE and result["campaign_sha256"]==CAMPAIGN and result["policy_sha256"]=="e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc","Original aggregate identity")
+        require(result["model_inference_by_aggregator"] is False and result["automatic_retry"] is False and result["first_failed_attempt_replaced"] is False,"Original aggregate inference/retry changed")
+        emit("ARTIFACT",dict(cohort=cohort,artifact_id=item["artifact_id"],name=expected_name,bytes=len(payload),sha256=digest(payload),original_run_id=RUN,original_source=SOURCE,crc="PASS",members=members,reader_model_calls=0,product_imports=0,remote_mutations=0))
+        encoded=base64.b64encode(payload).decode("ascii");parts=(len(encoded)+3999)//4000
+        for index in range(parts):emit("ZIP",dict(cohort=cohort,part=index,parts=parts,data=encoded[index*4000:(index+1)*4000]))
+        for member in sorted(members,key=lambda x:x["path"]):emit_file(cohort,member["path"],(extracted/member["path"]).read_bytes())
+        emit("END",dict(cohort=cohort,status="ORIGINAL_ARTIFACT_READ_COMPLETE",original_product_status=result["status"],emitted_bytes_before_end=OUTPUT_BYTES,model_calls=0,automatic_retry=False,scope="Original aggregate bytes only; no semantic acceptance."))
+        return
     campaign=get("campaign.json")
     require(digest((extracted/"campaign.json").read_bytes())==CAMPAIGN,"Original campaign digest")
     selected=next(x for x in campaign["cohorts"] if x["id"]==cohort)
