@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/res06-receiver-authority-source.yml'
       - 'carr-library/src/carr_library/assistant/**'
+      - 'carr-library/src/carr_library/ui/assistant_dialog.py'
       - 'carr-library/src/carr_library/audio/production.py'
       - 'carr-library/src/carr_library/audio/jobs.py'
       - 'carr-library/src/carr_library/audio/media_conversion.py'
@@ -144,6 +145,7 @@ jobs:
             tests/assistant/test_res06_catalogue_refresh.py \
             tests/assistant/test_res06_concrete_sapi_voice.py \
             tests/assistant/test_res06_submit_snapshot.py \
+            tests/assistant/test_res06_proposal_modal_ownership.py \
             tests/assistant/test_res06_artifact_receipts.py \
             tests/assistant/test_res06_cross_receipt.py \
             tests/assistant/test_planning_runtime.py \
