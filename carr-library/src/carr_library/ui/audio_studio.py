@@ -2443,7 +2443,8 @@ class AudioStudioDialog:
                     timer.Stop()
             self.busy = True
             show_playback_controls(self.dialog, workspace, executor=self.executor,
-                progress=getattr(self, 'operation_progress', None), alive=current)
+                progress=getattr(self, 'operation_progress', None), alive=current,
+                language=getattr(frame, 'ui_language', 'en'))
             if getattr(self, 'queue_state', None) is not None:
                 self.queue_state.controls = workspace.preferred_controls
         except AudioCleanupPending as exc:
