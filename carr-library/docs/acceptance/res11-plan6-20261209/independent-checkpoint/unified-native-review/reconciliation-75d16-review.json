@@ -1,0 +1,233 @@
+{
+  "schema": 1,
+  "verdict": "ACCEPT_PUBLISHED_RECONCILIATION_SOURCE_EQUIVALENCE",
+  "pr": 3649,
+  "published_head": "75d16b4b60802ec6ea1677b7e7f8aceea1c0963e",
+  "tree": "22308ad39ad47cfef51499e3c66f0dbf9ba75c2e",
+  "parents": [
+    "642704b62a45dd615f5dae51acf5d972de8568a2",
+    "9ca13cf1c785953492957e0bb50de2bbb0ef8d4d"
+  ],
+  "receiver_at_merge": "9ca13cf1c785953492957e0bb50de2bbb0ef8d4d",
+  "later_receiver_observed": "95b484ad8c8336d6b2f3db986b20c195e3d49192",
+  "validated_local_reference": "c78743847c096a7e17065e13bd9e47bc3c9b9627",
+  "whole_tree_overlay": {
+    "exact": true,
+    "description": "The complete published tree equals validated local c787 plus the exact 20-path receiver209-to-receiver9ca delta. No publication-specific conflict-resolution difference exists.",
+    "receiver_delta_paths": [
+      ".github/workflows/res02-plan4-dialog-completion.yml",
+      ".github/workflows/res04-receiver-subtitle-authority.yml",
+      "carr-library/scripts/windows_reading_import_locale_smoke.py",
+      "carr-library/src/carr_library/reader/legacy_reading.py",
+      "carr-library/src/carr_library/transcription_subtitles.py",
+      "carr-library/src/carr_library/ui/engine_settings.py",
+      "carr-library/src/carr_library/ui/reading_history_labels.py",
+      "carr-library/src/carr_library/ui/reading_import.py",
+      "carr-library/src/carr_library/ui/save_all.py",
+      "carr-library/src/carr_library/ui/transcription_subtitle_editor.py",
+      "carr-library/tests/test_transcription_subtitle_safety.py",
+      "carr-library/tests/test_transcription_subtitles.py",
+      "carr-library/tests/ui/test_engine_settings.py",
+      "carr-library/tests/ui/test_reading_import.py",
+      "carr-library/tests/ui/test_res13_engine_focus.py",
+      "carr-library/tests/ui/test_res13_engine_locale.py",
+      "carr-library/tests/ui/test_res13_engine_native_focus.py",
+      "carr-library/tests/ui/test_res13_engine_projection.py",
+      "carr-library/tests/ui/test_save_all.py",
+      "carr-library/tests/ui/test_transcription_subtitle_editor.py"
+    ],
+    "intersection_with_pr_paths": []
+  },
+  "pr_diff_paths": [
+    ".github/workflows/res10-ocr-restored-native.yml",
+    ".github/workflows/res15-receiver-metadata-publisher.yml",
+    ".github/workflows/res15-restored-native-nvda.yml",
+    "carr-library/src/carr_library/streamed_import_cli.py",
+    "carr-library/tests/e2e/test_streamed_import_cli.py",
+    "carr-library/tests/ui/native_nvda_research_smoke.py",
+    "carr-library/tests/ui/test_nvda_owned_research.py"
+  ],
+  "exact_blobs": [
+    {
+      "path": ".github/workflows/res10-ocr-restored-native.yml",
+      "blob": "e07474c2a0f2451f5e7fbaff9522fc292cccc1eb",
+      "sha256": "2b8ae629dd66cff5f9f24ef1d685294beec67f952f4a08a1f454820a917996c4",
+      "byte_identical_to_validated_c787": true,
+      "byte_identical_to_tested642": true
+    },
+    {
+      "path": ".github/workflows/res15-receiver-metadata-publisher.yml",
+      "blob": "b7124f7f6f5173bf555e76869e5a8ddfe47d7bde",
+      "sha256": "03d685fc7d85a0f8119395f4d49d3e72c9b71baf62affb309a31c3c3ca49df21",
+      "byte_identical_to_validated_c787": true,
+      "byte_identical_to_tested642": true
+    },
+    {
+      "path": ".github/workflows/res15-restored-native-nvda.yml",
+      "blob": "b5070d70b1a97d7d156493a6dc3be880a5b945cf",
+      "sha256": "aa3a5139df0d07eb3291cc7eefb7ff28e2d253683daa5ac415998ccc1c12f5a2",
+      "byte_identical_to_validated_c787": true,
+      "byte_identical_to_tested642": true
+    },
+    {
+      "path": "carr-library/src/carr_library/streamed_import_cli.py",
+      "blob": "906d734ccf4fdb97c2b7f59c55a0545bc270d2a4",
+      "sha256": "069804ba87a57e13ae29a350c4db05e78d027c050170cae534a46fe1f777d71a",
+      "byte_identical_to_validated_c787": true,
+      "byte_identical_to_tested642": true
+    },
+    {
+      "path": "carr-library/tests/e2e/test_streamed_import_cli.py",
+      "blob": "76285a5374021bed1c9cc5783c6198eac90427b8",
+      "sha256": "7ab6275d6595a2a88bc6cce375b371a48f93962b6dada75d8c406bd95afd9f9e",
+      "byte_identical_to_validated_c787": true,
+      "byte_identical_to_tested642": true
+    },
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "blob": "8a0ed0b1a8f5abd1dcaaa4a0a8420a843c543c9d",
+      "sha256": "db3d3ece19d791a81cf94a1156e08e9e5422631c8e80bb1d6a7933a0f38fcc74",
+      "byte_identical_to_validated_c787": true,
+      "byte_identical_to_tested642": false
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+      "blob": "8c442a8d07be11e7bf9a9626bf595801b1d4086e",
+      "sha256": "3a892a308a607ac48d1255ee9e989a27ec15d2b33729ea67e84257be996d6ec3",
+      "byte_identical_to_validated_c787": true,
+      "byte_identical_to_tested642": false
+    }
+  ],
+  "conflict_resolution": {
+    "probe": "Byte-identical to independently validated c787: all receiver director helpers and the qualified single research continuation route coexist; retired await_search_result is absent.",
+    "tests": "Byte-identical to independently validated c787: deferred director unwind test and research fixtures are retained alongside both continuation classes."
+  },
+  "contracts": {
+    "qualified_research_functions_ast_identical_to642": [
+      "focus_source_continuation",
+      "search_source_pages",
+      "main.sequence",
+      "main.speech"
+    ],
+    "receiver_director_functions_ast_identical": [
+      "director_choice_button",
+      "director_modal_to_close",
+      "director_native_prompt_owned",
+      "director_plan_speech",
+      "director_plan_speech.normalized",
+      "director_unwind_step",
+      "main.director_sequence",
+      "main.director_sequence.close_choice",
+      "main.director_sequence.close_choice.collect",
+      "main.director_sequence.close_choice.prompt_key",
+      "main.director_sequence.label",
+      "main.director_sequence.matched_plan_speech",
+      "main.director_sequence.native_caption",
+      "main.director_sequence.no_render",
+      "main.director_sequence.paste",
+      "main.director_sequence.prompt_handle",
+      "main.director_sequence.studio_window",
+      "main.director_sequence.walk",
+      "main.unwind_director"
+    ],
+    "method_counts": {
+      "tested642": 68,
+      "receiver9ca": 59,
+      "published75": 69
+    },
+    "lost_test_methods": [],
+    "speech_assertions": 13,
+    "continuation": "Actual keyboard focus with reverse Tab; NVDA speaks the localized visible button caption; actual Alt+P continues the same search.",
+    "shared_search_deadline_seconds": 20,
+    "speech_within_remaining_shared_budget_seconds": 12,
+    "research_journey_seconds": 180,
+    "restored_distinct_originals": 520,
+    "fresh_operation_tokens_and_exact_source_identity": "Preserved byte-exact in research sequence, search driver and workflows.",
+    "cleanup_and_receiver_guards": "Preserved; all existing support-script files are byte-identical to the validated local merge.",
+    "cli": "Both qualified CLI blobs remain exact, including strict existing-library opening, flushed durable request receipt before worker start, resume identity validation, and all 10 end-to-end cases."
+  },
+  "source_validation_transfer": {
+    "type": "BYTE_IDENTITY_OF_VALIDATED_CONTRACT_PACK; no second test execution",
+    "local_executed_head": "c78743847c096a7e17065e13bd9e47bc3c9b9627",
+    "tests": 476,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "exact_native_workflow_cases": 452,
+    "additional_director_modal_cleanup_cases": 24,
+    "test_paths_byte_identical": [
+      "carr-library/tests/ui/test_nvda_acceptance_evidence.py",
+      "carr-library/tests/ui/test_nvda_source_origin.py",
+      "carr-library/tests/ui/test_nvda_owned_research.py",
+      "carr-library/tests/ui/test_nvda_wasapi_binding.py",
+      "carr-library/tests/ui/test_windows_wasapi_capture.py",
+      "carr-library/tests/ui/test_windows_render_endpoints.py",
+      "carr-library/tests/ui/test_nvda_process_ownership.py",
+      "carr-library/tests/ui/test_nvda_portable_setup.py",
+      "carr-library/tests/ui/test_nvda_distribution_admission.py",
+      "carr-library/tests/ui/test_windows_audio_session_observer.py",
+      "carr-library/tests/ui/test_nvda_installed_research.py",
+      "carr-library/tests/ui/test_nvda_audio_sidecar.py",
+      "carr-library/tests/ui/test_nvda_pcm_observer.py",
+      "carr-library/tests/ui/test_nvda_feed_integration.py",
+      "carr-library/tests/ui/test_nvda_director_modal_cleanup.py",
+      ".github/scripts/test_windows_nvda_audio_sessions.py"
+    ],
+    "existing_support_paths_checked": 275,
+    "changed_existing_support_paths": [],
+    "log_sha256": "b8801befc2e87817820a779f18000edabdf9e8b295b0e23d481228f9a0f3b6ec"
+  },
+  "loaded_product_module_audit": {
+    "reference_actual_head": "642704b62a45dd615f5dae51acf5d972de8568a2",
+    "modules": 287,
+    "byte_identical_to_tested642": 266,
+    "additional_changes_since_local_c787": [
+      "carr-library/src/carr_library/reader/legacy_reading.py",
+      "carr-library/src/carr_library/ui/engine_settings.py",
+      "carr-library/src/carr_library/ui/reading_import.py",
+      "carr-library/src/carr_library/ui/save_all.py"
+    ],
+    "all_receiver_modules_preserved": true,
+    "detail": "source-match-75d16.json",
+    "boundary": "Source equivalence is not a new whole-product native execution. Receiver product changes remain accepted receiver changes, and exact new-head native results are tracked independently."
+  },
+  "actual_native_proofs": {
+    "historical642": {
+      "run": 48316547261,
+      "conclusion": "SUCCESS",
+      "en_job": 148355774008,
+      "uk_job": 148355774324,
+      "per_job_source_cases": 449,
+      "per_job_native_checkpoints": 53,
+      "per_job_speech_assertions": 13,
+      "receipt": "unified-native-642-review.json"
+    },
+    "published75": {
+      "run": 48321914949,
+      "last_observed_status": "completed",
+      "conclusion": "success",
+      "en_job": 148366453399,
+      "uk_job": 148366453046,
+      "per_job_source_cases": 452,
+      "per_job_native_checkpoints": 53,
+      "per_job_speech_assertions": 13,
+      "independent_primary_receipt": "unified-native-75-review.json",
+      "not_started_by_this_audit": true
+    },
+    "published75_other_run_status_only": [
+      {
+        "run": 48321933316,
+        "name": "RES-06 actual NVDA director from uninstalled source",
+        "conclusion": "success"
+      },
+      {
+        "run": 48321914688,
+        "name": "RES-15 receiver metadata admission and retained publisher readers",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "recommendation": "Use existing published75; do not publish superseded local c787. Do not duplicate probes or CI. The separately verified exact75 native result qualifies the same restored research route on both Windows language jobs; this source-reconciliation audit remains distinct from that actual receipt.",
+  "remote_mutations": [],
+  "whole_plan6_status": "NOT_CLAIMED"
+}

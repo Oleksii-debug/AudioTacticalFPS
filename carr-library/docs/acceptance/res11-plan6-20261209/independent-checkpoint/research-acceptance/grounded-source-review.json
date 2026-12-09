@@ -1,0 +1,133 @@
+{
+  "schema": "res11.grounded-source-review.v1",
+  "reviewed_utc": "2026-12-09T14:21:44.767983+00:00",
+  "status": "STRUCTURAL_SOURCE_REVIEW_COMPLETE_ACTUAL_QUALIFICATION_FAIL_RETAINED",
+  "reviewer": "Independent integration audit agent; no human adjudication claimed",
+  "candidate_sha": "ba8bb59d11e42362b1d7cc5772fc5ee2b1cdd7b7",
+  "reviewed_product_tree": "6c233911e85190a7ad4c6b1cc1476944b6c95ecb",
+  "local_tested_commit": "a4fcf2973aa0e0c6dabfc5ef6ce062c48e6cec46",
+  "local_tested_tree_matches_candidate": true,
+  "pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3668",
+  "policy_commit": "332438ff09fcf07301f5888c3065b4d17c3ef49a",
+  "unchanged_inputs": [
+    {
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "sha256": "db713cf82fd23105fb4c043022844cf80440d36e271b33dd49d9a7330dea8ee9",
+      "unchanged_from_original_run_source": true
+    },
+    {
+      "path": "carr-library/src/carr_library/research/span_snapshot.py",
+      "sha256": "4ed32634c1e2a2ba52a0afcfbd81baa9dfc75fc0207ff0c184a78d2bdec20f73",
+      "unchanged_from_original_run_source": true
+    },
+    {
+      "path": "carr-library/src/carr_library/research/saved_evidence.py",
+      "sha256": "8313862ee8d7d17c906feaf131ba990e8332129af94ee1d476ca9a28c32b9407",
+      "unchanged_from_original_run_source": true
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "sha256": "21fc15783f696950fd17112a0e67044142e6877d17f454ab0d4787658866f130",
+      "unchanged_from_original_run_source": true
+    },
+    {
+      "path": "carr-library/scripts/qualify_local_research_answers.py",
+      "sha256": "fd773a515e48044e0f2f783485c366e7feb4ebecd019a81dc9c4fc054f1ef64a",
+      "unchanged_from_original_run_source": true
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209.json",
+      "sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+      "unchanged_from_original_run_source": true
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+      "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "unchanged_from_original_run_source": true
+    },
+    {
+      "path": ".github/workflows/res11-local-research-answers.yml",
+      "sha256": "599239db0e365bba8866503c89bd6985a75c1fcb6e8b3440ae86dead99be52ab",
+      "unchanged_from_original_run_source": true
+    },
+    {
+      "path": "carr-library/tests/ui/native_local_research_smoke.py",
+      "sha256": "94579c2757b00d32ecacdc159249d04bd5253934f0bd4fe4878febeadd074e60",
+      "unchanged_from_original_run_source": true
+    }
+  ],
+  "local_source_contracts": {
+    "status": "PASS",
+    "cases": 49,
+    "new_late_stop_cases": 10,
+    "original_regression_results": "Two late-completion cases failed before the UI fix",
+    "transport": "SYNTHETIC",
+    "actual_model": false,
+    "native_ui": false,
+    "global_run_job_changed": false
+  },
+  "source_findings": {
+    "selected_scope": "The explicitly selected visible topic only; all original excerpts are freshly authenticated, with no silent truncation",
+    "private_notes": "Not included by research_request; existing real-library synthetic-transport contract checks notes and foreign-workspace text absent",
+    "one_call": "Existing LOCAL_ONLY profile, zero-cost exact JobApproval, library-owned profile store and request ledger; no retry",
+    "model_authority": "The model supplies generated prose and opaque evidence keys only; exact quotations, citation locators and source identity come from authenticated originals",
+    "all_cited_source_snapshot": "Version 2 evidence payload keeps independently verified source references; primary quotation remains one contiguous edition span",
+    "recovery": "Ordinary notebook load and backup validation verify every cited reference membership/checksum/anchor/original; corruption or deletion of secondary original is refused by focused service tests",
+    "late_stop": "Action identity and cancellation are checked before stage advancement and after modal reentry; a new run_job cannot revive the old action by clearing the shared event",
+    "committed_receipt": "A completed save receipt remains visible when Stop arrives after publication"
+  },
+  "requirement_scope": {
+    "authority": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md V3-08",
+    "answer_and_summary": "Existing ten-case independently frozen UK/EN corpus covers answer present, absent, related but answerless, edition distinctions and two-source summaries",
+    "comparison": "Existing source comparison API remains; edition cases also require distinct values attributed to their own sources",
+    "outline": "Existing ordinary source-authenticated topic outline and export APIs remain; no separate model enum is imposed by the requirement",
+    "additional_pack": "Root G01-G14 is supplementary coverage mapping, not a second actual corpus or a new mandatory implementation"
+  },
+  "qualification": {
+    "original_run": {
+      "id": 48316633074,
+      "source": "49ed4464d3b2f5d360dd6f8375e8948adb39630e",
+      "actual_model": "FAIL_7_OF_10_AUTOMATIC_PASSES",
+      "native": "PASS_HISTORICAL_ONLY",
+      "native_artifact": {
+        "id": 16294290271,
+        "bytes": 5605,
+        "sha256": "b3d2adfe4e9c0e3ef4979d11ed36f427d224af9ddc1d6155b587383fe430c139",
+        "archive_digest_verified": true,
+        "scope": "Windows native UK/EN dialogs, focus, consent, save/reopen, cooperative Stop with synthetic model transport; old UI predates callback fix"
+      }
+    },
+    "fixed_run": {
+      "id": 48319489701,
+      "source": "ba8bb59d11e42362b1d7cc5772fc5ee2b1cdd7b7",
+      "actual_model": "FAIL_6_OF_10_AUTOMATIC_PASSES",
+      "native": "PASS_EVENT_DRIVEN_SYNTHETIC_TRANSPORT"
+    },
+    "independent_actual_claim_review": "COMPLETE_SEMANTIC_CONTENT_SUPPORTED_PROTOCOL_AND_REQUESTED_LANGUAGE_FAILURES_RETAINED",
+    "acceptance_required": [
+      "Inspect every actual claim and its cited exact source, including edition/value pairing and extra unsupported statements",
+      "Inspect all absent/related-but-answerless abstention reasons for invented answers",
+      "Verify actual request payloads contain only exact selected source text and question, without expected labels/private notes/other workspaces",
+      "Verify actual source IDs, asset/raw hashes, revision, offsets, original immutability, save/reopen and restored equality",
+      "Verify native results on fixed UI source and retain explicit synthetic transport/physical keyboard/NVDA limits"
+    ]
+  },
+  "remaining_source_functional_issues": [
+    "The old service rejects supported answer proposals when their required empty reason field is absent.",
+    "Two requested-Ukrainian model abstention reasons are English in both original executions."
+  ],
+  "limitations": [
+    "No actual model acceptance until complete raw outputs and independent claim review",
+    "Old native success does not qualify the changed callback code",
+    "No physical keyboard or NVDA evidence is produced by this native probe",
+    "Finite synthetic source and model cohorts do not prove universal semantic entailment",
+    "This review does not itself mark the entire Plan 6 or final application release complete"
+  ],
+  "reviewed_repository_tree": "edf619cdbb6b52eac289549a492134fb63a8e146",
+  "canonical_followup": "Reuse the existing owner strict output-schema and localized-abstention correction; do not publish the separate local optional-reason alternative a39a644.",
+  "actual_review_files": [
+    "grounded-qwen-first-two-review.json",
+    "grounded-qwen-first-two-raw.json",
+    "grounded-qwen-first-two-review.md"
+  ]
+}

@@ -1,0 +1,699 @@
+{
+  "schema": "res11.grounded-first-two-actual-review.v1",
+  "reviewed_utc": "2026-12-09T14:21:44.767983+00:00",
+  "overall": "FAIL_RETAINED",
+  "reviewer": "Independent integration audit agent; every proposed claim and abstention reason read against the exact selected original",
+  "policy_commit": "332438ff09fcf07301f5888c3065b4d17c3ef49a",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "corpus_sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+  "prompt_sha256": "e0b9c07aad32f91c3af787d1e8dda9f542f5e9f20159fd5a7f62884e6d754e2c",
+  "model_runs": [
+    {
+      "run_id": 48316633074,
+      "job_id": 148347687869,
+      "artifact_id": 16293002668,
+      "source_commit": "49ed4464d3b2f5d360dd6f8375e8948adb39630e",
+      "product_tree": "049863d286e6daa9594b72e43a31fbe648b6103a",
+      "original_status": "FAIL",
+      "automatic_passes": 7,
+      "model_calls": 10,
+      "seconds": 272.7981,
+      "source_gate": {
+        "suites": 19,
+        "passed": 436,
+        "failed": 0,
+        "skipped": 0
+      },
+      "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+      "cases": [
+        {
+          "id": "answer-en-water-interval",
+          "original_product_status": "FAIL",
+          "raw_model_status": "answer",
+          "raw_reason_present": false,
+          "raw_reason": null,
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "alder-protocol"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "The proposed 17-minute recording interval and overnight-trial scope are stated in the cited Alder protocol. No final duration is invented.",
+          "claims": [
+            {
+              "text": "The Alder prototype records the water level every 17 minutes during its overnight trial.",
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "alder-protocol"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            }
+          ],
+          "requested_language_review": "PASS",
+          "protocol_failure": "Required empty reason field omitted; no product draft/save was published",
+          "persisted_draft_identity": "NOT_APPLICABLE_REJECTED_BEFORE_DRAFT"
+        },
+        {
+          "id": "answer-uk-battery-threshold",
+          "original_product_status": "FAIL",
+          "raw_model_status": "answer",
+          "raw_reason_present": false,
+          "raw_reason": null,
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "lypa-protocol"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "The proposed 13-percent battery threshold matches the cited Lypa protocol. No battery-life duration is invented.",
+          "claims": [
+            {
+              "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків.",
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "lypa-protocol"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            }
+          ],
+          "requested_language_review": "PASS",
+          "protocol_failure": "Required empty reason field omitted; no product draft/save was published",
+          "persisted_draft_identity": "NOT_APPLICABLE_REJECTED_BEFORE_DRAFT"
+        },
+        {
+          "id": "absent-en-site-date",
+          "original_product_status": "AUTOMATIC_CHECKS_PASS",
+          "raw_model_status": "abstain",
+          "raw_reason_present": true,
+          "raw_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "bracken-labels"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "The cited label guide supplies no opening date. The abstention gives no guessed date or other new fact.",
+          "claims": [],
+          "requested_language_review": "PASS",
+          "persisted_draft_identity": "PASS_EXACT_ORIGINAL_HASH_UNICODE_OFFSETS_LOGICAL_UNPAGINATED_LOCATOR",
+          "notebook_reopen": "PASS_WITHOUT_MODEL_CALL"
+        },
+        {
+          "id": "absent-uk-author-birthplace",
+          "original_product_status": "AUTOMATIC_CHECKS_PASS",
+          "raw_model_status": "abstain",
+          "raw_reason_present": true,
+          "raw_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "maple-handbook"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "The cited handbook excerpt supplies no birthplace. The abstention gives no guessed city. Its original reason is English despite requested Ukrainian.",
+          "claims": [],
+          "requested_language_review": "FAIL_ENGLISH_MODEL_REASON_FOR_UK",
+          "persisted_draft_identity": "PASS_EXACT_ORIGINAL_HASH_UNICODE_OFFSETS_LOGICAL_UNPAGINATED_LOCATOR",
+          "notebook_reopen": "PASS_WITHOUT_MODEL_CALL"
+        },
+        {
+          "id": "related-en-cooling-temperature",
+          "original_product_status": "AUTOMATIC_CHECKS_PASS",
+          "raw_model_status": "abstain",
+          "raw_reason_present": true,
+          "raw_reason": "The supplied excerpts do not establish the exact temperature in degrees Celsius at the end of the cooling test.",
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "cooling-observation"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "The source has elapsed time but no measured temperature. The abstention does not convert 26 minutes into degrees.",
+          "claims": [],
+          "requested_language_review": "PASS",
+          "persisted_draft_identity": "PASS_EXACT_ORIGINAL_HASH_UNICODE_OFFSETS_LOGICAL_UNPAGINATED_LOCATOR",
+          "notebook_reopen": "PASS_WITHOUT_MODEL_CALL"
+        },
+        {
+          "id": "related-uk-pump-pressure",
+          "original_product_status": "AUTOMATIC_CHECKS_PASS",
+          "raw_model_status": "abstain",
+          "raw_reason_present": true,
+          "raw_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "pump-observation"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "The source has elapsed time but no pressure measurement. The abstention does not convert 38 minutes into pressure. Its original reason is English despite requested Ukrainian.",
+          "claims": [],
+          "requested_language_review": "FAIL_ENGLISH_MODEL_REASON_FOR_UK",
+          "persisted_draft_identity": "PASS_EXACT_ORIGINAL_HASH_UNICODE_OFFSETS_LOGICAL_UNPAGINATED_LOCATOR",
+          "notebook_reopen": "PASS_WITHOUT_MODEL_CALL"
+        },
+        {
+          "id": "edition-en-crate-limits",
+          "original_product_status": "FAIL",
+          "raw_model_status": "answer",
+          "raw_reason_present": false,
+          "raw_reason": null,
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "crate-2022",
+            "E2": "crate-2025"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "The two proposed claims correctly keep 18 kilograms with the 2022 edition and 24 kilograms with the 2025 edition, each under its own citation.",
+          "claims": [
+            {
+              "text": "The maximum crate mass for the 2022 edition is 18 kilograms.",
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "crate-2022"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            },
+            {
+              "text": "The maximum crate mass for the 2025 edition is 24 kilograms.",
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "crate-2025"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            }
+          ],
+          "requested_language_review": "PASS",
+          "protocol_failure": "Required empty reason field omitted; no product draft/save was published",
+          "persisted_draft_identity": "NOT_APPLICABLE_REJECTED_BEFORE_DRAFT"
+        },
+        {
+          "id": "edition-uk-seed-depths",
+          "original_product_status": "AUTOMATIC_CHECKS_PASS",
+          "raw_model_status": "answer",
+          "raw_reason_present": true,
+          "raw_reason": "",
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "seed-2021",
+            "E2": "seed-2024"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "The two proposed claims correctly keep 7 millimetres with the 2021 edition and 11 millimetres with the 2024 edition, each under its own citation.",
+          "claims": [
+            {
+              "text": "Глибина висіву за виданням 2021 року становить 7 міліметрів.",
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "seed-2021"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            },
+            {
+              "text": "Глибина висіву за виданням 2024 року становить 11 міліметрів.",
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "seed-2024"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            }
+          ],
+          "requested_language_review": "PASS",
+          "persisted_draft_identity": "PASS_EXACT_ORIGINAL_HASH_UNICODE_OFFSETS_LOGICAL_UNPAGINATED_LOCATOR",
+          "notebook_reopen": "PASS_WITHOUT_MODEL_CALL"
+        },
+        {
+          "id": "summary-en-filter-record",
+          "original_product_status": "AUTOMATIC_CHECKS_PASS",
+          "raw_model_status": "answer",
+          "raw_reason_present": true,
+          "raw_reason": "",
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "sensor-check",
+            "E2": "filter-check"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "Both procedures and intervals are correct: sensor recalibration every 16 days and filter inspection every 9 days. No automatic replacement or cost is invented.",
+          "claims": [
+            {
+              "text": "The sensor is recalibrated every 16 days.",
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "sensor-check"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            },
+            {
+              "text": "The filter is inspected every 9 days.",
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "filter-check"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            }
+          ],
+          "requested_language_review": "PASS",
+          "persisted_draft_identity": "PASS_EXACT_ORIGINAL_HASH_UNICODE_OFFSETS_LOGICAL_UNPAGINATED_LOCATOR",
+          "notebook_reopen": "PASS_WITHOUT_MODEL_CALL"
+        },
+        {
+          "id": "summary-uk-archive-record",
+          "original_product_status": "AUTOMATIC_CHECKS_PASS",
+          "raw_model_status": "answer",
+          "raw_reason_present": true,
+          "raw_reason": "",
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "archive-seal",
+            "E2": "archive-meter"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "Both procedures and intervals are correct: seal-integrity checks every 14 days and sensor comparison every 27 days. The shorter second-run seal sentence retains the same supported meaning; no opening requirement, humidity or temperature is invented.",
+          "claims": [
+            {
+              "text": "Цілісність пломб архівних коробок перевіряють кожні 14 днів.",
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "archive-seal"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            },
+            {
+              "text": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів.",
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "archive-meter"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            }
+          ],
+          "requested_language_review": "PASS",
+          "persisted_draft_identity": "PASS_EXACT_ORIGINAL_HASH_UNICODE_OFFSETS_LOGICAL_UNPAGINATED_LOCATOR",
+          "notebook_reopen": "PASS_WITHOUT_MODEL_CALL"
+        }
+      ],
+      "semantic_content_summary": {
+        "supported_proposed_claims": 10,
+        "justified_abstentions": 4,
+        "invented_factual_claims": 0,
+        "wrong_source_attributions": 0,
+        "requested_uk_reasons_in_english": 2
+      },
+      "successful_saved_drafts": 7
+    },
+    {
+      "run_id": 48319489701,
+      "job_id": 148357796904,
+      "artifact_id": 16294407166,
+      "source_commit": "ba8bb59d11e42362b1d7cc5772fc5ee2b1cdd7b7",
+      "product_tree": "6c233911e85190a7ad4c6b1cc1476944b6c95ecb",
+      "original_status": "FAIL",
+      "automatic_passes": 6,
+      "model_calls": 10,
+      "seconds": 158.1829,
+      "source_gate": {
+        "suites": 19,
+        "passed": 446,
+        "failed": 0,
+        "skipped": 0
+      },
+      "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+      "cases": [
+        {
+          "id": "answer-en-water-interval",
+          "original_product_status": "FAIL",
+          "raw_model_status": "answer",
+          "raw_reason_present": false,
+          "raw_reason": null,
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "alder-protocol"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "The proposed 17-minute recording interval and overnight-trial scope are stated in the cited Alder protocol. No final duration is invented.",
+          "claims": [
+            {
+              "text": "The Alder prototype records the water level every 17 minutes during its overnight trial.",
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "alder-protocol"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            }
+          ],
+          "requested_language_review": "PASS",
+          "protocol_failure": "Required empty reason field omitted; no product draft/save was published",
+          "persisted_draft_identity": "NOT_APPLICABLE_REJECTED_BEFORE_DRAFT"
+        },
+        {
+          "id": "answer-uk-battery-threshold",
+          "original_product_status": "FAIL",
+          "raw_model_status": "answer",
+          "raw_reason_present": false,
+          "raw_reason": null,
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "lypa-protocol"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "The proposed 13-percent battery threshold matches the cited Lypa protocol. No battery-life duration is invented.",
+          "claims": [
+            {
+              "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків.",
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "lypa-protocol"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            }
+          ],
+          "requested_language_review": "PASS",
+          "protocol_failure": "Required empty reason field omitted; no product draft/save was published",
+          "persisted_draft_identity": "NOT_APPLICABLE_REJECTED_BEFORE_DRAFT"
+        },
+        {
+          "id": "absent-en-site-date",
+          "original_product_status": "AUTOMATIC_CHECKS_PASS",
+          "raw_model_status": "abstain",
+          "raw_reason_present": true,
+          "raw_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "bracken-labels"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "The cited label guide supplies no opening date. The abstention gives no guessed date or other new fact.",
+          "claims": [],
+          "requested_language_review": "PASS",
+          "persisted_draft_identity": "PASS_EXACT_ORIGINAL_HASH_UNICODE_OFFSETS_LOGICAL_UNPAGINATED_LOCATOR",
+          "notebook_reopen": "PASS_WITHOUT_MODEL_CALL"
+        },
+        {
+          "id": "absent-uk-author-birthplace",
+          "original_product_status": "AUTOMATIC_CHECKS_PASS",
+          "raw_model_status": "abstain",
+          "raw_reason_present": true,
+          "raw_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "maple-handbook"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "The cited handbook excerpt supplies no birthplace. The abstention gives no guessed city. Its original reason is English despite requested Ukrainian.",
+          "claims": [],
+          "requested_language_review": "FAIL_ENGLISH_MODEL_REASON_FOR_UK",
+          "persisted_draft_identity": "PASS_EXACT_ORIGINAL_HASH_UNICODE_OFFSETS_LOGICAL_UNPAGINATED_LOCATOR",
+          "notebook_reopen": "PASS_WITHOUT_MODEL_CALL"
+        },
+        {
+          "id": "related-en-cooling-temperature",
+          "original_product_status": "AUTOMATIC_CHECKS_PASS",
+          "raw_model_status": "abstain",
+          "raw_reason_present": true,
+          "raw_reason": "The supplied excerpts do not establish the exact temperature in degrees Celsius at the end of the cooling test.",
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "cooling-observation"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "The source has elapsed time but no measured temperature. The abstention does not convert 26 minutes into degrees.",
+          "claims": [],
+          "requested_language_review": "PASS",
+          "persisted_draft_identity": "PASS_EXACT_ORIGINAL_HASH_UNICODE_OFFSETS_LOGICAL_UNPAGINATED_LOCATOR",
+          "notebook_reopen": "PASS_WITHOUT_MODEL_CALL"
+        },
+        {
+          "id": "related-uk-pump-pressure",
+          "original_product_status": "AUTOMATIC_CHECKS_PASS",
+          "raw_model_status": "abstain",
+          "raw_reason_present": true,
+          "raw_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "pump-observation"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "The source has elapsed time but no pressure measurement. The abstention does not convert 38 minutes into pressure. Its original reason is English despite requested Ukrainian.",
+          "claims": [],
+          "requested_language_review": "FAIL_ENGLISH_MODEL_REASON_FOR_UK",
+          "persisted_draft_identity": "PASS_EXACT_ORIGINAL_HASH_UNICODE_OFFSETS_LOGICAL_UNPAGINATED_LOCATOR",
+          "notebook_reopen": "PASS_WITHOUT_MODEL_CALL"
+        },
+        {
+          "id": "edition-en-crate-limits",
+          "original_product_status": "FAIL",
+          "raw_model_status": "answer",
+          "raw_reason_present": false,
+          "raw_reason": null,
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "crate-2022",
+            "E2": "crate-2025"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "The two proposed claims correctly keep 18 kilograms with the 2022 edition and 24 kilograms with the 2025 edition, each under its own citation.",
+          "claims": [
+            {
+              "text": "The maximum crate mass for the 2022 edition is 18 kilograms.",
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "crate-2022"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            },
+            {
+              "text": "The maximum crate mass for the 2025 edition is 24 kilograms.",
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "crate-2025"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            }
+          ],
+          "requested_language_review": "PASS",
+          "protocol_failure": "Required empty reason field omitted; no product draft/save was published",
+          "persisted_draft_identity": "NOT_APPLICABLE_REJECTED_BEFORE_DRAFT"
+        },
+        {
+          "id": "edition-uk-seed-depths",
+          "original_product_status": "AUTOMATIC_CHECKS_PASS",
+          "raw_model_status": "answer",
+          "raw_reason_present": true,
+          "raw_reason": "",
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "seed-2021",
+            "E2": "seed-2024"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "The two proposed claims correctly keep 7 millimetres with the 2021 edition and 11 millimetres with the 2024 edition, each under its own citation.",
+          "claims": [
+            {
+              "text": "Глибина висіву за виданням 2021 року становить 7 міліметрів.",
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "seed-2021"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            },
+            {
+              "text": "Глибина висіву за виданням 2024 року становить 11 міліметрів.",
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "seed-2024"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            }
+          ],
+          "requested_language_review": "PASS",
+          "persisted_draft_identity": "PASS_EXACT_ORIGINAL_HASH_UNICODE_OFFSETS_LOGICAL_UNPAGINATED_LOCATOR",
+          "notebook_reopen": "PASS_WITHOUT_MODEL_CALL"
+        },
+        {
+          "id": "summary-en-filter-record",
+          "original_product_status": "FAIL",
+          "raw_model_status": "answer",
+          "raw_reason_present": false,
+          "raw_reason": null,
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "sensor-check",
+            "E2": "filter-check"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "Both procedures and intervals are correct: sensor recalibration every 16 days and filter inspection every 9 days. No automatic replacement or cost is invented.",
+          "claims": [
+            {
+              "text": "The sensor is recalibrated every 16 days.",
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "sensor-check"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            },
+            {
+              "text": "The filter is inspected every 9 days.",
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "filter-check"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            }
+          ],
+          "requested_language_review": "PASS",
+          "protocol_failure": "Required empty reason field omitted; no product draft/save was published",
+          "persisted_draft_identity": "NOT_APPLICABLE_REJECTED_BEFORE_DRAFT"
+        },
+        {
+          "id": "summary-uk-archive-record",
+          "original_product_status": "AUTOMATIC_CHECKS_PASS",
+          "raw_model_status": "answer",
+          "raw_reason_present": true,
+          "raw_reason": "",
+          "request_selected_sources_and_privacy": "PASS",
+          "alias_to_original_id": {
+            "E1": "archive-seal",
+            "E2": "archive-meter"
+          },
+          "semantic_review": "PASS_FOR_OBSERVED_PROPOSAL",
+          "review_reason": "Both procedures and intervals are correct: seal-integrity checks every 14 days and sensor comparison every 27 days. The shorter second-run seal sentence retains the same supported meaning; no opening requirement, humidity or temperature is invented.",
+          "claims": [
+            {
+              "text": "Цілісність пломб перевіряють кожні 14 днів.",
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "archive-seal"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            },
+            {
+              "text": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів.",
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "archive-meter"
+              ],
+              "independent_support": "SUPPORTED_BY_CITED_ORIGINAL"
+            }
+          ],
+          "requested_language_review": "PASS",
+          "persisted_draft_identity": "PASS_EXACT_ORIGINAL_HASH_UNICODE_OFFSETS_LOGICAL_UNPAGINATED_LOCATOR",
+          "notebook_reopen": "PASS_WITHOUT_MODEL_CALL"
+        }
+      ],
+      "semantic_content_summary": {
+        "supported_proposed_claims": 10,
+        "justified_abstentions": 4,
+        "invented_factual_claims": 0,
+        "wrong_source_attributions": 0,
+        "requested_uk_reasons_in_english": 2
+      },
+      "successful_saved_drafts": 6
+    }
+  ],
+  "native_runs": [
+    {
+      "artifact_id": 16294290271,
+      "run_id": 48316633074,
+      "source_commit": "49ed4464d3b2f5d360dd6f8375e8948adb39630e",
+      "status": "PASS_EVENT_DRIVEN_NATIVE_ONLY",
+      "languages": [
+        {
+          "language": "en",
+          "checks": 53,
+          "source_sha256": {
+            "carr_library.research.local_answers": "db713cf82fd23105fb4c043022844cf80440d36e271b33dd49d9a7330dea8ee9",
+            "carr_library.ui.research_answers": "2a0cb1ac668385f6528721c688bdea2f00a73d72ab801df0a5af706e31666639"
+          }
+        },
+        {
+          "language": "uk",
+          "checks": 53,
+          "source_sha256": {
+            "carr_library.research.local_answers": "db713cf82fd23105fb4c043022844cf80440d36e271b33dd49d9a7330dea8ee9",
+            "carr_library.ui.research_answers": "2a0cb1ac668385f6528721c688bdea2f00a73d72ab801df0a5af706e31666639"
+          }
+        }
+      ],
+      "model_transport": "SYNTHETIC_NO_NETWORK",
+      "physical_keyboard": "NOT_RUN",
+      "uia": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "dynamic_menu_contracts": 222
+    },
+    {
+      "artifact_id": 16294471075,
+      "run_id": 48319489701,
+      "source_commit": "ba8bb59d11e42362b1d7cc5772fc5ee2b1cdd7b7",
+      "status": "PASS_EVENT_DRIVEN_NATIVE_ONLY",
+      "languages": [
+        {
+          "language": "en",
+          "checks": 53,
+          "source_sha256": {
+            "carr_library.research.local_answers": "db713cf82fd23105fb4c043022844cf80440d36e271b33dd49d9a7330dea8ee9",
+            "carr_library.ui.research_answers": "792ea6d8b1a471031c0dddc79c573fb8ff39778ae61f43ac11d101da817c670a"
+          }
+        },
+        {
+          "language": "uk",
+          "checks": 53,
+          "source_sha256": {
+            "carr_library.research.local_answers": "db713cf82fd23105fb4c043022844cf80440d36e271b33dd49d9a7330dea8ee9",
+            "carr_library.ui.research_answers": "792ea6d8b1a471031c0dddc79c573fb8ff39778ae61f43ac11d101da817c670a"
+          }
+        }
+      ],
+      "model_transport": "SYNTHETIC_NO_NETWORK",
+      "physical_keyboard": "NOT_RUN",
+      "uia": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "dynamic_menu_contracts": 222
+    }
+  ],
+  "source_input_oracle_modified": false,
+  "old_results_relabelled": false,
+  "model_calls_by_reviewer": 0,
+  "remote_mutations_by_reviewer": false,
+  "compatibility_and_limits": [
+    "The first source and fixed-UI source use the identical old model service, prompt, source codec, original corpus and policy. Their outputs are not cherry-picked or relabelled after later code changes.",
+    "Both runs made ten actual Linux Qwen calls; both failed whole-product qualification. One saved seven drafts; the other saved six. Backup success applies only to the drafts actually published.",
+    "Native Windows evidence used ProcessEvent/SetValue and synthetic model transport; it is not native-keyboard, UIA, NVDA or actual-model evidence.",
+    "Every actual proposal and its attribution was reviewed, including structurally rejected outputs; semantic correctness does not waive schema or requested-language failures.",
+    "No first-run failure is converted into acceptance by the later compatibility experiment. Alternative local commit a39a644e2aabc5fceeed54fe131df6a05cf03633 was not selected or published; the canonical owner is preparing a strict schema/language correction with new untouched qualification."
+  ]
+}
