@@ -13,6 +13,11 @@ on:
       - 'carr-library/tests/e2e/test_res14_*.py'
       - 'carr-library/tests/e2e/test_google_translation*.py'
       - 'carr-library/tests/assistant/test_res06_local*.py'
+      - 'carr-library/tests/assistant/test_translation.py'
+      - 'carr-library/tests/assistant/test_res09_gateway_loopback.py'
+      - 'carr-library/tests/loopback/test_translation_local_adapter.py'
+      - 'carr-library/tests/loopback/test_res09_context_gateway.py'
+      - 'carr-library/tests/loopback/test_translation_qwen_adapter.py'
       - 'carr-library/tests/security/test_*vault*.py'
       - 'carr-library/tests/security/test_res14_oauth_record_type.py'
       - 'carr-library/scripts/res15_check_junit.py'
@@ -20,6 +25,10 @@ on:
       - 'carr-library/src/carr_library/security/credentials.py'
       - 'carr-library/src/carr_library/security/_files.py'
       - 'carr-library/src/carr_library/assistant/translation_local.py'
+      - 'carr-library/src/carr_library/assistant/translation.py'
+      - 'carr-library/src/carr_library/assistant/translation_state.py'
+      - 'carr-library/src/carr_library/assistant/translation_structure.py'
+      - 'carr-library/src/carr_library/assistant/translation_literals.py'
       - 'carr-library/tests/e2e/test_data_directory_containment.py'
       - 'carr-library/tests/e2e/test_offline_startup.py'
       - 'carr-library/tests/conftest.py'
@@ -28,6 +37,39 @@ on:
       - 'carr-library/packaging/trusted-client.lock'
   push:
     branches: [res12/plan7-completion-20261209]
+    paths:
+      - '.github/workflows/res14-provider-receiver-source.yml'
+      - 'carr-library/src/carr_library/providers.py'
+      - 'carr-library/tests/e2e/test_provider*.py'
+      - 'carr-library/src/carr_library/ui/api_connections.py'
+      - 'carr-library/src/carr_library/ui/api_connection_labels.py'
+      - 'carr-library/tests/ui/test_api_connections*.py'
+      - 'carr-library/tests/storage/test_res12_real_complete_graph.py'
+      - 'carr-library/tests/e2e/test_res14_*.py'
+      - 'carr-library/tests/e2e/test_google_translation*.py'
+      - 'carr-library/tests/assistant/test_res06_local*.py'
+      - 'carr-library/tests/assistant/test_translation.py'
+      - 'carr-library/tests/assistant/test_res09_gateway_loopback.py'
+      - 'carr-library/tests/loopback/test_translation_local_adapter.py'
+      - 'carr-library/tests/loopback/test_res09_context_gateway.py'
+      - 'carr-library/tests/loopback/test_translation_qwen_adapter.py'
+      - 'carr-library/tests/security/test_*vault*.py'
+      - 'carr-library/tests/security/test_res14_oauth_record_type.py'
+      - 'carr-library/scripts/res15_check_junit.py'
+      - 'carr-library/src/carr_library/security/anchors.py'
+      - 'carr-library/src/carr_library/security/credentials.py'
+      - 'carr-library/src/carr_library/security/_files.py'
+      - 'carr-library/src/carr_library/assistant/translation_local.py'
+      - 'carr-library/src/carr_library/assistant/translation.py'
+      - 'carr-library/src/carr_library/assistant/translation_state.py'
+      - 'carr-library/src/carr_library/assistant/translation_structure.py'
+      - 'carr-library/src/carr_library/assistant/translation_literals.py'
+      - 'carr-library/tests/e2e/test_data_directory_containment.py'
+      - 'carr-library/tests/e2e/test_offline_startup.py'
+      - 'carr-library/tests/conftest.py'
+      - 'carr-library/scripts/ci_check.py'
+      - 'carr-library/pyproject.toml'
+      - 'carr-library/packaging/trusted-client.lock'
   workflow_dispatch:
   workflow_call:
 permissions:
@@ -111,12 +153,23 @@ jobs:
             tests/ui/test_api_connections.py \
             tests/ui/test_api_connections_locale.py \
             tests/assistant/test_res06_local_envelope_budget.py \
+            tests/assistant/test_translation.py \
             2>&1 | tee res14-provider-results/provider.txt
       - name: Explicit numeric loopback only
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
           python scripts/ci_check.py --allow-loopback --jobs 2 tests/assistant/test_res06_local_wire_budget.py tests/assistant/test_res06_local_budget_review_handoff.py 2>&1 | tee res14-provider-results/loopback.txt
+      - name: Current local translation receipts and restored permissions
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --allow-loopback --jobs 2 \
+            tests/loopback/test_translation_local_adapter.py \
+            tests/loopback/test_res09_context_gateway.py \
+            tests/loopback/test_translation_qwen_adapter.py \
+            tests/assistant/test_res09_gateway_loopback.py \
+            2>&1 | tee res14-provider-results/translation-loopback.txt
       - name: Preserve current Windows credential vault contracts
         if: ${{ !cancelled() }}
         run: |

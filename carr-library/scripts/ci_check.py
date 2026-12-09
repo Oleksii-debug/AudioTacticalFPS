@@ -37,11 +37,13 @@ LOOPBACK_SUITES = frozenset((
     'tests/assistant/test_res09_gateway_loopback.py',
     'tests/assistant/test_res09_runtime_probe_wire.py',
     'tests/loopback/test_local_planning.py',
+    'tests/loopback/test_res09_context_gateway.py',
     'tests/loopback/test_translation_local_adapter.py',
     'tests/loopback/test_translation_qwen_adapter.py',
     'tests/packaging/test_local_model_setup.py',
     'tests/packaging/test_local_translation_setup.py',
     'tests/security/test_update_https.py',
+    'tests/ui/test_plan7_provider_route.py',
 ))
 # Sampled live-file caps; each suite can retain at most this admitted prefix
 # per stream. Overshoot between polls is refused, never accepted as a pass.

@@ -1,0 +1,333 @@
+name: Plan 7 actual native application crash recovery and provider journey
+
+on:
+  push:
+    branches: ['res12/plan7-completion-20261209']
+    paths:
+      - '.github/workflows/plan7-native-completion.yml'
+      - 'carr-library/tests/ui/native_plan7_*.py'
+      - 'carr-library/tests/ui/test_plan7_*.py'
+      - 'carr-library/src/**'
+      - 'carr-library/scripts/ci_check.py'
+      - 'carr-library/scripts/*nvda*'
+      - 'carr-library/scripts/windows_*'
+      - 'carr-library/packaging/windows*.lock'
+permissions:
+  contents: read
+
+concurrency:
+  group: plan7-native-completion-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-nvda-source:
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [en, uk]
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+      RESEARCH_LANGUAGE: ${{ matrix.language }}
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Identify exact source and absent owned directories
+        id: identity
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force nvda-source-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout.' }
+          $sha | Set-Content nvda-source-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src | Set-Content nvda-source-results/source-tree.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $suffix = $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT
+          $work = Join-Path $env:RUNNER_TEMP ('res02-nvda-source-' + $suffix)
+          $venv = Join-Path $env:RUNNER_TEMP ('res02-source-python-' + $suffix)
+          if ((Test-Path -LiteralPath $work) -or (Test-Path -LiteralPath $venv)) {
+            throw 'Both owned runtime directories must be absent.'
+          }
+          "NVDA_SOURCE_WORK=$work" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "NVDA_SOURCE_VENV=$venv" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare pinned third party dependencies without building or installing the application
+        id: dependencies
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 -m venv $env:NVDA_SOURCE_VENV
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $env:NVDA_SOURCE_VENV 'Scripts/python.exe'
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Exact declared PDF-fixture dependency; Pillow is in the runtime lock.
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip check | Tee-Object nvda-source-results/pip-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import importlib.metadata as metadata
+          import json
+          from pathlib import Path
+          import platform
+          import sys
+          root = Path(".").resolve(strict=True)
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          # -I ignores PYTHONUTF8; the command-line mode must survive isolation.
+          assert sys.flags.utf8_mode == 1 and sys.stdout.encoding.lower().replace('-', '') == 'utf8'
+          assert metadata.version('reportlab') == '4.4.9'
+          assert metadata.version('charset-normalizer') == '3.5.3'
+          from reportlab.pdfgen.canvas import Canvas
+          assert not list(metadata.distributions(name="universal-research-library"))
+          sys.path[:0] = [str(root / "src"), str(root)]
+          import carr_library
+          import bootstrap
+          import wx
+          assert Path(carr_library.__file__).resolve() == root / "src/carr_library/__init__.py"
+          assert Path(bootstrap.__file__).resolve() == root / "bootstrap/__init__.py"
+          print(json.dumps(dict(python=sys.version, windows=platform.platform(), wx=wx.version(),
+                                application_build="NOT_RUN", application_installed=False,
+                                source=str(root), manual_nvda="NOT_RUN")))
+          '@ | & $python -I -B -X utf8 - | Tee-Object nvda-source-results/source-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip list --format=json | Set-Content nvda-source-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "NVDA_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require complete receipt and source origin refusal tests
+        id: contracts
+        timeout-minutes: 2
+        run: |
+          @'
+          import importlib.metadata as metadata
+          import importlib.util
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          import sys
+          import unittest
+          root = Path(".").resolve(strict=True)
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          assert not list(metadata.distributions(name="universal-research-library"))
+          sys.path[:0] = [str(root / "src"), str(root)]
+          import carr_library
+          import bootstrap
+          assert Path(carr_library.__file__).resolve() == root / "src/carr_library/__init__.py"
+          assert Path(bootstrap.__file__).resolve() == root / "bootstrap/__init__.py"
+          suite = unittest.TestSuite()
+          loader = unittest.TestLoader()
+          modules = ("test_nvda_acceptance_evidence.py", "test_nvda_source_origin.py",
+                     "test_nvda_owned_research.py", "test_nvda_wasapi_binding.py",
+                     "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py",
+                     "test_nvda_process_ownership.py", "test_nvda_portable_setup.py",
+                     "test_nvda_distribution_admission.py", "test_windows_audio_session_observer.py",
+                     "test_nvda_installed_research.py", "test_nvda_audio_sidecar.py",
+                     "test_nvda_pcm_observer.py", "test_nvda_feed_integration.py")
+          for pattern in modules:
+              cases = loader.discover("tests/ui", pattern=pattern)
+              assert cases.countTestCases() > 0, pattern
+              suite.addTests(cases)
+          external_modules = (".github/scripts/test_windows_nvda_audio_sessions.py",)
+          for relative in external_modules:
+              spec = importlib.util.spec_from_file_location("nvda_session_sampler_cli_contract", root.parent / relative)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              suite.addTests(loader.loadTestsFromModule(module))
+          diagnostic_inputs = (".github/scripts/windows_nvda_audio_sessions.py",
+                               "carr-library/scripts/windows_render_endpoints.py",
+                               "carr-library/scripts/nvda_audio_sidecar.py",
+                               "carr-library/scripts/nvda_pcm_observer.py",
+                               "carr-library/scripts/nvda_acceptance_observer.py",
+                               "carr-library/tests/ui/nvda_capture_plugin.py")
+          expected_cases = suite.countTestCases()
+          assert expected_cases > 0
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          verdict = dict(modules=list(modules), external_modules=list(external_modules),
+                         diagnostic_inputs_sha256={name: sha256((root.parent / name).read_bytes()).hexdigest()
+                                                   for name in diagnostic_inputs}, tests=result.testsRun,
+                         failures=len(result.failures), errors=len(result.errors),
+                         skipped=len(result.skipped), expected_failures=len(result.expectedFailures),
+                         unexpected_successes=len(result.unexpectedSuccesses),
+                         native_nvda_acceptance="NOT_RUN")
+          Path("nvda-source-results/source-contracts.json").write_text(
+              json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(verdict), flush=True)
+          assert result.testsRun == expected_cases and result.wasSuccessful()
+          assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
+          '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Qualify the actual installed signed WDK tool and held copy
+        id: native_contracts
+        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          pwsh -NoProfile -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory nvda-source-results 2>&1 | Tee-Object nvda-source-results/devcon-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare owned signed audio and official portable NVDA
+        id: prepare
+        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' && steps.native_contracts.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results -PythonExecutable $env:NVDA_SOURCE_PYTHON -SourceCommit $env:EXPECTED_SOURCE 2>&1 | Tee-Object nvda-source-results/preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require complete Plan 7 protocol and recovery admission suites
+        id: plan7_contracts
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:NVDA_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 tests/ui/test_plan7_ui_recovery.py tests/storage/test_res12_saved_asr_graph_admission.py 2>&1 | Tee-Object nvda-source-results/plan7-admission.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:NVDA_SOURCE_PYTHON -B scripts/ci_check.py --allow-loopback tests/ui/test_plan7_provider_route.py 2>&1 | Tee-Object nvda-source-results/plan7-loopback.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Execute actual ordinary Windows UI, owned application death and restored provider route
+        id: research
+        if: ${{ always() && steps.prepare.outcome == 'success' && steps.plan7_contracts.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 tests/ui/native_plan7_ui_recovery.py --source . --source-commit $env:EXPECTED_SOURCE --owned-source-receipt nvda-source-results/nvda-runtime.json --nvda-root (Join-Path $env:NVDA_SOURCE_WORK 'portable') --output "nvda-source-results/plan7-$env:RESEARCH_LANGUAGE" --ui-language $env:RESEARCH_LANGUAGE 2>&1 | Tee-Object nvda-source-results/plan7-console.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Remove only the temporary audio endpoint owned by this runner attempt
+        id: cleanup
+        if: ${{ always() && steps.identity.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $code = 1
+          try {
+            pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results -CleanupAudio 2>&1 | Tee-Object nvda-source-results/cleanup.txt
+            $code = $LASTEXITCODE
+          } finally {
+            foreach ($leaf in @('audio-install.log', 'audio-install.log.stderr', 'audio-remove.log', 'audio-remove.log.stderr')) {
+              $path = Join-Path $env:NVDA_SOURCE_WORK $leaf
+              if (Test-Path -LiteralPath $path -PathType Leaf) {
+                Copy-Item -LiteralPath $path -Destination (Join-Path 'nvda-source-results' $leaf)
+              }
+            }
+          }
+          if ($code -ne 0) { exit $code }
+      - name: Require exact current source, distinct app processes, native speech and bound PCM receipts
+        if: always()
+        env:
+          IDENTITY_OUTCOME: ${{ steps.identity.outcome }}
+          DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+          CONTRACTS_OUTCOME: ${{ steps.contracts.outcome }}
+          PLAN7_CONTRACTS_OUTCOME: ${{ steps.plan7_contracts.outcome }}
+          NATIVE_CONTRACTS_OUTCOME: ${{ steps.native_contracts.outcome }}
+          RESEARCH_OUTCOME: ${{ steps.research.outcome }}
+          PREPARATION_OUTCOME: ${{ steps.prepare.outcome }}
+          CLEANUP_OUTCOME: ${{ steps.cleanup.outcome }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          from hashlib import sha256
+          import importlib.metadata as metadata
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          root = Path('.').resolve(strict=True)
+          directory = root / 'nvda-source-results' / ('plan7-' + os.environ['RESEARCH_LANGUAGE'])
+          outcomes = {key: value for key, value in os.environ.items() if key.endswith('_OUTCOME')}
+          (root / 'nvda-source-results/outcomes.json').write_text(json.dumps(outcomes, indent=2) + '\n', encoding='utf-8')
+          assert all(value == 'success' for value in outcomes.values()), outcomes
+          assert not list(metadata.distributions(name='universal-research-library'))
+          report = json.loads((directory / 'report.json').read_text(encoding='utf-8'))
+          assert report['status'] == 'PASS' and report['mode'] == 'source'
+          assert report['source_commit'] == os.environ['EXPECTED_SOURCE']
+          assert report['ui_language'] == os.environ['RESEARCH_LANGUAGE']
+          receipt = report['nvda_runtime']
+          assert receipt['run_id'] == os.environ['GITHUB_RUN_ID'] and receipt['run_attempt'] == os.environ['GITHUB_RUN_ATTEMPT']
+          spec = importlib.util.spec_from_file_location('plan7_acceptance', root / 'tests/ui/native_plan7_ui_recovery.py')
+          probe = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(probe)
+          phases = {name: json.loads((directory / (name + '.json')).read_text(encoding='utf-8')) for name in ('writer', 'recovery')}
+          journey = probe.validate_journey(phases['writer'], phases['recovery'], report['application_crash'], source_commit=report['source_commit'], language=report['ui_language'])
+          assert journey == report['journey']
+          rows = [json.loads(line) for line in (directory / 'nvda-events.ndjson').read_text(encoding='utf-8').splitlines()]
+          by_sequence = {row['sequence']: row for row in rows}
+          assert len(by_sequence) == len(rows) and rows[-1]['kind'] == 'observer_stopped'
+          assert all(row['pid'] == report['nvda']['pid'] for row in rows)
+          endpoint = report['selected_render_endpoint']
+          assert endpoint == receipt['render_capture']['endpoint']
+          assert endpoint['adapter_instance_id'] == receipt['audio_endpoint']['device_ids'][0]
+          for name, phase in phases.items():
+              assert report['phase_reports'][name]['pid'] == phase['pid']
+              for module_name, digest in phase['module_origins'].items():
+                  parts = module_name.split('.')
+                  assert parts[0] in ('bootstrap', 'carr_library')
+                  origin = root / ('bootstrap' if parts[0] == 'bootstrap' else 'src/carr_library')
+                  origin = origin.joinpath(*parts[1:])
+                  origin = origin / '__init__.py' if origin.is_dir() else origin.with_suffix('.py')
+                  assert sha256(origin.read_bytes()).hexdigest() == digest
+              for assertion in phase['speech_assertions']:
+                  events = [by_sequence[seq] for seq in assertion['sequences']]
+                  assert events and all(event['kind'] == 'synth_speech' and event['synth'] == 'espeak' and event.get('focus', {}).get('process_id') == phase['pid'] for event in events)
+                  assert [event['text'] for event in events] == assertion['actual_text']
+                  joined = ' '.join(assertion['actual_text']).casefold()
+                  assert all(part.casefold() in joined for part in assertion['required_text'])
+              evidence = report['phase_reports'][name]['audio']
+              assert evidence['status'] == 'PASS'
+              audio = evidence['capture']
+              assert audio['status'] == 'PASS' and audio['backend'] == 'wasapi-loopback'
+              assert audio['actual_native'] == 'WASAPI_CAPTURED' and audio['binding_status'] == 'PASS'
+              assert audio['selected_endpoint'] == audio['binding_before'] == audio['binding_after'] == endpoint
+              assert audio['cleanup'] == 'OWNED_RESOURCES_CLOSED' and audio['ended_by'] == 'owner_stop'
+              assert audio['capture_error'] is None and not audio['capture_errors']
+              assert audio['signal_packets'] >= 10 and audio['nonzero_samples'] > 0
+              assert audio['packet_count'] == len(audio['packets']) >= 10
+              wave = directory / (name + '-render.wav')
+              assert wave.stat().st_size == audio['wav_bytes'] and sha256(wave.read_bytes()).hexdigest() == audio['wav_sha256']
+              for helper_name, digest in audio['source_helper_sha256'].items():
+                  assert sha256((root / 'scripts' / helper_name).read_bytes()).hexdigest() == digest
+          device = json.loads((root / 'nvda-source-results/nvda-audio.json').read_text(encoding='utf-8-sig'))
+          assert device['status'] == device['cleanup'] == 'PASS'
+          print('PASS: whole app crash, ordinary keyboard backup/restore/open, exact graph, default-No consent, Vault isolation, cancellation, reviewed local retry, offline alternative, actual NVDA and bound PCM in both application phases.')
+          '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD -- src bootstrap scripts tests packaging pyproject.toml ../.github/scripts/windows_nvda_audio_sessions.py ../.github/scripts/test_windows_nvda_audio_sessions.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Expose bounded owned synthetic diagnostics
+        if: always()
+        run: |
+          $directory = "nvda-source-results/plan7-$env:RESEARCH_LANGUAGE"
+          foreach ($leaf in @('report.json', 'writer.json', 'recovery.json', 'writer-stderr.log', 'recovery-stderr.log')) {
+            $path = Join-Path $directory $leaf
+            if (Test-Path -LiteralPath $path -PathType Leaf) {
+              [ordered]@{ diagnostic = $leaf; tail = @(Get-Content -LiteralPath $path -Tail 35) } | ConvertTo-Json -Depth 4
+            }
+          }
+      - name: Retain exact source synthetic native journey evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: plan7-native-${{ matrix.language }}-${{ github.run_attempt }}
+          path: carr-library/nvda-source-results/
+          if-no-files-found: error
+          retention-days: 7
