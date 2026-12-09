@@ -1,8 +1,11 @@
 """Independent ownership, retained diagnostics and failed-modal cleanup boundaries."""
+from contextlib import closing
 import importlib.util
 import json
 import os
 from pathlib import Path
+import sqlite3
+import sys
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -153,3 +156,79 @@ def test_nonwindows_cannot_emit_a_native_pass(probe, tmp_path, monkeypatch):
     value = json.loads(output.read_text())
     assert value['status'] == 'FAIL' and 'Actual Windows' in value['error']
     probe.native_cases.assert_not_called()
+
+
+@pytest.mark.parametrize('settings_returned', [False, True])
+def test_expired_failure_cleanup_exits_even_when_checkpoint_cannot_be_written(
+        probe, monkeypatch, settings_returned):
+    monkeypatch.setattr(probe, 'monotonic', lambda: 10)
+    checkpoint = Mock(side_effect=OSError('Persistent synthetic receipt failure.'))
+
+    class Stopped(BaseException):
+        pass
+
+    terminate = Mock(side_effect=Stopped)
+    monkeypatch.setattr(probe.os, '_exit', terminate)
+    with pytest.raises(Stopped):
+        probe.enforce_failure_cleanup_deadline(10, checkpoint, settings_returned=settings_returned)
+    terminate.assert_called_once_with(1)
+    checkpoint.assert_called_once_with('failure_cleanup_timeout',
+        settings_returned=settings_returned, timeout_seconds=5)
+
+
+@pytest.mark.parametrize('persistent', [False, True])
+def test_completion_checkpoint_failure_cannot_emit_pass(probe, tmp_path, monkeypatch, persistent):
+    output = tmp_path / 'result.json'
+    stages = []
+
+    def checkpoint(stage, **values):
+        stages.append(stage)
+        if stage == 'qualification_complete' or (persistent and stage == 'qualification_failed'):
+            raise OSError('Synthetic completion receipt failure.')
+
+    def completed_native(wx, directory, receipt, checkpoint):
+        # Isolate main's verdict boundary. This is not a native execution claim.
+        receipt['cases'] = [{'status': 'PASS'} for _ in range(8)]
+
+    monkeypatch.setattr(probe.sys, 'platform', 'win32')
+    monkeypatch.setattr(probe.sys, 'argv', [probe.__file__, '--source-commit', 'a' * 40,
+                                          '--output', str(output)])
+    monkeypatch.setattr(probe.sys, 'path', list(sys.path))
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(version=lambda: 'source-verdict-fixture'))
+    monkeypatch.setattr(probe, 'source_identity', lambda expected: {'commit': expected})
+    monkeypatch.setattr(probe, 'module_identity', lambda: {'fixture': 'not native evidence'})
+    monkeypatch.setattr(probe, 'progress_writer', lambda output, receipt: checkpoint)
+    monkeypatch.setattr(probe, 'native_cases', completed_native)
+    assert probe.main() == 1
+    value = json.loads(output.read_text(encoding='utf-8'))
+    assert value['status'] == 'FAIL' and value['error'] == 'OSError: Synthetic completion receipt failure.'
+    assert 'qualification_complete' in stages and 'qualification_failed' in stages
+
+
+@pytest.mark.parametrize('contents', ['empty', 'operation', 'missing_table'])
+def test_ledger_inspection_closes_actual_connection_on_success_or_refusal(probe, monkeypatch, tmp_path, contents):
+    path = tmp_path / 'operations.sqlite'
+    with closing(sqlite3.connect(path)) as setup:
+        setup.execute('CREATE TABLE operation (id TEXT)')
+        if contents != 'missing_table':
+            setup.execute('CREATE TABLE translation_receipt (id TEXT)')
+        if contents == 'operation':
+            setup.execute("INSERT INTO operation VALUES ('must-refuse')")
+        setup.commit()
+    original = sqlite3.connect
+    opened = []
+
+    def connect(*args, **kwargs):
+        connection = original(*args, **kwargs)
+        opened.append(connection)
+        return connection
+
+    monkeypatch.setattr(probe.sqlite3, 'connect', connect)
+    if contents == 'empty':
+        probe.require_empty_ledger(path)
+    else:
+        with pytest.raises(AssertionError if contents == 'operation' else sqlite3.OperationalError):
+            probe.require_empty_ledger(path)
+    assert len(opened) == 1
+    with pytest.raises(sqlite3.ProgrammingError, match='closed'):
+        opened[0].execute('SELECT 1')

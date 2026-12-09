@@ -89,10 +89,27 @@ def owned_dialogs(wx, native, host):
 
 def enforce_failure_cleanup_deadline(deadline, checkpoint, *, settings_returned):
     if monotonic() >= deadline:
-        checkpoint('failure_cleanup_timeout', settings_returned=bool(settings_returned), timeout_seconds=5)
-        # A failed modal stack may never return to main(). Preserve its evidence
-        # first, then fail this owned probe process instead of hanging the job.
-        os._exit(1)
+        try:
+            checkpoint('failure_cleanup_timeout', settings_returned=bool(settings_returned), timeout_seconds=5)
+        finally:
+            # A failed modal stack may never return to main(). Receipt failure
+            # must not suppress the nonzero exit of this owned probe process.
+            os._exit(1)
+
+
+def failure_checkpoint(checkpoint, receipt, stage, **values):
+    """Best-effort evidence only after the outcome is already a failure."""
+    try:
+        checkpoint(stage, **values)
+    except BaseException as error:
+        receipt.setdefault('checkpoint_failures', []).append({
+            'stage': stage, 'error_type': type(error).__name__})
+
+
+def require_empty_ledger(path):
+    with closing(sqlite3.connect(path)) as connection:
+        assert connection.execute('SELECT COUNT(*) FROM operation').fetchone() == (0,)
+        assert connection.execute('SELECT COUNT(*) FROM translation_receipt').fetchone() == (0,)
 
 
 def git(*args):
@@ -196,13 +213,14 @@ def native_cases(wx, directory, receipt, checkpoint):
                 'reports': list(getattr(self, 'reports', ())),
                 'traceback': ''.join(traceback.format_exception(error))})
             self.stage = 'failed'
-            checkpoint('scenario_failed', language=getattr(self, 'language', None),
-                       scenario=getattr(self, 'scenario', None), error_type=type(error).__name__,
-                       settings_returned=self.settings_returned, failure_count=len(self.failures))
             if self.host:
                 self.host._closing = True
             if self.timer is None or not self.timer.IsRunning():
                 self.timer = wx.CallLater(40, self.tick)
+            failure_checkpoint(checkpoint, receipt, 'scenario_failed',
+                language=getattr(self, 'language', None), scenario=getattr(self, 'scenario', None),
+                error_type=type(error).__name__, settings_returned=self.settings_returned,
+                failure_count=len(self.failures))
 
         def stop(self):
             # wx.Frame.Destroy schedules deletion. Keep the outer loop alive
@@ -210,8 +228,10 @@ def native_cases(wx, directory, receipt, checkpoint):
             if wx.GetTopLevelWindows():
                 if monotonic() >= self.deadline:
                     self.failures.append('Native window destruction did not settle.')
-                    checkpoint('window_destruction_timeout', timeout_seconds=5)
-                    app.ExitMainLoop()
+                    try:
+                        failure_checkpoint(checkpoint, receipt, 'window_destruction_timeout', timeout_seconds=5)
+                    finally:
+                        app.ExitMainLoop()
                 else:
                     self.timer = wx.CallLater(40, self.stop)
                 return
@@ -376,9 +396,7 @@ def native_cases(wx, directory, receipt, checkpoint):
                     ledger = self.path / 'api-operations.sqlite'
                     if self.scenario == 'unchanged':
                         assert ledger.is_file() and not self.reports
-                        with closing(sqlite3.connect(ledger)) as connection:
-                            assert connection.execute('SELECT COUNT(*) FROM operation').fetchone() == (0,)
-                            assert connection.execute('SELECT COUNT(*) FROM translation_receipt').fetchone() == (0,)
+                        require_empty_ledger(ledger)
                     else:
                         assert not ledger.exists()
                     self.results.append({'language': self.language, 'scenario': self.scenario,
@@ -457,14 +475,15 @@ def main():
             native_cases(wx, Path(folder).resolve(), receipt, checkpoint)
         receipt['modules'] = module_identity()
         assert source_identity(args.source_commit) == receipt['source']
-        receipt.update(status='PASS', provider_transport_attempts=0)
         checkpoint('qualification_complete', result_count=len(receipt['cases']))
+        receipt.update(status='PASS', provider_transport_attempts=0)
     except Exception as error:
+        receipt['status'] = 'FAIL'
         receipt['error'] = type(error).__name__ + ': ' + str(error)
-        checkpoint('qualification_failed', error_type=type(error).__name__)
+        failure_checkpoint(checkpoint, receipt, 'qualification_failed', error_type=type(error).__name__)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(json.dumps(receipt, ensure_ascii=False))
+    print(json.dumps(receipt, ensure_ascii=False), flush=True)
     return 0 if receipt['status'] == 'PASS' else 1
 
 
