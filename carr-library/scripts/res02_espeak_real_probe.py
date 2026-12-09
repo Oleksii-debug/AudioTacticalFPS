@@ -165,6 +165,14 @@ def run(args):
                 try:
                     engine.synthesize(text, target, voice=selected, language=language)
                 except engines.EngineUnavailable:
+                    require(label != 'missing_voice', 'Missing voice did not reach registered voice validation.')
+                    require(not target.exists(), 'Refusal published PCM.')
+                except ValueError as exc:
+                    # The registered adapter rejects a foreign voice ID before
+                    # the underlying Piper engine is invoked. Do not accept
+                    # arbitrary ValueErrors or weaken the other refusal checks.
+                    if label != 'missing_voice' or str(exc) != 'Choose a voice from this registered local engine.':
+                        raise
                     require(not target.exists(), 'Refusal published PCM.')
                 else:
                     raise AssertionError('Expected refusal: ' + label)
