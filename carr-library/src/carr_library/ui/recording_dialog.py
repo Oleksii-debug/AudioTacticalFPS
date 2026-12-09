@@ -498,8 +498,10 @@ def show_recording(frame, *, on_selected=None):
         cancel_content_request()
         def complete(value):
             nonlocal content_request
+            if operation_cancelled() or generation != current_generation:
+                raise AudioCancelled('Saved recording playback cancelled before use.')
             content_request = progress.media_action(lambda: player.play(value['path']),
-                alive=lambda: current() and generation == current_generation,
+                alive=lambda: not operation_cancelled() and generation == current_generation,
                 failed=lambda exc: status.SetValue(tr(str(exc))) if current() else None)
         run(lambda: service.get(records[index]['id'], cancelled=operation_cancelled), complete, tr('Verifying saved recording'))
 
@@ -508,8 +510,11 @@ def show_recording(frame, *, on_selected=None):
         if busy or not 0 <= index < len(records):
             return
         cancelled.clear()
+        current_generation = generation
         def complete(value):
             nonlocal selected_result
+            if operation_cancelled() or generation != current_generation:
+                raise AudioCancelled('Saved recording selection cancelled before use.')
             if on_selected is not None:
                 on_selected(value)
             selected_result = value
