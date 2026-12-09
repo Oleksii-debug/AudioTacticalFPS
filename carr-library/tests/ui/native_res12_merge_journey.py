@@ -8,6 +8,7 @@ keeps the host DesktopFrame, executor, progress lifetime and NVDA shutdown intac
 from hashlib import sha256
 import importlib.util
 import json
+import os
 from pathlib import Path
 from time import monotonic
 from uuid import uuid4
@@ -19,11 +20,22 @@ SOURCE_TITLE = 'Retained merge original'
 TOPIC = 'Merge review topic'
 FIRST_NOTE = 'First editable note remains in checked history.'
 SECOND_NOTE = 'Second editable note was explicitly selected.'
+READING_TITLE = 'Saved merge reading copy'
+FIRST_READING = 'First saved reading revision was explicitly selected.'
+SECOND_READING = 'Second saved reading revision remains in checked history.'
 
 
 def require(condition, message):
     if not condition:
         raise AssertionError(message)
+
+
+def spoken_from_control(rows, expected, hwnd):
+    """Require synthesized speech from the already observed owned control."""
+    return any(row.get('kind') == 'synth_speech'
+               and row.get('focus', {}).get('window_handle') == hwnd
+               and isinstance(row.get('text'), str)
+               and expected.casefold() in row['text'].casefold() for row in rows)
 
 
 def tree_identity(root):
@@ -40,21 +52,43 @@ def fixture(root):
     """Prepare two genuine verified backups; this is not a keyboard claim."""
     from carr_library.application import LibraryApp
     from carr_library.library_backup import create_backup, restore_backup
+    from carr_library.provider_preferences import ProfileChoice, ProviderPreferences, ProviderPreferenceStore
+    from carr_library.providers import ProfileStore, ProviderProfile
+    from carr_library.reader.narration import NarrationStore, new_project, revise
+    from carr_library.reader.reading_desk import ReadingDesk
     root.mkdir(exist_ok=False)
     app = LibraryApp(root / 'authored-source')
     workspace = app.create_workspace(WORKSPACE)
-    app.add_text(workspace, SOURCE_TITLE, SOURCE_TEXT)
+    imported = app.add_text(workspace, SOURCE_TITLE, SOURCE_TEXT)
     topic = app.create_topic(workspace, TOPIC)
     hit, = app.search(workspace, 'retained')
     evidence = app.save_hit(workspace, topic, hit.ref, hit.revision, 'Original editable note.')
     source = app.evidence(workspace, topic)[0]
+    page = ReadingDesk(app, workspace, imported['edition']).page(1)
+    reading = new_project(page.raw_text, title=READING_TITLE, source_location=page.location)
+    NarrationStore(app.root).save(reading)
+    reading_path = 'narration-projects/' + reading.id + '.json'
+    # This account is keyless fixture metadata. Nothing listens at its endpoint
+    # and fixture preparation never constructs a gateway or authorizes a send.
+    profiles = ProfileStore(app.root / 'api-connections.json')
+    selected = profiles.save(ProviderProfile('merge-synthetic-account', 'Synthetic merge fixture',
+        'openai-compatible', 'http://127.0.0.1:9/v1', 'synthetic', ('llm',), local=True))
+    choice = ProfileChoice.of(selected)
+    preferences = ProviderPreferenceStore(app.root, profiles)
+    preferences.save(ProviderPreferences('HYBRID', (choice,), (('llm', choice),)))
+    preference_bytes = preferences.path.read_bytes()
     base = root / 'base-backup'
     base_hash = create_backup(app, base)
-    folders, checksums = [], []
-    for side, note in (('first', FIRST_NOTE), ('second', SECOND_NOTE)):
+    folders, checksums, reading_bytes = [], [], []
+    for side, note, text in (('first', FIRST_NOTE, FIRST_READING),
+                             ('second', SECOND_NOTE, SECOND_READING)):
         branch = LibraryApp(restore_backup(base, root / (side + '-library'), base_hash))
-        with branch.write(workspace) as db:
-            db.execute('UPDATE research_evidence SET note=? WHERE id=?', (note, evidence))
+        with branch.evidence_transaction(workspace) as notes:
+            notes.edit_note(topic, evidence, note)
+        store = NarrationStore(branch.root)
+        current, digest = store.load(reading.id)
+        store.save(revise(current, text), expected_digest=digest)
+        reading_bytes.append((branch.root / reading_path).read_bytes())
         branch.create_topic(workspace, side + ' independently retained topic')
         folder = root / (side + '-backup')
         folders.append(folder)
@@ -62,7 +96,10 @@ def fixture(root):
     return dict(root=root, workspace=workspace, topic=topic, evidence=evidence,
                 anchor=source.anchor, source_citation=hit.citation, folders=folders, checksums=checksums,
                 input_identity=[tree_identity(path) for path in folders],
-                source_identity=tree_identity(app.root), source_root=app.root)
+                source_identity=tree_identity(app.root), source_root=app.root,
+                reading_id=reading.id, reading_path=reading_path, reading_bytes=reading_bytes,
+                preference_bytes=preference_bytes,
+                source_location=page.location)
 
 
 def verify_result(data, destination):
@@ -70,6 +107,10 @@ def verify_result(data, destination):
     from carr_library.application import LibraryApp
     from carr_library import backup_merge_history as history
     from carr_library.library_backup import INCOMPLETE
+    from carr_library.provider_preferences import ProviderPreferences, ProviderPreferenceStore
+    from carr_library.provider_preference_transfer import review_restored_preferences
+    from carr_library.providers import ProviderError
+    from carr_library.reader.narration import NarrationStore, decode_project
     require(not (destination / INCOMPLETE).exists(), 'Merge retained an incomplete-publication marker.')
     result = LibraryApp(destination)
     evidence, = result.evidence(data['workspace'], data['topic'])
@@ -85,40 +126,99 @@ def verify_result(data, destination):
             (data['anchor'].identity.revision,)).fetchone()
     require(raw == SOURCE_TEXT and digest == sha256(SOURCE_TEXT.encode()).hexdigest(),
             'The full retained source bytes changed during merging.')
+    reading, reading_digest = NarrationStore(destination).load(data['reading_id'])
+    require(reading.current_text == FIRST_READING and reading.source_location == data['source_location']
+            and reading.original_text == SOURCE_TEXT
+            and (destination / data['reading_path']).read_bytes() == data['reading_bytes'][0]
+            and reading_digest == sha256(data['reading_bytes'][0]).hexdigest(),
+            'The explicitly selected first saved component or its immutable source changed.')
     history.validate_state_tree(destination)
     archives = list((destination / history.DIRECTORY).iterdir())
     require(len(archives) == 1, 'Expected one authenticated merge history.')
     archive = archives[0]
     manifest = json.loads((archive / 'manifest.json').read_bytes())
     require(manifest['inputs'] == data['checksums'], 'History is not bound to both reviewed backups.')
-    require(len(manifest['decisions']) == 1 and set(manifest['decisions'].values()) == {'second'},
-            'History does not retain the explicit second-version choice.')
+    require(len(manifest['decisions']) == 2 and set(manifest['decisions'].values()) == {'first', 'second'},
+            'History does not retain both opposite explicit version choices.')
     losing = [row for row in manifest['entries'] if row['kind'] == 'catalog']
     require(len(losing) == 1, 'Expected exactly one losing editable record.')
     record = json.loads((archive / 'files' / losing[0]['sha256']).read_bytes())
-    require(record['record']['note'] == FIRST_NOTE, 'The losing note was not preserved in history.')
+    require(losing[0]['source'] == 'first' and record['table'] == 'research_evidence'
+            and record['record']['id'] == data['evidence'] and record['record']['note'] == FIRST_NOTE,
+            'The losing note was not preserved in history.')
+    components = [row for row in manifest['entries'] if row['kind'] == 'component']
+    require(len(components) == 1 and components[0]['source'] == 'second'
+            and components[0]['label'] == data['reading_path'],
+            'The losing saved component has the wrong identity or source.')
+    losing_reading = (archive / 'files' / components[0]['sha256']).read_bytes()
+    retained = decode_project(losing_reading)
+    require(losing_reading == data['reading_bytes'][1] and retained.current_text == SECOND_READING
+            and retained.source_location == data['source_location'] and retained.original_text == SOURCE_TEXT,
+            'The complete losing saved reading component was not preserved exactly.')
     require([tree_identity(path) for path in data['folders']] == data['input_identity'],
             'A reviewed backup changed during merging.')
     require(tree_identity(data['source_root']) == data['source_identity'],
             'The authored source library changed during merging.')
     require(not any((destination / name).exists() for name in (
-        'api-connections.json', 'api-operations.sqlite', 'api-preferences.json', 'api-task-reviews')),
-        'Merge copied provider credentials, approval or runtime preferences.')
+        'api-connections.json', 'api-operations.sqlite', 'api-task-reviews')),
+        'Merge copied provider credentials, profiles or execution approval.')
+    preference_path = destination / 'api-preferences.json'
+    require(preference_path.is_file()
+            and preference_path.read_bytes() == data['preference_bytes'],
+            'Merge lost or changed the exact passive provider choices.')
+    preference_review = review_restored_preferences(destination)
+    require(preference_review.source_library_root == str(data['source_root'])
+            and preference_review.source_library_root != str(destination)
+            and preference_review.source_sha256 == sha256(data['preference_bytes']).hexdigest(),
+            'Merged provider choices lost their original library binding.')
+    preferences = ProviderPreferenceStore(destination)
+    inactive = preferences.load()
+    require(inactive.restored_inactive is True and inactive.preferences == ProviderPreferences()
+            and inactive.token == preference_review.source_sha256,
+            'Merged provider choices became active without explicit recovery review.')
+    try:
+        preferences.task('llm')
+    except ProviderError as error:
+        require('No default account' in str(error),
+                'Merged provider choices failed for an unexpected reason.')
+    else:
+        raise AssertionError('Merged provider choices supplied a default task before recovery review.')
+    require(preference_path.read_bytes() == data['preference_bytes'],
+            'Reading inactive provider choices changed their retained bytes.')
     return dict(root=str(destination), history_sha256=archive.name,
                 review_sha256=manifest['review_sha256'], inputs=data['checksums'],
                 decisions=manifest['decisions'], exact_source_and_citation=True,
-                losing_note_retained=True, nonconflicting_topics=3,
+                losing_note_retained=True, selected_reading_sha256=reading_digest,
+                losing_reading_sha256=components[0]['sha256'], opposite_component_choice=True,
+                losing_component_retained=True, nonconflicting_topics=3,
+                passive_preferences_retained=True,
+                preferences_sha256=preference_review.source_sha256,
+                preferences_origin=preference_review.source_library_root,
+                restored_preferences_inactive=True,
+                active_preferences_mode=inactive.preferences.mode,
+                preferences_require_explicit_recovery=True,
                 input_backups_unchanged=True, authored_library_unchanged=True)
 
 
 def semantic_button(rows, caption, *, affirmative):
     matches = [row for row in rows if row['class_name'].casefold() == 'button'
-               and row['visible'] and row['enabled']
+               and row['visible'] and row['enabled'] and row.get('owned') is True
                and row['text'].replace('&', '') == caption]
     allowed = {0, 6, 5103} if affirmative else {0, 7, 5104}
     require(len(matches) == 1 and matches[0]['control_id'] in allowed,
             'The owned merge-completion choice is ambiguous or contradictory.')
     return matches[0]['hwnd']
+
+
+def focused_negative_button(rows, caption, focus):
+    """Observe asynchronous default focus; never move it or accept title alone."""
+    ready = [row for row in rows if row['class_name'].casefold() == 'button'
+             and row['visible'] and row['enabled'] and row.get('owned') is True
+             and row['text'].replace('&', '') == caption]
+    if not ready:
+        return None
+    hwnd = semantic_button(rows, caption, affirmative=False)
+    return hwnd if focus == hwnd else None
 
 
 def menu_signature(menu):
@@ -208,6 +308,17 @@ def run_merge_journey(context):
         finally:
             state.pop('reader', None)
             reader.close(suppress_errors=state.get('failed', False))
+
+    def select_row(dialog, position):
+        require(type(position) is int and 0 <= position < len(dialog.rows),
+                'The actual conflict row is absent.')
+        yield from o.tab_to(dialog.inventory)
+        o.press(wx.WXK_HOME)
+        yield from o.wait(lambda: dialog.inventory.GetSelection() == 0, 'first actual conflict selected')
+        for index in range(position):
+            o.press(wx.WXK_DOWN)
+            yield from o.wait(lambda index=index: dialog.inventory.GetSelection() == index + 1,
+                              'next actual conflict selected')
 
     def menu(command_id):
         binding = frame.keyboard_commands.bindings.get(command_id)
@@ -311,16 +422,33 @@ def run_merge_journey(context):
         yield from text_prompt(backup_tr('New folder name'), destination.name)
         yield from o.wait(lambda: modal(tr('Review backup conflicts')), 'actual complete conflict preview', 60)
         dialog = modal(tr('Review backup conflicts'))
-        check('review shows one actual note conflict', len(dialog.rows) == 1 and len(dialog.conflicts) == 1)
+        check('review shows both catalog and saved-component conflicts', len(dialog.rows) == 2
+              and len(dialog.conflicts) == 2
+              and {row['kind'] for row in dialog.rows} == {'catalog', 'component'})
+        summary = dialog.summary.GetValue()
+        check('preview exposes both independently retained checksums and fresh destination',
+              all(value in summary for value in [*data['checksums'], str(destination),
+                  *(str(path) for path in data['folders'])]) and not dialog.summary.IsEditable())
+        report.setdefault('previews', []).append(dict(summary=summary,
+            summary_sha256=sha256(summary.encode()).hexdigest(), conflicts=dialog.rows))
+        note_index, = [index for index, row in enumerate(dialog.rows)
+                       if row['kind'] == 'catalog' and row['label'].startswith('research_evidence:')]
+        reading_index, = [index for index, row in enumerate(dialog.rows)
+                          if row['kind'] == 'component'
+                          and row['label'] == 'narration-projects/' + data['reading_id']]
+        require(note_index != reading_index, 'The two displayed conflicts do not have distinct identities.')
+        yield from select_row(dialog, note_index)
         check('both note versions are visible', FIRST_NOTE in dialog.details.GetValue()
               and SECOND_NOTE in dialog.details.GetValue())
-        check('review uses source and topic names', SOURCE_TITLE in dialog.inventory.GetString(0)
-              and TOPIC in dialog.inventory.GetString(0))
+        check('review uses source and topic names', SOURCE_TITLE in dialog.inventory.GetString(note_index)
+              and TOPIC in dialog.inventory.GetString(note_index))
+        check('saved component uses its readable project name',
+              READING_TITLE in dialog.inventory.GetString(reading_index))
         check('actual review starts unresolved', dialog.choice.GetSelection() == 0 and not dialog.decisions)
         check('native Merge disabled until choice', not dialog.merge.IsEnabled())
         check('native Cancel is the default', dialog.GetDefaultItem().GetId() == wx.ID_CANCEL)
         check('preview has no output publication', not destination.exists())
-        yield from read(dialog.status, tr('Selected {done} of {total} conflicts.', done=0, total=1),
+        yield from read(dialog.status, tr('Selected {done} of {total} conflicts.', done=0, total=2),
                         'merge-unresolved-' + str(len(report['menus'])))
         return dialog
 
@@ -341,24 +469,80 @@ def run_merge_journey(context):
           [tree_identity(path) for path in data['folders']] == data['input_identity'])
 
     dialog = yield from review()
-    yield from o.tab_to(dialog.choice)
-    o.press(wx.WXK_HOME)
-    o.press(wx.WXK_DOWN)
-    yield from o.tick('first editable merge version')
-    o.press(wx.WXK_DOWN)
-    yield from o.wait(lambda: dialog.choice.GetSelection() == 2, 'second editable merge version')
-    check('actual choice binds exact conflict', len(dialog.decisions) == 1
-          and set(dialog.decisions.values()) == {'second'})
-    check('native Merge enabled after explicit choice', dialog.merge.IsEnabled())
-    yield from read(dialog.status, tr('Selected {done} of {total} conflicts.', done=1, total=1),
-                    'merge-explicit-choice')
+    decisions = {}
+    for kind, selection, choice in (('catalog', 2, 'second'), ('component', 1, 'first')):
+        index, = [position for position, row in enumerate(dialog.rows) if row['kind'] == kind]
+        yield from select_row(dialog, index)
+        row = dialog.rows[index]
+        if kind == 'component':
+            details = dialog.details.GetValue()
+            check('both saved-component identities are visible',
+                  all(row[side + '_sha256'] in details for side in ('first', 'second')))
+            yield from read(dialog.details, details.splitlines()[0], 'merge-saved-component', [READING_TITLE])
+        yield from o.tab_to(dialog.choice)
+        o.press(wx.WXK_HOME)
+        yield from o.wait(lambda: dialog.choice.GetSelection() == 0, 'explicitly unresolved current conflict')
+        for selected in range(1, selection + 1):
+            o.press(wx.WXK_DOWN)
+            yield from o.wait(lambda selected=selected: dialog.choice.GetSelection() == selected,
+                              'actual per-conflict keyboard version choice')
+        decisions[row['id']] = choice
+        yield from o.wait(lambda: dialog.decisions == decisions, 'actual choice binds exact conflict identity')
+        check('native Merge requires all explicit choices', dialog.merge.IsEnabled() == (len(decisions) == 2))
+        yield from read(dialog.status, tr('Selected {done} of {total} conflicts.',
+                        done=len(decisions), total=2), 'merge-explicit-' + kind + '-choice')
+    report['explicit_decisions'] = dict(decisions)
     yield from o.tab_to(dialog.merge)
+    o.mark('merge-open-default')
     o.press(wx.WXK_RETURN)
     complete_title = tr('Merge complete')
     yield from o.wait(lambda: native.title(complete_title), 'native verified merge completion', 60)
     completion_hwnd = native.title(complete_title)
-    no_button = semantic_button(native.children(completion_hwnd), tr('Open later'), affirmative=False)
-    check('native open-after-merge defaults to No', native.focus() == no_button)
+    def default_open_later():
+        if native.title(complete_title) != completion_hwnd:
+            return False
+        rows = [dict(row, owned=o.support.window_pid(o.native, row['hwnd']) == os.getpid())
+                for row in native.children(completion_hwnd)]
+        require(len(rows) <= 128, 'The owned merge-completion control inventory is unbounded.')
+        focused = native.focus()
+        button = focused_negative_button(rows, tr('Open later'), focused)
+        if button is None:
+            return False
+        report['open_confirmation'] = dict(dialog_hwnd=completion_hwnd, focused_hwnd=focused,
+            controls=rows, focus_moved_by_probe=False)
+        return True
+    yield from o.wait(default_open_later, 'exact owned default Open later button has actual native focus')
+    # Keep the untouched native default observation. Its short button utterance
+    # can be queued behind the full path/hash disclosure; an ordinary NVDA
+    # report-current-focus gesture requests it without moving keyboard focus.
+    speech_deadline = monotonic() + 20
+    default_hwnd = report['open_confirmation']['focused_hwnd']
+    def owned_default():
+        require(monotonic() < speech_deadline,
+                'Actual NVDA merge completion exceeded its existing twenty-second bound.')
+        require(default_open_later()
+                and report['open_confirmation']['focused_hwnd'] == default_hwnd,
+                'The observed owned default Open later focus changed.')
+    yield from o.wait(lambda: spoken_from_control(o.speech_rows('merge-open-default'),
+                        complete_title, completion_hwnd),
+                      'actual NVDA merge completion title', speech_deadline - monotonic())
+    yield from recovery.native_chord(o.simulator, (wx.WXK_INSERT, wx.WXK_TAB),
+                                    owned_default, o.actions, o.wait)
+    owned_default()
+    yield from o.wait(lambda: o.spoken('merge-open-default', [complete_title, tr('Open later')])
+                      and spoken_from_control(o.speech_rows('merge-open-default'),
+                                              tr('Open later'), default_hwnd),
+                      'actual NVDA merge completion and default Open later', speech_deadline - monotonic())
+    owned_default()
+    report['open_focus_report'] = dict(dialog_hwnd=completion_hwnd, focused_hwnd=default_hwnd,
+        input='owned native Insert+Tab with separately pumped key edges', focus_moved_by_probe=False,
+        elapsed_seconds=20 - (speech_deadline - monotonic()), budget_seconds=20)
+    spoken_default = dict(name='merge-open-default', required_text=tr('Open later'),
+                         required_parts=[complete_title, tr('Open later')],
+                         events=o.speech_rows('merge-open-default'))
+    report['speech_assertions'].append(spoken_default)
+    context.report.setdefault('speech_assertions', []).append(spoken_default)
+    check('native open-after-merge defaults to No', default_open_later())
     check('completion has not switched libraries', Path(frame.library.root) == old_root)
     o.press(wx.WXK_RETURN)
     yield from o.wait(lambda: modal(complete_title) is not None
@@ -375,6 +559,8 @@ def run_merge_journey(context):
     verified = frame.executor.submit(verify_result, data, destination)
     yield from o.wait(verified.done, 'read exact published merge and authenticated history', 30)
     report['result'] = verified.result()
+    check('authenticated history records the exact native per-conflict decisions',
+          report['result']['decisions'] == report['explicit_decisions'])
     check('receipt matches authenticated history', report['result']['history_sha256'] in receipt_text)
 
     for path, label in ((destination, 'new merged library'), (old_root, 'original restored library')):
@@ -397,7 +583,7 @@ def run_merge_journey(context):
     check('host frame and progress remain live', not frame._closing and not frame.operation_progress.closed
           and wx.GetApp().IsMainLoopRunning())
     check('native evidence covers all merge dialogs', len(report['menus']) == 4
-          and len(report['directories']) == 8 and len(report['speech_assertions']) == 6)
+          and len(report['directories']) == 8 and len(report['speech_assertions']) == 9)
     report.update(status='PASS', final_root=str(frame.library.root),
                   actual_native_keys=True, owned_nvda=True,
                   probe_sha256=report['helper_sha256']['native_res12_merge_journey.py'],

@@ -52,6 +52,12 @@ def speech_rows(rows, after, *, nvda_pid, product_pid):
             and type(row.get("text")) is str]
 
 
+def speech_matches(rows, parts):
+    """NVDA may wrap a paragraph; preserve its words, order and punctuation."""
+    text = " ".join(" ".join(row["text"] for row in rows).split()).casefold()
+    return bool(rows) and all(" ".join(part.split()).casefold() in text for part in parts)
+
+
 def native_confirmation_button(rows, *, affirmative):
     """Use the reviewed native-caption contract, including TaskDialog ID zero."""
     captions = {"Yes", "&Yes", "Так", "&Так"} if affirmative else {"No", "&No", "Ні", "&Ні"}
@@ -140,7 +146,7 @@ class ProtocolFixture:
         self.closed = True
 
 
-def run(args, report):
+def run(args, report, *, configure=None, scenario_factory=None):
     resources = ExitStack()
     gui = frame = process = capture = fixture = None
     support = events_path = native = None
@@ -375,8 +381,7 @@ def run(args, report):
         def spoken(after, parts):
             rows = speech_rows(support.read_events(events_path), after,
                                nvda_pid=process.pid, product_pid=os.getpid())
-            text = " ".join(row["text"] for row in rows).casefold()
-            return rows if all(part.casefold() in text for part in parts) else []
+            return rows if speech_matches(rows, parts) else []
 
         def speech(after, parts, label):
             yield from wait(lambda: bool(spoken(after, parts)), "Actual NVDA speech: " + label, 15)
@@ -502,6 +507,9 @@ def run(args, report):
                 for button in dialog.GetChildren() if isinstance(button, wx.Button)
                 and button.GetName() == accessible_caption(tr(label)))
             check("all native API controls are present", len(expected) == 8)
+            inspect_native_controls(expected, phase)
+
+        def inspect_native_controls(expected, phase, collection="provider_stages"):
             targets = []
             for name, control, label, kind in expected:
                 record = {"control": name, "hwnd": int(control.GetHandle()), "expected_name": label,
@@ -512,7 +520,7 @@ def run(args, report):
                 targets.append(record)
             observed = observer.observe(gui, targets, min(15, max(.1, deadline - monotonic())))
             stage = {"phase": phase, "targets": targets, "rows": observed, "status": "FAIL"}
-            report["provider_stages"].append(stage)
+            report.setdefault(collection, []).append(stage)
             for target, row in zip(targets, observed, strict=True):
                 for layer in ("uia", "msaa"):
                     result = row[layer]
@@ -808,12 +816,33 @@ def run(args, report):
                 "old_root_removed": True, "fresh_process": True, "original_bytes_equal": True,
                 "api_authority_restored": False, "fresh_approval_required": True, "secret_exported": False}
 
+        # Reuse this admitted native host for the existing finite-plan journey.
+        # Every callback still runs inside the same source, foreground, speech,
+        # transport, deadline and cleanup boundaries as the original scenario.
+        scenario_context = {
+            "wx": wx, "frame": frame, "library": library, "fixture": fixture, "private": private,
+            "secret": secret, "vault_entries": vault_entries, "resources": resources, "report": report,
+            "prior": prior, "profiles_path": profiles_path, "endpoint_url": endpoint_url,
+            "output_path": output_path, "cancelled_path": cancelled_path, "restored_output": restored_output,
+            "picker_paths": picker_paths, "check": check, "wait": wait, "press": press, "focus": focus,
+            "choice": choice, "text_entry": text_entry, "confirmation": confirmation, "accept_file": accept_file,
+            "activate": activate, "open_connections": open_connections, "inspect_native_controls": inspect_native_controls,
+            "inspect_connections": inspect_connections, "mark": mark, "speech": speech, "tr": tr,
+            "modal": modal, "native_title": native_title, "alive": alive, "operations": operations,
+            "no_replay": no_replay, "add_local": add_local, "TASK": TASK, "STOP_TASK": STOP_TASK,
+            "RESULT": RESULT, "args": args,
+        }
+        if configure is not None:
+            configure(scenario_context)
+
         def sequence():
             yield from wait(lambda: not frame.working and frame.evidence is not None
                             and frame.evidence.displayed is not None, "Actual offline research opens")
             frame._restore_note_focus()
             yield from focus(frame.evidence.note)
-            if prior is None:
+            if scenario_factory is not None:
+                yield from scenario_factory(scenario_context)
+            elif prior is None:
                 yield from initial_sequence()
             else:
                 yield from restored_sequence()

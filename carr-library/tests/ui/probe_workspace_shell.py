@@ -232,7 +232,7 @@ class Tests(unittest.TestCase):
         children = self.f.host.children
         self.assertEqual(children[:3], [self.f.citation_credit, self.f.scope_caption, self.f.choice])
         self.assertEqual([child for child in children if child not in
-                          (self.f.citation_credit, self.f.scope_caption)],
+                          (self.f.citation_credit, self.f.scope_caption, self.f.status_caption)],
                          [self.f.choice, *(button for button, _ in self.f._shell_buttons), self.f.status])
         self.f.choice.SetSelection(1)
         self.f.choice.SetFocus()
@@ -247,6 +247,26 @@ class Tests(unittest.TestCase):
                 self.assertEqual(self.f.choice.GetSelection(), 1)
                 self.assertTrue(self.f.choice.focused)
                 self.assertEqual(self.f.scopes, [('a', 't'), ('b', 't'), ('b', None)])
+
+    def test_native_status_label_is_adjacent_and_language_switch_keeps_external_result_and_focus(self):
+        children = self.f.host.children
+        self.assertIs(children[children.index(self.f.status) - 1], self.f.status_caption)
+        self.assertEqual(self.f.status_caption.label, self.f.status.name)
+        value = 'Literal {result} & Україна — C:/exports/Copy.json'
+        self.f.status.SetValue(value)
+        self.f.status.SetFocus()
+        self.f.choice.SetSelection(1)
+        before = tuple(self.f.scopes)
+        for language, caption in (('uk', 'Стан операцій бібліотеки'), ('en', 'Library operation status')):
+            with self.subTest(language=language):
+                self.switch(language)
+                self.assertEqual(self.f.status_caption.label, caption)
+                self.assertEqual(self.f.status.name, caption)
+                self.assertEqual(self.f.status.GetValue(), value)
+                self.assertTrue(self.f.status.focused)
+                self.assertFalse(self.f.status_caption.focused)
+                self.assertEqual(self.f.choice.GetSelection(), 1)
+                self.assertEqual(tuple(self.f.scopes), before)
 
     def test_locale_round_trip_preserves_identity_and_focus(self):
         self.open(0)

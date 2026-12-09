@@ -77,6 +77,8 @@ class WorkspaceFrame(wx.Frame):
             button.SetName(label)
             self._shell_buttons.append((button, label))
             self.layout.Add(button)
+        self.status_caption = wx.StaticText(self.host, label='Library operation status')
+        self.layout.Add(self.status_caption)
         self.status = wx.TextCtrl(self.host, style=wx.TE_READONLY)
         self.status.SetName('Library operation status')
         self.layout.Add(self.status, 0, wx.EXPAND)
@@ -107,6 +109,7 @@ class WorkspaceFrame(wx.Frame):
                     self.choice.SetString(index, label)
             if self.choice.GetSelection() != selected:
                 self.choice.SetSelection(selected)
+        self.status_caption.SetLabel(tr('Library operation status'))
         self.status.SetName(tr('Library operation status'))
         self.citation_credit.SetName(tr('Citation processor attribution. ') + ATTRIBUTION.replace('\n', ' '))
         for button, label in self._shell_buttons:

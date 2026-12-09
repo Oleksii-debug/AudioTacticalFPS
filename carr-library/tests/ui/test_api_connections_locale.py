@@ -24,7 +24,7 @@ DIAGNOSTIC = 'Backend {profile}: literal & Ångström'
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
     def open_view(language, inspect, *, profile=None, profiles=(), choices=(), answers=(), approved=False,
-                  drain_pending_during_exit=False, workspace=None, defer_connections_destroy=False):
+                  drain_pending_during_exit=False, defer_connections_destroy=False, workspace=None):
         root = tmp_path / 'library'
         root.mkdir(exist_ok=True)
         class Vault:
@@ -216,7 +216,7 @@ def test_real_profile_form_localizes_controls_and_keeps_literal_values(
                     and (view.wx.EVT_BUTTON, None) in w.bindings]
         captions.append(view.dialog.FindWindow(view.wx.ID_CLOSE).label)
         keys = [caption.split('&')[1][0].casefold() for caption in captions]
-        assert len(keys) == 10 and len(set(keys)) == 10
+        assert len(keys) == 14 and len(set(keys)) == 14
     settings(language, inspect, choices=[index, *extra_choices],
              answers=[NAME, endpoint, *extra_answers])
 
@@ -588,4 +588,3 @@ def test_import_rejection_is_localized_and_keeps_settings(settings, language):
         assert not view.controller.store.path.exists()
         assert not view.questions and not view.transport.calls and not view.frame.jobs
     settings(language, inspect)
-

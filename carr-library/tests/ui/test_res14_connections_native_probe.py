@@ -309,3 +309,46 @@ def test_native_cleanup_error_does_not_skip_outer_failure_exit_or_next_unwind(pr
         schedule=scheduled.append, record_error=errors.append)
     assert calls == [1] and len(scheduled) == 1
     assert len(errors) == 1 and 'owned common dialog refused cleanup' in errors[0]
+
+
+def test_failure_refuses_observed_yes_no_dialog_once_without_escape(probe):
+    from unittest.mock import Mock
+    rows = [{'hwnd': 101, 'caption': 'No', 'id': 0, 'class': 'Button',
+             'owned': True, 'visible': True, 'enabled': True}]
+    observer = SimpleNamespace(reject_owned_confirmation=Mock(return_value={'method': 'owned No'}))
+    native = SimpleNamespace(IsWindow=lambda hwnd: hwnd == 100)
+    control_reader = Mock(return_value=rows)
+    posted = {}
+    options = dict(foreground=100, title=lambda hwnd: 'Exact task review',
+                   controls=control_reader, process_id=42, posted=posted)
+    observed = {'hwnd': 100, 'title': 'Exact task review'}
+    assert probe.refuse_observed_confirmation(observer, native, observed, **options)
+    assert probe.refuse_observed_confirmation(observer, native, observed, **options)
+    observer.reject_owned_confirmation.assert_called_once_with(native, 100, rows, process_id=42)
+    control_reader.assert_called_once_with('Exact task review')
+    assert posted == {100: {'method': 'owned No'}}
+
+
+@pytest.mark.parametrize('fault', ['missing', 'different-window', 'different-title', 'destroyed'])
+def test_failure_cannot_borrow_a_previous_native_confirmation(probe, fault):
+    from unittest.mock import Mock
+    observer = SimpleNamespace(reject_owned_confirmation=Mock())
+    observed = None if fault == 'missing' else {'hwnd': 100, 'title': 'Exact task review'}
+    native = SimpleNamespace(IsWindow=lambda hwnd: fault != 'destroyed')
+    controls = Mock()
+    assert not probe.refuse_observed_confirmation(observer, native, observed,
+        foreground=200 if fault == 'different-window' else 100,
+        title=lambda hwnd: 'Another dialog' if fault == 'different-title' else 'Exact task review',
+        controls=controls, process_id=42, posted={})
+    observer.reject_owned_confirmation.assert_not_called()
+    controls.assert_not_called()
+
+
+def test_optional_catalog_cannot_expand_the_aggregate_native_budget(probe, monkeypatch, tmp_path):
+    output = tmp_path / 'not-created'
+    monkeypatch.setattr(probe.sys, 'argv', ['native-connections',
+        '--nvda-receipt', str(tmp_path / 'not-opened.json'), '--source-commit', '0' * 40,
+        '--language', 'en', '--output', str(output), '--journeys', *probe.JOURNEYS])
+    with pytest.raises(AssertionError, match='660-second'):
+        probe.main()
+    assert not output.exists(), 'An over-budget selection must fail before any native resource is created.'

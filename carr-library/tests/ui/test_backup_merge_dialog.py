@@ -88,6 +88,11 @@ def test_real_review_dialog_uses_native_controls_unresolved_and_default_cancel(f
     tr = ui.translator(frame)
     assert dialog.summary.name == tr('Merge summary')
     assert dialog.choice.name == tr('Version to retain in the merged library')
+    assert dialog.status.name == tr('Merge decisions')
+    assert dialog.status.options['style'] & wx.TE_READONLY
+    assert dialog.status.options['style'] & wx.TE_MULTILINE
+    assert dialog.status.GetValue() == tr('Selected {done} of {total} conflicts.',
+                                        done=0, total=len(review['conflicts']))
     for name, caption in (('summary', 'Merge summary'), ('inventory', 'Conflicts and immutable blockers'),
                           ('details', 'Conflict details'), ('choice', 'Version to retain in the merged library'),
                           ('status', 'Merge decisions')):

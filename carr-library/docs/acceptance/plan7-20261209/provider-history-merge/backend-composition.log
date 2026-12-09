@@ -1,0 +1,152 @@
+RUN: required suite: tests/storage/test_backup_merge_provider_history.py
+RUN: required suite: tests/e2e/test_provider_jobs.py
+RUN: required suite: tests/storage/test_provider_jobs_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/plan7-provider-history-merge-4f565aa71295/carr-library
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests/e2e/test_provider_jobs.py::test_actual_hybrid_list_has_one_review_exact_independent_payloads_and_no_replay PASSED [  4%]
+tests/e2e/test_provider_jobs.py::test_modes_are_real_execution_constraints_before_any_dispatch[LOCAL_ONLY-profiles0] PASSED [  8%]
+tests/e2e/test_provider_jobs.py::test_modes_are_real_execution_constraints_before_any_dispatch[LOCAL_ONLY-profiles1] PASSED [ 12%]
+tests/e2e/test_provider_jobs.py::test_modes_are_real_execution_constraints_before_any_dispatch[APPROVED_REMOTE-profiles2] PASSED [ 16%]
+tests/e2e/test_provider_jobs.py::test_modes_are_real_execution_constraints_before_any_dispatch[APPROVED_REMOTE-profiles3] PASSED [ 20%]
+tests/e2e/test_provider_jobs.py::test_modes_are_real_execution_constraints_before_any_dispatch[HYBRID-profiles4] PASSED [ 24%]
+tests/e2e/test_provider_jobs.py::test_modes_are_real_execution_constraints_before_any_dispatch[HYBRID-profiles5] PASSED [ 28%]
+tests/e2e/test_provider_jobs.py::test_modes_are_real_execution_constraints_before_any_dispatch[AUTO-profiles6] PASSED [ 32%]
+tests/e2e/test_provider_jobs.py::test_review_and_resume_require_explicit_exact_consent PASSED [ 36%]
+tests/e2e/test_provider_jobs.py::test_changed_profile_and_folder_are_refused_before_sending PASSED [ 40%]
+tests/e2e/test_provider_jobs.py::test_plan_limits_duplicates_and_local_estimate_are_checked PASSED [ 44%]
+tests/e2e/test_provider_jobs.py::test_pause_after_a_completed_step_and_fresh_resume_never_replays_it PASSED [ 48%]
+tests/e2e/test_provider_jobs.py::test_uncertain_step_stops_batch_and_confirmed_no_charge_does_not_resend PASSED [ 52%]
+tests/e2e/test_provider_jobs.py::test_real_process_death_after_reservation_blocks_replay PASSED [ 56%]
+tests/e2e/test_provider_jobs.py::test_real_preparation_death_keeps_review_inactive_and_other_plans_visible PASSED [ 60%]
+tests/e2e/test_provider_jobs.py::test_completed_response_retained_before_export_failure_is_recovered_without_call PASSED [ 64%]
+tests/e2e/test_provider_jobs.py::test_private_retention_failure_preserves_raw_and_public_output_without_claiming_success PASSED [ 68%]
+tests/e2e/test_provider_jobs.py::test_response_type_keeps_raw_when_every_private_result_write_fails PASSED [ 72%]
+tests/e2e/test_provider_jobs.py::test_tampered_retained_result_never_allows_replay[raw] PASSED [ 76%]
+tests/e2e/test_provider_jobs.py::test_tampered_retained_result_never_allows_replay[result] PASSED [ 80%]
+tests/e2e/test_provider_jobs.py::test_copied_history_and_results_remain_readable_without_transferring_permission PASSED [ 84%]
+tests/e2e/test_provider_jobs.py::test_history_is_nonsecret_and_predispatch_failure_cannot_reserve PASSED [ 88%]
+tests/e2e/test_provider_jobs.py::test_snapshot_guards_refuse_active_plan_and_retain_all_completed_artifacts PASSED [ 92%]
+tests/e2e/test_provider_jobs.py::test_canonical_audio_and_ocr_codec_preserve_exact_fingerprints_and_rights PASSED [ 96%]
+tests/e2e/test_provider_jobs.py::test_tampered_payload_or_operation_is_refused_before_restart PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ngeqlyyz/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.18s call     tests/e2e/test_provider_jobs.py::test_actual_hybrid_list_has_one_review_exact_independent_payloads_and_no_replay
+0.15s call     tests/e2e/test_provider_jobs.py::test_real_preparation_death_keeps_review_inactive_and_other_plans_visible
+0.13s call     tests/e2e/test_provider_jobs.py::test_real_process_death_after_reservation_blocks_replay
+0.06s call     tests/e2e/test_provider_jobs.py::test_uncertain_step_stops_batch_and_confirmed_no_charge_does_not_resend
+0.06s call     tests/e2e/test_provider_jobs.py::test_copied_history_and_results_remain_readable_without_transferring_permission
+============================== 25 passed in 1.27s ==============================
+PASS: tests/e2e/test_provider_jobs.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.57
+RUN: required suite: tests/storage/test_backup_merge.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/plan7-provider-history-merge-4f565aa71295/carr-library
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+tests/storage/test_provider_jobs_backup.py::test_real_full_backup_preserves_complete_pending_uncertain_and_reopens_inert PASSED [ 12%]
+tests/storage/test_provider_jobs_backup.py::test_active_job_and_history_update_refuse_complete_backup_without_publishing PASSED [ 25%]
+tests/storage/test_provider_jobs_backup.py::test_missing_changed_or_orphan_results_cannot_enter_accepted_backup[missing-result] PASSED [ 37%]
+tests/storage/test_provider_jobs_backup.py::test_missing_changed_or_orphan_results_cannot_enter_accepted_backup[changed-raw] PASSED [ 50%]
+tests/storage/test_provider_jobs_backup.py::test_missing_changed_or_orphan_results_cannot_enter_accepted_backup[orphan-response] PASSED [ 62%]
+tests/storage/test_provider_jobs_backup.py::test_missing_changed_or_orphan_results_cannot_enter_accepted_backup[missing-history] PASSED [ 75%]
+tests/storage/test_provider_jobs_backup.py::test_complete_backup_rechecks_inventory_after_capture PASSED [ 87%]
+tests/storage/test_provider_jobs_backup.py::test_partial_preparation_and_unaccepted_raw_survive_without_becoming_completed PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-mw_pt1pa/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.63s call     tests/storage/test_provider_jobs_backup.py::test_real_full_backup_preserves_complete_pending_uncertain_and_reopens_inert
+0.24s call     tests/storage/test_provider_jobs_backup.py::test_active_job_and_history_update_refuse_complete_backup_without_publishing
+0.21s call     tests/storage/test_provider_jobs_backup.py::test_partial_preparation_and_unaccepted_raw_survive_without_becoming_completed
+0.11s call     tests/storage/test_provider_jobs_backup.py::test_complete_backup_rechecks_inventory_after_capture
+0.10s call     tests/storage/test_provider_jobs_backup.py::test_missing_changed_or_orphan_results_cannot_enter_accepted_backup[missing-result]
+============================== 8 passed in 2.03s ===============================
+PASS: tests/storage/test_provider_jobs_backup.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.37
+RUN: required suite: tests/storage/test_backup_merge_provider_preferences.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/plan7-provider-history-merge-4f565aa71295/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/storage/test_backup_merge_provider_preferences.py::test_real_merge_preserves_both_preference_versions_and_requires_reconnection[first] PASSED [ 50%]
+tests/storage/test_backup_merge_provider_preferences.py::test_real_merge_preserves_both_preference_versions_and_requires_reconnection[second] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-v9jjauwu/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.81s call     tests/storage/test_backup_merge_provider_preferences.py::test_real_merge_preserves_both_preference_versions_and_requires_reconnection[first]
+0.68s call     tests/storage/test_backup_merge_provider_preferences.py::test_real_merge_preserves_both_preference_versions_and_requires_reconnection[second]
+0.38s setup    tests/storage/test_backup_merge_provider_preferences.py::test_real_merge_preserves_both_preference_versions_and_requires_reconnection[second]
+0.33s setup    tests/storage/test_backup_merge_provider_preferences.py::test_real_merge_preserves_both_preference_versions_and_requires_reconnection[first]
+0.00s teardown tests/storage/test_backup_merge_provider_preferences.py::test_real_merge_preserves_both_preference_versions_and_requires_reconnection[second]
+============================== 2 passed in 2.50s ===============================
+PASS: tests/storage/test_backup_merge_provider_preferences.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.82
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/plan7-provider-history-merge-4f565aa71295/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[first] PASSED [ 20%]
+tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[second] PASSED [ 40%]
+tests/storage/test_backup_merge_provider_history.py::test_same_provider_identity_cannot_select_contradictory_review_result_or_plan[review] PASSED [ 60%]
+tests/storage/test_backup_merge_provider_history.py::test_same_provider_identity_cannot_select_contradictory_review_result_or_plan[result] PASSED [ 80%]
+tests/storage/test_backup_merge_provider_history.py::test_same_provider_identity_cannot_select_contradictory_review_result_or_plan[plan] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-vp3upca2/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.15s call     tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[first]
+2.04s call     tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[second]
+0.99s call     tests/storage/test_backup_merge_provider_history.py::test_same_provider_identity_cannot_select_contradictory_review_result_or_plan[result]
+0.91s call     tests/storage/test_backup_merge_provider_history.py::test_same_provider_identity_cannot_select_contradictory_review_result_or_plan[review]
+0.86s call     tests/storage/test_backup_merge_provider_history.py::test_same_provider_identity_cannot_select_contradictory_review_result_or_plan[plan]
+============================== 5 passed in 10.11s ==============================
+PASS: tests/storage/test_backup_merge_provider_history.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.43
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/plan7-provider-history-merge-4f565aa71295/carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/storage/test_backup_merge.py::test_real_review_and_merge_retains_both_topics_exact_source_and_losing_note[first] PASSED [  4%]
+tests/storage/test_backup_merge.py::test_real_review_and_merge_retains_both_topics_exact_source_and_losing_note[second] PASSED [  9%]
+tests/storage/test_backup_merge.py::test_unresolved_or_changed_review_never_creates_destination[missing] PASSED [ 14%]
+tests/storage/test_backup_merge.py::test_unresolved_or_changed_review_never_creates_destination[extra] PASSED [ 19%]
+tests/storage/test_backup_merge.py::test_unresolved_or_changed_review_never_creates_destination[wrong-choice] PASSED [ 23%]
+tests/storage/test_backup_merge.py::test_unresolved_or_changed_review_never_creates_destination[wrong-review] PASSED [ 28%]
+tests/storage/test_backup_merge.py::test_unresolved_or_changed_review_never_creates_destination[changed-destination] PASSED [ 33%]
+tests/storage/test_backup_merge.py::test_changed_source_after_review_is_refused_before_publication[manifest.json] PASSED [ 38%]
+tests/storage/test_backup_merge.py::test_changed_source_after_review_is_refused_before_publication[library.sqlite] PASSED [ 42%]
+tests/storage/test_backup_merge.py::test_changed_source_after_review_is_refused_before_publication[original] PASSED [ 47%]
+tests/storage/test_backup_merge.py::test_independent_libraries_with_page_one_merge_without_changing_citations PASSED [ 52%]
+tests/storage/test_backup_merge.py::test_same_edition_with_different_originals_is_an_immutable_blocker PASSED [ 57%]
+tests/storage/test_backup_merge.py::test_released_v5_input_upgrades_only_private_copy PASSED [ 61%]
+tests/storage/test_backup_merge.py::test_actual_partial_import_journal_and_source_resume_after_explicit_new_action PASSED [ 66%]
+tests/storage/test_backup_merge.py::test_interrupted_final_publication_retains_unopenable_marker PASSED [ 71%]
+tests/storage/test_backup_merge.py::test_history_survives_rebackup_and_rejects_resigned_outer_tamper PASSED [ 76%]
+tests/storage/test_backup_merge.py::test_two_real_planned_import_batches_merge_with_retained_sources_and_no_resume PASSED [ 80%]
+tests/storage/test_backup_merge.py::test_cancel_and_disk_full_leave_inputs_and_no_openable_output PASSED [ 85%]
+tests/storage/test_backup_merge.py::test_existing_destination_is_unchanged PASSED [ 90%]
+tests/storage/test_backup_merge.py::test_every_existing_typed_complete_graph_survives_one_real_merge[1] PASSED [ 95%]
+tests/storage/test_backup_merge.py::test_every_existing_typed_complete_graph_survives_one_real_merge[2] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-roh5f1kl/junit.xml --------------
+============================= slowest 5 durations ==============================
+5.45s call     tests/storage/test_backup_merge.py::test_every_existing_typed_complete_graph_survives_one_real_merge[2]
+5.15s call     tests/storage/test_backup_merge.py::test_every_existing_typed_complete_graph_survives_one_real_merge[1]
+0.79s call     tests/storage/test_backup_merge.py::test_actual_partial_import_journal_and_source_resume_after_explicit_new_action
+0.79s call     tests/storage/test_backup_merge.py::test_two_real_planned_import_batches_merge_with_retained_sources_and_no_resume
+0.74s call     tests/storage/test_backup_merge.py::test_independent_libraries_with_page_one_merge_without_changing_citations
+============================= 21 passed in 23.34s ==============================
+PASS: tests/storage/test_backup_merge.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=23.73
+Required suites complete: 5; passed=5; failed=0

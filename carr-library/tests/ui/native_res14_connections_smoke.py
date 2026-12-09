@@ -20,7 +20,7 @@ import platform
 import sqlite3
 import sys
 from tempfile import TemporaryDirectory
-from threading import Thread
+from threading import Thread, Timer
 from time import monotonic, perf_counter_ns
 from types import SimpleNamespace
 import traceback
@@ -36,7 +36,8 @@ EDITED = "Edited native local account"
 JOURNEYS = {
     'preferences': ('native_provider_preferences_journey.py', 'run_preferences_journey'),
     'merge': ('native_res12_merge_journey.py', 'run_merge_journey'),
-    'stt': ('native_res14_stt_journey.py', 'run_stt_journey'),
+    'preferences_restore': ('native_provider_preference_recovery_journey.py', 'run_restored_preferences_journey'),
+    'ocr': ('native_provider_ocr_journey.py', 'run_ocr_journey'),
 }
 
 
@@ -139,6 +140,21 @@ def unwind_failed_dialogs(wx, gui, *, escape, schedule, record_error):
     # Let the current child ShowModal/finally unwind before touching its parent.
     schedule(lambda: unwind_failed_dialogs(wx, gui, escape=escape,
         schedule=schedule, record_error=record_error))
+
+
+def refuse_observed_confirmation(observer, native, observation, *, foreground,
+                                 title, controls, process_id, posted):
+    """Dismiss only a previously observed exact native No; never guess Enter."""
+    if observation is None:
+        return False
+    hwnd = observation['hwnd']
+    if (foreground != hwnd or not native.IsWindow(hwnd)
+            or title(hwnd) != observation['title']):
+        return False
+    if hwnd not in posted:
+        posted[hwnd] = observer.reject_owned_confirmation(
+            native, hwnd, controls(observation['title']), process_id=process_id)
+    return True
 
 
 def validate_request(path, headers, raw):
@@ -304,6 +320,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     require(len(args.journeys) == len(set(args.journeys)), 'Native journeys must be distinct.')
+    require(len(args.journeys) <= 3, 'The native run must remain within its 660-second aggregate cap.')
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     report = {"status": "FAIL", "source_commit": args.source_commit,
@@ -318,6 +335,7 @@ def main():
     resources = ExitStack()
     support = native = process = capture = events_path = peer = frame = gui = None
     vault_profile = vault = None
+    failure_watchdog = consent_observer = None
     timers, actions, marks = [], [], {}
     state = {}
     try:
@@ -350,6 +368,8 @@ def main():
         native.GetAncestor.restype = ctypes.c_void_p
         native.IsChild.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
         native.IsChild.restype = ctypes.c_int
+        native.PostMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t]
+        native.PostMessageW.restype = ctypes.c_int
         enum_callback = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_ssize_t)
         native.EnumChildWindows.argtypes = [ctypes.c_void_p, enum_callback, ctypes.c_ssize_t]
         native.EnumChildWindows.restype = ctypes.c_int
@@ -406,11 +426,18 @@ def main():
             print("PASS: " + name, flush=True)
 
         def fail(reason):
+            nonlocal failure_watchdog
             if state.get("failed"):
                 return
             state["failed"] = True
             report["failures"].append(reason)
             report["status"] = "FAIL"
+            # A native YES/NO TaskDialog can ignore Escape. Bound failure-only
+            # GUI teardown independently of stopped wx timers; this never
+            # extends a scenario deadline or produces a PASS receipt.
+            failure_watchdog = Timer(5, consent_observer.failed_cleanup_exit)
+            failure_watchdog.daemon = True
+            failure_watchdog.start()
             checkpoint("Native scenario failed before cleanup")
             print("FAIL: " + reason, flush=True)
 
@@ -431,6 +458,12 @@ def main():
             def owned_escape():
                 hwnd = native.GetForegroundWindow()
                 if hwnd and support.window_pid(native, hwnd) == os.getpid():
+                    refused = report.setdefault('failure_confirmation_cleanup', {})
+                    if refuse_observed_confirmation(consent_observer, native,
+                            state.get('observed_confirmation'), foreground=hwnd,
+                            title=window_text, controls=consent_controls,
+                            process_id=os.getpid(), posted=refused):
+                        return
                     simulator.Char(wx.WXK_ESCAPE)
 
             def after_unwind(callback):
@@ -442,7 +475,9 @@ def main():
         class ProbeApp(wx.App):
             def OnExceptionInMainLoop(self):
                 fail(traceback.format_exc())
-                return False
+                # Keep the dispatcher alive for the exact semantic-No refusal.
+                # The independent five-second failure guard bounds this path.
+                return True
 
         gui = ProbeApp(False)
         gui.SetExitOnFrameDelete(False)
@@ -479,6 +514,7 @@ def main():
                 return True
 
             native.EnumChildWindows(owner, visit, 0)
+            state['observed_confirmation'] = {'hwnd': int(owner), 'title': window_text(owner)}
             report.setdefault("native_consent_observations", []).append(rows)
             return rows
 
@@ -693,13 +729,11 @@ def main():
         frame.status.SetFocus()  # One initial anchor; later actions are native keys.
 
         review_boundaries = {}
-        consent_observer = None
-        if args.journeys:
-            path = Path(__file__).with_name('native_res14_provider_translation_smoke.py')
-            spec = importlib.util.spec_from_file_location('res14_shared_consent_observer', path)
-            consent_observer = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(consent_observer)
-            report['consent_observer_sha256'] = sha256(path.read_bytes()).hexdigest()
+        path = Path(__file__).with_name('native_res14_provider_translation_smoke.py')
+        spec = importlib.util.spec_from_file_location('res14_shared_consent_observer', path)
+        consent_observer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(consent_observer)
+        report['consent_observer_sha256'] = sha256(path.read_bytes()).hexdigest()
 
         def review_mark(name):
             review_boundaries[name] = consent_observer.confirmation_event_mark(
@@ -711,12 +745,12 @@ def main():
             if target:
                 require(target['owned_hwnd'] == hwnd, 'The task consent HWND changed.')
             rows = support.read_events(events_path)
-            evidence = consent_observer.confirmation_speech_evidence(rows, review_boundaries[name],
+            evidence = consent_observer.paired_confirmation_speech_evidence(rows, review_boundaries[name],
                 native=native, dialog_hwnd=hwnd, observer_pid=process.pid, process_id=os.getpid(),
-                required=[title, *parts], event_kind='synth_speech', synth='espeak')
+                required=[title, *parts])
             if evidence is None:
                 return False
-            accepted = {row['sequence'] for row in evidence['events']}
+            accepted = {row['sequence'] for row in evidence['audible_events']}
             target.update(owned_hwnd=hwnd, observation=evidence,
                           events=[row for row in rows if row['sequence'] in accepted])
             return True
@@ -1001,6 +1035,8 @@ def main():
         try:
             gui.MainLoop()
         finally:
+            if failure_watchdog is not None:
+                failure_watchdog.cancel()
             driver.close()
             for timer in timers:
                 timer.Stop()

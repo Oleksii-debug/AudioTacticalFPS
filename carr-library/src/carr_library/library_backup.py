@@ -79,6 +79,7 @@ from .audio.book_store import (
     state_paths as _book_files, snapshot_guard as _book_guard,
     validate_state_tree as _validate_books,
 )
+from . import provider_job_backup as provider_jobs_backup
 from .storage.revisions import Storage, CURRENT_SCHEMA_VERSION
 from .storage.schema_identity import expected_schema_fingerprint, schema_fingerprint
 from .reader.reading_state import (
@@ -113,6 +114,10 @@ from .reader.legacy_reading import (
 from .keybindings import FILENAME as KEYBINDINGS, MAX_BYTES as MAX_KEYBINDINGS, decode_preferences
 from .keyboard_preferences import MAX_BYTES as MAX_KEYMAP_BYTES, validate_keymap
 from .legacy_ui_preferences import VALIDATORS as LEGACY_UI_PREFERENCES, snapshot_guard as _legacy_ui_guard
+from .provider_preference_transfer import (
+    FILENAME as PROVIDER_PREFERENCES, MAX_BYTES as MAX_PROVIDER_PREFERENCES,
+    validate_preferences_bytes as validate_provider_preferences,
+)
 from .evidence_drafts import (
     FILENAME as EVIDENCE_DRAFTS, MAX_BYTES as MAX_EVIDENCE_DRAFTS, validate_evidence_drafts,
 )
@@ -156,6 +161,7 @@ _SIMPLE_SIDECARS = {
     EVIDENCE_DRAFTS: (MAX_EVIDENCE_DRAFTS, validate_evidence_drafts),
     PROGRESS_PREFERENCES: (MAX_PROGRESS_PREFERENCES, decode_progress_preferences),
     OCR_PRESETS: (MAX_PRESET_BYTES, validate_presets_bytes),
+    PROVIDER_PREFERENCES: (MAX_PROVIDER_PREFERENCES, validate_provider_preferences),
     **LEGACY_UI_PREFERENCES,
 }
 MAX_READER_BYTES = (MAX_READING_STATE + MAX_NARRATION_BYTES + MAX_READING_IMPORT_BYTES + MAX_SESSION_SNAPSHOT_BYTES
@@ -374,37 +380,14 @@ def _validate_transcriptions(db, root, *, cancelled=lambda: False):
         _transcription_adapter().validate_state_tree(db, root, cancelled=cancelled)
 
 
-def _remote_transcription_adapter():
-    try:
-        from . import remote_transcription_state
-    except ImportError as exc:
-        raise RestoreError('The remote-transcription snapshot adapter is unavailable.') from exc
-    return remote_transcription_state
-
-
-def _remote_transcription_path(value):
-    return (isinstance(value, str) and value.startswith('remote-transcription-jobs/')
-            and _remote_transcription_adapter().is_state_path(value))
-
-
-def _remote_transcription_files(root, *, cancelled=lambda: False):
-    if not optional_present(root / 'remote-transcription-jobs'):
-        return ()
-    return _remote_transcription_adapter().state_paths(root, cancelled=cancelled)
-
-
-def _validate_remote_transcriptions(db, root, *, cancelled=lambda: False):
-    if optional_present(root / 'remote-transcription-jobs'):
-        _remote_transcription_adapter().validate_state_tree(db, root, cancelled=cancelled)
-
-
 def _sidecar_allowed(value):
     parts = _portable_relative(value)
     if (_reader_path(value) or _assistant_path(value) or _historical_path(value) or _legacy_asr_path(value)
             or backup_merge_history.is_state_path(value)
-            or _translation_path(value) or _transcription_path(value) or _remote_transcription_path(value)
+            or _translation_path(value) or _transcription_path(value)
             or _resource_policy_path(value)
             or _recording_path(value) or _media_path(value) or _book_path(value)
+            or provider_jobs_backup.is_state_path(value)
             or voice_profile_backup.is_state_path(value)):
         return True
     if (len(parts) < 3 or parts[0] != 'audio-projects'
@@ -494,19 +477,18 @@ def _sidecar_info(root, relative):
              _assistant_limit(relative) if _assistant_path(relative) else
              _translation_adapter().state_limit(relative) if _translation_path(relative) else
              _transcription_adapter().state_limit(relative) if _transcription_path(relative) else
-             _remote_transcription_adapter().state_limit(relative) if _remote_transcription_path(relative) else
              _recording_limit(relative) if _recording_path(relative) else
              _legacy_asr_limit(relative) if _legacy_asr_path(relative) else
              _media_limit(relative) if _media_path(relative) else
              _book_limit(relative) if _book_path(relative) else
+             provider_jobs_backup.state_limit(relative) if provider_jobs_backup.is_state_path(relative) else
              voice_profile_backup.state_limit(relative) if voice_profile_backup.is_state_path(relative) else
              MAX_RESOURCE_POLICY if _resource_policy_path(relative) else
              MAX_SIDECAR_JSON_BYTES if relative.lower().endswith('.json') else MAX_SIDECAR_FILE_BYTES)
     minimum = 0 if (_historical_path(relative) or _legacy_asr_path(relative) or backup_merge_history.is_state_path(relative)
         or relative.lower().endswith(('.srt', '.vtt', '.ffmeta'))
         or _transcription_path(relative) and _transcription_adapter().allows_empty(relative)
-        or _remote_transcription_path(relative) and _remote_transcription_adapter().allows_empty(relative)
-        or _recording_empty(relative)) else 1
+        or _recording_empty(relative) or provider_jobs_backup.allows_empty(relative)) else 1
     if not minimum <= info.st_size <= limit:
         raise RestoreError('sidecar file exceeds its size limit')
     return info
@@ -597,11 +579,11 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
     assistant = _assistant_documents(root, max_files, cancelled=cancelled)
     translation = _translation_files(root, cancelled=cancelled)
     transcription = ()
-    remote_transcription = ()
     resource_policy = _resource_policy_files(root, cancelled=cancelled)
     recordings = _recording_files(root, cancelled=cancelled)
     media = _media_files(root, cancelled=cancelled)
     books = _book_files(root, cancelled=cancelled)
+    provider_jobs = provider_jobs_backup.state_paths(root, cancelled=cancelled)
     voices = voice_profile_backup.state_paths(root, cancelled=cancelled)
     sessions = session_paths(root, cancelled=cancelled)
     with ExitStack() as stack:
@@ -641,12 +623,6 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
             except RuntimeError as exc:
                 raise RestoreError('A supplied transcription worker is active; retry the backup when it is idle.') from exc
             transcription = _transcription_files(root, cancelled=cancelled)
-        if optional_present(root / 'remote-transcription-jobs'):
-            try:
-                enter(_remote_transcription_adapter().snapshot_guard(root, cancelled=cancelled))
-            except RuntimeError as exc:
-                raise RestoreError('A remote transcription is active; retry the backup when it is idle.') from exc
-            remote_transcription = _remote_transcription_files(root, cancelled=cancelled)
         enter(_recording_guard(root, cancelled=cancelled))
         if _recording_files(root, cancelled=cancelled) != recordings:
             raise RestoreError('Recording originals changed before backup; retry when capture is idle.')
@@ -656,6 +632,12 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
         enter(_book_guard(root, cancelled=cancelled))
         if _book_files(root, cancelled=cancelled) != books:
             raise RestoreError('Book reviews changed before backup; retry when preparation is idle.')
+        try:
+            enter(provider_jobs_backup.snapshot_guard(root, cancelled=cancelled))
+        except RuntimeError as exc:
+            raise RestoreError('A provider job or history update is active. Retry the backup when it is idle.') from exc
+        if provider_jobs_backup.state_paths(root, cancelled=cancelled) != provider_jobs:
+            raise RestoreError('Provider plans or history changed before backup. Retry when idle.')
         enter(voice_profile_backup.snapshot_guard(root, cancelled=cancelled))
         if voice_profile_backup.state_paths(root, cancelled=cancelled) != voices:
             raise RestoreError('Voice references changed before backup. Retry when their review is idle.')
@@ -690,11 +672,11 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
             if (_projects(root, cancelled=cancelled) != projects or _assistant_documents(root, max_files, cancelled=cancelled) != assistant
                     or _translation_files(root, cancelled=cancelled) != translation
                     or _transcription_files(root, cancelled=cancelled) != transcription
-                    or _remote_transcription_files(root, cancelled=cancelled) != remote_transcription
                     or _resource_policy_files(root, cancelled=cancelled) != resource_policy
                     or _recording_files(root, cancelled=cancelled) != recordings
                     or _media_files(root, cancelled=cancelled) != media
                     or _book_files(root, cancelled=cancelled) != books
+                    or provider_jobs_backup.state_paths(root, cancelled=cancelled) != provider_jobs
                     or voice_profile_backup.state_paths(root, cancelled=cancelled) != voices
                     or session_paths(root, cancelled=cancelled) != sessions):
                 raise RestoreError('Saved projects or assistant checkpoints changed during backup. Retry when they are idle.')
@@ -866,8 +848,6 @@ def _sidecar_inventory(root, max_files, max_bytes, cancelled):
         add(path)
     for path in _transcription_files(root, cancelled=cancelled):
         add(path)
-    for path in _remote_transcription_files(root, cancelled=cancelled):
-        add(path)
     for path in _resource_policy_files(root, cancelled=cancelled):
         add(path)
     for path in _recording_files(root, cancelled=cancelled):
@@ -875,6 +855,8 @@ def _sidecar_inventory(root, max_files, max_bytes, cancelled):
     for path in _media_files(root, cancelled=cancelled):
         add(path)
     for path in _book_files(root, cancelled=cancelled):
+        add(path)
+    for path in provider_jobs_backup.state_paths(root, cancelled=cancelled):
         add(path)
     for path in voice_profile_backup.state_paths(root, cancelled=cancelled):
         add(path)
@@ -909,7 +891,6 @@ def _copy_sidecar(root, relative, target, identity, cancelled):
         # Typed state validators check committed references. Uncommitted voice
         # copies and archived ASR originals are retained as opaque source bytes.
         if (relative.lower().endswith('.wav') and not _transcription_path(relative)
-                and not _remote_transcription_path(relative)
                 and not _legacy_asr_path(relative) and not _recording_path(relative)
                 and not voice_profile_backup.is_state_path(relative)):
             header = incoming.read(12)
@@ -1607,11 +1588,11 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 _validate_translations(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_resource_policy(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_transcriptions(snapshot_storage.db, app.root, cancelled=cancelled)
-                _validate_remote_transcriptions(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_recordings(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_media(snapshot_storage.db, app.root, cancelled=cancelled,
                                 content_cancelled=content_cancelled)
                 _validate_books(snapshot_storage.db, app.root, cancelled=cancelled)
+                provider_jobs_backup.validate_state_tree(snapshot_storage.db, app.root, cancelled=cancelled)
                 voice_profile_backup.validate_state_tree(snapshot_storage.db, app.root, cancelled=cancelled)
             # Freeze the validated catalog before capturing subsequent components.
             database_entry = dict(filename=DATABASE, size_bytes=size,
@@ -1933,10 +1914,10 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
         template_total, template_count = 0, 0
         translation_total, translation_jobs, translation_caches = 0, 0, 0
         transcription_total, transcription_files, transcription_jobs = 0, 0, set()
-        remote_total, remote_files, remote_jobs = 0, 0, set()
         recording_total, recording_files, recording_ids = 0, 0, set()
         media_total, media_files, media_jobs = 0, 0, set()
         book_total, book_files = 0, 0
+        provider_jobs_total, provider_jobs_files = 0, 0
         for entry in entries:
             if (type(entry) is not dict or set(entry) != {field, 'size_bytes', 'sha256'}
                     or not _backup_sidecar_allowed(entry[field])
@@ -1947,15 +1928,21 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                         and not entry[field].lower().endswith(('.srt', '.vtt', '.ffmeta'))
                         and not (_transcription_path(entry[field])
                                  and _transcription_adapter().allows_empty(entry[field]))
-                        and not (_remote_transcription_path(entry[field])
-                                 and _remote_transcription_adapter().allows_empty(entry[field]))
-                        and not _recording_empty(entry[field]))
+                        and not _recording_empty(entry[field])
+                        and not provider_jobs_backup.allows_empty(entry[field]))
                     or not isinstance(entry['sha256'], str) or not re.fullmatch('[0-9a-f]{64}', entry['sha256'])):
                 raise RestoreError('invalid backup sidecar manifest entry')
             _claim_path(entry[field], names)
             total += entry['size_bytes']
             if total > max_sidecar_bytes:
                 raise RestoreError('sidecar manifest byte limit')
+            if provider_jobs_backup.is_state_path(entry[field]):
+                provider_jobs_total += entry['size_bytes']
+                provider_jobs_files += 1
+                if (entry['size_bytes'] > provider_jobs_backup.state_limit(entry[field])
+                        or provider_jobs_total > provider_jobs_backup.MAX_SNAPSHOT_BYTES
+                        or provider_jobs_files > provider_jobs_backup.MAX_FILES):
+                    raise RestoreError('Provider plan/history sidecar count or byte limit')
             if _book_path(entry[field]):
                 book_total += entry['size_bytes']
                 book_files += 1
@@ -2039,16 +2026,6 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                         or transcription_files > adapter.MAX_FILES
                         or len(transcription_jobs) > adapter.MAX_JOBS):
                     raise RestoreError('transcription sidecar count or byte limit')
-            if _remote_transcription_path(entry[field]):
-                adapter = _remote_transcription_adapter()
-                remote_total += entry['size_bytes']
-                remote_files += 1
-                remote_jobs.add(PurePosixPath(entry[field]).parts[1])
-                if (entry['size_bytes'] > adapter.state_limit(entry[field])
-                        or remote_total > adapter.MAX_SNAPSHOT_BYTES
-                        or remote_files > adapter.MAX_JOBS * 7
-                        or len(remote_jobs) > adapter.MAX_JOBS):
-                    raise RestoreError('remote transcription sidecar count or byte limit')
     normalized = _manifest_sidecars(manifest)
     expected_names = {DATABASE, ORIGINALS, MANIFEST}
     if manifest.get('pending') is not None:
@@ -2140,11 +2117,11 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
                 _validate_translations(storage.db, checked_root, cancelled=cancelled)
                 _validate_resource_policy(storage.db, checked_root, cancelled=cancelled)
                 _validate_transcriptions(storage.db, checked_root, cancelled=cancelled)
-                _validate_remote_transcriptions(storage.db, checked_root, cancelled=cancelled)
                 _validate_recordings(storage.db, checked_root, cancelled=cancelled)
                 _validate_media(storage.db, checked_root, cancelled=cancelled,
                                 content_cancelled=content_cancelled)
                 _validate_books(storage.db, checked_root, cancelled=cancelled)
+                provider_jobs_backup.validate_state_tree(storage.db, checked_root, cancelled=cancelled)
                 voice_profile_backup.validate_state_tree(storage.db, checked_root, cancelled=cancelled)
         original_store = RetainedAssets(source / ORIGINALS)
         entries = verify_catalog_assets(storage.db, original_store,

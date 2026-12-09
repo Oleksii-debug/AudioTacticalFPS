@@ -1,0 +1,2713 @@
+{
+  "schema": "plan7-public-neural-primary-review/1",
+  "source_commit": "dada3e761fef7f0fa73fae8c2f82c6fbb6f00274",
+  "run_id": 48331431133,
+  "current_candidate_projection": {
+    "schema": "plan7-neural-source-projection/1",
+    "qualified_source": "dada3e761fef7f0fa73fae8c2f82c6fbb6f00274",
+    "intermediate_source": "38f2db3654683dd94751fa60ed10b58fbc6f3f67",
+    "current_source": "11fb080d1930e5257a342fba946d72d59bcd26a0",
+    "primary_compare_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/dada3e761fef7f0fa73fae8c2f82c6fbb6f00274...38f2db3654683dd94751fa60ed10b58fbc6f3f67",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/38f2db3654683dd94751fa60ed10b58fbc6f3f67...11fb080d1930e5257a342fba946d72d59bcd26a0"
+    ],
+    "steps": [
+      {
+        "commit": "38f2db3654683dd94751fa60ed10b58fbc6f3f67",
+        "parent": "dada3e761fef7f0fa73fae8c2f82c6fbb6f00274",
+        "files": [
+          {
+            "path": "carr-library/src/carr_library/provider_preferences.py",
+            "blob": "79f1c431bb85b2fb60f0d8461ef9f7cc20d8c67f",
+            "additions": 2,
+            "deletions": 1,
+            "patch": "@@ -11,12 +11,13 @@\n \n from .providers import (CAPABILITIES, JobApproval, ProfileStore, ProviderError,\n                         ProviderProfile, _atomic_json, _json, _plain)\n+from .provider_audio import AUDIO_CAPABILITIES\n from .security._files import directory, json_value, read_bytes\n from .ingest.writer_guard import exclusive_writer\n \n SCHEMA = 'carr-provider-preferences/1'\n MODES = ('LOCAL_ONLY', 'APPROVED_REMOTE', 'HYBRID')\n-TASK_CAPABILITIES = CAPABILITIES | {'translation', 'stt'}\n+TASK_CAPABILITIES = CAPABILITIES | AUDIO_CAPABILITIES | {'translation', 'stt'}\n FILENAME = 'api-preferences.json'\n MAX_BYTES = 256 * 1024\n MAX_PROJECTS = 256"
+          },
+          {
+            "path": "carr-library/tests/e2e/test_provider_preferences.py",
+            "blob": "d44729bae11b1f3a018f9d4ba889fd95ade779a5",
+            "additions": 34,
+            "deletions": 0,
+            "patch": "@@ -231,3 +231,37 @@ def test_review_refuses_approval_for_other_request(context):\n     with pytest.raises(ProviderError, match='exact approved request'):\n         controller.preferences.record_review(policy, selected, ProviderRequest('llm', 'Other request'), approval, 'operation')\n     assert not (controller.root / 'api-task-reviews').exists()\n+\n+\n+@pytest.mark.parametrize('capability,provider,endpoint,model', [\n+    ('voice_cloning', 'elevenlabs', 'https://api.elevenlabs.io/v1', 'instant-voice-cloning'),\n+    ('transcription', 'openai-compatible', 'https://api.openai.com/v1', 'whisper-1'),\n+])\n+def test_typed_audio_default_persists_reopens_and_still_requires_authority(\n+        context, capability, provider, endpoint, model):\n+    from carr_library.providers import ProfileStore\n+    controller, _, vault, transport = context\n+    profile = controller.store.save(ProviderProfile('typed-audio', 'Typed audio account',\n+        provider, endpoint, model, (capability,)), secret='synthetic-audio-key')\n+    choice = ProfileChoice.of(profile)\n+    snapshot = controller.preferences.save(ProviderPreferences(defaults=((capability, choice),)))\n+    reopened = ProviderPreferenceStore(controller.root,\n+        ProfileStore(controller.store.path, vault))\n+    assert dict(reopened.load().preferences.defaults)[capability] == choice\n+    with pytest.raises(ProviderError, match='LOCAL ONLY'):\n+        reopened.task(capability)\n+    with pytest.raises(ProviderError):\n+        ProviderRequest(capability, 'Generic text must not replace a typed audio request')\n+    reopened.save(ProviderPreferences('APPROVED_REMOTE', (choice,), ((capability, choice),)),\n+                  expected_token=snapshot.token)\n+    again = ProviderPreferenceStore(controller.root, ProfileStore(controller.store.path, vault))\n+    selected, policy = again.task(capability)\n+    assert selected == profile and policy.allowed == (choice,)\n+    assert policy.mode == 'APPROVED_REMOTE' and policy.explicit_override is False\n+    assert not transport.calls and vault.reads == 0\n+    assert not (controller.root / 'api-operations.sqlite').exists()\n+    controller.store.remove(profile.id)\n+    with pytest.raises(ProviderError, match='changed or was removed'):\n+        again.task(capability)\n+    assert not transport.calls and vault.reads == 0\n+    assert not (controller.root / 'api-task-reviews').exists()"
+          }
+        ]
+      },
+      {
+        "commit": "11fb080d1930e5257a342fba946d72d59bcd26a0",
+        "parent": "38f2db3654683dd94751fa60ed10b58fbc6f3f67",
+        "files": [
+          {
+            "path": "carr-library/scripts/ci_check.py",
+            "blob": "15705b34d54737927de6ac29a02e25566908b3bd",
+            "additions": 1,
+            "deletions": 0,
+            "patch": "@@ -43,6 +43,7 @@\n     'tests/e2e/test_res14_profile_restore.py',\n     'tests/loopback/test_translation_local_adapter.py',\n     'tests/loopback/test_translation_qwen_adapter.py',\n+    'tests/loopback/test_res12_qwen_versioned_backup.py',\n     'tests/packaging/test_local_model_setup.py',\n     'tests/packaging/test_local_translation_setup.py',\n     'tests/security/test_update_https.py',"
+          },
+          {
+            "path": "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+            "blob": "3262eef8da5855cfa4ad8298024e6d83e8432591",
+            "additions": 13,
+            "deletions": 2,
+            "patch": "@@ -57,18 +57,26 @@ def __init__(self):\n             self.decisions = {}\n             self.rows = list(review['conflicts']) + list(review['blockers'])\n             self.conflicts = {row['id'] for row in review['conflicts']}\n+            # Native MSAA naming uses the preceding StaticText sibling. Create\n+            # each label before its control; sizer order and SetName alone do\n+            # not establish that relationship for Windows Choice/ListBox.\n+            self.summary_label = wx.StaticText(self, label=tr('Merge summary'))\n             self.summary = wx.TextCtrl(self, value=summary_text(review, tr),\n                 style=wx.TE_MULTILINE | wx.TE_READONLY | wx.HSCROLL)\n             self.summary.SetName(tr('Merge summary'))\n+            self.inventory_label = wx.StaticText(self, label=tr('Conflicts and immutable blockers'))\n             self.inventory = wx.ListBox(self, choices=[\n                 display_label(row, tr) if row['id'] in self.conflicts else tr('Blocked: {label}', label=display_label(row, tr))\n                 for row in self.rows])\n             self.inventory.SetName(tr('Conflicts and immutable blockers'))\n+            self.details_label = wx.StaticText(self, label=tr('Conflict details'))\n             self.details = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.HSCROLL)\n             self.details.SetName(tr('Conflict details'))\n+            self.choice_label = wx.StaticText(self, label=tr('Version to retain in the merged library'))\n             self.choice = wx.Choice(self, choices=[tr('Unresolved'), tr('Use first backup'), tr('Use second backup')])\n             self.choice.SetName(tr('Version to retain in the merged library'))\n             self.choice.SetSelection(0)\n+            self.status_label = wx.StaticText(self, label=tr('Merge decisions'))\n             self.status = wx.TextCtrl(self, style=wx.TE_READONLY)\n             self.status.SetName(tr('Merge decisions'))\n             self.merge = wx.Button(self, wx.ID_OK, tr('Merge into new library (&M)'))\n@@ -81,8 +89,11 @@ def __init__(self):\n             self.choice.Bind(wx.EVT_CHOICE, self.changed)\n             self.merge.Bind(wx.EVT_BUTTON, self.accept)\n             layout = wx.BoxSizer(wx.VERTICAL)\n-            for control, proportion in ((self.summary, 2), (self.inventory, 1), (self.details, 2),\n-                                        (self.choice, 0), (self.status, 0)):\n+            for label, control, proportion in (\n+                    (self.summary_label, self.summary, 2), (self.inventory_label, self.inventory, 1),\n+                    (self.details_label, self.details, 2), (self.choice_label, self.choice, 0),\n+                    (self.status_label, self.status, 0)):\n+                layout.Add(label, 0, wx.EXPAND | wx.ALL, 3)\n                 layout.Add(control, proportion, wx.EXPAND | wx.ALL, 8)\n             buttons = wx.BoxSizer(wx.HORIZONTAL)\n             buttons.Add(self.merge, 0, wx.ALL, 8)"
+          },
+          {
+            "path": "carr-library/tests/loopback/test_res12_qwen_versioned_backup.py",
+            "blob": "9d205e5fd010165927d83809f9b1cf066baa1921",
+            "additions": 2,
+            "deletions": 2,
+            "patch": "@@ -39,8 +39,8 @@ def submit():\n     with monkeypatch.context() as legacy:\n         legacy.setattr(service_module, 'QWEN_SCHEMA', state_module.QWEN_LEGACY_SCHEMA)\n         legacy.setattr(service_module, 'profile_splitter',\n-                       lambda provider, **kwargs: state_module.profile_splitter(\n-                           provider, schema=state_module.QWEN_LEGACY_SCHEMA))\n+                       lambda provider, model=None, **kwargs: state_module.profile_splitter(\n+                           provider, model, schema=state_module.QWEN_LEGACY_SCHEMA))\n         old_complete, old_paused = submit(), submit()\n     new_complete, new_paused = submit(), submit()\n     complete_ids = (old_complete, new_complete)"
+          },
+          {
+            "path": "carr-library/tests/ui/native_res14_provider_translation_smoke.py",
+            "blob": "85c4afc0bb0d27eb7d8362c50622d803b6a4eea3",
+            "additions": 20,
+            "deletions": 14,
+            "patch": "@@ -142,6 +142,22 @@ def nvda_probe_paths(report_path):\n     return folder, folder / 'profile', folder / 'nvda.log'\n \n \n+def read_native_derivative(capture, wx, simulator, foreground, actions,\n+                           control, expected, wait):\n+    \"\"\"Finish owned key edges before the next navigation event can be sent.\"\"\"\n+    if control.GetValue() != expected:\n+        raise AssertionError('The focused native derivative changed before review.')\n+    reader = capture.NativeReadAll(wx, simulator, foreground, actions, control, expected)\n+    completed = False\n+    try:\n+        # Reuse the qualified reader: Ctrl+Home and NVDA+Down each deliver one\n+        # key edge per event-loop turn, including every modifier release.\n+        yield from wait(reader, 'Native derivative read command and modifier release', 10)\n+        completed = True\n+    finally:\n+        reader.close(suppress_errors=not completed)\n+\n+\n def native_confirmation_button(rows, *, affirmative):\n     \"\"\"Resolve one owned enabled native button, never trust an ambiguous ID.\"\"\"\n     captions = {'Yes', '&Yes', 'Так', '&Так'} if affirmative else {'No', '&No', 'Ні', '&Ні'}\n@@ -511,16 +527,6 @@ def matches():\n             'events': [{'sequence': row['sequence'], 'text': row['text'],\n                         'focus': row['focus']} for row in observed]})\n \n-    def read_focused_line():\n-        checked('NVDA review stays in owned foreground', bool(owned_foreground()))\n-        if not simulator.KeyDown(wx.WXK_INSERT):\n-            raise RuntimeError('NVDA Insert modifier was rejected.')\n-        try:\n-            press(wx.WXK_UP)\n-        finally:\n-            simulator.KeyUp(wx.WXK_INSERT)\n-        actions.append({'nvda': 'Insert+Up current line'})\n-\n     menu_state = {}\n     def observe_menu_open(event):\n         if native_menu_matches(event.GetMenu(), menu_state.get('command_ids', ())):\n@@ -804,9 +810,9 @@ def sequence():\n             checked('Original remains unchanged', library.assets.resolve(imported['asset']).read_bytes() == original_bytes)\n             before = mark()\n             yield from focus(result, 'Accepted derivative')\n-            press(wx.WXK_HOME, wx.MOD_CONTROL)\n             if nvda_events is not None:\n-                read_focused_line()\n+                yield from read_native_derivative(capture, wx, simulator, foreground,\n+                                                  actions, result, DERIVATIVE, wait)\n             yield from speech_since(before, [DERIVATIVE], 'actual accepted derivative')\n             ledger, = service.gateway.ledger.report(identity)\n             checked('Local task has one settled zero-cost record', ledger['state'] == 'complete' and ledger['estimate_micros'] == 0)\n@@ -876,9 +882,9 @@ def sequence():\n                 if wanted_title == 'Translation':\n                     before = mark()\n                     yield from focus(result, 'Restored accepted derivative')\n-                    press(wx.WXK_HOME, wx.MOD_CONTROL)\n                     if nvda_events is not None:\n-                        read_focused_line()\n+                        yield from read_native_derivative(capture, wx, simulator, foreground,\n+                                                          actions, result, DERIVATIVE, wait)\n                     yield from speech_since(before, [DERIVATIVE], 'restored accepted derivative')\n                 else:\n                     yield from activate(control(dialog, 'T&ranslate / resume'), 'Attempt historical queued resume')"
+          },
+          {
+            "path": "carr-library/tests/ui/test_backup_merge_dialog.py",
+            "blob": "99890a1e31e011518be09ebea9688c01601c7c33",
+            "additions": 7,
+            "deletions": 1,
+            "patch": "@@ -54,7 +54,7 @@ def __init__(self, *args, **kwargs):\n             super().__init__(*args, **kwargs)\n             wx.questions.append(self)\n         def ShowModal(self): return wx.ID_NO\n-    for name in ('Dialog', 'BoxSizer', 'TextCtrl', 'ListBox', 'Button', 'Choice'):\n+    for name in ('Dialog', 'BoxSizer', 'StaticText', 'TextCtrl', 'ListBox', 'Button', 'Choice'):\n         setattr(wx, name, Widget)\n     wx.MessageDialog = Question\n     monkeypatch.setitem(sys.modules, 'wx', wx)\n@@ -88,6 +88,12 @@ def test_real_review_dialog_uses_native_controls_unresolved_and_default_cancel(f\n     tr = ui.translator(frame)\n     assert dialog.summary.name == tr('Merge summary')\n     assert dialog.choice.name == tr('Version to retain in the merged library')\n+    for name, caption in (('summary', 'Merge summary'), ('inventory', 'Conflicts and immutable blockers'),\n+                          ('details', 'Conflict details'), ('choice', 'Version to retain in the merged library'),\n+                          ('status', 'Merge decisions')):\n+        control, label = getattr(dialog, name), getattr(dialog, name + '_label')\n+        assert label.parent is dialog and label.options['label'] == tr(caption) == control.name\n+        assert wx.widgets[wx.widgets.index(control) - 1] is label\n     assert dialog.inventory.items[0].startswith(tr('Research note') + ': Research')\n     assert 'Original source' in dialog.inventory.items[0]\n     assert 'Immutable source Ω' in dialog.inventory.items[0]"
+          },
+          {
+            "path": "carr-library/tests/ui/test_res14_provider_probe_receipt.py",
+            "blob": "58ceab7fc7f5856f0a1b90c2e5c6059fbbdbe4df",
+            "additions": 105,
+            "deletions": 0,
+            "patch": "@@ -136,6 +136,111 @@ def launch(root, profile, log, synth, *, ui_language):\n     assert not list(portable.iterdir())\n \n \n+@pytest.fixture\n+def native_review(probe):\n+    class Text:\n+        value = probe.DERIVATIVE\n+\n+        def GetValue(self):\n+            return self.value\n+\n+        def GetHandle(self):\n+            return 0x100000001\n+\n+        def IsEditable(self):\n+            return False\n+\n+        def GetInsertionPoint(self):\n+            return 0\n+\n+    control, actions, calls = Text(), [], []\n+    owner = SimpleNamespace(GetHandle=lambda: 0x200000001)\n+    state = SimpleNamespace(focus=control, held=set(), turn=0, navigation_turn=-1)\n+    wx = SimpleNamespace(TextCtrl=Text, Window=SimpleNamespace(FindFocus=lambda: state.focus),\n+        GetTopLevelParent=lambda _focus: owner,\n+        WXK_CONTROL=1, WXK_HOME=2, WXK_INSERT=3, WXK_DOWN=4)\n+\n+    def down(key):\n+        calls.append(('down', key, state.turn))\n+        state.held.add(key)\n+        if key in (wx.WXK_HOME, wx.WXK_DOWN):\n+            state.navigation_turn = state.turn\n+        return True\n+\n+    def up(key):\n+        calls.append(('up', key, state.turn))\n+        # The real failing trace reported NVDA+Tab instead of plain Tab.\n+        # Model the pinned NVDA reinjection window refusing an early release.\n+        if key not in (wx.WXK_CONTROL, wx.WXK_INSERT) or state.turn != state.navigation_turn:\n+            state.held.discard(key)\n+        return True\n+\n+    def wait(predicate, label, timeout):\n+        yield predicate, label, timeout\n+\n+    simulator = SimpleNamespace(KeyDown=down, KeyUp=up)\n+    driver = probe.read_native_derivative(probe.nvda_source_helper(), wx, simulator,\n+        owner.GetHandle, actions, control, probe.DERIVATIVE, wait)\n+    return SimpleNamespace(driver=driver, state=state, actions=actions,\n+                           calls=calls, control=control)\n+\n+\n+def test_native_derivative_navigation_waits_for_every_modifier_release(native_review):\n+    f = native_review\n+    predicate, label, timeout = next(f.driver)\n+    assert timeout == 10 and 'modifier release' in label\n+    for turn in range(8):\n+        f.state.turn = turn\n+        assert predicate() is False\n+    f.state.turn += 1\n+    assert predicate() is True\n+    with pytest.raises(StopIteration):\n+        next(f.driver)\n+    assert [(edge, key) for edge, key, _ in f.calls] == [\n+        ('down', 1), ('down', 2), ('up', 2), ('up', 1),\n+        ('down', 3), ('down', 4), ('up', 4), ('up', 3)]\n+    assert len({turn for _, _, turn in f.calls}) == 8\n+    assert not f.state.held\n+    assert all(row['wx_accepted'] and not row['cleanup'] for row in f.actions)\n+\n+\n+@pytest.mark.parametrize('edges', [1, 2, 5, 6])\n+def test_interrupted_derivative_review_releases_only_its_attempted_keys(native_review, edges):\n+    f = native_review\n+    predicate, _, _ = next(f.driver)\n+    for turn in range(edges):\n+        f.state.turn = turn\n+        assert predicate() is False\n+    held = set(f.state.held)\n+    f.state.turn += 1\n+    f.driver.close()\n+    cleanup = [row for row in f.actions if row['cleanup']]\n+    assert {row['key'] for row in cleanup} == held\n+    assert all(row['event'] == 'key_up' and row['wx_accepted'] for row in cleanup)\n+    assert not f.state.held\n+\n+\n+def test_changed_derivative_refuses_review_before_any_key(native_review):\n+    f = native_review\n+    f.control.value += ' changed'\n+    with pytest.raises(AssertionError, match='changed before review'):\n+        next(f.driver)\n+    assert f.calls == []\n+\n+\n+def test_derivative_review_loses_focus_without_sending_the_next_key(native_review):\n+    f = native_review\n+    predicate, _, _ = next(f.driver)\n+    assert predicate() is False\n+    f.state.focus = object()\n+    f.state.turn += 1\n+    with pytest.raises(RuntimeError, match='immutable control'):\n+        predicate()\n+    f.driver.close()\n+    assert [(edge, key) for edge, key, _ in f.calls] == [('down', 1), ('up', 1)]\n+    assert not f.state.held\n+\n+\n def test_nvda_profile_evidence_must_be_fresh_before_launch(probe, tmp_path):\n     folder = tmp_path / 'result-nvda'\n     folder.mkdir()"
+          }
+        ]
+      }
+    ],
+    "analysis": {
+      "production_changes": [
+        {
+          "path": "carr-library/src/carr_library/provider_preferences.py",
+          "effect": "Admit existing AUDIO_CAPABILITIES in saved task defaults; no request, gateway, transport, engine or backup change."
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+          "effect": "Create and lay out preceding StaticText labels for five existing controls; no merge decision, snapshot, conflict or publication behavior change."
+        }
+      ],
+      "qualification_changes": [
+        "One exact additional loopback suite in ci_check allowlist; NETWORK_POLICY source is unchanged.",
+        "Qwen versioned-backup expectation update, native confirmation observer/tests, and merge-dialog control tests."
+      ],
+      "unchanged_graph_boundary": [
+        "qualify_public_neural_graph.py and every restoration guard",
+        "qualify_public_piper_graph.py",
+        "ASR worker/runtime, retained completion parser and state",
+        "OCR admission/replay",
+        "Qwen provider protocol, translation storage/export and permission checks",
+        "Piper synthesis and actual encoded outputs",
+        "library_backup and SyncService restore/validation/locking",
+        "backup_merge and backup_merge_history",
+        "providers.py, provider_stt.py, provider_audio.py and DirectTransport",
+        "dependency/model/native-runtime pins"
+      ],
+      "conclusion": "Actual graph evidence on dada applies to unchanged graph execution paths at11fb. Preference/UI and changed qualification behavior still require their own source/native gates; this projection is not a native acceptance claim."
+    }
+  },
+  "linux": {
+    "status": "PASS",
+    "job_id": 148400703678,
+    "artifact_id": 16300067520,
+    "artifact_sha256": "20a03e53df10c77c0314b4b18aba583c845705c3db1e8ccb5158445ceb7c9345",
+    "source_contract_passed": 44,
+    "actual_graph_cases": [
+      {
+        "route": "direct",
+        "actual_asr_inputs": 2,
+        "actual_asr_exports": 8,
+        "asr_storage": {
+          "job_id": "7127bedcf92c45afb78aaae1aca33dcc",
+          "definition_sha256": "9000dee7a4c4b0641cc9bbae5ce42e428960aacfee25dae4d3d6c62852d374fa",
+          "retained_inputs": [
+            {
+              "index": 0,
+              "path": "inputs/root-0/chapter-000001.wav",
+              "bytes": 333622,
+              "sha256": "6a5186698d5ced2824ae2c91d7a94c3e9db524dba62198b0a5a6de08f0305b27"
+            },
+            {
+              "index": 1,
+              "path": "inputs/root-0/chapter-000002.wav",
+              "bytes": 441734,
+              "sha256": "0d4bb1ba7dd3bacc61154268115ae1f8e749bd313b7fd974d99dba50f181ca47"
+            }
+          ],
+          "completion_before": {
+            "protocol": "supplied-whisper-v43-hardened-1",
+            "run_id": "1a3c026ab00d49f9a4560f5de7730cba",
+            "completion_sha256": "2fddfa3f34ebfa99b94c4ca2f0d9d5451bb195f9b89870afe800d5d0396f6870",
+            "job_config_sha256": "03cf14e6d76908993cfc4df28247f719342917a5d9b59ecc60bc7ad5643eb0ea",
+            "runtime_manifest_sha256": "c86313977fa699c95b20b3e31ff3b4e2a0ffe3cb527bc2643683a6d6373634ca",
+            "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+            "input_count": 2,
+            "output_count": 8,
+            "output_settings": {
+              "output_mode": "separate",
+              "include_headers": false,
+              "output_txt": true,
+              "output_srt": true,
+              "output_vtt": true,
+              "output_json": true
+            }
+          },
+          "completion_after": {
+            "protocol": "supplied-whisper-v43-hardened-1",
+            "run_id": "1a3c026ab00d49f9a4560f5de7730cba",
+            "completion_sha256": "2fddfa3f34ebfa99b94c4ca2f0d9d5451bb195f9b89870afe800d5d0396f6870",
+            "job_config_sha256": "03cf14e6d76908993cfc4df28247f719342917a5d9b59ecc60bc7ad5643eb0ea",
+            "runtime_manifest_sha256": "c86313977fa699c95b20b3e31ff3b4e2a0ffe3cb527bc2643683a6d6373634ca",
+            "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+            "input_count": 2,
+            "output_count": 8,
+            "output_settings": {
+              "include_headers": false,
+              "output_json": true,
+              "output_mode": "separate",
+              "output_srt": true,
+              "output_txt": true,
+              "output_vtt": true
+            }
+          },
+          "outputs_before": [
+            {
+              "format": "json",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.json",
+              "bytes": 568,
+              "sha256": "86dc97f27ba0fa24067a4174b07e349f8f60f09d09b125b6db3ed890ca88b2d4"
+            },
+            {
+              "format": "json",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.json",
+              "bytes": 547,
+              "sha256": "fb85df4d28aac3739b4d3beeae765f40c41105018a34ec225b413145f059a162"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.srt",
+              "bytes": 128,
+              "sha256": "3be80b87701ba593fb402009f04d08a3b73140a397944db0bf21799077fe95dd"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.srt",
+              "bytes": 124,
+              "sha256": "87ac29a4be6f24fa13c2f4c1e7b77508171d0ba923922ea6ba1ed507b56df791"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.txt",
+              "bytes": 96,
+              "sha256": "f7a95044faeb783b6cf6712849067eddcecf624da7565cf7af5a2c97e7beb154"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.txt",
+              "bytes": 92,
+              "sha256": "aefc95b528d1f07b4d3fcd1c69043e61ce8d0e97916562aeb5ebe721d63ee469"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.vtt",
+              "bytes": 136,
+              "sha256": "f9090e87a32c5a9939a7ebcb0692b2ae273d8c68c3ac2a3a1068d02b7568af3a"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.vtt",
+              "bytes": 132,
+              "sha256": "2ecca28e81651f177b87a27409eb64fc75ca8406153be20a9ad5739fcf15b699"
+            }
+          ],
+          "outputs_after": [
+            {
+              "format": "json",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.json",
+              "bytes": 568,
+              "sha256": "86dc97f27ba0fa24067a4174b07e349f8f60f09d09b125b6db3ed890ca88b2d4"
+            },
+            {
+              "format": "json",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.json",
+              "bytes": 547,
+              "sha256": "fb85df4d28aac3739b4d3beeae765f40c41105018a34ec225b413145f059a162"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.srt",
+              "bytes": 128,
+              "sha256": "3be80b87701ba593fb402009f04d08a3b73140a397944db0bf21799077fe95dd"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.srt",
+              "bytes": 124,
+              "sha256": "87ac29a4be6f24fa13c2f4c1e7b77508171d0ba923922ea6ba1ed507b56df791"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.txt",
+              "bytes": 96,
+              "sha256": "f7a95044faeb783b6cf6712849067eddcecf624da7565cf7af5a2c97e7beb154"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.txt",
+              "bytes": 92,
+              "sha256": "aefc95b528d1f07b4d3fcd1c69043e61ce8d0e97916562aeb5ebe721d63ee469"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.vtt",
+              "bytes": 136,
+              "sha256": "f9090e87a32c5a9939a7ebcb0692b2ae273d8c68c3ac2a3a1068d02b7568af3a"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.vtt",
+              "bytes": 132,
+              "sha256": "2ecca28e81651f177b87a27409eb64fc75ca8406153be20a9ad5739fcf15b699"
+            }
+          ],
+          "before_runtime_current_verified": true,
+          "after_runtime_current_verified": false,
+          "restored_historical": true,
+          "private_supplied_worker": "NOT_RUN"
+        },
+        "asr_manifest_sha256": "c86313977fa699c95b20b3e31ff3b4e2a0ffe3cb527bc2643683a6d6373634ca",
+        "asr_model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+        "actual_translation_calls": 3,
+        "translation_direction": "en-uk",
+        "qwen_server_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+        "qwen_model_revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
+        "exact_translation_export": {
+          "bilingual.txt": "7493fb89fffaac39207c3ff9a2eb6b10fe1cfc876de8e089ea6bf554de864f0a",
+          "original.txt": "884710d7743db590e625d4c503da97d31bc9ffcf997e857b99230dbe246aa947",
+          "structured-translation.json": "8213a9f4a2cf26cc856773d78b6a13d97068a47a1cd6fe55e4dfc342517d31f2",
+          "structured-bilingual.html": "ec42f82098a3a6ad4de8d8ed6af0adf932e7cbd5989183246bb7b596a82fa8a6",
+          "translated.txt": "32c17e76c192df52b157cbd68feabc8ab8c6f9e008cb44abcafbe64baa7d2f13",
+          "translation-provenance.json": "b1ddc84c77e662c8b37f355d5814a47ee46a3e94abc0c5ac6f67526a788752da",
+          "translation.narration.json": "0098d88e5bb81b0b1766f20174d414b5251237d55bb22ac0fd0e1faebbc2a443"
+        },
+        "exact_restored_translation_export": {
+          "bilingual.txt": "7493fb89fffaac39207c3ff9a2eb6b10fe1cfc876de8e089ea6bf554de864f0a",
+          "original.txt": "884710d7743db590e625d4c503da97d31bc9ffcf997e857b99230dbe246aa947",
+          "structured-translation.json": "8213a9f4a2cf26cc856773d78b6a13d97068a47a1cd6fe55e4dfc342517d31f2",
+          "structured-bilingual.html": "ec42f82098a3a6ad4de8d8ed6af0adf932e7cbd5989183246bb7b596a82fa8a6",
+          "translated.txt": "32c17e76c192df52b157cbd68feabc8ab8c6f9e008cb44abcafbe64baa7d2f13",
+          "translation-provenance.json": "b0914bbdc4a7a1a3e62e0ae1e98c310bf8a09a2a838857009a83053600c3ebcd",
+          "translation.narration.json": "0098d88e5bb81b0b1766f20174d414b5251237d55bb22ac0fd0e1faebbc2a443"
+        },
+        "restored_translation_authority": "checkpoint-only; provider execution not transferred",
+        "actual_piper_calls": 2,
+        "actual_restore_process_exit": 73,
+        "plain_restore_crash_boundary": "claim",
+        "restore_neural_guards": {
+          "crash": {
+            "attempts": [],
+            "boundary": "claim",
+            "guards": [
+              "asr-runtime-review",
+              "asr-worker",
+              "provider-post",
+              "provider-get",
+              "piper-synthesis",
+              "ocr-worker",
+              "owned-child-start",
+              "subprocess-popen"
+            ],
+            "phase": "crash-child",
+            "pid": 4799,
+            "status": "CRASH_BOUNDARY_REACHED"
+          },
+          "completed": [
+            {
+              "phase": "direct-restore",
+              "pid": 4658,
+              "status": "PASS",
+              "guards": [
+                "asr-runtime-review",
+                "asr-worker",
+                "provider-post",
+                "provider-get",
+                "piper-synthesis",
+                "ocr-worker",
+                "owned-child-start",
+                "subprocess-popen"
+              ],
+              "attempts": []
+            }
+          ]
+        },
+        "protected_decoder_process_death": "NOT_RUN",
+        "restored_asr_launches": 0,
+        "restored_translation_calls": 0,
+        "restored_piper_calls": 0,
+        "old_root_detached": true,
+        "moved_permissions_refused": true,
+        "private_supplied_worker": "NOT_RUN",
+        "language_quality": "NOT_RUN",
+        "native_nvda": "NOT_RUN",
+        "physical_power_cut": "NOT_RUN"
+      },
+      {
+        "route": "protected",
+        "actual_asr_inputs": 2,
+        "actual_asr_exports": 8,
+        "asr_storage": {
+          "job_id": "72f424e2132248d99714ea9759574a37",
+          "definition_sha256": "43aec62a8a29cb19b2f566a762807ed8bfbc426054c678000453d563e0e5b3ea",
+          "retained_inputs": [
+            {
+              "index": 0,
+              "path": "inputs/root-0/chapter-000001.wav",
+              "bytes": 340310,
+              "sha256": "48f7b2ecdbe9d5f51b816f403abd0edb094a7986574213a9bdee4e74941cfe64"
+            },
+            {
+              "index": 1,
+              "path": "inputs/root-0/chapter-000002.wav",
+              "bytes": 432818,
+              "sha256": "1eaa93888b5cde2ad3242b15a25c6f196bdd44fc2ff5129dc455d6cf838f329c"
+            }
+          ],
+          "completion_before": {
+            "protocol": "supplied-whisper-v43-hardened-1",
+            "run_id": "471e64da1d934715bb02e6487167c151",
+            "completion_sha256": "f130b2c25488f17479744231389e513f0370d9f5389f910158c62144573de833",
+            "job_config_sha256": "8d0a673ec5baa76553c97c0ca138b0b77e5494f9bcdef830d6d20c51d6ab6713",
+            "runtime_manifest_sha256": "c86313977fa699c95b20b3e31ff3b4e2a0ffe3cb527bc2643683a6d6373634ca",
+            "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+            "input_count": 2,
+            "output_count": 8,
+            "output_settings": {
+              "output_mode": "separate",
+              "include_headers": false,
+              "output_txt": true,
+              "output_srt": true,
+              "output_vtt": true,
+              "output_json": true
+            }
+          },
+          "completion_after": {
+            "protocol": "supplied-whisper-v43-hardened-1",
+            "run_id": "471e64da1d934715bb02e6487167c151",
+            "completion_sha256": "f130b2c25488f17479744231389e513f0370d9f5389f910158c62144573de833",
+            "job_config_sha256": "8d0a673ec5baa76553c97c0ca138b0b77e5494f9bcdef830d6d20c51d6ab6713",
+            "runtime_manifest_sha256": "c86313977fa699c95b20b3e31ff3b4e2a0ffe3cb527bc2643683a6d6373634ca",
+            "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+            "input_count": 2,
+            "output_count": 8,
+            "output_settings": {
+              "include_headers": false,
+              "output_json": true,
+              "output_mode": "separate",
+              "output_srt": true,
+              "output_txt": true,
+              "output_vtt": true
+            }
+          },
+          "outputs_before": [
+            {
+              "format": "json",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.json",
+              "bytes": 551,
+              "sha256": "d11493d74a7bc43b81929fa5ca57db4ba9ecedeab75ef5520d47f85e1f6027b8"
+            },
+            {
+              "format": "json",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.json",
+              "bytes": 549,
+              "sha256": "ed0c1ebdb16afb3e5072aafa0cbb933f77a45426940a19fcedb4ab800974fd3f"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.srt",
+              "bytes": 128,
+              "sha256": "a78959c0b795da6b85718964ff38448f3ad1fd92e92f78f82add450451d69069"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.srt",
+              "bytes": 124,
+              "sha256": "288c65eddef324a9ebd4878afbbfda7da731479e295dfb4aba38a424a1ee8dac"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.txt",
+              "bytes": 96,
+              "sha256": "6f522ceea48a286679e248bca11b82a4a31d008ea8c01d52b4314a0781b4fece"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.txt",
+              "bytes": 92,
+              "sha256": "aefc95b528d1f07b4d3fcd1c69043e61ce8d0e97916562aeb5ebe721d63ee469"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.vtt",
+              "bytes": 136,
+              "sha256": "892975102da0fdec69278a6e92682f15b04895886240f239e9ed422fbe4bdc97"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.vtt",
+              "bytes": 132,
+              "sha256": "ca35cc39c9b377792ee958e8e3f5899e49f5b73e95551bcf84c6be1742e3eb97"
+            }
+          ],
+          "outputs_after": [
+            {
+              "format": "json",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.json",
+              "bytes": 551,
+              "sha256": "d11493d74a7bc43b81929fa5ca57db4ba9ecedeab75ef5520d47f85e1f6027b8"
+            },
+            {
+              "format": "json",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.json",
+              "bytes": 549,
+              "sha256": "ed0c1ebdb16afb3e5072aafa0cbb933f77a45426940a19fcedb4ab800974fd3f"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.srt",
+              "bytes": 128,
+              "sha256": "a78959c0b795da6b85718964ff38448f3ad1fd92e92f78f82add450451d69069"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.srt",
+              "bytes": 124,
+              "sha256": "288c65eddef324a9ebd4878afbbfda7da731479e295dfb4aba38a424a1ee8dac"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.txt",
+              "bytes": 96,
+              "sha256": "6f522ceea48a286679e248bca11b82a4a31d008ea8c01d52b4314a0781b4fece"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.txt",
+              "bytes": 92,
+              "sha256": "aefc95b528d1f07b4d3fcd1c69043e61ce8d0e97916562aeb5ebe721d63ee469"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.vtt",
+              "bytes": 136,
+              "sha256": "892975102da0fdec69278a6e92682f15b04895886240f239e9ed422fbe4bdc97"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.vtt",
+              "bytes": 132,
+              "sha256": "ca35cc39c9b377792ee958e8e3f5899e49f5b73e95551bcf84c6be1742e3eb97"
+            }
+          ],
+          "before_runtime_current_verified": true,
+          "after_runtime_current_verified": false,
+          "restored_historical": true,
+          "private_supplied_worker": "NOT_RUN"
+        },
+        "asr_manifest_sha256": "c86313977fa699c95b20b3e31ff3b4e2a0ffe3cb527bc2643683a6d6373634ca",
+        "asr_model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+        "actual_translation_calls": 3,
+        "translation_direction": "uk-en",
+        "qwen_server_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+        "qwen_model_revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
+        "exact_translation_export": {
+          "bilingual.txt": "8c7d7668cc06257c320b4b751d2839a9aa2eff4978c7e419817e630377e29510",
+          "original.txt": "907b8f6670047aa757235c10645eb749060233d6adfcff8926a0de1f06693c70",
+          "structured-translation.json": "026f84c3768a4f1f6261bed5bdd5e60c7f4a6685b8b1949506c0b2e1dc859690",
+          "structured-bilingual.html": "7f4a18a499dc41c8f77e79e11df46ffa2157989a24cfa4113856a0391e19793f",
+          "translated.txt": "867a24519a32a181b16da2f172d528899496eadfe479a1ceab1df791f99f5781",
+          "translation-provenance.json": "b835ee86820fa728f073694a6aa3dbb1a92362da6e0d7386b087fc1e61c248de",
+          "translation.narration.json": "2b97c8c099a14fda1d94eeb2441af6bad02e7a7b3a26306aafdfdca9d55028d6"
+        },
+        "exact_restored_translation_export": {
+          "bilingual.txt": "8c7d7668cc06257c320b4b751d2839a9aa2eff4978c7e419817e630377e29510",
+          "original.txt": "907b8f6670047aa757235c10645eb749060233d6adfcff8926a0de1f06693c70",
+          "structured-translation.json": "026f84c3768a4f1f6261bed5bdd5e60c7f4a6685b8b1949506c0b2e1dc859690",
+          "structured-bilingual.html": "7f4a18a499dc41c8f77e79e11df46ffa2157989a24cfa4113856a0391e19793f",
+          "translated.txt": "867a24519a32a181b16da2f172d528899496eadfe479a1ceab1df791f99f5781",
+          "translation-provenance.json": "4cf69a3e2f5a15e1ceec7aa8a08bcc43e7d76ea47ef8290953459951b5cfd85f",
+          "translation.narration.json": "2b97c8c099a14fda1d94eeb2441af6bad02e7a7b3a26306aafdfdca9d55028d6"
+        },
+        "restored_translation_authority": "checkpoint-only; provider execution not transferred",
+        "actual_piper_calls": 2,
+        "actual_restore_process_exit": 73,
+        "plain_restore_crash_boundary": "database",
+        "restore_neural_guards": {
+          "crash": {
+            "attempts": [],
+            "boundary": "database",
+            "guards": [
+              "asr-runtime-review",
+              "asr-worker",
+              "provider-post",
+              "provider-get",
+              "piper-synthesis",
+              "ocr-worker",
+              "owned-child-start",
+              "subprocess-popen"
+            ],
+            "phase": "crash-child",
+            "pid": 4963,
+            "status": "CRASH_BOUNDARY_REACHED"
+          },
+          "completed": [
+            {
+              "phase": "protected-restore",
+              "pid": 4658,
+              "status": "PASS",
+              "guards": [
+                "asr-runtime-review",
+                "asr-worker",
+                "provider-post",
+                "provider-get",
+                "piper-synthesis",
+                "ocr-worker",
+                "owned-child-start",
+                "subprocess-popen"
+              ],
+              "attempts": []
+            }
+          ]
+        },
+        "protected_decoder_process_death": "NOT_RUN",
+        "restored_asr_launches": 0,
+        "restored_translation_calls": 0,
+        "restored_piper_calls": 0,
+        "old_root_detached": true,
+        "moved_permissions_refused": true,
+        "private_supplied_worker": "NOT_RUN",
+        "language_quality": "NOT_RUN",
+        "native_nvda": "NOT_RUN",
+        "physical_power_cut": "NOT_RUN"
+      },
+      {
+        "route": "direct",
+        "actual_asr_inputs": 2,
+        "actual_asr_exports": 8,
+        "asr_storage": {
+          "job_id": "324da056bbac4d45a196de9a1aea6938",
+          "definition_sha256": "d126f91ab8e91af3d4388af3a2af1eae90a2e410e46209bfb177529a69e790c0",
+          "retained_inputs": [
+            {
+              "index": 0,
+              "path": "inputs/root-0/chapter-000001.wav",
+              "bytes": 348110,
+              "sha256": "18d4bed01df9f89618f9ecfddeef247b914968f8d3c25e582369d5eee7690de2"
+            },
+            {
+              "index": 1,
+              "path": "inputs/root-0/chapter-000002.wav",
+              "bytes": 431702,
+              "sha256": "3646d5c0d4668176e9b369c8cc5a26a321da584a1e65f5dc3a883bb811079872"
+            }
+          ],
+          "completion_before": {
+            "protocol": "supplied-whisper-v43-hardened-1",
+            "run_id": "1538070e58464a19bc26874689115fed",
+            "completion_sha256": "79a6301d83b4abbfcb1e307534f03c416495aaf5c2f2f66e6473edf8e6283ee3",
+            "job_config_sha256": "cf607ce0948d41fb7a8bbd3a5bac8d710d9130d4213544f8070af7714e83e907",
+            "runtime_manifest_sha256": "c86313977fa699c95b20b3e31ff3b4e2a0ffe3cb527bc2643683a6d6373634ca",
+            "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+            "input_count": 2,
+            "output_count": 8,
+            "output_settings": {
+              "output_mode": "separate",
+              "include_headers": false,
+              "output_txt": true,
+              "output_srt": true,
+              "output_vtt": true,
+              "output_json": true
+            }
+          },
+          "completion_after": {
+            "protocol": "supplied-whisper-v43-hardened-1",
+            "run_id": "1538070e58464a19bc26874689115fed",
+            "completion_sha256": "79a6301d83b4abbfcb1e307534f03c416495aaf5c2f2f66e6473edf8e6283ee3",
+            "job_config_sha256": "cf607ce0948d41fb7a8bbd3a5bac8d710d9130d4213544f8070af7714e83e907",
+            "runtime_manifest_sha256": "c86313977fa699c95b20b3e31ff3b4e2a0ffe3cb527bc2643683a6d6373634ca",
+            "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+            "input_count": 2,
+            "output_count": 8,
+            "output_settings": {
+              "include_headers": false,
+              "output_json": true,
+              "output_mode": "separate",
+              "output_srt": true,
+              "output_txt": true,
+              "output_vtt": true
+            }
+          },
+          "outputs_before": [
+            {
+              "format": "json",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.json",
+              "bytes": 557,
+              "sha256": "ce32d5c5fb242715e29d85f0321a0b57fc13bfed223c930be528a40399760b0b"
+            },
+            {
+              "format": "json",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.json",
+              "bytes": 549,
+              "sha256": "985b6a2b86720f856384fa8229938e450e0f746ed4cbc0293c07d9ae77e251ce"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.srt",
+              "bytes": 135,
+              "sha256": "6337d1ea64f0cbb0652fe524c81e789ea2f6c8b94a2adbb040e9ea8245352397"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.srt",
+              "bytes": 125,
+              "sha256": "33a8966146dc3ed3eabb3510d63c1188b3ae2e93347f397108cf750d48b27869"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.txt",
+              "bytes": 103,
+              "sha256": "367a9ae9852734853be9543046ec3a7b219308569c3df12e303cfbda058611f4"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.txt",
+              "bytes": 93,
+              "sha256": "629c9788a66a1151d000457b14fe1e4ed869d5f081b72d7ee69d4513dc80a1d2"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.vtt",
+              "bytes": 143,
+              "sha256": "d3073f22df621adeb1ad0eab63588bbaf828f07c7cf71518a3701d937c28808b"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.vtt",
+              "bytes": 133,
+              "sha256": "779bf2f34c11904dc4185acce9e423628cd21df1014906cb165c32f6ceb5d454"
+            }
+          ],
+          "outputs_after": [
+            {
+              "format": "json",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.json",
+              "bytes": 557,
+              "sha256": "ce32d5c5fb242715e29d85f0321a0b57fc13bfed223c930be528a40399760b0b"
+            },
+            {
+              "format": "json",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.json",
+              "bytes": 549,
+              "sha256": "985b6a2b86720f856384fa8229938e450e0f746ed4cbc0293c07d9ae77e251ce"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.srt",
+              "bytes": 135,
+              "sha256": "6337d1ea64f0cbb0652fe524c81e789ea2f6c8b94a2adbb040e9ea8245352397"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.srt",
+              "bytes": 125,
+              "sha256": "33a8966146dc3ed3eabb3510d63c1188b3ae2e93347f397108cf750d48b27869"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.txt",
+              "bytes": 103,
+              "sha256": "367a9ae9852734853be9543046ec3a7b219308569c3df12e303cfbda058611f4"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.txt",
+              "bytes": 93,
+              "sha256": "629c9788a66a1151d000457b14fe1e4ed869d5f081b72d7ee69d4513dc80a1d2"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.vtt",
+              "bytes": 143,
+              "sha256": "d3073f22df621adeb1ad0eab63588bbaf828f07c7cf71518a3701d937c28808b"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.vtt",
+              "bytes": 133,
+              "sha256": "779bf2f34c11904dc4185acce9e423628cd21df1014906cb165c32f6ceb5d454"
+            }
+          ],
+          "before_runtime_current_verified": true,
+          "after_runtime_current_verified": false,
+          "restored_historical": true,
+          "private_supplied_worker": "NOT_RUN"
+        },
+        "asr_manifest_sha256": "c86313977fa699c95b20b3e31ff3b4e2a0ffe3cb527bc2643683a6d6373634ca",
+        "asr_model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+        "actual_translation_calls": 3,
+        "translation_direction": "en-uk",
+        "qwen_server_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+        "qwen_model_revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
+        "exact_translation_export": {
+          "bilingual.txt": "7493fb89fffaac39207c3ff9a2eb6b10fe1cfc876de8e089ea6bf554de864f0a",
+          "original.txt": "884710d7743db590e625d4c503da97d31bc9ffcf997e857b99230dbe246aa947",
+          "structured-translation.json": "8b6d0b8e75c26bd4dc3ac941a4abd6cc2cef96b4cf1e7db478fd0deca73b5fb8",
+          "structured-bilingual.html": "ec42f82098a3a6ad4de8d8ed6af0adf932e7cbd5989183246bb7b596a82fa8a6",
+          "translated.txt": "32c17e76c192df52b157cbd68feabc8ab8c6f9e008cb44abcafbe64baa7d2f13",
+          "translation-provenance.json": "34156fe4f90502d97872612991c9d9af6d3d8a430d05012a1830aaa256f6798a",
+          "translation.narration.json": "0098d88e5bb81b0b1766f20174d414b5251237d55bb22ac0fd0e1faebbc2a443"
+        },
+        "exact_restored_translation_export": {
+          "bilingual.txt": "7493fb89fffaac39207c3ff9a2eb6b10fe1cfc876de8e089ea6bf554de864f0a",
+          "original.txt": "884710d7743db590e625d4c503da97d31bc9ffcf997e857b99230dbe246aa947",
+          "structured-translation.json": "8b6d0b8e75c26bd4dc3ac941a4abd6cc2cef96b4cf1e7db478fd0deca73b5fb8",
+          "structured-bilingual.html": "ec42f82098a3a6ad4de8d8ed6af0adf932e7cbd5989183246bb7b596a82fa8a6",
+          "translated.txt": "32c17e76c192df52b157cbd68feabc8ab8c6f9e008cb44abcafbe64baa7d2f13",
+          "translation-provenance.json": "fc42f52a97a1d5eaca94b650ebdddb707614352281540926ca23484f0c41beba",
+          "translation.narration.json": "0098d88e5bb81b0b1766f20174d414b5251237d55bb22ac0fd0e1faebbc2a443"
+        },
+        "restored_translation_authority": "checkpoint-only; provider execution not transferred",
+        "actual_piper_calls": 2,
+        "actual_restore_process_exit": 73,
+        "plain_restore_crash_boundary": "claim",
+        "restore_neural_guards": {
+          "crash": {
+            "attempts": [],
+            "boundary": "claim",
+            "guards": [
+              "asr-runtime-review",
+              "asr-worker",
+              "provider-post",
+              "provider-get",
+              "piper-synthesis",
+              "ocr-worker",
+              "owned-child-start",
+              "subprocess-popen"
+            ],
+            "phase": "crash-child",
+            "pid": 5206,
+            "status": "CRASH_BOUNDARY_REACHED"
+          },
+          "completed": [
+            {
+              "phase": "direct-restore",
+              "pid": 4658,
+              "status": "PASS",
+              "guards": [
+                "asr-runtime-review",
+                "asr-worker",
+                "provider-post",
+                "provider-get",
+                "piper-synthesis",
+                "ocr-worker",
+                "owned-child-start",
+                "subprocess-popen"
+              ],
+              "attempts": []
+            }
+          ]
+        },
+        "protected_decoder_process_death": "NOT_RUN",
+        "restored_asr_launches": 0,
+        "restored_translation_calls": 0,
+        "restored_piper_calls": 0,
+        "old_root_detached": true,
+        "moved_permissions_refused": true,
+        "private_supplied_worker": "NOT_RUN",
+        "language_quality": "NOT_RUN",
+        "native_nvda": "NOT_RUN",
+        "physical_power_cut": "NOT_RUN"
+      },
+      {
+        "route": "protected",
+        "actual_asr_inputs": 2,
+        "actual_asr_exports": 8,
+        "asr_storage": {
+          "job_id": "0c8130ca6ddf48258681699bde39a282",
+          "definition_sha256": "3283f33b15dccfd6e727a5c1254c3b48f3b46c7cfe2412df692cd69ffe3e4599",
+          "retained_inputs": [
+            {
+              "index": 0,
+              "path": "inputs/root-0/chapter-000001.wav",
+              "bytes": 342538,
+              "sha256": "4b1e42e360eb4795b922929c42b3446dbbe10dd7e1afdc5b72a3b0c6b7b8a027"
+            },
+            {
+              "index": 1,
+              "path": "inputs/root-0/chapter-000002.wav",
+              "bytes": 491890,
+              "sha256": "e145e57c3ebd6c8750cb0edeb0cdd1704da0cc945086064450a1e5c1febbaeb1"
+            }
+          ],
+          "completion_before": {
+            "protocol": "supplied-whisper-v43-hardened-1",
+            "run_id": "4367dd85dce3444785ff049705abbc84",
+            "completion_sha256": "74c1f2764560ad991146ff3fa9696d202105fd560c9dacc2ec78977c06870a25",
+            "job_config_sha256": "bf64ce7b56a8663fa6de1840d466034d90a8d3b01326af314424ef9137e57707",
+            "runtime_manifest_sha256": "c86313977fa699c95b20b3e31ff3b4e2a0ffe3cb527bc2643683a6d6373634ca",
+            "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+            "input_count": 2,
+            "output_count": 8,
+            "output_settings": {
+              "output_mode": "separate",
+              "include_headers": false,
+              "output_txt": true,
+              "output_srt": true,
+              "output_vtt": true,
+              "output_json": true
+            }
+          },
+          "completion_after": {
+            "protocol": "supplied-whisper-v43-hardened-1",
+            "run_id": "4367dd85dce3444785ff049705abbc84",
+            "completion_sha256": "74c1f2764560ad991146ff3fa9696d202105fd560c9dacc2ec78977c06870a25",
+            "job_config_sha256": "bf64ce7b56a8663fa6de1840d466034d90a8d3b01326af314424ef9137e57707",
+            "runtime_manifest_sha256": "c86313977fa699c95b20b3e31ff3b4e2a0ffe3cb527bc2643683a6d6373634ca",
+            "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+            "input_count": 2,
+            "output_count": 8,
+            "output_settings": {
+              "include_headers": false,
+              "output_json": true,
+              "output_mode": "separate",
+              "output_srt": true,
+              "output_txt": true,
+              "output_vtt": true
+            }
+          },
+          "outputs_before": [
+            {
+              "format": "json",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.json",
+              "bytes": 556,
+              "sha256": "172a80b087960d3fc31862da09a754066d34a6a18b560ce720bded17f920111e"
+            },
+            {
+              "format": "json",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.json",
+              "bytes": 549,
+              "sha256": "ce6506a000a7fdb4ea062bfac4d0fc79528a6832cddfd79bf6107af7159f138a"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.srt",
+              "bytes": 130,
+              "sha256": "2a93155bc48a859a8e08faa7b914a0469159a226dd6cac5520f3a91bbfc570e1"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.srt",
+              "bytes": 124,
+              "sha256": "3204161ecbeccd126310a22c90b9454eb1b1d4b9cdc690d69bd4e84e8c43779c"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.txt",
+              "bytes": 98,
+              "sha256": "7897423896809ca07dc9b410f8c986cd788e81d93c921ca1f0a03fd115ed3be1"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.txt",
+              "bytes": 92,
+              "sha256": "aefc95b528d1f07b4d3fcd1c69043e61ce8d0e97916562aeb5ebe721d63ee469"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.vtt",
+              "bytes": 138,
+              "sha256": "d9fafa214295d726728c712a4a481f7e2e63764520cc5daaf8f3438f99772f49"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.vtt",
+              "bytes": 132,
+              "sha256": "5da61758214a5e2dece9486facc0086304e948de59a93fa0d0d360da7011a29c"
+            }
+          ],
+          "outputs_after": [
+            {
+              "format": "json",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.json",
+              "bytes": 556,
+              "sha256": "172a80b087960d3fc31862da09a754066d34a6a18b560ce720bded17f920111e"
+            },
+            {
+              "format": "json",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.json",
+              "bytes": 549,
+              "sha256": "ce6506a000a7fdb4ea062bfac4d0fc79528a6832cddfd79bf6107af7159f138a"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.srt",
+              "bytes": 130,
+              "sha256": "2a93155bc48a859a8e08faa7b914a0469159a226dd6cac5520f3a91bbfc570e1"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.srt",
+              "bytes": 124,
+              "sha256": "3204161ecbeccd126310a22c90b9454eb1b1d4b9cdc690d69bd4e84e8c43779c"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.txt",
+              "bytes": 98,
+              "sha256": "7897423896809ca07dc9b410f8c986cd788e81d93c921ca1f0a03fd115ed3be1"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.txt",
+              "bytes": 92,
+              "sha256": "aefc95b528d1f07b4d3fcd1c69043e61ce8d0e97916562aeb5ebe721d63ee469"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.vtt",
+              "bytes": 138,
+              "sha256": "d9fafa214295d726728c712a4a481f7e2e63764520cc5daaf8f3438f99772f49"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.vtt",
+              "bytes": 132,
+              "sha256": "5da61758214a5e2dece9486facc0086304e948de59a93fa0d0d360da7011a29c"
+            }
+          ],
+          "before_runtime_current_verified": true,
+          "after_runtime_current_verified": false,
+          "restored_historical": true,
+          "private_supplied_worker": "NOT_RUN"
+        },
+        "asr_manifest_sha256": "c86313977fa699c95b20b3e31ff3b4e2a0ffe3cb527bc2643683a6d6373634ca",
+        "asr_model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+        "actual_translation_calls": 3,
+        "translation_direction": "uk-en",
+        "qwen_server_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+        "qwen_model_revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
+        "exact_translation_export": {
+          "bilingual.txt": "8c7d7668cc06257c320b4b751d2839a9aa2eff4978c7e419817e630377e29510",
+          "original.txt": "907b8f6670047aa757235c10645eb749060233d6adfcff8926a0de1f06693c70",
+          "structured-translation.json": "89a743193f4f36b6873263ff9d216201619637a73cc0c5f508be42f925b26c08",
+          "structured-bilingual.html": "7f4a18a499dc41c8f77e79e11df46ffa2157989a24cfa4113856a0391e19793f",
+          "translated.txt": "867a24519a32a181b16da2f172d528899496eadfe479a1ceab1df791f99f5781",
+          "translation-provenance.json": "7ad4bd1a07cb0881930dafdc3f0abee8c856bf62e4393e07ff1d0026d7a0d1bf",
+          "translation.narration.json": "2b97c8c099a14fda1d94eeb2441af6bad02e7a7b3a26306aafdfdca9d55028d6"
+        },
+        "exact_restored_translation_export": {
+          "bilingual.txt": "8c7d7668cc06257c320b4b751d2839a9aa2eff4978c7e419817e630377e29510",
+          "original.txt": "907b8f6670047aa757235c10645eb749060233d6adfcff8926a0de1f06693c70",
+          "structured-translation.json": "89a743193f4f36b6873263ff9d216201619637a73cc0c5f508be42f925b26c08",
+          "structured-bilingual.html": "7f4a18a499dc41c8f77e79e11df46ffa2157989a24cfa4113856a0391e19793f",
+          "translated.txt": "867a24519a32a181b16da2f172d528899496eadfe479a1ceab1df791f99f5781",
+          "translation-provenance.json": "4ada36635de7167245a9ff36a384d797577fd3eb6443be00d2ad1671fe892fa2",
+          "translation.narration.json": "2b97c8c099a14fda1d94eeb2441af6bad02e7a7b3a26306aafdfdca9d55028d6"
+        },
+        "restored_translation_authority": "checkpoint-only; provider execution not transferred",
+        "actual_piper_calls": 2,
+        "actual_restore_process_exit": 73,
+        "plain_restore_crash_boundary": "database",
+        "restore_neural_guards": {
+          "crash": {
+            "attempts": [],
+            "boundary": "database",
+            "guards": [
+              "asr-runtime-review",
+              "asr-worker",
+              "provider-post",
+              "provider-get",
+              "piper-synthesis",
+              "ocr-worker",
+              "owned-child-start",
+              "subprocess-popen"
+            ],
+            "phase": "crash-child",
+            "pid": 5356,
+            "status": "CRASH_BOUNDARY_REACHED"
+          },
+          "completed": [
+            {
+              "phase": "protected-restore",
+              "pid": 4658,
+              "status": "PASS",
+              "guards": [
+                "asr-runtime-review",
+                "asr-worker",
+                "provider-post",
+                "provider-get",
+                "piper-synthesis",
+                "ocr-worker",
+                "owned-child-start",
+                "subprocess-popen"
+              ],
+              "attempts": []
+            }
+          ]
+        },
+        "protected_decoder_process_death": "NOT_RUN",
+        "restored_asr_launches": 0,
+        "restored_translation_calls": 0,
+        "restored_piper_calls": 0,
+        "old_root_detached": true,
+        "moved_permissions_refused": true,
+        "private_supplied_worker": "NOT_RUN",
+        "language_quality": "NOT_RUN",
+        "native_nvda": "NOT_RUN",
+        "physical_power_cut": "NOT_RUN"
+      }
+    ],
+    "actual_piper_cases": [
+      {
+        "route": "direct",
+        "actual_piper_calls": 2,
+        "restored_synthesis_calls": 0,
+        "actual_ocr_language": "eng",
+        "ocr_replay": "PASS",
+        "explicit_readmission": "PASS",
+        "unauthorized_synthesis_refused": "PASS",
+        "manifest_sha256": "084a3a5377dfbc06b6bbc8f1ba554873717c7ce941049c33a333b139860b2f8d",
+        "master_frames": 193782,
+        "output_sha256": {
+          "audio-projects/f091790fd41b4727a8709eb141277b66/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/chapter-000001.wav": "6a5186698d5ced2824ae2c91d7a94c3e9db524dba62198b0a5a6de08f0305b27",
+          "audio-projects/f091790fd41b4727a8709eb141277b66/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/chapter-000002.wav": "0d4bb1ba7dd3bacc61154268115ae1f8e749bd313b7fd974d99dba50f181ca47",
+          "audio-projects/f091790fd41b4727a8709eb141277b66/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/chapters.ffmeta": "b601f9bc305a65d4f1c31f340824fce633d3fc19d215fe052e3aaaeec40b85ca",
+          "audio-projects/f091790fd41b4727a8709eb141277b66/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/master.mp3": "1d3e1c2f1b8df2ee37f88ccc5cd81fd42c6e87f561b6d013b39be5459df16808",
+          "audio-projects/f091790fd41b4727a8709eb141277b66/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/master.wav": "4a972285ee3a1005e31290befdf6e5a74abd47317dacd0f87603359ee2ac99ab",
+          "audio-projects/f091790fd41b4727a8709eb141277b66/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/stem-001.wav": "4dc0fc9bb054805009c36a3dc93297b0e6d1fb126fa3d4319d17ac5e8a6f8e38",
+          "audio-projects/f091790fd41b4727a8709eb141277b66/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/stem-002.wav": "88e22fc80887c0fa3ea513772cfccc3d781fef6875253203b39eb2c7f15a93b8",
+          "audio-projects/f091790fd41b4727a8709eb141277b66/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/subtitles.srt": "5a607d30b0a3b3e2bbe6b03c107a8ea63d8e4c91bf71d7b35ce9cfdb7ae77657",
+          "audio-projects/f091790fd41b4727a8709eb141277b66/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/timeline.json": "aa73df907b669c3d55faada72711fd7f34a56b2337f148eae63cd6d59d0fd727"
+        },
+        "asr_model": "NOT_RUN",
+        "translation_model": "NOT_RUN",
+        "human_listening": "NOT_RUN",
+        "native_nvda": "NOT_RUN"
+      },
+      {
+        "route": "protected",
+        "actual_piper_calls": 2,
+        "restored_synthesis_calls": 0,
+        "actual_ocr_language": "ukr",
+        "ocr_replay": "PASS",
+        "explicit_readmission": "PASS",
+        "unauthorized_synthesis_refused": "PASS",
+        "manifest_sha256": "084a3a5377dfbc06b6bbc8f1ba554873717c7ce941049c33a333b139860b2f8d",
+        "master_frames": 193225,
+        "output_sha256": {
+          "audio-projects/bde55f02f47e4b909e22b091a1232204/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/chapter-000001.wav": "48f7b2ecdbe9d5f51b816f403abd0edb094a7986574213a9bdee4e74941cfe64",
+          "audio-projects/bde55f02f47e4b909e22b091a1232204/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/chapter-000002.wav": "1eaa93888b5cde2ad3242b15a25c6f196bdd44fc2ff5129dc455d6cf838f329c",
+          "audio-projects/bde55f02f47e4b909e22b091a1232204/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/chapters.ffmeta": "d95395832dfb26f0268cdbaa3247f851130a25ce609e8c6554f1c9407d7e3e02",
+          "audio-projects/bde55f02f47e4b909e22b091a1232204/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/master.mp3": "efa58db47af1f2d328892fb7331a1303431efadc2fefe705961d96dffbd774b6",
+          "audio-projects/bde55f02f47e4b909e22b091a1232204/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/master.wav": "de8832b047b51f4a234ced9dd227651da1f42a58a1804db5eddf89af205346f7",
+          "audio-projects/bde55f02f47e4b909e22b091a1232204/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/stem-001.wav": "60520d71df500f461820ddec97c2e74604a3b27a62dbdf2de91fa4c980bb62b2",
+          "audio-projects/bde55f02f47e4b909e22b091a1232204/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/stem-002.wav": "7f05eca00305e1326b4b0a83ad0d11d705ce50b560470572f5b29fab4f9cd1d8",
+          "audio-projects/bde55f02f47e4b909e22b091a1232204/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/subtitles.srt": "90e4f2f6d1648b4087cd04d172f96916f4a19181a4a35929c778bf6b6fe74fa1",
+          "audio-projects/bde55f02f47e4b909e22b091a1232204/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/timeline.json": "724b0b5d0cc771b68a2e94969fddfc0be95575db63723bb0256ad8419a04d853"
+        },
+        "asr_model": "NOT_RUN",
+        "translation_model": "NOT_RUN",
+        "human_listening": "NOT_RUN",
+        "native_nvda": "NOT_RUN"
+      },
+      {
+        "route": "direct",
+        "actual_piper_calls": 2,
+        "restored_synthesis_calls": 0,
+        "actual_ocr_language": "eng",
+        "ocr_replay": "PASS",
+        "explicit_readmission": "PASS",
+        "unauthorized_synthesis_refused": "PASS",
+        "manifest_sha256": "084a3a5377dfbc06b6bbc8f1ba554873717c7ce941049c33a333b139860b2f8d",
+        "master_frames": 194896,
+        "output_sha256": {
+          "audio-projects/2e45c1a8fcb44f2f9a780c690b977cfe/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/chapter-000001.wav": "18d4bed01df9f89618f9ecfddeef247b914968f8d3c25e582369d5eee7690de2",
+          "audio-projects/2e45c1a8fcb44f2f9a780c690b977cfe/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/chapter-000002.wav": "3646d5c0d4668176e9b369c8cc5a26a321da584a1e65f5dc3a883bb811079872",
+          "audio-projects/2e45c1a8fcb44f2f9a780c690b977cfe/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/chapters.ffmeta": "e5025c0b31f267288a9a894674a40b9b7ee77c413103e1af9e9deddbe76f3eec",
+          "audio-projects/2e45c1a8fcb44f2f9a780c690b977cfe/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/master.mp3": "440414a4b3f05ded0cf5c590ec9ae454f2fa83b0cc1f476d15540c715f87c408",
+          "audio-projects/2e45c1a8fcb44f2f9a780c690b977cfe/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/master.wav": "3875ed64368a6be851ed75fff9613bf986cfee647675d1f4f24e51d8297763c4",
+          "audio-projects/2e45c1a8fcb44f2f9a780c690b977cfe/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/stem-001.wav": "d75503de968325e25ccc12b38da9c5f94b1770f60656de8ba69e4382f8a6bdd6",
+          "audio-projects/2e45c1a8fcb44f2f9a780c690b977cfe/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/stem-002.wav": "589af747affb481b3977a1c073de95915192fb90a3328961846db76fe7a6ed94",
+          "audio-projects/2e45c1a8fcb44f2f9a780c690b977cfe/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/subtitles.srt": "d350a6059f5b437879407e8a43a1a5b2a5daf1d25ae69ec0fb705ccaa9053b24",
+          "audio-projects/2e45c1a8fcb44f2f9a780c690b977cfe/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/timeline.json": "08a46131434d271b19f837b544feb6b04a7504700ebf1d9f1572447f34f1c62c"
+        },
+        "asr_model": "NOT_RUN",
+        "translation_model": "NOT_RUN",
+        "human_listening": "NOT_RUN",
+        "native_nvda": "NOT_RUN"
+      },
+      {
+        "route": "protected",
+        "actual_piper_calls": 2,
+        "restored_synthesis_calls": 0,
+        "actual_ocr_language": "ukr",
+        "ocr_replay": "PASS",
+        "explicit_readmission": "PASS",
+        "unauthorized_synthesis_refused": "PASS",
+        "manifest_sha256": "084a3a5377dfbc06b6bbc8f1ba554873717c7ce941049c33a333b139860b2f8d",
+        "master_frames": 208550,
+        "output_sha256": {
+          "audio-projects/d6bfd6e90caf4e34bb90728decb4e849/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/chapter-000001.wav": "4b1e42e360eb4795b922929c42b3446dbbe10dd7e1afdc5b72a3b0c6b7b8a027",
+          "audio-projects/d6bfd6e90caf4e34bb90728decb4e849/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/chapter-000002.wav": "e145e57c3ebd6c8750cb0edeb0cdd1704da0cc945086064450a1e5c1febbaeb1",
+          "audio-projects/d6bfd6e90caf4e34bb90728decb4e849/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/chapters.ffmeta": "80c6993aa3cec7b8cd6d8a505c35b5a109948d8ed0aabb7c529c5b9b86f25a1c",
+          "audio-projects/d6bfd6e90caf4e34bb90728decb4e849/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/master.mp3": "298d962d92fbb978cea329e176f58c923e4ea7d0c1ef19056d45f4c7545b461a",
+          "audio-projects/d6bfd6e90caf4e34bb90728decb4e849/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/master.wav": "995e7469a8de4c5dddafa6364be06426fedd3a21b00196e3182b4bc03fad1342",
+          "audio-projects/d6bfd6e90caf4e34bb90728decb4e849/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/stem-001.wav": "7c27f0699fe633d4127b1c7af2b45f4d338b6cdd4833dc292a3d047024c76ca1",
+          "audio-projects/d6bfd6e90caf4e34bb90728decb4e849/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/stem-002.wav": "b9ebccc01a32e1a875531008d9772230c4971f55a6b6995d92c81d2ecce4b1fe",
+          "audio-projects/d6bfd6e90caf4e34bb90728decb4e849/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/subtitles.srt": "ecf02988919e2b6a94e1c84b1e52eee94ced96ce8a8dbbd91ff1535abf5a1f02",
+          "audio-projects/d6bfd6e90caf4e34bb90728decb4e849/audio/renders/23d826806ad4e02824b13dae496585443a2e41f3e99cecc8b55b9729ea645174/timeline.json": "7b3cc0afde39094fa65e93469a05bfe9a3ba301bb0002f45be99da183b42c999"
+        },
+        "asr_model": "NOT_RUN",
+        "translation_model": "NOT_RUN",
+        "human_listening": "NOT_RUN",
+        "native_nvda": "NOT_RUN"
+      }
+    ],
+    "same_reviewed_public_runtime_identities": {
+      "asr_model_sha256": {
+        "same": true,
+        "current": [
+          "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205"
+        ],
+        "prior": [
+          "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205"
+        ]
+      },
+      "qwen_server_sha256": {
+        "same": true,
+        "current": [
+          "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481"
+        ],
+        "prior": [
+          "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481"
+        ]
+      },
+      "qwen_model_revision": {
+        "same": true,
+        "current": [
+          "293ca9a10157b0e5fc5cb32af8b636a88bede891"
+        ],
+        "prior": [
+          "293ca9a10157b0e5fc5cb32af8b636a88bede891"
+        ]
+      },
+      "asr_manifest_sha256": {
+        "same": true,
+        "current": [
+          "c86313977fa699c95b20b3e31ff3b4e2a0ffe3cb527bc2643683a6d6373634ca"
+        ],
+        "prior": [
+          "c86313977fa699c95b20b3e31ff3b4e2a0ffe3cb527bc2643683a6d6373634ca"
+        ]
+      }
+    },
+    "primary_log_sha256": "dff15225300886852be046d15fe320bdc041e58de7ee77f5b22567ea71dcae86"
+  },
+  "windows": {
+    "status": "PASS",
+    "source_commit": "dada3e761fef7f0fa73fae8c2f82c6fbb6f00274",
+    "run_id": 48331431133,
+    "job_id": 148400703205,
+    "artifact_id": 16300384013,
+    "artifact_sha256": "f571ea2f8d18562e501401bd40cb96d7fc7e9e787d713b6cfbc371638535360e",
+    "source_contract_passed": 44,
+    "actual_graph_cases": [
+      {
+        "route": "direct",
+        "actual_asr_inputs": 2,
+        "actual_asr_exports": 8,
+        "asr_storage": {
+          "job_id": "a826ee40292a4135a65e27dcfd791fa7",
+          "definition_sha256": "1ad6e05631e8ccfb7d6e9f5734b95a5fe7c8dfb55424cb4054f075ea3ed0458f",
+          "retained_inputs": [
+            {
+              "index": 0,
+              "path": "inputs/root-0/chapter-000001.wav",
+              "bytes": 346994,
+              "sha256": "a39ffdea5f80e700500891bce751d75bd747368347f6c8225c552089090dfa99"
+            },
+            {
+              "index": 1,
+              "path": "inputs/root-0/chapter-000002.wav",
+              "bytes": 448422,
+              "sha256": "a0358b78c6f9452720ccbc605c0dbad34fadcac3cbdde52a893458b15f8eed93"
+            }
+          ],
+          "completion_before": {
+            "protocol": "supplied-whisper-v43-hardened-1",
+            "run_id": "697ad2ecfa774b4d94dbf31a50ddad0f",
+            "completion_sha256": "07aa58d88c49041cee11e85b1b79407ab625c3e9b21a3cf6970435a5b47e6c78",
+            "job_config_sha256": "1f14b2b94074465a4a494a707cdfd61a3280c1eb9bda2372f189d0360b3f98c2",
+            "runtime_manifest_sha256": "766c8e66d069ab08eeafb5c5ed4189b93bd55bf114172f66bc2919aba86c6719",
+            "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+            "input_count": 2,
+            "output_count": 8,
+            "output_settings": {
+              "output_mode": "separate",
+              "include_headers": false,
+              "output_txt": true,
+              "output_srt": true,
+              "output_vtt": true,
+              "output_json": true
+            }
+          },
+          "completion_after": {
+            "protocol": "supplied-whisper-v43-hardened-1",
+            "run_id": "697ad2ecfa774b4d94dbf31a50ddad0f",
+            "completion_sha256": "07aa58d88c49041cee11e85b1b79407ab625c3e9b21a3cf6970435a5b47e6c78",
+            "job_config_sha256": "1f14b2b94074465a4a494a707cdfd61a3280c1eb9bda2372f189d0360b3f98c2",
+            "runtime_manifest_sha256": "766c8e66d069ab08eeafb5c5ed4189b93bd55bf114172f66bc2919aba86c6719",
+            "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+            "input_count": 2,
+            "output_count": 8,
+            "output_settings": {
+              "include_headers": false,
+              "output_json": true,
+              "output_mode": "separate",
+              "output_srt": true,
+              "output_txt": true,
+              "output_vtt": true
+            }
+          },
+          "outputs_before": [
+            {
+              "format": "json",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.json",
+              "bytes": 555,
+              "sha256": "6286788fa6517c84559ae989960bcae26cdf8d8c99c68d4405052bc0c2b6ef90"
+            },
+            {
+              "format": "json",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.json",
+              "bytes": 549,
+              "sha256": "a0e3fb25f334e98096c85c21a2eb23f1f56e0d2c9c5b419975ea8fcc3715de31"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.srt",
+              "bytes": 130,
+              "sha256": "2a93155bc48a859a8e08faa7b914a0469159a226dd6cac5520f3a91bbfc570e1"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.srt",
+              "bytes": 124,
+              "sha256": "ea5ccec9bb340cf31f7bef300604f40656304d03b4dc46e1a122d1d6dc60bf30"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.txt",
+              "bytes": 98,
+              "sha256": "7897423896809ca07dc9b410f8c986cd788e81d93c921ca1f0a03fd115ed3be1"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.txt",
+              "bytes": 92,
+              "sha256": "aefc95b528d1f07b4d3fcd1c69043e61ce8d0e97916562aeb5ebe721d63ee469"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.vtt",
+              "bytes": 138,
+              "sha256": "d9fafa214295d726728c712a4a481f7e2e63764520cc5daaf8f3438f99772f49"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.vtt",
+              "bytes": 132,
+              "sha256": "a728d732fa87395043b94e9dc85678576a5cdde829123b94d716a55c30141621"
+            }
+          ],
+          "outputs_after": [
+            {
+              "format": "json",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.json",
+              "bytes": 555,
+              "sha256": "6286788fa6517c84559ae989960bcae26cdf8d8c99c68d4405052bc0c2b6ef90"
+            },
+            {
+              "format": "json",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.json",
+              "bytes": 549,
+              "sha256": "a0e3fb25f334e98096c85c21a2eb23f1f56e0d2c9c5b419975ea8fcc3715de31"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.srt",
+              "bytes": 130,
+              "sha256": "2a93155bc48a859a8e08faa7b914a0469159a226dd6cac5520f3a91bbfc570e1"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.srt",
+              "bytes": 124,
+              "sha256": "ea5ccec9bb340cf31f7bef300604f40656304d03b4dc46e1a122d1d6dc60bf30"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.txt",
+              "bytes": 98,
+              "sha256": "7897423896809ca07dc9b410f8c986cd788e81d93c921ca1f0a03fd115ed3be1"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.txt",
+              "bytes": 92,
+              "sha256": "aefc95b528d1f07b4d3fcd1c69043e61ce8d0e97916562aeb5ebe721d63ee469"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.vtt",
+              "bytes": 138,
+              "sha256": "d9fafa214295d726728c712a4a481f7e2e63764520cc5daaf8f3438f99772f49"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.vtt",
+              "bytes": 132,
+              "sha256": "a728d732fa87395043b94e9dc85678576a5cdde829123b94d716a55c30141621"
+            }
+          ],
+          "before_runtime_current_verified": true,
+          "after_runtime_current_verified": false,
+          "restored_historical": true,
+          "private_supplied_worker": "NOT_RUN"
+        },
+        "asr_manifest_sha256": "766c8e66d069ab08eeafb5c5ed4189b93bd55bf114172f66bc2919aba86c6719",
+        "asr_model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+        "actual_translation_calls": 3,
+        "translation_direction": "en-uk",
+        "qwen_server_sha256": "9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699",
+        "qwen_model_revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
+        "exact_translation_export": {
+          "bilingual.txt": "7493fb89fffaac39207c3ff9a2eb6b10fe1cfc876de8e089ea6bf554de864f0a",
+          "original.txt": "884710d7743db590e625d4c503da97d31bc9ffcf997e857b99230dbe246aa947",
+          "structured-bilingual.html": "ec42f82098a3a6ad4de8d8ed6af0adf932e7cbd5989183246bb7b596a82fa8a6",
+          "structured-translation.json": "962d599b5ae92f054c863a90bc92e7eb8257ce60d9604755c94d041cb3964a92",
+          "translated.txt": "32c17e76c192df52b157cbd68feabc8ab8c6f9e008cb44abcafbe64baa7d2f13",
+          "translation-provenance.json": "5f543a2171770052ae97403f33b2cdfa094cb32712b8c35cf8d609aca1dfe108",
+          "translation.narration.json": "0098d88e5bb81b0b1766f20174d414b5251237d55bb22ac0fd0e1faebbc2a443"
+        },
+        "exact_restored_translation_export": {
+          "bilingual.txt": "7493fb89fffaac39207c3ff9a2eb6b10fe1cfc876de8e089ea6bf554de864f0a",
+          "original.txt": "884710d7743db590e625d4c503da97d31bc9ffcf997e857b99230dbe246aa947",
+          "structured-bilingual.html": "ec42f82098a3a6ad4de8d8ed6af0adf932e7cbd5989183246bb7b596a82fa8a6",
+          "structured-translation.json": "962d599b5ae92f054c863a90bc92e7eb8257ce60d9604755c94d041cb3964a92",
+          "translated.txt": "32c17e76c192df52b157cbd68feabc8ab8c6f9e008cb44abcafbe64baa7d2f13",
+          "translation-provenance.json": "2d9c54774fa31f80cc08e2626385fc9ac83c79e1412d2a0f848dd106dfa9c2ab",
+          "translation.narration.json": "0098d88e5bb81b0b1766f20174d414b5251237d55bb22ac0fd0e1faebbc2a443"
+        },
+        "restored_translation_authority": "checkpoint-only; provider execution not transferred",
+        "actual_piper_calls": 2,
+        "actual_restore_process_exit": 73,
+        "plain_restore_crash_boundary": "claim",
+        "restore_neural_guards": {
+          "crash": {
+            "attempts": [],
+            "boundary": "claim",
+            "guards": [
+              "asr-runtime-review",
+              "asr-worker",
+              "provider-post",
+              "provider-get",
+              "piper-synthesis",
+              "ocr-worker",
+              "owned-child-start",
+              "subprocess-popen"
+            ],
+            "phase": "crash-child",
+            "pid": 1212,
+            "status": "CRASH_BOUNDARY_REACHED"
+          },
+          "completed": [
+            {
+              "phase": "direct-restore",
+              "pid": 6076,
+              "status": "PASS",
+              "guards": [
+                "asr-runtime-review",
+                "asr-worker",
+                "provider-post",
+                "provider-get",
+                "piper-synthesis",
+                "ocr-worker",
+                "owned-child-start",
+                "subprocess-popen"
+              ],
+              "attempts": []
+            }
+          ]
+        },
+        "protected_decoder_process_death": "NOT_RUN",
+        "restored_asr_launches": 0,
+        "restored_translation_calls": 0,
+        "restored_piper_calls": 0,
+        "old_root_detached": true,
+        "moved_permissions_refused": true,
+        "private_supplied_worker": "NOT_RUN",
+        "language_quality": "NOT_RUN",
+        "native_nvda": "NOT_RUN",
+        "physical_power_cut": "NOT_RUN"
+      },
+      {
+        "route": "protected",
+        "actual_asr_inputs": 2,
+        "actual_asr_exports": 8,
+        "asr_storage": {
+          "job_id": "a653816020874c10a002141ca2357224",
+          "definition_sha256": "2e3afb478c22c71f525684f37632ca2a97d789757356ca8a504554c0017ae819",
+          "retained_inputs": [
+            {
+              "index": 0,
+              "path": "inputs/root-0/chapter-000001.wav",
+              "bytes": 381546,
+              "sha256": "0aa3ea3493ebb95a80af30c0938f0ff17f663652bb6dbc59bf4f48b9901fd0b2"
+            },
+            {
+              "index": 1,
+              "path": "inputs/root-0/chapter-000002.wav",
+              "bytes": 449534,
+              "sha256": "6df108eadbb260768e1f274381bd89b669b8bd6b9e7bd40c40806e7dd8ea5c5c"
+            }
+          ],
+          "completion_before": {
+            "protocol": "supplied-whisper-v43-hardened-1",
+            "run_id": "60c3facb95b84cc781172b6d4af6b149",
+            "completion_sha256": "a099a93f8710fc30e9d986467ac0edc10160dd090868ecdcd5f209a0478a9cc2",
+            "job_config_sha256": "1141a86f86ab77ecf7e272491d78c5eb75406c28c97d08bea78c299e35a479ce",
+            "runtime_manifest_sha256": "766c8e66d069ab08eeafb5c5ed4189b93bd55bf114172f66bc2919aba86c6719",
+            "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+            "input_count": 2,
+            "output_count": 8,
+            "output_settings": {
+              "output_mode": "separate",
+              "include_headers": false,
+              "output_txt": true,
+              "output_srt": true,
+              "output_vtt": true,
+              "output_json": true
+            }
+          },
+          "completion_after": {
+            "protocol": "supplied-whisper-v43-hardened-1",
+            "run_id": "60c3facb95b84cc781172b6d4af6b149",
+            "completion_sha256": "a099a93f8710fc30e9d986467ac0edc10160dd090868ecdcd5f209a0478a9cc2",
+            "job_config_sha256": "1141a86f86ab77ecf7e272491d78c5eb75406c28c97d08bea78c299e35a479ce",
+            "runtime_manifest_sha256": "766c8e66d069ab08eeafb5c5ed4189b93bd55bf114172f66bc2919aba86c6719",
+            "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+            "input_count": 2,
+            "output_count": 8,
+            "output_settings": {
+              "include_headers": false,
+              "output_json": true,
+              "output_mode": "separate",
+              "output_srt": true,
+              "output_txt": true,
+              "output_vtt": true
+            }
+          },
+          "outputs_before": [
+            {
+              "format": "json",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.json",
+              "bytes": 558,
+              "sha256": "3d9cb67d319e0118fd9e98725d34fc11a613e44c422a7721407ce032030e01d0"
+            },
+            {
+              "format": "json",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.json",
+              "bytes": 545,
+              "sha256": "4d2c8544000a92d30f08a3f18c69138a006a60ed87ec300ce5d7b11cabe42fe6"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.srt",
+              "bytes": 135,
+              "sha256": "cae442e87ac64cf4903d0759075e2e72941b38f8201f08bbb22ea59fb680fb84"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.srt",
+              "bytes": 122,
+              "sha256": "dbea78fd0f7e7ad2df76a9db4e837600cb8a51d77e4860bffeffaf7335872524"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.txt",
+              "bytes": 103,
+              "sha256": "5e8e085544e682895bba952035d3092c286820914761631cf7802a487bbae2b7"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.txt",
+              "bytes": 90,
+              "sha256": "30d9f3eb94d6b73de536b79f4bc693f815f23c283ef886b76faac9d5b6588ab3"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.vtt",
+              "bytes": 143,
+              "sha256": "6b1851935d27075f5483946c8d2c5469cc5902800502456676c1cc51f9d2db0d"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.vtt",
+              "bytes": 130,
+              "sha256": "5c69d5a9210d705320070c1a269c959713160cd4a8c13531be9dde63e8e3dd10"
+            }
+          ],
+          "outputs_after": [
+            {
+              "format": "json",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.json",
+              "bytes": 558,
+              "sha256": "3d9cb67d319e0118fd9e98725d34fc11a613e44c422a7721407ce032030e01d0"
+            },
+            {
+              "format": "json",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.json",
+              "bytes": 545,
+              "sha256": "4d2c8544000a92d30f08a3f18c69138a006a60ed87ec300ce5d7b11cabe42fe6"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.srt",
+              "bytes": 135,
+              "sha256": "cae442e87ac64cf4903d0759075e2e72941b38f8201f08bbb22ea59fb680fb84"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.srt",
+              "bytes": 122,
+              "sha256": "dbea78fd0f7e7ad2df76a9db4e837600cb8a51d77e4860bffeffaf7335872524"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.txt",
+              "bytes": 103,
+              "sha256": "5e8e085544e682895bba952035d3092c286820914761631cf7802a487bbae2b7"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.txt",
+              "bytes": 90,
+              "sha256": "30d9f3eb94d6b73de536b79f4bc693f815f23c283ef886b76faac9d5b6588ab3"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.vtt",
+              "bytes": 143,
+              "sha256": "6b1851935d27075f5483946c8d2c5469cc5902800502456676c1cc51f9d2db0d"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.vtt",
+              "bytes": 130,
+              "sha256": "5c69d5a9210d705320070c1a269c959713160cd4a8c13531be9dde63e8e3dd10"
+            }
+          ],
+          "before_runtime_current_verified": true,
+          "after_runtime_current_verified": false,
+          "restored_historical": true,
+          "private_supplied_worker": "NOT_RUN"
+        },
+        "asr_manifest_sha256": "766c8e66d069ab08eeafb5c5ed4189b93bd55bf114172f66bc2919aba86c6719",
+        "asr_model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+        "actual_translation_calls": 3,
+        "translation_direction": "uk-en",
+        "qwen_server_sha256": "9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699",
+        "qwen_model_revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
+        "exact_translation_export": {
+          "bilingual.txt": "8c7d7668cc06257c320b4b751d2839a9aa2eff4978c7e419817e630377e29510",
+          "original.txt": "907b8f6670047aa757235c10645eb749060233d6adfcff8926a0de1f06693c70",
+          "structured-bilingual.html": "7f4a18a499dc41c8f77e79e11df46ffa2157989a24cfa4113856a0391e19793f",
+          "structured-translation.json": "cc015cb513fe84f4861612fe556592a2b123f8b79fec6335c752eb0c15bd240f",
+          "translated.txt": "867a24519a32a181b16da2f172d528899496eadfe479a1ceab1df791f99f5781",
+          "translation-provenance.json": "a79af117cef7f6155dd1c3ec715e94662c51f802427577f6ebe299f688d80dec",
+          "translation.narration.json": "2b97c8c099a14fda1d94eeb2441af6bad02e7a7b3a26306aafdfdca9d55028d6"
+        },
+        "exact_restored_translation_export": {
+          "bilingual.txt": "8c7d7668cc06257c320b4b751d2839a9aa2eff4978c7e419817e630377e29510",
+          "original.txt": "907b8f6670047aa757235c10645eb749060233d6adfcff8926a0de1f06693c70",
+          "structured-bilingual.html": "7f4a18a499dc41c8f77e79e11df46ffa2157989a24cfa4113856a0391e19793f",
+          "structured-translation.json": "cc015cb513fe84f4861612fe556592a2b123f8b79fec6335c752eb0c15bd240f",
+          "translated.txt": "867a24519a32a181b16da2f172d528899496eadfe479a1ceab1df791f99f5781",
+          "translation-provenance.json": "de4482c20206aec7079ddba6da1388263609d138dbedcbf9a70fde8ce12741bf",
+          "translation.narration.json": "2b97c8c099a14fda1d94eeb2441af6bad02e7a7b3a26306aafdfdca9d55028d6"
+        },
+        "restored_translation_authority": "checkpoint-only; provider execution not transferred",
+        "actual_piper_calls": 2,
+        "actual_restore_process_exit": 73,
+        "plain_restore_crash_boundary": "database",
+        "restore_neural_guards": {
+          "crash": {
+            "attempts": [],
+            "boundary": "database",
+            "guards": [
+              "asr-runtime-review",
+              "asr-worker",
+              "provider-post",
+              "provider-get",
+              "piper-synthesis",
+              "ocr-worker",
+              "owned-child-start",
+              "subprocess-popen"
+            ],
+            "phase": "crash-child",
+            "pid": 5216,
+            "status": "CRASH_BOUNDARY_REACHED"
+          },
+          "completed": [
+            {
+              "phase": "protected-restore",
+              "pid": 6076,
+              "status": "PASS",
+              "guards": [
+                "asr-runtime-review",
+                "asr-worker",
+                "provider-post",
+                "provider-get",
+                "piper-synthesis",
+                "ocr-worker",
+                "owned-child-start",
+                "subprocess-popen"
+              ],
+              "attempts": []
+            }
+          ]
+        },
+        "protected_decoder_process_death": "NOT_RUN",
+        "restored_asr_launches": 0,
+        "restored_translation_calls": 0,
+        "restored_piper_calls": 0,
+        "old_root_detached": true,
+        "moved_permissions_refused": true,
+        "private_supplied_worker": "NOT_RUN",
+        "language_quality": "NOT_RUN",
+        "native_nvda": "NOT_RUN",
+        "physical_power_cut": "NOT_RUN"
+      },
+      {
+        "route": "direct",
+        "actual_asr_inputs": 2,
+        "actual_asr_exports": 8,
+        "asr_storage": {
+          "job_id": "55887b657671474db76d4577312ebf40",
+          "definition_sha256": "760b397bcaaf977331930e6993a149271a841d2ec0ec4ea5615e1b72b6e98eb8",
+          "retained_inputs": [
+            {
+              "index": 0,
+              "path": "inputs/root-0/chapter-000001.wav",
+              "bytes": 342538,
+              "sha256": "aae0f0eba66c643f9937e27cf253d996791fdfa7eaf5f7f5a8c781e113ce2d87"
+            },
+            {
+              "index": 1,
+              "path": "inputs/root-0/chapter-000002.wav",
+              "bytes": 465138,
+              "sha256": "1766f530d3303871ff36d44673be74d40dcf65c9bf690d200fbb9185c0eccbdd"
+            }
+          ],
+          "completion_before": {
+            "protocol": "supplied-whisper-v43-hardened-1",
+            "run_id": "350944003e99435b9c07ccf972eeba61",
+            "completion_sha256": "9ac755deede2ae3f755320ef2e7fb41e2b35947261199097a637d3fef276e55b",
+            "job_config_sha256": "801536591e8ec0418225f1339ab963002109bc4538039d4cab21f55a53ae0593",
+            "runtime_manifest_sha256": "766c8e66d069ab08eeafb5c5ed4189b93bd55bf114172f66bc2919aba86c6719",
+            "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+            "input_count": 2,
+            "output_count": 8,
+            "output_settings": {
+              "output_mode": "separate",
+              "include_headers": false,
+              "output_txt": true,
+              "output_srt": true,
+              "output_vtt": true,
+              "output_json": true
+            }
+          },
+          "completion_after": {
+            "protocol": "supplied-whisper-v43-hardened-1",
+            "run_id": "350944003e99435b9c07ccf972eeba61",
+            "completion_sha256": "9ac755deede2ae3f755320ef2e7fb41e2b35947261199097a637d3fef276e55b",
+            "job_config_sha256": "801536591e8ec0418225f1339ab963002109bc4538039d4cab21f55a53ae0593",
+            "runtime_manifest_sha256": "766c8e66d069ab08eeafb5c5ed4189b93bd55bf114172f66bc2919aba86c6719",
+            "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+            "input_count": 2,
+            "output_count": 8,
+            "output_settings": {
+              "include_headers": false,
+              "output_json": true,
+              "output_mode": "separate",
+              "output_srt": true,
+              "output_txt": true,
+              "output_vtt": true
+            }
+          },
+          "outputs_before": [
+            {
+              "format": "json",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.json",
+              "bytes": 564,
+              "sha256": "c62152143bf72b3e3708a3e8e9e7c5e6fc4ae1ae660f6e72b0ef16d1f6b6b18a"
+            },
+            {
+              "format": "json",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.json",
+              "bytes": 546,
+              "sha256": "42e32fead5b4c2a08a544db4b5bc7db5f9f9313cdb0ac015fa16b945fbde3292"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.srt",
+              "bytes": 139,
+              "sha256": "17907129b3d06eb73ff8227e8ff54ddc6d7f17f51014061657b6d1cbc910f781"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.srt",
+              "bytes": 124,
+              "sha256": "f336cd531946a588cdd1b5c3eaca00b815a599e2466b77a1c63058d43086e6f2"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.txt",
+              "bytes": 107,
+              "sha256": "5064796dca25b1c0fe13d5ff0bf916b06547845d8080747f00fe51310bc06005"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.txt",
+              "bytes": 92,
+              "sha256": "aefc95b528d1f07b4d3fcd1c69043e61ce8d0e97916562aeb5ebe721d63ee469"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.vtt",
+              "bytes": 147,
+              "sha256": "7eb30b67741ab51369102ca39abbab719bb35d8ef31c88e2e0f10a71c3af8a54"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.vtt",
+              "bytes": 132,
+              "sha256": "7f06f162d63bb4ac2d95ffec682169e27873abe5851e8381ed51cddc9e5c558c"
+            }
+          ],
+          "outputs_after": [
+            {
+              "format": "json",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.json",
+              "bytes": 564,
+              "sha256": "c62152143bf72b3e3708a3e8e9e7c5e6fc4ae1ae660f6e72b0ef16d1f6b6b18a"
+            },
+            {
+              "format": "json",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.json",
+              "bytes": 546,
+              "sha256": "42e32fead5b4c2a08a544db4b5bc7db5f9f9313cdb0ac015fa16b945fbde3292"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.srt",
+              "bytes": 139,
+              "sha256": "17907129b3d06eb73ff8227e8ff54ddc6d7f17f51014061657b6d1cbc910f781"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.srt",
+              "bytes": 124,
+              "sha256": "f336cd531946a588cdd1b5c3eaca00b815a599e2466b77a1c63058d43086e6f2"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.txt",
+              "bytes": 107,
+              "sha256": "5064796dca25b1c0fe13d5ff0bf916b06547845d8080747f00fe51310bc06005"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.txt",
+              "bytes": 92,
+              "sha256": "aefc95b528d1f07b4d3fcd1c69043e61ce8d0e97916562aeb5ebe721d63ee469"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.vtt",
+              "bytes": 147,
+              "sha256": "7eb30b67741ab51369102ca39abbab719bb35d8ef31c88e2e0f10a71c3af8a54"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.vtt",
+              "bytes": 132,
+              "sha256": "7f06f162d63bb4ac2d95ffec682169e27873abe5851e8381ed51cddc9e5c558c"
+            }
+          ],
+          "before_runtime_current_verified": true,
+          "after_runtime_current_verified": false,
+          "restored_historical": true,
+          "private_supplied_worker": "NOT_RUN"
+        },
+        "asr_manifest_sha256": "766c8e66d069ab08eeafb5c5ed4189b93bd55bf114172f66bc2919aba86c6719",
+        "asr_model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+        "actual_translation_calls": 3,
+        "translation_direction": "en-uk",
+        "qwen_server_sha256": "9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699",
+        "qwen_model_revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
+        "exact_translation_export": {
+          "bilingual.txt": "7493fb89fffaac39207c3ff9a2eb6b10fe1cfc876de8e089ea6bf554de864f0a",
+          "original.txt": "884710d7743db590e625d4c503da97d31bc9ffcf997e857b99230dbe246aa947",
+          "structured-bilingual.html": "ec42f82098a3a6ad4de8d8ed6af0adf932e7cbd5989183246bb7b596a82fa8a6",
+          "structured-translation.json": "5dac5190f3ae585f8493991ed26ddbdac8a13905478f62863a4d3626e1c608e4",
+          "translated.txt": "32c17e76c192df52b157cbd68feabc8ab8c6f9e008cb44abcafbe64baa7d2f13",
+          "translation-provenance.json": "a2b934976204a20da38c116785b950491d960d2551e034608de7c63e7ee32fc8",
+          "translation.narration.json": "0098d88e5bb81b0b1766f20174d414b5251237d55bb22ac0fd0e1faebbc2a443"
+        },
+        "exact_restored_translation_export": {
+          "bilingual.txt": "7493fb89fffaac39207c3ff9a2eb6b10fe1cfc876de8e089ea6bf554de864f0a",
+          "original.txt": "884710d7743db590e625d4c503da97d31bc9ffcf997e857b99230dbe246aa947",
+          "structured-bilingual.html": "ec42f82098a3a6ad4de8d8ed6af0adf932e7cbd5989183246bb7b596a82fa8a6",
+          "structured-translation.json": "5dac5190f3ae585f8493991ed26ddbdac8a13905478f62863a4d3626e1c608e4",
+          "translated.txt": "32c17e76c192df52b157cbd68feabc8ab8c6f9e008cb44abcafbe64baa7d2f13",
+          "translation-provenance.json": "d8d5f97bc3771fe71f798fc270605170b57707f53ce56503721aa6e1bfc73b3a",
+          "translation.narration.json": "0098d88e5bb81b0b1766f20174d414b5251237d55bb22ac0fd0e1faebbc2a443"
+        },
+        "restored_translation_authority": "checkpoint-only; provider execution not transferred",
+        "actual_piper_calls": 2,
+        "actual_restore_process_exit": 73,
+        "plain_restore_crash_boundary": "claim",
+        "restore_neural_guards": {
+          "crash": {
+            "attempts": [],
+            "boundary": "claim",
+            "guards": [
+              "asr-runtime-review",
+              "asr-worker",
+              "provider-post",
+              "provider-get",
+              "piper-synthesis",
+              "ocr-worker",
+              "owned-child-start",
+              "subprocess-popen"
+            ],
+            "phase": "crash-child",
+            "pid": 4020,
+            "status": "CRASH_BOUNDARY_REACHED"
+          },
+          "completed": [
+            {
+              "phase": "direct-restore",
+              "pid": 6076,
+              "status": "PASS",
+              "guards": [
+                "asr-runtime-review",
+                "asr-worker",
+                "provider-post",
+                "provider-get",
+                "piper-synthesis",
+                "ocr-worker",
+                "owned-child-start",
+                "subprocess-popen"
+              ],
+              "attempts": []
+            }
+          ]
+        },
+        "protected_decoder_process_death": "NOT_RUN",
+        "restored_asr_launches": 0,
+        "restored_translation_calls": 0,
+        "restored_piper_calls": 0,
+        "old_root_detached": true,
+        "moved_permissions_refused": true,
+        "private_supplied_worker": "NOT_RUN",
+        "language_quality": "NOT_RUN",
+        "native_nvda": "NOT_RUN",
+        "physical_power_cut": "NOT_RUN"
+      },
+      {
+        "route": "protected",
+        "actual_asr_inputs": 2,
+        "actual_asr_exports": 8,
+        "asr_storage": {
+          "job_id": "b315aa5b73964ee7817eb133bfc39d9a",
+          "definition_sha256": "c42fedfd8aa8339768621e44029abca3017ac20cc72165fc9319a56a2cba76e7",
+          "retained_inputs": [
+            {
+              "index": 0,
+              "path": "inputs/root-0/chapter-000001.wav",
+              "bytes": 354798,
+              "sha256": "65b37c7bdf7090e5831a182b44cca2d0bef96379993841cdfa2174405ed85ee3"
+            },
+            {
+              "index": 1,
+              "path": "inputs/root-0/chapter-000002.wav",
+              "bytes": 443962,
+              "sha256": "290009810370db7a4c6febc725a2118c661e417a5b2828739e30d924d79f8110"
+            }
+          ],
+          "completion_before": {
+            "protocol": "supplied-whisper-v43-hardened-1",
+            "run_id": "de446d3240f74de1b7f77e3daf4e2d52",
+            "completion_sha256": "0ab21b8e78a99649cad07b6402499b66b99d0cfb7d06c4f2aa21e88a4f8e48d5",
+            "job_config_sha256": "cf787bd69d9bc83c760c60b85c2ab0881756f5f35cf318098303a05a8f583b69",
+            "runtime_manifest_sha256": "766c8e66d069ab08eeafb5c5ed4189b93bd55bf114172f66bc2919aba86c6719",
+            "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+            "input_count": 2,
+            "output_count": 8,
+            "output_settings": {
+              "output_mode": "separate",
+              "include_headers": false,
+              "output_txt": true,
+              "output_srt": true,
+              "output_vtt": true,
+              "output_json": true
+            }
+          },
+          "completion_after": {
+            "protocol": "supplied-whisper-v43-hardened-1",
+            "run_id": "de446d3240f74de1b7f77e3daf4e2d52",
+            "completion_sha256": "0ab21b8e78a99649cad07b6402499b66b99d0cfb7d06c4f2aa21e88a4f8e48d5",
+            "job_config_sha256": "cf787bd69d9bc83c760c60b85c2ab0881756f5f35cf318098303a05a8f583b69",
+            "runtime_manifest_sha256": "766c8e66d069ab08eeafb5c5ed4189b93bd55bf114172f66bc2919aba86c6719",
+            "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+            "input_count": 2,
+            "output_count": 8,
+            "output_settings": {
+              "include_headers": false,
+              "output_json": true,
+              "output_mode": "separate",
+              "output_srt": true,
+              "output_txt": true,
+              "output_vtt": true
+            }
+          },
+          "outputs_before": [
+            {
+              "format": "json",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.json",
+              "bytes": 561,
+              "sha256": "1c0afaffdc84ed245e690de2a6bda00b476380e8ae810a75cdd48614627bd60f"
+            },
+            {
+              "format": "json",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.json",
+              "bytes": 550,
+              "sha256": "edc2d158e5f384f51ef1d0ad544814c61f0ab3136086998071011f0335b0baa7"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.srt",
+              "bytes": 136,
+              "sha256": "806a64f2f63b40a996b6631ed304691cafa3debfe87b452d191151720dca9cc3"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.srt",
+              "bytes": 125,
+              "sha256": "90b35eeab866542094e2a6ff95863c62cd91d67db2b563cdeccb1eabb204fbae"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.txt",
+              "bytes": 104,
+              "sha256": "8e9361de4e63e3ceba396314655e4a53ff7f893ce20b3a2bc691f9faa832bc72"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.txt",
+              "bytes": 93,
+              "sha256": "d1846bbbe93e53006ced5177868ce0102e05221455f36fad65ed214020c22d09"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.vtt",
+              "bytes": 144,
+              "sha256": "ad0de5184bd63f6f149760bc742c0f8a4e1e7d53353acebbf80893c66c8c9ff3"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.vtt",
+              "bytes": 133,
+              "sha256": "16fd4da08ff0323f11fb7d553dbfc2433caf862a32dfe3ea0fbda14475f6a495"
+            }
+          ],
+          "outputs_after": [
+            {
+              "format": "json",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.json",
+              "bytes": 561,
+              "sha256": "1c0afaffdc84ed245e690de2a6bda00b476380e8ae810a75cdd48614627bd60f"
+            },
+            {
+              "format": "json",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.json",
+              "bytes": 550,
+              "sha256": "edc2d158e5f384f51ef1d0ad544814c61f0ab3136086998071011f0335b0baa7"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.srt",
+              "bytes": 136,
+              "sha256": "806a64f2f63b40a996b6631ed304691cafa3debfe87b452d191151720dca9cc3"
+            },
+            {
+              "format": "srt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.srt",
+              "bytes": 125,
+              "sha256": "90b35eeab866542094e2a6ff95863c62cd91d67db2b563cdeccb1eabb204fbae"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.txt",
+              "bytes": 104,
+              "sha256": "8e9361de4e63e3ceba396314655e4a53ff7f893ce20b3a2bc691f9faa832bc72"
+            },
+            {
+              "format": "txt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.txt",
+              "bytes": 93,
+              "sha256": "d1846bbbe93e53006ced5177868ce0102e05221455f36fad65ed214020c22d09"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                0
+              ],
+              "path": "transcript-0001.vtt",
+              "bytes": 144,
+              "sha256": "ad0de5184bd63f6f149760bc742c0f8a4e1e7d53353acebbf80893c66c8c9ff3"
+            },
+            {
+              "format": "vtt",
+              "source_indexes": [
+                1
+              ],
+              "path": "transcript-0002.vtt",
+              "bytes": 133,
+              "sha256": "16fd4da08ff0323f11fb7d553dbfc2433caf862a32dfe3ea0fbda14475f6a495"
+            }
+          ],
+          "before_runtime_current_verified": true,
+          "after_runtime_current_verified": false,
+          "restored_historical": true,
+          "private_supplied_worker": "NOT_RUN"
+        },
+        "asr_manifest_sha256": "766c8e66d069ab08eeafb5c5ed4189b93bd55bf114172f66bc2919aba86c6719",
+        "asr_model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+        "actual_translation_calls": 3,
+        "translation_direction": "uk-en",
+        "qwen_server_sha256": "9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699",
+        "qwen_model_revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
+        "exact_translation_export": {
+          "bilingual.txt": "8c7d7668cc06257c320b4b751d2839a9aa2eff4978c7e419817e630377e29510",
+          "original.txt": "907b8f6670047aa757235c10645eb749060233d6adfcff8926a0de1f06693c70",
+          "structured-bilingual.html": "7f4a18a499dc41c8f77e79e11df46ffa2157989a24cfa4113856a0391e19793f",
+          "structured-translation.json": "fea0e778eee7805e1b7cfb6138853aeb84a0e790ec3a7804af1a157e87e12eb3",
+          "translated.txt": "867a24519a32a181b16da2f172d528899496eadfe479a1ceab1df791f99f5781",
+          "translation-provenance.json": "9cdebe903d175a154d31d908ea7eb399eadfe6a1795215ffe2b409135ca3e4aa",
+          "translation.narration.json": "2b97c8c099a14fda1d94eeb2441af6bad02e7a7b3a26306aafdfdca9d55028d6"
+        },
+        "exact_restored_translation_export": {
+          "bilingual.txt": "8c7d7668cc06257c320b4b751d2839a9aa2eff4978c7e419817e630377e29510",
+          "original.txt": "907b8f6670047aa757235c10645eb749060233d6adfcff8926a0de1f06693c70",
+          "structured-bilingual.html": "7f4a18a499dc41c8f77e79e11df46ffa2157989a24cfa4113856a0391e19793f",
+          "structured-translation.json": "fea0e778eee7805e1b7cfb6138853aeb84a0e790ec3a7804af1a157e87e12eb3",
+          "translated.txt": "867a24519a32a181b16da2f172d528899496eadfe479a1ceab1df791f99f5781",
+          "translation-provenance.json": "dea1f960aa3461ee174568d56d3c01eb1a821e7545916dc11197283c0e723cc0",
+          "translation.narration.json": "2b97c8c099a14fda1d94eeb2441af6bad02e7a7b3a26306aafdfdca9d55028d6"
+        },
+        "restored_translation_authority": "checkpoint-only; provider execution not transferred",
+        "actual_piper_calls": 2,
+        "actual_restore_process_exit": 73,
+        "plain_restore_crash_boundary": "database",
+        "restore_neural_guards": {
+          "crash": {
+            "attempts": [],
+            "boundary": "database",
+            "guards": [
+              "asr-runtime-review",
+              "asr-worker",
+              "provider-post",
+              "provider-get",
+              "piper-synthesis",
+              "ocr-worker",
+              "owned-child-start",
+              "subprocess-popen"
+            ],
+            "phase": "crash-child",
+            "pid": 7404,
+            "status": "CRASH_BOUNDARY_REACHED"
+          },
+          "completed": [
+            {
+              "phase": "protected-restore",
+              "pid": 6076,
+              "status": "PASS",
+              "guards": [
+                "asr-runtime-review",
+                "asr-worker",
+                "provider-post",
+                "provider-get",
+                "piper-synthesis",
+                "ocr-worker",
+                "owned-child-start",
+                "subprocess-popen"
+              ],
+              "attempts": []
+            }
+          ]
+        },
+        "protected_decoder_process_death": "NOT_RUN",
+        "restored_asr_launches": 0,
+        "restored_translation_calls": 0,
+        "restored_piper_calls": 0,
+        "old_root_detached": true,
+        "moved_permissions_refused": true,
+        "private_supplied_worker": "NOT_RUN",
+        "language_quality": "NOT_RUN",
+        "native_nvda": "NOT_RUN",
+        "physical_power_cut": "NOT_RUN"
+      }
+    ],
+    "actual_piper_cases": [
+      {
+        "route": "direct",
+        "actual_piper_calls": 2,
+        "restored_synthesis_calls": 0,
+        "actual_ocr_language": "eng",
+        "ocr_replay": "PASS",
+        "explicit_readmission": "PASS",
+        "unauthorized_synthesis_refused": "PASS",
+        "manifest_sha256": "a9c82f91146e85c510dadbcfdc617cb378c4956c6c2b877e897d9048267c2216",
+        "master_frames": 198797,
+        "output_sha256": {
+          "audio-projects/b1af1b5c4ecf451ebd5c4a3566213ed1/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/chapter-000001.wav": "a39ffdea5f80e700500891bce751d75bd747368347f6c8225c552089090dfa99",
+          "audio-projects/b1af1b5c4ecf451ebd5c4a3566213ed1/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/chapter-000002.wav": "a0358b78c6f9452720ccbc605c0dbad34fadcac3cbdde52a893458b15f8eed93",
+          "audio-projects/b1af1b5c4ecf451ebd5c4a3566213ed1/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/chapters.ffmeta": "08c30098bb58055b2edcb55d19c7e4c9717df2ea0e8604424194a2da2071744a",
+          "audio-projects/b1af1b5c4ecf451ebd5c4a3566213ed1/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/master.mp3": "eaa392e140d19759316ab8082432b331958bbe929b9074db63dbb42c8ef833c4",
+          "audio-projects/b1af1b5c4ecf451ebd5c4a3566213ed1/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/master.wav": "d74be342b38ea92e243717982906ed26eae7a571ce3658606d9070b8651ba4e2",
+          "audio-projects/b1af1b5c4ecf451ebd5c4a3566213ed1/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/stem-001.wav": "d92a9d3b3b51086562bf7176a976eb3f0da73911685ddaea37102b0790e99d29",
+          "audio-projects/b1af1b5c4ecf451ebd5c4a3566213ed1/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/stem-002.wav": "ed66239ce975c4a8c0f80a9bd2260dbf754a1beafefbad2ea82dc0bc01344cff",
+          "audio-projects/b1af1b5c4ecf451ebd5c4a3566213ed1/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/subtitles.srt": "92f612f18aa60f832875f01bbdf0fff2585bb0d7b596a9500627514a9bd3d966",
+          "audio-projects/b1af1b5c4ecf451ebd5c4a3566213ed1/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/timeline.json": "12ba214ebaaf869313f9640106f489102889596319448d54373613fcf9987366"
+        },
+        "asr_model": "NOT_RUN",
+        "translation_model": "NOT_RUN",
+        "human_listening": "NOT_RUN",
+        "native_nvda": "NOT_RUN"
+      },
+      {
+        "route": "protected",
+        "actual_piper_calls": 2,
+        "restored_synthesis_calls": 0,
+        "actual_ocr_language": "ukr",
+        "ocr_replay": "PASS",
+        "explicit_readmission": "PASS",
+        "unauthorized_synthesis_refused": "PASS",
+        "manifest_sha256": "a9c82f91146e85c510dadbcfdc617cb378c4956c6c2b877e897d9048267c2216",
+        "master_frames": 207713,
+        "output_sha256": {
+          "audio-projects/87873228c52c4d3daf6d8c80a7b04151/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/chapter-000001.wav": "0aa3ea3493ebb95a80af30c0938f0ff17f663652bb6dbc59bf4f48b9901fd0b2",
+          "audio-projects/87873228c52c4d3daf6d8c80a7b04151/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/chapter-000002.wav": "6df108eadbb260768e1f274381bd89b669b8bd6b9e7bd40c40806e7dd8ea5c5c",
+          "audio-projects/87873228c52c4d3daf6d8c80a7b04151/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/chapters.ffmeta": "50760d6eda53b0e8912cc62d2b0d87a0633c984e571ebe2ef0c48b50d8c85053",
+          "audio-projects/87873228c52c4d3daf6d8c80a7b04151/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/master.mp3": "994d3799772386a78f4b4eae7523428e31660e2f6328406db48f09df99b61f02",
+          "audio-projects/87873228c52c4d3daf6d8c80a7b04151/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/master.wav": "1a2cf17c1f8ca7040bb3ad291194759e3644093d8d221d66d50f925d880db1d6",
+          "audio-projects/87873228c52c4d3daf6d8c80a7b04151/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/stem-001.wav": "d3c1a26e8ea57c2ec5180c70e94e157f47e33aa77a3b56a82e14e80a9debd091",
+          "audio-projects/87873228c52c4d3daf6d8c80a7b04151/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/stem-002.wav": "71532d81cb0a01620d06ffbb293eaa05d0a733e753dfbc06ce81ed61ed1e5b09",
+          "audio-projects/87873228c52c4d3daf6d8c80a7b04151/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/subtitles.srt": "05faa8b37b6578ba34c019c30b3f350bf06206011b4063a3762a807e21185295",
+          "audio-projects/87873228c52c4d3daf6d8c80a7b04151/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/timeline.json": "f596d20a2fe75238aa9fdd484aad5681b7acb68235d945f9de3e087aca91788e"
+        },
+        "asr_model": "NOT_RUN",
+        "translation_model": "NOT_RUN",
+        "human_listening": "NOT_RUN",
+        "native_nvda": "NOT_RUN"
+      },
+      {
+        "route": "direct",
+        "actual_piper_calls": 2,
+        "restored_synthesis_calls": 0,
+        "actual_ocr_language": "eng",
+        "ocr_replay": "PASS",
+        "explicit_readmission": "PASS",
+        "unauthorized_synthesis_refused": "PASS",
+        "manifest_sha256": "a9c82f91146e85c510dadbcfdc617cb378c4956c6c2b877e897d9048267c2216",
+        "master_frames": 201862,
+        "output_sha256": {
+          "audio-projects/df0723b775984104b2aeecb9366a3cd9/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/chapter-000001.wav": "aae0f0eba66c643f9937e27cf253d996791fdfa7eaf5f7f5a8c781e113ce2d87",
+          "audio-projects/df0723b775984104b2aeecb9366a3cd9/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/chapter-000002.wav": "1766f530d3303871ff36d44673be74d40dcf65c9bf690d200fbb9185c0eccbdd",
+          "audio-projects/df0723b775984104b2aeecb9366a3cd9/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/chapters.ffmeta": "54f3965888a9d7d6648158a6e8f3de014ee77d54f7e267edd8e259129032faa6",
+          "audio-projects/df0723b775984104b2aeecb9366a3cd9/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/master.mp3": "0c2150b6fb42995339d34347e5d9010251110fb3882df6347d4c8d01b756818f",
+          "audio-projects/df0723b775984104b2aeecb9366a3cd9/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/master.wav": "d81e2a40be9dbe09e6028c705b1e6a863ec0c7189d6cb293f52f3c9d6a256c09",
+          "audio-projects/df0723b775984104b2aeecb9366a3cd9/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/stem-001.wav": "841188c7d569af84aaf05b5e5bea651a5cdee7e20d921a867334d4dc22ec6db2",
+          "audio-projects/df0723b775984104b2aeecb9366a3cd9/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/stem-002.wav": "e395115579ee1ecc12f436656bb083b37446a04de319d3984e0c8dea3622367d",
+          "audio-projects/df0723b775984104b2aeecb9366a3cd9/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/subtitles.srt": "7a8d4cc5ffdc70d162bdb8f245ab585e51358051735b7a5caffd7a54cbfaf37b",
+          "audio-projects/df0723b775984104b2aeecb9366a3cd9/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/timeline.json": "b27a626d54d2d5666392a573a64a5c7fa1e7f0dc241134f7006b990e8bcd4153"
+        },
+        "asr_model": "NOT_RUN",
+        "translation_model": "NOT_RUN",
+        "human_listening": "NOT_RUN",
+        "native_nvda": "NOT_RUN"
+      },
+      {
+        "route": "protected",
+        "actual_piper_calls": 2,
+        "restored_synthesis_calls": 0,
+        "actual_ocr_language": "ukr",
+        "ocr_replay": "PASS",
+        "explicit_readmission": "PASS",
+        "unauthorized_synthesis_refused": "PASS",
+        "manifest_sha256": "a9c82f91146e85c510dadbcfdc617cb378c4956c6c2b877e897d9048267c2216",
+        "master_frames": 199633,
+        "output_sha256": {
+          "audio-projects/b45214e0f07f400e8d525b9f9ac39cab/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/chapter-000001.wav": "65b37c7bdf7090e5831a182b44cca2d0bef96379993841cdfa2174405ed85ee3",
+          "audio-projects/b45214e0f07f400e8d525b9f9ac39cab/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/chapter-000002.wav": "290009810370db7a4c6febc725a2118c661e417a5b2828739e30d924d79f8110",
+          "audio-projects/b45214e0f07f400e8d525b9f9ac39cab/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/chapters.ffmeta": "05a9b5343d5508cea950f9ff9e2088267d9c0523d456130ecd0a21fe4b276b7c",
+          "audio-projects/b45214e0f07f400e8d525b9f9ac39cab/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/master.mp3": "c99c447fd87ec09f70e1bf4bcb3681668df71be79f302bc0c78ccccde688ab86",
+          "audio-projects/b45214e0f07f400e8d525b9f9ac39cab/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/master.wav": "1297e8bbac61df6612c9b82efc4e5d8f32d963ebbc7639659b35271727f796d9",
+          "audio-projects/b45214e0f07f400e8d525b9f9ac39cab/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/stem-001.wav": "08d15ea3e8fddd1fb60b3b1caa3bbd83d49b2f70ae938618074db1b25149912a",
+          "audio-projects/b45214e0f07f400e8d525b9f9ac39cab/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/stem-002.wav": "a20acbad9e52f627c4d67c827c0762e49bb1afe3cedf7f43c5253441acde9ed1",
+          "audio-projects/b45214e0f07f400e8d525b9f9ac39cab/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/subtitles.srt": "a07ea347b4f20ee7f598c604852de5a500e50aa00e8af98a1dc33c0c3f461e71",
+          "audio-projects/b45214e0f07f400e8d525b9f9ac39cab/audio/renders/99bc5cda077e70df581799a831f3f4bec5f250c229d5f2f7e4e87a2b95bb5a4f/timeline.json": "c944dd6a92d5d01d94e45489822aefd76cce4c2b5352af97f00a1653c4260299"
+        },
+        "asr_model": "NOT_RUN",
+        "translation_model": "NOT_RUN",
+        "human_listening": "NOT_RUN",
+        "native_nvda": "NOT_RUN"
+      }
+    ],
+    "same_reviewed_public_runtime_identities": {
+      "asr_model_sha256": {
+        "same": true,
+        "current": [
+          "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205"
+        ],
+        "prior": [
+          "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205"
+        ]
+      },
+      "qwen_server_sha256": {
+        "same": true,
+        "current": [
+          "9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699"
+        ],
+        "prior": [
+          "9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699"
+        ]
+      },
+      "qwen_model_revision": {
+        "same": true,
+        "current": [
+          "293ca9a10157b0e5fc5cb32af8b636a88bede891"
+        ],
+        "prior": [
+          "293ca9a10157b0e5fc5cb32af8b636a88bede891"
+        ]
+      },
+      "asr_manifest_sha256": {
+        "same": true,
+        "current": [
+          "766c8e66d069ab08eeafb5c5ed4189b93bd55bf114172f66bc2919aba86c6719"
+        ],
+        "prior": [
+          "766c8e66d069ab08eeafb5c5ed4189b93bd55bf114172f66bc2919aba86c6719"
+        ]
+      }
+    },
+    "primary_log_sha256": "72320568b62390ffe660edc309518e7f6d5e61b1a041628a57e8879a9ea9a7ad"
+  },
+  "status": "PASS"
+}

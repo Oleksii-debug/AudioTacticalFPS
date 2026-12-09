@@ -1,11 +1,13 @@
 """Persisted choices preselect tasks; they never grant network authority."""
 from dataclasses import replace
 import json
+import shutil
 
 import pytest
 
 from carr_library.providers import BudgetLedger, ProviderError, ProviderProfile, ProviderRequest
-from carr_library.provider_preferences import ProfileChoice, ProviderPreferences, ProviderPreferenceStore
+from carr_library.provider_preferences import (
+    SCOPE_FILENAME, ProfileChoice, ProviderPreferences, ProviderPreferenceStore)
 from carr_library.ui.api_connections import ConnectionsController
 
 LOCAL = ProviderProfile('local', 'Local account', 'openai-compatible',
@@ -165,11 +167,14 @@ def test_copied_preferences_cannot_rebind_another_library(context, tmp_path):
     other = tmp_path / 'restored'
     other.mkdir()
     (other / 'api-preferences.json').write_bytes(controller.preferences.path.read_bytes())
-    with pytest.raises(ProviderError, match='another library'):
-        ProviderPreferenceStore(other).load()
+    before = (other / 'api-preferences.json').read_bytes()
+    snapshot = ProviderPreferenceStore(other).load()
+    assert snapshot.preferences == ProviderPreferences() and snapshot.restored_inactive
+    assert (other / 'api-preferences.json').read_bytes() == before
+    assert not (other / SCOPE_FILENAME).exists()
 
 
-def test_real_backup_restores_content_without_provider_preferences_or_authority(context, tmp_path):
+def test_real_backup_retains_inert_preferences_without_provider_authority(context, tmp_path):
     from carr_library.application import LibraryApp
     from carr_library.library_backup import create_backup, restore_backup, verify_backup
     controller, remote, vault, transport = context
@@ -184,18 +189,83 @@ def test_real_backup_restores_content_without_provider_preferences_or_authority(
     before, calls = controller.preferences.path.read_bytes(), (len(transport.calls), vault.reads)
     backup = tmp_path / 'backup'
     digest = create_backup(app, backup)
-    verify_backup(backup, digest)
+    manifest = verify_backup(backup, digest)
     target = tmp_path / 'restored'
     restore_backup(backup, target, digest)
     assert len(LibraryApp(target).search(workspace, 'Preserved')) == 1
+    entry, = [row for row in manifest['sidecars']
+              if row.get('path', row.get('filename')) == 'api-preferences.json']
+    archived = backup / ('sidecars' if 'path' in entry else '') / 'api-preferences.json'
+    assert archived.read_bytes() == (target / 'api-preferences.json').read_bytes() == before
     for folder in (backup, target):
-        for private in ('api-connections.json', 'api-preferences.json', 'api-task-reviews', 'api-operations.sqlite'):
-            assert not (folder / private).exists()
+        for private in ('api-connections.json', 'api-task-reviews', 'api-operations.sqlite'):
+            assert not list(folder.rglob(private))
     fresh = ProviderPreferenceStore(target)
-    assert fresh.load(workspace).preferences == ProviderPreferences() and fresh.profiles.profiles() == ()
-    with pytest.raises(ProviderError, match='No default'):
+    assert fresh.profiles.profiles() == ()
+    restored = fresh.load(workspace)
+    assert restored.preferences == ProviderPreferences() and restored.restored_inactive
+    assert not (target / SCOPE_FILENAME).exists()
+    with pytest.raises(ProviderError, match='Choose an account'):
         fresh.task('llm', project=workspace)
     assert (len(transport.calls), vault.reads) == calls and controller.preferences.path.read_bytes() == before
+
+
+@pytest.mark.parametrize('mode', ['APPROVED_REMOTE', 'HYBRID'])
+def test_unchanged_root_restart_and_ordinary_edits_retain_saved_choices(context, mode):
+    controller, remote, vault, transport = context
+    choices = ProviderPreferences(mode, (ProfileChoice.of(remote),),
+        (('llm', ProfileChoice.of(remote)),))
+    saved = controller.preferences.save(choices, project='workspace-a')
+    before = controller.preferences.path.read_bytes()
+    identity = (controller.root / SCOPE_FILENAME).read_bytes()
+    (controller.root / 'ordinary-new-document.txt').write_text('An unrelated normal edit.')
+    reopened = ProviderPreferenceStore(controller.root, controller.store)
+    snapshot = reopened.load('workspace-a')
+    assert snapshot == saved and not snapshot.restored_inactive
+    selected, policy = reopened.task('llm', project='workspace-a')
+    assert selected == remote and policy.mode == mode
+    assert policy.library_scope == saved.library_scope
+    assert reopened.path.read_bytes() == before
+    assert (controller.root / SCOPE_FILENAME).read_bytes() == identity
+    assert not transport.calls and vault.reads == 0
+
+
+@pytest.mark.parametrize('copy_live_identity', [False, True])
+def test_same_path_replacement_during_consent_refuses_exact_retained_policy(
+        context, tmp_path, copy_live_identity):
+    controller, remote, vault, transport = context
+    controller.preferences.save(ProviderPreferences('HYBRID', (ProfileChoice.of(remote),),
+        (('llm', ProfileChoice.of(remote)),)))
+    profile, policy = controller.preferences.task('llm')
+    original = controller.preferences.path.read_bytes()
+    root = controller.root
+
+    def approve_review():
+        # A normal library replacement occurs while the task awaits consent.
+        # Retain exact settings/account bytes to isolate root continuity from
+        # token and account changes; the later approval must still be refused.
+        retained = tmp_path / 'previous-library'
+        root.rename(retained)
+        root.mkdir()
+        for name in ('api-preferences.json', 'api-connections.json'):
+            shutil.copyfile(retained / name, root / name)
+        if copy_live_identity:
+            shutil.copyfile(retained / SCOPE_FILENAME, root / SCOPE_FILENAME)
+        return True
+
+    approved = approve_review()
+    restored = controller.preferences.load()
+    assert restored.token == policy.preference_token
+    assert restored.preferences == ProviderPreferences() and restored.restored_inactive
+    assert restored.library_scope != policy.library_scope
+    output = tmp_path / 'refused-result.txt'
+    with pytest.raises(ProviderError, match='changed after review'):
+        controller.run(profile, ProviderRequest('llm', 'Exact reviewed synthetic request'),
+            output, approved=approved, estimate_micros=0, task_policy=policy)
+    assert not transport.calls and vault.reads == 0 and not output.exists()
+    assert controller.preferences.path.read_bytes() == original
+    assert not (root / 'api-task-reviews').exists()
+    assert not (root / 'api-operations.sqlite').exists()
 
 
 def test_concurrent_review_publication_retains_one_exact_record(context):

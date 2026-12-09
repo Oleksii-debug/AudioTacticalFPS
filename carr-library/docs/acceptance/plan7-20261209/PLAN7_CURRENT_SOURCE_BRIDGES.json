@@ -1,0 +1,116 @@
+{
+  "merge_canonical": {
+    "primary_result_sha256": "fbabfa110600ca0069e203768bfb19d2fb8cf88d411b17b346c87405401a9115",
+    "receipt": {
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 49.401143079001486,
+      "command": [
+        "/workspace/scratch/50bdc2024669/plan7-d11-venv/bin/python",
+        "-B",
+        "scripts/ci_check.py",
+        "--jobs",
+        "2",
+        "tests/storage/test_backup_merge_provider_history.py",
+        "tests/storage/test_backup_merge_provider_history_diagnostics.py",
+        "tests/storage/test_backup_merge_provider_preferences.py",
+        "tests/storage/test_provider_jobs_backup.py",
+        "tests/e2e/test_provider_history_binding_review.py",
+        "tests/e2e/test_provider_history_passive.py",
+        "tests/storage/test_backup_merge.py",
+        "tests/storage/test_backup_merge_identity_and_recordings.py",
+        "tests/storage/test_backup_merge_process_death.py",
+        "tests/storage/test_res12_full_merge_union.py",
+        "tests/storage/test_library_restore_cancel_boundary.py",
+        "tests/ui/test_backup_merge_dialog.py",
+        "tests/ui/test_native_res12_merge_journey.py"
+      ],
+      "source_tree": "accd0ede598c679c788ba7fc5629303f9bad8fc1",
+      "source_product_files": 506,
+      "source_freeze_sha256": "803237f4429d36d7d57aea788ba05aba2b2a29f957d0231954cebb5261ded0e9",
+      "captured_source_files": 522,
+      "changed_source": [],
+      "source_unchanged": true,
+      "cases": {
+        "tests/storage/test_backup_merge_provider_history_diagnostics.py": 2,
+        "tests/storage/test_backup_merge_provider_preferences.py": 2,
+        "tests/storage/test_provider_jobs_backup.py": 11,
+        "tests/e2e/test_provider_history_binding_review.py": 19,
+        "tests/storage/test_backup_merge_provider_history.py": 5,
+        "tests/e2e/test_provider_history_passive.py": 4,
+        "tests/storage/test_backup_merge_identity_and_recordings.py": 7,
+        "tests/storage/test_backup_merge_process_death.py": 1,
+        "tests/storage/test_res12_full_merge_union.py": 2,
+        "tests/storage/test_library_restore_cancel_boundary.py": 18,
+        "tests/storage/test_backup_merge.py": 23,
+        "tests/ui/test_backup_merge_dialog.py": 14,
+        "tests/ui/test_native_res12_merge_journey.py": 35
+      },
+      "passed": 143,
+      "log_sha256": "b1308c888d45baa88239c28e9b8878381f48bea2b8fc9484466a98d9109ae374",
+      "native_execution": "NOT_RUN",
+      "model_or_live_vendor_execution": "NOT_RUN",
+      "scope": "Exact810 typed provider-jobs backup hooks plus a83 passive/atomic backend,cc618 closed-history/preferences merge and531 passive-root composition; complete existing merge/cancel/child-death/recording/UI/source oracles."
+    }
+  },
+  "d03_current": {
+    "primary_result_sha256": "b6d894b8cd34dc1bb8a9a07f9f741661ecbf626d481071230b277e21f89e10d4",
+    "receipt": {
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 3.6472320159991796,
+      "command": [
+        "/workspace/scratch/50bdc2024669/plan7-d11-venv/bin/python",
+        "-B",
+        "scripts/ci_check.py",
+        "--jobs",
+        "1",
+        "tests/assistant/test_res06_local_director_piper.py"
+      ],
+      "source_tree": "accd0ede598c679c788ba7fc5629303f9bad8fc1",
+      "source_product_files": 506,
+      "captured_files": 511,
+      "source_unchanged": true,
+      "changed_source": [],
+      "passed": 114,
+      "log_sha256": "4f66f6ef31f1f96202de2e9666af55be56ae175f5fc0aa9077061f51b00a95bf",
+      "actual_model": "NOT_RUN",
+      "source_bridge": "Current ProviderGateway/ledger dispatch over unchanged actual selected-source Qwen/Piper acceptance route; authored controlled response contracts only."
+    }
+  },
+  "d11_current_native_source": {
+    "primary_result_sha256": "a0cbd10348a9dad618c06156a4050d8b4d90b786ce1c063c357c3344c933145a",
+    "receipt": {
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 5.903958336999494,
+      "command": [
+        "/workspace/scratch/50bdc2024669/plan7-d11-venv/bin/python",
+        "-B",
+        "scripts/ci_check.py",
+        "--jobs",
+        "2",
+        "tests/search/test_federated_pagination.py",
+        "tests/ui/test_federated_search.py",
+        "tests/ui/test_federated_labels.py",
+        "tests/ui/test_nvda_owned_research.py"
+      ],
+      "source_tree": "accd0ede598c679c788ba7fc5629303f9bad8fc1",
+      "source_product_files": 506,
+      "captured_files": 513,
+      "source_unchanged": true,
+      "changed_source": [],
+      "cases": {
+        "tests/search/test_federated_pagination.py": 9,
+        "tests/ui/test_federated_labels.py": 71,
+        "tests/ui/test_nvda_owned_research.py": 69,
+        "tests/ui/test_federated_search.py": 198
+      },
+      "passed": 347,
+      "log_sha256": "bb559fd4c21f8ba9af099097e61294851d3ac221a57e404100e272bd217239c3",
+      "actual_model": "NOT_RUN",
+      "actual_native": "NOT_RUN",
+      "source_bridge": "Current ordinary literal federation/default ranking/labels and unchanged 20-second NVDA continuation observer; accepted75d actual native remains historical exact scope."
+    }
+  }
+}

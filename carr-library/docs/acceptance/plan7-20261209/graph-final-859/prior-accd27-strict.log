@@ -1,0 +1,82 @@
+RUN: required suite: tests/e2e/test_provider_history_binding_review.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/50bdc2024669/plan7-d11-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/50bdc2024669/plan7-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 19 items
+
+tests/e2e/test_provider_history_binding_review.py::test_history_names_the_currency_of_the_exact_retained_approval[en-USD] PASSED [  5%]
+tests/e2e/test_provider_history_binding_review.py::test_history_names_the_currency_of_the_exact_retained_approval[en-EUR] PASSED [ 10%]
+tests/e2e/test_provider_history_binding_review.py::test_history_names_the_currency_of_the_exact_retained_approval[uk-USD] PASSED [ 15%]
+tests/e2e/test_provider_history_binding_review.py::test_history_names_the_currency_of_the_exact_retained_approval[uk-EUR] PASSED [ 21%]
+tests/e2e/test_provider_history_binding_review.py::test_reconciliation_refuses_current_row_that_disagrees_with_retained_review[job] PASSED [ 26%]
+tests/e2e/test_provider_history_binding_review.py::test_reconciliation_refuses_current_row_that_disagrees_with_retained_review[request_hash] PASSED [ 31%]
+tests/e2e/test_provider_history_binding_review.py::test_reconciliation_refuses_current_row_that_disagrees_with_retained_review[estimate_micros] PASSED [ 36%]
+tests/e2e/test_provider_history_binding_review.py::test_reconciliation_refuses_current_row_that_disagrees_with_retained_review[approval_digest] PASSED [ 42%]
+tests/e2e/test_provider_history_binding_review.py::test_default_no_and_non_boolean_confirmation_do_not_mutate[False] PASSED [ 47%]
+tests/e2e/test_provider_history_binding_review.py::test_default_no_and_non_boolean_confirmation_do_not_mutate[None] PASSED [ 52%]
+tests/e2e/test_provider_history_binding_review.py::test_default_no_and_non_boolean_confirmation_do_not_mutate[1] PASSED [ 57%]
+tests/e2e/test_provider_history_binding_review.py::test_exact_original_review_can_reconcile_without_sending PASSED [ 63%]
+tests/e2e/test_provider_history_binding_review.py::test_changed_review_digest_does_not_mutate PASSED [ 68%]
+tests/e2e/test_provider_history_binding_review.py::test_active_operation_lock_does_not_mutate PASSED [ 73%]
+tests/e2e/test_provider_history_binding_review.py::test_copy_is_inspectable_but_has_no_reconciliation_authority PASSED [ 78%]
+tests/e2e/test_provider_history_binding_review.py::test_actual_history_dialog_rechecks_selected_root_after_confirmation[library_object-en] PASSED [ 84%]
+tests/e2e/test_provider_history_binding_review.py::test_actual_history_dialog_rechecks_selected_root_after_confirmation[library_object-uk] PASSED [ 89%]
+tests/e2e/test_provider_history_binding_review.py::test_actual_history_dialog_rechecks_selected_root_after_confirmation[same_object_root-en] PASSED [ 94%]
+tests/e2e/test_provider_history_binding_review.py::test_actual_history_dialog_rechecks_selected_root_after_confirmation[same_object_root-uk] PASSED [100%]
+
+- generated xml file: /dev/shm/plan7-final-graph-accd-oux0st5e/carr-ci-xf2ln289/junit.xml -
+============================= slowest 5 durations ==============================
+0.01s call     tests/e2e/test_provider_history_binding_review.py::test_exact_original_review_can_reconcile_without_sending
+0.01s call     tests/e2e/test_provider_history_binding_review.py::test_history_names_the_currency_of_the_exact_retained_approval[en-USD]
+0.01s call     tests/e2e/test_provider_history_binding_review.py::test_reconciliation_refuses_current_row_that_disagrees_with_retained_review[approval_digest]
+0.01s call     tests/e2e/test_provider_history_binding_review.py::test_reconciliation_refuses_current_row_that_disagrees_with_retained_review[estimate_micros]
+0.01s call     tests/e2e/test_provider_history_binding_review.py::test_reconciliation_refuses_current_row_that_disagrees_with_retained_review[job]
+============================== 19 passed in 0.34s ==============================
+PASS: tests/e2e/test_provider_history_binding_review.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62
+RUN: required suite: tests/e2e/test_provider_history_passive.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/50bdc2024669/plan7-d11-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/50bdc2024669/plan7-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/e2e/test_provider_history_passive.py::test_empty_history_view_creates_no_database_or_state PASSED [ 25%]
+tests/e2e/test_provider_history_passive.py::test_restored_history_is_readable_without_new_authority_or_changed_bytes PASSED [ 50%]
+tests/e2e/test_provider_history_passive.py::test_current_history_read_does_not_initialize_or_migrate_existing_ledger PASSED [ 75%]
+tests/e2e/test_provider_history_passive.py::test_reconciliation_checks_binding_after_the_actual_operation_lock PASSED [100%]
+
+- generated xml file: /dev/shm/plan7-final-graph-accd-oux0st5e/carr-ci-d68fx2hv/junit.xml -
+============================= slowest 5 durations ==============================
+0.15s call     tests/e2e/test_provider_history_passive.py::test_restored_history_is_readable_without_new_authority_or_changed_bytes
+0.01s call     tests/e2e/test_provider_history_passive.py::test_reconciliation_checks_binding_after_the_actual_operation_lock
+0.01s call     tests/e2e/test_provider_history_passive.py::test_current_history_read_does_not_initialize_or_migrate_existing_ledger
+0.00s call     tests/e2e/test_provider_history_passive.py::test_empty_history_view_creates_no_database_or_state
+0.00s setup    tests/e2e/test_provider_history_passive.py::test_empty_history_view_creates_no_database_or_state
+============================== 4 passed in 0.49s ===============================
+PASS: tests/e2e/test_provider_history_passive.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.77
+RUN: required suite: tests/storage/test_res12_real_complete_graph.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/50bdc2024669/plan7-d11-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/50bdc2024669/plan7-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/storage/test_res12_real_complete_graph.py::test_all_typed_components_share_one_real_library_restore[1-direct] PASSED [ 25%]
+tests/storage/test_res12_real_complete_graph.py::test_all_typed_components_share_one_real_library_restore[1-protected] PASSED [ 50%]
+tests/storage/test_res12_real_complete_graph.py::test_all_typed_components_share_one_real_library_restore[2-direct] PASSED [ 75%]
+tests/storage/test_res12_real_complete_graph.py::test_all_typed_components_share_one_real_library_restore[2-protected] PASSED [100%]
+
+- generated xml file: /dev/shm/plan7-final-graph-accd-oux0st5e/carr-ci-hidoqipx/junit.xml -
+============================= slowest 5 durations ==============================
+7.82s call     tests/storage/test_res12_real_complete_graph.py::test_all_typed_components_share_one_real_library_restore[1-protected]
+6.89s call     tests/storage/test_res12_real_complete_graph.py::test_all_typed_components_share_one_real_library_restore[2-protected]
+4.26s call     tests/storage/test_res12_real_complete_graph.py::test_all_typed_components_share_one_real_library_restore[2-direct]
+3.73s call     tests/storage/test_res12_real_complete_graph.py::test_all_typed_components_share_one_real_library_restore[1-direct]
+0.07s setup    tests/storage/test_res12_real_complete_graph.py::test_all_typed_components_share_one_real_library_restore[1-direct]
+============================== 4 passed in 23.23s ==============================
+PASS: tests/storage/test_res12_real_complete_graph.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=23.64
+Required suites complete: 3; passed=3; failed=0

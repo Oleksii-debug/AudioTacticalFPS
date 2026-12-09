@@ -9,6 +9,8 @@ on:
       - 'carr-library/src/carr_library/native_file_metadata.py'
       - 'carr-library/scripts/res06_directed_episode.py'
       - 'carr-library/scripts/qualify_res03_full_episode.py'
+      - 'carr-library/scripts/res03_stem_receipt.py'
+      - 'carr-library/scripts/test_res03_stem_receipt.py'
       - 'carr-library/scripts/prepare_piper_studio_runtime.py'
       - 'carr-library/scripts/qualify_piper_studio.py'
   workflow_dispatch:
@@ -187,6 +189,13 @@ jobs:
           assert report['status'] == report['mp3_exact'] == 'PASS'
           assert report['engine_route'] == 'public_piper' and not report['private_artifacts']
           assert report['chapters'] == 8 and report['lines'] == 48
+          assert report['dialogue_role_lines'] == {'Lada': 16, 'Mykyta': 16, 'Narrator': 16}
+          assert len(report['dialogue_voice_calls']) == 3
+          assert sorted(report['dialogue_voice_calls'].values()) == [16, 16, 17]
+          expected_pan = {role: {'placement': placement, 'intervals': 16}
+                          for role, placement in [('Lada', 'left'), ('Mykyta', 'right'), ('Narrator', 'center')]}
+          assert [row['stage'] for row in report['dialogue_pan']] == ['resume', 'text_edit', 'take-a.wav', 'take-b.wav', 'replay', 'restore']
+          assert all(row['roles'] == expected_pan for row in report['dialogue_pan'])
           assert report['duration_seconds'] >= 180 and report['render_synthesis_calls'] == 49
           assert report['public_asset_synthesis_calls'] == 3 and len(report['actual_synthesis_calls']) == 52
           assert director['status'] == 'PASS' and director['model_calls'] == 1

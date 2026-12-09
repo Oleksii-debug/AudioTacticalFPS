@@ -1,8 +1,6 @@
 name: RES-14 exact provider selection and recovery
 
 on:
-  push:
-    branches: ['resonance/plan7-complete-original-20261209']
   pull_request:
     branches:
       - res14/receive-product-privacy-https-20261208
@@ -45,8 +43,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: res14-provider-ui-${{ github.ref }}
-  cancel-in-progress: false
+  group: res14-provider-ui-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   source:
@@ -67,7 +65,7 @@ jobs:
       HF_HUB_OFFLINE: '1'
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
-      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -207,7 +205,7 @@ jobs:
       HF_HUB_OFFLINE: '1'
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
-      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha }}
     steps:
       - name: Preserve exact checkout bytes
         working-directory: ${{ github.workspace }}

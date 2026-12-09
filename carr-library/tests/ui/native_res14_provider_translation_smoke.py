@@ -158,12 +158,6 @@ def read_native_derivative(capture, wx, simulator, foreground, actions,
         reader.close(suppress_errors=not completed)
 
 
-def spoken_text_contains(texts, required):
-    """Match spoken words despite spaces added at native visual wrap edges."""
-    actual = ' '.join(' '.join(texts).split()).casefold()
-    return all(' '.join(part.split()).casefold() in actual for part in required)
-
-
 def native_confirmation_button(rows, *, affirmative):
     """Resolve one owned enabled native button, never trust an ambiguous ID."""
     captions = {'Yes', '&Yes', 'Так', '&Так'} if affirmative else {'No', '&No', 'Ні', '&Ні'}
@@ -239,6 +233,92 @@ def confirmation_speech_evidence(events, boundary, *, native, dialog_hwnd,
     return {'source': 'owned NVDA ' + event_kind, 'boundary': dict(boundary),
             'dialog_hwnd': dialog_hwnd, 'dialog_thread_id': thread,
             'observed_content': body, 'events': observed}
+
+
+def paired_confirmation_speech_evidence(events, boundary, *, native, dialog_hwnd,
+                                        observer_pid, process_id, required):
+    """Keep exact disclosure text and its causally linked synth event separate.
+
+    The read-only NVDA observer binds the original cancellable command object
+    to the manager's actual utterance index. Neither event adjacency nor a
+    guessed pronunciation of an endpoint can establish that binding.
+    """
+    if (not required or any(not isinstance(value, str) or not value for value in required)
+            or type(observer_pid) is not int or observer_pid <= 0
+            or type(process_id) is not int or process_id <= 0
+            or set(boundary) != {'event_index', 'sequence', 'perf_counter_ns'}
+            or any(type(value) is not int for value in boundary.values())
+            or boundary['event_index'] < 0 or boundary['sequence'] < 0
+            or boundary['perf_counter_ns'] <= 0):
+        raise AssertionError('The exact paired consent evidence request is invalid.')
+    thread = owned_native_thread(native, dialog_hwnd, process_id)
+    if thread is None:
+        raise AssertionError('The paired consent dialog HWND is not live and owned.')
+
+    def owned(row, kind):
+        focus = row.get('focus', {})
+        sequence, recorded = row.get('sequence'), row.get('perf_counter_ns')
+        hwnd = focus.get('window_handle')
+        return (row.get('kind') == kind and row.get('pid') == observer_pid
+                and row.get('synth') == 'espeak' and focus.get('process_id') == process_id
+                and type(sequence) is int and sequence > boundary['sequence']
+                and type(recorded) is int and recorded > boundary['perf_counter_ns']
+                and isinstance(row.get('text'), str) and bool(row['text'].strip())
+                and owned_native_thread(native, hwnd, process_id) == thread
+                and (hwnd == dialog_hwnd or native.IsChild(dialog_hwnd, hwnd)))
+
+    fresh = events[boundary['event_index']:]
+    generated = {}
+    for position, row in enumerate(fresh):
+        if (owned(row, 'generated_speech')
+                and row.get('commands') == ['FocusLossCancellableSpeechCommand']):
+            generated.setdefault(row['sequence'], []).append((position, row))
+    raw_events, audible_events, bindings = [], [], []
+    used_raw, used_synth, used_indices = set(), set(), set()
+    for position, row in enumerate(fresh):
+        if not owned(row, 'synth_speech'):
+            continue
+        link, indices, commands = (row.get('speech_link'), row.get('speech_indices'),
+                                   row.get('commands'))
+        if (not isinstance(link, dict)
+                or set(link) != {'schema', 'generated_sequence', 'utterance_index'}
+                or link.get('schema') != 'nvda-generated-synth-link/1'
+                or type(link.get('generated_sequence')) is not int
+                or link['generated_sequence'] <= 0
+                or type(link.get('utterance_index')) is not int
+                or link['utterance_index'] < 0
+                or not isinstance(indices, list) or not indices
+                or any(type(index) is not int or index < 0 for index in indices)
+                or len(indices) != len(set(indices))
+                or link['utterance_index'] not in indices
+                or not isinstance(commands, list)
+                or commands.count('IndexCommand') != len(indices)):
+            continue
+        sources = generated.get(link['generated_sequence'], [])
+        if len(sources) != 1:
+            continue
+        source_position, source = sources[0]
+        if (source_position >= position or source['sequence'] >= row['sequence']
+                or source['perf_counter_ns'] >= row['perf_counter_ns']
+                or source['focus'] != row['focus']):
+            continue
+        if (source['sequence'] in used_raw or row['sequence'] in used_synth
+                or used_indices.intersection(indices)):
+            return None
+        used_raw.add(source['sequence'])
+        used_synth.add(row['sequence'])
+        used_indices.update(indices)
+        raw_events.append(source)
+        audible_events.append(row)
+        bindings.append({**link, 'synth_sequence': row['sequence']})
+    body = '\n'.join(row['text'] for row in raw_events)
+    if not all(value in body for value in required):
+        return None
+    return {'source': 'owned NVDA generated_speech causally linked to synth_speech',
+            'boundary': dict(boundary), 'dialog_hwnd': dialog_hwnd,
+            'dialog_thread_id': thread, 'observed_content': body,
+            'audible_content': '\n'.join(row['text'] for row in audible_events),
+            'events': raw_events, 'audible_events': audible_events, 'bindings': bindings}
 
 
 def reject_owned_confirmation(native, dialog_hwnd, controls, *, process_id):
@@ -522,7 +602,11 @@ def run_native(args, report):
                     if row.get('kind') == 'generated_speech'
                     and row.get('focus', {}).get('process_id') == os.getpid()]
         def matches():
-            return spoken_text_contains([row.get('text', '') for row in rows()], required)
+            # Native say-all can split a visually wrapped line into segments
+            # that already end with whitespace. Keep the raw receipt and exact
+            # control value; only compare inter-word speech spacing here.
+            actual = ' '.join(' '.join(row.get('text', '') for row in rows()).split()).casefold()
+            return all(' '.join(part.split()).casefold() in actual for part in required)
         yield from wait(matches, 'Actual NVDA-generated text: ' + description, 20)
         observed = rows()
         checked('Owned NVDA identity: ' + description,
@@ -894,8 +978,16 @@ def run_native(args, report):
                 else:
                     yield from activate(control(dialog, 'T&ranslate / resume'), 'Attempt historical queued resume')
                     status = control(dialog, 'Preview, language inventory and charge status')
-                    yield from wait(lambda: not frame.working and 'moved/restored' in status.GetValue(),
-                                    'Moved job requires a new explicit decision')
+                    refusal = label('Choose an explicit Google or local translation profile in AI/API connections.')
+                    yield from wait(lambda: not frame.working and status.GetValue() == refusal,
+                                    'Restored job refuses an absent current account before resume')
+                    checked('Restored queued resume creates no current account or ledger authority',
+                            provider.GetCount() == 0 and provider.GetSelection() == wx.NOT_FOUND
+                            and not service.profiles.profiles() and not service.gateway.ledger.report(queued))
+                    report['restored_queue_refusal'] = {
+                        'stage': 'current-profile-admission', 'observed_status': status.GetValue(),
+                        'status_hwnd': int(status.GetHandle()), 'current_profiles': 0,
+                        'queued_ledger_entries': 0}
             checked('Restored incomplete job did not borrow old consent', len(selected_server['calls']) == 2
                     and not unused['calls'] and service.jobs.path(queued).read_bytes() == queued_bytes)
             checked('Completed output and backup remain unchanged after native reopening',

@@ -239,8 +239,6 @@ def prepare_playback(source, controls, *, library_root, budget=None, ffmpeg=None
     if temporary_parent is not None:
         temporary_parent = checked_directory(temporary_parent)
     temporary = TemporaryDirectory(prefix='.carr-playback-', dir=temporary_parent)
-    stage = Path(temporary.name)
-    output = stage / 'playback.wav'
     leases = []
     result = None
 
@@ -278,6 +276,10 @@ def prepare_playback(source, controls, *, library_root, budget=None, ffmpeg=None
         check()
 
     try:
+        # Windows TEMP may use an 8.3 alias. Admit the owned directory before
+        # deriving the same canonical PCM path used by the current WavePlayer.
+        stage = checked_directory(temporary.name)
+        output = stage / 'playback.wav'
         check()
         request = ResourceRequest(cpu_slots=budget.threads,
             memory_bytes=coordinator.limits.memory_bytes, disk_bytes=required, disk_path=stage)

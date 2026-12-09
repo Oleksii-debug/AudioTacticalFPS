@@ -1,0 +1,58 @@
+{
+  "status": "BOUNDED_V2_GRAPH_DELTA_REVIEW_COMPLETE_AWAITING_COMMON_FREEZE",
+  "v2_donor": "2e1a33f7dbd7fc9f29a53f22a69f52d09e859094",
+  "prior_full_index_tree": "191046927c68798c2dd22dc9f5abfd6b0672484f",
+  "source_map_sha256": "df8d572b672a9032ec4af10e558348c3bd40e1db35e9f90673a1e410b479221d",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/backup_merge_catalog.py",
+      "accd_blob": "0d7fe9e86df52a76c183c5a99d07453d037f200e",
+      "v2_donor_blob": "6e2f205a23a173fcb56603527c8b121b321f31bc",
+      "sha256": "279a5845da79e16a90f017561d758a476f619cc03e5c83dd65fae5d8c68860e7",
+      "equals_170_case_source": true
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/insights.py",
+      "accd_blob": "07d8337b85e82d4bd3dd81223243e76fa31e70c5",
+      "v2_donor_blob": "f139517bfb6b3d5d5d8b0f3a29035dc1dc5d3909",
+      "sha256": "fa7a5b5c238aac74043fb3eaa7596f6495ad7bdb4fe75cf6fcf394b127f6b786",
+      "equals_170_case_source": true
+    },
+    {
+      "path": "carr-library/src/carr_library/research/saved_evidence.py",
+      "accd_blob": "906025aef360cdab4eb14dba29f0bd54120d7776",
+      "v2_donor_blob": "0880029ed06b497e427a4bed1248e7448be3f113",
+      "sha256": "8313862ee8d7d17c906feaf131ba990e8332129af94ee1d476ca9a28c32b9407",
+      "equals_170_case_source": true
+    },
+    {
+      "path": "carr-library/src/carr_library/research/span_snapshot.py",
+      "accd_blob": "60bdf5d61a5d83e7763960a584293f3d11c199db",
+      "v2_donor_blob": "390b8a128026fb350d34a7e8e743b6d12a975129",
+      "sha256": "4ed32634c1e2a2ba52a0afcfbd81baa9dfc75fc0207ff0c184a78d2bdec20f73",
+      "equals_170_case_source": true
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "accd_blob": "332d13e5354a696b934700e941b883b31caed3d5",
+      "v2_donor_blob": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+      "sha256": "21fc15783f696950fd17112a0e67044142e6877d17f454ab0d4787658866f130",
+      "equals_170_case_source": true
+    }
+  ],
+  "legacy_codec_functions_ast_identical": [
+    "_encode",
+    "_verify",
+    "seal_span",
+    "_decode_snapshot"
+  ],
+  "executed_graph_effect": "The complete graph uses LibraryApp.save_hit with no references; seal_referenced_span delegates to the unchanged seal_span for an empty reference tuple. Ordinary saved payload, checksum, anchors and historical verification remain identical. Storage._check_research decodes the primary span through the unchanged legacy decoder; with no references it performs the same per-anchor checks.",
+  "new_v2_scope": "Referenced evidence keeps primary quotation separate; each bounded referenced original has independently checked membership, checksum, source span and original content. This new branch is qualified by the 170-case composed source receipt, including actual two-source merge/rebackup/delete/restore and corrupt secondary original refusal. It is not retroactively called a new actual-model case.",
+  "existing_complete_graph_composition_in_170": [
+    "tests/storage/test_backup_merge.py::test_every_existing_typed_complete_graph_survives_one_real_merge[1]",
+    "tests/storage/test_backup_merge.py::test_every_existing_typed_complete_graph_survives_one_real_merge[2]"
+  ],
+  "ui_delta_scope": "Three reading entry caption/localization files and two144 provider plan root-check/translation files do not run in the actual graph qualifier; their source/native acceptance remains separately recorded.",
+  "prior_accd27_receipt_sha256": "a1a00cdbe5524c5fe1c7d6355adc27fca06285e96ec7d24929561276375187f6",
+  "new_neural_run": "NOT_RUN"
+}

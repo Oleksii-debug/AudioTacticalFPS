@@ -1,0 +1,460 @@
+RUN: required suite: tests/audio/test_book_batch.py
+RUN: required suite: tests/audio/test_native_stream_cleanup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/50bdc2024669/plan7-d11-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/50bdc2024669/plan7-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 19 items
+
+tests/audio/test_native_stream_cleanup.py::test_primary_failure_keeps_its_identity_and_both_pipes_are_closed[stdin-stop] PASSED [  5%]
+tests/audio/test_native_stream_cleanup.py::test_primary_failure_keeps_its_identity_and_both_pipes_are_closed[stdin-engine] PASSED [ 10%]
+tests/audio/test_native_stream_cleanup.py::test_primary_failure_keeps_its_identity_and_both_pipes_are_closed[stdin-timeout] PASSED [ 15%]
+tests/audio/test_native_stream_cleanup.py::test_primary_failure_keeps_its_identity_and_both_pipes_are_closed[stdout-stop] PASSED [ 21%]
+tests/audio/test_native_stream_cleanup.py::test_primary_failure_keeps_its_identity_and_both_pipes_are_closed[stdout-engine] PASSED [ 26%]
+tests/audio/test_native_stream_cleanup.py::test_primary_failure_keeps_its_identity_and_both_pipes_are_closed[stdout-timeout] PASSED [ 31%]
+tests/audio/test_native_stream_cleanup.py::test_successful_protocol_does_not_hide_pipe_cleanup_failure[stdin] PASSED [ 36%]
+tests/audio/test_native_stream_cleanup.py::test_successful_protocol_does_not_hide_pipe_cleanup_failure[stdout] PASSED [ 42%]
+tests/audio/test_native_stream_cleanup.py::test_both_close_failures_remain_observable_and_do_not_abort_cleanup[successful-protocol] PASSED [ 47%]
+tests/audio/test_native_stream_cleanup.py::test_both_close_failures_remain_observable_and_do_not_abort_cleanup[original-stop] PASSED [ 52%]
+tests/audio/test_native_stream_cleanup.py::test_join_error_keeps_primary_and_still_closes_each_stopped_pipe[writer-successful-protocol] PASSED [ 57%]
+tests/audio/test_native_stream_cleanup.py::test_join_error_keeps_primary_and_still_closes_each_stopped_pipe[writer-original-stop] PASSED [ 63%]
+tests/audio/test_native_stream_cleanup.py::test_join_error_keeps_primary_and_still_closes_each_stopped_pipe[reader-successful-protocol] PASSED [ 68%]
+tests/audio/test_native_stream_cleanup.py::test_join_error_keeps_primary_and_still_closes_each_stopped_pipe[reader-original-stop] PASSED [ 73%]
+tests/audio/test_native_stream_cleanup.py::test_error_after_actual_family_stop_keeps_primary_and_cleans_all_pipes[error-successful-protocol] PASSED [ 78%]
+tests/audio/test_native_stream_cleanup.py::test_error_after_actual_family_stop_keeps_primary_and_cleans_all_pipes[error-original-stop] PASSED [ 84%]
+tests/audio/test_native_stream_cleanup.py::test_error_after_actual_family_stop_keeps_primary_and_cleans_all_pipes[interrupt-successful-protocol] PASSED [ 89%]
+tests/audio/test_native_stream_cleanup.py::test_error_after_actual_family_stop_keeps_primary_and_cleans_all_pipes[interrupt-original-stop] PASSED [ 94%]
+tests/audio/test_native_stream_cleanup.py::test_successful_render_closes_both_streams_after_actual_family_stop PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-s3hzo0yo/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.59s call     tests/audio/test_native_stream_cleanup.py::test_primary_failure_keeps_its_identity_and_both_pipes_are_closed[stdin-stop]
+0.52s call     tests/audio/test_native_stream_cleanup.py::test_both_close_failures_remain_observable_and_do_not_abort_cleanup[successful-protocol]
+0.49s call     tests/audio/test_native_stream_cleanup.py::test_error_after_actual_family_stop_keeps_primary_and_cleans_all_pipes[interrupt-successful-protocol]
+0.49s call     tests/audio/test_native_stream_cleanup.py::test_primary_failure_keeps_its_identity_and_both_pipes_are_closed[stdout-stop]
+0.48s call     tests/audio/test_native_stream_cleanup.py::test_primary_failure_keeps_its_identity_and_both_pipes_are_closed[stdin-engine]
+============================== 19 passed in 8.79s ==============================
+PASS: tests/audio/test_native_stream_cleanup.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.22
+RUN: required suite: tests/ui/test_playback_controls.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/50bdc2024669/plan7-d11-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/50bdc2024669/plan7-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 18 items
+
+tests/ui/test_playback_controls.py::test_close_without_preparation_does_not_change_existing_queue_or_playback PASSED [  5%]
+tests/ui/test_playback_controls.py::test_prepared_file_and_source_readers_survive_until_same_player_confirms_stop PASSED [ 11%]
+tests/ui/test_playback_controls.py::test_revoked_source_scope_refuses_play_then_closes_without_restoring_or_resuming PASSED [ 16%]
+tests/ui/test_playback_controls.py::test_delayed_source_reader_protects_or_detects_the_selected_original PASSED [ 22%]
+tests/ui/test_playback_controls.py::test_cancel_between_preparation_and_adoption_releases_both_readers_and_private_copy PASSED [ 27%]
+tests/ui/test_playback_controls.py::test_source_final_validation_error_does_not_leak_private_pcm PASSED [ 33%]
+tests/ui/test_playback_controls.py::test_pending_close_owner_waits_for_actual_future_before_touching_player PASSED [ 38%]
+tests/ui/test_playback_controls.py::test_observer_failure_does_not_replace_real_operation_exception PASSED [ 44%]
+tests/ui/test_playback_controls.py::test_delayed_media_action_rechecks_original_scope_and_keeps_selected_position PASSED [ 50%]
+tests/ui/test_playback_controls.py::test_actual_studio_hook_reuses_player_executor_and_preserves_timer_intervals[0-None] PASSED [ 55%]
+tests/ui/test_playback_controls.py::test_actual_studio_hook_reuses_player_executor_and_preserves_timer_intervals[1-7] PASSED [ 61%]
+tests/ui/test_playback_controls.py::test_forced_child_destroy_keeps_parent_player_and_timers_owned_until_real_future_quiescence[studio-open] PASSED [ 66%]
+tests/ui/test_playback_controls.py::test_forced_child_destroy_keeps_parent_player_and_timers_owned_until_real_future_quiescence[studio-destroyed] PASSED [ 72%]
+tests/ui/test_playback_controls.py::test_close_revalidates_library_identity_through_playlist_restore[missing-before] PASSED [ 77%]
+tests/ui/test_playback_controls.py::test_close_revalidates_library_identity_through_playlist_restore[missing-during] PASSED [ 83%]
+tests/ui/test_playback_controls.py::test_close_revalidates_library_identity_through_playlist_restore[replaced-before] PASSED [ 88%]
+tests/ui/test_playback_controls.py::test_close_revalidates_library_identity_through_playlist_restore[replaced-during] PASSED [ 94%]
+tests/ui/test_playback_controls.py::test_new_stage_admission_refusal_cleans_actual_temporary_directory PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-_top64ye/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.26s call     tests/ui/test_playback_controls.py::test_forced_child_destroy_keeps_parent_player_and_timers_owned_until_real_future_quiescence[studio-destroyed]
+0.26s call     tests/ui/test_playback_controls.py::test_forced_child_destroy_keeps_parent_player_and_timers_owned_until_real_future_quiescence[studio-open]
+0.02s call     tests/ui/test_playback_controls.py::test_new_stage_admission_refusal_cleans_actual_temporary_directory
+0.01s call     tests/ui/test_playback_controls.py::test_prepared_file_and_source_readers_survive_until_same_player_confirms_stop
+0.01s call     tests/ui/test_playback_controls.py::test_source_final_validation_error_does_not_leak_private_pcm
+============================== 18 passed in 0.94s ==============================
+PASS: tests/ui/test_playback_controls.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.19
+RUN: required suite: tests/citations/test_res10_file_attestation_signals.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/50bdc2024669/plan7-d11-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/50bdc2024669/plan7-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 39 items
+
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v1-InterruptedError-resolve-direct] PASSED [  2%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v1-InterruptedError-resolve-historical-label-guard] PASSED [  5%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v1-InterruptedError-proof-direct] PASSED [  7%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v1-InterruptedError-proof-historical-label-guard] PASSED [ 10%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v1-TimeoutError-resolve-direct] PASSED [ 12%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v1-TimeoutError-resolve-historical-label-guard] PASSED [ 15%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v1-TimeoutError-proof-direct] PASSED [ 17%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v1-TimeoutError-proof-historical-label-guard] PASSED [ 20%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v1-OSError-resolve-direct] PASSED [ 23%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v1-OSError-resolve-historical-label-guard] PASSED [ 25%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v1-OSError-proof-direct] PASSED [ 28%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v1-OSError-proof-historical-label-guard] PASSED [ 30%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v2-InterruptedError-resolve-direct] PASSED [ 33%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v2-InterruptedError-resolve-historical-label-guard] PASSED [ 35%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v2-InterruptedError-proof-direct] PASSED [ 38%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v2-InterruptedError-proof-historical-label-guard] PASSED [ 41%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v2-TimeoutError-resolve-direct] PASSED [ 43%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v2-TimeoutError-resolve-historical-label-guard] PASSED [ 46%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v2-TimeoutError-proof-direct] PASSED [ 48%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v2-TimeoutError-proof-historical-label-guard] PASSED [ 51%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v2-OSError-resolve-direct] PASSED [ 53%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v2-OSError-resolve-historical-label-guard] PASSED [ 56%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v2-OSError-proof-direct] PASSED [ 58%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v2-OSError-proof-historical-label-guard] PASSED [ 61%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[file-pdf-InterruptedError-resolve-direct] PASSED [ 64%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[file-pdf-InterruptedError-resolve-historical-label-guard] PASSED [ 66%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[file-pdf-InterruptedError-proof-direct] PASSED [ 69%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[file-pdf-InterruptedError-proof-historical-label-guard] PASSED [ 71%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[file-pdf-TimeoutError-resolve-direct] PASSED [ 74%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[file-pdf-TimeoutError-resolve-historical-label-guard] PASSED [ 76%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[file-pdf-TimeoutError-proof-direct] PASSED [ 79%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[file-pdf-TimeoutError-proof-historical-label-guard] PASSED [ 82%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[file-pdf-OSError-resolve-direct] PASSED [ 84%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[file-pdf-OSError-resolve-historical-label-guard] PASSED [ 87%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[file-pdf-OSError-proof-direct] PASSED [ 89%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[file-pdf-OSError-proof-historical-label-guard] PASSED [ 92%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_pdf_review_lookup_control_signals[file-pdf-InterruptedError] PASSED [ 94%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_pdf_review_lookup_control_signals[file-pdf-TimeoutError] PASSED [ 97%]
+tests/citations/test_res10_file_attestation_signals.py::test_file_pdf_review_lookup_control_signals[file-pdf-OSError] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ej4ec20p/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.14s setup    tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[file-pdf-InterruptedError-resolve-direct]
+0.05s call     tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[file-pdf-InterruptedError-resolve-direct]
+0.01s setup    tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v1-InterruptedError-resolve-direct]
+0.01s setup    tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v2-TimeoutError-proof-direct]
+0.01s setup    tests/citations/test_res10_file_attestation_signals.py::test_file_source_control_signals_keep_identity_and_allow_retry[stream-v1-InterruptedError-proof-direct]
+============================== 39 passed in 0.96s ==============================
+PASS: tests/citations/test_res10_file_attestation_signals.py: junit_passed=39, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.27
+RUN: required suite: tests/test_delivery_contract.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/50bdc2024669/plan7-d11-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/50bdc2024669/plan7-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 92 items
+
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[None-data.backup] PASSED [  1%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[None-data.export] PASSED [  2%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[None-data.open] PASSED [  3%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[None-data.read] PASSED [  4%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[None-data.recover] PASSED [  5%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[None-data.restore] PASSED [  6%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[None-data.save] PASSED [  7%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[None-job.finish_active] PASSED [  8%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[None-settings.read] PASSED [  9%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[None-settings.write] PASSED [ 10%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[provider1-data.backup] PASSED [ 11%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[provider1-data.export] PASSED [ 13%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[provider1-data.open] PASSED [ 14%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[provider1-data.read] PASSED [ 15%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[provider1-data.recover] PASSED [ 16%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[provider1-data.restore] PASSED [ 17%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[provider1-data.save] PASSED [ 18%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[provider1-job.finish_active] PASSED [ 19%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[provider1-settings.read] PASSED [ 20%]
+tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[provider1-settings.write] PASSED [ 21%]
+tests/test_delivery_contract.py::test_absent_adapter_is_explicit_and_does_not_authorize_new_feature PASSED [ 22%]
+tests/test_delivery_contract.py::test_correlated_normalized_synthetic_decision_is_forwarded[allowed] PASSED [ 23%]
+tests/test_delivery_contract.py::test_correlated_normalized_synthetic_decision_is_forwarded[denied] PASSED [ 25%]
+tests/test_delivery_contract.py::test_correlated_normalized_synthetic_decision_is_forwarded[unavailable] PASSED [ 26%]
+tests/test_delivery_contract.py::test_incompatible_version_does_not_call_authorizer PASSED [ 27%]
+tests/test_delivery_contract.py::test_cross_context_response_is_never_reused[product_id-other] PASSED [ 28%]
+tests/test_delivery_contract.py::test_cross_context_response_is_never_reused[build_id-other] PASSED [ 29%]
+tests/test_delivery_contract.py::test_cross_context_response_is_never_reused[channel-other] PASSED [ 30%]
+tests/test_delivery_contract.py::test_cross_request_response_is_never_reused[other0] PASSED [ 31%]
+tests/test_delivery_contract.py::test_cross_request_response_is_never_reused[other1] PASSED [ 32%]
+tests/test_delivery_contract.py::test_malformed_or_inconsistent_decision_fails_at_boundary[True] PASSED [ 33%]
+tests/test_delivery_contract.py::test_malformed_or_inconsistent_decision_fails_at_boundary[response1] PASSED [ 34%]
+tests/test_delivery_contract.py::test_malformed_or_inconsistent_decision_fails_at_boundary[allowed] PASSED [ 35%]
+tests/test_delivery_contract.py::test_malformed_or_inconsistent_decision_fails_at_boundary[response3] PASSED [ 36%]
+tests/test_delivery_contract.py::test_malformed_or_inconsistent_decision_fails_at_boundary[response4] PASSED [ 38%]
+tests/test_delivery_contract.py::test_adapter_exceptions_are_redacted[describe] PASSED [ 39%]
+tests/test_delivery_contract.py::test_adapter_exceptions_are_redacted[decide] PASSED [ 40%]
+tests/test_delivery_contract.py::test_update_capability_cannot_authorize_a_feature_and_families_remain_separate PASSED [ 41%]
+tests/test_delivery_contract.py::test_prefix_matching_cannot_create_an_ungated_operation PASSED [ 42%]
+tests/test_delivery_contract.py::test_display_offer_has_bounded_non_executable_fields[changes0] PASSED [ 43%]
+tests/test_delivery_contract.py::test_display_offer_has_bounded_non_executable_fields[changes1] PASSED [ 44%]
+tests/test_delivery_contract.py::test_display_offer_has_bounded_non_executable_fields[changes2] PASSED [ 45%]
+tests/test_delivery_contract.py::test_display_offer_has_bounded_non_executable_fields[changes3] PASSED [ 46%]
+tests/test_delivery_contract.py::test_display_offer_has_bounded_non_executable_fields[changes4] PASSED [ 47%]
+tests/test_delivery_contract.py::test_protocol_capability_records_are_immutable_and_strict PASSED [ 48%]
+tests/test_delivery_contract.py::test_integration_status_cannot_promote_malformed_or_absent_provider[declared_unqualified-capabilities0] PASSED [ 50%]
+tests/test_delivery_contract.py::test_integration_status_cannot_promote_malformed_or_absent_provider[absent-capabilities1] PASSED [ 51%]
+tests/test_delivery_contract.py::test_integration_status_cannot_promote_malformed_or_absent_provider[declared_unqualified-capabilities2] PASSED [ 52%]
+tests/test_delivery_contract.py::test_integration_status_cannot_promote_malformed_or_absent_provider[declared_unqualified-capabilities3] PASSED [ 53%]
+tests/test_delivery_contract.py::test_integration_status_cannot_promote_malformed_or_absent_provider[declared_unqualified-capabilities4] PASSED [ 54%]
+tests/test_delivery_contract.py::test_update_display_size_is_bounded_without_authorizing_any_install PASSED [ 55%]
+tests/test_delivery_contract.py::test_refresh_cadence_is_explicit_and_independent_of_offline_authorization[7] PASSED [ 56%]
+tests/test_delivery_contract.py::test_refresh_cadence_is_explicit_and_independent_of_offline_authorization[14] PASSED [ 57%]
+tests/test_delivery_contract.py::test_disabled_perpetual_profile_has_no_periodic_contact_requirement PASSED [ 58%]
+tests/test_delivery_contract.py::test_unattended_retry_burst_is_bounded_then_returns_to_normal_cadence PASSED [ 59%]
+tests/test_delivery_contract.py::test_long_outage_and_return_preserve_existing_data_and_reschedule_after_success PASSED [ 60%]
+tests/test_delivery_contract.py::test_clock_rollback_requires_review_without_mutating_history_or_data_access PASSED [ 61%]
+tests/test_delivery_contract.py::test_jitter_only_delays_within_supplied_bound PASSED [ 63%]
+tests/test_delivery_contract.py::test_refresh_policy_rejects_unbounded_or_coercible_values[arguments0] PASSED [ 64%]
+tests/test_delivery_contract.py::test_refresh_policy_rejects_unbounded_or_coercible_values[arguments1] PASSED [ 65%]
+tests/test_delivery_contract.py::test_refresh_policy_rejects_unbounded_or_coercible_values[arguments2] PASSED [ 66%]
+tests/test_delivery_contract.py::test_refresh_policy_rejects_unbounded_or_coercible_values[arguments3] PASSED [ 67%]
+tests/test_delivery_contract.py::test_refresh_policy_rejects_unbounded_or_coercible_values[arguments4] PASSED [ 68%]
+tests/test_delivery_contract.py::test_refresh_policy_rejects_unbounded_or_coercible_values[arguments5] PASSED [ 69%]
+tests/test_delivery_contract.py::test_refresh_policy_rejects_unbounded_or_coercible_values[arguments6] PASSED [ 70%]
+tests/test_delivery_contract.py::test_refresh_policy_rejects_unbounded_or_coercible_values[arguments7] PASSED [ 71%]
+tests/test_delivery_contract.py::test_refresh_policy_rejects_unbounded_or_coercible_values[arguments8] PASSED [ 72%]
+tests/test_delivery_contract.py::test_refresh_policy_rejects_unbounded_or_coercible_values[arguments9] PASSED [ 73%]
+tests/test_delivery_contract.py::test_refresh_policy_rejects_unbounded_or_coercible_values[arguments10] PASSED [ 75%]
+tests/test_delivery_contract.py::test_refresh_policy_rejects_unbounded_or_coercible_values[arguments11] PASSED [ 76%]
+tests/test_delivery_contract.py::test_refresh_history_rejects_inconsistent_or_coercible_values[arguments0] PASSED [ 77%]
+tests/test_delivery_contract.py::test_refresh_history_rejects_inconsistent_or_coercible_values[arguments1] PASSED [ 78%]
+tests/test_delivery_contract.py::test_refresh_history_rejects_inconsistent_or_coercible_values[arguments2] PASSED [ 79%]
+tests/test_delivery_contract.py::test_refresh_history_rejects_inconsistent_or_coercible_values[arguments3] PASSED [ 80%]
+tests/test_delivery_contract.py::test_refresh_history_rejects_inconsistent_or_coercible_values[arguments4] PASSED [ 81%]
+tests/test_delivery_contract.py::test_refresh_history_rejects_inconsistent_or_coercible_values[arguments5] PASSED [ 82%]
+tests/test_delivery_contract.py::test_refresh_history_rejects_inconsistent_or_coercible_values[arguments6] PASSED [ 83%]
+tests/test_delivery_contract.py::test_refresh_history_rejects_inconsistent_or_coercible_values[arguments7] PASSED [ 84%]
+tests/test_delivery_contract.py::test_refresh_clock_is_a_bounded_integer[True] PASSED [ 85%]
+tests/test_delivery_contract.py::test_refresh_clock_is_a_bounded_integer[-1] PASSED [ 86%]
+tests/test_delivery_contract.py::test_refresh_clock_is_a_bounded_integer[9223372036854775808] PASSED [ 88%]
+tests/test_delivery_contract.py::test_refresh_clock_is_a_bounded_integer[inf] PASSED [ 89%]
+tests/test_delivery_contract.py::test_refresh_deadline_overflow_does_not_create_a_runnable_plan PASSED [ 90%]
+tests/test_delivery_contract.py::test_malformed_refresh_plan_is_not_a_runnable_status PASSED [ 91%]
+tests/test_delivery_contract.py::test_exact_context_identifier_type[product_id] PASSED [ 92%]
+tests/test_delivery_contract.py::test_exact_context_identifier_type[build_id] PASSED [ 93%]
+tests/test_delivery_contract.py::test_exact_context_identifier_type[channel] PASSED [ 94%]
+tests/test_delivery_contract.py::test_exact_request_identifier_type[request_id] PASSED [ 95%]
+tests/test_delivery_contract.py::test_exact_request_identifier_type[action] PASSED [ 96%]
+tests/test_delivery_contract.py::test_exact_offer_identifier_and_digest_type[offer_id] PASSED [ 97%]
+tests/test_delivery_contract.py::test_exact_offer_identifier_and_digest_type[target_build_id] PASSED [ 98%]
+tests/test_delivery_contract.py::test_exact_offer_identifier_and_digest_type[package_sha256] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ryhac8ai/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[None-data.backup]
+0.00s setup    tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[None-data.export]
+0.00s setup    tests/test_delivery_contract.py::test_user_data_access_never_contacts_or_depends_on_provider[None-data.recover]
+0.00s teardown tests/test_delivery_contract.py::test_refresh_policy_rejects_unbounded_or_coercible_values[arguments0]
+0.00s call     tests/test_delivery_contract.py::test_cross_context_response_is_never_reused[product_id-other]
+============================== 92 passed in 0.20s ==============================
+PASS: tests/test_delivery_contract.py: junit_passed=92, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.46
+RUN: required suite: tests/ui/test_ebook_reader.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/50bdc2024669/plan7-d11-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/50bdc2024669/plan7-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/ui/test_ebook_reader.py::test_session_retains_exact_edition_and_section_list PASSED [  3%]
+tests/ui/test_ebook_reader.py::test_session_rejects_stale_or_retargeted_section[workspace] PASSED [  7%]
+tests/ui/test_ebook_reader.py::test_session_rejects_stale_or_retargeted_section[edition_id] PASSED [ 11%]
+tests/ui/test_ebook_reader.py::test_session_rejects_stale_or_retargeted_section[revision] PASSED [ 14%]
+tests/ui/test_ebook_reader.py::test_session_rejects_stale_or_retargeted_section[position] PASSED [ 18%]
+tests/ui/test_ebook_reader.py::test_session_rejects_stale_or_retargeted_section[chapters] PASSED [ 22%]
+tests/ui/test_ebook_reader.py::test_session_rejects_stale_or_retargeted_section[scope] PASSED [ 25%]
+tests/ui/test_ebook_reader.py::test_reader_loads_in_jobs_and_preserves_scope_and_focus PASSED [ 29%]
+tests/ui/test_ebook_reader.py::test_stale_completed_listing_cannot_offer_books_from_another_context[library] PASSED [ 33%]
+tests/ui/test_ebook_reader.py::test_stale_completed_listing_cannot_offer_books_from_another_context[scope] PASSED [ 37%]
+tests/ui/test_ebook_reader.py::test_stale_completed_listing_cannot_offer_books_from_another_context[cancel] PASSED [ 40%]
+tests/ui/test_ebook_reader.py::test_stale_completed_listing_cannot_offer_books_from_another_context[close] PASSED [ 44%]
+tests/ui/test_ebook_reader.py::test_changed_library_before_section_read_rejects_without_touching_source PASSED [ 48%]
+tests/ui/test_ebook_reader.py::test_invalid_native_chooser_index_cannot_pick_an_unintended_book[-1] PASSED [ 51%]
+tests/ui/test_ebook_reader.py::test_invalid_native_chooser_index_cannot_pick_an_unintended_book[True] PASSED [ 55%]
+tests/ui/test_ebook_reader.py::test_invalid_native_chooser_index_cannot_pick_an_unintended_book[2] PASSED [ 59%]
+tests/ui/test_ebook_reader.py::test_cancelled_chooser_preserves_the_current_library PASSED [ 62%]
+tests/ui/test_ebook_reader.py::test_busy_frame_does_not_start_reader_jobs PASSED [ 66%]
+tests/ui/test_ebook_reader.py::test_dismissal_during_background_read_does_not_focus_disabled_control PASSED [ 70%]
+tests/ui/test_ebook_reader.py::test_outer_reader_captures_language_before_jobs_and_keeps_book_source_values[uk] PASSED [ 74%]
+tests/ui/test_ebook_reader.py::test_outer_reader_captures_language_before_jobs_and_keeps_book_source_values[en] PASSED [ 77%]
+tests/ui/test_ebook_reader.py::test_outer_reader_busy_and_empty_library_messages_use_selected_language[uk] PASSED [ 81%]
+tests/ui/test_ebook_reader.py::test_outer_reader_busy_and_empty_library_messages_use_selected_language[en] PASSED [ 85%]
+tests/ui/test_ebook_reader.py::test_outer_reader_own_errors_are_localized_without_reading_changed_source[uk] PASSED [ 88%]
+tests/ui/test_ebook_reader.py::test_outer_reader_own_errors_are_localized_without_reading_changed_source[en] PASSED [ 92%]
+tests/ui/test_ebook_reader.py::test_outer_reader_error_context_preserves_raw_diagnostic[uk] PASSED [ 96%]
+tests/ui/test_ebook_reader.py::test_outer_reader_error_context_preserves_raw_diagnostic[en] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-y9nuw2r6/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_ebook_reader.py::test_outer_reader_busy_and_empty_library_messages_use_selected_language[uk]
+0.00s setup    tests/ui/test_ebook_reader.py::test_outer_reader_error_context_preserves_raw_diagnostic[uk]
+0.00s setup    tests/ui/test_ebook_reader.py::test_stale_completed_listing_cannot_offer_books_from_another_context[cancel]
+0.00s call     tests/ui/test_ebook_reader.py::test_session_retains_exact_edition_and_section_list
+0.00s setup    tests/ui/test_ebook_reader.py::test_outer_reader_captures_language_before_jobs_and_keeps_book_source_values[uk]
+============================== 27 passed in 0.27s ==============================
+PASS: tests/ui/test_ebook_reader.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.58
+RUN: required suite: tests/ui/test_productivity.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/50bdc2024669/plan7-d11-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/50bdc2024669/plan7-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 51 items
+
+tests/ui/test_productivity.py::test_shortcut_normalization[ctrl + shift + s-Ctrl+Shift+S] PASSED [  1%]
+tests/ui/test_productivity.py::test_shortcut_normalization[f12-F12] PASSED [  3%]
+tests/ui/test_productivity.py::test_shortcut_normalization[SHIFT+alt+f8-Alt+Shift+F8] PASSED [  5%]
+tests/ui/test_productivity.py::test_shortcut_normalization[Ctrl+PageUp-Ctrl+PageUp] PASSED [  7%]
+tests/ui/test_productivity.py::test_shortcut_normalization[-] PASSED     [  9%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[S] PASSED [ 11%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Shift+S] PASSED [ 13%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Alt+F] PASSED [ 15%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+Ctrl+O] PASSED [ 17%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl++S] PASSED [ 19%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+C] PASSED [ 21%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+V] PASSED [ 23%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+Z] PASSED [ 25%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Alt+F4] PASSED [ 27%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+Alt+Delete] PASSED [ 29%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[F25] PASSED [ 31%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+Tab] PASSED [ 33%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+Shift+Tab] PASSED [ 35%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Win+R] PASSED [ 37%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+Enter;shutdown] PASSED [ 39%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[True] PASSED [ 41%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+\xc9] PASSED [ 43%]
+tests/ui/test_productivity.py::test_conflict_check_is_atomic_and_explains_owner PASSED [ 45%]
+tests/ui/test_productivity.py::test_preferences_survive_reopen_and_conflict_keeps_old_file PASSED [ 47%]
+tests/ui/test_productivity.py::test_preferences_reject_duplicate_fields_and_untrusted_data PASSED [ 49%]
+tests/ui/test_productivity.py::test_preferences_atomic_write_failure_keeps_previous PASSED [ 50%]
+tests/ui/test_productivity.py::test_preferences_refuse_linked_target PASSED [ 52%]
+tests/ui/test_productivity.py::test_dynamic_menu_inventory_keeps_fixed_shortcut_and_nested_ids PASSED [ 54%]
+tests/ui/test_productivity.py::test_legacy_preferences_export_keeps_newer_external_file[new] PASSED [ 56%]
+tests/ui/test_productivity.py::test_legacy_preferences_export_keeps_newer_external_file[confirmed-existing] PASSED [ 58%]
+tests/ui/test_productivity.py::test_keyboard_reload_invalid_file_falls_back_without_erasing_it PASSED [ 60%]
+tests/ui/test_productivity.py::test_failed_keymap_persistence_does_not_change_active_keys PASSED [ 62%]
+tests/ui/test_productivity.py::test_save_routes_dirty_note_without_premature_success PASSED [ 64%]
+tests/ui/test_productivity.py::test_save_during_operation_keeps_draft_and_reports_no_success PASSED [ 66%]
+tests/ui/test_productivity.py::test_save_no_draft_is_honest_about_modal_editors PASSED [ 68%]
+tests/ui/test_productivity.py::test_reading_actions_capture_language_for_retained_guards_and_keep_project_data[new-open_narration_editor-uk] PASSED [ 70%]
+tests/ui/test_productivity.py::test_reading_actions_capture_language_for_retained_guards_and_keep_project_data[new-open_narration_editor-en] PASSED [ 72%]
+tests/ui/test_productivity.py::test_reading_actions_capture_language_for_retained_guards_and_keep_project_data[reopen-show_narration_projects-uk] PASSED [ 74%]
+tests/ui/test_productivity.py::test_reading_actions_capture_language_for_retained_guards_and_keep_project_data[reopen-show_narration_projects-en] PASSED [ 76%]
+tests/ui/test_productivity.py::test_reading_actions_capture_language_for_retained_guards_and_keep_project_data[import_text-import_reading_text-uk] PASSED [ 78%]
+tests/ui/test_productivity.py::test_reading_actions_capture_language_for_retained_guards_and_keep_project_data[import_text-import_reading_text-en] PASSED [ 80%]
+tests/ui/test_productivity.py::test_reading_action_errors_localize_context_and_preserve_raw_diagnostics[new-open_narration_editor-Reading copy was not opened: -\u041d\u0435 \u0432\u0434\u0430\u043b\u043e\u0441\u044f \u0432\u0456\u0434\u043a\u0440\u0438\u0442\u0438 \u043a\u043e\u043f\u0456\u044e \u0434\u043b\u044f \u0447\u0438\u0442\u0430\u043d\u043d\u044f: -uk] PASSED [ 82%]
+tests/ui/test_productivity.py::test_reading_action_errors_localize_context_and_preserve_raw_diagnostics[new-open_narration_editor-Reading copy was not opened: -\u041d\u0435 \u0432\u0434\u0430\u043b\u043e\u0441\u044f \u0432\u0456\u0434\u043a\u0440\u0438\u0442\u0438 \u043a\u043e\u043f\u0456\u044e \u0434\u043b\u044f \u0447\u0438\u0442\u0430\u043d\u043d\u044f: -en] PASSED [ 84%]
+tests/ui/test_productivity.py::test_reading_action_errors_localize_context_and_preserve_raw_diagnostics[reopen-show_narration_projects-Reading copies were not opened: -\u041d\u0435 \u0432\u0434\u0430\u043b\u043e\u0441\u044f \u0432\u0456\u0434\u043a\u0440\u0438\u0442\u0438 \u043a\u043e\u043f\u0456\u0457 \u0434\u043b\u044f \u0447\u0438\u0442\u0430\u043d\u043d\u044f: -uk] PASSED [ 86%]
+tests/ui/test_productivity.py::test_reading_action_errors_localize_context_and_preserve_raw_diagnostics[reopen-show_narration_projects-Reading copies were not opened: -\u041d\u0435 \u0432\u0434\u0430\u043b\u043e\u0441\u044f \u0432\u0456\u0434\u043a\u0440\u0438\u0442\u0438 \u043a\u043e\u043f\u0456\u0457 \u0434\u043b\u044f \u0447\u0438\u0442\u0430\u043d\u043d\u044f: -en] PASSED [ 88%]
+tests/ui/test_productivity.py::test_reading_action_errors_localize_context_and_preserve_raw_diagnostics[import_text-import_reading_text-Text was not imported: -\u041d\u0435 \u0432\u0434\u0430\u043b\u043e\u0441\u044f \u0456\u043c\u043f\u043e\u0440\u0442\u0443\u0432\u0430\u0442\u0438 \u0442\u0435\u043a\u0441\u0442: -uk] PASSED [ 90%]
+tests/ui/test_productivity.py::test_reading_action_errors_localize_context_and_preserve_raw_diagnostics[import_text-import_reading_text-Text was not imported: -\u041d\u0435 \u0432\u0434\u0430\u043b\u043e\u0441\u044f \u0456\u043c\u043f\u043e\u0440\u0442\u0443\u0432\u0430\u0442\u0438 \u0442\u0435\u043a\u0441\u0442: -en] PASSED [ 92%]
+tests/ui/test_productivity.py::test_plain_text_import_localizes_owned_validation_without_changing_exception[Choose a UTF-8 text file.-\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u0442\u0435\u043a\u0441\u0442\u043e\u0432\u0438\u0439 \u0444\u0430\u0439\u043b \u0443 \u043a\u043e\u0434\u0443\u0432\u0430\u043d\u043d\u0456 UTF-8.-uk] PASSED [ 94%]
+tests/ui/test_productivity.py::test_plain_text_import_localizes_owned_validation_without_changing_exception[Choose a UTF-8 text file.-\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u0442\u0435\u043a\u0441\u0442\u043e\u0432\u0438\u0439 \u0444\u0430\u0439\u043b \u0443 \u043a\u043e\u0434\u0443\u0432\u0430\u043d\u043d\u0456 UTF-8.-en] PASSED [ 96%]
+tests/ui/test_productivity.py::test_plain_text_import_localizes_owned_validation_without_changing_exception[The UTF-8 text file exceeds the reading-section budget.-\u0422\u0435\u043a\u0441\u0442\u043e\u0432\u0438\u0439 \u0444\u0430\u0439\u043b UTF-8 \u043f\u0435\u0440\u0435\u0432\u0438\u0449\u0443\u0454 \u0434\u043e\u043f\u0443\u0441\u0442\u0438\u043c\u0438\u0439 \u043e\u0431\u0441\u044f\u0433 \u0440\u043e\u0437\u0434\u0456\u043b\u0443 \u0434\u043b\u044f \u0447\u0438\u0442\u0430\u043d\u043d\u044f.-uk] PASSED [ 98%]
+tests/ui/test_productivity.py::test_plain_text_import_localizes_owned_validation_without_changing_exception[The UTF-8 text file exceeds the reading-section budget.-\u0422\u0435\u043a\u0441\u0442\u043e\u0432\u0438\u0439 \u0444\u0430\u0439\u043b UTF-8 \u043f\u0435\u0440\u0435\u0432\u0438\u0449\u0443\u0454 \u0434\u043e\u043f\u0443\u0441\u0442\u0438\u043c\u0438\u0439 \u043e\u0431\u0441\u044f\u0433 \u0440\u043e\u0437\u0434\u0456\u043b\u0443 \u0434\u043b\u044f \u0447\u0438\u0442\u0430\u043d\u043d\u044f.-en] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-3qprhkuw/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/ui/test_productivity.py::test_reading_actions_capture_language_for_retained_guards_and_keep_project_data[new-open_narration_editor-uk]
+0.01s call     tests/ui/test_productivity.py::test_preferences_survive_reopen_and_conflict_keeps_old_file
+0.01s call     tests/ui/test_productivity.py::test_save_routes_dirty_note_without_premature_success
+0.00s call     tests/ui/test_productivity.py::test_preferences_atomic_write_failure_keeps_previous
+0.00s call     tests/ui/test_productivity.py::test_legacy_preferences_export_keeps_newer_external_file[confirmed-existing]
+============================== 51 passed in 0.30s ==============================
+PASS: tests/ui/test_productivity.py: junit_passed=51, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.71
+RUN: required suite: tests/ui/test_res13_catalog_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/50bdc2024669/plan7-d11-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/50bdc2024669/plan7-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 38 items
+
+tests/ui/test_res13_catalog_locale.py::test_initial_accessible_names_and_rows[en] PASSED [  2%]
+tests/ui/test_res13_catalog_locale.py::test_initial_accessible_names_and_rows[uk] PASSED [  5%]
+tests/ui/test_res13_catalog_locale.py::test_live_switch_keeps_pagination_selection_draft_and_focus[en-uk] PASSED [  7%]
+tests/ui/test_res13_catalog_locale.py::test_live_switch_keeps_pagination_selection_draft_and_focus[uk-en] PASSED [ 10%]
+tests/ui/test_res13_catalog_locale.py::test_all_action_buttons_use_spoken_labels[en] PASSED [ 13%]
+tests/ui/test_res13_catalog_locale.py::test_all_action_buttons_use_spoken_labels[uk] PASSED [ 15%]
+tests/ui/test_res13_catalog_locale.py::test_empty_and_failure_status[empty-collection-en] PASSED [ 18%]
+tests/ui/test_res13_catalog_locale.py::test_empty_and_failure_status[empty-collection-uk] PASSED [ 21%]
+tests/ui/test_res13_catalog_locale.py::test_empty_and_failure_status[empty-library-en] PASSED [ 23%]
+tests/ui/test_res13_catalog_locale.py::test_empty_and_failure_status[empty-library-uk] PASSED [ 26%]
+tests/ui/test_res13_catalog_locale.py::test_empty_and_failure_status[unavailable-en] PASSED [ 28%]
+tests/ui/test_res13_catalog_locale.py::test_empty_and_failure_status[unavailable-uk] PASSED [ 31%]
+tests/ui/test_res13_catalog_locale.py::test_owned_status_translates_but_external_status_does_not[en-uk] PASSED [ 34%]
+tests/ui/test_res13_catalog_locale.py::test_owned_status_translates_but_external_status_does_not[uk-en] PASSED [ 36%]
+tests/ui/test_res13_catalog_locale.py::test_archive_prompt_preserves_identity_and_cancel[en] PASSED [ 39%]
+tests/ui/test_res13_catalog_locale.py::test_archive_prompt_preserves_identity_and_cancel[uk] PASSED [ 42%]
+tests/ui/test_res13_catalog_locale.py::test_archive_stale_modal_is_rejected[en] PASSED [ 44%]
+tests/ui/test_res13_catalog_locale.py::test_archive_stale_modal_is_rejected[uk] PASSED [ 47%]
+tests/ui/test_res13_catalog_locale.py::test_write_status_distinguishes_commit_and_rejection[rejected-en] PASSED [ 50%]
+tests/ui/test_res13_catalog_locale.py::test_write_status_distinguishes_commit_and_rejection[rejected-uk] PASSED [ 52%]
+tests/ui/test_res13_catalog_locale.py::test_write_status_distinguishes_commit_and_rejection[committed-refresh-failed-en] PASSED [ 55%]
+tests/ui/test_res13_catalog_locale.py::test_write_status_distinguishes_commit_and_rejection[committed-refresh-failed-uk] PASSED [ 57%]
+tests/ui/test_res13_catalog_locale.py::test_write_status_distinguishes_commit_and_rejection[removed-last-en] PASSED [ 60%]
+tests/ui/test_res13_catalog_locale.py::test_write_status_distinguishes_commit_and_rejection[removed-last-uk] PASSED [ 63%]
+tests/ui/test_res13_catalog_locale.py::test_workspace_language_routes_only_to_registered_live_catalog[True] PASSED [ 65%]
+tests/ui/test_res13_catalog_locale.py::test_workspace_language_routes_only_to_registered_live_catalog[False] PASSED [ 68%]
+tests/ui/test_res13_catalog_locale.py::test_catalog_native_label_precedes_control_and_relabels_in_place[filter-en-uk] PASSED [ 71%]
+tests/ui/test_res13_catalog_locale.py::test_catalog_native_label_precedes_control_and_relabels_in_place[filter-uk-en] PASSED [ 73%]
+tests/ui/test_res13_catalog_locale.py::test_catalog_native_label_precedes_control_and_relabels_in_place[books-en-uk] PASSED [ 76%]
+tests/ui/test_res13_catalog_locale.py::test_catalog_native_label_precedes_control_and_relabels_in_place[books-uk-en] PASSED [ 78%]
+tests/ui/test_res13_catalog_locale.py::test_catalog_native_label_precedes_control_and_relabels_in_place[target-en-uk] PASSED [ 81%]
+tests/ui/test_res13_catalog_locale.py::test_catalog_native_label_precedes_control_and_relabels_in_place[target-uk-en] PASSED [ 84%]
+tests/ui/test_res13_catalog_locale.py::test_catalog_native_label_precedes_control_and_relabels_in_place[name-en-uk] PASSED [ 86%]
+tests/ui/test_res13_catalog_locale.py::test_catalog_native_label_precedes_control_and_relabels_in_place[name-uk-en] PASSED [ 89%]
+tests/ui/test_res13_catalog_locale.py::test_catalog_native_label_precedes_control_and_relabels_in_place[status-en-uk] PASSED [ 92%]
+tests/ui/test_res13_catalog_locale.py::test_catalog_native_label_precedes_control_and_relabels_in_place[status-uk-en] PASSED [ 94%]
+tests/ui/test_res13_catalog_locale.py::test_catalog_tab_creation_order_matches_visible_command_order[en] PASSED [ 97%]
+tests/ui/test_res13_catalog_locale.py::test_catalog_tab_creation_order_matches_visible_command_order[uk] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-e03ygo_r/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_res13_catalog_locale.py::test_catalog_native_label_precedes_control_and_relabels_in_place[filter-uk-en]
+0.00s setup    tests/ui/test_res13_catalog_locale.py::test_catalog_tab_creation_order_matches_visible_command_order[uk]
+0.00s setup    tests/ui/test_res13_catalog_locale.py::test_initial_accessible_names_and_rows[en]
+0.00s setup    tests/ui/test_res13_catalog_locale.py::test_owned_status_translates_but_external_status_does_not[en-uk]
+0.00s setup    tests/ui/test_res13_catalog_locale.py::test_write_status_distinguishes_commit_and_rejection[removed-last-uk]
+============================== 38 passed in 0.33s ==============================
+PASS: tests/ui/test_res13_catalog_locale.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.66
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/50bdc2024669/plan7-d11-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/50bdc2024669/plan7-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 31 items
+
+tests/audio/test_book_batch.py::test_actual_render_resume_independent_export_and_recorded_status PASSED [  3%]
+tests/audio/test_book_batch.py::test_changed_foreign_export_is_never_overwritten PASSED [  6%]
+tests/audio/test_book_batch.py::test_retained_plan_and_managed_doc_have_no_output_permission PASSED [  9%]
+tests/audio/test_book_batch.py::test_source_revoked_after_engine_work_blocks_final_publication PASSED [ 12%]
+tests/audio/test_book_batch.py::test_completed_resume_revalidates_source_before_engine_cache_return PASSED [ 16%]
+tests/audio/test_book_batch.py::test_post_move_sync_failure_preserves_visible_export_and_retry_verifies PASSED [ 19%]
+tests/audio/test_book_batch.py::test_stop_after_completed_export_does_not_start_next_book PASSED [ 22%]
+tests/audio/test_book_batch.py::test_restored_completed_books_export_without_any_live_engine_or_ffmpeg PASSED [ 25%]
+tests/audio/test_book_batch.py::test_invalid_saved_completion_is_not_hidden_by_fresh_synthesis[plan] PASSED [ 29%]
+tests/audio/test_book_batch.py::test_invalid_saved_completion_is_not_hidden_by_fresh_synthesis[audio] PASSED [ 32%]
+tests/audio/test_book_batch.py::test_legacy_completed_marker_requires_live_renderer_before_plan_upgrade PASSED [ 35%]
+tests/audio/test_book_batch.py::test_recorded_journal_state_is_not_verified[paused] PASSED [ 38%]
+tests/audio/test_book_batch.py::test_recorded_journal_state_is_not_verified[running] PASSED [ 41%]
+tests/audio/test_book_batch.py::test_recorded_journal_state_is_not_verified[cancelled] PASSED [ 45%]
+tests/audio/test_book_batch.py::test_recorded_journal_state_is_not_verified[failed] PASSED [ 48%]
+tests/audio/test_book_batch.py::test_recorded_journal_state_is_not_verified[complete] PASSED [ 51%]
+tests/audio/test_book_batch.py::test_recorded_journal_state_is_not_verified[unknown] PASSED [ 54%]
+tests/audio/test_book_batch.py::test_paused_journal_without_project_is_unknown PASSED [ 58%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[pause-False] PASSED [ 61%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[pause-True] PASSED [ 64%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[cancel-False] PASSED [ 67%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[cancel-True] PASSED [ 70%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[stale-False] PASSED [ 74%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[stale-True] PASSED [ 77%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[None-False] PASSED [ 80%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[None-True] PASSED [ 83%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[raise-False] PASSED [ 87%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[raise-True] PASSED [ 90%]
+tests/audio/test_book_batch.py::test_incomplete_batch_still_consults_stop_action[pause-paused] PASSED [ 93%]
+tests/audio/test_book_batch.py::test_incomplete_batch_still_consults_stop_action[cancel-cancelled] PASSED [ 96%]
+tests/audio/test_book_batch.py::test_incomplete_batch_rejects_invalid_action PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-okpj1ofl/junit.xml --------------
+============================= slowest 5 durations ==============================
+9.08s call     tests/audio/test_book_batch.py::test_restored_completed_books_export_without_any_live_engine_or_ffmpeg
+6.94s call     tests/audio/test_book_batch.py::test_actual_render_resume_independent_export_and_recorded_status
+6.52s call     tests/audio/test_book_batch.py::test_changed_foreign_export_is_never_overwritten
+6.17s call     tests/audio/test_book_batch.py::test_post_move_sync_failure_preserves_visible_export_and_retry_verifies
+5.94s call     tests/audio/test_book_batch.py::test_invalid_saved_completion_is_not_hidden_by_fresh_synthesis[audio]
+============================= 31 passed in 58.89s ==============================
+PASS: tests/audio/test_book_batch.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=59.33
+Required suites complete: 8; passed=8; failed=0

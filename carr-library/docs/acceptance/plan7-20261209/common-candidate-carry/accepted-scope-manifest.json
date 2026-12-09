@@ -1,0 +1,387 @@
+{
+  "schema": "res11-existing-accepted-scope-carry-manifest/1",
+  "reviewer": "/root/search_quality",
+  "reviewed_at_utc": "2026-12-09T16:11:46.348724+00:00",
+  "decision": "COMPATIBLE_CARRY_SUPPORTED_FOR_EXISTING_ACCEPTED_SCOPES",
+  "purpose": "Compact source/evidence handoff for one future common-candidate election; not a new gate, execution, control update or whole-plan acceptance.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "from_elected_candidate": "5c5e8d0d9b4227ea77c395d55e2741ccd22704c5",
+  "initial_requested_receiver": "7014f019482baa4a6a38eeaec9ad09ebf4e14dff",
+  "reviewed_receiver": "fa7db4bff38ffa492e49738c36277eccc7745158",
+  "receiver_tree": "0a107418d0d180630d80797cf3deadb53847a957",
+  "receiver_source_tree": "36d273cb33e1ce7cf41203d6259f7cbf03ca0ec8",
+  "receiver_parents": [
+    "8e1cad85536bfd54163a8035f66ee906924bd8b1",
+    "022e598a19a44ef1788699c95c238a03999c5e87"
+  ],
+  "control_snapshot": {
+    "ref": "be76d27aee223617e633d850493d3ba31749dfed",
+    "path": "carr-library/docs/release-control/RELEASE.json",
+    "git_blob": "f9107b9c1d272c432e9400931c8652b2ce4afbf9",
+    "elected_candidate": "5c5e8d0d9b4227ea77c395d55e2741ccd22704c5",
+    "accepted_directions": [
+      3,
+      11
+    ],
+    "done_routes": [
+      "script_to_restored_scene",
+      "document_to_restored_citation"
+    ],
+    "original_evidence_urls": "Retained in the exact accepted_directions and routes entries of this immutable control file; this manifest does not replace or relabel them."
+  },
+  "accepted_scope_mapping": [
+    {
+      "scope": "D03",
+      "existing_status": "ACCEPTED at5c",
+      "carry": "SUPPORTED tofa7 for the originally accepted manual/Piper scene",
+      "proof_keys": [
+        "d03_original_manual_scene",
+        "d03_later_actual_scene",
+        "d03_corrected_renderer_bridge"
+      ],
+      "boundary": "111/113 inventoried core blobs remain identical to actual2a526. The only two core differences are optional OmniVoice adapters, unused by the explicitly public-Piper scene. Shared backup/UI dependencies are carried separately below, not hidden inside the113-file count."
+    },
+    {
+      "scope": "D11",
+      "existing_status": "ACCEPTED at5c",
+      "carry": "SUPPORTED tofa7 for the originally accepted library/import/search/citation/restore scope",
+      "proof_keys": [
+        "d11_later_actual_research",
+        "d11_ranking_bridge",
+        "qualified_import_inputs",
+        "ocr_raster_successor",
+        "reader_successor"
+      ],
+      "boundary": "All104 declared scopes equal570 through7014. Atfa7,103 remain equal; library_backup.py changes to the exact already-qualified022 postimage. Four input blobs equal928; pagination retains the accepted union. No semantic-quality or fresh large-capacity claim."
+    },
+    {
+      "scope": "script_to_restored_scene",
+      "existing_status": "DONE at5c",
+      "carry": "SUPPORTED tofa7",
+      "proof_keys": [
+        "d03_original_manual_scene",
+        "d03_later_actual_scene",
+        "recovery_shared_route",
+        "saveall_stop_bridge",
+        "narration_ui_bridge",
+        "portable_backup_bridge",
+        "merge_successor_source"
+      ],
+      "boundary": "Retains the accepted scene/render/cache/save/restore route, plus the source-bound later Stop, recovery, narration and portable boundaries. New full-merge behavior is an explicit additional command; optional authenticated history admission is covered by the accepted backup regression modules."
+    },
+    {
+      "scope": "document_to_restored_citation",
+      "existing_status": "DONE at5c",
+      "carry": "SUPPORTED tofa7",
+      "proof_keys": [
+        "d11_later_actual_research",
+        "qualified_import_inputs",
+        "recovery_shared_route",
+        "portable_backup_bridge",
+        "ocr_raster_successor",
+        "reader_successor",
+        "merge_successor_source",
+        "merge_prior_native"
+      ],
+      "boundary": "Retains original source/citation identities, import/search/pagination, ordinary backup/restore and reader entry. The current backup delta is exact022, with prior genuine-graph and selected/losing-history receipts retained separately."
+    }
+  ],
+  "change_boundary": {
+    "source_manifest": {
+      "path": "/workspace/scratch/2ff26b67a7e4/res11-integration-reviews-20261209/final-carry/source-boundary.json",
+      "sha256": "53488aae72b58ff303beaf367deeb9b39ebfbb09956925bc847bff3f4c89be6e",
+      "bytes": 17016
+    },
+    "after_existing570_carry": [
+      {
+        "from": "5708860beae570ec6f11808716472faabee4cac1",
+        "to": "c0b67b543ca7bb201b747458dbd9834965245bea",
+        "changed_production_paths": 2,
+        "paths": [
+          "carr-library/src/carr_library/extract/page_ocr.py",
+          "carr-library/src/carr_library/transcription_cli.py"
+        ],
+        "bootstrap_changed": false
+      },
+      {
+        "from": "c0b67b543ca7bb201b747458dbd9834965245bea",
+        "to": "7014f019482baa4a6a38eeaec9ad09ebf4e14dff",
+        "changed_production_paths": 3,
+        "paths": [
+          "carr-library/src/carr_library/ui/ebook_reader.py",
+          "carr-library/src/carr_library/ui/productivity.py",
+          "carr-library/src/carr_library/ui/workspace_shell.py"
+        ],
+        "bootstrap_changed": false
+      },
+      {
+        "from": "7014f019482baa4a6a38eeaec9ad09ebf4e14dff",
+        "to": "fa7db4bff38ffa492e49738c36277eccc7745158",
+        "changed_production_paths": 9,
+        "paths": [
+          "carr-library/src/carr_library/backup_merge.py",
+          "carr-library/src/carr_library/backup_merge_catalog.py",
+          "carr-library/src/carr_library/backup_merge_history.py",
+          "carr-library/src/carr_library/backup_merge_pending.py",
+          "carr-library/src/carr_library/library_backup.py",
+          "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+          "carr-library/src/carr_library/ui/backup_merge_labels.py",
+          "carr-library/src/carr_library/ui/desktop_app.py",
+          "carr-library/src/carr_library/ui/menu_localization.py"
+        ],
+        "bootstrap_changed": false
+      }
+    ],
+    "qualified_postimages_checked": 18,
+    "qualified_postimages_exact": 18,
+    "method": "Git blob identity over exact immutable trees; copied existing declared inventories and carry scopes. Material differences classified against their already-qualified source and primary receipts. No whole-tree equality assumption.",
+    "library_backup_material_change": "Exact022 adds strict optional backup-merge history admission/validation while retaining existing source/catalog/permission/producers and the ordinary single-backup route. Empty/absent history produces no transferred authority. The corresponding19-module285-case source qualification includes existing library backup, optional roots, cancellation and compatibility modules.",
+    "reader_material_change": "Exactd436 localizes entry captions and adds a static Library operation status label. Existing data, scope guards, default project data, read-only status value and focus contract remain; three entire files match the admitted source.",
+    "no_uncovered_material_dependency_found_within_these_four_scopes": true
+  },
+  "existing_committed_carry_sources": [
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/D03_D15C_CARRY_REVIEW.md",
+      "git_blob": "ca87c46256828556fbf676868fc8775b99a4faf3",
+      "sha256": "7e3f4633dc89a3439726f380b938276a4c0d4a87c042afdf988d06f3a34b9f83",
+      "bytes": 28693,
+      "source": "fa7db4bff38ffa492e49738c36277eccc7745158"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/D11_CURRENT_CARRY_REVIEW.md",
+      "git_blob": "657ef2fe792c2fd66c25a62335f142273e32d687",
+      "sha256": "a84505c35e96e9d6de672900568f600b37e451ec3975a95eca1dea2af13a1a31",
+      "bytes": 12372,
+      "source": "fa7db4bff38ffa492e49738c36277eccc7745158"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/D11_RECEIVER_CARRY.json",
+      "git_blob": "eee1f572776408e90718a6bd6149f74331c417df",
+      "sha256": "0e247c75a4cb12c2233dd09f9c6d01b4c99647c2ac1acb63859c786b7b063ff4",
+      "bytes": 1724,
+      "source": "fa7db4bff38ffa492e49738c36277eccc7745158"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/D15B_CURRENT_CARRY_REVIEW.md",
+      "git_blob": "74c95b40849a69d044d2de7b24cd33ca55cd8267",
+      "sha256": "c50b8f6528ed9ec21818c5de55b73535b78bbf96678b2bc63ae7064d34e841e3",
+      "bytes": 18616,
+      "source": "fa7db4bff38ffa492e49738c36277eccc7745158"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/D15B_CARRY_570.md",
+      "git_blob": "960e15d9243c054f49d78d58a9b0b81b9097a54f",
+      "sha256": "09ee839f306cf9630696467109ed7f9940070dad6b2ded2073ce0a2a24a90c2d",
+      "bytes": 4356,
+      "source": "fa7db4bff38ffa492e49738c36277eccc7745158"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/D15B_CARRY_C0.md",
+      "git_blob": "54211239fa9337e1ce7b84d1a66e07a4b953c8fe",
+      "sha256": "bbc6a62e43bdfe0327f7ba1b3157f2f7cc61274f5e0d5c004ee017a36db6f1d6",
+      "bytes": 8281,
+      "source": "fa7db4bff38ffa492e49738c36277eccc7745158"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/d15b-source-compatibility-c0.json",
+      "git_blob": "82488823b3eab16d8b8a4b61ccb538b74461de5f",
+      "sha256": "64061683f99aea15481b2f693babf62c0c188c891551ecc723d97c61a7ed840a",
+      "bytes": 11184,
+      "source": "fa7db4bff38ffa492e49738c36277eccc7745158"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PR3690_GENUINE_GRAPH_CARRY.md",
+      "git_blob": "7cd70675ab00a3c16fc354639847ec623139a06f",
+      "sha256": "3071cea1784e35d2dd2b9d55a5bd34245920d2ebc680f3f7d7fd23536377b93f",
+      "bytes": 4132,
+      "source": "fa7db4bff38ffa492e49738c36277eccc7745158"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PR3690_NATIVE_A5_ACCEPTANCE.md",
+      "git_blob": "fbe15c01144a786d0d06936ab320b210c016b096",
+      "sha256": "d18d3cbf03dfac846acd021934a7a08847f822276a20de7587d6cf89a635889e",
+      "bytes": 9017,
+      "source": "fa7db4bff38ffa492e49738c36277eccc7745158"
+    }
+  ],
+  "proofs": {
+    "d03_original_manual_scene": {
+      "source": "af0e103ed93f131aa3986f57c5efcac6f68b9872",
+      "run": 48269487879,
+      "jobs": [
+        148183355076,
+        148183355786
+      ],
+      "artifacts": [
+        16266398064,
+        16266417221
+      ],
+      "scope": "Accepted Windows/Linux 8-chapter, 48-line manual scene; cancel12/resume36, one edit with47 unchanged, replay/restore without a new render; original533-file restore."
+    },
+    "d03_later_actual_scene": {
+      "source": "2a5261d4784850770bb36f946fc8a5ee85c0166b",
+      "run": 48315231597,
+      "job": 148342730198,
+      "scope": "Actual public-Piper scene and shared renderer; 537 restored files /973738960 bytes, cancel12/resume36 and one edit with47 unchanged. Historical artifact labels are not execution SHAs."
+    },
+    "d03_corrected_renderer_bridge": {
+      "source": "b240369e96c53d7437d2f0bb5fe87f21dcbf3ad1",
+      "run": 48311528501,
+      "job": 148329665151,
+      "artifact": 16291531742,
+      "artifact_sha256": "810d7b16f2fb350bc37d5ef7fd4295aa94c04d690ffdac41d4e2ff9ea6a7fe9d",
+      "scope": "Retained source-attribution correction: b240 is actual execution, not the a26 artifact-name label. Public Piper selected explicitly; no OmniVoice output-quality claim."
+    },
+    "d11_later_actual_research": {
+      "source": "75d16b4b60802ec6ea1677b7e7f8aceea1c0963e",
+      "run": 48321914949,
+      "jobs": [
+        148366453399,
+        148366453046
+      ],
+      "artifacts": [
+        {
+          "id": 16295015412,
+          "sha256": "2142ab882ad4bdd1480f0a83ea6c686a3302f2b136d1c5a016a80da34ce2920d"
+        },
+        {
+          "id": 16295490403,
+          "sha256": "d5549056441b0e10d997696c21595e486b7c2f0fd93a21e3c369a612f20e017f"
+        }
+      ],
+      "scope": "EN/UK each452 source checks,53 native checks and13 actual NVDA/eSpeak assertions. Restored520 TXT editions, first500 empty, actual Next traversal and result focus. Original20-second search bound retained. Historical mixed-format/capacity proofs remain separately attributed."
+    },
+    "d11_ranking_bridge": {
+      "source": "029bc393ae125a23ed85641944806a6a310c1661",
+      "run": 48318080086,
+      "job": 148352837438,
+      "scope": "453 source cases; four existing native edition routes plus27 ranking checks per language. This is behavior/route evidence, not D12 semantic-quality acceptance."
+    },
+    "qualified_import_inputs": {
+      "source": "928c953ff5dc0547807423381952cc70c276b66d",
+      "run": 48331101456,
+      "scope": "2060 source cases plus56 subtests per OS and30 native profile/ownership cases; four D11 changed input blobs retain the exact qualified postimages. Reviewed pagination union retains the existing376-case/50-subtest composition proof."
+    },
+    "recovery_shared_route": {
+      "source": "5fbb41d5aac4bacbb1e751aa767b1c801a9a23e1",
+      "run": 48319750693,
+      "jobs": [
+        148358716323,
+        148358716245
+      ],
+      "scope": "Existing actual application Save/exit73/recover/restore/reopen proof:456 source cases per locale,27+57+128+91 native checks and8 actual NVDA assertions. Relocated permissions remain refused."
+    },
+    "saveall_stop_bridge": {
+      "source": "4beecbb724542d18eb2e9020befbe3386892a363",
+      "run": 48319297068,
+      "job": 148357113411,
+      "scope": "179 source cases and98 native checks per locale; the reverse Stop boundary retains its source-only qualification, without adding a physical/NVDA claim."
+    },
+    "narration_ui_bridge": {
+      "source": "dffa94cb51afb61d698d3c374cf6a0a4e442ac66",
+      "run": 48326682728,
+      "job": 148383604164,
+      "scope": "595 source cases; actual bilingual editor/handoff/save-all localization proof. Exact existing carry records retain all denominators and limits."
+    },
+    "portable_backup_bridge": {
+      "source": "8b5d0e1f3b3c948e200614e233632dc02a6a308d",
+      "run": 48330772469,
+      "jobs": [
+        148398345476,
+        148398346167
+      ],
+      "scope": "Linux572; Windows557 with15 predeclared POSIX exclusions; native plain41/encrypted43 and17 controls per locale. Existing raw artifact/source inventory review; no physical/NVDA/installation claim."
+    },
+    "ocr_raster_successor": {
+      "source": "328af948ba78acdd053ade406826657d2cc765a1",
+      "run": 48323078387,
+      "jobs": [
+        148370652249,
+        148370651612
+      ],
+      "scope": "28 suites/1247 cases per OS including six actual PDFium/PIL/Tesseract raster-lifetime cases. Target page_ocr.py is the exact qualified blob."
+    },
+    "cli_provenance_successor": {
+      "source": "0204f603462a274c99cb3461e9e068a8fac4ba65",
+      "run": 48322401224,
+      "jobs": [
+        148368214379,
+        148368213464
+      ],
+      "scope": "Five modules/193 cases per OS. Target transcription_cli.py is exact; the ASR service route is unchanged by this leaf."
+    },
+    "reader_successor": {
+      "source": "d4366c874093ebb0cbc35da48f4b913067b6fd4b",
+      "run": 48339481491,
+      "job": 148429618194,
+      "artifact": 16300819657,
+      "artifact_sha256": "7c67b6a9496a6504f839bb1b73092f7e59d4a83610732fe06b4692f29ce56a5e",
+      "scope": "Primary log independently consumed:15 source suites/438 cases; EN/UK each22 native cases,212 assertions,17 provider stages,60 keys and20 menu events. Nine declared entry routes per locale, errors empty. Three exact target blobs; localization/static status changes preserve data/scope guards.",
+      "local_review": {
+        "path": "/workspace/scratch/2ff26b67a7e4/res11-integration-reviews-20261209/final-carry/reader-existing-primary-receipt.json",
+        "sha256": "08d2e180b7a8ddac5509e783120d6f2562e46d373c6f06cd1cd6b8e733385710",
+        "bytes": 3281
+      },
+      "review_limit": "This carry reviewer read the original complete job log/result JSON and source; did not download this ZIP again or execute the application."
+    },
+    "merge_successor_source": {
+      "source": "022e598a19a44ef1788699c95c238a03999c5e87",
+      "source_tree": "9221a5e106fa5271fd03966952088f4ab208ec0a",
+      "run": 48341236812,
+      "jobs": [
+        148435963687,
+        148435964820
+      ],
+      "scope": "19 complete modules/285 cases per OS, zero failure/skip, including existing backup/optional-root/restore/cancel/v3 boundaries and real exit73 recovery. All559 source hashes verified per OS; only two new recording/import-attempt product paths differ from the qualified a5 inventory.",
+      "independent_review": {
+        "path": "/workspace/scratch/2ff26b67a7e4/res14-merge-recording-attempt-successor-review-20261209.json",
+        "sha256": "baf4725f9ffd697f008c416601d61e80d902dbd75c62f6887f18f62f8536d9b9",
+        "bytes": 6748
+      }
+    },
+    "merge_prior_native": {
+      "source": "a5d3ada526df9b6403d79a752c354e371e3414e3",
+      "source_tree": "9dc7240e0eba4f089104077e892102f891cfe9f4",
+      "run": 48339781479,
+      "jobs": [
+        148430701830,
+        148430702535
+      ],
+      "scope": "Existing independent primary artifact/transcript/source/WAV review:586 actual native checks per locale, selected/losing bytes, input preservation, ordinary reopening, actual eSpeak and owned audio. Does not exercise later022 recording/import-attempt branches.",
+      "independent_review": {
+        "path": "/workspace/scratch/2ff26b67a7e4/res14-merge-source-native-primary-review-20261209.json",
+        "sha256": "1cf4a5e81cef9719749a0e143d2f3ffb0244537a70ff400058d612380a5508f4",
+        "bytes": 19046
+      }
+    },
+    "merge_current_native_control_receipt": {
+      "source": "022e598a19a44ef1788699c95c238a03999c5e87",
+      "run": 48341236583,
+      "accepted_by": "The exact be76 RELEASE.json original_plan_requirements.7.accepted_component_scopes V3-06 entry",
+      "scope": "Existing owner/control acceptance of current022 EN/UK586 native checks per locale. This carry reviewer does not claim a fresh independent raw-artifact review of this second run; the separately reviewed a5 native keeps its own source attribution."
+    }
+  },
+  "separate_owned_work_not_closed_by_this_manifest": [
+    "The future common Plan7 candidate must compose its already-owned canonical preferences/rebind, selected-image OCR, provider history/results/reconciliation and typed two-input merge changes. Those incoming data contracts are outside reviewedfa7; their owners already provide the required composition proofs.",
+    "Existing D03 book-batch handoff is a separate incoming extension. This carry preserves the accepted manual/Piper route and does not qualify every batch extension by analogy.",
+    "D12 model quality and research-answer quality retain their independent observed failures and original criteria; this carry has no new inference or quality verdict.",
+    "Original Plan7 remains IN_PROGRESS at the exact control snapshot. This artifact neither accepts D14/D15 wholesale nor elects a new release candidate."
+  ],
+  "qualification_limits": [
+    "Finite existing source/native proofs retain their exact execution sources, fixture scope and denominators. No old run is relabeled as a fa7 run.",
+    "Old failures remain failures. In particular older native failures and a26/b240 attribution correction are preserved in the existing receipts.",
+    "Physical keyboard, human listening, model quality, final application build/install and unrelated provider/vendor services are not newly claimed.",
+    "Later material changes to these exact paths must be accounted for by the final common-candidate owner; this does not request new tests when existing source/evidence already covers them."
+  ],
+  "actions_performed": {
+    "git_object_and_existing_primary_receipt_readback": true,
+    "new_product_or_test_execution": false,
+    "new_model_or_native_execution": false,
+    "ci_dispatch": false,
+    "remote_write": false,
+    "owner_worktree_change": false,
+    "control_candidate_change": false,
+    "new_gate_or_acceptance_criterion": false,
+    "whole_plan_done": false
+  }
+}

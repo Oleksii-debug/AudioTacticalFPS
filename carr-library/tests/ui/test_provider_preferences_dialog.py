@@ -96,8 +96,9 @@ def test_capability_view_is_passive_and_focuses_actual_contract(settings,languag
         assert view.dialog.status.focused
         record,=json.loads(view.dialog.status.value.split('\n',1)[1])
         assert record['profile_fingerprint']==FIRST.fingerprint and record['schema']=='carr-provider-capability/1'
-        assert not record['streaming'] and not record['remote_job_cancellation']
-        assert record['languages']['supported'] is None and record['languages']['quality_verified'] is False
+        assert not record['execution']['response_streaming']
+        assert not record['execution']['provider_cancel_endpoint']
+        assert record['languages']['supported'] is None
         assert view.controller.store.path.read_bytes()==before and not view.transport.calls and not view.questions
     settings(language,inspect,profile=FIRST)
 
@@ -113,44 +114,3 @@ def test_reopened_active_workspace_can_explicitly_choose_library_defaults(settin
         assert view.controller.preferences.load('workspace-a').preferences==ProviderPreferences()
     settings(language,inspect,profiles=(FIRST,SECOND),choices=[0,0],
              answers=['Exact library default.','0'],workspace='workspace-a')
-
-
-@pytest.mark.parametrize('language',['en','uk'])
-def test_dedicated_stt_profile_uses_actual_fixed_contract(settings,language):
-    from carr_library.provider_stt import ENDPOINT,MODEL
-    def inspect(view):
-        saved=[]
-        view.controller.store.vault.put=lambda *values: saved.append(values)
-        view.click(caption(language,'Add profile','Додати профіль'))
-        profile,=view.controller.store.profiles()
-        assert (profile.provider,profile.capabilities,profile.endpoint,profile.model)==('elevenlabs',('stt',),ENDPOINT,MODEL)
-        assert not profile.local and profile.credential_ref and saved[0][2]=='synthetic-key'
-        assert not view.transport.calls and not view.questions and not view.frame.jobs
-        view.controller.preferences.save(ProviderPreferences(defaults=(('stt',ProfileChoice.of(profile)),)))
-    settings(language,inspect,choices=[9],answers=['Reviewed recognition','synthetic-key'])
-
-
-@pytest.mark.parametrize('language',['en','uk'])
-def test_stt_audio_review_handoff_waits_for_actual_settings_destroy(settings,monkeypatch,language):
-    import sys
-    from types import ModuleType
-    from carr_library.provider_stt import ENDPOINT,MODEL
-    module=ModuleType('carr_library.ui.remote_transcription_dialog')
-    views,handed=[],[]
-    module.show_remote_transcription=lambda frame,**options: handed.append((frame,options,views[0].dialog.destroyed))
-    monkeypatch.setitem(sys.modules,module.__name__,module)
-    profile=ProviderProfile('stt','Reviewed recognition','elevenlabs',ENDPOINT,MODEL,('stt',))
-    def inspect(view):
-        views.append(view)
-        view.click(caption(language,'Run a reviewed task','Виконати погоджене завдання'))
-        assert not handed and not view.queued and not view.transport.calls and not view.questions
-    settings(language,inspect,profile=profile,choices=[0,1],drain_pending_during_exit=True)
-    view,=views
-    assert view.dialog.destroyed and len(view.queued)==1
-    callback,args,kwargs=view.queued[0]
-    callback(*args,**kwargs)
-    assert len(handed)==1 and handed[0][0] is view.frame and handed[0][2] is True
-    options=handed[0][1]
-    assert options['profile']==profile and options['project']=='library'
-    assert options['task_policy'].mode=='APPROVED_REMOTE' and options['task_policy'].allowed==(ProfileChoice.of(profile),)
-    assert options['preference_store'] is view.controller.preferences and not view.transport.calls

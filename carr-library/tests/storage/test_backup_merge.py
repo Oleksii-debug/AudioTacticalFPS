@@ -315,7 +315,9 @@ def test_every_existing_typed_complete_graph_survives_one_real_merge(combined, t
     from carr_library.assistant.translation import TranslationService, language_approval
     from carr_library.assistant.translation_structure import capture_library
     from carr_library.audio import media_backup
-    from carr_library.providers import BudgetLedger, ProfileStore, ProviderGateway, ProviderProfile, GOOGLE_TRANSLATION_ENDPOINT
+    from carr_library.provider_preferences import ProfileChoice, ProviderPreferences, ProviderPreferenceStore
+    from carr_library.provider_preference_transfer import review_restored_preferences
+    from carr_library.providers import BudgetLedger, ProfileStore, ProviderError, ProviderGateway, ProviderProfile, GOOGLE_TRANSLATION_ENDPOINT
     from tests.assistant.test_translation import Vault, Transport, SECRET
     from tests.assistant.test_translation_structure import submit
     from tests.audio.test_res12_media_graph import fixture as media_fixture
@@ -341,6 +343,10 @@ def test_every_existing_typed_complete_graph_survives_one_real_merge(combined, t
     profiles = ProfileStore(app.root / 'api-connections.json', vault)
     selected = profiles.save(ProviderProfile('synthetic-google', 'Synthetic local fixture',
         'google-translation-v2', GOOGLE_TRANSLATION_ENDPOINT, 'nmt', ('translation',)), secret=SECRET)
+    choice = ProfileChoice.of(selected)
+    preferences = ProviderPreferenceStore(app.root, profiles)
+    preferences.save(ProviderPreferences('HYBRID', (choice,), (('translation', choice),)))
+    preference_bytes = preferences.path.read_bytes()
     gateway = ProviderGateway(BudgetLedger(app.root / 'api-operations.sqlite'), vault=vault, transport=transport)
     translation = TranslationService(app.root, gateway=gateway, profiles=profiles)
     translation.refresh_languages(selected, approval=language_approval(selected))
@@ -370,6 +376,19 @@ def test_every_existing_typed_complete_graph_survives_one_real_merge(combined, t
         assert sha256((destination / row['path']).read_bytes()).hexdigest() == row['sha256']
     assert not (destination / 'api-connections.json').exists()
     assert not (destination / 'api-operations.sqlite').exists()
+    assert not (destination / 'api-task-reviews').exists()
+    assert (destination / 'api-preferences.json').read_bytes() == preference_bytes
+    restored_choices = review_restored_preferences(destination)
+    assert restored_choices.source_library_root == str(app.root)
+    assert restored_choices.source_sha256 == sha256(preference_bytes).hexdigest()
+    assert dict(restored_choices.projects)['library'] == preferences.load().preferences
+    inactive_store = ProviderPreferenceStore(destination)
+    inactive = inactive_store.load()
+    assert inactive.restored_inactive is True and inactive.preferences == ProviderPreferences()
+    assert inactive.token == sha256(preference_bytes).hexdigest()
+    with pytest.raises(ProviderError, match='No default account'):
+        inactive_store.task('translation')
+    assert (destination / 'api-preferences.json').read_bytes() == preference_bytes
     restored_assistant = AssistantService(LibraryApp(destination))
     with pytest.raises(PermissionError, match='review and submit'):
         restored_assistant.resume(identity)
@@ -377,5 +396,197 @@ def test_every_existing_typed_complete_graph_survives_one_real_merge(combined, t
     assert moved.export(completed, tmp_path / 'offline-translated-export')['status'] == 'complete'
     with pytest.raises(PermissionError, match='moved/restored'):
         moved.resume(queued)
+    rebackup = tmp_path / 'complete-graph-merged-backup'
+    rebackup_checksum = create_backup(LibraryApp(destination), rebackup)
+    verify_backup(rebackup, rebackup_checksum)
+    manifest = json.loads((rebackup / 'manifest.json').read_bytes())
+    preference_entry, = [row for row in manifest['sidecars'] if row['path'] == 'api-preferences.json']
+    assert preference_entry['sha256'] == sha256(preference_bytes).hexdigest()
     assert tree_bytes(source) == before
     assert not (destination / INCOMPLETE).exists()
+
+
+@pytest.mark.parametrize('side', ['first', 'second'])
+def test_different_passive_provider_choices_require_whole_document_choice_and_retain_loser(
+        tmp_path, monkeypatch, side):
+    """Independent roots keep their exact choices without importing authority."""
+    import socket
+    from carr_library.provider_preferences import ProfileChoice, ProviderPreferences, ProviderPreferenceStore
+    from carr_library.provider_preference_transfer import review_restored_preferences
+    from carr_library.providers import (BudgetLedger, DirectTransport, JobApproval, ProfileStore,
+        ProviderError, ProviderGateway, ProviderProfile, ProviderRequest, WindowsCredentialVault)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('Passive preference merging attempted a request or credential read.')
+    monkeypatch.setattr(socket, 'getaddrinfo', forbidden)
+    monkeypatch.setattr(socket, 'create_connection', forbidden)
+    monkeypatch.setattr(ProviderGateway, 'perform', forbidden)
+    monkeypatch.setattr(DirectTransport, 'post', forbidden)
+    monkeypatch.setattr(WindowsCredentialVault, 'get', forbidden)
+
+    rows = []
+    for name, mode in (('first', 'LOCAL_ONLY'), ('second', 'HYBRID')):
+        app = LibraryApp(tmp_path / (name + '-source'))
+        workspace = app.create_workspace(name + ' independent library')
+        app.add_text(workspace, name + ' retained original', name + ' immutable content')
+        original_hit, = app.search(workspace, 'immutable')
+        profiles = ProfileStore(app.root / 'api-connections.json')
+        profile = profiles.save(ProviderProfile(name + '-synthetic-account', name + ' local fixture',
+            'openai-compatible', 'http://127.0.0.1:9/v1', 'synthetic', ('llm',), local=True))
+        choice = ProfileChoice.of(profile)
+        settings = ProviderPreferences(mode, (choice,), (('llm', choice),))
+        store = ProviderPreferenceStore(app.root, profiles)
+        store.save(settings)
+        raw = store.path.read_bytes()
+        request = ProviderRequest('llm', 'Synthetic pending request')
+        request_hash = request.fingerprint(profile)
+        approval = JobApproval(name + '-old-job', profile.fingerprint, (request_hash,),
+            budget_micros=7, mode=mode, allow_loopback=True)
+        BudgetLedger(app.root / 'api-operations.sqlite').reserve(name + '-old-op', approval, request_hash, 7)
+        old_reviews = app.root / 'api-task-reviews'
+        old_reviews.mkdir()
+        (old_reviews / 'old-review.json').write_text('{"synthetic":"not portable authority"}')
+        snapshot = tmp_path / (name + '-backup')
+        digest = create_backup(app, snapshot)
+        rows.append(dict(name=name, app=app, workspace=workspace, hit=original_hit, settings=settings, raw=raw,
+            snapshot=snapshot, digest=digest, source_before=tree_bytes(app.root),
+            snapshot_before=tree_bytes(snapshot)))
+
+    destination = tmp_path / 'merged provider choices Ω'
+    arguments = (rows[0]['snapshot'], rows[0]['digest'], rows[1]['snapshot'], rows[1]['digest'], destination)
+    review = merge.preview_merge(*arguments)
+    assert review['blockers'] == []
+    conflict, = review['conflicts']
+    assert conflict['kind'] == 'component' and conflict['label'] == 'api-preferences.json'
+    assert merge.component_owner('api-preferences.json') == 'api-preferences.json'
+    with pytest.raises(ValueError, match='Choose explicitly'):
+        merge.merge_backups(*arguments, review_sha256=review['review_sha256'], decisions={})
+    assert not destination.exists()
+    receipt = merge.merge_backups(*arguments, review_sha256=review['review_sha256'],
+                                  decisions={conflict['id']: side})
+    assert receipt['verified'] and not receipt['credentials_copied'] and not receipt['execution_resumed']
+    selected, losing = (rows if side == 'first' else rows[::-1])
+    assert (destination / 'api-preferences.json').read_bytes() == selected['raw']
+    passive = review_restored_preferences(destination)
+    assert passive.source_library_root == str(selected['app'].root)
+    assert passive.source_sha256 == sha256(selected['raw']).hexdigest()
+    assert dict(passive.projects)['library'] == selected['settings']
+    inactive_store = ProviderPreferenceStore(destination)
+    inactive = inactive_store.load()
+    assert inactive.restored_inactive is True and inactive.preferences == ProviderPreferences()
+    assert inactive.token == sha256(selected['raw']).hexdigest()
+    with pytest.raises(ProviderError, match='No default account'):
+        inactive_store.task('llm')
+    assert not any((destination / name).exists() for name in (
+        'api-connections.json', 'api-operations.sqlite', 'api-task-reviews'))
+
+    history.validate_state_tree(destination)
+    archive = destination / history.DIRECTORY / receipt['history_sha256']
+    manifest = json.loads((archive / 'manifest.json').read_bytes())
+    lost, = [entry for entry in manifest['entries'] if entry['kind'] == 'component']
+    assert lost['label'] == 'api-preferences.json' and lost['source'] == losing['name']
+    assert (archive / 'files' / lost['sha256']).read_bytes() == losing['raw']
+    assert manifest['decisions'] == {conflict['id']: side}
+
+    recovered = LibraryApp(destination)
+    for row in rows:
+        hit, = recovered.search(row['workspace'], 'immutable')
+        original = row['hit']
+        assert (hit.revision, hit.quote, hit.citation) == (original.revision, original.quote, original.citation)
+    snapshot = tmp_path / 'merged-backup'
+    checksum = create_backup(recovered, snapshot)
+    verify_backup(snapshot, checksum)
+    reopened = restore_backup(snapshot, tmp_path / 'restored-merged', checksum)
+    assert (reopened / 'api-preferences.json').read_bytes() == selected['raw']
+    history.validate_state_tree(reopened)
+    reopened_store = ProviderPreferenceStore(reopened)
+    inactive = reopened_store.load()
+    assert inactive.restored_inactive is True and inactive.preferences == ProviderPreferences()
+    assert inactive.token == sha256(selected['raw']).hexdigest()
+    with pytest.raises(ProviderError, match='No default account'):
+        reopened_store.task('llm')
+    assert (reopened / 'api-preferences.json').read_bytes() == selected['raw']
+    for row in rows:
+        assert tree_bytes(row['app'].root) == row['source_before']
+        assert tree_bytes(row['snapshot']) == row['snapshot_before']
+
+
+def test_referenced_note_conflict_preserves_losing_history_and_restored_sources(tmp_path):
+    from uuid import uuid4
+    from carr_library.research.span_snapshot import EvidenceReference, decode_evidence_snapshot
+
+    original = LibraryApp(tmp_path / 'referenced-original')
+    workspace = original.create_workspace('Referenced source library')
+    topic = original.create_topic(workspace, 'Referenced research')
+    sources = []
+    for title, text in (('First original', 'First immutable observation. Перше джерело.'),
+                        ('Second original', 'Second independent observation. Друге джерело.')):
+        original.add_text(workspace, title, text)
+        hit, = original.search(workspace, text)
+        sources.append(original.save_hit(workspace, topic, hit.ref, hit.revision))
+    evidence = uuid4().hex
+    with original.evidence_transaction(workspace) as notes:
+        saved_sources = tuple(notes.get_saved(topic, identity) for identity in sources)
+        references = []
+        for identity, saved in zip(sources, saved_sources):
+            checksum, = notes.db.execute('SELECT checksum FROM research_evidence '
+                'WHERE workspace=? AND topic=? AND id=?', (workspace, topic, identity)).fetchone()
+            references.append(EvidenceReference(topic, identity, checksum, saved.anchors))
+        notes.save(topic, evidence, saved_sources[0].anchors, 'Original referenced note',
+                   references=references)
+    with original.read(workspace) as db:
+        snapshot = db.execute('SELECT payload,checksum FROM research_evidence '
+            'WHERE workspace=? AND topic=? AND id=?', (workspace, topic, evidence)).fetchone()
+    primary, references = decode_evidence_snapshot(*snapshot)
+    assert primary == saved_sources[0].anchors and len(references) == 2
+    originals = {saved.anchor.identity.asset_sha256:
+        original.assets.resolve(saved.anchor.identity.asset_sha256).read_bytes() for saved in saved_sources}
+    base = tmp_path / 'referenced-base-backup'
+    base_sha = create_backup(original, base)
+    values, folders = [], []
+    for side in ('first', 'second'):
+        branch = LibraryApp(restore_backup(base, tmp_path / (side + '-referenced-library'), base_sha))
+        with branch.evidence_transaction(workspace) as notes:
+            notes.edit_note(topic, evidence, side + ' independently edited note')
+        folder = tmp_path / (side + '-referenced-backup')
+        values.extend((folder, create_backup(branch, folder)))
+        folders.append(folder)
+    inputs_before = [tree_bytes(folder) for folder in folders]
+    original_before = tree_bytes(original.root)
+    destination = tmp_path / 'referenced-merged'
+    review = merge.preview_merge(*values, destination)
+    assert not destination.exists() and not review['blockers']
+    conflict, = review['conflicts']
+    assert conflict['display_type'] == 'Research note'
+    assert conflict['display_name'] == 'Referenced research' and conflict['source_name'] == 'First original'
+    assert conflict['first_preview'] == {'note': 'first independently edited note'}
+    receipt = merge.merge_backups(*values, destination, review_sha256=review['review_sha256'],
+                                  decisions={conflict['id']: 'second'})
+    merged = LibraryApp(destination)
+    selected = merged.get_notebook_hit(workspace, topic, evidence).evidence
+    assert selected.note == 'second independently edited note' and selected.anchors == primary
+    archived = merged.root / history.DIRECTORY / receipt['history_sha256']
+    manifest = json.loads((archived / 'manifest.json').read_bytes())
+    lost, = [row for row in manifest['entries'] if row['kind'] == 'catalog']
+    losing = json.loads((archived / 'files' / lost['sha256']).read_bytes())
+    assert lost['source'] == 'first' and losing['record']['id'] == evidence
+    assert losing['record']['note'] == 'first independently edited note'
+    assert (losing['record']['payload'], losing['record']['checksum']) == tuple(snapshot)
+    assert [tree_bytes(folder) for folder in folders] == inputs_before
+    assert tree_bytes(original.root) == original_before
+    retained_history = tree_bytes(merged.root / history.DIRECTORY)
+    merged_backup = tmp_path / 'referenced-merged-backup'
+    merged_sha = create_backup(merged, merged_backup)
+    shutil.rmtree(destination)
+    assert not destination.exists()
+    restored = LibraryApp(restore_backup(merged_backup, tmp_path / 'referenced-restored', merged_sha))
+    assert restored.get_notebook_hit(workspace, topic, evidence).evidence == selected
+    assert tree_bytes(restored.root / history.DIRECTORY) == retained_history
+    with restored.read(workspace) as db:
+        assert tuple(db.execute('SELECT payload,checksum FROM research_evidence '
+            'WHERE workspace=? AND topic=? AND id=?', (workspace, topic, evidence)).fetchone()) == tuple(snapshot)
+    for digest, raw in originals.items():
+        assert restored.assets.resolve(digest).read_bytes() == raw
+    restored.assets.resolve(saved_sources[1].anchor.identity.asset_sha256).write_bytes(b'Changed second original')
+    with pytest.raises(ValueError):
+        restored.get_notebook_hit(workspace, topic, evidence)
