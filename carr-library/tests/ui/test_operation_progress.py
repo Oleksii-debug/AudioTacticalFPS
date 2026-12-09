@@ -420,6 +420,40 @@ class PresenterTests(unittest.TestCase):
         self.presenter.media_action(lambda: starts.append(True), failed=errors.append)
         self.assertEqual(starts, [True])
 
+    def test_default_media_refusal_reports_in_current_locale_without_starting_content(self):
+        starts = []
+        for language, expected in (
+            ('uk', 'Зупиніть запис із мікрофона та підтвердьте звільнення ресурсів перед початком відтворення.'),
+            ('en', 'Stop the microphone recording and confirm cleanup before starting playback.'),
+        ):
+            self.frame.ui_language = language
+            hold = self.presenter.hold_audio(recording=True)
+            try:
+                self.assertIsNone(self.presenter.media_action(lambda: starts.append(True)))
+                self.assertEqual(self.frame.messages[-1], expected)
+                self.assertFalse(starts)
+            finally:
+                hold.close()
+        self.assertFalse(self.presenter._holds)
+        self.assertFalse(self.presenter._requests)
+
+    def test_default_media_timeout_reports_current_locale_and_releases_request(self):
+        starts = []
+        self.audio.quiescent = False
+        for language, expected in (
+            ('uk', 'Звукові повідомлення про перебіг не звільнили пристрій. Відтворення не розпочато.'),
+            ('en', 'Progress audio has not released its device. Playback was not started.'),
+        ):
+            self.frame.ui_language = language
+            request = self.presenter.media_action(lambda: starts.append(True), timeout=1)
+            self.now[0] += 2
+            self.wx.later[-1].run()
+            self.assertTrue(request.closed)
+            self.assertEqual(self.frame.messages[-1], expected)
+            self.assertFalse(self.presenter._holds)
+            self.assertFalse(self.presenter._requests)
+        self.assertFalse(starts)
+
     def test_capture_cannot_overtake_an_existing_queued_content_handoff(self):
         self.audio.quiescent = False
         request = self.presenter.media_action(lambda: None)

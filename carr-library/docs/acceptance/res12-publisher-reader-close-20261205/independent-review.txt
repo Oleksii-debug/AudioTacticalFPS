@@ -1,4 +1,0 @@
-Independent peer: /root/backup_acceptance
-PR #2437, head de5fbc27c22a6692546117f1ef211ccd2540bbf4
-
-APPROVE, no blocker. Both hunks only add ownership of the lazily consumed checkpoint generator around the existing publisher; unwinding closes it before journal failure/reconciliation, leaving publishing/receipt transitions unchanged. Closing an unstarted or exhausted generator is harmless; no new publication/retry/write. Test uses actual _CatalogPublisher/schema5, fails exactly second real page INSERT with first page staged, checks exact primary identity, full rollback/registration absence, retained checkpoints/original bytes, then independent EXCLUSIVE locks while traceback remains live and exactly-once retry/replay. Ordinary route is meaningful control. No weakened assertions or hidden skip.

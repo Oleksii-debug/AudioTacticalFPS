@@ -16,7 +16,7 @@ from ..progress import (ProgressHub, ProgressPreferences, display_message,
                         finish_result, load_preferences, save_preferences)
 from ..progress_audio import (NotificationWorker, configured_registry,
                               voice_fingerprint)
-from .progress_labels import caption, elapsed_text, notification_error, progress_text
+from .progress_labels import caption, elapsed_text, media_handoff_caption, notification_error, progress_text
 
 _UNSET = object()
 _IDLE = 'No operation is running.'
@@ -385,6 +385,9 @@ class OperationProgress:
             raise RuntimeError('Another recording or playback handoff is active. Stop it before recording.')
         return _AudioHold(self, recording=recording)
 
+    def _report_media_error(self, error):
+        self.frame.report(media_handoff_caption(getattr(self.frame, 'ui_language', 'en'), str(error)))
+
     def media_action(self, action, *, alive=lambda: True, failed=None, timeout=5, on_close=None):
         """Wait asynchronously for our cue to stop before starting content.
 
@@ -394,13 +397,13 @@ class OperationProgress:
         if self.closed:
             return None
         if self._recording_holds:
-            (failed or (lambda exc: self.frame.report(str(exc))))(
+            (failed or self._report_media_error)(
                 RuntimeError('Stop the microphone recording and confirm cleanup before starting playback.'))
             return None
         if type(timeout) not in (int, float) or not 0 < timeout <= 30:
             raise ValueError('Content-start waiting must be bounded.')
         return _MediaRequest(self, action, alive=alive,
-            failed=failed or (lambda exc: self.frame.report(str(exc))), timeout=timeout,
+            failed=failed or self._report_media_error, timeout=timeout,
             on_close=on_close)
 
     def set_session_quiet(self, quiet):
