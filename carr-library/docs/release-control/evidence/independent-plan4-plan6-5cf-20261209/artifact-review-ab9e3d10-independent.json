@@ -1,0 +1,639 @@
+{
+  "schema_version": 1,
+  "kind": "INDEPENDENT_ORIGINAL_NATIVE_ARTIFACT_AUDIT",
+  "source_sha": "ab9e3d103b88d6246cc2557397b67a114b8e2326",
+  "source_tree": "c1edf7a446d0801d47104d205a1e9a7a1e67b7e5",
+  "source_tree_meaning": "git rev-parse HEAD:carr-library/src; independently matched pinned GitHub tree",
+  "run_id": 48422583326,
+  "job_id": 148728536070,
+  "artifact_id": 16344181766,
+  "artifact_bytes": 43588497,
+  "artifact_sha256": "7c58b08d2e86042a7b4b1c3c36a9b8cd0fed910aafa077b7c6b9456e130a83c2",
+  "verdict": "PASS_FOR_EXACT_NATIVE_SOURCE_SCENARIO",
+  "original_verifier": "Existing exact-source CI verifier PASS; not rerun or replaced by this audit",
+  "new_test_runs": 0,
+  "new_native_runs": 0,
+  "new_model_runs": 0,
+  "new_ceu_done": 0,
+  "whole_plan_done": false,
+  "receiver_acceptance": false,
+  "locales": [
+    {
+      "locale": "en",
+      "original_report_sha256": "7de85772bdd25b4ee31547733276c46f115e039718a683e06558325d507a0647",
+      "full_status": "PASS",
+      "check_count": 21,
+      "product_pid": 5828,
+      "nvda_pid": 1740,
+      "normal_shutdown": {
+        "status": "PASS",
+        "owned_pid": 1740,
+        "forced_termination": false,
+        "window_handle": 327890,
+        "request": "WM_CLOSE to owned PID window",
+        "exit_code": 0
+      },
+      "native_retirement": {
+        "hwnd": 131898,
+        "destroyed": true,
+        "progress_closed": true,
+        "progress_timer_stopped": true,
+        "main_loop_running": true,
+        "exit_on_frame_delete": false,
+        "initiation": "production_close_handler"
+      },
+      "shutdown_dispatch": "native_main_loop",
+      "fresh_owned_actions": 15,
+      "picker_returns": [
+        {
+          "action": "files",
+          "sequence": 134,
+          "after": 50,
+          "hwnd": 131946,
+          "name": "Add files..."
+        },
+        {
+          "action": "export",
+          "sequence": 242,
+          "after": 225,
+          "hwnd": 66486,
+          "name": "Export new folder..."
+        }
+      ],
+      "unicode_pickers_verified": 3,
+      "source_equals_exports_pcm": [
+        1440000,
+        24000,
+        1,
+        2,
+        "6fbb7995fce78f149984fadcab52e82d8d0629c4fbcf6f05917bab4e057f4656"
+      ],
+      "exports": {
+        "ui": {
+          "job": "99b5f3d74d55460b93f548863e3a99f1",
+          "export_sha256": "f20019bc7434da61fa63ce9c6278c70b351bdececd853bdeb52b4bf9a4490c37",
+          "manifest_sha256": "d460c5b95fcab15aee59049198f5a52266c9571ff4832c147cc36c3652c5f9dd",
+          "prepared_sha256": "b50b60ffe13699001227bc0d7a7c8c11eee4a9b67c58e58b22a55ad75a8adf15",
+          "pcm_equal": true
+        },
+        "combined": {
+          "job": "8cb59efaa9664b04ae4d81c47a5b3126",
+          "export_sha256": "e15d85b432c529cdbd0a6fa04c145b65fc81f639e7bb2903951e38d4d58c56fb",
+          "manifest_sha256": "30da8aed55985d9bf322fa4258390242bcc9cdbe4d0f378818fc0f7e7dc9b77b",
+          "prepared_sha256": "b50b60ffe13699001227bc0d7a7c8c11eee4a9b67c58e58b22a55ad75a8adf15",
+          "pcm_equal": true
+        }
+      },
+      "captures": {
+        "ui_reopened": {
+          "wav_sha256": "fe5a6e93b4d59156c4e5927fba6b79369a7c590cf56816443afdfaa48beb40b8",
+          "wav_bytes": 3479120,
+          "pcm_sha256": "88262f8fd4a283591283c10c4468b712c4883195926e3ad197518fa3fa5ffeb3",
+          "audio_bytes": 3479040,
+          "frames": 434880,
+          "packets": 906,
+          "format": {
+            "kind": "float",
+            "channels": 2,
+            "sample_rate": 48000,
+            "container_bits": 32,
+            "valid_bits": 32,
+            "block_align": 8,
+            "channel_mask": 3,
+            "waveformat_hex": "feff020080bb000000dc05000800200016002000030000000300000000001000800000aa00389b71",
+            "waveformat_sha256": "481563cc3d5ff86edd468590cb40a84f756bb38aded20f124cd95bb3d05f8aca"
+          },
+          "nonzero_samples": 610880,
+          "signal_packets": 654,
+          "all_packet_bytes_and_hashes_valid": true,
+          "exact_endpoint_binding": true,
+          "owned_cleanup": true,
+          "physical_hearing": "NOT_RUN"
+        },
+        "combined_reopened": {
+          "wav_sha256": "2d1502f57aa257748b7e2997f42ddabda2cd7b9bde3b94878282ad49cf753b95",
+          "wav_bytes": 3467600,
+          "pcm_sha256": "ff9e6f295108742561a3ea2c1b0138e4b5afc781c61f224a517e1e2b585a71c4",
+          "audio_bytes": 3467520,
+          "frames": 433440,
+          "packets": 903,
+          "format": {
+            "kind": "float",
+            "channels": 2,
+            "sample_rate": 48000,
+            "container_bits": 32,
+            "valid_bits": 32,
+            "block_align": 8,
+            "channel_mask": 3,
+            "waveformat_hex": "feff020080bb000000dc05000800200016002000030000000300000000001000800000aa00389b71",
+            "waveformat_sha256": "481563cc3d5ff86edd468590cb40a84f756bb38aded20f124cd95bb3d05f8aca"
+          },
+          "nonzero_samples": 605876,
+          "signal_packets": 648,
+          "all_packet_bytes_and_hashes_valid": true,
+          "exact_endpoint_binding": true,
+          "owned_cleanup": true,
+          "physical_hearing": "NOT_RUN"
+        },
+        "original_player": {
+          "wav_sha256": "e796a1b219b992d3bfce48dc27e85f02dfa7304b62e3e0a4acc82d4d70512c02",
+          "wav_bytes": 3475280,
+          "pcm_sha256": "51204beb51186a7f03de9d739ff0144a86374600e22a6aaa3805ded8ef641513",
+          "audio_bytes": 3475200,
+          "frames": 434400,
+          "packets": 905,
+          "format": {
+            "kind": "float",
+            "channels": 2,
+            "sample_rate": 48000,
+            "container_bits": 32,
+            "valid_bits": 32,
+            "block_align": 8,
+            "channel_mask": 3,
+            "waveformat_hex": "feff020080bb000000dc05000800200016002000030000000300000000001000800000aa00389b71",
+            "waveformat_sha256": "481563cc3d5ff86edd468590cb40a84f756bb38aded20f124cd95bb3d05f8aca"
+          },
+          "nonzero_samples": 645574,
+          "signal_packets": 700,
+          "all_packet_bytes_and_hashes_valid": true,
+          "exact_endpoint_binding": true,
+          "owned_cleanup": true,
+          "physical_hearing": "NOT_RUN"
+        },
+        "whole_journey": {
+          "wav_sha256": "31c139b31c0b1ce10d4490a06670dc4e020dcf4d38a28dbd706650d6d72c663c",
+          "wav_bytes": 37877840,
+          "pcm_sha256": "44ebf2d2e4ea67b140505fd9ad45cd8320dbcb8f2f5f20786b2fd6a0ade9e6cd",
+          "audio_bytes": 37877760,
+          "frames": 4734720,
+          "packets": 9864,
+          "format": {
+            "kind": "float",
+            "channels": 2,
+            "sample_rate": 48000,
+            "container_bits": 32,
+            "valid_bits": 32,
+            "block_align": 8,
+            "channel_mask": 3,
+            "waveformat_hex": "feff020080bb000000dc05000800200016002000030000000300000000001000800000aa00389b71",
+            "waveformat_sha256": "481563cc3d5ff86edd468590cb40a84f756bb38aded20f124cd95bb3d05f8aca"
+          },
+          "nonzero_samples": 3396758,
+          "signal_packets": 3736,
+          "all_packet_bytes_and_hashes_valid": true,
+          "exact_endpoint_binding": true,
+          "owned_cleanup": true,
+          "physical_hearing": "NOT_RUN"
+        }
+      },
+      "transcript_records": 262,
+      "transcript_sha256": "c653e8b24f4b0ce121a97b6ac6cc4c82fe5676a07b5b9e641aaa39bf833ab7f6",
+      "stopped_sequence": 262,
+      "closing_feed_in_flight": 1,
+      "nvda_log_sha256": "675d21048953207be1dc71b0f502b3b2c6f8373773a1f9f1038f2ae3e89a230f",
+      "crash_files_absent": true,
+      "module_hashes_verified": 301,
+      "audio_sampler_sha256": "bd6e94b4f681b8fdb3880f6cac663decdceb763fe4d158397f80d74c5c3c2aef",
+      "source_hashes_sha256": "e10bc326251afa4d1583e02c69522f00790d7bd3630fa8ad32ef2d480b2e3dbe",
+      "queue_and_originals_preserved": true,
+      "human_scopes": {
+        "manual_nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "physical_hearing": "NOT_RUN",
+        "language_quality": "NOT_RUN",
+        "physical_device_acceptance": "NOT_RUN"
+      },
+      "closing_feed_receipt": {
+        "hook_owned": false,
+        "retired": true,
+        "observed_calls": 147,
+        "native_returned_calls": 146,
+        "native_raised_calls": 0,
+        "in_flight_calls": 1,
+        "observer_errors": 0,
+        "phase": "closing"
+      }
+    },
+    {
+      "locale": "uk",
+      "original_report_sha256": "7638d8cbef51c4a4181456f7adb1aa975cf6c9d8fc16dd85184dbeb360cea42b",
+      "full_status": "PASS",
+      "check_count": 21,
+      "product_pid": 1956,
+      "nvda_pid": 736,
+      "normal_shutdown": {
+        "status": "PASS",
+        "owned_pid": 736,
+        "forced_termination": false,
+        "window_handle": 132122,
+        "request": "WM_CLOSE to owned PID window",
+        "exit_code": 0
+      },
+      "native_retirement": {
+        "hwnd": 524884,
+        "destroyed": true,
+        "progress_closed": true,
+        "progress_timer_stopped": true,
+        "main_loop_running": true,
+        "exit_on_frame_delete": false,
+        "initiation": "production_close_handler"
+      },
+      "shutdown_dispatch": "native_main_loop",
+      "fresh_owned_actions": 15,
+      "picker_returns": [
+        {
+          "action": "files",
+          "sequence": 134,
+          "after": 50,
+          "hwnd": 458962,
+          "name": "Додати файли... (F)"
+        },
+        {
+          "action": "export",
+          "sequence": 246,
+          "after": 235,
+          "hwnd": 328652,
+          "name": "Експортувати в нову папку... (E)"
+        }
+      ],
+      "unicode_pickers_verified": 3,
+      "source_equals_exports_pcm": [
+        1440000,
+        24000,
+        1,
+        2,
+        "6fbb7995fce78f149984fadcab52e82d8d0629c4fbcf6f05917bab4e057f4656"
+      ],
+      "exports": {
+        "ui": {
+          "job": "9cb19d4aa3cb4016ad1f98602b073c2e",
+          "export_sha256": "f20019bc7434da61fa63ce9c6278c70b351bdececd853bdeb52b4bf9a4490c37",
+          "manifest_sha256": "7fb32de559e33d7383d6ec2647297bf1b31e972bc11c8417b5259c4e840f1ce7",
+          "prepared_sha256": "b50b60ffe13699001227bc0d7a7c8c11eee4a9b67c58e58b22a55ad75a8adf15",
+          "pcm_equal": true
+        },
+        "combined": {
+          "job": "d87faa7ec01645fe9192210a37a7cd42",
+          "export_sha256": "e15d85b432c529cdbd0a6fa04c145b65fc81f639e7bb2903951e38d4d58c56fb",
+          "manifest_sha256": "49845028e88f8392ccc0ec3175c7a6995424ca3b27ef322ff917a82d0ea3cc6b",
+          "prepared_sha256": "b50b60ffe13699001227bc0d7a7c8c11eee4a9b67c58e58b22a55ad75a8adf15",
+          "pcm_equal": true
+        }
+      },
+      "captures": {
+        "ui_reopened": {
+          "wav_sha256": "5805d772eec1dc84ef805a5cb8c94b0e33d1bb1e26af0cc40b5a9d76cd934bd2",
+          "wav_bytes": 3467600,
+          "pcm_sha256": "aca101af149047439895dc0d9bce044560c6b5ad703ef005bc7fa8b08215f365",
+          "audio_bytes": 3467520,
+          "frames": 433440,
+          "packets": 903,
+          "format": {
+            "kind": "float",
+            "channels": 2,
+            "sample_rate": 48000,
+            "container_bits": 32,
+            "valid_bits": 32,
+            "block_align": 8,
+            "channel_mask": 3,
+            "waveformat_hex": "feff020080bb000000dc05000800200016002000030000000300000000001000800000aa00389b71",
+            "waveformat_sha256": "481563cc3d5ff86edd468590cb40a84f756bb38aded20f124cd95bb3d05f8aca"
+          },
+          "nonzero_samples": 611264,
+          "signal_packets": 647,
+          "all_packet_bytes_and_hashes_valid": true,
+          "exact_endpoint_binding": true,
+          "owned_cleanup": true,
+          "physical_hearing": "NOT_RUN"
+        },
+        "combined_reopened": {
+          "wav_sha256": "dbd7316b1d118ff4c1cd4a479f01fc66211ea4506c8f55f775bd356029906d6d",
+          "wav_bytes": 3486800,
+          "pcm_sha256": "a5f9ddab2c84996aa4f71130bfa21f14530da1fdc016a224a0f8891be4307116",
+          "audio_bytes": 3486720,
+          "frames": 435840,
+          "packets": 908,
+          "format": {
+            "kind": "float",
+            "channels": 2,
+            "sample_rate": 48000,
+            "container_bits": 32,
+            "valid_bits": 32,
+            "block_align": 8,
+            "channel_mask": 3,
+            "waveformat_hex": "feff020080bb000000dc05000800200016002000030000000300000000001000800000aa00389b71",
+            "waveformat_sha256": "481563cc3d5ff86edd468590cb40a84f756bb38aded20f124cd95bb3d05f8aca"
+          },
+          "nonzero_samples": 605346,
+          "signal_packets": 639,
+          "all_packet_bytes_and_hashes_valid": true,
+          "exact_endpoint_binding": true,
+          "owned_cleanup": true,
+          "physical_hearing": "NOT_RUN"
+        },
+        "original_player": {
+          "wav_sha256": "938f553f56f297ab8d49aa800c0a14c6f0d015c388f97e88409ce1042b7c8441",
+          "wav_bytes": 3482960,
+          "pcm_sha256": "04e0f566c283408049241aeea7240209f1fdc8e04f9477a6c178d360a4e56be7",
+          "audio_bytes": 3482880,
+          "frames": 435360,
+          "packets": 907,
+          "format": {
+            "kind": "float",
+            "channels": 2,
+            "sample_rate": 48000,
+            "container_bits": 32,
+            "valid_bits": 32,
+            "block_align": 8,
+            "channel_mask": 3,
+            "waveformat_hex": "feff020080bb000000dc05000800200016002000030000000300000000001000800000aa00389b71",
+            "waveformat_sha256": "481563cc3d5ff86edd468590cb40a84f756bb38aded20f124cd95bb3d05f8aca"
+          },
+          "nonzero_samples": 646712,
+          "signal_packets": 703,
+          "all_packet_bytes_and_hashes_valid": true,
+          "exact_endpoint_binding": true,
+          "owned_cleanup": true,
+          "physical_hearing": "NOT_RUN"
+        },
+        "whole_journey": {
+          "wav_sha256": "e54011bbfcb005fd20240af5109138e9da6b73e22adc388e68eef2aa7f542e52",
+          "wav_bytes": 40170320,
+          "pcm_sha256": "2683ddff5731f5cd612fb5cec7090061526804d33a0cfaffa47dae5c38068b05",
+          "audio_bytes": 40170240,
+          "frames": 5021280,
+          "packets": 10461,
+          "format": {
+            "kind": "float",
+            "channels": 2,
+            "sample_rate": 48000,
+            "container_bits": 32,
+            "valid_bits": 32,
+            "block_align": 8,
+            "channel_mask": 3,
+            "waveformat_hex": "feff020080bb000000dc05000800200016002000030000000300000000001000800000aa00389b71",
+            "waveformat_sha256": "481563cc3d5ff86edd468590cb40a84f756bb38aded20f124cd95bb3d05f8aca"
+          },
+          "nonzero_samples": 3486288,
+          "signal_packets": 3834,
+          "all_packet_bytes_and_hashes_valid": true,
+          "exact_endpoint_binding": true,
+          "owned_cleanup": true,
+          "physical_hearing": "NOT_RUN"
+        }
+      },
+      "transcript_records": 269,
+      "transcript_sha256": "8e4cf87af0102dc8f0cbf05374724289b8b9247631bd7109d51688182504fd07",
+      "stopped_sequence": 269,
+      "closing_feed_in_flight": 1,
+      "nvda_log_sha256": "1e93fe56fbedb47eee86ac60a6129b853ebe3ae32c57da37e49cbddda6040b92",
+      "crash_files_absent": true,
+      "module_hashes_verified": 301,
+      "audio_sampler_sha256": "6fe96edec1ae07e5d897bfa468792ba0d81859638a8ffb777c0d620e8ed4db53",
+      "source_hashes_sha256": "e10bc326251afa4d1583e02c69522f00790d7bd3630fa8ad32ef2d480b2e3dbe",
+      "queue_and_originals_preserved": true,
+      "human_scopes": {
+        "manual_nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "physical_hearing": "NOT_RUN",
+        "language_quality": "NOT_RUN",
+        "physical_device_acceptance": "NOT_RUN"
+      },
+      "closing_feed_receipt": {
+        "hook_owned": false,
+        "retired": true,
+        "observed_calls": 161,
+        "native_returned_calls": 160,
+        "native_raised_calls": 0,
+        "in_flight_calls": 1,
+        "observer_errors": 0,
+        "phase": "closing"
+      }
+    }
+  ],
+  "terminal_job": {
+    "status": "completed",
+    "conclusion": "success",
+    "successful_steps": 21,
+    "retained_verifier_step": 16
+  },
+  "archive_members": 63,
+  "all_crc_valid": true,
+  "retained_source_results": {
+    "receipt_tests": 474,
+    "product_suites": 15,
+    "product_tests": 542,
+    "failures": 0,
+    "skipped": 0,
+    "product_suite_counts": [
+      {
+        "suite": "tests/ui/test_reading_desk_accessibility.py",
+        "passed": 4
+      },
+      {
+        "suite": "tests/ui/test_reader_keymap_context.py",
+        "passed": 11
+      },
+      {
+        "suite": "tests/ui/test_reader_command_dispatch.py",
+        "passed": 17
+      },
+      {
+        "suite": "tests/ui/test_nvda_player_flow.py",
+        "passed": 73
+      },
+      {
+        "suite": "tests/ui/test_playback_controls.py",
+        "passed": 30
+      },
+      {
+        "suite": "tests/audio/test_playback_configuration.py",
+        "passed": 7
+      },
+      {
+        "suite": "tests/ui/test_reading_desk_actions.py",
+        "passed": 56
+      },
+      {
+        "suite": "tests/audio/test_playback_processing.py",
+        "passed": 33
+      },
+      {
+        "suite": "tests/audio/test_res08_device_buffers.py",
+        "passed": 12
+      },
+      {
+        "suite": "tests/ui/test_media_conversion.py",
+        "passed": 175
+      },
+      {
+        "suite": "tests/ui/test_transcription_dialog.py",
+        "passed": 36
+      },
+      {
+        "suite": "tests/ui/test_res12_native_backup_shutdown.py",
+        "passed": 8
+      },
+      {
+        "suite": "scripts/qualification/res08/test_native_picker_keyboard.py",
+        "passed": 6
+      },
+      {
+        "suite": "scripts/qualification/res08/test_native_picker_shutdown.py",
+        "passed": 18
+      },
+      {
+        "suite": "tests/audio/test_res08_frame_navigation.py",
+        "passed": 56
+      }
+    ]
+  },
+  "runtime": {
+    "version": "2026.3.2",
+    "run_id": "48422583326",
+    "run_attempt": "1",
+    "download_sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e",
+    "executable_sha256": "23cadc236ad260d237c3ae3e6f2f3a58fc669f8bde6d9529a680a5a921037871",
+    "receipt_sha256": "c74f909c5ac4f4adf62cf189d4233521c994666b927406aafe14c8d26e1ffdc6"
+  },
+  "cleanup_log_sha256": "d18403d2c452ca1b517ea36ccb0b019b2416a6f14f713440cfc4fe3a6d01a109",
+  "limitations": [
+    "This audit verifies retained bytes and receipt relationships; it does not repeat the native run.",
+    "The original full source-native verifier passed in job148728536070; this audit does not replace it or waive any gate.",
+    "Every retained WASAPI packet hash was checked in all four captures for both locales. The tone classifier was not rerun; its bound recorded proofs and original verifier success were checked.",
+    "No physical listening/device, manual keyboard/NVDA, language quality, application build/install, receiver or whole-plan acceptance is granted."
+  ],
+  "audit_provenance": {
+    "completed_utc": "2026-12-09T22:55:34.371755+00:00",
+    "script": "audit_original_artifact_ab9.py",
+    "script_sha256": "64d5cda41080f4274a3f4a0b000dad07e221252bfeccf34cd67a5f51d28ab55a",
+    "terminal_metadata_file": "native-ab9-terminal-jobs.json",
+    "terminal_metadata_sha256": "afc7b1361c191eb792d1fa5a7410cbc13468dc57ea5eb4217e986279d9248315",
+    "source_bytes_method": "git show ab9e3d103b88d6246cc2557397b67a114b8e2326:<module path>; every observed module SHA-256 compared to that exact Git blob content",
+    "source_verifier_path": "carr-library/scripts/windows_res08_native_picker_export.py",
+    "source_verifier_git_blob": "0b514b71cfafc728b82d91f89be97ecfed2b05c5",
+    "workflow_path": ".github/workflows/res08-native-picker-export.yml",
+    "workflow_git_blob": "b442b9eeb4bf1bd2c8a42e2d37db0aade71499cf",
+    "prior_review_file": "artifact-review-1bf55b98-independent.json",
+    "prior_review_sha256": "339e4eff4590ba0201f151e84f5647dff812d31456f57a11b61825cc9f90980a",
+    "prior_review_preserved": true,
+    "no_new_runtime_or_test_execution": true
+  },
+  "source_module_delta_from_1bf": {
+    "changed_count": 22,
+    "removed_count": 0,
+    "verified_independently_for_both_locales": true,
+    "changes": [
+      {
+        "module": "carr_library.assistant.translation_state",
+        "old_sha256": "205a8dbb785df280bbe0fbc5a1026d446b9b44189839a8c236a222923a9a02be",
+        "new_sha256": "547886b1f2405c64c6e103fa2dde5839657faed239fa55fc2934ae6c8ffae4a2"
+      },
+      {
+        "module": "carr_library.audio.book_audio",
+        "old_sha256": "1a9d01a7cdb665554ca7d1e3e2669d96db33d5e20fd098b5f2eba779ade6a6f2",
+        "new_sha256": "f2a39b69f3ba9aa3f7ec18ae27ac9a7f239ba08c21f7b5e32fc10ea0baf7742f"
+      },
+      {
+        "module": "carr_library.audio.book_export",
+        "old_sha256": "dcfb9bc6249cdc726fe9614af93cdd9cbb9a32e77213b5b837291dea1489d40a",
+        "new_sha256": "c115e75e0c56bce165fe0f68e3811cec6187b5c2a59485a3f84cd85ec1823189"
+      },
+      {
+        "module": "carr_library.audio.book_plan",
+        "old_sha256": "5d8063e4ecfdd3c8c53c1cb8e063727c9d87f23237cefea82e8897bb6d7de756",
+        "new_sha256": "23a47812c1ca67e7343446cdcdbcb0a6dc6b1b819f5821f0e441dadb782c4cbe"
+      },
+      {
+        "module": "carr_library.audio.book_store",
+        "old_sha256": "fab45276aecf48e3b51dd4c4a8208db43a16781e46c754bfb6c23015ed232c07",
+        "new_sha256": "9cbeabaeabe4cf67b578165cad273e200d6a34d97f10d235e839b741a1383b29"
+      },
+      {
+        "module": "carr_library.audio.player",
+        "old_sha256": "add71d0aa3340cba13255ff6c5c02f92b11b6b96b788ac20dea3c22a35ee96e6",
+        "new_sha256": "8df5ba3b84dc2fe5dbd7219ece8922cb3c36a47740c95a87281551b6f556cea7"
+      },
+      {
+        "module": "carr_library.keyboard_preferences",
+        "old_sha256": "227e349100dd6bd0f78579bf7c004ef2044f54e7e2bb821e29b79171f72eeb9b",
+        "new_sha256": "6a590dcb55318d289978468e793b6e3f4fac0311378d9801b917930f23410730"
+      },
+      {
+        "module": "carr_library.native_file_metadata",
+        "old_sha256": "72fe4a63c0f45ae6917d1fd278f22b896fd5f2fcfc70934195802f18419d386b",
+        "new_sha256": "f2b8d2b99eb55dbb2a2f8424d8da4cff08b20b6b89ddc01c8a75d6f0dcd4153c"
+      },
+      {
+        "module": "carr_library.reader.narration_text",
+        "old_sha256": "24688a902d2a41e1572577882b0681351b19812923e4a7056946ef2cbfd23b18",
+        "new_sha256": "38526185b8fce51f3be2845c0cf525eadec1ce91f1e39b82b33fa612bd59c8d4"
+      },
+      {
+        "module": "carr_library.transcription_service",
+        "old_sha256": "048664ace0186b17479bf41c41cf1d7baa1b5f8a07db4e8f5f3023b8b716cd18",
+        "new_sha256": "3c535f71a8f535207447b55b3eaf56801af7264827e87bb4c41dc5f2f4945566"
+      },
+      {
+        "module": "carr_library.ui.assistant_dialog",
+        "old_sha256": "a19879111ce4e370caee4007aedf0bfd9bd521f0864b379bac18d3028748932e",
+        "new_sha256": "9ef1fc93f7d55b299211ee11217da38053726e1c0a075ed47eab40706d11e878"
+      },
+      {
+        "module": "carr_library.ui.audio_studio",
+        "old_sha256": "fe0506c525a06348a4926c9a1eef4e180939ce5c7b32dd58d43c5de5ebe5c91b",
+        "new_sha256": "b2c23fc27190242de2962694851ed9fc713f063b395f17e8aeba7eb7414c415f"
+      },
+      {
+        "module": "carr_library.ui.document_conversion",
+        "old_sha256": "cc2ae4b329bf26d33b088352b9e0a133b7120800421de8978c53d2d09d72ba1a",
+        "new_sha256": "2721093feb1299a7c995dddd7c5abcf1bf5d5b1bc5e44e1880722e0fa3d21340"
+      },
+      {
+        "module": "carr_library.ui.keyboard_labels",
+        "old_sha256": "e71df89929559b8984174dee55392496f393e0b62dcf68540b3aabf84da05acb",
+        "new_sha256": "897c770aa40c60b7617e9535e03e1aced7e74cb0a35c69455e279d97d9fdec1e"
+      },
+      {
+        "module": "carr_library.ui.keyboard_settings",
+        "old_sha256": "b0d32bb4db10fa423221a16deead68b542df60513a3583b45e05b098d6cef486",
+        "new_sha256": "dd21db365c2a92f6c6d47b00d9cd4ba2730b86278b36027ca12769811970c930"
+      },
+      {
+        "module": "carr_library.ui.media_conversion",
+        "old_sha256": "f869a8a0e29c4776703f8cb0b2975687b8ca12368b2056d1e906cdf233fa5a88",
+        "new_sha256": "5323b1a3e56becdf4b0a7c20ac4869da0663f8f56c8d7d8a0015316120df1942"
+      },
+      {
+        "module": "carr_library.ui.playback_controls",
+        "old_sha256": "0d00dd820a864013f6cc0e6ea898a61510aca0798e0e18123fa063a7e273a4bf",
+        "new_sha256": "c74487a83a3ec8d6727a82792a1efc34971ee836042d88b13ff8ee0e9fbcd6b9"
+      },
+      {
+        "module": "carr_library.ui.progress_labels",
+        "old_sha256": "74f985fbdcc7728af4f4726fc4757e90095b165c63ac8c2450caedc2bc8be3ea",
+        "new_sha256": "3c9ae2864cf8a7c5e2fbdc75982eacf9ecf1ad9109008591709cc524836a8af1"
+      },
+      {
+        "module": "carr_library.ui.reader_labels",
+        "old_sha256": "f290c02d1416ccd01e180a3b14972ccaab24f8ffb8dae126e2d850b28ccf0bb5",
+        "new_sha256": "fe1f51f3e094c59fbbfd42a2beb8b703d603936e4e72abb52bb1cded88c142c5"
+      },
+      {
+        "module": "carr_library.ui.reading_desk",
+        "old_sha256": "b34b8ea2c315fcb4c5cb8b93b6633f97b15341c57b00b19442a182a961f2e8e4",
+        "new_sha256": "893131ba5dc2ba97d4dc547b15b3e5ae4936d881e7234a4b41dd3cfa91268316"
+      },
+      {
+        "module": "carr_library.ui.recording_dialog",
+        "old_sha256": "0021495a183f1bdef5057790e97f9e1a037fd6e58871573106d1f89927dffff2",
+        "new_sha256": "2783aa24e4d6cb83193258dc3508c2bd6c1f326466dd47b39041842b96fadd4f"
+      },
+      {
+        "module": "carr_library.ui.transcription_dialog",
+        "old_sha256": "d7c2c458e16f5058684416581f405a5e5b62a8dd442e7d7be9d3d084350a2c86",
+        "new_sha256": "c84e133f9908c47e4176b4eddcf26feecb2f74724cd816cdeaca48bebfd25fa8"
+      }
+    ]
+  }
+}

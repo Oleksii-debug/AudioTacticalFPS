@@ -1,0 +1,453 @@
+{
+  "schema_version": 1,
+  "kind": "INDEPENDENT_ORIGINAL_NATIVE_ARTIFACT_AUDIT",
+  "source_sha": "8ea0c0519ff4c10974a80ecbfcde66f38f2f5763",
+  "source_tree": "c1edf7a446d0801d47104d205a1e9a7a1e67b7e5",
+  "source_tree_meaning": "git rev-parse exact-source:carr-library/src; matched original source-tree.txt",
+  "run_id": 48424442917,
+  "job_id": 148734133714,
+  "artifact_id": 16345201308,
+  "artifact_bytes": 35513387,
+  "artifact_sha256": "bf7aa0367112300c9e6a6bc8510885e2b2c7759e755c33f545de87d3d40ca3fe",
+  "verdict": "FAIL_EN_TIMEOUT_WITH_VERIFIED_UK_RETAINED_EVIDENCE",
+  "original_verifier": "FAIL at missing EN result.json; CI verifier did not reach UK; no gate waived",
+  "new_test_runs": 0,
+  "new_native_runs": 0,
+  "new_model_runs": 0,
+  "new_ceu_done": 0,
+  "whole_plan_done": false,
+  "receiver_acceptance": false,
+  "locales": [
+    {
+      "locale": "uk",
+      "original_report_sha256": "9f1947f951a83c6bbc17fe38d67c938d195741f7f6128b9bf0f0aee4712f9488",
+      "full_status": "PASS",
+      "check_count": 21,
+      "product_pid": 3904,
+      "nvda_pid": 5324,
+      "normal_shutdown": {
+        "status": "PASS",
+        "owned_pid": 5324,
+        "forced_termination": false,
+        "window_handle": 197060,
+        "request": "WM_CLOSE to owned PID window",
+        "exit_code": 0
+      },
+      "native_retirement": {
+        "hwnd": 262582,
+        "destroyed": true,
+        "progress_closed": true,
+        "progress_timer_stopped": true,
+        "main_loop_running": true,
+        "exit_on_frame_delete": false,
+        "initiation": "production_close_handler"
+      },
+      "shutdown_dispatch": "native_main_loop",
+      "fresh_owned_actions": 15,
+      "picker_returns": [
+        {
+          "action": "files",
+          "sequence": 134,
+          "after": 50,
+          "hwnd": 263074,
+          "name": "Додати файли... (F)"
+        },
+        {
+          "action": "export",
+          "sequence": 248,
+          "after": 227,
+          "hwnd": 132026,
+          "name": "Експортувати в нову папку... (E)"
+        }
+      ],
+      "unicode_pickers_verified": 3,
+      "source_equals_exports_pcm": [
+        1440000,
+        24000,
+        1,
+        2,
+        "6fbb7995fce78f149984fadcab52e82d8d0629c4fbcf6f05917bab4e057f4656"
+      ],
+      "exports": {
+        "ui": {
+          "job": "e6ae5809691e4117a9fe00d4a304ee5a",
+          "export_sha256": "f20019bc7434da61fa63ce9c6278c70b351bdececd853bdeb52b4bf9a4490c37",
+          "manifest_sha256": "f50bc7094fac23894e5138a9ae9f49829934c51b509700a220f583b6fbf13aa8",
+          "prepared_sha256": "b50b60ffe13699001227bc0d7a7c8c11eee4a9b67c58e58b22a55ad75a8adf15",
+          "pcm_equal": true
+        },
+        "combined": {
+          "job": "5e6a9654602d433eb18861e66b116715",
+          "export_sha256": "e15d85b432c529cdbd0a6fa04c145b65fc81f639e7bb2903951e38d4d58c56fb",
+          "manifest_sha256": "dbaa997f27413fa5077e78d1a10d76789b5e8f2f837ee3606e29a6f40f898a62",
+          "prepared_sha256": "b50b60ffe13699001227bc0d7a7c8c11eee4a9b67c58e58b22a55ad75a8adf15",
+          "pcm_equal": true
+        }
+      },
+      "captures": {
+        "ui_reopened": {
+          "wav_sha256": "837bd360ca0742febcb3e970764f230e1edab986cb3d831cf1bb932f2a0ba7e1",
+          "wav_bytes": 3471440,
+          "pcm_sha256": "9682e461c57fbe56efb623ccf875beedda736653b1745fa5262771af6b197330",
+          "audio_bytes": 3471360,
+          "frames": 433920,
+          "packets": 904,
+          "format": {
+            "kind": "float",
+            "channels": 2,
+            "sample_rate": 48000,
+            "container_bits": 32,
+            "valid_bits": 32,
+            "block_align": 8,
+            "channel_mask": 3,
+            "waveformat_hex": "feff020080bb000000dc05000800200016002000030000000300000000001000800000aa00389b71",
+            "waveformat_sha256": "481563cc3d5ff86edd468590cb40a84f756bb38aded20f124cd95bb3d05f8aca"
+          },
+          "nonzero_samples": 609350,
+          "signal_packets": 654,
+          "all_packet_bytes_and_hashes_valid": true,
+          "exact_endpoint_binding": true,
+          "owned_cleanup": true,
+          "physical_hearing": "NOT_RUN"
+        },
+        "combined_reopened": {
+          "wav_sha256": "b95b00736a40bc715f8d1648da7088e14acee0fd3f4fdfe1e305bc21c12ad074",
+          "wav_bytes": 3479120,
+          "pcm_sha256": "fd8f3d965154144d57b04e4b6010f0b3474efb28d52806bd9a94429a7661d6ed",
+          "audio_bytes": 3479040,
+          "frames": 434880,
+          "packets": 906,
+          "format": {
+            "kind": "float",
+            "channels": 2,
+            "sample_rate": 48000,
+            "container_bits": 32,
+            "valid_bits": 32,
+            "block_align": 8,
+            "channel_mask": 3,
+            "waveformat_hex": "feff020080bb000000dc05000800200016002000030000000300000000001000800000aa00389b71",
+            "waveformat_sha256": "481563cc3d5ff86edd468590cb40a84f756bb38aded20f124cd95bb3d05f8aca"
+          },
+          "nonzero_samples": 605336,
+          "signal_packets": 648,
+          "all_packet_bytes_and_hashes_valid": true,
+          "exact_endpoint_binding": true,
+          "owned_cleanup": true,
+          "physical_hearing": "NOT_RUN"
+        },
+        "original_player": {
+          "wav_sha256": "bd6262c6694ec81901ec3330f0faa21bb80e2d22cc2bbc37b1e2c9ae1318403c",
+          "wav_bytes": 3471440,
+          "pcm_sha256": "68986ac09baab356a2f3e2a9e4c9f663d9a6fad275057795b80c7d63369d4f52",
+          "audio_bytes": 3471360,
+          "frames": 433920,
+          "packets": 904,
+          "format": {
+            "kind": "float",
+            "channels": 2,
+            "sample_rate": 48000,
+            "container_bits": 32,
+            "valid_bits": 32,
+            "block_align": 8,
+            "channel_mask": 3,
+            "waveformat_hex": "feff020080bb000000dc05000800200016002000030000000300000000001000800000aa00389b71",
+            "waveformat_sha256": "481563cc3d5ff86edd468590cb40a84f756bb38aded20f124cd95bb3d05f8aca"
+          },
+          "nonzero_samples": 644824,
+          "signal_packets": 695,
+          "all_packet_bytes_and_hashes_valid": true,
+          "exact_endpoint_binding": true,
+          "owned_cleanup": true,
+          "physical_hearing": "NOT_RUN"
+        },
+        "whole_journey": {
+          "wav_sha256": "b462327b512e437e3cb2d9f66efc075bfb70b124c485e022c0159e5755865fa6",
+          "wav_bytes": 34652240,
+          "pcm_sha256": "1f51002f4ece7450222ca75957211c4af385d80b16a288f28f01fb10ab53297a",
+          "audio_bytes": 34652160,
+          "frames": 4331520,
+          "packets": 9024,
+          "format": {
+            "kind": "float",
+            "channels": 2,
+            "sample_rate": 48000,
+            "container_bits": 32,
+            "valid_bits": 32,
+            "block_align": 8,
+            "channel_mask": 3,
+            "waveformat_hex": "feff020080bb000000dc05000800200016002000030000000300000000001000800000aa00389b71",
+            "waveformat_sha256": "481563cc3d5ff86edd468590cb40a84f756bb38aded20f124cd95bb3d05f8aca"
+          },
+          "nonzero_samples": 3362804,
+          "signal_packets": 3706,
+          "all_packet_bytes_and_hashes_valid": true,
+          "exact_endpoint_binding": true,
+          "owned_cleanup": true,
+          "physical_hearing": "NOT_RUN"
+        }
+      },
+      "transcript_records": 269,
+      "transcript_sha256": "0516e99b6f9192ba741c3fc4eee2d276c357449936b9c56b3431375938a0e1c1",
+      "stopped_sequence": 269,
+      "closing_feed_in_flight": 1,
+      "nvda_log_sha256": "ace2f2acc4085c10ea3d8d9cbbccd4a6cff91569e559f8c244f24e232ceef858",
+      "crash_files_absent": true,
+      "module_hashes_verified": 301,
+      "audio_sampler_sha256": "520e1db0f6313e4a5e7db6cb93eefdf717094403902d5cd813ca365bf8e1b389",
+      "source_hashes_sha256": "e10bc326251afa4d1583e02c69522f00790d7bd3630fa8ad32ef2d480b2e3dbe",
+      "queue_and_originals_preserved": true,
+      "human_scopes": {
+        "manual_nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "physical_hearing": "NOT_RUN",
+        "language_quality": "NOT_RUN",
+        "physical_device_acceptance": "NOT_RUN"
+      },
+      "closing_feed_receipt": {
+        "hook_owned": false,
+        "retired": true,
+        "in_flight_calls": 1,
+        "observer_errors": 0
+      }
+    }
+  ],
+  "terminal_job": {
+    "status": "completed",
+    "conclusion": "failure",
+    "successful_steps": 17,
+    "retained_verifier_step": 16
+  },
+  "archive_members": 55,
+  "all_crc_valid": true,
+  "retained_source_results": {
+    "receipt_tests": 474,
+    "product_suites": 15,
+    "product_tests": 547,
+    "failures": 0,
+    "skipped": 0
+  },
+  "runtime": {
+    "version": "2026.3.2",
+    "run_id": "48424442917",
+    "run_attempt": "1",
+    "download_sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e",
+    "executable_sha256": "23cadc236ad260d237c3ae3e6f2f3a58fc669f8bde6d9529a680a5a921037871",
+    "receipt_sha256": "f02d6fdf8a37f42a30de9f3bae8397ef6be059e4df33ee7838ae734e7a40b055"
+  },
+  "cleanup_log_sha256": "d18403d2c452ca1b517ea36ccb0b019b2416a6f14f713440cfc4fe3a6d01a109",
+  "limitations": [
+    "This audit verifies retained bytes and receipt relationships; it does not repeat the native run.",
+    "The original full source-native verifier failed in job148734133714 at missing EN result.json before reaching UK. Overall qualification remains FAIL.",
+    "Every retained WASAPI packet hash was checked in all four UK captures. The tone classifier was not rerun; its bound recorded proofs were checked. EN lacks the report needed to bind packet, endpoint and action receipts.",
+    "No physical listening/device, manual keyboard/NVDA, language quality, application build/install, receiver or whole-plan acceptance is granted."
+  ],
+  "en_failure": {
+    "status": "FAIL_TIMEOUT_NO_FINAL_REPORT",
+    "runner_step": 12,
+    "runner_started_utc": "2026-12-09T22:53:28.2590341Z",
+    "runner_timeout_utc": "2026-12-09T23:03:28.3105588Z",
+    "runner_bound_seconds": 600,
+    "missing": [
+      "player-en/result.json",
+      "player-en/nvda-events.ndjson",
+      "player-en/ui-*"
+    ],
+    "last_proven_retained_stage": "Service-route conversion/export and prepared reopened-playback capture bytes exist; last completed native keyboard action is not identifiable without the missing transcript.",
+    "original_equals_converted_pcm": {
+      "frames": 1440000,
+      "rate": 24000,
+      "channels": 1,
+      "sample_width": 2,
+      "pcm_sha256": "6fbb7995fce78f149984fadcab52e82d8d0629c4fbcf6f05917bab4e057f4656"
+    },
+    "converted_manifest_sha256": "772a5c98f85050050b7e91a0896126115a7e6855a2f1a9d1ac5f3d1b75306105",
+    "converted_manifest_source_and_output_hashes_match": true,
+    "converted_prepared_pcm": {
+      "frames": 1440000,
+      "rate": 24000,
+      "channels": 2,
+      "sample_width": 2,
+      "pcm_sha256": "e50323fa352082b75c76b04ccd436b76aee9b7e1f388a7a49d4cc89c61a83b1e"
+    },
+    "converted_playback_capture": {
+      "format": 65534,
+      "channels": 2,
+      "sample_rate": 48000,
+      "byte_rate": 384000,
+      "block_align": 8,
+      "bits": 32,
+      "data_bytes": 3482880,
+      "pcm_sha256": "0367472d946adbf7b461c734829d78e57ed2fe3f9546a1ced0017bc528fb2835",
+      "frames": 435360,
+      "seconds": 9.07,
+      "wav_bytes": 3482960,
+      "wav_sha256": "9df8fa9b3fa81795497c04eae21f6f0c5fa732a2e9188b6cb4916d9b1654be38",
+      "packet_receipt_and_endpoint_binding": "NOT_ESTABLISHED_WITHOUT_REPORT"
+    },
+    "native_nvda_log_sha256": "085230df65a0dcc066c9885f2635daee492495bb5531a3509b6a986fd9f733a4",
+    "nvda_short_freeze_recoveries": [
+      {
+        "start": "22:54:16.197",
+        "recovered": "22:54:16.348",
+        "reported_seconds": 0.6518250999999964
+      },
+      {
+        "start": "22:54:16.833",
+        "recovered": "22:54:16.883",
+        "reported_seconds": 0.550470799999971
+      }
+    ],
+    "native_nvda_normal_exit_receipt": "ABSENT",
+    "retained_files": [
+      {
+        "name": "player-en/converted-export.json",
+        "bytes": 1480,
+        "archive_mtime": [
+          2026,
+          12,
+          9,
+          22,
+          53,
+          54
+        ]
+      },
+      {
+        "name": "player-en/converted-playback-output.wav",
+        "bytes": 3482960,
+        "archive_mtime": [
+          2026,
+          12,
+          9,
+          22,
+          54,
+          4
+        ]
+      },
+      {
+        "name": "player-en/converted-playback-prepared.wav",
+        "bytes": 5760114,
+        "archive_mtime": [
+          2026,
+          12,
+          9,
+          22,
+          53,
+          54
+        ]
+      },
+      {
+        "name": "player-en/converted-reopened.wav",
+        "bytes": 2880202,
+        "archive_mtime": [
+          2026,
+          12,
+          9,
+          22,
+          53,
+          54
+        ]
+      },
+      {
+        "name": "player-en/nvda.log",
+        "bytes": 3010,
+        "archive_mtime": [
+          2026,
+          12,
+          9,
+          22,
+          54,
+          16
+        ]
+      },
+      {
+        "name": "player-en/player-output.wav",
+        "bytes": 3471440,
+        "archive_mtime": [
+          2026,
+          12,
+          9,
+          22,
+          53,
+          46
+        ]
+      },
+      {
+        "name": "player-en/player-prepared-copy.wav",
+        "bytes": 4608114,
+        "archive_mtime": [
+          2026,
+          12,
+          9,
+          22,
+          53,
+          36
+        ]
+      },
+      {
+        "name": "player-en/player-synthetic-source.wav",
+        "bytes": 2880044,
+        "archive_mtime": [
+          2026,
+          12,
+          9,
+          22,
+          53,
+          32
+        ]
+      },
+      {
+        "name": "player-en/synthetic-reader-output.wav",
+        "bytes": 67107920,
+        "archive_mtime": [
+          2026,
+          12,
+          9,
+          22,
+          56,
+          26
+        ]
+      }
+    ],
+    "mtime_limit": "ZIP DOS timestamps are file metadata with two-second precision, not instrumented phase checkpoints.",
+    "phase_order_source": [
+      {
+        "path": "carr-library/scripts/windows_res08_combined_route.py",
+        "lines": "88-89, 113-137",
+        "fact": "Export and prepared copy precede reopened playback capture; its subsequent Stop, queue restoration and return have no retained EN receipt."
+      },
+      {
+        "path": "carr-library/scripts/windows_res08_native_picker_export.py",
+        "lines": "552-553, 582-621, 633",
+        "fact": "Normal success-path retirement follows UI export copies and native reopened playback. No UI output files are retained, so this run does not establish reaching that retirement call."
+      }
+    ],
+    "cause": "UNRESOLVED: no EN thread stack, phase checkpoint or original live transcript was retained.",
+    "deadline_patch_causality": "NOT_ESTABLISHED",
+    "existing_owner_continuation": "RES08-D08C-NATIVE-PICKER-EXPORT: live owned transcript, bounded checkpoints and independent Python thread stacks; no competing implementation proposed."
+  },
+  "audit_provenance": {
+    "completed_utc": "2026-12-09T23:15:24.474134+00:00",
+    "script": "audit_original_artifact_8ea.py",
+    "script_sha256": "a12be9f3929a165baa973a103109e46e211a86e477fb9d8eee562f72dc4e2b06",
+    "terminal_metadata": "native-8ea-terminal-jobs.json",
+    "terminal_metadata_sha256": "542d8cf0c94bec0d0c70e2f0b17a9872d302228af54cb71f006eb6df0b8315b9",
+    "original_job_log": "native-8ea-original-job.log",
+    "original_job_log_sha256": "a91b58d86cdbeee8f6b72a9336388157837da3f604c35f8585ff716118f99c1c",
+    "source_identities": {
+      "picker": {
+        "path": "carr-library/scripts/windows_res08_native_picker_export.py",
+        "git_blob": "ef59a175f426a211003e76b30b0108a5eb97d343"
+      },
+      "combined_route": {
+        "path": "carr-library/scripts/windows_res08_combined_route.py",
+        "git_blob": "91697996dfe24c5ba1de3d3087a7fb70fd5dc32c"
+      },
+      "workflow": {
+        "path": ".github/workflows/res08-native-picker-export.yml",
+        "git_blob": "b442b9eeb4bf1bd2c8a42e2d37db0aade71499cf"
+      }
+    },
+    "source_hash_method": "git show 8ea0c0519ff4c10974a80ecbfcde66f38f2f5763:<module path>; all 301 UK observed module hashes matched exact source bytes",
+    "scope": "Existing successful UK receipt relationships are checked with unchanged locale evidence gates. Whole run remains FAIL. No test, native journey, product execution, model run or original verifier rerun."
+  }
+}
