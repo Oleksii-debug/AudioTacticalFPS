@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib
+import importlib.metadata
 import json
 import os
 from pathlib import Path
@@ -31,6 +32,65 @@ def require(condition, message):
 
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
+
+
+def _qualification_tools(checkout):
+    """Reuse the selected application's existing installed acceptance guards."""
+    desktop = runpy.run_path(str(checkout / 'scripts/windows_installed_desktop_smoke.py'))
+    origin = runpy.run_path(str(checkout / 'scripts/windows_automatic_ocr_smoke.py'))
+    ci = runpy.run_path(str(checkout / 'scripts/ci_check.py'))
+    identity = {}
+    exec(compile(ci['INSTALLED_IDENTITY'], str(checkout / 'scripts/ci_check.py'), 'exec'), identity)
+    return desktop['admit'], origin['_installed_package_root'], identity['verify_packaged_python']
+
+
+def _admit_installed(bundle, commit, checkout):
+    admit, installed_root, verify_python = _qualification_tools(checkout)
+    admitted, manifest_sha256 = admit(argparse.Namespace(bundle=bundle, source_commit=commit))
+    require(admitted == bundle, 'Installed desktop admission selected another bundle.')
+    application = importlib.import_module('carr_library')
+    package = installed_root(importlib.metadata.distributions(), application.__file__, checkout)
+    site = bundle / '.venv/Lib/site-packages'
+    require(package == site / 'carr_library',
+            'The wheel record belongs to another installed environment.')
+    bootstrap = importlib.import_module('bootstrap')
+    bootstrap_root = Path(bootstrap.__file__).resolve(strict=True).parent
+    require(bootstrap_root == site / 'bootstrap'
+            and tuple(Path(path).resolve(strict=True) for path in bootstrap.__path__) == (bootstrap_root,),
+            'The bootstrap package belongs to another installed environment.')
+    try:
+        verify_python(checkout, {'carr_library': package, 'bootstrap': bootstrap_root})
+    except SystemExit as error:
+        # ci_check's refusal is a failed semantic gate with its original reason.
+        raise AssertionError(str(error)) from error
+    return package, {'manifest_sha256': manifest_sha256}
+
+
+def _installed_modules(package, checkout, *, required=()):
+    """Bind every imported application module, including namespace packages."""
+    hashes = {}
+    for name, module in tuple(sys.modules.items()):
+        if name != 'carr_library' and not name.startswith('carr_library.'):
+            continue
+        relative = Path(*name.split('.')[1:])
+        if hasattr(module, '__path__'):
+            require(tuple(Path(path).resolve(strict=True) for path in module.__path__)
+                    == (package / relative,),
+                    'Application package search path is outside the installed wheel: ' + name)
+        filename = getattr(module, '__file__', None)
+        if filename is None:
+            require(hasattr(module, '__path__'), 'Application module has no installed origin: ' + name)
+            continue
+        relative = relative / '__init__.py' if hasattr(module, '__path__') else relative.with_suffix('.py')
+        actual = Path(filename).resolve(strict=True)
+        require(actual == package / relative,
+                'Module is outside the installed wheel: ' + name)
+        digest = sha(actual.read_bytes())
+        require(digest == sha((checkout / 'src/carr_library' / relative).read_bytes()),
+                'Installed module differs from the selected application: ' + name)
+        hashes[name] = digest
+    require(set(required).issubset(hashes), 'A required installed application module was not executed.')
+    return hashes
 
 
 def exercise(receipt_path):
@@ -63,9 +123,8 @@ def exercise(receipt_path):
     require(bundle == output / 'bundle',
             'The owner receipt must name the exact nested installed bundle.')
     require(not temporary.is_relative_to(bundle), 'Synthetic data must be outside the installation.')
-    qualification = runpy.run_path(str(checkout / 'scripts/installed_qualification.py'))
-    admit = qualification['admit_installed']
-    modules = qualification['installed_modules']
+    admit = _admit_installed
+    modules = _installed_modules
     package, binding = admit(bundle, commit, checkout)
     require(binding['manifest_sha256'] == receipt['installed_manifest_sha256'],
             'The owner receipt names another installed manifest.')
