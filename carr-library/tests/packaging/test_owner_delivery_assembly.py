@@ -224,6 +224,17 @@ class OwnerLocalCheckoutTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "clean checkout"):
             ASSEMBLY._local_preflight(self.root / "new", self.commit)
 
+    def test_ignored_input_rejected(self):
+        (self.repo / ".gitignore").write_text("*.pyc\n", encoding="utf-8")
+        self.git("add", ".gitignore")
+        self.git("-c", "user.name=Resonance Test", "-c",
+                 "user.email=synthetic@example.invalid", "-c", "commit.gpgsign=false",
+                 "commit", "-qm", "ignore synthetic caches")
+        commit = self.git("rev-parse", "HEAD").decode("ascii").strip()
+        (self.product / "stale.pyc").write_bytes(b"synthetic stale cache")
+        with self.assertRaisesRegex(ValueError, "clean checkout"):
+            ASSEMBLY._local_preflight(self.root / "new", commit)
+
     def test_mismatched_and_abbreviated_source_rejected(self):
         for commit in ("0" * 40, self.commit[:7], "HEAD"):
             with self.subTest(commit=commit):
