@@ -102,7 +102,21 @@ def picker_path_expression(paths):
     return expression
 
 
-def validate_picker_receipt(receipt, *, pid, owner, mode, target):
+def picker_directory_and_names(paths):
+    """Use the common folder and quoted names within the observed edit limit."""
+    paths = tuple(paths)
+    picker_path_expression(paths)
+    selected = tuple(Path(path).resolve(strict=True) for path in paths)
+    directory = selected[0].parent
+    if any(path.parent != directory for path in selected):
+        raise ValueError('Native Open qualification needs one common synthetic directory.')
+    expression = ' '.join('"' + path.name + '"' for path in selected)
+    if any(len(value.encode('utf-16-le')) // 2 > 259 for value in (str(directory), expression)):
+        raise ValueError('Native Open directory and names must each fit its observed 259 UTF-16-unit edit.')
+    return str(directory), expression
+
+
+def validate_picker_receipt(receipt, *, pid, owner, mode, target, directory=None):
     """A returned client process alone is not evidence of the intended picker."""
     if (type(receipt) is not dict or mode not in ('accept', 'cancel')
             or type(target) is not str or not target
@@ -115,6 +129,7 @@ def validate_picker_receipt(receipt, *, pid, owner, mode, target):
             or receipt.get('keyboard') != 'SendInput, programmatic'):
         raise AssertionError('The native Open picker identity or completion differs.')
     if mode == 'accept':
+        from tests.ui.probe_native_voice_corpus_picker import directory_observation_matches
         name = receipt.get('filename_name')
         if (receipt.get('typed_path') != target or type(name) is not str or not name
                 or not (receipt.get('filename_automation_id') == '1001'
@@ -128,7 +143,20 @@ def validate_picker_receipt(receipt, *, pid, owner, mode, target):
         if any(type(receipt.get(key)) is not type(value) or receipt[key] != value
                for key, value in required.items()):
             raise AssertionError('The native Open filename lacks complete checked Unicode input.')
-    elif 'typed_path' in receipt:
+        navigation = receipt.get('directory_navigation')
+        if (not directory_observation_matches(navigation, pid=pid, directory=directory)
+                or navigation.get('typed_directory') != directory
+                or navigation.get('keyboard') != 'File name Enter; Alt+D address observation'):
+            raise AssertionError('The native Open directory lacks actual owned address evidence.')
+        chunks = (len(directory) + 31) // 32
+        required = {'text_entry': 'SendInput, checked Unicode chunks',
+                    'text_entry_chunks': chunks, 'text_entry_checks': chunks + 1,
+                    'typed_path_chars': len(directory),
+                    'typed_path_utf16_units': len(directory.encode('utf-16-le')) // 2}
+        if any(type(navigation.get(key)) is not type(value) or navigation[key] != value
+               for key, value in required.items()):
+            raise AssertionError('The native Open directory lacks complete checked Unicode input.')
+    elif 'typed_path' in receipt or 'directory_navigation' in receipt:
         raise AssertionError('Escape must not be reported as a filename submission.')
     return receipt
 
@@ -137,7 +165,7 @@ def drive_native_file_picker(dialog, button, paths, *, mode, press, pump, close_
     """Reuse the owned Windows client with checked multi-file Unicode input."""
     if mode not in ('accept', 'cancel'):
         raise ValueError('Choose an explicit native Open accept or cancel action.')
-    target = picker_path_expression(paths)
+    directory, target = picker_directory_and_names(paths)
     helper = Path(__file__).with_name('probe_native_voice_corpus_picker.py')
     owner = int(dialog.GetHandle())
     expired, cleanup_errors = Event(), []
@@ -153,7 +181,7 @@ def drive_native_file_picker(dialog, button, paths, *, mode, press, pump, close_
     watchdog.daemon = True
     child = subprocess.Popen([sys.executable, '-I', '-B', '-X', 'utf8', str(helper),
         '--picker-client', str(os.getpid()), str(owner), PICKER_TITLE, mode, target,
-        '--checked-text'],
+        '--checked-text', '--directory', directory],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding='utf-8')
     watchdog_started = False
     try:
@@ -168,7 +196,7 @@ def drive_native_file_picker(dialog, button, paths, *, mode, press, pump, close_
         if child.returncode != 0:
             raise AssertionError('The owned native Open picker client failed: ' + out + err)
         receipt = validate_picker_receipt(json.loads(out), pid=os.getpid(), owner=owner,
-                                          mode=mode, target=target)
+                                          mode=mode, target=target, directory=directory)
         return {**receipt, 'client_sha256': sha256(helper.read_bytes()).hexdigest()}
     finally:
         try:
@@ -288,7 +316,7 @@ def run_native(source=None, *, res10_corpus=False, native_file_picker=False):
 
     with TemporaryDirectory(prefix='carr-native-document-formats-') as temporary:
         root = Path(temporary)
-        selected = root / 'selected'
+        selected = root / ('Матеріали-č' if native_file_picker else 'selected')
         selected.mkdir()
         sources = prepare_sources(selected, res10_corpus=res10_corpus)
         html = selected / 'Дослідження.html'

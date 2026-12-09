@@ -81,7 +81,43 @@ def test_picker_paths_preserve_unicode_spaces_and_multi_selection(tmp_path):
         probe.picker_path_expression((tmp_path / 'missing.txt',))
 
 
-def picker_receipt(*, mode='accept', target='"D:\\Матеріали ž\\source.txt"'):
+def test_native_open_uses_one_unicode_directory_and_all_nine_quoted_basenames(tmp_path):
+    folder = tmp_path / 'Матеріали č'
+    folder.mkdir()
+    paths = [folder / ('Книга ' + str(index) + ' ž.txt') for index in range(9)]
+    for path in paths:
+        path.write_bytes(b'Synthetic input')
+    assert len(probe.picker_path_expression(paths)) > 259
+    directory, target = probe.picker_directory_and_names(iter(paths))
+    assert directory == str(folder.resolve())
+    assert target == ' '.join('"' + path.name + '"' for path in paths)
+    assert len(target.encode('utf-16-le')) // 2 <= 259
+    assert folder.name not in target and len(paths) == 9
+
+
+def test_native_open_rejects_mixed_parent_directories_before_any_keys(tmp_path):
+    nested = tmp_path / 'Second'
+    nested.mkdir()
+    paths = (tmp_path / 'first.txt', nested / 'second.txt')
+    for path in paths:
+        path.write_bytes(b'Synthetic input')
+    with pytest.raises(ValueError, match='one common synthetic directory'):
+        probe.picker_directory_and_names(paths)
+
+
+@pytest.mark.parametrize('names', [
+    [character * 90 + '.txt' for character in 'abc'],
+    ['🙂' * 43 + character for character in 'abc'],
+])
+def test_native_open_rejects_names_exceeding_observed_utf16_edit_capacity(tmp_path, names):
+    paths = [tmp_path / name for name in names]
+    for path in paths:
+        path.write_bytes(b'Synthetic input')
+    with pytest.raises(ValueError, match='259'):
+        probe.picker_directory_and_names(paths)
+
+
+def picker_receipt(*, mode='accept', target='"source.txt"', directory='D:\\Матеріали ž'):
     record = dict(title=probe.PICKER_TITLE, pid=321, owner=456, hwnd=789,
                   mode=mode, keyboard='SendInput, programmatic', picker_closed=True)
     if mode == 'accept':
@@ -90,6 +126,15 @@ def picker_receipt(*, mode='accept', target='"D:\\Матеріали ž\\source.
         record.update(text_entry='SendInput, checked Unicode chunks', text_entry_chunks=chunks,
                       text_entry_checks=chunks + 1, typed_path_chars=len(target),
                       typed_path_utf16_units=len(target.encode('utf-16-le')) // 2)
+        chunks = (len(directory) + 31) // 32
+        record['directory_navigation'] = dict(
+            typed_directory=directory, keyboard='File name Enter; Alt+D address observation',
+            text_entry='SendInput, checked Unicode chunks', text_entry_chunks=chunks,
+            text_entry_checks=chunks + 1, typed_path_chars=len(directory),
+            typed_path_utf16_units=len(directory.encode('utf-16-le')) // 2,
+            filename_runtime_id=[42, 1001], address_runtime_id=[42, 41477],
+            address_pid=321, address_control_type=50004, address_focused=True,
+            address_name='Address', address_automation_id='41477', address_value=directory)
     return record
 
 
@@ -97,7 +142,35 @@ def picker_receipt(*, mode='accept', target='"D:\\Матеріали ž\\source.
 def test_picker_receipt_requires_complete_matching_owned_action(mode):
     record = picker_receipt(mode=mode)
     assert probe.validate_picker_receipt(record, pid=321, owner=456, mode=mode,
-        target='"D:\\Матеріали ž\\source.txt"') is record
+        target='"source.txt"', directory='D:\\Матеріали ž') is record
+
+
+def test_native_open_directory_accepts_observed_windows_case_and_separator_equivalence():
+    record = picker_receipt()
+    record['directory_navigation']['address_value'] = 'd:/МАТЕРІАЛИ Ž/'
+    assert probe.validate_picker_receipt(record, pid=321, owner=456, mode='accept',
+        target='"source.txt"', directory='D:\\Матеріали ž') is record
+
+
+@pytest.mark.parametrize('field,value', [
+    ('address_pid', 99), ('address_pid', True), ('address_control_type', 50021),
+    ('address_focused', False), ('address_focused', 1),
+    ('address_runtime_id', [42, 1001]), ('address_runtime_id', []),
+    ('filename_runtime_id', None), ('address_value', 'D:\\Other'),
+    ('address_value', 'relative'), ('address_value', False),
+    ('typed_directory', 'D:\\Other'), ('keyboard', 'programmatic directory setter'),
+    ('text_entry', 'unobserved'), ('text_entry_checks', True),
+    ('text_entry_chunks', 0), ('typed_path_utf16_units', 0),
+    ('address_name', None), ('address_automation_id', '1001'),
+])
+def test_native_open_rejects_missing_foreign_or_unobserved_directory_evidence(field, value):
+    record = picker_receipt()
+    record['directory_navigation'][field] = value
+    if field == 'address_automation_id':
+        record['directory_navigation']['address_name'] = 'File name:'
+    with pytest.raises(AssertionError, match='directory'):
+        probe.validate_picker_receipt(record, pid=321, owner=456, mode='accept',
+                                      target='"source.txt"', directory='D:\\Матеріали ž')
 
 
 @pytest.mark.parametrize('field,value', [
@@ -116,15 +189,17 @@ def test_picker_receipt_rejects_foreign_incomplete_or_different_native_selection
         record['filename_name'] = 'Unrelated edit'
     with pytest.raises(AssertionError):
         probe.validate_picker_receipt(record, pid=321, owner=456, mode='accept',
-                                      target='"D:\\Матеріали ž\\source.txt"')
+                                      target='"source.txt"', directory='D:\\Матеріали ž')
 
 
-def test_escape_receipt_cannot_borrow_a_previous_acceptance():
+@pytest.mark.parametrize('borrowed', ['typed_path', 'directory_navigation'])
+def test_escape_receipt_cannot_borrow_a_previous_acceptance(borrowed):
     record = picker_receipt()
     record['mode'] = 'cancel'
+    del record['directory_navigation' if borrowed == 'typed_path' else 'typed_path']
     with pytest.raises(AssertionError, match='Escape'):
         probe.validate_picker_receipt(record, pid=321, owner=456, mode='cancel',
-                                      target='"D:\\Матеріали ž\\source.txt"')
+                                      target='"source.txt"', directory='D:\\Матеріали ž')
 
 
 @pytest.mark.parametrize('failure', ['native-key', 'deadline', 'process-exit', 'foreign-receipt',
@@ -132,7 +207,7 @@ def test_escape_receipt_cannot_borrow_a_previous_acceptance():
 def test_picker_orchestration_rejects_failure_and_closes_only_its_client(tmp_path, monkeypatch, failure):
     source = tmp_path / 'Синтетичний файл ž.txt'
     source.write_text('Source contract only; no native UI claim.', encoding='utf-8')
-    target = probe.picker_path_expression((source,))
+    directory, target = probe.picker_directory_and_names((source,))
     calls = []
     class Client:
         stdout, stderr = None, None
@@ -142,8 +217,9 @@ def test_picker_orchestration_rejects_failure_and_closes_only_its_client(tmp_pat
         def poll(self):
             return self.returncode
         def communicate(self, timeout):
-            record = picker_receipt(target=target)
+            record = picker_receipt(target=target, directory=directory)
             record['pid'], record['owner'] = os.getpid(), 456
+            record['directory_navigation']['address_pid'] = os.getpid()
             if failure == 'foreign-receipt':
                 record['owner'] = 999
             return json.dumps(record), 'synthetic diagnostic'
@@ -179,8 +255,8 @@ def test_picker_orchestration_rejects_failure_and_closes_only_its_client(tmp_pat
         return value
     monkeypatch.setattr(probe, 'Timer', timer)
     def launch(argv, **kwargs):
-        assert argv[-7:] == ['--picker-client', str(os.getpid()), '456', probe.PICKER_TITLE,
-                            'accept', target, '--checked-text']
+        assert argv[-9:] == ['--picker-client', str(os.getpid()), '456', probe.PICKER_TITLE,
+                            'accept', target, '--checked-text', '--directory', directory]
         assert Path(argv[5]).name == 'probe_native_voice_corpus_picker.py'
         assert kwargs.get('shell', False) is False
         return client
