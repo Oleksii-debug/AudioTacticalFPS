@@ -635,7 +635,8 @@ def run(args, report):
             yield from accept_file("Export profiles without API keys", export_path)
             yield from wait(export_path.exists, "Native profile export published")
             export = json.loads(export_path.read_text(encoding="utf-8"))
-            check("export excludes API keys and opaque references", export == ProfileStore(profiles_path).export_profiles()
+            expected_export = json.loads(json.dumps(ProfileStore(profiles_path).export_profiles()))
+            check("export excludes API keys and opaque references", export == expected_export
                   and export["profiles"][0]["credential_ref"] is None
                   and secret.encode() not in export_path.read_bytes()
                   and saved.credential_ref.encode() not in export_path.read_bytes())
