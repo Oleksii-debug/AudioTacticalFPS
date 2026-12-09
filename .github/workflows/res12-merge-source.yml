@@ -22,6 +22,7 @@ on:
       - 'carr-library/tests/storage/test_optional_backup_roots.py'
       - 'carr-library/tests/storage/test_res12_full_merge_union.py'
       - 'carr-library/tests/storage/test_backup_merge_process_death.py'
+      - 'carr-library/tests/storage/test_backup_merge_identity_and_recordings.py'
 
 permissions:
   contents: read
@@ -120,6 +121,7 @@ jobs:
             tests/storage/test_optional_backup_roots.py \
             tests/storage/test_res12_full_merge_union.py \
             tests/storage/test_backup_merge_process_death.py \
+            tests/storage/test_backup_merge_identity_and_recordings.py \
             2>&1 | tee res12-merge-results/source.txt
       - name: Require exact clean source and complete evidence
         run: |
@@ -153,10 +155,11 @@ jobs:
                                 'tests/storage/test_library_restore_cancel_boundary.py': '18',
                                 'tests/storage/test_optional_backup_roots.py': '34',
                                 'tests/storage/test_res12_full_merge_union.py': '2',
-                                'tests/storage/test_backup_merge_process_death.py': '1'}
-          assert 'Required suites complete: 18; passed=18; failed=0' in log
+                                'tests/storage/test_backup_merge_process_death.py': '1',
+                                'tests/storage/test_backup_merge_identity_and_recordings.py': '7'}
+          assert 'Required suites complete: 19; passed=19; failed=0' in log
           report = {'schema': 'res12-backup-merge-source/1', 'status': 'PASS',
-              'source_commit': os.environ['TESTED_SHA'], 'passed': 278, 'failed': 0, 'skipped': 0,
+              'source_commit': os.environ['TESTED_SHA'], 'passed': 285, 'failed': 0, 'skipped': 0,
               'modules': dict(rows), 'source_unchanged': True,
               'independent_library_page_surrogates': 'rebuilt with semantic citations unchanged',
               'native_keyboard_nvda': 'SEPARATE_WORKFLOW', 'application_build': 'NOT_RUN',

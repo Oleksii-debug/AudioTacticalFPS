@@ -103,8 +103,11 @@ def component_owner(name):
         return '/'.join(parts[:2]) + '/' + parts[2].split('.')[0]
     if parts[:2] == ['state', 'translation']:
         return '/'.join(parts[:2]) + '/' + parts[2].split('.')[0]
-    if parts[:3] == ['state', 'studio', 'recordings'] and len(parts) >= 5:
-        return '/'.join(parts[:4])
+    if backup._recording_path(name):
+        # A completed WAV and its receipt are one choice; unfinished captures
+        # retain their whole canonical staging-directory owner.
+        identity = parts[3].rsplit('.', 1)[0] if len(parts) == 4 else parts[3]
+        return '/'.join((*parts[:3], identity))
     if parts[:3] in (['state', 'studio', 'voice-profiles'], ['state', 'audio', 'books']):
         return '/'.join(parts[:3])
     if parts[:2] in (['state', 'historical-backups'], ['state', 'merge-history'],

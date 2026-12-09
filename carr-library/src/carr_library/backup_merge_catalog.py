@@ -240,6 +240,22 @@ def preview(first, second, *, cancelled=lambda: False):
                     item['second_preview'] = {name: display_value(right[name]) for name in table.mutable if left[name] != right[name]}
                     conflicts.append(item)
             counts[table.name] = {'first': first_count, 'second': second_count, 'merged': merged_count}
+        # The publication primary key is revision, but one immutable request
+        # attempt also has exactly one published revision. Stream that second
+        # canonical key before offering a merge that SQLite would later refuse.
+        attempts = Table('import_publication', ('request_id', 'attempt'))
+        for key, left, right in paired(a, b, attempts, cancelled):
+            if left is None or right is None or left['revision'] == right['revision']:
+                continue
+            if len(conflicts) + len(blockers) >= MAX_CONFLICTS:
+                raise ValueError('Too many conflicts for one explicit merge review.')
+            blockers.append({'id': conflict_id('import-attempt', attempts.name, key),
+                'kind': 'catalog', 'label': attempts.name + ': ' + ' / '.join(key),
+                'reason': 'Contradictory immutable fields: revision',
+                'first_sha256': sha256(canonical(left)).hexdigest(),
+                'second_sha256': sha256(canonical(right)).hexdigest(),
+                'first_preview': left, 'second_preview': right,
+                **display_context(a, attempts, left)})
         for item in natural_unique_blockers(a, b, cancelled):
             if len(conflicts) + len(blockers) >= MAX_CONFLICTS:
                 raise ValueError('Too many conflicts for one explicit merge review.')
