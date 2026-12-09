@@ -2,13 +2,16 @@
 No physical hearing, manual NVDA or final installation claim. Preset and job selection remain harness-driven.
 """
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+import faulthandler
 import importlib.util
 import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import sys
-from time import monotonic, sleep
+from time import monotonic, monotonic_ns, sleep
 import ctypes
 from ctypes import wintypes
 
@@ -39,6 +42,144 @@ PICKER_TITLES = {
 
 KEYS = dict(inspect='I', apply='A', prepare='P', start='S', verify='V', new='N', refresh='J', close='C')
 ORDER = ('files', 'inspect', 'apply', 'prepare', 'start', 'verify', 'new', 'refresh', 'load', 'verify', 'export', 'close')
+
+TRACEBACK_INTERVAL_SECONDS = 30
+PHASE_JOURNAL_MAX_BYTES = 4096
+PHASE_BOUNDARIES = tuple((phase, edge) for phase in ('player', 'combined', 'ui')
+                         for edge in ('begin', 'end'))
+# The native watchdog owns this raw descriptor until cancellation succeeds.
+# In particular, a failed cancellation must not leave it pointing at a reused FD.
+_diagnostic_stack_stream = None
+
+
+def retain_owned_events(private, events, directory):
+    """Keep the already-admitted observer's exact inode, including later appends."""
+    private, events, directory = (Path(path).absolute() for path in (private, events, directory))
+
+    def plain(path, *, folder=False):
+        info = path.lstat()
+        expected = stat.S_ISDIR if folder else stat.S_ISREG
+        require(expected(info.st_mode)
+                and not getattr(info, 'st_file_attributes', 0) & 0x400,
+                'Diagnostic evidence must use a plain owned path: ' + str(path))
+        return info
+
+    require(events == private / 'nvda-events.ndjson'
+            and private.resolve(strict=True) == private
+            and directory.resolve(strict=True) == directory,
+            'Live NVDA events must be the exact owned private transcript.')
+    plain(private, folder=True)
+    target_info = plain(directory, folder=True)
+    source_info = plain(events)
+    require(source_info.st_nlink == 1 and source_info.st_dev == target_info.st_dev,
+            'Live NVDA events require an unshared source on the evidence volume.')
+    destination = directory / 'nvda-live-events.ndjson'
+    require(not os.path.lexists(destination), 'Live NVDA evidence destination already exists.')
+    identity = lambda info: (info.st_dev, info.st_ino)
+    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+    descriptor = os.open(events, flags)
+    linked_identity = None
+    try:
+        require(identity(os.fstat(descriptor)) == identity(source_info),
+                'Owned NVDA events changed before retention.')
+        try:
+            os.link(events, destination, follow_symlinks=False)
+        except OSError as error:
+            error.add_note('Live NVDA evidence requires an exclusive same-volume hard link; no copy fallback.')
+            raise
+        linked_identity = identity(destination.lstat())
+        require(linked_identity == identity(source_info) == identity(plain(events))
+                == identity(plain(destination)) == identity(os.fstat(descriptor)),
+                'Live NVDA evidence does not retain the owned transcript identity.')
+        return destination
+    except BaseException as primary:
+        if linked_identity is not None:
+            try:
+                require(identity(destination.lstat()) == linked_identity,
+                        'Refusing to remove changed diagnostic evidence.')
+                destination.unlink()
+            except BaseException as error:
+                primary.add_note('Diagnostic link cleanup also failed: ' + str(error))
+        raise
+    finally:
+        primary = sys.exc_info()[1]
+        try:
+            os.close(descriptor)
+        except BaseException as error:
+            if primary is None:
+                raise
+            primary.add_note('Diagnostic source descriptor close also failed: ' + str(error))
+
+
+@contextmanager
+def retained_journey_diagnostics(private, events, directory):
+    """Retain progress even if the runner kills the journey before final cleanup.
+
+    The C watchdog does not depend on GUI dispatch. Its fixed 30-second cadence
+    runs inside the existing 10-minute native step; it adds no timeout or retry.
+    Coverage ends with this journey, before the reader harness's outer cleanup.
+    """
+    global _diagnostic_stack_stream
+    require(_diagnostic_stack_stream is None, 'A diagnostic stack descriptor is still owned.')
+    directory = Path(directory)
+    retain_owned_events(private, events, directory)
+    phases = stacks = None
+    timer_attempted = False
+    try:
+        phases = (directory / 'native-journey-phases.ndjson').open('x', encoding='utf-8', newline='\n')
+        stacks = (directory / 'native-journey-stacks.txt').open('xb', buffering=0)
+        _diagnostic_stack_stream = stacks
+        timer_attempted = True
+        faulthandler.dump_traceback_later(TRACEBACK_INTERVAL_SECONDS, repeat=True,
+                                        file=stacks, exit=False)
+        position = 0
+
+        def mark(phase, edge):
+            nonlocal position
+            require(position < len(PHASE_BOUNDARIES)
+                    and (phase, edge) == PHASE_BOUNDARIES[position],
+                    'Diagnostic phase boundary is out of order or exceeds its bound.')
+            row = json.dumps(dict(sequence=position + 1, phase=phase, edge=edge,
+                                  monotonic_ns=monotonic_ns(), product_pid=os.getpid())) + '\n'
+            require(phases.tell() + len(row.encode('utf-8')) <= PHASE_JOURNAL_MAX_BYTES,
+                    'Diagnostic phase journal exceeds its byte bound.')
+            phases.write(row)
+            phases.flush()
+            os.fsync(phases.fileno())
+            position += 1
+
+        yield mark
+    finally:
+        primary, errors, cancelled = sys.exc_info()[1], [], not timer_attempted
+        if timer_attempted:
+            try:
+                faulthandler.cancel_dump_traceback_later()
+                cancelled = True
+            except BaseException as error:
+                errors.append(error)
+        for stream in (phases, stacks if cancelled else None):
+            if stream is not None:
+                try:
+                    stream.close()
+                except BaseException as error:
+                    errors.append(error)
+        if stacks is not None and stacks.closed:
+            _diagnostic_stack_stream = None
+        if errors:
+            first = primary if primary is not None else errors[0]
+            for error in errors:
+                if error is not first:
+                    first.add_note('Journey diagnostic cleanup also failed: ' + str(error))
+            if primary is None:
+                raise first
+
+
+def run_journey(player, private, events, nvda, native, report, *, support):
+    with retained_journey_diagnostics(private, events, report['output_directory']) as mark:
+        for phase, action in (('player', player), ('combined', combined.continue_route), ('ui', extra_route)):
+            mark(phase, 'begin')
+            action(private, events, nvda, native, report, support=support)
+            mark(phase, 'end')
 
 
 def retire_reader_with_dispatch(wx, gui, frame, process, native, support, report):
@@ -831,8 +972,6 @@ if __name__ == '__main__':
     else:
         original_exercise = helper.exercise_player
         def journey(*args, **kwargs):
-            original_exercise(*args, **kwargs)
-            combined.continue_route(*args, **kwargs)
-            extra_route(*args, **kwargs)
+            run_journey(original_exercise, *args, **kwargs)
         helper.exercise_player = journey
         raise SystemExit(helper.main())
