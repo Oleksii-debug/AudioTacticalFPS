@@ -52,6 +52,41 @@ def test_frozen_policy_and_cohort_bytes_cannot_be_substituted():
         qualification.verify_cohorts(raws, policy())
 
 
+def _admission_fixture(positive, negative):
+    return json.dumps({
+        'schema': 'carr-retrieval-gold/1',
+        'documents': [{'id': 'a', 'text': 'Original A.'},
+                      {'id': 'b', 'text': 'Original B.'}],
+        'queries': [{'language': 'en', 'text': positive, 'relevant': ['a']},
+                    {'language': 'en', 'text': negative, 'relevant': []}],
+    }).encode()
+
+
+def test_product_query_admission_accepts_exact_bound_and_frozen_regressions():
+    boundary = ' '.join(f'w{i}' for i in range(24))
+    raw = _admission_fixture(boundary, 'absent concept')
+    assert qualification.verify_product_query_admission(
+        {'topic': raw, 'selected': raw}) == {'topic': 2, 'selected': 2}
+    for cohorts in (qualification.COHORTS, qualification.EXPOSED_V2_COHORTS):
+        raws = {key: (FIXTURES / spec[0]).read_bytes() for key, spec in cohorts.items()}
+        assert qualification.verify_product_query_admission(raws) == {
+            'topic': 36, 'selected': 36}
+
+
+def test_product_query_admission_rejects_all_bad_ordinals_without_rewriting():
+    over = ' '.join(f'w{i}' for i in range(25))
+    raws = {'topic': _admission_fixture(over, 'absent concept'),
+            'selected': _admission_fixture('valid query', '!!!')}
+    before = dict(raws)
+    with pytest.raises(ValueError) as caught:
+        qualification.verify_product_query_admission(raws)
+    message = str(caught.value)
+    assert 'topic/1: too many query concepts' in message
+    assert 'selected/2: Gold query must contain a production search concept.' in message
+    assert over not in message and '!!!' not in message
+    assert raws == before
+
+
 def test_successful_arithmetic_does_not_claim_engine_or_plan_acceptance():
     result = qualification.assess(*observations(), policy())
     assert result['failures'] == []

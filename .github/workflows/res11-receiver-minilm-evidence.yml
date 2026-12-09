@@ -269,17 +269,19 @@ jobs:
         sys.path.insert(0, 'scripts')
         from qualify_independent_retrieval import (COHORTS, EXPOSED_V2_COHORTS,
             FRESH_REGISTRY_NAME, bind_fresh_source_inputs, load_fresh_cohorts,
-            load_policy, verify_cohorts)
+            load_policy, verify_cohorts, verify_product_query_admission)
         import replay_selected_query_development as replay
         root = Path('tests/search/fixtures')
         policy = load_policy((root / 'plan6_acceptance_policy_v1.json').read_bytes())
         registry = (root / FRESH_REGISTRY_NAME).read_bytes()
         fresh = load_fresh_cohorts(registry)
         layouts = {}
+        query_admission = {}
         for role, cohorts in [('REGRESSION', COHORTS), ('REGRESSION_V2', EXPOSED_V2_COHORTS),
                               ('UNTOUCHED', fresh)]:
             raws = {key: (root / spec[0]).read_bytes() for key, spec in cohorts.items()}
             layouts[role] = verify_cohorts(raws, policy, cohorts=cohorts)
+            query_admission[role] = verify_product_query_admission(raws)
             if role == 'UNTOUCHED':
                 fresh_source = bind_fresh_source_inputs(registry, raws, Path('.'), os.environ['EXPECTED_SOURCE'])
         paths = tuple(replay.P3_BASE / name for name in
@@ -289,6 +291,7 @@ jobs:
         inventory = replay.source_inventory((replay.development.FIXTURE, *paths))
         replay.require_committed(inventory, os.environ['EXPECTED_SOURCE'])
         print(json.dumps({'pre_inference_frozen_input_check': 'PASS', 'coverage': layouts,
+                          'production_query_admission': query_admission,
                           'fresh_registry_sha256': sha256(registry).hexdigest(),
                           'fresh_source_input_sha256': fresh_source,
                           'ordinary_replay_scopes': len(projected['scopes']),

@@ -136,6 +136,29 @@ def verify_cohorts(raws, policy, *, cohorts=COHORTS):
             'selected_edition_queries': len(choices)}
 
 
+def verify_product_query_admission(raws):
+    """Fail before inference on the exact production thematic-query contract.
+
+    Keep historical qualification arithmetic independent of this preflight.
+    Invalid fixtures are not shortened, reclassified or silently skipped.
+    """
+    from carr_library.search import thematic
+
+    counts, failures = {}, []
+    for scope in ('topic', 'selected'):
+        _, queries, _ = load_gold(raws[scope], with_works=True)
+        counts[scope] = len(queries)
+        for ordinal, (_, query, _) in enumerate(queries, 1):
+            try:
+                if not thematic._groups(query):
+                    raise ValueError('Gold query must contain a production search concept.')
+            except ValueError as exc:
+                failures.append(f'{scope}/{ordinal}: {exc}')
+    if failures:
+        raise ValueError('Production query admission failed: ' + '; '.join(failures))
+    return counts
+
+
 def assess(topic, selected, topic_report, selected_report, policy):
     """Arithmetic only. The caller must separately bind actual execution evidence."""
     limits = policy['independent_cohort']
