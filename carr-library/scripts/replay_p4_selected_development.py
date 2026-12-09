@@ -1,0 +1,422 @@
+"""One frozen P4 DEVELOPMENT replay through ordinary LibraryApp search.
+
+The P3 replay and all historical predictions remain unchanged. This driver
+constructs the explicit frozen P4 class and performs one app.search per scope.
+No rank/score/model observer, diagnostic override or additional rank call is
+installed. The selected prediction vector comes from the original immutable
+development selection; the driver does not recompute or select thresholds.
+"""
+from __future__ import annotations
+
+import argparse
+from contextlib import ExitStack
+from hashlib import sha256
+import importlib.metadata
+import json
+import math
+from pathlib import Path
+import re
+from tempfile import TemporaryDirectory
+from time import monotonic, perf_counter
+from unittest.mock import patch
+
+import evaluate_retrieval as evaluation
+import observe_selected_query_development as development
+import replay_selected_query_development as historical
+from verify_retrieval_receipt import same_execution_identity as same
+
+ROOT = Path(__file__).resolve().parents[1]
+SELECTION_PATH = ('docs/release-control/evidence/plan6-first-p4-development-20261209/'
+                  'first029cf/selection.json')
+PROTOCOL_PATH = 'docs/acceptance/res11-p4-development-20261209/PROTOCOL.json'
+INTEGRATION_PATH = 'docs/acceptance/res11-p4-runtime-20261209/INTEGRATION.json'
+DEVELOPMENT_SOURCE = '029cf0d5b2d96f5f927485bd6c7d32fbc23bdf66'
+CANDIDATE_CLASS = 'carr_library.semantic_p4.P4OfflineSemanticRanker'
+SCOPE_SECONDS = 60.0
+TOTAL_SECONDS = 1200.0
+decision_summary = historical.decision_summary
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def read(path, maximum=1024 * 1024):
+    with path.open('rb') as stream:
+        raw = stream.read(maximum + 1)
+    require(0 < len(raw) <= maximum, 'P4 replay input exceeds its declared bound.')
+    return raw
+
+
+def input_paths(root=ROOT):
+    p3 = root / historical.P3_BASE.relative_to(historical.ROOT)
+    return {
+        'fixture': root / development.FIXTURE.relative_to(development.ROOT),
+        'p3_predictions': p3 / 'predictions.json',
+        'p3_selection': p3 / 'selection.json',
+        'p3_protocol': p3 / 'protocol-before-selection.json',
+        'p4_selection': root / SELECTION_PATH,
+        'p4_protocol': root / PROTOCOL_PATH,
+        'integration': root / INTEGRATION_PATH,
+    }
+
+
+def comparison(rows):
+    if len(rows) != 384 or any(row.get('status') != 'COMPLETE' for row in rows):
+        return None
+    old = [row['old_p3_predicted_admission'] for row in rows]
+    new = [row['admitted'] for row in rows]
+    return {'old_admitted': sum(old), 'new_admitted': sum(new),
+            'old_rejected': len(old) - sum(old), 'new_rejected': len(new) - sum(new),
+            'changed_ordinals': [row['ordinal'] for row, a, b in zip(rows, old, new) if a != b]}
+
+
+def frozen_inputs(raws):
+    """Pure immutable-input binding; no model or feature-selection function."""
+    from carr_library.semantic_p4 import (
+        DEVELOPMENT_FEATURES_SHA256, DEVELOPMENT_SELECTION_SHA256,
+        DEVELOPMENT_PROTOCOL_SHA256, admission_policy_catalog)
+
+    projected, old, _ = historical.frozen_inputs(
+        raws['fixture'], raws['p3_predictions'], raws['p3_selection'], raws['p3_protocol'])
+    require(sha256(raws['p4_selection']).hexdigest() == DEVELOPMENT_SELECTION_SHA256
+            and sha256(raws['p4_protocol']).hexdigest() == DEVELOPMENT_PROTOCOL_SHA256,
+            'P4 replay requires the exact original selected development bytes.')
+    selection = json.loads(raws['p4_selection'], object_pairs_hook=evaluation.unique_object)
+    chosen = selection['selected']
+    policies = admission_policy_catalog()
+    require(selection['schema'] == 'plan6-p4-development-selection/1'
+            and selection['source_commit'] == DEVELOPMENT_SOURCE
+            and selection['status'] == 'CANDIDATE_REQUIRES_ACTUAL_REPLAY'
+            and selection['protocol_sha256'] == DEVELOPMENT_PROTOCOL_SHA256
+            and selection['features_sha256'] == DEVELOPMENT_FEATURES_SHA256
+            and selection['model_inference_performed_by_selector'] is False
+            and selection['production_activation'] is False
+            and selection['production_readiness'] == 'NOT_READY_FOR_PRODUCTION'
+            and selection['quality_acceptance'] == 'NOT_ASSESSED'
+            and type(selection['grid']) is list and len(selection['grid']) == 131
+            and same(chosen, selection['grid'][67])
+            and type(chosen['atomic_floor_milli']) is int and chosen['atomic_floor_milli'] == 335
+            and same(chosen['atomic_floor'], .335) and chosen['feasible'] is True,
+            'P4 development selection identity changed.')
+    bits = chosen['predictions']
+    require(type(bits) is list and len(bits) == 384 and all(type(v) is bool for v in bits),
+            'P4 selected decisions must contain every original Boolean scope.')
+    expected = [dict(scope, status='COMPLETE', admitted=bit, predicted_admission=bit,
+                     old_p3_predicted_admission=previous['admitted'])
+                for scope, bit, previous in zip(projected['scopes'], bits, old['cases'])]
+    summary = decision_summary(expected)
+    counts = {group: {key: value for key, value in values.items()
+                      if key != 'negative_false_positive_rate'}
+              for group, values in summary['counts'].items()}
+    delta = comparison(expected)
+    require(same(chosen['counts'], counts)
+            and counts['overall'] == {'positive': 36, 'retained_positive': 36,
+                                       'negative': 348, 'admitted_negative': 52}
+            and all(counts[language]['retained_positive'] == 12 for language in ('uk', 'en', 'sk'))
+            and same(chosen['original_negative_queries'],
+                     summary['query_negative_subgroups']['overall']['original-negative']['queries_with_any_admission'])
+            and same(chosen['wrong_edition_queries'],
+                     summary['query_negative_subgroups']['overall']['wrong-edition']['queries_with_any_admission'])
+            and delta == {'old_admitted': 89, 'new_admitted': 88, 'old_rejected': 295,
+                          'new_rejected': 296, 'changed_ordinals': [272]}
+            and expected[271]['old_p3_predicted_admission'] is True
+            and expected[271]['admitted'] is False,
+            'P4 selected decisions differ from the frozen36/52 and one-bit P3 comparison.')
+    integration = json.loads(raws['integration'], object_pairs_hook=evaluation.unique_object)
+    require(integration.get('schema') == 'res11-p4-runtime-integration-protocol/1'
+            and integration.get('candidate_class') == CANDIDATE_CLASS
+            and same(integration.get('admission_profiles'), policies)
+            and integration.get('production_default_activation') is False
+            and integration.get('selected_floor_milli') == 335,
+            'P4 runtime integration declaration or profile identity changed.')
+    return projected, expected, policies, delta
+
+
+def source_inventory(root=ROOT):
+    paths = set((root / 'src/carr_library').rglob('*.py'))
+    paths.update(root / 'scripts' / name for name in (
+        'replay_p4_selected_development.py', 'replay_selected_query_development.py',
+        'observe_selected_query_development.py', 'evaluate_retrieval.py',
+        'verify_retrieval_receipt.py'))
+    paths.update(input_paths(root).values())
+    return {path.relative_to(root).as_posix(): sha256(path.read_bytes()).hexdigest()
+            for path in sorted(paths)}
+
+
+def preflight(expected_source):
+    require(type(expected_source) is str and re.fullmatch(r'[0-9a-f]{40}', expected_source),
+            'P4 replay requires an exact committed source.')
+    paths = input_paths()
+    raws = {name: read(path) for name, path in paths.items()}
+    projected, expected, policies, delta = frozen_inputs(raws)
+    inventory = source_inventory()
+    historical.require_committed(inventory, expected_source)
+    return {
+        'schema': 'res11-p4-selected-preflight/1', 'status': 'PASS_PRE_MODEL',
+        'source_commit': expected_source, 'source_sha256': inventory,
+        'model_instances': 0, 'candidate_class': CANDIDATE_CLASS,
+        'master_fixture_sha256': development.FIXTURE_SHA256,
+        'input_sha256': {name: sha256(raw).hexdigest() for name, raw in raws.items()},
+        'admission_policy_catalog': policies, 'expected_decision': decision_summary(expected),
+        'expected_p3_comparison': delta, 'expected_scopes': len(projected['scopes']),
+        'quality_acceptance': 'NOT_ASSESSED', 'production_activation': False,
+    }
+
+
+def bind_product_replay(report, root, expected_source):
+    """Recompute all actual ordinary decisions without any model access."""
+    from carr_library.semantic import APPROVED_MANIFEST
+    from carr_library.semantic_cache import model_identity
+    from carr_library.semantic_p4 import (
+        DEVELOPMENT_FEATURES_SHA256, DEVELOPMENT_SELECTION_SHA256, DEVELOPMENT_PROTOCOL_SHA256)
+
+    raws = {name: read(path) for name, path in input_paths(root).items()}
+    projected, expected, policies, delta = frozen_inputs(raws)
+    inventory = source_inventory(root)
+    require(type(report) is dict and report.get('schema') == 'res11-p4-selected-product-replay/1'
+            and report.get('status') == 'MATCH' and report.get('source_commit') == expected_source
+            and report.get('candidate_class') == CANDIDATE_CLASS
+            and report.get('admission_generation') == 'p4'
+            and report.get('master_fixture_sha256') == development.FIXTURE_SHA256
+            and report.get('selection_sha256') == DEVELOPMENT_SELECTION_SHA256
+            and report.get('features_sha256') == DEVELOPMENT_FEATURES_SHA256
+            and report.get('protocol_sha256') == DEVELOPMENT_PROTOCOL_SHA256
+            and report.get('p3_prediction_sha256') == historical.PREDICTION_SHA256
+            and report.get('model_manifest') == APPROVED_MANIFEST
+            and report.get('model_identity') == model_identity(APPROVED_MANIFEST)
+            and report.get('model_after_verified') is True
+            and report.get('source_unchanged') is True
+            and report.get('automatic_retry') is False
+            and type(report.get('model_instances')) is int and report['model_instances'] == 1
+            and type(report.get('model_constructor_attempts')) is int and report['model_constructor_attempts'] == 1
+            and type(report.get('rank_observers')) is int and report['rank_observers'] == 0
+            and type(report.get('score_observers')) is int and report['score_observers'] == 0
+            and type(report.get('extra_rank_calls')) is int and report['extra_rank_calls'] == 0
+            and report.get('diagnostic_overrides') is False
+            and report.get('total_deadline_exceeded') is False
+            and type(report.get('elapsed_seconds')) in (int, float)
+            and math.isfinite(report['elapsed_seconds']) and 0 <= report['elapsed_seconds'] < TOTAL_SECONDS
+            and same(report.get('admission_policy_catalog'), policies)
+            and same(report.get('input_sha256'), {name: sha256(raw).hexdigest() for name, raw in raws.items()})
+            and same(report.get('source_sha256'), inventory)
+            and same(report.get('source_after_sha256'), inventory),
+            'P4 ordinary replay execution identity is incomplete or changed.')
+    versions = report.get('versions')
+    require(type(versions) is dict and set(versions) == {'fastembed', 'onnxruntime', 'tokenizers', 'numpy'}
+            and versions['fastembed'] == '0.9.1'
+            and all(type(value) is str and 0 < len(value) <= 64 for value in versions.values()),
+            'P4 replay runtime version evidence is missing.')
+    rows = report.get('scopes')
+    require(type(rows) is list and len(rows) == 384, 'P4 ordinary replay requires all384 scopes.')
+    for row, original, predicted in zip(rows, projected['scopes'], expected):
+        require(type(row) is dict and all(same(row.get(key), value) for key, value in original.items())
+                and row.get('status') == 'COMPLETE', 'P4 ordinary replay scope identity changed.')
+        returned = row.get('returned_document_ids')
+        require(type(returned) is list and len(returned) <= 100
+                and all(value == original['document_id'] for value in returned)
+                and type(row.get('source_verified_hits')) is int
+                and row['source_verified_hits'] == len(returned)
+                and type(row.get('admitted')) is bool and row['admitted'] is bool(returned)
+                and type(row.get('predicted_admission')) is bool
+                and row['predicted_admission'] is predicted['predicted_admission']
+                and type(row.get('old_p3_predicted_admission')) is bool
+                and row['old_p3_predicted_admission'] is predicted['old_p3_predicted_admission']
+                and row.get('selected_profile_identity') == policies['selected_edition']['identity']
+                and row.get('edition_id') == sha256(('res11-gold-edition\0' + original['document_id']).encode()).hexdigest()[:32]
+                and type(row.get('revision_id')) is str and bool(row['revision_id'])
+                and type(row.get('search_milliseconds')) in (int, float)
+                and math.isfinite(row['search_milliseconds']) and row['search_milliseconds'] >= 0,
+                'P4 ordinary replay result/source/profile evidence is inconsistent.')
+    summary = decision_summary(rows)
+    actual_delta = comparison(rows)
+    require(same(report.get('decision'), summary) and not summary['prediction_mismatches']
+            and summary['complete_scopes'] == 384
+            and same(actual_delta, delta) and same(report.get('p3_comparison'), delta),
+            'Actual ordinary P4 search disagrees with the frozen selected decisions.')
+    return {'status': 'MATCH', 'scope': 'DEVELOPMENT_REPLAY_NOT_INDEPENDENT_QUALITY',
+            'decision': summary, 'admission_policy_catalog': policies,
+            'p3_comparison': actual_delta, 'versions': versions,
+            'model_identity': model_identity(APPROVED_MANIFEST)}
+
+
+def replay(model_dir, *, expected_source, checkpoint=lambda report: None):
+    start = monotonic()
+    before = preflight(expected_source)
+    paths = input_paths()
+    raws = {name: read(path) for name, path in paths.items()}
+    projected, expected, policies, expected_delta = frozen_inputs(raws)
+    docs, queries = evaluation.load_gold(raws['fixture'])
+    from carr_library.semantic_p4 import (
+        DEVELOPMENT_FEATURES_SHA256, DEVELOPMENT_SELECTION_SHA256, DEVELOPMENT_PROTOCOL_SHA256)
+    report = {
+        'schema': 'res11-p4-selected-product-replay/1', 'status': 'INCOMPLETE',
+        'source_commit': expected_source, 'source_sha256': before['source_sha256'],
+        'input_sha256': before['input_sha256'], 'candidate_class': CANDIDATE_CLASS,
+        'admission_generation': 'p4', 'admission_policy_catalog': policies,
+        'master_fixture_sha256': development.FIXTURE_SHA256,
+        'features_sha256': DEVELOPMENT_FEATURES_SHA256,
+        'selection_sha256': DEVELOPMENT_SELECTION_SHA256,
+        'protocol_sha256': DEVELOPMENT_PROTOCOL_SHA256,
+        'p3_prediction_sha256': historical.PREDICTION_SHA256,
+        'expected_p3_comparison': expected_delta, 'scopes': [],
+        'automatic_retry': False, 'model_instances': 0, 'model_constructor_attempts': 0, 'rank_observers': 0,
+        'score_observers': 0, 'extra_rank_calls': 0, 'diagnostic_overrides': False,
+        'python_socket_policy': 'BLOCKED', 'native_egress': 'NOT_MEASURED',
+        'timing_scope': 'complete ordinary app.search including atomic/context work; sequential cache; source reopening excluded',
+        'quality_acceptance': 'NOT_ASSESSED', 'production_activation': False,
+    }
+    ranker = None
+
+    def check():
+        if monotonic() - start >= TOTAL_SECONDS:
+            raise TimeoutError('P4 ordinary replay total deadline exceeded.')
+
+    def no_network(*args, **kwargs):
+        raise AssertionError('Network is forbidden during P4 ordinary replay.')
+
+    def failure(key, exc):
+        report.update(status='FAIL')
+        report[key] = {'type': type(exc).__name__, 'message': str(exc)}
+
+    try:
+        checkpoint(report)
+        from carr_library.application import LibraryApp
+        from carr_library import semantic, semantic_p4
+        from carr_library.semantic_cache import model_identity
+        with ExitStack() as stack:
+            for name in ('socket.connect', 'socket.connect_ex', 'create_connection', 'getaddrinfo'):
+                stack.enter_context(patch('socket.' + name, no_network))
+            tmp = Path(stack.enter_context(TemporaryDirectory(prefix='res11-p4-replay-')))
+            check()
+            loading = perf_counter()
+            report['model_constructor_attempts'] = 1
+            ranker = semantic_p4.P4OfflineSemanticRanker(model_dir)
+            require(type(ranker) is semantic_p4.P4OfflineSemanticRanker,
+                    'P4 replay did not construct the exact ordinary candidate class.')
+            report.update(model_instances=1, model_load_ms=(perf_counter() - loading) * 1000,
+                          model_manifest=semantic.APPROVED_MANIFEST,
+                          model_identity=model_identity(semantic.APPROVED_MANIFEST))
+            require(same(evaluation.admission_catalog(ranker), policies),
+                    'Actual P4 ordinary ranker configuration changed.')
+            app = LibraryApp(tmp / 'library', semantic_ranker=ranker)
+            workspace = app.create_workspace('Frozen P4 selected product replay')
+            editions, revisions, by_edition = {}, {}, {}
+            for identity, original in docs.items():
+                check()
+                edition = sha256(('res11-gold-edition\0' + identity).encode()).hexdigest()[:32]
+                work = sha256(('res11-gold-work\0' + identity).encode()).hexdigest()[:32]
+                imported = app.add_text(workspace, identity, original, work_id=work, edition_id=edition)
+                require(imported['edition'] == edition and imported['asset'] == sha256(original.encode()).hexdigest(),
+                        'P4 replay import changed the original source identity.')
+                editions[identity], revisions[edition], by_edition[edition] = edition, imported['id'], identity
+            for scope, prediction in zip(projected['scopes'], expected):
+                check()
+                row = {**scope, 'status': 'INCOMPLETE',
+                       'predicted_admission': prediction['predicted_admission'],
+                       'old_p3_predicted_admission': prediction['old_p3_predicted_admission']}
+                report['scopes'].append(row)
+                checkpoint(report)
+                edition = editions[scope['document_id']]
+                statuses = []
+                began = perf_counter()
+                hits = app.search(workspace, queries[scope['query_ordinal'] - 1][1],
+                    mode='semantic', edition_id=edition, limit=100, on_status=statuses.append,
+                    timeout=min(SCOPE_SECONDS, TOTAL_SECONDS - (monotonic() - start)))
+                elapsed = (perf_counter() - began) * 1000
+                require(not statuses, 'P4 ordinary search degraded instead of completing the model route.')
+                result = development._hits(app, workspace, docs, by_edition, revisions, edition, hits)
+                row.update(result, status='COMPLETE', admitted=bool(result['returned_document_ids']),
+                           search_milliseconds=elapsed,
+                           selected_profile_identity=policies['selected_edition']['identity'],
+                           edition_id=edition, revision_id=revisions[edition])
+                checkpoint(report)
+                check()
+            report['versions'] = {p: importlib.metadata.version(p) for p in
+                                  ('fastembed', 'onnxruntime', 'tokenizers', 'numpy')}
+            report['decision'] = decision_summary(report['scopes'])
+            report['p3_comparison'] = comparison(report['scopes'])
+            check()
+            report['status'] = ('MATCH' if report['decision']['complete_scopes'] == 384
+                                and not report['decision']['prediction_mismatches'] else 'FAIL')
+    except (Exception, KeyboardInterrupt) as exc:
+        failure('error', exc)
+    finally:
+        report['decision'] = decision_summary(report['scopes'])
+        report['p3_comparison'] = comparison(report['scopes'])
+        if ranker is not None:
+            try:
+                semantic.verify_model_bundle(model_dir)
+                report['model_after_verified'] = True
+            except Exception as exc:
+                report['model_after_verified'] = False
+                failure('model_after_error', exc)
+        try:
+            report['source_after_sha256'] = source_inventory()
+            report['source_unchanged'] = same(report['source_after_sha256'], before['source_sha256'])
+            if not report['source_unchanged']:
+                raise ValueError('P4 ordinary replay source changed during execution.')
+        except Exception as exc:
+            report['source_unchanged'] = False
+            failure('source_after_error', exc)
+        report['elapsed_seconds'] = monotonic() - start
+        report['total_deadline_exceeded'] = report['elapsed_seconds'] >= TOTAL_SECONDS
+        if report['total_deadline_exceeded']:
+            failure('deadline_error', TimeoutError('P4 ordinary replay total deadline exceeded.'))
+        if report['status'] == 'MATCH':
+            try:
+                bind_product_replay(report, ROOT, expected_source)
+            except Exception as exc:
+                failure('binding_error', exc)
+        report['elapsed_seconds'] = monotonic() - start
+        report['total_deadline_exceeded'] = report['elapsed_seconds'] >= TOTAL_SECONDS
+        if report['total_deadline_exceeded']:
+            failure('deadline_error', TimeoutError('P4 ordinary replay total deadline exceeded.'))
+        checkpoint(report)
+        # Preserve FAIL if final serialization itself crossed the overall budget.
+        if monotonic() - start >= TOTAL_SECONDS:
+            report['elapsed_seconds'] = monotonic() - start
+            report['total_deadline_exceeded'] = True
+            failure('deadline_error', TimeoutError('P4 replay final checkpoint exceeded its deadline.'))
+            checkpoint(report)
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('mode', choices=('preflight', 'replay'))
+    parser.add_argument('--expected-source', required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--model-dir', type=Path)
+    args = parser.parse_args()
+    if (args.mode == 'replay') != (args.model_dir is not None):
+        parser.error('--model-dir is required only for replay')
+    if args.mode == 'preflight':
+        result = preflight(args.expected_source)
+        with args.output.open('x', encoding='utf-8') as stream:
+            json.dump(result, stream, sort_keys=True, ensure_ascii=False, allow_nan=False)
+            stream.write('\n')
+        print(json.dumps({key: result[key] for key in (
+            'schema', 'status', 'source_commit', 'expected_scopes', 'expected_p3_comparison')}, sort_keys=True))
+        return
+    # Refuse changed inputs before reserving or constructing a model.
+    preflight(args.expected_source)
+    with args.output.open('x', encoding='utf-8') as stream:
+        stream.write('{}\n')
+
+    def checkpoint(report):
+        staging = args.output.with_name(args.output.name + '.partial')
+        with staging.open('w', encoding='utf-8') as stream:
+            json.dump(report, stream, sort_keys=True, ensure_ascii=False, allow_nan=False)
+            stream.write('\n')
+        staging.replace(args.output)
+
+    result = replay(args.model_dir, expected_source=args.expected_source, checkpoint=checkpoint)
+    print(json.dumps({key: result[key] for key in (
+        'schema', 'status', 'source_commit', 'decision', 'p3_comparison', 'elapsed_seconds')}, sort_keys=True))
+    raise SystemExit(0 if result['status'] == 'MATCH' else 2)
+
+
+if __name__ == '__main__':
+    main()

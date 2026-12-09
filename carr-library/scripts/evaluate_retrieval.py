@@ -217,12 +217,10 @@ def load_selections(raw, fixture, docs, queries):
 
 def admission_catalog(ranker):
     """Describe both available policies without inferring which one executed."""
-    from carr_library.semantic import admission_policy_catalog
-    from carr_library.semantic_p4 import P4OfflineSemanticRanker, admission_policy_catalog as p4_catalog
-    catalog = p4_catalog() if isinstance(ranker, P4OfflineSemanticRanker) else admission_policy_catalog()
     actual = ranker.admission_profile()
-    catalog['catalog'] = {'identity': actual.identity, 'profile': actual.as_dict()}
-    return catalog
+    selected = ranker.admission_profile(selected_edition_id='policy-description')
+    return {profile.scope: {'identity': profile.identity, 'profile': profile.as_dict()}
+            for profile in (actual, selected)}
 
 
 def admission_observation(ranker, call, *, expected_edition_id, selected_ordinal):
