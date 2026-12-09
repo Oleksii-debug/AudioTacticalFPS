@@ -61,10 +61,10 @@ class ContextGatewayTest(unittest.TestCase):
                 job_splitter({'schema': schema, 'profile': asdict(replace(p, model='other'))})
         # The same version /6 was also used by Qwen; provider/model must
         # continue to distinguish it from the historical Hy-MT3 policy.
-        from carr_library.assistant.translation_qwen import split_text
+        from carr_library.assistant.translation_qwen import identifier_split_text
         from carr_library.providers import QWEN_TRANSLATION_PROVIDER
         qwen = {'schema': HYMT_LEGACY_SCHEMA, 'profile': {'provider': QWEN_TRANSLATION_PROVIDER}}
-        self.assertIs(job_splitter(qwen), split_text)
+        self.assertIs(job_splitter(qwen), identifier_split_text)
 
     def test_source_only_checkpoint_approval_is_immutable(self):
         from copy import deepcopy

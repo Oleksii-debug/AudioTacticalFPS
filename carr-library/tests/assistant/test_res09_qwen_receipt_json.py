@@ -72,3 +72,107 @@ def test_valid_extensions_remain_compatible(extension):
 def test_malformed_or_oversized_response_has_validation_error(raw):
     with pytest.raises(ValueError):
         qwen.response(raw, operation='languages')
+
+
+@pytest.mark.parametrize('source,target,head,tail', [
+    ('en', 'uk', 'Keep', 'Збережіть'),
+    ('uk', 'en', 'Збережіть', 'Keep'),
+])
+@pytest.mark.parametrize('identifier', ['QX-17', 'A_B-09'])
+@pytest.mark.parametrize('embedding', [
+    'https://example.test/{}', 'folder/{}', '{}.pdf', '{}:detail',
+    '{}?x=1', 'https://example.test?{}', '{}#fragment', '@{}', '{}\u200d', '{}\u0301',
+    '{} / {}.pdf',
+])
+def test_standalone_qwen_identifier_cannot_be_replaced_by_embedded_match(
+        source, target, head, tail, identifier, embedding):
+    # The last case retains the total token count but moves one occurrence.
+    original = f'{head} {identifier}.'
+    if embedding.count('{}') == 2:
+        original = f'{head} {identifier} and {identifier}.'
+    translated = tail + ' ' + embedding.format(*([identifier] * embedding.count('{}')))
+    value = completion(source, target, original, translated)
+    with pytest.raises(ValueError, match='identifier'):
+        qwen.response(encoded(value), operation='text', text=original, source=source, target=target)
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original,translated', [
+    ('Keep QX-17.', 'Збережіть QX-17!'),
+    ('Keep QX-17: yes.', 'Збережіть QX-17: так.'),
+    ('Keep QX-17 and A_B-09.', 'Збережіть «A_B-09», «QX-17».'),
+    ('Keep `QX-17`.', 'Збережіть (QX-17).'),
+    ('Keep QX-17—yes.', 'Збережіть QX-17 — так.'),
+    ('Keep QX-17 and QX-17.', 'Збережіть QX-17; QX-17.'),
+    ('Keep folder/QX-17 and QX-17.', 'Збережіть QX-17 і folder/QX-17.'),
+    ('Keep folder/QX-17.', 'Збережіть folder/QX-17.'),
+    ('Keep QX-17\nA_B-09.', 'Збережіть A_B-09\tQX-17.'),
+    ('Keep QX-17?', 'Збережіть [QX-17].'),
+])
+def test_qwen_identifier_prose_delimiters_and_existing_embedded_context_remain_accepted(
+        source, target, original, translated):
+    if source == 'uk':
+        original, translated = translated, original
+    value = completion(source, target, original, translated)
+    assert qwen.response(encoded(value), operation='text', text=original, source=source, target=target) == {
+        'text': translated, 'detected_source': None}
+
+
+def admit(source, target, original, translated):
+    value = completion(source, target, original, translated)
+    return qwen.response(encoded(value), operation='text', text=original, source=source, target=target)
+
+DIRECTIONS = [('en', 'uk', 'Read ', 'Прочитайте '), ('uk', 'en', 'Прочитайте ', 'Read ')]
+URL = 'https://example.org/docs?a=42&lang=en#part'
+
+
+@pytest.mark.parametrize('source,target,src,dst', DIRECTIONS)
+@pytest.mark.parametrize('bad', ['', 'https://other.example/docs?a=42&lang=en#part',
+    'http://example.org/docs?a=42&lang=en#part', 'https://example.org/other?a=42&lang=en#part',
+    'https://example.org/docs?a=43&lang=en#part', 'https://example.org/docs?a=42&lang=uk#part',
+    'https://example.org/docs?a=42&lang=en#other', URL + '/extra', URL + '\u200b',
+    URL + 'ї', URL + '\\extra', URL + "'suffix", URL + ' ' + URL, 'prefix' + URL])
+def test_changed_dropped_duplicated_or_embedded_url_rejected(source, target, src, dst, bad):
+    with pytest.raises(ValueError, match='URL'):
+        admit(source, target, src + URL + '.', dst + bad + '.')
+
+
+@pytest.mark.parametrize('source,target,src,dst', DIRECTIONS)
+def test_invented_url_rejected(source, target, src, dst):
+    with pytest.raises(ValueError, match='URL'):
+        admit(source, target, src + '42.', dst + '42. ' + URL)
+
+
+@pytest.mark.parametrize('source,target,src,dst', DIRECTIONS)
+def test_exact_url_multiplicity_rejected(source, target, src, dst):
+    with pytest.raises(ValueError, match='URL'):
+        admit(source, target, src + URL + ' ' + URL, dst + URL)
+
+
+@pytest.mark.parametrize('source,target,src,dst', DIRECTIONS)
+@pytest.mark.parametrize('before,after', [(URL + '.', URL + '!'), ('(' + URL + ').', '«' + URL + '»'),
+    ('https://example.org/x(foo).', '(https://example.org/x(foo)).'),
+    ('https://[::1]:8080/x.', '«https://[::1]:8080/x»'),
+    ('<https://example.org/a.>', '<https://example.org/a.>'),
+    ('"https://example.org/a?"', '«https://example.org/a?»'),
+    ('https://example.org/їжак', 'https://example.org/їжак'),
+    ('HTTPS://example.org/A%20B', 'HTTPS://example.org/A%20B'),
+    ("'https://example.org/a?'", '«https://example.org/a?»'),
+    ('`https://example.org/a.`', '<https://example.org/a.>'),
+    (URL + ' http://example.net/', 'http://example.net/ ' + URL),
+    (URL + ' ' + URL, URL + ' ' + URL), ('42.', '42!')])
+def test_exact_urls_accept_prose_punctuation_order_and_unicode(source, target, src, dst, before, after):
+    translated = dst + after
+    assert admit(source, target, src + before, translated) == {'text': translated, 'detected_source': None}
+
+
+@pytest.mark.parametrize('source,target,src,dst', DIRECTIONS)
+@pytest.mark.parametrize('before,after', [('<https://example.org/a.>', '<https://example.org/a>'),
+    ('"https://example.org/a?"', '«https://example.org/a»'),
+    ('https://example.org/x(foo)', 'https://example.org/x(foo'),
+    ('https://example.org/A%20B', 'https://example.org/A%20b'),
+    ('`https://example.org/a.`', '`https://example.org/a`'),
+    ("'https://example.org/a?'", "'https://example.org/a'")])
+def test_exact_url_internal_punctuation_and_percent_encoding(source, target, src, dst, before, after):
+    with pytest.raises(ValueError, match='URL'):
+        admit(source, target, src + before, dst + after)
