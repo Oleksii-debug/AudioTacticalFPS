@@ -209,3 +209,161 @@ def test_retirement_refuses_incomplete_native_lifetime(probe, fault):
         if fault != 'hwnd_still_live':
             observed['hwnd_live'] = False
         next(driver)
+
+
+def test_added_stages_preserve_the_exact_original_remaining_budget(probe):
+    now = [1000.0]
+    budget = probe.JourneyBudget(lambda: now[0])
+    now[0] += 42
+    budget.begin('preferences')
+    assert budget.remaining == 123
+    now[0] += 164
+    result = budget.finish('preferences')
+    assert result == {'seconds': 164, 'limit_seconds': 165, 'original_remaining_seconds': 123}
+    assert budget.original_remaining() == 123
+    now[0] += 3
+    budget.begin('merge')
+    now[0] += 165
+    assert budget.finish('merge')['original_remaining_seconds'] == 120
+    now[0] += 10
+    assert budget.original_remaining() == 110
+
+
+@pytest.mark.parametrize('fault', ['overrun', 'backwards', 'wrong_stage', 'overlap',
+                                  'duplicate', 'unknown', 'original_expired'])
+def test_stage_budget_refuses_incomplete_or_extended_lifetime(probe, fault):
+    now = [1000.0]
+    budget = probe.JourneyBudget(lambda: now[0])
+    with pytest.raises(AssertionError):
+        if fault == 'original_expired':
+            now[0] += 165
+            budget.begin('preferences')
+        elif fault == 'unknown':
+            budget.begin('undeclared')
+        else:
+            budget.begin('preferences')
+            if fault == 'overrun':
+                now[0] += 165.001
+            elif fault == 'backwards':
+                now[0] -= 0.001
+            elif fault == 'overlap':
+                budget.begin('merge')
+            budget.finish('merge' if fault == 'wrong_stage' else 'preferences')
+            if fault == 'duplicate':
+                budget.begin('preferences')
+
+
+def failure_handler(probe, tmp_path, fault):
+    """Execute the actual nested failure boundary with controlled wx errors."""
+    import ast
+    import os
+    from copy import deepcopy
+    source = Path(probe.__file__).read_text(encoding='utf-8')
+    tree = ast.parse(source)
+    main = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'main')
+    fail = next(node for node in main.body if isinstance(node, ast.Try))
+    fail = next(node for node in fail.body if isinstance(node, ast.FunctionDef) and node.name == 'fail')
+    phases, guards = [], []
+
+    def observe(name):
+        phases.append(name)
+        if fault == name:
+            raise RuntimeError('Synthetic retirement failure: ' + name)
+
+    class Guard:
+        def __init__(self, seconds, callback, args=()):
+            self.seconds, self.callback, self.args = seconds, callback, args
+            self.daemon = False
+            guards.append(self)
+        def start(self):
+            observe('watchdog_started')
+
+    class Dialog:
+        def IsModal(self):
+            return True
+        def EndModal(self, value):
+            observe('end_modal')
+
+    def foreground():
+        observe('foreground')
+        return 17
+
+    def main_loop():
+        observe('get_main_loop')
+        return SimpleNamespace(ScheduleExit=lambda: observe('schedule_exit'))
+
+    state = {'reader': SimpleNamespace(close=lambda **kwargs: observe('reader_closed'))}
+    report = {'status': 'FAIL', 'failures': []}
+    timers = [SimpleNamespace(Stop=lambda: observe('timer_stopped'))]
+    namespace = dict(vars(probe), Timer=Guard)
+    factory = ast.parse('''
+def factory(state, report, timers, native, support, simulator, wx, gui, output):
+    failure_guard = None
+    return fail
+''').body[0]
+    factory.body.insert(1, deepcopy(fail))
+    exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])),
+                 str(probe.__file__), 'exec'), namespace)
+    handler = namespace['factory'](state, report, timers,
+        SimpleNamespace(GetForegroundWindow=foreground),
+        SimpleNamespace(window_pid=lambda *args: os.getpid()),
+        SimpleNamespace(Char=lambda *args: observe('escape')),
+        SimpleNamespace(Dialog=Dialog, GetTopLevelWindows=lambda: [Dialog()], WXK_ESCAPE=27, ID_CANCEL=2),
+        SimpleNamespace(GetMainLoop=main_loop), tmp_path)
+    return handler, report, phases, guards
+
+
+@pytest.mark.parametrize('fault', ['end_modal', 'reader_closed', 'timer_stopped',
+                                  'foreground', 'escape', 'schedule_exit', 'get_main_loop'])
+def test_native_failure_keeps_independent_nonzero_retirement_when_cleanup_raises(probe, tmp_path, fault):
+    fail, report, phases, guards = failure_handler(probe, tmp_path, fault)
+    fail('Original acceptance failure')
+    assert len(guards) == 1 and guards[0].seconds == 5.0 and guards[0].daemon is True
+    assert phases[0] == 'watchdog_started'
+    assert 'get_main_loop' in phases
+    if fault != 'get_main_loop':
+        assert 'schedule_exit' in phases
+    assert report['status'] == 'FAIL' and report['failures'][0] == 'Original acceptance failure'
+    assert any('Synthetic retirement failure' in item for item in report['failures'][1:])
+    fail('Repeated cleanup failure')
+    assert len(guards) == 1
+
+
+@pytest.mark.parametrize('write_fails', [False, True])
+def test_hard_failure_retirement_cannot_be_prevented_by_receipt_failure(probe, tmp_path, monkeypatch, write_fails):
+    exits = []
+    monkeypatch.setattr(probe.os, '_exit', exits.append)
+    report = {'status': 'PASS', 'failures': ['Original acceptance failure']}
+    if write_fails:
+        def broken_write(*args, **kwargs):
+            raise OSError('Synthetic receipt failure')
+        monkeypatch.setattr(Path, 'write_text', broken_write)
+        with pytest.raises(OSError, match='Synthetic receipt failure'):
+            probe.failed_retirement_exit(report, tmp_path)
+    else:
+        probe.failed_retirement_exit(report, tmp_path)
+        saved = json.loads((tmp_path / 'result.json').read_text(encoding='utf-8'))
+        assert saved['status'] == 'FAIL' and saved['failures'][0] == 'Original acceptance failure'
+    assert exits == [1] and report['status'] == 'FAIL'
+
+
+def test_unavailable_failure_watchdog_exits_nonzero_immediately(probe, tmp_path, monkeypatch):
+    exits = []
+    monkeypatch.setattr(probe.os, '_exit', exits.append)
+    fail, report, phases, guards = failure_handler(probe, tmp_path, 'watchdog_started')
+    fail('Original acceptance failure')
+    assert exits == [1] and phases == ['watchdog_started']
+    assert report['status'] == 'FAIL' and report['failures'][0] == 'Original acceptance failure'
+
+
+def test_failed_retirement_exit_survives_broken_console(probe, tmp_path, monkeypatch):
+    exits = []
+    monkeypatch.setattr(probe.os, '_exit', exits.append)
+    def broken_console(*args, **kwargs):
+        raise OSError('Synthetic console failure')
+    monkeypatch.setattr(probe, 'print', broken_console, raising=False)
+    report = {'status': 'PASS', 'failures': ['Original acceptance failure']}
+    with pytest.raises(OSError, match='Synthetic console failure'):
+        probe.failed_retirement_exit(report, tmp_path)
+    assert exits == [1] and report['status'] == 'FAIL'
+    assert json.loads((tmp_path / 'result.json').read_text())['status'] == 'FAIL'
