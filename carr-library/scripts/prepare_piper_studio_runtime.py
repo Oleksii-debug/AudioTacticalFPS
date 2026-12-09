@@ -68,8 +68,17 @@ def carrier_pack(language):
     if language == 'uk':
         return ASSETS, EXTRA, REVISION, 'rhasspy/uk_UA-ukrainian_tts-medium', 'CC0-1.0', 'uk-UA', 'Ukrainian public three-speaker model', [0, 1, 2], '* License: CC0'
     if language == 'en':
-        return {**ASSETS, **EN_ASSETS}, EN_EXTRA, EN_REVISION, 'rhasspy/en_US-ljspeech-medium', 'MIT', 'en-US', 'English public single-speaker model', [0], '* License: public domain'
+        return {**ASSETS, **EN_ASSETS}, EN_EXTRA, EN_REVISION, 'rhasspy/en_US-ljspeech-medium', 'MIT', 'en-US', 'English public single-speaker model', None, '* License: public domain'
     raise ValueError('Choose a reviewed public Piper carrier language.')
+
+
+def carrier_settings(executable, extra, locale, voice_name, speaker_ids):
+    settings = {'executable': executable, 'model': extra[0], 'config': extra[1],
+                'language': locale, 'name': voice_name, 'cli': 'standalone'}
+    # PiperEngine's speaker_ids contract applies only to multi-speaker models.
+    if speaker_ids is not None:
+        settings['speaker_ids'] = speaker_ids
+    return settings
 
 
 MAX_EXPANDED = 512 * 1024**2
@@ -201,9 +210,7 @@ def main(argv=None):
     manifest = {'schema_version': 1, 'engine': 'piper', 'model_id': model_id,
         'revision': revision, 'license': license_id, 'license_accepted': True,
         'trusted_weights': True, 'files': files,
-        'settings': {'executable': executable, 'model': extra[0], 'config': extra[1],
-            'language': locale, 'name': voice_name,
-            'speaker_ids': speaker_ids, 'cli': 'standalone'}}
+        'settings': carrier_settings(executable, extra, locale, voice_name, speaker_ids)}
     manifest_path = target / 'manifest.json'
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n',
                              encoding='utf-8', newline='\n')

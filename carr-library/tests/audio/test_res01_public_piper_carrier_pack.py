@@ -25,13 +25,22 @@ class CarrierPackTests(unittest.TestCase):
         assets, extra, revision, model, license_id, locale, _, speakers, marker = probe.carrier_pack('en')
         self.assertEqual(revision, '0c9c5d340496a47205a799eb046aab69334a88e9')
         self.assertEqual((model, license_id, locale, speakers, marker),
-            ('rhasspy/en_US-ljspeech-medium', 'MIT', 'en-US', [0], '* License: public domain'))
+            ('rhasspy/en_US-ljspeech-medium', 'MIT', 'en-US', None, '* License: public domain'))
         self.assertEqual([assets[x][0] for x in extra[:3]], [63531379, 4972, 517])
         self.assertEqual(assets[extra[0]][1], '6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22')
         self.assertEqual(assets[extra[1]][1], '141d612cc0a95ed7efc1ca936b845c2364967f2e9217c5dbfcf69fc4d6c65860')
         self.assertEqual(assets[extra[2]][1], 'fbee1529c89d36b3fe76d7e9f3f832dce17f44900a52d76a9bda735654766b4d')
         self.assertEqual(assets['piper_windows_amd64.zip'], probe.ASSETS['piper_windows_amd64.zip'])
         self.assertNotEqual(assets['MODEL_CARD'], probe.ASSETS['MODEL_CARD'])
+
+    def test_manifest_distinguishes_single_and_multi_speaker(self):
+        for language in ('en', 'uk'):
+            _, extra, _, _, _, locale, name, speakers, _ = probe.carrier_pack(language)
+            settings = probe.carrier_settings('piper.exe', extra, locale, name, speakers)
+            if language == 'en':
+                self.assertNotIn('speaker_ids', settings)
+            else:
+                self.assertEqual(settings['speaker_ids'], [0, 1, 2])
 
     def test_no_english_download_or_output_without_explicit_terms(self):
         with tempfile.TemporaryDirectory() as root:
