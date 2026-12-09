@@ -1,0 +1,83 @@
+{
+  "schema": "res12-retained-completegraph-receipt-index/1",
+  "status": "DONE",
+  "scope": "Four genuine saved graphs; eight actual Windows/Linux interrupted-restore/readback cases and exact frozen comparison. Separate from final candidate election.",
+  "production_source_tree": "73cbe40e7350e6a367efdd2d41273ecd6f84c6c2",
+  "original": {
+    "head": "19af54795b964e31cce5337248550e41f63af11c",
+    "run": 48317896528,
+    "job": 148352164246,
+    "overall_result": "FAIL",
+    "model_receipts": "COMPLETED",
+    "failure": "Later replay guard refused ordinary source-PDF rendering",
+    "artifact": 16296090208,
+    "bytes": 36087827,
+    "sha256": "a113c710ce94f1624bb5c90f81886aff82ee4837354079125664148fedbfb422",
+    "files": 602,
+    "expanded_bytes": 60976334
+  },
+  "replay": {
+    "head": "e9cc5cf1d0fd50028b28527d751bd7e6f602d333",
+    "run": 48328006524,
+    "overall_result": "FAIL",
+    "os_cases": 8,
+    "os_cases_result": "PASS",
+    "failure": "Subsequent comparison of generated intake JSON used CRLF versus LF",
+    "windows": {
+      "job": 148388322224,
+      "artifact": 16297467061,
+      "bytes": 35415,
+      "sha256": "cfaed3e2f8c88c9cadcc835439132c2c5ffa2074bb94d060910013f4c32c8a54",
+      "cases": 4,
+      "status": "PASS"
+    },
+    "linux": {
+      "job": 148388321921,
+      "artifact": 16297242816,
+      "bytes": 36112,
+      "sha256": "d30132c2cfbbcb2afbfaef87ea5f4b4175e74aacc8bddaa45aeed6efee60fea1",
+      "cases": 4,
+      "status": "PASS"
+    }
+  },
+  "comparison": {
+    "head": "9e0b779ecc2085f812cb68f48b0323cce347cc16",
+    "run": 48329600908,
+    "job": 148394075999,
+    "status": "SUCCESS",
+    "artifact": 16298840321,
+    "bytes": 4225,
+    "sha256": "6135c3eb63153c4101fca69fd219cfe856934d527dc919fe0345a2fe556f62ce",
+    "original_extracted_file": "comparison.json",
+    "canonical_intake_sha256": "5cc9e37bc995fe41f07b55a9d518741b978d8dafe9069dcfb77bf580ec25617b",
+    "comparator_blob": "6a8203e6bf1cd3df9c944a9ce756c88637906627"
+  },
+  "additional_final_verification": {
+    "file": "final-verification-guard.json",
+    "scope": "Four canonical verify_backup calls only",
+    "python": "3.12.16",
+    "status": "PASS",
+    "repeated_restore": false,
+    "repeated_inference": false
+  },
+  "historical_asr": {
+    "job": "491859a552d243688b54f5c6e696efa3",
+    "source": "640b0d7c30dbd33ead7c583a6c2b2ae923225bbc",
+    "files": 20,
+    "bytes": 775309,
+    "inputs": 3,
+    "outputs": 12,
+    "completion_sha256": "5adeffc125132efdcbfe0aa3a74e0288d4844ab57d6f3b647f46e451d1d714ad",
+    "fixture_sha256": "0f21293b0ffba6e54be8edaa72216e6f383bd3bc3af0491405992fa0a184de31",
+    "historical": true,
+    "runtime_current_verified": false
+  },
+  "fresh_inference": "NOT_RUN",
+  "human_listening": "NOT_RUN",
+  "linguistic_quality": "NOT_REVIEWED",
+  "physical_power_cut": "NOT_RUN",
+  "application_installation": "NOT_RUN",
+  "new_candidate_election": "NOT_PERFORMED",
+  "original_failures_preserved": true,
+  "original_source_receipts_rewritten": false
+}
