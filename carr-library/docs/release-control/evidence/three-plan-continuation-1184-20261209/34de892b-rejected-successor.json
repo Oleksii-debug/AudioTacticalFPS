@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "source": "34de892ba2b64fadf38eddae658768896d7fe60f",
+  "parent": "2de37511b2a5516031df55eef341e7e8ad292218",
+  "verdict": "REJECTED_WRONG_NATIVE_WINDOW",
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_nvda_reader_smoke.py",
+      "blob": "ff07cf916d2a0ac42708de2c114cd824e51a21d1",
+      "additions": 7,
+      "deletions": 3
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+      "blob": "cb13afed3e91423ba58699d92a0c7fcb101bf527",
+      "additions": 19,
+      "deletions": 13
+    }
+  ],
+  "finding": "WM_CLOSE is sent to the unchanged wxWindowClassNR compatibility message window. The actual pinned gui.MainFrame EVT_CLOSE route belongs to wxWindowNR; the test explicitly asserts the wrong class and does not qualify native window identity.",
+  "preserved": [
+    "Owned PID equality",
+    "Reject missing or foreign HWND",
+    "15-second graceful wait",
+    "10-second owned failed-cleanup wait",
+    "Strict normal exit0",
+    "Nonzero exit_code now preserved before assertion"
+  ],
+  "dispatcher": "Unchanged: process.wait still executes on the calling thread.",
+  "tests": "Not rerun: the candidate is source-rejected and the changed mock assertion mirrors the incorrect window class.",
+  "native": {
+    "run": 48419413910,
+    "job": 148716277791,
+    "status": "queued",
+    "conclusion": null,
+    "claim": "No native result available at review"
+  },
+  "owner_rejection_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3737#issuecomment-7567812807",
+  "independent_finding_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3737#issuecomment-7567661836",
+  "pinned_source_commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+  "sources": [
+    "https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/winAPI/messageWindow.py",
+    "https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/gui/__init__.py"
+  ],
+  "next_published_source": "d1d2495ae6785f5ec23486475065380660afd37e",
+  "actions": "Read and local review only; no rerun, cancellation or GitHub mutation."
+}

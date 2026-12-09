@@ -1,0 +1,293 @@
+{
+  "schema": "resonance-original-plans-completion-map/1",
+  "control_ref": "resonance/release-control-v1",
+  "control_sha": "9d27db2ad38a0dbe3793e9c191ec2afc38656bec",
+  "checked_at_utc": "2026-12-09T22:18:59Z",
+  "source_paths": [
+    "carr-library/docs/release-control/PLAN.md",
+    "carr-library/docs/release-control/GATES.json",
+    "carr-library/docs/release-control/RELEASE.json",
+    "carr-library/docs/release-control/state/DNN.json"
+  ],
+  "elected_candidate": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+  "accepted_directions": [
+    3,
+    11,
+    14,
+    15
+  ],
+  "routes": {
+    "script_to_restored_scene": "DONE",
+    "document_to_restored_citation": "DONE"
+  },
+  "later_control_observation": {
+    "sha": "34446bc17bf45fe3678da7dc6ae58128d5d8a0fc",
+    "ahead": 3,
+    "behind": 0,
+    "changed_state_files": [
+      "D07.json",
+      "D13.json",
+      "D16.json"
+    ],
+    "selected_plan_status_changes": false,
+    "note": "Read D13/D16 successor; only bounded evidence/carry additions, no new CEU or whole-plan promotion. PLAN/GATES/RELEASE and remaining selected states unchanged."
+  },
+  "plans": [
+    {
+      "plan": 2,
+      "name": "Виробництво",
+      "status": "IN_PROGRESS",
+      "status_basis": "derived: mandatory CEU remain open",
+      "ceu_done": 4,
+      "ceu_total": 6,
+      "sequential_sections": [
+        {
+          "direction": 3,
+          "name": "Аудіокниги й постановки",
+          "ceu": {
+            "D03-A": "DONE",
+            "D03-B": "DONE",
+            "D03-C": "DONE"
+          },
+          "recorded_in_release_accepted_directions": true
+        },
+        {
+          "direction": 4,
+          "name": "Студія й запис",
+          "ceu": {
+            "D04-A": "DONE",
+            "D04-B": "BLOCKED",
+            "D04-C": "BLOCKED"
+          },
+          "recorded_in_release_accepted_directions": false
+        }
+      ],
+      "remaining": [
+        {
+          "id": "D04-B",
+          "state_status": "BLOCKED",
+          "gate": "Нативний Windows-маршрут запису/відтворення на підтриманих пристроях, редагування, багатодоріжковий мікс і експорт; фактичні виміри.",
+          "missing": "No authorized connected physical Windows microphone/output and monitoring operator available in this source-only environment; automated synthetic peers are not evidence of physical device operation.",
+          "next_action": "На дозволеному фізичному Windows-профілі спільного кандидата записати дозволений тестовий вхід, pause/resume, monitoring, edit/mix/export, відтворити на підтриманому виході; зафіксувати frames і levels."
+        },
+        {
+          "id": "D04-C",
+          "state_status": "BLOCKED",
+          "gate": "Реальний комплексний запис і монтаж з клавіатури/NVDA, повторне відкриття, Stop/Resume, збереження проєкту й перевірка якості/пристроїв.",
+          "missing": "Physical microphone, monitoring/playback, complete keyboard/NVDA recording and mixing workflow and independent listening require authorized physical hardware/operator and common candidate. Bilingual save successor integrated; COM 0x8001010d still observed.",
+          "next_action": "У тій самій фізичній сесії виконати повний запис/монтаж клавіатурою й NVDA, Stop/Resume, save/reopen, monitoring і незалежну оцінку якості."
+        }
+      ]
+    },
+    {
+      "plan": 4,
+      "name": "Керування",
+      "status": "IN_PROGRESS",
+      "status_basis": "derived: mandatory CEU remain open",
+      "ceu_done": 6,
+      "ceu_total": 9,
+      "sequential_sections": [
+        {
+          "direction": 2,
+          "name": "Читалка",
+          "ceu": {
+            "D02-A": "DONE",
+            "D02-B": "DONE",
+            "D02-C": "BLOCKED"
+          },
+          "recorded_in_release_accepted_directions": false
+        },
+        {
+          "direction": 8,
+          "name": "Плеєр і конвертер",
+          "ceu": {
+            "D08-A": "DONE",
+            "D08-B": "DONE",
+            "D08-C": "BLOCKED"
+          },
+          "recorded_in_release_accepted_directions": false
+        },
+        {
+          "direction": 16,
+          "name": "Доступність",
+          "ceu": {
+            "D16-A": "DONE",
+            "D16-B": "BLOCKED",
+            "D16-C": "DONE"
+          },
+          "recorded_in_release_accepted_directions": false
+        }
+      ],
+      "remaining": [
+        {
+          "id": "D02-C",
+          "state_status": "BLOCKED",
+          "gate": "Наскрізне користування читалкою з клавіатури й NVDA на спільному кандидатові, реальна вимова на незалежних змішаних текстах, задекларовані обмеження.",
+          "missing": "Independent pronunciation on mixed texts and common-candidate manual Windows/NVDA acceptance remain absent. Complete actual player and current source-reader NVDA route now PASS; prior Pause/seek/restore failure resolved.",
+          "next_action": "Незалежна перевірка вимови змішаних текстів і ручного клавіатурного/NVDA маршруту на спільному кандидатові; повторювати лише матеріально змінені reader/runtime залежності."
+        },
+        {
+          "id": "D08-C",
+          "state_status": "BLOCKED",
+          "gate": "Спільний кандидат: повний маршрут імпорт → відтворення → конвертація → повторне відкриття/відновлення, фізичний звук і NVDA.",
+          "missing": "Actual physical sound and human/manual NVDA/keyboard on authorized Windows remain NOT_RUN; native source file picker succeeded in both locales but #3737 failed at delayed Inspect speech and NVDA shutdown. Export and successor qualification pending; preset/saved-job manual selection and common candidate carry remain unqualified.",
+          "next_action": "Спершу діагностувати первинний FAIL актуального #3737 successor, потім завершити імпорт/відтворення/конвертацію/reopen/restore на сумісному кандидатові, фізичний звук і ручний NVDA."
+        },
+        {
+          "id": "D16-B",
+          "state_status": "BLOCKED",
+          "gate": "Фактичний Windows/NVDA зі звуком і перевіркою фокуса на погодженому кандидатові, усі основні сценарії та фізична клавіатура там, де вимагається.",
+          "missing": "Original V3-10 manual Windows11/NVDA with real keyboard/audio devices and all principal journeys on an agreed compatible candidate remain open. Actual virtual-output player scope is now integrated and accepted; do not repeat it without material changes.",
+          "next_action": "Перенести точний прийнятий native derivative audio scope з перевіркою залежностей; завершити ручні основні Windows11/NVDA маршрути, фізичну клавіатуру/аудіопристрої та незалежне прослуховування."
+        }
+      ]
+    },
+    {
+      "plan": 6,
+      "name": "Бібліотеки й дослідження",
+      "status": "IN_PROGRESS",
+      "status_basis": "RELEASE.original_plan_requirements",
+      "ceu_done": 8,
+      "ceu_total": 9,
+      "sequential_sections": [
+        {
+          "direction": 11,
+          "name": "Колекції й бібліотеки",
+          "ceu": {
+            "D11-A": "DONE",
+            "D11-B": "DONE",
+            "D11-C": "DONE"
+          },
+          "recorded_in_release_accepted_directions": true
+        },
+        {
+          "direction": 12,
+          "name": "Пошук",
+          "ceu": {
+            "D12-A": "DONE",
+            "D12-B": "IN_PROGRESS",
+            "D12-C": "DONE"
+          },
+          "recorded_in_release_accepted_directions": false
+        },
+        {
+          "direction": 13,
+          "name": "Дослідження",
+          "ceu": {
+            "D13-A": "DONE",
+            "D13-B": "DONE",
+            "D13-C": "DONE"
+          },
+          "recorded_in_release_accepted_directions": false
+        }
+      ],
+      "remaining": [
+        {
+          "id": "D12-B",
+          "state_status": "IN_PROGRESS",
+          "verification_status": "FAIL",
+          "gate": "Реальний погоджений MiniLM/локальний рушій на незалежному корпусі, вимір relevance/MRR/recall/precision/false positives, прийняті пороги.",
+          "missing": "Actual retrieval v3/v4 FPR 6/12, 5/12, 6/12, 10/12 exceeds 0.10. Original V3-08 actual70 has independent all-claim 51/70, 19 FAIL; fresh v7 2/10.",
+          "next_action": "У наявних #3652/#3668 завершити загальні concept-admission і cross-source sufficiency/coverage виправлення за попереднім development-протоколом; після source freeze провести незалежне приймання незмінних регресій і нового untouched корпусу; звести через #3702."
+        }
+      ],
+      "additional_original_requirements": [
+        "Пройти незалежну якість фактичних локальних відповідей/резюме V3-08; самі 9 CEU цього не замінюють.",
+        "Закінчити наявну сумісну композицію #3702 і прийняти D11/D12/D13 разом на обраному кандидатові, зберігши прийняті Plan7/D03 і два наскрізні маршрути."
+      ],
+      "active_prs": [
+        3652,
+        3668,
+        3702
+      ],
+      "original_remaining_empty": false
+    },
+    {
+      "plan": 7,
+      "name": "Дані й опційні API",
+      "status": "DONE",
+      "status_basis": "RELEASE.original_plan_requirements",
+      "ceu_done": 6,
+      "ceu_total": 6,
+      "sequential_sections": [
+        {
+          "direction": 14,
+          "name": "Опційні зовнішні API",
+          "ceu": {
+            "D14-A": "DONE",
+            "D14-B": "DONE",
+            "D14-C": "DONE"
+          },
+          "recorded_in_release_accepted_directions": true
+        },
+        {
+          "direction": 15,
+          "name": "Збереження й відновлення",
+          "ceu": {
+            "D15-A": "DONE",
+            "D15-B": "DONE",
+            "D15-C": "DONE"
+          },
+          "recorded_in_release_accepted_directions": true
+        }
+      ],
+      "remaining": [],
+      "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+      "original_remaining_empty": true,
+      "scope": "13 початкових груп, 35 clauses: 33 implementation clauses ACCEPTED; V3-06.07/V3-11.18 CONDITIONAL_NOT_RUN; mandatory remaining empty."
+    }
+  ],
+  "material_updates_without_new_ceu": [
+    {
+      "scope": "D16-B bounded live/restored derivative audio",
+      "status": "DONE_COMPONENT",
+      "source_sha": "40e22b3b05b0c052b76d247ad00a6c00f8808cd5",
+      "run": 48413918015,
+      "summary": "EN/UK each 237 actual native checks and 479 source tests PASS; four live/restored PCM phases verified. Physical/manual gate remains BLOCKED; CI-only #3743 DO NOT MERGE."
+    },
+    {
+      "scope": "D03-C/D04-A/D16-A bounded book/modal correction",
+      "status": "DONE_COMPONENT",
+      "pr": 3734,
+      "run": 48406877667,
+      "merge_sha": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+      "summary": "Seven modules/277 PASS per OS; existing CEU preserved, no whole Plan2 promotion."
+    },
+    {
+      "scope": "D13-A bibliography/source fidelity",
+      "status": "DONE_COMPONENT",
+      "pr": 3744,
+      "run": 48415257904,
+      "merge_sha": "cd0d379e506e41ad80d7e224f9262c9655ae1a45",
+      "summary": "Exact primary source and integration evidence accepted; independent retrieval/answers remain FAIL."
+    }
+  ],
+  "live_observation_newer_than_state": {
+    "pr": 3737,
+    "head_sha": "2de37511b2a5516031df55eef341e7e8ad292218",
+    "run": 48416229171,
+    "status": "completed",
+    "conclusion": "failure",
+    "updated_utc": "2026-12-09T22:11:19Z",
+    "note": "D08-C still points to an older pending run; do not infer PASS from pending text."
+  },
+  "path_to_three_original_plans": {
+    "already_done": [
+      7
+    ],
+    "feasible_routes": [
+      "Plan7 + Plan6 after genuine quality acceptance + either Plan2 or Plan4 after physical/manual acceptance.",
+      "Plan7 + Plan2 + Plan4 if one authorized physical Windows/NVDA session completes all their remaining gates on a compatible candidate."
+    ],
+    "external_prerequisite": "Authorized Windows11 development/native environment on the compatible candidate, real microphone/output devices and a physical keyboard/NVDA/hearing/pronunciation operator or reviewer. Availability is not confirmed by current evidence.",
+    "unattended_limit": "This tool session cannot truthfully supply physical/manual assessment. Synthetic CI or a virtual endpoint cannot substitute for the recorded mandatory gates.",
+    "scope_unchanged": true
+  },
+  "mutations_performed": false,
+  "limits": [
+    "No source tests or model campaigns executed for this map.",
+    "No GitHub state or code modifications.",
+    "Component DONE entries are not counted as new CEU or whole plans.",
+    "This is a current map of original plans, not a replacement plan."
+  ]
+}

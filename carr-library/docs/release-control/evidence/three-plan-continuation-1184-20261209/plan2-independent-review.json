@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "reviewed_utc": "2026-12-09T21:53:02.688121+00:00",
+  "verdict": "ACCEPT_SCOPED_SOURCE_AND_EXACT_RECEIVING",
+  "scope": "PR #3734 bounded exact book splitting, review cancellation and Studio marker/publication modal settlement",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3734",
+  "qualified_sha": "a6ec7181780cc489ab84cf5c359cc2e269e43ab7",
+  "qualified_base": "4c343a11c6f58a41ec6dd8eda68230e550b5abba",
+  "receiver_before_merge": "08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1",
+  "merged_sha": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+  "merged_tree": "0172da8cc7b2f5d94e7520e2d6a327a0aca17118",
+  "merge_parents": [
+    "08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1",
+    "a6ec7181780cc489ab84cf5c359cc2e269e43ab7"
+  ],
+  "independent_merge_preview_tree": "0172da8cc7b2f5d94e7520e2d6a327a0aca17118",
+  "preview_matches_actual_entire_merge_tree": true,
+  "merge_performed_by_this_agent": false,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48406877667",
+  "run_status": "completed",
+  "run_conclusion": "success",
+  "source_runs": {
+    "windows": {
+      "job_id": 148671457774,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48406877667/job/148671457774",
+      "raw_decoded_log_sha256": "04001dfae1590c369ab04a9bbe18809968a0c1efb4a4ef91fd454088ec2d780f",
+      "raw_log_json": "/workspace/scratch/1184bf40204f/plan2-review-data/windows-job.raw.json",
+      "normalized_log_sha256": "35678918ad089cd72964e36294dbe14c21080335ae9753f8dd3f45c40d5ae490",
+      "suites": [
+        {
+          "module": "tests/audio/test_res03_book_split_linear.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.64
+        },
+        {
+          "module": "tests/audio/test_res03_book_store_cancel.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 2.5
+        },
+        {
+          "module": "tests/audio/test_book_plans.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 9.64
+        },
+        {
+          "module": "tests/ui/test_res13_marker_publication.py",
+          "passed": 141,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.69
+        },
+        {
+          "module": "tests/test_res13_publication_dialog.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.94
+        },
+        {
+          "module": "tests/ui/test_audio_publication.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.52
+        },
+        {
+          "module": "tests/audio/test_book_batch.py",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 483.66
+        }
+      ],
+      "total_passed": 277,
+      "failures": 0,
+      "skipped_tests": 0,
+      "workflow_os_inapplicable_step_skips_are_not_test_skips": true
+    },
+    "linux": {
+      "job_id": 148671458477,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48406877667/job/148671458477",
+      "raw_decoded_log_sha256": "a35ca84d751443a284c339fabe46dd7f64721396e757a3e119643b7c66a02142",
+      "raw_log_json": "/workspace/scratch/1184bf40204f/plan2-review-data/linux-job.raw.json",
+      "normalized_log_sha256": "b27d7a81542e4f313d228db6d861726b4347fea0baa44e15207e68a1a4dd06ee",
+      "suites": [
+        {
+          "module": "tests/audio/test_res03_book_split_linear.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.95
+        },
+        {
+          "module": "tests/audio/test_res03_book_store_cancel.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.98
+        },
+        {
+          "module": "tests/audio/test_book_plans.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.39
+        },
+        {
+          "module": "tests/ui/test_res13_marker_publication.py",
+          "passed": 141,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.55
+        },
+        {
+          "module": "tests/test_res13_publication_dialog.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.38
+        },
+        {
+          "module": "tests/ui/test_audio_publication.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.65
+        },
+        {
+          "module": "tests/audio/test_book_batch.py",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 46.9
+        }
+      ],
+      "total_passed": 277,
+      "failures": 0,
+      "skipped_tests": 0,
+      "workflow_os_inapplicable_step_skips_are_not_test_skips": true
+    }
+  },
+  "changed_path_count": 9,
+  "changed_blobs_identical_after_merge": [
+    {
+      "path": ".github/workflows/res04-receiver-book-modal-authority.yml",
+      "qualified_blob": "6ce085f2b9d08e3994403e83273589608056d905",
+      "merged_blob": "6ce085f2b9d08e3994403e83273589608056d905",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_plan.py",
+      "qualified_blob": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+      "merged_blob": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_store.py",
+      "qualified_blob": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+      "merged_blob": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_markers.py",
+      "qualified_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+      "merged_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_publication.py",
+      "qualified_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+      "merged_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+      "identical": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_book_split_linear.py",
+      "qualified_blob": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20",
+      "merged_blob": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20",
+      "identical": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_book_store_cancel.py",
+      "qualified_blob": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70",
+      "merged_blob": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70",
+      "identical": true
+    },
+    {
+      "path": "carr-library/tests/test_res13_publication_dialog.py",
+      "qualified_blob": "17914cd052f88e25ceba26436f296be042979d48",
+      "merged_blob": "17914cd052f88e25ceba26436f296be042979d48",
+      "identical": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_marker_publication.py",
+      "qualified_blob": "fb82b995357181913267f62e4d96193f4c2d19d1",
+      "merged_blob": "fb82b995357181913267f62e4d96193f4c2d19d1",
+      "identical": true
+    }
+  ],
+  "preserved_existing_test_functions": [
+    {
+      "path": "carr-library/tests/audio/test_res03_book_split_linear.py",
+      "new_module": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_book_store_cancel.py",
+      "old_test_functions": 10,
+      "new_test_functions": 11,
+      "removed": [],
+      "changed_old_test_bodies": []
+    },
+    {
+      "path": "carr-library/tests/test_res13_publication_dialog.py",
+      "old_test_functions": 6,
+      "new_test_functions": 9,
+      "removed": [],
+      "changed_old_test_bodies": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_marker_publication.py",
+      "old_test_functions": 18,
+      "new_test_functions": 30,
+      "removed": [],
+      "changed_old_test_bodies": []
+    }
+  ],
+  "source_review_findings": [],
+  "review_notes": [
+    "Blank-line tokenizer uses atomic CRLF/CR/LF units, preserving single CRLF as a single newline; whitespace prefixes are scanned once without discarding original offsets or text.",
+    "Review inventory, retained-load, directory-sync and per-stat cancellation checks preserve cancellation before staging and keep already-published completion semantics unchanged.",
+    "Both modal implementations reject actions and callbacks while hidden even if native MSW IsModal remains true; settled state and finally destruction retain single-result and owned-dialog lifetime.",
+    "Existing test function ASTs in all three expanded modules are unchanged; publication fixture now models MSW hidden-before-modal-unwind rather than weakening runtime assertions.",
+    "Strict CI independently binds exact head, source/test trees, all seven modules and no test skips. Actual FFmpeg/FFprobe are admitted; Windows archive size/hash and native validation remain required.",
+    "Actual merged whole tree exactly equals independently constructed noncommitting merge of receiver 08c and qualified a6e; all nine changed paths retain qualified blobs."
+  ],
+  "independent_local_tests": "NOT_RUN: complete exact Windows/Linux primary evidence already exists; no redundant execution performed after root confirmed merge. Review is based on independent raw-log parsing, code review, unchanged-old-test AST check and exact full-merge-tree/blobs comparison.",
+  "limitations": [
+    "Source/native-contract result only: 277 unique suite cases per operating system, platforms not summed as distinct tests.",
+    "No new whole Plan 2 or Plan 4 DONE is established. D04-B and D04-C physical microphone, monitor/output, actual operator/NVDA recording-and-mixing route and independent listening remain BLOCKED.",
+    "No final application build/installation, model quality, physical power cut or whole-product release is claimed.",
+    "The already-completed merge belongs to the existing RES-12 execution; this reviewer did not integrate the PR."
+  ]
+}

@@ -1,0 +1,804 @@
+{
+  "schema": 1,
+  "source_commit": "2de37511b2a5516031df55eef341e7e8ad292218",
+  "run": 48416229171,
+  "job": 148704950737,
+  "artifact": 16339129095,
+  "scope": "Actual in-process passed checks from the primary EN/UK reports. Overall result and complete retained-artifact verifier remain FAIL because owned NVDA shutdown crashes.",
+  "exact_common_passed_checks": [
+    "owned official NVDA and actual eSpeak driver started in fresh profile",
+    "NVDA player prepare",
+    "actual typed speed preparation preserves exact PCM extent",
+    "NVDA player play",
+    "actual player tone code captured on its exact prepared endpoint",
+    "NVDA player pause",
+    "actual paused WinMM playhead remains fixed",
+    "NVDA source-time input",
+    "NVDA Tab reaches Play",
+    "NVDA Shift Tab returns to source time",
+    "NVDA player seek",
+    "keyboard source-time seek retains pause at exact prepared frame",
+    "NVDA exact paused player status",
+    "NVDA player pause",
+    "actual keyboard Resume advances the native playhead",
+    "NVDA player stop",
+    "actual keyboard Stop retains the checked prepared copy",
+    "actual Escape restores stopped original playlist and native parent",
+    "original recording remains byte-identical",
+    "real non-silent loopback render PCM recorded during product reading"
+  ],
+  "common_checks_identical": true,
+  "original_source": {
+    "frames": 1440000,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "a34aac0b44c6e43a1b3169ecf4ecf797736ed7ed67b57d9eda31c4275def1743",
+    "frequencies": [
+      523,
+      733,
+      997,
+      1423,
+      1877,
+      2333
+    ],
+    "slot_seconds": 0.5,
+    "tone_seconds": 0.35,
+    "cycles": 20
+  },
+  "locales": [
+    {
+      "language": "en",
+      "overall_status": "FAIL",
+      "original_player": {
+        "status_settled": true,
+        "paused_original_seconds": 12.5,
+        "prepared_frame": 240000,
+        "original_unchanged": true,
+        "device_binding_status": "PASS",
+        "capture": {
+          "status": "PASS",
+          "actual_native": "WASAPI_CAPTURED",
+          "binding_status": "PASS",
+          "cleanup": "OWNED_RESOURCES_CLOSED",
+          "ended_by": "owner_stop",
+          "capture_error": null,
+          "capture_errors": [],
+          "signal_packets": 703,
+          "nonzero_samples": 646484,
+          "wav_sha256": "07a15a43d9c5ff8caf5b4fc8b87576c6a9dfb11211c056ecd734ff79bef399c2",
+          "endpoint_id": "{0.0.0.00000000}.{79916772-64fe-4cd3-bd23-abf0e565b1e1}",
+          "signal": {
+            "status": "PASS",
+            "method": "ordered-six-frequency-code-two-cycles",
+            "speed": 1.25,
+            "cycles": 2,
+            "matched_groups": 12,
+            "frequencies": [
+              523,
+              733,
+              997,
+              1423,
+              1877,
+              2333
+            ]
+          }
+        }
+      },
+      "combined_service_route": {
+        "status": "PASS",
+        "persisted_reopen": "PASS",
+        "source_pcm": [
+          1440000,
+          24000,
+          1,
+          2,
+          "6fbb7995fce78f149984fadcab52e82d8d0629c4fbcf6f05917bab4e057f4656"
+        ],
+        "exported_pcm": [
+          1440000,
+          24000,
+          1,
+          2,
+          "6fbb7995fce78f149984fadcab52e82d8d0629c4fbcf6f05917bab4e057f4656"
+        ],
+        "export_sha256": "e15d85b432c529cdbd0a6fa04c145b65fc81f639e7bb2903951e38d4d58c56fb",
+        "export_manifest_sha256": "efa72f7d724e6aef2ddc6304390e39e0242c11eb8402428bae9d0be5d212ad92",
+        "queue_restored": true,
+        "original_unchanged": true,
+        "export_unchanged": true,
+        "resource_leases_released": true,
+        "actual_reopened_playback": "WINMM_WASAPI_CAPTURED",
+        "capture": {
+          "status": "PASS",
+          "actual_native": "WASAPI_CAPTURED",
+          "binding_status": "PASS",
+          "cleanup": "OWNED_RESOURCES_CLOSED",
+          "ended_by": "owner_stop",
+          "capture_error": null,
+          "capture_errors": [],
+          "signal_packets": 648,
+          "nonzero_samples": 605898,
+          "wav_sha256": "ebea8693d7644dc87eaf0b437cc5d2ea0900c03faa372ff31de2a179cf04f06a",
+          "endpoint_id": "{0.0.0.00000000}.{79916772-64fe-4cd3-bd23-abf0e565b1e1}",
+          "signal": {
+            "status": "PASS",
+            "method": "ordered-six-frequency-code-two-cycles",
+            "speed": 1,
+            "cycles": 2,
+            "matched_groups": 12,
+            "frequencies": [
+              523,
+              733,
+              997,
+              1423,
+              1877,
+              2333
+            ]
+          }
+        },
+        "converter_native_ui": "NOT_RUN",
+        "reopen_native_ui": "NOT_RUN"
+      },
+      "actual_native_ui_route": {
+        "status": "PASS",
+        "native_review": "PASS",
+        "actions": [
+          {
+            "stage": "converter",
+            "action": "files",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 50
+          },
+          {
+            "stage": "converter",
+            "action": "inspect",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 136
+          },
+          {
+            "stage": "converter",
+            "action": "apply",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 142
+          },
+          {
+            "stage": "converter",
+            "action": "prepare",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 144
+          },
+          {
+            "stage": "converter",
+            "action": "start",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 149
+          },
+          {
+            "stage": "converter",
+            "action": "verify",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 154
+          },
+          {
+            "stage": "converter",
+            "action": "new",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 156
+          },
+          {
+            "stage": "converter",
+            "action": "refresh",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 158
+          },
+          {
+            "stage": "converter",
+            "action": "load",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 162
+          },
+          {
+            "stage": "converter",
+            "action": "verify",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 166
+          },
+          {
+            "stage": "converter",
+            "action": "export",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 168
+          },
+          {
+            "stage": "converter",
+            "action": "close",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 244
+          },
+          {
+            "stage": "reopened_player",
+            "action": "prepare",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 249
+          },
+          {
+            "stage": "reopened_player",
+            "action": "play",
+            "keyboard": "SPACE",
+            "speech_sequence": 254
+          },
+          {
+            "stage": "reopened_player",
+            "action": "stop",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 256
+          }
+        ],
+        "system_file_pickers": "AUTOMATED_NATIVE",
+        "pickers": [
+          {
+            "kind": "file",
+            "typed": "D:\\a\\_temp\\resonance-nvda-reader-eu1qwqrn\\Україна — player tone reference.wav",
+            "edit_readback": "D:\\a\\_temp\\resonance-nvda-reader-eu1qwqrn\\Україна — player tone reference.wav",
+            "settled": true,
+            "owner": 131724,
+            "pid": 7408,
+            "hwnd": 197266
+          },
+          {
+            "kind": "folder",
+            "typed": "D:\\a\\_temp\\resonance-nvda-reader-eu1qwqrn\\Експорт UI Ω",
+            "edit_readback": "D:\\a\\_temp\\resonance-nvda-reader-eu1qwqrn\\Експорт UI Ω",
+            "settled": true,
+            "owner": 131724,
+            "pid": 7408,
+            "hwnd": 197710,
+            "confirmation": {
+              "hwnd": 132066,
+              "control_id": 1,
+              "native_caption": "Select Folder",
+              "focused_hwnd": 132066,
+              "pid": 7408,
+              "keyboard": "SPACE",
+              "tab_presses": 1,
+              "speech_before_space": 225
+            }
+          },
+          {
+            "kind": "name",
+            "typed": "Результат Ω",
+            "edit_readback": "Результат Ω",
+            "settled": true,
+            "owner": 131724,
+            "pid": 7408,
+            "hwnd": 262800
+          }
+        ],
+        "picker_returns": [
+          {
+            "action": "files",
+            "after": 50,
+            "speech_sequence": 134,
+            "focus": {
+              "process_id": 7408,
+              "hwnd": 131976,
+              "name": "Add files...",
+              "value": null,
+              "text_info": null,
+              "role": "BUTTON",
+              "states": [
+                "FOCUSABLE",
+                "FOCUSED"
+              ]
+            },
+            "text": [
+              "Add files...  ",
+              "button  ",
+              "Alt плюс  ",
+              "f"
+            ],
+            "control_hwnd": 131976,
+            "owned_window": 131724
+          },
+          {
+            "action": "export",
+            "after": 225,
+            "speech_sequence": 242,
+            "focus": {
+              "process_id": 7408,
+              "hwnd": 66512,
+              "name": "Export new folder...",
+              "value": null,
+              "text_info": null,
+              "role": "BUTTON",
+              "states": [
+                "FOCUSABLE",
+                "FOCUSED"
+              ]
+            },
+            "text": [
+              "Export new folder...  ",
+              "button  ",
+              "Alt плюс  ",
+              "e"
+            ],
+            "control_hwnd": 66512,
+            "owned_window": 131724
+          }
+        ],
+        "job_complete": "complete",
+        "completed": 1,
+        "total": 1,
+        "pcm": [
+          1440000,
+          24000,
+          1,
+          2,
+          "6fbb7995fce78f149984fadcab52e82d8d0629c4fbcf6f05917bab4e057f4656"
+        ],
+        "export_sha256": "f20019bc7434da61fa63ce9c6278c70b351bdececd853bdeb52b4bf9a4490c37",
+        "export_manifest_sha256": "0f1b6a4742cdd490f36e9360495ccdec34be8b01614b33e8528cceb223728b67",
+        "prepared_sha256": "b50b60ffe13699001227bc0d7a7c8c11eee4a9b67c58e58b22a55ad75a8adf15",
+        "queue_restored": true,
+        "escape_accepted": true,
+        "reopened_capture": {
+          "status": "PASS",
+          "actual_native": "WASAPI_CAPTURED",
+          "binding_status": "PASS",
+          "cleanup": "OWNED_RESOURCES_CLOSED",
+          "ended_by": "owner_stop",
+          "capture_error": null,
+          "capture_errors": [],
+          "signal_packets": 656,
+          "nonzero_samples": 611868,
+          "wav_sha256": "40a858c168fc4ebd17964cd363f04d1eb246a87d1ab0c88a7f902bc85fbcff53",
+          "endpoint_id": "{0.0.0.00000000}.{79916772-64fe-4cd3-bd23-abf0e565b1e1}",
+          "signal": {
+            "status": "PASS",
+            "method": "ordered-six-frequency-code-two-cycles",
+            "speed": 1,
+            "cycles": 2,
+            "matched_groups": 12,
+            "frequencies": [
+              523,
+              733,
+              997,
+              1423,
+              1877,
+              2333
+            ]
+          }
+        },
+        "fixture_selection": "NATIVE_FILE_HARNESS_PRESET"
+      },
+      "complete_loopback": {
+        "status": "PASS",
+        "actual_native": "WASAPI_CAPTURED",
+        "binding_status": "PASS",
+        "cleanup": "OWNED_RESOURCES_CLOSED",
+        "ended_by": "owner_stop",
+        "capture_error": null,
+        "capture_errors": [],
+        "signal_packets": 3873,
+        "nonzero_samples": 3504764,
+        "wav_sha256": "8c9957edfbbc95146312f8621a97e8b38760acde76d83e9f9f89e9b4fbd33e7f",
+        "endpoint_id": "{0.0.0.00000000}.{79916772-64fe-4cd3-bd23-abf0e565b1e1}",
+        "signal": {}
+      },
+      "unpassed_cleanup": {
+        "nvda_shutdown": {
+          "status": "FAIL",
+          "owned_pid": 5828,
+          "forced_termination": false,
+          "window_handle": 393312,
+          "request": "WM_QUIT to owned PID window"
+        },
+        "errors": [
+          "AssertionError: Owned NVDA did not shut down successfully."
+        ]
+      },
+      "manual_nvda": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "physical_hearing": "NOT_RUN"
+    },
+    {
+      "language": "uk",
+      "overall_status": "FAIL",
+      "original_player": {
+        "status_settled": true,
+        "paused_original_seconds": 12.5,
+        "prepared_frame": 240000,
+        "original_unchanged": true,
+        "device_binding_status": "PASS",
+        "capture": {
+          "status": "PASS",
+          "actual_native": "WASAPI_CAPTURED",
+          "binding_status": "PASS",
+          "cleanup": "OWNED_RESOURCES_CLOSED",
+          "ended_by": "owner_stop",
+          "capture_error": null,
+          "capture_errors": [],
+          "signal_packets": 694,
+          "nonzero_samples": 644912,
+          "wav_sha256": "2ce2909fa47995e882bbc22b94eb92649db18c9860cd29cc18b5370d1d17b926",
+          "endpoint_id": "{0.0.0.00000000}.{79916772-64fe-4cd3-bd23-abf0e565b1e1}",
+          "signal": {
+            "status": "PASS",
+            "method": "ordered-six-frequency-code-two-cycles",
+            "speed": 1.25,
+            "cycles": 2,
+            "matched_groups": 12,
+            "frequencies": [
+              523,
+              733,
+              997,
+              1423,
+              1877,
+              2333
+            ]
+          }
+        }
+      },
+      "combined_service_route": {
+        "status": "PASS",
+        "persisted_reopen": "PASS",
+        "source_pcm": [
+          1440000,
+          24000,
+          1,
+          2,
+          "6fbb7995fce78f149984fadcab52e82d8d0629c4fbcf6f05917bab4e057f4656"
+        ],
+        "exported_pcm": [
+          1440000,
+          24000,
+          1,
+          2,
+          "6fbb7995fce78f149984fadcab52e82d8d0629c4fbcf6f05917bab4e057f4656"
+        ],
+        "export_sha256": "e15d85b432c529cdbd0a6fa04c145b65fc81f639e7bb2903951e38d4d58c56fb",
+        "export_manifest_sha256": "701577aa0d52faf34657a8335cf02fd9a3a60f9237373eac075f48767b7057f0",
+        "queue_restored": true,
+        "original_unchanged": true,
+        "export_unchanged": true,
+        "resource_leases_released": true,
+        "actual_reopened_playback": "WINMM_WASAPI_CAPTURED",
+        "capture": {
+          "status": "PASS",
+          "actual_native": "WASAPI_CAPTURED",
+          "binding_status": "PASS",
+          "cleanup": "OWNED_RESOURCES_CLOSED",
+          "ended_by": "owner_stop",
+          "capture_error": null,
+          "capture_errors": [],
+          "signal_packets": 648,
+          "nonzero_samples": 605346,
+          "wav_sha256": "37e864643bd09750d3fa214a9a240daea9af0925d6639d158a3c93b01b0f1652",
+          "endpoint_id": "{0.0.0.00000000}.{79916772-64fe-4cd3-bd23-abf0e565b1e1}",
+          "signal": {
+            "status": "PASS",
+            "method": "ordered-six-frequency-code-two-cycles",
+            "speed": 1,
+            "cycles": 2,
+            "matched_groups": 12,
+            "frequencies": [
+              523,
+              733,
+              997,
+              1423,
+              1877,
+              2333
+            ]
+          }
+        },
+        "converter_native_ui": "NOT_RUN",
+        "reopen_native_ui": "NOT_RUN"
+      },
+      "actual_native_ui_route": {
+        "status": "PASS",
+        "native_review": "PASS",
+        "actions": [
+          {
+            "stage": "converter",
+            "action": "files",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 50
+          },
+          {
+            "stage": "converter",
+            "action": "inspect",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 136
+          },
+          {
+            "stage": "converter",
+            "action": "apply",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 142
+          },
+          {
+            "stage": "converter",
+            "action": "prepare",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 144
+          },
+          {
+            "stage": "converter",
+            "action": "start",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 149
+          },
+          {
+            "stage": "converter",
+            "action": "verify",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 154
+          },
+          {
+            "stage": "converter",
+            "action": "new",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 156
+          },
+          {
+            "stage": "converter",
+            "action": "refresh",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 158
+          },
+          {
+            "stage": "converter",
+            "action": "load",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 162
+          },
+          {
+            "stage": "converter",
+            "action": "verify",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 166
+          },
+          {
+            "stage": "converter",
+            "action": "export",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 170
+          },
+          {
+            "stage": "converter",
+            "action": "close",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 246
+          },
+          {
+            "stage": "reopened_player",
+            "action": "prepare",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 251
+          },
+          {
+            "stage": "reopened_player",
+            "action": "play",
+            "keyboard": "SPACE",
+            "speech_sequence": 256
+          },
+          {
+            "stage": "reopened_player",
+            "action": "stop",
+            "keyboard": "SPACE",
+            "dispatch": "EVT_BUTTON",
+            "speech_sequence": 258
+          }
+        ],
+        "system_file_pickers": "AUTOMATED_NATIVE",
+        "pickers": [
+          {
+            "kind": "file",
+            "typed": "D:\\a\\_temp\\resonance-nvda-reader-1_ad9_dj\\Україна — player tone reference.wav",
+            "edit_readback": "D:\\a\\_temp\\resonance-nvda-reader-1_ad9_dj\\Україна — player tone reference.wav",
+            "settled": true,
+            "owner": 262936,
+            "pid": 7720,
+            "hwnd": 393612
+          },
+          {
+            "kind": "folder",
+            "typed": "D:\\a\\_temp\\resonance-nvda-reader-1_ad9_dj\\Експорт UI Ω",
+            "edit_readback": "D:\\a\\_temp\\resonance-nvda-reader-1_ad9_dj\\Експорт UI Ω",
+            "settled": true,
+            "owner": 262936,
+            "pid": 7720,
+            "hwnd": 263236,
+            "confirmation": {
+              "hwnd": 328832,
+              "control_id": 1,
+              "native_caption": "Select Folder",
+              "focused_hwnd": 328832,
+              "pid": 7720,
+              "keyboard": "SPACE",
+              "tab_presses": 1,
+              "speech_before_space": 227
+            }
+          },
+          {
+            "kind": "name",
+            "typed": "Результат Ω",
+            "edit_readback": "Результат Ω",
+            "settled": true,
+            "owner": 262936,
+            "pid": 7720,
+            "hwnd": 328296
+          }
+        ],
+        "picker_returns": [
+          {
+            "action": "files",
+            "after": 50,
+            "speech_sequence": 134,
+            "focus": {
+              "process_id": 7720,
+              "hwnd": 262926,
+              "name": "Додати файли... (F)",
+              "value": null,
+              "text_info": null,
+              "role": "BUTTON",
+              "states": [
+                "FOCUSABLE",
+                "FOCUSED"
+              ]
+            },
+            "text": [
+              "Додати файли... (F)  ",
+              "button  ",
+              "Alt плюс  ",
+              "f"
+            ],
+            "control_hwnd": 262926,
+            "owned_window": 262936
+          },
+          {
+            "action": "export",
+            "after": 227,
+            "speech_sequence": 244,
+            "focus": {
+              "process_id": 7720,
+              "hwnd": 328686,
+              "name": "Експортувати в нову папку... (E)",
+              "value": null,
+              "text_info": null,
+              "role": "BUTTON",
+              "states": [
+                "FOCUSABLE",
+                "FOCUSED"
+              ]
+            },
+            "text": [
+              "Експортувати в нову папку... (E)  ",
+              "button  ",
+              "Alt плюс  ",
+              "e"
+            ],
+            "control_hwnd": 328686,
+            "owned_window": 262936
+          }
+        ],
+        "job_complete": "complete",
+        "completed": 1,
+        "total": 1,
+        "pcm": [
+          1440000,
+          24000,
+          1,
+          2,
+          "6fbb7995fce78f149984fadcab52e82d8d0629c4fbcf6f05917bab4e057f4656"
+        ],
+        "export_sha256": "f20019bc7434da61fa63ce9c6278c70b351bdececd853bdeb52b4bf9a4490c37",
+        "export_manifest_sha256": "c58a978335915784787c07e1a8be9a2d3c61ef32c4cc193fb74d1c9178690e7d",
+        "prepared_sha256": "b50b60ffe13699001227bc0d7a7c8c11eee4a9b67c58e58b22a55ad75a8adf15",
+        "queue_restored": true,
+        "escape_accepted": true,
+        "reopened_capture": {
+          "status": "PASS",
+          "actual_native": "WASAPI_CAPTURED",
+          "binding_status": "PASS",
+          "cleanup": "OWNED_RESOURCES_CLOSED",
+          "ended_by": "owner_stop",
+          "capture_error": null,
+          "capture_errors": [],
+          "signal_packets": 654,
+          "nonzero_samples": 610306,
+          "wav_sha256": "090107af78d09b0b7a84a63f2add349dfaacd33d85cb062f0b6f1f47909eb17e",
+          "endpoint_id": "{0.0.0.00000000}.{79916772-64fe-4cd3-bd23-abf0e565b1e1}",
+          "signal": {
+            "status": "PASS",
+            "method": "ordered-six-frequency-code-two-cycles",
+            "speed": 1,
+            "cycles": 2,
+            "matched_groups": 12,
+            "frequencies": [
+              523,
+              733,
+              997,
+              1423,
+              1877,
+              2333
+            ]
+          }
+        },
+        "fixture_selection": "NATIVE_FILE_HARNESS_PRESET"
+      },
+      "complete_loopback": {
+        "status": "PASS",
+        "actual_native": "WASAPI_CAPTURED",
+        "binding_status": "PASS",
+        "cleanup": "OWNED_RESOURCES_CLOSED",
+        "ended_by": "owner_stop",
+        "capture_error": null,
+        "capture_errors": [],
+        "signal_packets": 3864,
+        "nonzero_samples": 3523966,
+        "wav_sha256": "a61d563a058e202ea511e897d4ac301e16ddeae162999cbfd8a3fb3b9b5bcad7",
+        "endpoint_id": "{0.0.0.00000000}.{79916772-64fe-4cd3-bd23-abf0e565b1e1}",
+        "signal": {}
+      },
+      "unpassed_cleanup": {
+        "nvda_shutdown": {
+          "status": "FAIL",
+          "owned_pid": 7264,
+          "forced_termination": false,
+          "window_handle": 131916,
+          "request": "WM_QUIT to owned PID window"
+        },
+        "errors": [
+          "AssertionError: Owned NVDA did not shut down successfully."
+        ]
+      },
+      "manual_nvda": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "physical_hearing": "NOT_RUN"
+    }
+  ],
+  "source_contracts": {
+    "actual_windows": {
+      "observer": 467,
+      "product": 449,
+      "product_modules": 12,
+      "failures": 0,
+      "skips": 0
+    },
+    "independent_local": {
+      "product_tests": 184,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    }
+  },
+  "no_promotion": "These passed checks do not constitute an overall native PASS, final installation acceptance or whole Plan4 DONE."
+}

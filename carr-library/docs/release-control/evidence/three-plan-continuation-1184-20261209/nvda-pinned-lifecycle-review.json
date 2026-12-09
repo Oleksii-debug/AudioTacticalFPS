@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "reviewer": "/root/plan4_native",
+  "review_date_utc": "2026-12-09",
+  "status": "PINNED_UPSTREAM_TEARDOWN_RACE_EVIDENCE_NO_QUALIFIED_REPAIR",
+  "exact_product": "2de37511b2a5516031df55eef341e7e8ad292218",
+  "run": 48416229171,
+  "job": 148704950737,
+  "nvda": {
+    "version": "2026.3.2",
+    "upstream_commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+    "comtypes": "1.4.16",
+    "python": "3.13.17",
+    "wx": "4.2.4 msw",
+    "windows": "10.0.20348.5870 server AMD64"
+  },
+  "primary_diagnostics": "/workspace/scratch/1184bf40204f/plan4-review/2de37511-native-diagnostics.json",
+  "observations": [
+    "Both en and uk complete the native product route in-process, then NVDA logs Exiting and NVDA exit.",
+    "Both crash during Python COM finalization: main thread comtypes._post_coinit.unknwn._shutdown line36; daemon UIA MTA thread UIAHandler.MTAThreadFunc line584.",
+    "Pinned UIAHandler line584 is the synchronous native RemoveAllEventHandlers call, not its queue wait. UIA teardown has started but that operation has not completed at the crash.",
+    "Both owned processes terminate nonzero without forced termination; exact numeric exit code was not retained because the reader helper asserts zero before recording it."
+  ],
+  "verified_pinned_source": [
+    {
+      "url": "https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/core.py#L1089-L1115",
+      "finding": "After MainLoop returns, the explicit WM_QUIT fallback invokes triggerNVDAExit and queueHandler.pumpAll, then later calls _terminate(UIAHandler). A claim that WM_QUIT simply bypasses all proper cleanup is contradicted by this source."
+    },
+    {
+      "url": "https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/core.py#L471-L500",
+      "finding": "triggerNVDAExit schedules _doShutdown. That runs GUI-dependent cleanup and closes NVDA windows."
+    },
+    {
+      "url": "https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/core.py#L556-L581",
+      "finding": "GUI-dependent cleanup terminates global plugins before closing NVDA windows."
+    },
+    {
+      "url": "https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/nvda.pyw#L123-L141",
+      "finding": "Upstream terminateRunningNVDA itself posts WM_QUIT to the NVDA window, establishing that this is a supported external quit mechanism. Its later global fallback is not used by this reviewer."
+    },
+    {
+      "url": "https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/UIAHandler/__init__.py#L459-L493",
+      "finding": "The UIA MTA thread is a daemon. terminate enqueues None and waits only200ms, then deletes its thread attribute even if the wait times out."
+    },
+    {
+      "url": "https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/UIAHandler/__init__.py#L575-L590",
+      "finding": "After the stop sentinel, the MTA thread calls RemoveAllEventHandlers before dropping its event-handler groups. The observed crash is inside this call."
+    },
+    {
+      "url": "https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/UIAHandler/__init__.py#L1592-L1596",
+      "finding": "The module clears its global handler after handler.terminate returns."
+    },
+    {
+      "url": "https://github.com/enthought/comtypes/blob/1.4.16/comtypes/_post_coinit/unknwn.py#L24-L43",
+      "finding": "The observed line36 directly calls CoUninitialize. The com_shutting_down flag is set only after that native call returns."
+    }
+  ],
+  "authoritative_context": [
+    {
+      "url": "https://github.com/nvaccess/nvda/issues/3442#issuecomment-155308889",
+      "finding": "Historical upstream developer commit938e8825 deliberately reduced the UIA termination wait to200ms because RemoveAllEventHandlers could remain hung. The same wait is present in the pinned source; this history supports the known limitation, not proof that the old issue is identical to the new crash."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/uiautomationclient/nf-uiautomationclient-iuiautomation-removealleventhandlers",
+      "finding": "Microsoft documents that callbacks can arrive concurrently with unsubscription and that destroying event-handler objects before COM references drain can cause an access violation."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-threading",
+      "finding": "Microsoft requires registration/removal on a non-window-owning MTA thread and warns of UI Automation/Windows-message conflicts."
+    }
+  ],
+  "diagnosis": "The actual failure is upstream NVDA COM finalization while UIA event unregistration remains in flight. The retained trace and pinned source demonstrate an unsafe lifecycle overlap. They do not prove which provider or event made RemoveAllEventHandlers remain pending.",
+  "ruled_out_or_unproved": [
+    "WM_QUIT bypasses all NVDA cleanup: disproved by pinned core fallback and the observed MTA unregistration call.",
+    "A retained NVDAObject in the custom observer caused the crash: not established by this review; root independently found serialization-only retained observer state.",
+    "The blocked product GUI main thread is the unique cause: plausible Windows-message interaction, but not demonstrated by current traces.",
+    "Existing owned worker retirement will fix the crash: not qualified. It preserves dispatcher availability and is a reasonable focused lifecycle experiment only after source review.",
+    "A historical UIA hang issue fully explains the present access violation: not established."
+  ],
+  "next_actions": [
+    "Retain the strict owned PID/window identity, normal exit0, no forced termination, and fresh no-NVDA continuation requirements.",
+    "Record the actual returncode immediately after process.wait and before its zero assertion; this improves failure evidence without weakening acceptance.",
+    "If changing diagnostic retirement, keep the target wx dispatcher alive while only the owned shutdown operation waits on a worker; preserve all same-source product and observer checks. Treat this as a testable lifecycle correction, not a proven fix.",
+    "A fresh exact-source Windows run must have both locales, normal owned NVDA shutdown, endpoint cleanup and independent retained-artifact verification before acceptance."
+  ],
+  "actions_not_taken": [
+    "No GitHub writes",
+    "No new CI run",
+    "No NVDA runtime patch",
+    "No UIA disablement",
+    "No acceptance of nonzero exit",
+    "No new/global process termination"
+  ]
+}
