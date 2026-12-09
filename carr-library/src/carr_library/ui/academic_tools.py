@@ -141,15 +141,6 @@ class AcademicActions:
         self.frame = frame
         self.dialogs = dialogs or AcademicDialogs()
 
-    def grounded_answer(self, event=None):
-        from .grounded_research import UK, open_grounded_research
-        try:
-            self._scope(topic=True)
-            open_grounded_research(self.frame)
-        except Exception as error:
-            self.frame.report(dialog_translator(self.frame, UK)(
-                'Research request unavailable: {error}', error=error))
-
     def _scope(self, *, topic=False):
         frame = self.frame
         if frame.working or getattr(frame, 'busy', False):
@@ -333,14 +324,9 @@ def install_academic_actions(frame):
     for title, handler in commands:
         item = menu.Append(wx.ID_ANY, title)
         frame.Bind(wx.EVT_MENU, handler, item)
-    from .command_registry import CommandSpec
-    from .keyboard_settings import register_menu_command
-    item = menu.Append(wx.ID_ANY, 'Answers from saved so&urces...')
-    frame.Bind(wx.EVT_MENU, actions.grounded_answer, item)
     # Preserve existing menus and their handlers, including post-merge fixes.
     if academic_index < 0:
         help_index = frame.menu_bar.FindMenu('Help')
         frame.menu_bar.Insert(help_index if help_index >= 0 else frame.menu_bar.GetMenuCount(), menu, '&Academic')
-    register_menu_command(frame, CommandSpec('research.grounded_answer', 'Answers from saved sources', 'main'), item)
     frame.academic_actions = actions
     return actions
