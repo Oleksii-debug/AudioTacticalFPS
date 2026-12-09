@@ -225,6 +225,50 @@ service.run(job, approved=True, expected_plan_sha256=digest)
     assert not s.transport.calls
 
 
+def test_real_preparation_death_keeps_review_inactive_and_other_plans_visible(setup):
+    s = setup
+    healthy, healthy_digest = start(s, (s.step(s.local, 0),), mode='LOCAL_ONLY')
+    s.jobs.run(healthy, approved=True, expected_plan_sha256=healthy_digest)
+    review = s.jobs.review((s.step(s.local, 1),), mode='LOCAL_ONLY')
+    job = validate_plan(review.data)['id']
+    review_file = s.root.parent / 'owned-reviewed-inputs.json'
+    review_file.write_bytes(review.data)
+    code = '''import os, sys
+from pathlib import Path
+from carr_library.provider_jobs import ProviderJobs, ProviderReview
+service = ProviderJobs(Path(sys.argv[1]))
+def exit_before_first_state(*args):
+ os._exit(78)
+service._save_state = exit_before_first_state
+service.submit(ProviderReview(Path(sys.argv[2]).read_bytes()), approved=True)
+'''
+    env = dict(os.environ, PYTHONPATH=str(Path(jobs_module.__file__).parents[1]))
+    result = subprocess.run([sys.executable, '-c', code, str(s.root), str(review_file)],
+                            env=env, capture_output=True, timeout=30)
+    assert result.returncode == 78, result.stderr.decode(errors='replace')
+    plan_path = s.jobs.folder / (job + '.plan.json')
+    state_path = s.jobs.folder / (job + '.state.json')
+    assert plan_path.read_bytes() == review.data and not state_path.exists()
+    service = fresh(s)
+    summaries = {row['id']: row for row in service.summaries()}
+    assert summaries[healthy]['status'] == 'complete' and summaries[healthy]['completed'] == 1
+    assert summaries[job]['status'] == 'attention' and summaries[job]['completed'] is None
+    assert summaries[job]['state_available'] is False
+    assert summaries[job]['inactive_reason'] == jobs_module.MISSING_PROGRESS
+    plan, state = service.load(job, allow_missing_state=True)
+    assert json_bytes(plan) == review.data and state is None
+    for action in (lambda: service.load(job),
+                   lambda: service.run(job, approved=True, expected_plan_sha256=review.fingerprint)):
+        with pytest.raises(ProviderError, match='no progress record'):
+            action()
+    # Full backup's typed validator accepts the original partial review, but
+    # neither listing, inspection nor refusal manufactures a progress record.
+    validate_state_tree(None, s.root)
+    assert plan_path.read_bytes() == review.data and not state_path.exists()
+    assert not service.history.ledger.report(job + '_0')
+    assert len(s.transport.calls) == 1
+
+
 def test_completed_response_retained_before_export_failure_is_recovered_without_call(setup, monkeypatch):
     s = setup
     job, digest = start(s)

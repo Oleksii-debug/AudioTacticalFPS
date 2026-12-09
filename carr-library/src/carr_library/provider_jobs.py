@@ -34,6 +34,8 @@ MAX_PLAN_BYTES = 36 * 1024 * 1024
 MAX_STATE_BYTES = 64 * 1024
 MAX_JOBS = 100
 MODES = ('LOCAL_ONLY', 'APPROVED_REMOTE', 'HYBRID')
+MISSING_PROGRESS = ('This plan has no progress record. Its reviewed inputs are retained, but its permission is inactive. '
+                    'Inspect provider history; do not repeat an uncertain request.')
 _JOB = re.compile(r'[0-9a-f]{32}')
 _HASH = re.compile(r'[0-9a-f]{64}')
 
@@ -324,10 +326,19 @@ class ProviderJobs:
                 'approved_at': now(), 'status': 'queued', 'completed': [], 'active_index': None})
         return plan['id']
 
-    def load(self, job):
+    def load(self, job, *, allow_missing_state=False):
         plan = validate_plan(read_bytes(self.folder / (_job_id(job) + '.plan.json'), MAX_PLAN_BYTES),
                              expected_id=job)
-        state = validate_state(read_bytes(self._state_path(job), MAX_STATE_BYTES), plan)
+        try:
+            raw = read_bytes(self._state_path(job), MAX_STATE_BYTES)
+        except FileNotFoundError:
+            # A preparation crash may publish a plan before its first state.
+            # Missing progress cannot prove that no call ever happened. Keep
+            # the review visible, without manufacturing progress or authority.
+            if not allow_missing_state:
+                raise ProviderError(MISSING_PROGRESS) from None
+            return plan, None
+        state = validate_state(raw, plan)
         return plan, state
 
     def summaries(self):
@@ -338,11 +349,17 @@ class ProviderJobs:
             raise ProviderError('Too many saved provider plans.')
         rows = []
         for path in paths:
-            plan, state = self.load(path.name.removesuffix('.plan.json'))
+            plan, state = self.load(path.name.removesuffix('.plan.json'), allow_missing_state=True)
             rows.append(self._summary(plan, state))
         return rows
 
     def _summary(self, plan, state):
+        if state is None:
+            return {'id': plan['id'], 'mode': plan['mode'], 'created': plan['created'],
+                'status': 'attention', 'completed': None, 'total': len(plan['steps']),
+                'estimate_micros': plan['budget_micros'], 'plan_sha256': _digest(plan),
+                'outputs': [], 'billed_cost': 'unknown', 'state_available': False,
+                'inactive_reason': MISSING_PROGRESS}
         return {'id': plan['id'], 'mode': plan['mode'], 'created': plan['created'],
             'status': state['status'], 'completed': len(state['completed']), 'total': len(plan['steps']),
             'estimate_micros': plan['budget_micros'], 'plan_sha256': _digest(plan),

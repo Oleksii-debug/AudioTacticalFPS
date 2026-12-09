@@ -3,7 +3,7 @@ from pathlib import Path
 
 from ..provider_jobs import ProviderJobs, ProviderStep, MODES, MAX_STEPS, unpack_request, validate_plan
 from ..provider_history import request_description
-from ..providers import ProviderRequest, PROMPT_CAPABILITIES
+from ..providers import ProviderError, ProviderRequest, PROMPT_CAPABILITIES
 from .api_connections import parse_budget
 from .api_connection_labels import UK as API_UK
 from .provider_job_labels import UK, MODE_LABELS, STATE_LABELS
@@ -132,8 +132,10 @@ def show_provider_jobs(frame, *, prepare_request=None):
             try:
                 self.saved = list(reversed(service.summaries()))
                 self.saved_list.SetItems([t('{created}: {mode}; {completed}/{total}; {status}',
-                    created=s['created'], mode=t(MODE_LABELS[s['mode']]), completed=s['completed'],
-                    total=s['total'], status=t(STATE_LABELS[s['status']])) for s in self.saved])
+                    created=s['created'], mode=t(MODE_LABELS[s['mode']]),
+                    completed=s['completed'] if s['completed'] is not None else t('unknown'),
+                    total=s['total'], status=t(STATE_LABELS[s['status']] if s.get('state_available', True)
+                                              else 'Inactive: progress record is missing')) for s in self.saved])
                 if self.saved:
                     self.saved_list.SetSelection(0)
             except Exception as exc:
@@ -220,9 +222,14 @@ def show_provider_jobs(frame, *, prepare_request=None):
             def start():
                 if not frame or getattr(frame, '_closing', False) or frame.library is not library:
                     return
+                def work():
+                    try:
+                        return service.run(job, approved=True, expected_plan_sha256=digest,
+                                           cancelled=frame.cancel_event.is_set)
+                    except ProviderError as exc:
+                        raise ProviderError(t(str(exc))) from None
                 frame.run_job(t('Running reviewed provider plan'),
-                    lambda: service.run(job, approved=True, expected_plan_sha256=digest,
-                                        cancelled=frame.cancel_event.is_set),
+                    work,
                     done=lambda result: frame.report(t('Provider plan: {completed}/{total} completed; {status}. '
                         'Results and costs remain in provider history.', completed=result['completed'],
                         total=result['total'], status=t(STATE_LABELS[result['status']]))))
@@ -253,8 +260,13 @@ def show_provider_jobs(frame, *, prepare_request=None):
 
         def describe_saved(self, event=None):
             try:
-                plan, _ = service.load(self.selected_plan()['id'])
-                self.details.ChangeValue(plan_details(plan, t))
+                saved = self.selected_plan()
+                plan, state = service.load(saved['id'], allow_missing_state=True)
+                text = plan_details(plan, t)
+                if state is None:
+                    from ..provider_jobs import MISSING_PROGRESS
+                    text = t(MISSING_PROGRESS) + '\n\n' + text
+                self.details.ChangeValue(text)
             except Exception as exc:
                 self.error(exc)
 

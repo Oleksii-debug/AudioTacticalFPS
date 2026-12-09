@@ -10,9 +10,9 @@ from types import ModuleType, SimpleNamespace as N
 
 import pytest
 
-from carr_library.providers import BudgetLedger, JobApproval, ProfileStore, ProviderGateway, ProviderProfile, ProviderRequest
+from carr_library.providers import BudgetLedger, JobApproval, ProfileStore, ProviderError, ProviderGateway, ProviderProfile, ProviderRequest
 from carr_library.provider_history import ProviderHistory
-from carr_library.provider_jobs import ProviderJobs
+from carr_library.provider_jobs import MISSING_PROGRESS, ProviderJobs, ProviderStep
 from carr_library.ui import provider_jobs_dialog as jobs_ui, provider_history_dialog as history_ui
 from carr_library.ui.provider_job_labels import UK
 from carr_library.ui.studio_dialog_language import accessible_caption
@@ -212,4 +212,45 @@ def test_empty_history_is_accessible_and_has_no_spending_actions(view, language)
         assert v.dialog.escape == v.wx.ID_CLOSE
     view.open(language, inspect, history=True)
     assert not view.calls
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_uncertain_resume_runs_real_worker_and_preserves_localized_refusal(view, language):
+    review = view.service.review((ProviderStep(view.local, ProviderRequest('llm', 'uncertain exact task'),
+                                              view.output, 0),), mode='LOCAL_ONLY')
+    job = view.service.submit(review, approved=True)
+    view.transport.fail = True
+    with pytest.raises(ValueError):
+        view.service.run(job, approved=True, expected_plan_sha256=review.fingerprint)
+    view.transport.fail = False
+    def inspect(v):
+        v.dialog.saved_list.SetSelection(next(i for i, row in enumerate(v.dialog.saved) if row['id'] == job))
+        v.click('Review and &continue')
+    with pytest.raises(ProviderError) as error:
+        view.open(language, inspect, decisions=(True,), defer_destroy=True)
+    expected = 'A previous step has an unresolved or reconciled request. Review its history; no request was repeated.'
+    assert str(error.value) == (UK[expected] if language == 'uk' else expected)
+    assert len(view.calls) == 1
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_missing_progress_plan_remains_visible_but_resume_creates_no_authority(view, language):
+    review = view.service.review((ProviderStep(view.local, ProviderRequest('llm', 'selected input'),
+                                              view.output, 0),), mode='LOCAL_ONLY')
+    job = view.service.submit(review, approved=True)
+    state = view.service.folder / (job + '.state.json')
+    state.unlink()
+    plan = view.service.folder / (job + '.plan.json')
+    before = plan.read_bytes()
+    expected = UK[MISSING_PROGRESS] if language == 'uk' else MISSING_PROGRESS
+    def inspect(v):
+        assert len(v.dialog.saved) == 1 and v.dialog.saved[0]['state_available'] is False
+        assert ('невідомо' if language == 'uk' else 'unknown') in v.dialog.saved_list.items[0]
+        v.dialog.describe_saved()
+        assert expected in v.dialog.details.value
+        v.click('Review and &continue')
+        assert v.dialog.details.value == expected
+        assert not v.questions and not v.queued
+    view.open(language, inspect)
+    assert not state.exists() and plan.read_bytes() == before and not view.calls
 

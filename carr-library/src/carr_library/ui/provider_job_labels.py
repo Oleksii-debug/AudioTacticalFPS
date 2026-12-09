@@ -22,10 +22,19 @@ UK = {
     'Account: {name}\nProvider: {provider}\nModel: {model}\nEndpoint: {endpoint}\nTask: {capability}\nMode: {mode}\nState: {state}\nApproved estimate: USD {estimate}\nActual billed cost: unknown\nReported usage: {usage}\nRequested output: {output}':
         'Обліковий запис: {name}\nПровайдер: {provider}\nМодель: {model}\nАдреса: {endpoint}\nЗавдання: {capability}\nРежим: {mode}\nСтан: {state}\nПогоджена оцінка: {estimate} USD\nФактично списана сума: невідома\nПовідомлене використання: {usage}\nВибраний файл результату: {output}',
     'unknown': 'невідомо',
+    'Inactive: progress record is missing': 'Неактивний: запис виконання відсутній',
+    'This plan has no progress record. Its reviewed inputs are retained, but its permission is inactive. Inspect provider history; do not repeat an uncertain request.':
+        'У цього плану немає запису виконання. Переглянуті вхідні дані збережено, але дозвіл неактивний. Перевірте історію запитів; не повторюйте невизначений запит.',
     'Input and speaker permission: explicitly confirmed.': 'Дозвіл на вхідні дані та голос мовця: явно підтверджено.',
     'No separate input-rights confirmation is recorded for this task.': 'Для цього завдання окреме підтвердження прав на вхідні дані не записано.',
     'Output licence: unverified. Provider terms and any additional rights still apply.':
         'Ліцензія результату: не перевірена. Умови провайдера й додаткові права залишаються чинними.',
+    'A previous step has an unresolved or reconciled request. Review its history; no request was repeated.':
+        'Попередній крок має невизначений або звірений запит. Перегляньте його історію; жоден запит не повторювався.',
+    'This plan was moved or restored. Its saved outputs are available, but its permission is inactive.':
+        'Цей план перенесено або відновлено. Його збережені результати доступні, але дозвіл неактивний.',
+    'This copied history is read-only. Original permissions were not restored.':
+        'Ця копія історії доступна лише для читання. Початкові дозволи не відновлено.',
     'Historical copy: saved results are available; spending and reconciliation permissions are inactive.':
         'Історична копія: збережені результати доступні; дозволи на витрати й підтвердження списання неактивні.',
     'Verified retained result: {size} bytes\nResponse SHA-256: {raw}\nResult SHA-256: {artifact}':
