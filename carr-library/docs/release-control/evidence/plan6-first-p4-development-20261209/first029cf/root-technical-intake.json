@@ -1,0 +1,128 @@
+{
+  "schema": "res11-root-p4-development-technical-intake/1",
+  "source_commit": "029cf0d5b2d96f5f927485bd6c7d32fbc23bdf66",
+  "run_id": 48402257183,
+  "job_id": 148654865141,
+  "original_artifact_id": 16334355957,
+  "original_zip_byte_integrity": "PASS",
+  "original_members": 23,
+  "strict_source_tests": {
+    "full_modules": 31,
+    "passed": 1685,
+    "failed": 0,
+    "skipped": 0
+  },
+  "actual_tokenizer_contracts": {
+    "passed": 9,
+    "failed": 0
+  },
+  "tracked_source_inventory": {
+    "files": 3038,
+    "before_after_exact": true,
+    "original_sha256": "8c912333c9bbed8febe2a3f5e07ea54900bae03f490ac01386b753303cfd90ac"
+  },
+  "collector_source_inventory": {
+    "files": 518,
+    "before_after_exact": true
+  },
+  "feature_collection": {
+    "status": "COMPLETE",
+    "scopes": 384,
+    "model_instances": 1,
+    "elapsed_seconds": 13.390999999999622,
+    "timing_scope": "DEVELOPMENT_FEATURES_NOT_PRODUCT_LATENCY",
+    "unique_embedded_texts": 1197,
+    "model_after_verified": true,
+    "p3_prediction_parity": {
+      "admitted": 89,
+      "complete": 384,
+      "rejected": 295,
+      "status": "MATCH"
+    },
+    "fixture_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+    "protocol_sha256": "b7aa4d47aeb1df63066e657f1982026b814d7322bf87de49bdd5be0c2173cca5",
+    "projection_sha256": "d53900e320a297f3dd0590c224e1767c9e4f78ca5ab4ee54a238c109d2ac950c",
+    "features_sha256": "3f415d80e5ef7f9a9471e3f3e34b93e01906930544d0e6419c9dfc7a5da367bb"
+  },
+  "native_isolation": {
+    "before": {
+      "status": "PASS",
+      "programs": [
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+        "D:\\a\\_temp\\res11-p4-development-venv\\Scripts\\python.exe"
+      ],
+      "rules": [
+        "RES11-minilm-job-4eff931cf3454406a24ce8c7ff742a64-0",
+        "RES11-minilm-job-4eff931cf3454406a24ce8c7ff742a64-1"
+      ],
+      "scope": "actual interpreter processes; ONNX in-process",
+      "attempt_measurement": "NOT_MEASURED"
+    },
+    "after": {
+      "programs": [
+        "D:\\a\\_temp\\res11-p4-development-venv\\Scripts\\python.exe",
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe"
+      ],
+      "status": "PASS",
+      "rules": [
+        "RES11-minilm-job-4eff931cf3454406a24ce8c7ff742a64-0",
+        "RES11-minilm-job-4eff931cf3454406a24ce8c7ff742a64-1"
+      ],
+      "attempt_measurement": "NOT_MEASURED",
+      "scope": "actual interpreter processes; ONNX in-process"
+    },
+    "cleanup": {
+      "status": "PASS"
+    },
+    "attempt_measurement": "NOT_MEASURED"
+  },
+  "original_selection": {
+    "status": "CANDIDATE_REQUIRES_ACTUAL_REPLAY",
+    "grid_rows": 131,
+    "selected": {
+      "atomic_floor": 0.335,
+      "atomic_floor_milli": 335,
+      "counts": {
+        "en": {
+          "admitted_negative": 13,
+          "negative": 116,
+          "positive": 12,
+          "retained_positive": 12
+        },
+        "overall": {
+          "admitted_negative": 52,
+          "negative": 348,
+          "positive": 36,
+          "retained_positive": 36
+        },
+        "sk": {
+          "admitted_negative": 18,
+          "negative": 116,
+          "positive": 12,
+          "retained_positive": 12
+        },
+        "uk": {
+          "admitted_negative": 21,
+          "negative": 116,
+          "positive": 12,
+          "retained_positive": 12
+        }
+      },
+      "feasible": true,
+      "original_negative_queries": 9,
+      "wrong_edition_queries": 11
+    },
+    "selection_sha256": "d163b4fc8aa04e00375fdb487d12e6ade78240c89d056a2bcb2d6245d2c8cdce",
+    "model_inference_performed_by_selector": false,
+    "production_activation": false
+  },
+  "limitations": [
+    "Development feature timing is not ordinary product latency.",
+    "The selected calibration floor requires independent arithmetic and actual ordinary-path replay.",
+    "All old/exposed quality regressions and a separately frozen untouched cohort remain required.",
+    "Both earlier zero-model original failures remain preserved; no original evaluation was rerun by the transport."
+  ],
+  "independent_arithmetic": "PENDING",
+  "quality_acceptance": "NOT_ASSESSED",
+  "production_readiness": "NOT_READY_FOR_PRODUCTION"
+}

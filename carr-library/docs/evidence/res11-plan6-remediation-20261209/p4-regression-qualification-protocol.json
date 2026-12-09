@@ -1,0 +1,161 @@
+{
+  "schema": "res11-p4-regression-qualification-protocol/1",
+  "scope": "REGRESSION_ONLY",
+  "fresh_cohorts": 0,
+  "production_activation": false,
+  "historical_input_source": "029cf0d5b2d96f5f927485bd6c7d32fbc23bdf66",
+  "historical_v4_runtime_freeze_source": "0008533919067a984fab93e3b64283f90f40ca77",
+  "historical_v4_registry_sha256": "2933f6d46542eb0dfe0770924557f1e7e8a87d649c478570059f45079b03a8fc",
+  "historical_v4_provenance_sha256": "0a5fb7b471663f77d9968afbcdf856b701554a7e2a3fa1e204583f0612868bff",
+  "quality_policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+  "legacy_reference_sha256": "444468db431c8654cf95dbf482860ead676c89bc883426f6c725c94954af9ece",
+  "first_workflow_attempt": 1,
+  "preflight_receipt": "p4-frozen-preflight.json",
+  "ordinary_replay_receipt": "selected-product-replay.json",
+  "primary_reports": [
+    "retrieval-concept-calibration.json",
+    "retrieval-gold-diverse.json",
+    "retrieval-holdout-topic-diverse.json",
+    "retrieval-holdout-answer-diverse.json",
+    "retrieval-frozen-topic-diverse.json",
+    "retrieval-frozen-answer-diverse.json",
+    "retrieval-gold-relevance.json",
+    "retrieval-holdout-topic-relevance.json",
+    "retrieval-holdout-answer-relevance.json",
+    "retrieval-frozen-topic-relevance.json",
+    "retrieval-frozen-answer-relevance.json",
+    "retrieval-regression-topic.json",
+    "retrieval-regression-selected.json",
+    "retrieval-regression-v2-topic.json",
+    "retrieval-regression-v2-selected.json",
+    "retrieval-regression-v3-topic.json",
+    "retrieval-regression-v3-selected.json",
+    "retrieval-independent-topic.json",
+    "retrieval-independent-selected.json"
+  ],
+  "quality_reports": [
+    "retrieval-gold.json",
+    "retrieval-holdout-topic.json",
+    "retrieval-holdout-answer.json",
+    "retrieval-frozen-topic.json",
+    "retrieval-frozen-answer.json",
+    "retrieval-regression-topic.json",
+    "retrieval-regression-selected.json",
+    "retrieval-regression-v2-topic.json",
+    "retrieval-regression-v2-selected.json",
+    "retrieval-regression-v3-topic.json",
+    "retrieval-regression-v3-selected.json",
+    "retrieval-independent-topic.json",
+    "retrieval-independent-selected.json"
+  ],
+  "legacy_aliases": [
+    {
+      "alias": "retrieval-gold.json",
+      "original": "retrieval-gold-diverse.json",
+      "requirement": "EXACT_ORIGINAL_BYTES"
+    },
+    {
+      "alias": "retrieval-holdout-topic.json",
+      "original": "retrieval-holdout-topic-diverse.json",
+      "requirement": "EXACT_ORIGINAL_BYTES"
+    },
+    {
+      "alias": "retrieval-holdout-answer.json",
+      "original": "retrieval-holdout-answer-diverse.json",
+      "requirement": "EXACT_ORIGINAL_BYTES"
+    },
+    {
+      "alias": "retrieval-frozen-topic.json",
+      "original": "retrieval-frozen-topic-diverse.json",
+      "requirement": "EXACT_ORIGINAL_BYTES"
+    },
+    {
+      "alias": "retrieval-frozen-answer.json",
+      "original": "retrieval-frozen-answer-diverse.json",
+      "requirement": "EXACT_ORIGINAL_BYTES"
+    }
+  ],
+  "paired_rankings": [
+    {
+      "topic": "retrieval-holdout-topic-diverse.json",
+      "answer": "retrieval-holdout-answer-diverse.json",
+      "requirement": "UNCHANGED_ACTUAL_RANKS_WITH_DIFFERENT_LABEL_AXES"
+    },
+    {
+      "topic": "retrieval-frozen-topic-diverse.json",
+      "answer": "retrieval-frozen-answer-diverse.json",
+      "requirement": "UNCHANGED_ACTUAL_RANKS_WITH_DIFFERENT_LABEL_AXES"
+    },
+    {
+      "topic": "retrieval-holdout-topic-relevance.json",
+      "answer": "retrieval-holdout-answer-relevance.json",
+      "requirement": "UNCHANGED_ACTUAL_RANKS_WITH_DIFFERENT_LABEL_AXES"
+    },
+    {
+      "topic": "retrieval-frozen-topic-relevance.json",
+      "answer": "retrieval-frozen-answer-relevance.json",
+      "requirement": "UNCHANGED_ACTUAL_RANKS_WITH_DIFFERENT_LABEL_AXES"
+    }
+  ],
+  "calibration_gate": {
+    "positive_queries": 12,
+    "negative_queries": 12,
+    "languages": [
+      "uk",
+      "en",
+      "sk"
+    ],
+    "overall_and_per_language_recall": 1,
+    "overall_and_per_language_mrr": 1,
+    "maximum_overall_false_positives": 3,
+    "negative_denominator": 12,
+    "changed": false
+  },
+  "quality_gate_implementation": {
+    "legacy": "qualify_legacy_retrieval.validate_reports",
+    "cohorts": "qualify_independent_retrieval.assess",
+    "receipt_arithmetic": "verify_retrieval_receipt.verify",
+    "displayed_quality": "retrieval_quality_contract.audit",
+    "changed": false
+  },
+  "execution_binding": {
+    "implementation": "qualify_independent_retrieval.bind_execution",
+    "admission_generation": "p4",
+    "required_quality_receipts": 13,
+    "required_primary_receipts": 19,
+    "all_primary_model_module_harness_profile_version_identities_equal": true,
+    "native_isolation": [
+      "firewall-before.json",
+      "firewall-after.json",
+      "firewall-cleanup.json"
+    ]
+  },
+  "ordinary_replay": {
+    "implementation": "replay_p4_selected_development.bind_product_replay",
+    "preflight": "replay_p4_selected_development.preflight",
+    "scopes": 384,
+    "admitted": 88,
+    "rejected": 296,
+    "positive_scopes": 36,
+    "retained_positive_scopes": 36,
+    "negative_scopes": 348,
+    "admitted_negative_scopes": 52,
+    "changed_p3_ordinals": [
+      272
+    ],
+    "quality_scope": "DEVELOPMENT_REPLAY_NOT_INDEPENDENT_QUALITY"
+  },
+  "finite_recipe": [
+    "Run the source gate, then qualifier preflight before any model acquisition; verify every fixed input/query and exact current committed source.",
+    "Acquire and seal the already approved exact model, enforce the existing native isolation, then execute one ordinary P4 replay and the19 existing evaluation commands.",
+    "Preserve every primary output and five byte-identical diverse aliases. All four cohort pairs are exposed regressions; quality failure in an earlier known scope must not hide later known scopes.",
+    "After all evaluation commands and native cleanup, run qualifier assess once even when an earlier stage failed.",
+    "Assess reads originals only, recomputes existing arithmetic/quality gates and source/model/isolation bindings, and creates one exclusive output. It never loads a model, invokes a ranker/evaluator/replay or retries an output.",
+    "An automatic regression pass remains pending independent execution review. Fresh qualification, D12-B, full Plan6 and product acceptance are not decided by this program."
+  ],
+  "cli": {
+    "preflight": "python scripts/qualify_p4_regressions.py preflight --expected-source <exact SHA> --output res11-model-results/p4-frozen-preflight.json",
+    "assess": "python scripts/qualify_p4_regressions.py assess --artifactsdir res11-model-results --expected-source <exact SHA> --output res11-model-results/p4-regression-qualification.json",
+    "fixture_model_floor_override_arguments": false
+  }
+}
