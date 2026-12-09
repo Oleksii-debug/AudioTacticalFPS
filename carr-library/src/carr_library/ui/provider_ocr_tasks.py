@@ -19,7 +19,7 @@ class ReviewedImageTask:
 
 
 def prepare_ocr_task(parent, profile, capability, *, prompt, translate, parse_budget,
-                     task_mode):
+                     task_mode, for_plan=False):
     import wx
     t = translate
     if capability != 'ocr' or profile.capabilities != ('ocr',):
@@ -72,6 +72,9 @@ def prepare_ocr_task(parent, profile, capability, *, prompt, translate, parse_bu
         model=profile.model, mode=task_mode, source=source.name, format=request.media_type,
         size=request.size_bytes, sha256=request.image_sha256, detail=request.detail,
         value=value, output=output)
+    if for_plan:
+        from .provider_request_input import plan_step_notice
+        notice = plan_step_notice(notice, t)
     if wx.MessageBox(notice, t('Approve task data and estimated cost'),
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, parent) != wx.YES:
         return None
@@ -90,9 +93,11 @@ def ocr_completion_notice(result, translate):
 
 
 def ocr_failure_notice(error, translate):
-    from .api_connections import ProviderOutputSaveError
+    from .api_connections import ProviderOutputSaveError, ProviderHistorySaveError, provider_history_notice
     from .api_connection_labels import UK
     t = translate
+    if isinstance(error, ProviderHistorySaveError):
+        return provider_history_notice(error, t)
     if isinstance(error, ProviderOutputSaveError):
         state = t('Recover the complete result from {path}.' if error.durable else
                   'A partial result may remain at {path}.', path=error.recovery_path)

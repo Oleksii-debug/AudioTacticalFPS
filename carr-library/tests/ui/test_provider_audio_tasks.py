@@ -248,6 +248,20 @@ def test_stop_before_dispatch_does_not_read_key_or_send_recording(environment):
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('mode', ['voice_cloning', 'transcription'])
+def test_existing_audio_picker_prepares_exact_plan_step_without_sending(environment, language, mode):
+    env = environment(mode, language)
+    task = ui.prepare_audio_task(env.parent, env.profile, mode, prompt=env.prompt,
+        translate=env.translate, parse_budget=parse_budget, task_mode=env.policy.mode, for_plan=True)
+    assert task is not None and task.output == env.output
+    notice = env.questions[-1][0]
+    assert env.translate('Send this exact task now?') not in notice
+    assert env.translate('Add this exact task to the plan? No request will be sent until the complete plan is reviewed and approved.') in notice
+    assert not env.peer.calls and not env.vault.reads and not env.output.exists()
+    assert not (env.root / 'api-operations.sqlite').exists()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
 def test_empty_transcript_is_truthfully_reported_as_completed_silence(environment, language):
     env = environment(language=language)
     env.peer.result = b'{"text":""}'

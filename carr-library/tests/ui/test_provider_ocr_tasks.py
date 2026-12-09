@@ -134,6 +134,22 @@ def no_dispatch(env):
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('approve_step', [False, True])
+def test_existing_image_picker_can_prepare_a_plan_step_without_authorizing_dispatch(environment, language, approve_step):
+    env = environment(language=language, decisions=(True, approve_step))
+    task = ui.prepare_ocr_task(env.parent, env.profile, 'ocr', prompt=env.prompt,
+        translate=env.translate, parse_budget=parse_budget, task_mode=env.policy.mode, for_plan=True)
+    assert (task is not None) is approve_step
+    notice = env.questions[-1][0]
+    assert env.translate('Send this exact task now?') not in notice
+    assert env.translate('Add this exact task to the plan? No request will be sent until the complete plan is reviewed and approved.') in notice
+    if task is not None:
+        assert task.request.data == env.source.read_bytes()
+        assert task.output == env.output
+    no_dispatch(env)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('decline', ['rights', 'transmission'])
 def test_each_default_no_keeps_credentials_data_and_ledger_local(environment, language, decline):
     env = environment(language, decisions=(False,) if decline == 'rights' else (True, False))

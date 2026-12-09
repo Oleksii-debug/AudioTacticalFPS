@@ -68,6 +68,23 @@ class ProviderOutputSaveError(ProviderError):
                          f'{state}. Operation {operation}; do not repeat the paid request.')
 
 
+class ProviderHistorySaveError(ProviderError):
+    """The selected result exists; only private history publication needs attention."""
+    def __init__(self, output, operation, recovery_path=None):
+        self.output, self.operation = str(output), operation
+        self.recovery_path = str(recovery_path) if recovery_path else None
+        super().__init__(provider_history_notice(self))
+
+
+def provider_history_notice(error, translate=None):
+    t = translate or (lambda key, **values: key.format(**values))
+    notice = t('The provider result was saved to {output}, but its private history could not be completed. '
+               'Operation {operation}. Do not repeat the paid request.', output=error.output, operation=error.operation)
+    if error.recovery_path:
+        notice += '\n' + t('Verified raw recovery copy: {path}', path=error.recovery_path)
+    return notice
+
+
 class ConnectionsController:
     def __init__(self, root, *, vault=None, transport=None):
         self.root = Path(root)
@@ -94,6 +111,8 @@ class ConnectionsController:
                         mode='LOCAL_ONLY', allow_loopback=profile.local))
         ledger = BudgetLedger(self.root / 'api-operations.sqlite')
         gateway = ProviderGateway(ledger, vault=self.store.vault, transport=self.transport)
+        from ..provider_history import ProviderHistory
+        history = ProviderHistory(self.root, ledger=ledger)
         operation = uuid.uuid4().hex
         def reviewed_cancelled():
             stopped = cancelled()
@@ -109,8 +128,10 @@ class ConnectionsController:
             with os.fdopen(fd, 'wb') as stream:
                 if task_policy is not None:
                     self.preferences.record_review(task_policy, profile, request, approval, operation)
-                result = gateway.perform(profile, request, approval=approval, operation_id=operation,
-                                         estimated_micros=estimate_micros, cancelled=reviewed_cancelled)
+                response = history.perform(gateway, profile, request, approval=approval, operation_id=operation,
+                                           estimated_micros=estimate_micros, output=output,
+                                           cancelled=reviewed_cancelled)
+                result = response.raw
                 completed = True
                 if request.capability == 'llm':
                     result = json.loads(result)['choices'][0]['message']['content'].encode('utf-8')
@@ -121,6 +142,9 @@ class ConnectionsController:
                     from ..provider_ocr import decode_ocr_response
                     ocr_result = decode_ocr_response(result)
                     result = ocr_result['text'].encode('utf-8')
+                elif request.capability == 'translation':
+                    from ..providers import decode_translation_response
+                    result = decode_translation_response(request, result, profile=profile)['text'].encode('utf-8')
                 stream.write(result)
                 stream.flush()
                 os.fsync(stream.fileno())
@@ -148,6 +172,14 @@ class ConnectionsController:
                 failure.add_note('Temporary provider result cleanup failed: ' +
                                  type(cleanup_error).__name__)
             raise
+        # A completed paid response is retained before decoding/publication.
+        # A private-history failure must not discard the independently saved result.
+        if response.retention_warning:
+            raise ProviderHistorySaveError(output, operation, response.recovery_path)
+        try:
+            history.mark_published(operation, output)
+        except Exception:
+            raise ProviderHistorySaveError(output, operation) from None
         receipt = {'output': str(output), 'operation': operation,
                    'estimated_micros': estimate_micros, 'billed_cost': 'unknown',
                    'job_id': approval.job_id, 'mode': approval.mode}
@@ -170,6 +202,7 @@ def show_api_connections(frame):
             super().__init__(frame, title=t('AI and API connections'), size=(800, 650))
             self.SetName(t('AI and API connections'))
             self.rows = []
+            self.translate = t
             active = getattr(frame, 'active', None)
             self.workspace = active[0] if isinstance(active, tuple) and active else None
             self.preference_project = self.workspace or 'library'
@@ -187,9 +220,12 @@ def show_api_connections(frame):
             for label, action in [('&Add profile', self.add), ('&Edit profile', self.edit),
                                   ('&Remove profile and key', self.remove), ('E&xport profiles', self.export),
                                   ('&Import profiles', self.import_profiles),
+                                  ('Test co&nnection', self.test),
                                   ('Run a re&viewed task', self.run),
                                   ('Connection &preferences', self.edit_preferences),
                                   ('Run a &default task', self.run_default),
+                                  ('Reviewed provider plans (&J)', self.provider_plans),
+                                  ('&History and costs', self.provider_history),
                                   ('Review restored choices (&W)', self.recover_preferences),
                                   ('Adapter capa&bilities', self.capabilities)]:
                 caption = t(label)
@@ -345,6 +381,31 @@ def show_api_connections(frame):
             except Exception as exc:
                 self.status.SetValue(t(str(exc)))
                 self.status.SetFocus()
+
+        def defer_provider_dialog(self, callback):
+            nonlocal translation_handoff
+            def open_after_destroy():
+                if not frame or getattr(frame, '_closing', False):
+                    return
+                if (frame.library is not scoped_library
+                        or Path(frame.library.root).absolute() != controller.root.absolute()):
+                    frame.report(t('The selected library changed. Reopen connections before reviewing a task.'))
+                    return
+                callback()
+            translation_handoff = open_after_destroy
+            self.EndModal(wx.ID_OK)
+
+        def provider_plans(self, event):
+            from .provider_jobs_dialog import show_provider_jobs
+            from .provider_request_input import prepare_provider_request
+            project = self.preference_project
+            self.defer_provider_dialog(lambda: show_provider_jobs(frame,
+                preference_store=controller.preferences, project=project,
+                prepare_request=prepare_provider_request))
+
+        def provider_history(self, event):
+            from .provider_history_dialog import show_provider_history
+            self.defer_provider_dialog(lambda: show_provider_history(frame))
 
         def run_default(self, event):
             try:
@@ -598,11 +659,14 @@ def show_api_connections(frame):
                 self.status.SetValue(t(str(exc)))
             self.status.SetFocus()
 
-        def run(self, event, *, selected_profile=None, task_policy=None, capability=None):
+        def test(self, event):
+            self.run(event, testing=True)
+
+        def run(self, event, *, selected_profile=None, task_policy=None, capability=None, testing=False):
             nonlocal translation_handoff
             try:
                 profile = selected_profile or self.selected()
-                if profile.provider in TRANSLATION_PROVIDERS:
+                if profile.provider in TRANSLATION_PROVIDERS and not testing:
                     task_policy = self.task_policy(profile, 'translation', task_policy)
                     if task_policy is None:
                         return
@@ -639,6 +703,11 @@ def show_api_connections(frame):
                 task_policy = self.task_policy(profile, capability, task_policy)
                 if task_policy is None:
                     return
+                if testing and capability in ('voice_cloning', 'transcription', 'ocr'):
+                    if wx.MessageBox(t('Connection testing uses a real provider operation and may incur a charge. '
+                            'You must select and review the exact permitted input. Continue to the existing task review?'),
+                            t('Test connection'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
+                        return
                 if capability in ('voice_cloning', 'transcription'):
                     from .provider_audio_tasks import run_audio_provider_task
                     run_audio_provider_task(frame, self, controller, profile, capability,
@@ -651,24 +720,36 @@ def show_api_connections(frame):
                         prompt=self.prompt, translate=t, parse_budget=parse_budget,
                         task_policy=task_policy, source_library=scoped_library)
                     return
-                text = self.prompt('Task data', 'Only this exact text will be sent to the selected service.', multiline=True)
+                test_details = ''
+                if testing:
+                    from .provider_request_input import prepare_provider_request
+                    prepared = prepare_provider_request(self, profile, capability, testing=True,
+                                                        task_mode=task_policy.mode)
+                    if prepared is None:
+                        return
+                    request, test_details, filename = prepared
+                    text = request.text
+                else:
+                    text = self.prompt('Task data', 'Only this exact text will be sent to the selected service.', multiline=True)
                 if text is None:
                     return
-                voice = self.prompt('Voice', 'Provider voice ID') if capability == 'tts' else None
-                if capability == 'tts' and voice is None:
-                    return
-                duration = None
-                if capability in ('music', 'sound_effects'):
-                    value = self.prompt('Duration', 'Duration in seconds for this request', '10')
-                    if value is None:
+                if not testing:
+                    voice = self.prompt('Voice', 'Provider voice ID') if capability == 'tts' else None
+                    if capability == 'tts' and voice is None:
                         return
-                    duration = int(value)
-                request = ProviderRequest(capability, text, voice, duration)
+                    duration = None
+                    if capability in ('music', 'sound_effects'):
+                        value = self.prompt('Duration', 'Duration in seconds for this request', '10')
+                        if value is None:
+                            return
+                        duration = int(value)
+                    request = ProviderRequest(capability, text, voice, duration)
+                    filename = 'result.txt' if capability == 'llm' else 'result.mp3'
                 value = self.prompt('Approved estimated cost', 'Enter your reviewed maximum estimate in USD. Provider billing can differ; unknown cost requires review.', '0' if profile.local else '')
                 if value is None:
                     return
                 estimate = parse_budget(value)
-                dialog = wx.FileDialog(self, t('Choose a new result file'), defaultFile='result.txt' if capability == 'llm' else 'result.mp3', style=wx.FD_SAVE)
+                dialog = wx.FileDialog(self, t('Choose a new result file'), defaultFile=filename, style=wx.FD_SAVE)
                 try:
                     if dialog.ShowModal() != wx.ID_OK:
                         return
@@ -683,6 +764,8 @@ def show_api_connections(frame):
                     capability=capability, characters=len(text), value=value, output=output)
                 notice = t('Task network mode: {mode}. Only this exact account is allowed. '
                            'Project defaults do not approve requests.\n', mode=task_policy.mode) + notice
+                if test_details:
+                    notice = test_details + '\n\n' + notice
                 if wx.MessageBox(notice, t('Approve task data and estimated cost'),
                     wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
                     return
@@ -690,8 +773,11 @@ def show_api_connections(frame):
                     if (frame.library is not scoped_library
                             or Path(frame.library.root).absolute() != controller.root.absolute()):
                         raise ProviderError('The selected library changed. Reopen connections before reviewing a task.')
-                    return controller.run(profile, request, output, approved=True,
-                        estimate_micros=estimate, cancelled=frame.cancel_event.is_set, task_policy=task_policy)
+                    try:
+                        return controller.run(profile, request, output, approved=True,
+                            estimate_micros=estimate, cancelled=frame.cancel_event.is_set, task_policy=task_policy)
+                    except ProviderHistorySaveError as exc:
+                        raise ProviderError(provider_history_notice(exc, t)) from None
                 self.EndModal(wx.ID_OK)
                 frame.run_job(t('Running approved provider task'), execute,
                     done=lambda result: frame.report(t('Provider output saved: {output}. '
