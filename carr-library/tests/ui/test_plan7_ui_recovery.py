@@ -62,6 +62,25 @@ def test_observed_speech_wraps_preserve_required_words_but_do_not_invent_paths()
     assert not module.speech_contains("D: a temp provider result.txt", [r"D:\a\temp\provider\result.txt"])
 
 
+def test_observed_uk_menu_quotes_preserve_the_entire_later_open_instruction():
+    from carr_library.ui.backup_dialog_labels import backup_caption
+    module = probe()
+    original = "You can open it later through Library, Open existing library folder."
+    ukrainian = backup_caption("uk", original)
+    # Actual owned native events 228/230 in artifact 16292449164. The whole
+    # readonly instruction was spoken; only its guillemets became whitespace.
+    observed = "Її можна відкрити пізніше через меню  Бібліотека ,  Відкрити наявну папку бібліотеки .  "
+    required = module.later_open_spoken_instruction(ukrainian, "uk")
+    assert not module.speech_contains(observed, [ukrainian])
+    assert module.speech_contains(observed, [required])
+    assert not module.speech_contains(observed.replace("пізніше", "зараз"), [required])
+    assert not module.speech_contains(observed.replace("наявну ", ""), [required])
+    assert not module.speech_contains("Відкрити наявну папку бібліотеки. Її можна відкрити пізніше через меню Бібліотека.", [required])
+    assert module.later_open_spoken_instruction(original, "en") == original
+    with pytest.raises(AssertionError, match="quoted menu captions changed"):
+        module.later_open_spoken_instruction(ukrainian.replace("«", ""), "uk")
+
+
 @pytest.mark.parametrize("damage", ["worker-only", "same-process", "normal-exit", "already-dead",
     "not-terminated", "wrong-source", "wrong-language", "changed-checksum", "changed-archive",
     "changed-graph", "empty-graph", "missing-ui-step", "no-speech", "invalid-speech-sequence",

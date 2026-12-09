@@ -60,6 +60,23 @@ def speech_contains(text, required_parts):
     return all(normalize(part) in observed for part in required_parts)
 
 
+def later_open_spoken_instruction(instruction, language):
+    """Keep the complete instruction while accounting for observed UK quotes.
+
+    The pinned Ukrainian NVDA voice omits the four guillemets around the two
+    menu captions and leaves spaces in their places. This is specific to the
+    later-open instruction, whose exact original line is checked in the UI.
+    All words, ordering, comma and period remain required in actual speech.
+    """
+    require(language in ("en", "uk") and type(instruction) is str and instruction,
+            "Expected the complete localized later-open instruction")
+    if language == "uk":
+        require(instruction.count("«") == instruction.count("»") == 2,
+                "The Ukrainian instruction's quoted menu captions changed")
+        return instruction.replace("«", " ").replace("»", " ")
+    return instruction
+
+
 def load_helper(name):
     path = Path(__file__).with_name(name + ".py")
     spec = importlib.util.spec_from_file_location("plan7_" + name, path)
@@ -676,8 +693,16 @@ def recovery_sequence(driver, library, config):
         yield driver.wait(lambda: driver.modal(complete), "declined automatic open result")
         driver.check("Enter kept the landing library active", frame.library is library)
         result = read_only_text(wx, driver.modal(complete))
-        yield from driver.read_control(result, tr("You can open it later through Library, Open existing library folder."),
-                                       "open-later", "ordinary later-open instruction")
+        instruction = tr("You can open it later through Library, Open existing library folder.")
+        require(result.GetValue().splitlines().count(instruction) == 1,
+                "The complete localized later-open instruction is absent or ambiguous")
+        spoken_instruction = later_open_spoken_instruction(instruction, config["ui_language"])
+        report["later_open_instruction"] = {"exact_ui_line": instruction,
+            "required_spoken_text": spoken_instruction,
+            "quote_pronunciation": "UK guillemets omitted by pinned NVDA; all words and other punctuation retained"
+                if config["ui_language"] == "uk" else "exact original instruction"}
+        yield from driver.read_control(result, instruction, "open-later", "ordinary later-open instruction",
+                                       required_parts=[spoken_instruction])
         folders = list(parent.glob("ResearchLibrary-restored-*"))
         require(len(folders) == 1, "Ordinary restore did not publish exactly one new root")
         restored = folders[0]

@@ -389,7 +389,8 @@ def exercise_provider_route(ctx):
             press(wx.WXK_DOWN)
         yield from wait(lambda: lists[0].GetSelection() == selected, "native selected " + caption)
         press(wx.WXK_RETURN)
-        yield from wait(lambda: all(window is not dialog for window in wx.GetTopLevelWindows()),
+        yield from wait(lambda: all(window is not dialog or not window.IsShown()
+                                    for window in wx.GetTopLevelWindows()),
                         "native choice closes " + caption)
 
     def text(caption, value):
@@ -410,7 +411,10 @@ def exercise_provider_route(ctx):
             raise AssertionError("The native prompt has no OK button")
         yield from focus(ok, "OK for " + caption)
         press(wx.WXK_SPACE)
-        yield from wait(lambda: all(window is not dialog for window in wx.GetTopLevelWindows()),
+        # A following native file picker can defer Destroy after EndModal hid
+        # this prompt. Observe dismissal, without touching a retired wrapper.
+        yield from wait(lambda: all(window is not dialog or not window.IsShown()
+                                    for window in wx.GetTopLevelWindows()),
                         "native prompt closes " + caption)
 
     def reviewed_task(output, approved):
