@@ -1,0 +1,99 @@
+name: RES-13 source-only independent-reader fixtures
+on:
+  push:
+    branches: ['verification/res13-external-reader-fixtures-*']
+    paths: ['.github/workflows/res13-external-reader-fixtures.yml', 'carr-library/scripts/res13_external_reader_fixtures.py']
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: 'src:.'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record source and prepare dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          config = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *config['dependencies'], 'lxml==6.1.3'])
+          try:
+              m.distribution(config['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application installation is prohibited.')
+          PY
+          python -m pip check
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          printf 'CARR_FFMPEG=%s\n' "$(readlink -f "$(command -v ffmpeg)")" >> "$GITHUB_ENV"
+          ffmpeg -version
+          java -version
+      - name: Download only the existing exact validator pins
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, urllib.request
+          from pathlib import Path
+          work = Path(os.environ['RUNNER_TEMP']) / 'res13-reader-validators'
+          work.mkdir()
+          def download(pin, target):
+              size, digest = pin['size'], pin['sha256']
+              assert type(size) is int and 0 < size <= 64 * 1024**2 and len(digest) == 64
+              assert pin['url'].startswith('https://')
+              with urllib.request.urlopen(pin['url'], timeout=90) as response:
+                  assert response.geturl().startswith('https://')
+                  content = response.read(size+1)
+              assert len(content) == size and hashlib.sha256(content).hexdigest() == digest
+              with target.open('xb') as stream:
+                  stream.write(content)
+          download(json.loads(Path('packaging/epubcheck.json').read_text()), work / 'epubcheck.zip')
+          schemas = work / 'schemas'
+          schemas.mkdir()
+          pins = json.loads(Path('packaging/daisy-validation-schemas.json').read_text())
+          assert pins['schema'] == 1 and len(pins['files']) == 5
+          for name, pin in pins['files'].items():
+              assert Path(name).name == name and '..' not in name
+              download(pin, schemas / name)
+          PY
+      - name: Generate and independently validate exactly six synthetic publications
+        run: |
+          set -euo pipefail
+          python -B scripts/res13_external_reader_fixtures.py --output res13-reader-fixtures --archive "$RUNNER_TEMP/res13-reader-validators/epubcheck.zip" --java "$(readlink -f "$(command -v java)")" --schemas "$RUNNER_TEMP/res13-reader-validators/schemas" --source "$GITHUB_SHA"
+          git rev-parse HEAD:carr-library/src > res13-reader-fixtures/source-tree.txt
+          python -m pip list --format=json > res13-reader-fixtures/dependencies.json
+          sha256sum "$(readlink -f "$(command -v java)")" > res13-reader-fixtures/java-sha256.txt
+          java -version 2> res13-reader-fixtures/java-version.txt
+          ffmpeg -version > res13-reader-fixtures/ffmpeg-version.txt
+      - name: Preserve only validated synthetic publications and exact evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-external-reader-fixtures-${{ github.sha }}
+          path: carr-library/res13-reader-fixtures/
+          if-no-files-found: error
+          retention-days: 7
