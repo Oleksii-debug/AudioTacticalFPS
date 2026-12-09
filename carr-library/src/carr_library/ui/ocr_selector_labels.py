@@ -112,4 +112,12 @@ OCR_UK = {
     "Name the new folder; existing folders are never overwritten.": "Укажіть назву нової папки; наявні папки не перезаписуються.",
     "New OCR pack folder": "Нова папка пакета OCR",
     "Enter a single new folder name.": "Уведіть лише назву однієї нової папки.",
+    "&Manual OCR rotation (clockwise degrees)": "Ручний поворот OCR за годинниковою стрілкою, градуси (&M)",
+    "Manual OCR rotation (clockwise degrees)": "Ручний поворот OCR за годинниковою стрілкою, градуси",
+    "0 degrees; keep source orientation": "0 градусів; залишити орієнтацію оригіналу",
+    "90 degrees clockwise": "90 градусів за годинниковою стрілкою",
+    "180 degrees clockwise": "180 градусів за годинниковою стрілкою",
+    "270 degrees clockwise": "270 градусів за годинниковою стрілкою",
+    "This explicit rotation applies to every scanned page in the import. Use a separate import for differently oriented scans. Originals remain unchanged; text still requires review.": "Вибраний поворот застосовується до кожної сканованої сторінки цього імпорту. Скановані матеріали з іншою орієнтацією імпортуйте окремо. Оригінали залишаються незмінними; текст потребує перевірки.",
+    "Choose an OCR rotation of 0, 90, 180 or 270 clockwise degrees.": "Виберіть поворот OCR на 0, 90, 180 або 270 градусів за годинниковою стрілкою.",
 }
