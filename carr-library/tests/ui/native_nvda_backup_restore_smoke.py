@@ -182,6 +182,9 @@ def main(argv=None):
                         timers.append(wx.CallLater(250, dismiss_owned_receipt))
                         press(wx.WXK_RETURN)
                         report['failure_cleanup'] = 'Native default Open later, then owned receipt Escape.'
+                    elif title(hwnd) == at('Local assistant — review and run a bounded plan'):
+                        press(wx.WXK_F4, wx.MOD_ALT)
+                        report['failure_cleanup'] = 'Native Alt+F4 in the owned assistant dialog.'
                     else:
                         press(wx.WXK_ESCAPE)
                         report['failure_cleanup'] = 'Native Escape in the owned foreground dialog.'
@@ -622,7 +625,9 @@ def main(argv=None):
             check('ordinary restore and review leave the backup unchanged',
                   {str(p.relative_to(archive)): sha256(p.read_bytes()).hexdigest()
                    for p in archive.rglob('*') if p.is_file()} == archive_before)
-            press(wx.WXK_ESCAPE)
+            close = named(assistant_dialog, accessible_caption(at('&Close')))
+            yield from tab_to(close)
+            press(wx.WXK_SPACE)
             yield from wait(lambda: modal(assistant_title) is None, 'assistant review closed without approval')
             yield from command('AI and API connections')
             yield from wait(lambda: modal(pt('AI and API connections')), 'restored connection review')
