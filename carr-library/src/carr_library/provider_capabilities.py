@@ -241,7 +241,6 @@ def _selected_media(profile, capability, result):
         result['adapter_protocol'] = 'carr-file-transcription/1'
         result['operations'] = [_operation('transcribe', 'POST', '/audio/transcriptions',
             request_type, response={'format': 'UTF-8 JSON with complete text string; empty no-speech text allowed',
-                'decoded_receipt': 'carr-decoded-transcription/1',
                 'timing_or_diarization_verified': False},
             capability='stt', maximum_files=1, immutable_selected_bytes=True,
             format_enum=sorted(media.AUDIO_TYPES), audio_bytes={'minimum': 1, 'maximum': media.MAX_TRANSCRIPTION_AUDIO},
@@ -254,7 +253,9 @@ def _selected_media(profile, capability, result):
             'formats': deepcopy(media.AUDIO_TYPES), 'maximum_files': 1,
             'language_selection': 'not sent by this adapter',
             'audio_admission': 'selected immutable bytes and supported suffix/MIME; no decoded audio geometry or duration claim'}
-        result['languages'].update(source_detection=True, selection='provider/model result; no language hint sent',
+        result['languages'].update(source_detection=None, selection='provider/model result; no language hint sent',
+                                   detected_language_metadata_required=False,
+                                   detected_language_metadata_verified=False,
                                    supported=None, quality_verified=False)
         result['privacy']['transfer'] = 'only the exact approved selected audio bytes, generic audio.<format> name and model; embedded file metadata is not stripped'
         result['documentation'] = [
@@ -270,7 +271,7 @@ def _selected_media(profile, capability, result):
             capability='ocr', maximum_files=1, immutable_selected_bytes=True,
             suffixes=sorted(media.IMAGE_TYPES), image_bytes={'minimum': 1, 'maximum': media.MAX_OCR_IMAGE},
             maximum_pixels=media.MAX_OCR_PIXELS, maximum_dimension=media.MAX_OCR_DIMENSION,
-            frames=1, decoded_container_verified=True, detail_enum=['auto', 'low', 'high', 'original'])]
+            frames=1, container_verified=True, full_pixel_decode_claim=False, detail_enum=['auto', 'low', 'high', 'original'])]
         result['limits'].update(request_bytes=media.MAX_OCR_REQUEST,
             response_bytes=media.MAX_OCR_RESPONSE, image_bytes=media.MAX_OCR_IMAGE,
             pixels=media.MAX_OCR_PIXELS, dimension=media.MAX_OCR_DIMENSION,
