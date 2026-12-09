@@ -10,6 +10,7 @@ is programmatic. Physical keyboards and human listening remain NOT_RUN.
 from argparse import ArgumentParser
 from contextlib import ExitStack
 import ctypes
+import faulthandler
 from hashlib import sha256
 import importlib.util
 import json
@@ -59,6 +60,8 @@ def main(argv=None):
     try:
         if sys.platform != 'win32':
             raise RuntimeError('Actual Windows and owned native prerequisites are required.')
+        faulthandler.enable()
+        faulthandler.dump_traceback_later(60, repeat=True)
         research = load_research_support()
         support = research.owned_source_support()
         receipt, runner_temp, executable = support.admit_owned_runtime(
@@ -102,6 +105,10 @@ def main(argv=None):
         native.GetDlgItem.restype = wintypes.HWND
         native.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
         native.GetClassNameW.restype = ctypes.c_int
+        native.IsChild.argtypes = [wintypes.HWND, wintypes.HWND]
+        native.IsChild.restype = wintypes.BOOL
+        native.GetDlgCtrlID.argtypes = [wintypes.HWND]
+        native.GetDlgCtrlID.restype = ctypes.c_int
         class GuiThreadInfo(ctypes.Structure):
             _fields_ = [('cbSize', wintypes.DWORD), ('flags', wintypes.DWORD),
                         ('hwndActive', wintypes.HWND), ('hwndFocus', wintypes.HWND),
@@ -139,6 +146,12 @@ def main(argv=None):
             state['failed'] = True
             report['failures'].append(reason)
             report['failed_foreground'] = {'title': title(foreground()) if foreground() else None}
+            print('FAIL: ' + reason, flush=True)
+            (output / 'failure.json').write_text(json.dumps({
+                'status': 'FAIL', 'source_commit': args.source_commit,
+                'active_wait': report.get('active_wait'), 'reason': reason,
+                'foreground': report['failed_foreground'],
+            }, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
             for timer in timers:
                 timer.Stop()
             if held_reader is not None:
@@ -147,15 +160,33 @@ def main(argv=None):
                 loop = gui.GetMainLoop()
                 if loop is not None:
                     loop.ScheduleExit()
-            # A native shell picker has its own modal loop and need not be a
-            # wx.GetTopLevelWindows entry. Close only this process's foreground
-            # dialog, never another program or the separately owned NVDA.
-            hwnd = foreground()
-            if hwnd and frame is not None and hwnd != frame.GetHandle():
-                native.PostMessageW(hwnd, 0x0010, 0, 0)
-            for window in list(wx.GetTopLevelWindows()):
-                if isinstance(window, wx.Dialog) and window.IsModal():
-                    window.EndModal(wx.ID_CANCEL)
+            # YES_NO has no Cancel and ignores WM_CLOSE. On failure, accept
+            # only the actual focused Open later button, then dismiss only
+            # its known read-only receipt. Other owned modals receive Escape.
+            # These cleanup keys can never turn the failed route into a pass.
+            try:
+                hwnd = foreground()
+                focused = native_focus()
+                if hwnd and frame is not None and hwnd != frame.GetHandle():
+                    if (title(hwnd) == tr('Restore complete') and focused
+                            and native.IsChild(hwnd, focused)
+                            and support.window_pid(native, focused) == os.getpid()
+                            and title(focused).replace('&', '') == tr('Open later')):
+                        def dismiss_owned_receipt():
+                            try:
+                                receipt = receipt_dialog(tr('Restore complete'))
+                                if receipt is not None and foreground() == receipt.GetHandle():
+                                    press(wx.WXK_ESCAPE)
+                            except BaseException:
+                                report['failures'].append(traceback.format_exc())
+                        timers.append(wx.CallLater(250, dismiss_owned_receipt))
+                        press(wx.WXK_RETURN)
+                        report['failure_cleanup'] = 'Native default Open later, then owned receipt Escape.'
+                    else:
+                        press(wx.WXK_ESCAPE)
+                        report['failure_cleanup'] = 'Native Escape in the owned foreground dialog.'
+            except BaseException:
+                report['failures'].append(traceback.format_exc())
 
         class ProbeApp(wx.App):
             def OnExceptionInMainLoop(self):
@@ -186,6 +217,9 @@ def main(argv=None):
             print('PASS: ' + name, flush=True)
 
         def wait(predicate, label, timeout=12):
+            report['active_wait'] = label
+            if label != 'native keyboard event delivery':
+                print('WAIT: ' + label, flush=True)
             yield predicate, label, timeout
 
         def settle(seconds=.20):
@@ -484,6 +518,7 @@ def main(argv=None):
                   len(editors) == 1 and wx.Window.FindFocus() == editors[0])
             type_ascii(checksum)
             yield from wait(lambda: editors[0].GetValue() == checksum, 'exact checksum entered by keyboard')
+            mark('default_open')
             press(wx.WXK_RETURN)
             yield from directory(tr('Choose a parent folder for the restored libraries'), destinations)
             yield from wait(lambda: foreground(tr('Restore complete')), 'ordinary restore completed', 90)
@@ -494,9 +529,33 @@ def main(argv=None):
             # The production confirmation defaults to Open later. Verify that
             # the real Windows No button owns focus, then accept it with Enter.
             confirmation = foreground(tr('Restore complete'))
-            no_button = native.GetDlgItem(confirmation, 7)
-            check('restored library opening is explicitly opt-in',
-                  bool(no_button) and native_focus() == no_button)
+
+            def default_open_later():
+                # TaskDialog buttons can be nested below a native container;
+                # GetDlgItem(root, IDNO) does not identify such descendants.
+                # Observe the actual default focus without moving it, and wait
+                # for Windows to finish assigning it after showing the dialog.
+                focused = native_focus()
+                if (foreground(tr('Restore complete')) != confirmation or not focused
+                        or not native.IsChild(confirmation, focused)
+                        or support.window_pid(native, focused) != os.getpid()
+                        or title(focused).replace('&', '') != tr('Open later')):
+                    return False
+                class_name = ctypes.create_unicode_buffer(128)
+                native.GetClassNameW(focused, class_name, len(class_name))
+                if class_name.value != 'Button':
+                    return False
+                report['restore_open_confirmation'] = {
+                    'dialog_hwnd': int(confirmation), 'focused_hwnd': int(focused),
+                    'control_id': native.GetDlgCtrlID(focused), 'caption': title(focused),
+                    'class': class_name.value, 'focus_moved_by_probe': False,
+                }
+                return True
+
+            yield from wait(default_open_later, 'actual default Open later button focus')
+            yield from speech('default_open', [tr('Restore complete'), tr('Open later')],
+                              'default restored-open refusal')
+            check('restored library opening is explicitly opt-in', default_open_later())
             press(wx.WXK_RETURN)
             yield from wait(lambda: receipt_dialog(tr('Restore complete')), 'Open later receipt')
             later = receipt_dialog(tr('Restore complete'))
@@ -708,6 +767,7 @@ def main(argv=None):
             resources.close()
         except BaseException:
             report['failures'].append(traceback.format_exc())
+        faulthandler.cancel_dump_traceback_later()
         if report['failures']:
             report['status'] = 'FAIL'
         (output / 'result.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

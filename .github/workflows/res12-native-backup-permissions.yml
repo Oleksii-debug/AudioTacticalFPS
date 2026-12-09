@@ -195,7 +195,7 @@ jobs:
       - name: Require ordinary native backup, explicit restored opening and permission review
         id: research
         if: ${{ always() && steps.prepare.outcome == 'success' }}
-        timeout-minutes: 15
+        timeout-minutes: 5
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $false
@@ -383,12 +383,17 @@ jobs:
                   "states": ["complete", "uncertain", "reserved"], "source_profile_present": True,
                   "bound_windows_credential_present": True, "actual_remote_requests": "NOT_RUN"}
               assert report["crash"] == "NOT_RUN: separate D15-C process-death receipt"
+              confirmation = report["restore_open_confirmation"]
+              assert confirmation["class"] == "Button" and confirmation["focus_moved_by_probe"] is False
+              assert confirmation["caption"].replace("&", "") == ("Open later" if language == "en" else "Відкрити пізніше")
+              assert type(confirmation["dialog_hwnd"]) is type(confirmation["focused_hwnd"]) is int
+              assert confirmation["dialog_hwnd"] > 0 and confirmation["focused_hwnd"] > 0
               events = [json.loads(line) for line in transcript.read_text(encoding="utf-8").splitlines()]
               by_sequence = {row["sequence"]: row for row in events}
               assert len(by_sequence) == len(events)
               names = {"backup capacity decision", "source credential remains connected",
                        "recovered durable note", "fresh approval requirement",
-                       "restored provider authority is absent"}
+                       "restored provider authority is absent", "default restored-open refusal"}
               assert {row["name"] for row in report["speech_assertions"]} == names
               for assertion in report["speech_assertions"]:
                   rows = [by_sequence[seq] for seq in assertion["sequences"]]
