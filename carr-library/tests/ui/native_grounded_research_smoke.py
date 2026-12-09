@@ -287,9 +287,12 @@ def run(args, report):
                 tab_to(view.result)
                 observe_text('actual model cited output', view.result, names['result'], result.render_text(), focus=True)
                 tab_to(view.citations)
-                press(wx.WXK_HOME)
+                press(wx.WXK_END)
                 pump(lambda: not view.controller.busy and wx.Window.FindFocus() is view.source)
-                source = result.sources[0]
+                source = view.controller.cited_sources[-1]
+                checked('native End selected the second cited edition and its exact original quotation',
+                        view.citations.GetSelection() == 1 and source == prepared.sources[1]
+                        and source.anchor.quote == TEXTS[source.anchor.identity.edition_id])
                 observe_text('freshly verified cited source', view.source, names['source'],
                              source.citation + '\n\n' + source.anchor.quote, focus=True)
                 checked('citation navigation creates no second model operation', ledger_rows() == operations)
