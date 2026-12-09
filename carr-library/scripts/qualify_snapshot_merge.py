@@ -18,6 +18,8 @@ actual = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=Tr
 assert actual == os.environ['EXPECTED_SOURCE']
 suites = [
     'tests/storage/test_snapshot_merge.py',
+    'tests/storage/test_snapshot_merge_reading_sessions.py',
+    'tests/storage/test_legacy_reading_backup.py',
     'tests/ui/test_snapshot_merge_dialog.py',
     'tests/storage/test_library_backup.py',
     'tests/storage/test_backup_assistant_state.py',

@@ -141,6 +141,10 @@ def _identity(kind, key):
 
 def _component(path):
     """Coupled job control, checkpoints and assets never mix file by file."""
+    # Each canonical reader session contains its full draft/history/cursor and
+    # inert voice presentation; choose those exact bytes as one released unit.
+    if backup.is_session_path(path):
+        return path
     parts = PurePosixPath(path).parts
     if parts[0] in ('audio-projects', 'transcription-jobs', 'media-conversion-jobs'):
         return '/'.join(parts[:2])
@@ -235,6 +239,17 @@ def _compare(first, second):
                 conflicts.append(Conflict(_identity(spec.name, key), spec.name, key,
                     _summary(dict(zip(spec.columns, a[key]))),
                     _summary(dict(zip(spec.columns, b[key]))), immutable))
+    # V6 also binds one request/attempt pair to one immutable publication.
+    # Distinct revision primary keys must not hide this producer identity.
+    spec = _BY_NAME['import_publication']
+    a, b = ({spec.values(row, ('request_id', 'attempt')): row
+             for row in captured.records.get(spec.name, {}).values()}
+            for captured in (first, second))
+    for key in sorted(a.keys() & b.keys()):
+        if spec.identity(a[key]) != spec.identity(b[key]):
+            conflicts.append(Conflict(_identity(spec.name, key), spec.name, key,
+                _summary(dict(zip(spec.columns, a[key]))),
+                _summary(dict(zip(spec.columns, b[key]))), True))
     a, b = first.components, second.components
     additions.append(('managed_components', len(a.keys() - b.keys()), len(b.keys() - a.keys())))
     for key in sorted(a.keys() & b.keys()):

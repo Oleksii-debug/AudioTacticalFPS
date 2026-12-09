@@ -138,6 +138,52 @@ def test_conflicting_immutable_revision_is_visible_and_cannot_be_chosen(branches
     assert not destination.exists()
 
 
+@pytest.mark.parametrize(('second_request', 'second_attempt', 'blocked'), [
+    ('c' * 32, 'd' * 32, True),
+    ('e' * 32, 'd' * 32, False),
+    ('c' * 32, 'e' * 32, False),
+])
+def test_import_publication_attempt_identity_is_reviewed_before_publication(
+        branches, tmp_path, second_request, second_attempt, blocked):
+    from contextlib import closing
+    from carr_library.storage.revisions import Page, Storage
+    a, b, ws, _, _, source = branches
+    publications = [
+        ('a' * 32, 'c' * 32, 'd' * 32, '1' * 64),
+        ('b' * 32, second_request, second_attempt, '2' * 64),
+    ]
+    for app, row in zip((a, b), publications):
+        with closing(Storage(app.database, schema_version=6)) as storage:
+            storage.publish_revision(ws, source['edition'], row[0], source['asset'],
+                'Synthetic retained extraction', [Page('Original retained text')])
+        with app.write(ws) as db:
+            db.execute('INSERT INTO import_publication VALUES(?,?,?,?)', row)
+    first, second = snapshot(a, tmp_path / 'a-snap'), snapshot(b, tmp_path / 'b-snap')
+    for item in (first, second):
+        backup.verify_backup(item.folder, item.manifest_sha256)
+    before = inventory(Path(first.folder)), inventory(Path(second.folder))
+    plan = preview_merge(first, second)
+    destination = tmp_path / 'merged'
+    assert plan.blocked is blocked
+    if blocked:
+        collision, = (row for row in plan.conflicts if row.kind == 'import_publication' and row.immutable)
+        assert collision.key == ('c' * 32, 'd' * 32)
+        assert 'a' * 32 in collision.first and 'b' * 32 in collision.second
+        assert '1' * 64 in collision.first and '2' * 64 in collision.second
+        with pytest.raises(ValueError, match='immutable'):
+            merge_snapshots(plan, {row.identity: 'first' for row in plan.conflicts},
+                            destination, confirmed=True)
+        assert not destination.exists()
+    else:
+        result = merge_snapshots(plan, choose(plan), destination, confirmed=True)
+        merged = LibraryApp(result['path'])
+        with merged.read(ws) as db:
+            retained = {tuple(row) for row in db.execute(
+                'SELECT revision,request_id,attempt,sha256 FROM import_publication')}
+        assert all(row in retained for row in publications)
+    assert (inventory(Path(first.folder)), inventory(Path(second.folder))) == before
+
+
 @pytest.mark.parametrize('bad', ['unconfirmed', 'missing', 'unknown', 'invalid', 'plan_changed'])
 def test_no_default_choice_or_stale_review(branches, tmp_path, bad):
     a, b, ws, topic, evidence, *_ = branches
