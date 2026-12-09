@@ -543,11 +543,14 @@ jobs:
           assert sys.flags.isolated and sys.dont_write_bytecode
           assert 'CARR_FFMPEG' not in os.environ
           assert preferences.selected_interface_language() == 'uk'
-          selected = preferences.selected_audio_runtime()
-          assert selected is not None and not selected.is_relative_to(installed.parent)
+          selected_binary = runtime.local_setup_ffmpeg()
+          assert selected_binary is not None
+          selected = selected_binary.parent
+          assert selected == installed.parent.parent / 'audio/runtime'
+          assert not selected.is_relative_to(installed.parent)
           runtime.verify_runtime(selected)
           binary = runtime.resolve_ffmpeg()
-          assert binary == selected / 'ffmpeg.exe'
+          assert binary == selected_binary == selected / 'ffmpeg.exe'
           records = {}
           for program in ('ffmpeg', 'ffplay', 'ffprobe'):
               result = run_process([str(selected / (program + '.exe')), '-version'],

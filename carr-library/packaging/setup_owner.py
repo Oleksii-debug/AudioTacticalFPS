@@ -21,6 +21,7 @@ import struct
 import subprocess
 import sys
 import time
+import types
 import urllib.parse
 import urllib.request
 from zipfile import ZipFile
@@ -255,6 +256,26 @@ def _application(wheel):
         sys.path[:] = previous
 
 
+class _OwnedChildFailure(RuntimeError):
+    """A nonzero child whose owned process family has already stopped."""
+
+    def __init__(self, name, log, raw):
+        super().__init__(name + " failed: " + raw[-8192:].decode("utf-8", "replace"))
+        self.log = log
+        self.log_sha256 = _sha(raw)
+
+
+class _OptionalAudioSetupError(RuntimeError):
+    """The core installation was reverified after optional audio failed."""
+
+    def __init__(self, error, *, launcher, audio_setup, receipt):
+        super().__init__(str(error))
+        self.launcher = launcher
+        self.audio_setup = audio_setup
+        self.receipt = receipt
+        self.log = error.log
+
+
 def _run(owner, arguments, work, environment, name, *, cwd=None, timeout=600):
     log = work / (name + ".txt")
     with log.open("x+b") as output:
@@ -278,7 +299,7 @@ def _run(owner, arguments, work, environment, name, *, cwd=None, timeout=600):
         if len(raw) > MAX_LOG:
             raise ValueError("Installation diagnostics exceed their byte limit.")
         if child.returncode:
-            raise RuntimeError(name + " failed: " + raw[-8192:].decode("utf-8", "replace"))
+            raise _OwnedChildFailure(name, log, raw)
     return raw
 
 
@@ -495,15 +516,19 @@ def _model_launcher(bundle, model_root, *, bundle_subdirectory=None):
     return text.encode("utf-8")
 
 
-def _installed_owner_bundle(output, recipe, core):
+def _installed_owner_bundle(output, recipe, core, *, with_audio=False, audio_failed=False):
     """Accept only the current helper's completed, exact nested installation."""
+    if type(with_audio) is not bool or type(audio_failed) is not bool or (audio_failed and not with_audio):
+        raise ValueError("An explicit requested audio outcome is required.")
     output, core = _absolute(output), _absolute(core)
     bundle = output / "bundle"
     _parents(bundle)
     report = _json(_read(output / "local-install-receipt.json", MAX_MANIFEST))
+    expected_status = "FAIL" if audio_failed else "PASS"
+    expected_audio = "FAIL" if audio_failed else "PASS" if with_audio else "NOT_REQUESTED"
     if (type(report.get("schema")) is not int or report["schema"] != 1
-            or report.get("status") != "PASS" or report.get("installation") != "PASS"
-            or report.get("audio") != "NOT_REQUESTED"
+            or report.get("status") != expected_status or report.get("installation") != "PASS"
+            or report.get("audio") != expected_audio
             or report.get("process_cleanup") != "CONFIRMED"
             or report.get("source_commit") != recipe["source_commit"]
             or report.get("source_tree") != recipe["source_tree"]
@@ -517,6 +542,76 @@ def _installed_owner_bundle(output, recipe, core):
     _read(bundle / "bundle-manifest.json", MAX_MANIFEST, recipe["local_manifest_sha256"])
     _read(bundle / ".venv/.installation-complete", 0)
     return bundle
+
+
+def _audio_installation_witnesses(bundle):
+    """Retain the completed marker and interpreter without changing either."""
+    def identity(info):
+        return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_nlink
+    result = {}
+    for name, maximum in ((".venv/.installation-complete", 0),
+                          (".venv/Scripts/python.exe", MAX_WHEEL)):
+        path = bundle / name
+        before = identity(_ordinary(path))
+        raw = _read(path, maximum)
+        if before != identity(_ordinary(path)) or (maximum and not raw):
+            raise ValueError("The completed installation witness changed or is empty.")
+        result[name] = (before, _sha(raw))
+    return result
+
+
+def _verified_audio_recovery(output, recipe, core):
+    """Verify live installed bytes before offering an existing launcher."""
+    bundle = _installed_owner_bundle(output, recipe, core, with_audio=True, audio_failed=True)
+    completed = _audio_installation_witnesses(bundle)
+    raw = _read(bundle / "bundle-manifest.json", MAX_MANIFEST, recipe["local_manifest_sha256"])
+    manifest = _json(raw)
+    files = manifest.get("files")
+    launcher = "ResearchLibrary.exe" if manifest.get("bundled_launcher") else "ResearchLibrary.cmd"
+    redirector = "runtime/Lib/venv/scripts/nt/python.exe"
+    required = {"install_windows.py", launcher, "SetupLocalAudio.cmd", redirector}
+    if type(files) is not dict or not required.issubset(files):
+        raise ValueError("The installed launch and audio setup commands must be sealed.")
+    # CPython's Windows venv copies this sealed launcher. Never run a doubtful
+    # installed interpreter just to offer a recovery hint. Missing evidence
+    # keeps the original failed outcome without a suggested launcher.
+    _read(bundle / redirector, MAX_WHEEL, files[redirector])
+    _read(bundle / ".venv/Scripts/python.exe", MAX_WHEEL, files[redirector])
+    path = bundle / "install_windows.py"
+    verifier_raw = _read(path, MAX_MANIFEST, files["install_windows.py"])
+    verifier = types.ModuleType("owner_audio_recovery_verifier")
+    verifier.__file__ = str(path)
+    # Execute the already admitted current verifier bytes; verify() is read-only.
+    exec(compile(verifier_raw, str(path), "exec"), verifier.__dict__)
+    verifier.verify(bundle, manifest_bytes=raw)
+    if _audio_installation_witnesses(bundle) != completed:
+        raise ValueError("The completed installation changed during audio setup.")
+    for name in (launcher, "SetupLocalAudio.cmd"):
+        _read(bundle / name, MAX_WHEEL, files[name])
+    _installed_owner_bundle(output, recipe, core, with_audio=True, audio_failed=True)
+    return bundle / launcher, bundle / "SetupLocalAudio.cmd"
+
+
+def _install_owner_bundle(owner, output, recipe, core, work, environment, *, with_audio):
+    command = [core / "runtime/python.exe", "-I", "-B", "-X", "utf8",
+               core / "tools/install-setup/setup_local_install.py", "--download", "--output", output]
+    if with_audio:
+        command.append("--with-audio")
+    try:
+        _run(owner, command, work, environment, "local-install", timeout=2700)
+    except _OwnedChildFailure as error:
+        if not with_audio:
+            raise
+        try:
+            launcher, audio_setup = _verified_audio_recovery(output, recipe, core)
+            _read(error.log, MAX_LOG, error.log_sha256)
+        except Exception:
+            # Retain the original failed operation. Unconfirmed recovery must
+            # not advertise an installation or a launch/retry path.
+            raise error
+        raise _OptionalAudioSetupError(error, launcher=launcher, audio_setup=audio_setup,
+                                       receipt=output / "local-install-receipt.json") from error
+    return _installed_owner_bundle(output, recipe, core, with_audio=with_audio)
 
 
 def prepare(package, work, output, *, language="uk", with_audio=True):
@@ -601,14 +696,11 @@ def prepare(package, work, output, *, language="uk", with_audio=True):
              work, environment, "core-assembly", cwd=project, timeout=2700)
         core = assembled / "bundle"
         _read(core / "bundle-manifest.json", MAX_MANIFEST, recipe["core_manifest_sha256"])
-        say("5/9. Готуємо локальні Windows-бібліотеки.", "5/9. Preparing local Windows libraries.")
+        say("5/9. Встановлюємо програму й вибрані локальні компоненти.",
+            "5/9. Installing the application and selected local components.")
         # The current sealed helper attaches the reviewed local runtime and
         # performs offline installation once, inside output/bundle.
-        _run(owner, [core / "runtime/python.exe", "-I", "-B", "-X", "utf8",
-                     core / "tools/install-setup/setup_local_install.py", "--download",
-                     "--output", output],
-             work, environment, "local-install", timeout=2700)
-        bundle = _installed_owner_bundle(output, recipe, core)
+        bundle = _install_owner_bundle(owner, output, recipe, core, work, environment, with_audio=with_audio)
         say("6/9. Перевіряємо встановлену програму.", "6/9. Checking the installed application.")
         installed = bundle / ".venv/Scripts/python.exe"
         _run(owner, [installed, "-I", "-B", "-X", "utf8", "-m", "pip", "check"], work, environment, "installed-pip", cwd=bundle)
@@ -617,9 +709,22 @@ def prepare(package, work, output, *, language="uk", with_audio=True):
         _run(owner, [installed, "-I", "-B", "-X", "utf8", "-m", "carr_library", "--self-test"],
              work, environment, "installed-self-test", cwd=bundle)
         if with_audio:
-            say("7/9. Готуємо локальний FFmpeg для студії й плеєра.", "7/9. Preparing local FFmpeg for the studio and player.")
-            _run(owner, [installed, "-I", "-B", "-X", "utf8", bundle / "tools/audio-setup/setup_local_audio.py",
-                         "--download", "--activate"], work, environment, "local-audio", cwd=bundle, timeout=1200)
+            say("7/9. Перевіряємо локальний FFmpeg для студії й плеєра.",
+                "7/9. Checking local FFmpeg for the studio and player.")
+            verify_audio = '''import json,pathlib,sys
+from carr_library.audio import runtime
+expected=pathlib.Path(sys.argv[1])/'audio/runtime/ffmpeg.exe'
+binary=runtime.local_setup_ffmpeg()
+if binary!=expected or runtime.resolve_ffmpeg()!=expected:
+    raise ValueError('The installed application did not select its exact local FFmpeg.')
+proof=runtime.verify_runtime(binary.parent)
+print(json.dumps(dict(status='PASS',ffmpeg=str(binary),archive_sha256=proof['archive_sha256'])))
+'''
+            audio_raw = _run(owner, [installed, "-I", "-B", "-X", "utf8", "-c", verify_audio, output],
+                             work, environment, "installed-audio", cwd=bundle)
+            audio = _json(audio_raw)
+            if audio.get("status") != "PASS" or audio.get("ffmpeg") != str(output / "audio/runtime/ffmpeg.exe"):
+                raise ValueError("The installed local FFmpeg verification did not complete.")
             say("8/9. Готуємо три українські голоси Piper.", "8/9. Preparing three Ukrainian Piper voices.")
             _parents(output.parent)
             _run(owner, [installed, "-I", "-B", "-X", "utf8", project / "scripts/prepare_piper_studio_runtime.py",
@@ -636,6 +741,7 @@ def prepare(package, work, output, *, language="uk", with_audio=True):
                 say("Попередній профіль голосу збережено. Перегляньте його в налаштуваннях рушіїв програми.",
                     "The previous voice profile was preserved. Review it in the application's engine settings.")
         else:
+            audio = {"status": "NOT_REQUESTED"}
             voice = {"status": "NOT_REQUESTED"}
             say("8/9. Аудіопідготовку не вибрано.", "8/9. Audio preparation was not selected.")
         select_language = "import sys; from carr_library import preferences; preferences.remember_interface_language(sys.argv[1]); print(preferences.selected_interface_language())"
@@ -707,6 +813,7 @@ print(json.dumps(result))
                   output=str(output), installed_bundle=str(bundle),
                   launcher=str(launcher), launcher_sha256=_sha(launcher_bytes),
                   ui_language=language,
+                   audio=audio,
                   ukrainian_voice=voice,
                   semantic=semantic,
                   audio_preparation="PREPARED_AND_SELECTED" if with_audio else "NOT_REQUESTED",
@@ -966,6 +1073,17 @@ def main(argv=None):
     except KeyboardInterrupt:
         print("Installation interrupted. Existing inputs and any prepared application folder were retained.", file=sys.stderr)
         return 130
+    except _OptionalAudioSetupError as error:
+        print("Основну програму Resonance встановлено / Core Resonance application is installed.", file=sys.stderr)
+        print("Запуск / Open: " + str(error.launcher), file=sys.stderr)
+        print("Підготовка FFmpeg не завершилася / FFmpeg setup failed: " + str(error), file=sys.stderr)
+        print("Окрема підготовка аудіо / Separate audio preparation: " + str(error.audio_setup), file=sys.stderr)
+        print("Після цієї команди вручну виберіть показаний ffmpeg.exe у програмі / After this command, manually select the displayed ffmpeg.exe in the application.", file=sys.stderr)
+        print("Журнал встановлення / Setup log: " + str(error.log), file=sys.stderr)
+        print("Звіт встановлення / Installation receipt: " + str(error.receipt), file=sys.stderr)
+        print("Повна підготовка не завершена / Full setup is incomplete.", file=sys.stderr)
+        print("Для повної автоматичної підготовки повторно запустіть SetupResonance.cmd у нову папку встановлення / For full automatic setup, run SetupResonance.cmd again into a new installation folder.", file=sys.stderr)
+        return 1
     except Exception as error:
         print("Installation did not complete: " + str(error), file=sys.stderr)
         return 1

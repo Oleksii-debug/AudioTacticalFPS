@@ -58,7 +58,10 @@ def exercise(receipt_path):
     require(workspace and temporary, 'Use the existing Windows qualification workspace.')
     checkout = (Path(workspace) / 'qualified-application/carr-library').resolve(strict=True)
     temporary = Path(temporary).resolve(strict=True)
-    bundle = Path(receipt['output']).resolve(strict=True)
+    output = Path(receipt['output']).resolve(strict=True)
+    bundle = Path(receipt['installed_bundle']).resolve(strict=True)
+    require(bundle == output / 'bundle',
+            'The owner receipt must name the exact nested installed bundle.')
     require(not temporary.is_relative_to(bundle), 'Synthetic data must be outside the installation.')
     qualification = runpy.run_path(str(checkout / 'scripts/installed_qualification.py'))
     admit = qualification['admit_installed']
@@ -75,7 +78,7 @@ def exercise(receipt_path):
             'The reviewed core must remain model-free; the model is a separate sibling.')
     verifier['verify'](bundle, manifest_bytes=manifest_raw)
     launcher = Path(receipt['launcher']).resolve(strict=True)
-    require(launcher.parent == bundle.parent and launcher.suffix.casefold() == '.cmd',
+    require(launcher.parent == output.parent and launcher.suffix.casefold() == '.cmd',
             'Use the external owner startup CMD beside this installation.')
     launcher_raw = read(launcher, 64 * 1024)
     require(sha(launcher_raw) == receipt['launcher_sha256'], 'The owner startup CMD changed.')
@@ -84,7 +87,7 @@ def exercise(receipt_path):
             'The owner setup did not complete its actual model preparation check.')
     model = Path(semantic['directory']).resolve(strict=True)
     model_manifest = Path(semantic['manifest']).resolve(strict=True)
-    require(model.name == 'minilm' and model.parent.parent == bundle.parent
+    require(model.name == 'minilm' and model.parent.parent == output.parent
             and model_manifest.parent == model.parent and not model.is_relative_to(bundle),
             'The prepared model and manifest must remain outside the sealed bundle.')
     require(not temporary.is_relative_to(model.parent),
@@ -92,7 +95,7 @@ def exercise(receipt_path):
     model_raw = read(model_manifest, 64 * 1024)
     require(sha(model_raw) == semantic['manifest_sha256'], 'The prepared model manifest changed.')
     owner = runpy.run_path(str(BOOTSTRAP / 'packaging/setup_owner.py'))
-    require(launcher_raw == owner['_model_launcher'](bundle, model.parent),
+    require(launcher_raw == owner['_model_launcher'](output, model.parent, bundle_subdirectory='bundle'),
             'The actual startup CMD differs from the reviewed owner launch contract.')
     require(read(bundle / 'ResearchLibrary.cmd', 64 * 1024)
             == (checkout / 'packaging/ResearchLibrary.cmd').read_bytes(),

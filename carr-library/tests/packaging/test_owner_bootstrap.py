@@ -521,6 +521,150 @@ def test_current_owner_helper_handoff_reads_exact_completed_nested_bundle(local_
     assert {p: p.read_bytes() for p in output.rglob("*") if p.is_file()} == before
 
 
+@pytest.mark.parametrize("with_audio", [False, True])
+def test_current_helper_installs_once_with_its_supported_audio_option(local_helper_installation, tmp_path, with_audio):
+    output, recipe, core, report = local_helper_installation
+    report["audio"] = "PASS" if with_audio else "NOT_REQUESTED"
+    (output / "local-install-receipt.json").write_bytes(encoded(report))
+    work = tmp_path / "setup work"
+    work.mkdir()
+    calls = []
+
+    def start(arguments, **options):
+        calls.append(arguments)
+        return SimpleNamespace(returncode=0, poll=lambda: 0)
+
+    owner = SimpleNamespace(start_owned_process=start, stop_owned_process=lambda child: None)
+    assert setup._install_owner_bundle(owner, output, recipe, core, work, {}, with_audio=with_audio) == output / "bundle"
+    assert len(calls) == 1
+    command = calls[0]
+    assert str(core / "tools/install-setup/setup_local_install.py") in command
+    assert "--download" in command and command[command.index("--output") + 1] == str(output)
+    assert ("--with-audio" in command) is with_audio
+    assert "--activate" not in command and not any("setup_local_audio.py" in argument for argument in command)
+    with pytest.raises(ValueError, match="exact installation"):
+        setup._installed_owner_bundle(output, recipe, core, with_audio=not with_audio)
+
+
+@pytest.fixture
+def failed_audio_installation(local_helper_installation, tmp_path):
+    # Real complete-bundle verification over inert payloads. The installed
+    # interpreter and its sealed venv launcher are byte-identical fixtures;
+    # neither is executed, and no native acceptance is claimed here.
+    output, recipe, core, report = local_helper_installation
+    bundle = output / "bundle"
+    redirector = b"Nonexecuted pinned Windows venv launcher fixture."
+    payloads = {
+        "install_windows.py": (ROOT / "packaging/install_windows.py").read_bytes(),
+        "install.lock": b"inert==1\n",
+        "Install.cmd": b"inert installer command",
+        "ResearchLibrary.cmd": b"inert application command",
+        "CheckInstallation.cmd": b"inert check command",
+        "SetupLocalAudio.cmd": b"inert audio setup command",
+        "README.txt": b"inert complete-bundle payload",
+        "wheelhouse/inert-1-py3-none-any.whl": b"inert wheel bytes",
+        "runtime/python.exe": b"inert base Python",
+        "runtime/Lib/venv/scripts/nt/python.exe": redirector,
+    }
+    for name, raw in payloads.items():
+        path = bundle / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+    (bundle / ".venv/Scripts/python.exe").write_bytes(redirector)
+    manifest = dict(schema=1, source_commit=recipe["source_commit"], source_tree=recipe["source_tree"],
+                    bundled_python=True, files={name: setup._sha(raw) for name, raw in payloads.items()})
+    raw = encoded(manifest)
+    (bundle / "bundle-manifest.json").write_bytes(raw)
+    recipe["local_manifest_sha256"] = setup._sha(raw)
+    report.update(status="FAIL", audio="FAIL", installed_manifest_sha256=setup._sha(raw),
+                  error="RuntimeError: local-audio failed; inspect retained child log")
+    (output / "local-install-receipt.json").write_bytes(encoded(report))
+    work = tmp_path / "owner work"
+    work.mkdir()
+    return SimpleNamespace(output=output, recipe=recipe, core=core, report=report,
+                           bundle=bundle, work=work, manifest=manifest)
+
+
+def invoke_failed_audio(h, monkeypatch, *, change=lambda: None, cleanup_error=False, with_audio=True):
+    events = []
+
+    def start(arguments, **options):
+        events.append("start")
+        options["stdout"].write(b"Retained optional FFmpeg preparation failure.")
+        change()
+        return SimpleNamespace(returncode=1, poll=lambda: 1)
+
+    def stop(child):
+        events.append("stop")
+        if cleanup_error:
+            raise RuntimeError("The owned child cleanup remains unconfirmed.")
+
+    owner = SimpleNamespace(start_owned_process=start, stop_owned_process=stop)
+
+    def prepare(*args, **kwargs):
+        setup._install_owner_bundle(owner, h.output, h.recipe, h.core, h.work, {}, with_audio=with_audio)
+        pytest.fail("A failed installation must not reach models, owner completion or shortcut publication.")
+
+    monkeypatch.setattr(setup, "prepare", prepare)
+    assert setup.main(["--download", "--work", str(h.work), "--output", str(h.output)]) == 1
+    assert events == ["start", "stop"]
+    assert not (h.work / "result.json").exists()
+    assert not h.output.with_name(h.output.name + "-setup.json").exists()
+    assert not h.output.with_name(h.output.name + "-start.cmd").exists()
+    assert not h.output.with_name(h.output.name + "-minilm").exists()
+
+
+def test_optional_audio_failure_exposes_only_reverified_core_and_retained_log(failed_audio_installation, monkeypatch, capsys):
+    h = failed_audio_installation
+    before = {p: p.read_bytes() for p in h.output.rglob("*") if p.is_file()}
+    invoke_failed_audio(h, monkeypatch)
+    text = capsys.readouterr().err
+    assert "Основну програму Resonance встановлено / Core Resonance application is installed." in text
+    assert "Запуск / Open: " + str(h.bundle / "ResearchLibrary.cmd") in text
+    assert "Окрема підготовка аудіо / Separate audio preparation: " + str(h.bundle / "SetupLocalAudio.cmd") in text
+    assert "manually select the displayed ffmpeg.exe" in text
+    assert "SetupResonance.cmd again into a new installation folder" in text
+    assert str(h.output / "local-install-receipt.json") in text
+    assert str(h.work / "local-install.txt") in text and "Full setup is incomplete." in text
+    assert {p: p.read_bytes() for p in h.output.rglob("*") if p.is_file()} == before
+    assert json.loads((h.output / "local-install-receipt.json").read_bytes())["status"] == "FAIL"
+
+
+@pytest.mark.parametrize("change", ["payload", "launcher", "audio-command", "verifier", "interpreter",
+                                   "marker", "manifest", "receipt", "receipt-cleanup", "missing-redirector"])
+def test_audio_failure_never_advertises_changed_or_unconfirmed_installation(failed_audio_installation, monkeypatch, capsys, change):
+    h = failed_audio_installation
+
+    def alter():
+        selected = {"payload": "README.txt", "launcher": "ResearchLibrary.cmd",
+                    "audio-command": "SetupLocalAudio.cmd", "verifier": "install_windows.py",
+                    "interpreter": ".venv/Scripts/python.exe", "marker": ".venv/.installation-complete",
+                    "manifest": "bundle-manifest.json"}
+        if change in selected:
+            (h.bundle / selected[change]).write_bytes(b"changed during failed audio setup")
+        elif change.startswith("receipt"):
+            h.report["process_cleanup" if change == "receipt-cleanup" else "installation"] = "UNCONFIRMED"
+            (h.output / "local-install-receipt.json").write_bytes(encoded(h.report))
+        else:
+            (h.bundle / "runtime/Lib/venv/scripts/nt/python.exe").unlink()
+
+    invoke_failed_audio(h, monkeypatch, change=alter)
+    text = capsys.readouterr().err
+    assert "Installation did not complete" in text
+    assert "Core Resonance application is installed" not in text
+    assert "Запуск / Open:" not in text and "Separate audio preparation:" not in text
+
+
+@pytest.mark.parametrize("reason", ["cleanup", "audio-not-requested"])
+def test_owned_failure_without_audio_recovery_authority_keeps_generic_failure(failed_audio_installation, monkeypatch, capsys, reason):
+    h = failed_audio_installation
+    invoke_failed_audio(h, monkeypatch, cleanup_error=reason == "cleanup", with_audio=reason != "audio-not-requested")
+    text = capsys.readouterr().err
+    assert "Installation did not complete" in text
+    assert "Core Resonance application is installed" not in text
+    assert "Запуск / Open:" not in text and "Separate audio preparation:" not in text
+
+
 @pytest.mark.parametrize("field,value", [
     ("schema", True), ("status", "FAIL"), ("installation", "NOT_RUN"),
     ("audio", "PREPARED"), ("process_cleanup", "UNKNOWN"),
