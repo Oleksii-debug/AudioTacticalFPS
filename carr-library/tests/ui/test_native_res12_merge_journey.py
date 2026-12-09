@@ -15,6 +15,65 @@ probe = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(probe)
 
 
+def caption_observations():
+    controls, rows = {}, []
+    for index, (key, (caption, role)) in enumerate(probe.CONTROL_CAPTIONS.items(), 1):
+        controls[key] = dict(hwnd=index, caption=caption, role=role)
+        focus = dict(window_handle=index, process_id=17, states=['FOCUSED'],
+                     name=caption, role=role)
+        if key == 'inventory':
+            focus.update(name='Research note: retained source', role='LISTITEM')
+            rows.append(dict(kind='generated_speech', pid=19, synth='espeak',
+                             text=caption + ' list', focus=focus))
+        else:
+            rows.append(dict(kind='focus', pid=19, **focus))
+    return controls, rows
+
+
+def test_native_captions_require_all_five_observed_names_and_the_list_parent_caption():
+    controls, rows = caption_observations()
+    result = probe.native_caption_evidence(rows, controls, product_pid=17, nvda_pid=19)
+    assert set(result) == set(probe.CONTROL_CAPTIONS)
+    assert result['inventory']['observation'] == 'native_parent_list_caption'
+    assert all(value['event'] in rows for value in result.values())
+    assert probe.native_caption_evidence(rows[1:], controls, product_pid=17, nvda_pid=19) is None
+
+
+@pytest.mark.parametrize('change', [
+    {'name': None}, {'name': 'Merge summary'}, {'role': 'EDITABLETEXT'},
+    {'window_handle': 99}, {'process_id': 99}, {'pid': 99}, {'states': []}, {'states': None},
+])
+def test_choice_caption_refuses_null_wrong_foreign_or_unfocused_native_name(change):
+    controls, rows = caption_observations()
+    choice = next(row for row in rows if row.get('role') == 'COMBOBOX')
+    choice.update(change)
+    assert probe.native_caption_evidence(rows, controls, product_pid=17, nvda_pid=19) is None
+
+
+@pytest.mark.parametrize('change', [
+    {'text': 'list'}, {'text': 'Research note: Conflicts and immutable blockers'},
+    {'synth': 'silence'}, {'pid': 99}, {'kind': 'requested_speech'},
+])
+def test_list_caption_refuses_missing_quoted_foreign_or_requested_text(change):
+    controls, rows = caption_observations()
+    row = next(row for row in rows if row['kind'] == 'generated_speech')
+    row.update(change)
+    assert probe.native_caption_evidence(rows, controls, product_pid=17, nvda_pid=19) is None
+
+
+def test_native_caption_events_before_this_review_cannot_supply_a_later_review():
+    controls, before = caption_observations()
+    _, current = caption_observations()
+    for row in current:
+        if row['kind'] == 'focus':
+            row['name'] = None
+        else:
+            row['text'] = 'list'
+    events = before + current
+    assert probe.native_caption_evidence(events[len(before):], controls,
+                                         product_pid=17, nvda_pid=19) is None
+
+
 def button(**values):
     return dict(hwnd=23, class_name='Button', visible=True, enabled=True,
                 text='Open later', control_id=0, owned=True, **values)

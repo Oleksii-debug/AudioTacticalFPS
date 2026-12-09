@@ -23,6 +23,13 @@ SECOND_NOTE = 'Second editable note was explicitly selected.'
 READING_TITLE = 'Saved merge reading copy'
 FIRST_READING = 'First saved reading revision was explicitly selected.'
 SECOND_READING = 'Second saved reading revision remains in checked history.'
+CONTROL_CAPTIONS = {
+    'summary': ('Merge summary', 'EDITABLETEXT'),
+    'inventory': ('Conflicts and immutable blockers', 'LIST'),
+    'details': ('Conflict details', 'EDITABLETEXT'),
+    'choice': ('Version to retain in the merged library', 'COMBOBOX'),
+    'status': ('Merge decisions', 'EDITABLETEXT'),
+}
 
 
 def require(condition, message):
@@ -36,6 +43,46 @@ def spoken_from_control(rows, expected, hwnd):
                and row.get('focus', {}).get('window_handle') == hwnd
                and isinstance(row.get('text'), str)
                and expected.casefold() in row['text'].casefold() for row in rows)
+
+
+def native_caption_evidence(rows, controls, *, product_pid, nvda_pid):
+    """Read actual owned NVDA names; a ListItem exposes its parent in speech.
+
+    This is native name exposure, separate from the nine existing synthesized
+    content assertions. No expected caption is added to the observed events.
+    """
+    observed = {}
+    for key, target in controls.items():
+        for row in rows:
+            if row.get('pid') != nvda_pid:
+                continue
+            focus = row if row.get('kind') == 'focus' else row.get('focus')
+            if (not isinstance(focus, dict)
+                    or focus.get('process_id') != product_pid
+                    or focus.get('window_handle') != target['hwnd']
+                    or not isinstance(focus.get('states'), list)
+                    or 'FOCUSED' not in focus['states']):
+                continue
+            if (row.get('kind') in ('focus', 'synth_speech')
+                    and (row['kind'] == 'focus' or row.get('synth') == 'espeak')
+                    and focus.get('role') == target['role']
+                    and focus.get('name') == target['caption']):
+                observed[key] = dict(observation='native_focus_name', event=row)
+                break
+            # Native ListBox focus is its selected LISTITEM, whose name is the
+            # row. NVDA announces the actual parent list caption separately.
+            text = row.get('text')
+            if (key == 'inventory' and target['role'] == 'LIST'
+                    and row.get('kind') in ('generated_speech', 'synth_speech')
+                    and row.get('synth') == 'espeak' and focus.get('role') == 'LISTITEM'
+                    and isinstance(text, str)
+                    and (text == target['caption']
+                         or ' '.join(text.split()).startswith(target['caption'] + ' '))):
+                observed[key] = dict(observation='native_parent_list_caption', event=row)
+                break
+        if key not in observed:
+            return None
+    return observed
 
 
 def tree_identity(root):
@@ -206,7 +253,7 @@ def run_merge_journey(context):
     report = dict(status='FAIL', fixture_initiation='application_api',
                   acceptance_initiation='native emulated foreground keyboard',
                   physical_keyboard='NOT_RUN', manual_listening='NOT_RUN', checks=[],
-                  menus=[], directories=[], speech_assertions=[], old_root=str(old_root),
+                  menus=[], directories=[], speech_assertions=[], native_control_names=[], old_root=str(old_root),
                   frame_hwnd=frame_hwnd)
     context.report['merge_journey'] = report
     recovery = load_sibling('native_application_recovery_smoke.py')
@@ -226,6 +273,32 @@ def run_merge_journey(context):
     def check(label, condition):
         o.check('merge: ' + label, condition)
         report['checks'].append(label)
+
+    def observe_control_names(dialog):
+        target = report['native_control_names'][-1]
+        require(int(dialog.GetHandle()) == target['dialog_hwnd'],
+                'Named controls belong to a different merge review.')
+
+        def observed():
+            require(o.native.GetForegroundWindow() == target['dialog_hwnd'],
+                    'The merge review lost native foreground during name observation.')
+            for control in target['controls'].values():
+                hwnd = control['hwnd']
+                require(o.native.IsWindow(hwnd) and o.native.IsWindowVisible(hwnd)
+                        and o.native.IsWindowEnabled(hwnd)
+                        and o.support.window_pid(o.native, hwnd) == os.getpid(),
+                        'An observed merge control is not live, visible, enabled and owned.')
+            events = o.support.read_events(o.events_path)
+            result = native_caption_evidence(events[target['event_start']:], target['controls'],
+                product_pid=os.getpid(), nvda_pid=o.nvda_pid)
+            if result is None:
+                return False
+            target.update(observations=result, event_end=len(events))
+            return True
+
+        yield from o.wait(observed, 'actual owned NVDA names for all five merge controls')
+        check('all five merge names came from actual owned NVDA events',
+              set(target['observations']) == set(CONTROL_CAPTIONS))
 
     def modal(title):
         return next((window for window in wx.GetTopLevelWindows()
@@ -375,9 +448,18 @@ def run_merge_journey(context):
             yield from directory(tr('Select the ' + side + ' backup folder'), data['folders'][position])
             yield from text_prompt(tr(side.title() + ' backup checksum'), data['checksums'][position])
         yield from directory(backup_tr('Choose a parent folder for the new destination'), parent)
+        name_event_start = len(o.support.read_events(o.events_path))
         yield from text_prompt(backup_tr('New folder name'), destination.name)
         yield from o.wait(lambda: modal(tr('Review backup conflicts')), 'actual complete conflict preview', 60)
         dialog = modal(tr('Review backup conflicts'))
+        controls = {key: dict(hwnd=int(getattr(dialog, key).GetHandle()),
+                              caption=tr(caption), role=role)
+                    for key, (caption, role) in CONTROL_CAPTIONS.items()}
+        require(len({row['hwnd'] for row in controls.values()}) == 5
+                and all(row['hwnd'] > 0 for row in controls.values()),
+                'The five actual merge controls do not have distinct live handles.')
+        report['native_control_names'].append(dict(dialog_hwnd=int(dialog.GetHandle()),
+            event_start=name_event_start, controls=controls))
         check('review shows both catalog and saved-component conflicts', len(dialog.rows) == 2
               and len(dialog.conflicts) == 2
               and {row['kind'] for row in dialog.rows} == {'catalog', 'component'})
@@ -415,6 +497,7 @@ def run_merge_journey(context):
         lines = [line for line in dialog.details.GetValue().splitlines() if note in line]
         require(len(lines) == 1, 'The native conflict reader does not have one exact editable version.')
         yield from read(dialog.details, lines[0], label, [note], seek_target=True)
+    yield from observe_control_names(dialog)
     cancelled_hwnd = int(dialog.GetHandle())
     o.press(wx.WXK_ESCAPE)
     yield from o.wait(lambda: not o.native.IsWindow(cancelled_hwnd) and not frame.working,
@@ -448,6 +531,7 @@ def run_merge_journey(context):
         yield from read(dialog.status, tr('Selected {done} of {total} conflicts.',
                         done=len(decisions), total=2), 'merge-explicit-' + kind + '-choice')
     report['explicit_decisions'] = dict(decisions)
+    yield from observe_control_names(dialog)
     yield from o.tab_to(dialog.merge)
     o.mark('merge-open-default')
     o.press(wx.WXK_RETURN)

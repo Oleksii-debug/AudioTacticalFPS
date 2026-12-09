@@ -345,6 +345,46 @@ jobs:
               merge = stages['merge']['result']
               assert merge == report['merge_journey'] and merge['same_frame'] is True
               assert len(merge['menus']) == 4 and len(merge['directories']) == 8 and len(merge['speech_assertions']) == 9
+              # Native name exposure is additional to the nine original actual
+              # content speech assertions, whose acceptance remains unchanged.
+              import sys
+              sys.path.insert(0, str(root / 'src'))
+              from carr_library.ui.backup_merge_labels import UK
+              captions = dict(summary=('Merge summary', 'EDITABLETEXT'),
+                  inventory=('Conflicts and immutable blockers', 'LIST'),
+                  details=('Conflict details', 'EDITABLETEXT'),
+                  choice=('Version to retain in the merged library', 'COMBOBOX'),
+                  status=('Merge decisions', 'EDITABLETEXT'))
+              names = merge['native_control_names']
+              assert len(names) == 2 and names[0]['event_end'] <= names[1]['event_start']
+              window = stages['merge']['capture_window']
+              for preview in names:
+                  assert type(preview['dialog_hwnd']) is int and preview['dialog_hwnd'] > 0
+                  assert 0 <= preview['event_start'] < preview['event_end'] <= len(events)
+                  assert set(preview['controls']) == set(preview['observations']) == set(captions)
+                  assert len({row['hwnd'] for row in preview['controls'].values()}) == 5
+                  for key, (caption, role) in captions.items():
+                      control = preview['controls'][key]
+                      expected = UK[caption] if report['language'] == 'uk' else caption
+                      assert control['caption'] == expected and control['role'] == role
+                      assert type(control['hwnd']) is int and control['hwnd'] > 0
+                      observation = preview['observations'][key]
+                      row = observation['event']
+                      assert row in events[preview['event_start']:preview['event_end']]
+                      assert row['pid'] == report['nvda']['pid']
+                      assert window['start_perf_counter_ns'] <= row['perf_counter_ns'] <= window['end_perf_counter_ns']
+                      focus = row if row['kind'] == 'focus' else row['focus']
+                      assert focus['process_id'] == report['product_pid']
+                      assert focus['window_handle'] == control['hwnd'] and 'FOCUSED' in focus['states']
+                      if observation['observation'] == 'native_focus_name':
+                          assert row['kind'] in ('focus', 'synth_speech')
+                          assert row['kind'] == 'focus' or row['synth'] == 'espeak'
+                          assert focus['name'] == expected and focus['role'] == role
+                      else:
+                          assert observation['observation'] == 'native_parent_list_caption'
+                          assert key == 'inventory' and focus['role'] == 'LISTITEM'
+                          assert row['kind'] in ('generated_speech', 'synth_speech') and row['synth'] == 'espeak'
+                          assert row['text'] == expected or ' '.join(row['text'].split()).startswith(expected + ' ')
               assert merge['result']['exact_source_and_citation'] is True
               assert merge['result']['losing_note_retained'] is True
               assert merge['result']['opposite_component_choice'] is True and merge['result']['losing_component_retained'] is True
