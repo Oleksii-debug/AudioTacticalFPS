@@ -18,7 +18,12 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48192919671",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48192919671/job/147925106054",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48192919671/job/147925105491",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/896c352ca6150a81db2346237376039ade4385d1...1644f2a4ade453cd033af0bfe95af85df980a44e"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/896c352ca6150a81db2346237376039ade4385d1...1644f2a4ade453cd033af0bfe95af85df980a44e",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48203181490",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48203181490/job/147960421945",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/87d4c139756f512878b745221c7843d612fbd930...62456d5c368e16e1ea3cc15e61b621c9bb3c1482",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/62456d5c368e16e1ea3cc15e61b621c9bb3c1482",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48204753014"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3444",
@@ -26,12 +31,12 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3487",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474"
       ],
-      "verified_scope": "Exact #3487 candidate 6ab6378, merged as 38062b69d1f1566749b4412bf8dbd9844ed3cd2a. Independently parsed original logs: Windows 94 strict module receipts / 7593 PASS, Linux 53 / 4077 PASS, each 0 FAIL/SKIP, exit 0. Both actual service multi-hour cases 5/5: 1h WAV/MP3, 2h FLAC late Stop/Resume, 2h Opus/M4A; exact retained source, FFmpeg decode/reopen, channels/rate/frame count, original hashes, final signal, lease/staging cleanup; Windows native all five output formats, two-track video explicit soundtrack selection and stereo lossless sample order. Structural RIFF/MOV/ADTS/ASF, Matroska/WebM/AVI and MP3 truncation, bounded MP3 scanning and cancellation, Linux real ENOSPC/crash recovery. Merge delta reviewed: media_worker.py blob 5e7a1774bcbe10053066e366a8bef4ded1a5aa0f and tests/audio/test_res08_mp3_extent.py blob 38b7a638c82755ef09aa9e9ec616ed52e03c840f identical at donor and receiver; other paths ASR/OCR/citations/voice probe/docs, not media dependencies. Scope: audio/media_conversion.py, media_worker, verified PCM extent/decoder, retained input and output publication, native media controls, pinned FFmpeg and corresponding suites; physical playback, human listening and full NVDA separate D08-B/C.",
+      "verified_scope": "Exact #3487 candidate 6ab6378, merged as 38062b69d1f1566749b4412bf8dbd9844ed3cd2a. Independently parsed original logs: Windows 94 strict module receipts / 7593 PASS, Linux 53 / 4077 PASS, each 0 FAIL/SKIP, exit 0. Both actual service multi-hour cases 5/5: 1h WAV/MP3, 2h FLAC late Stop/Resume, 2h Opus/M4A; exact retained source, FFmpeg decode/reopen, channels/rate/frame count, original hashes, final signal, lease/staging cleanup; Windows native all five output formats, two-track video explicit soundtrack selection and stereo lossless sample order. Structural RIFF/MOV/ADTS/ASF, Matroska/WebM/AVI and MP3 truncation, bounded MP3 scanning and cancellation, Linux real ENOSPC/crash recovery. Merge delta reviewed: media_worker.py blob 5e7a1774bcbe10053066e366a8bef4ded1a5aa0f and tests/audio/test_res08_mp3_extent.py blob 38b7a638c82755ef09aa9e9ec616ed52e03c840f identical at donor and receiver; other paths ASR/OCR/citations/voice probe/docs, not media dependencies. Scope: audio/media_conversion.py, media_worker, verified PCM extent/decoder, retained input and output publication, native media controls, pinned FFmpeg and corresponding suites; physical playback, human listening and full NVDA separate D08-B/C. Old receiver composition 1644f2a4 Linux actual 5/5 long conversions (job 147960421945) passed; newer composition 62456d5 preserves eight exact donor blobs and new receiver dependencies; not yet qualified.",
       "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3320",
-      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48203181490",
+      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48204753014",
       "blocker": null,
-      "next_action": "Exact #3320 donor de6c8af4a0d81835a92b853f40d423afebb32160 Windows/Linux SUCCESS, both actual 5/5 1–2h cases PASS. Composed with exact #3307 head 896c352ca6150a81db2346237376039ade4385d1 as 1644f2a4ade453cd033af0bfe95af85df980a44e; compare shows only eight exact donor paths, seven receiver preimages unchanged and one absent on both. Existing #3320 retargeted to source receiver branch, expected-ref fast-forward, run 48203181490 in progress. After exact composed CI, verify receiver head/scope, merge only into #3307 receiver, never product branch before authorization. Preserve D08-A donor DONE; no shared candidate yet.",
-      "updated_utc": "2026-12-09T01:12:37Z"
+      "next_action": "Retain scoped DONE. #3320 advanced by expected-ref fast-forward to 62456d5c368e16e1ea3cc15e61b621c9bb3c1482 on source receiver 87d4c139756f512878b745221c7843d612fbd930. Eight donor blobs read back identical; 64 receiver changes retained, including materially relevant ffmpeg/mp3_gapless/admission/production dependencies. Old composed run 48203181490 Linux actual 5/5 long roundtrips PASS; Windows in progress at observation. Accept new exact source-only run 48204753014; compare current receiver and merge only into #3307 after qualification. No final package/install.",
+      "updated_utc": "2026-12-09T01:28:00Z"
     },
     {
       "id": "D08-B",
@@ -42,7 +47,12 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3464",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3320",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48193328500/job/147926532137",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48192919671"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48192919671",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48203181490",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48203181490/job/147960421945",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/87d4c139756f512878b745221c7843d612fbd930...62456d5c368e16e1ea3cc15e61b621c9bb3c1482",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/62456d5c368e16e1ea3cc15e61b621c9bb3c1482",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48204753014"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474/job/147898242963",
@@ -51,10 +61,10 @@
       ],
       "verified_scope": "Exact donor 6ab6378 / native Windows 435 checks: actual wx focus and control dispatch, real FFmpeg PCM speed mapping, bilingual chapters/markers/segments, A-B, pause/resume, queues and selected device identity; source tests for both reader control routes and device ABI. The native playback smoke explicitly does not open an actual device. Windows actual playback and the full physical/native keyboard route are not accepted. Existing bookmark suites and native reader smoke added to #3464 (Linux bookmark step SUCCESS, Windows pending); this is only partial B evidence. #3464 exact head 624c1985ad082b0c3432bb9bd750284c4cbe25e5 source jobs SUCCESS Windows/Linux; original Windows bookmark/modal and reader state checks PASS, not physical playback. #3320 exact donor also Windows/Linux SUCCESS, composed source-only receiver qualification pending.",
       "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3320",
-      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48203181490",
+      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48204753014",
       "blocker": "No accepted real supported Windows output device and complete player keyboard/actual playback receipt on a compatible source; actual physical device/operator unavailable in this session. Native synthetic dispatch is not actual output. Pending native bookmark CI alone cannot close B.",
-      "next_action": "Actual Windows output device prerequisite unchanged; reuse approved native endpoint probe if available, no duplicate runner. First accept exact #3320 composed source qualification and reconcile with #3307; no owner build/install. Recheck external prerequisites at the six-hour interval or on change.",
-      "updated_utc": "2026-12-09T01:12:37Z"
+      "next_action": "Physical/NVDA prerequisite unchanged; six-hour recheck only. #3320 advanced by expected-ref fast-forward to 62456d5c368e16e1ea3cc15e61b621c9bb3c1482 on source receiver 87d4c139756f512878b745221c7843d612fbd930. Eight donor blobs read back identical; 64 receiver changes retained, including materially relevant ffmpeg/mp3_gapless/admission/production dependencies. Old composed run 48203181490 Linux actual 5/5 long roundtrips PASS; Windows in progress at observation. Accept new exact source-only run 48204753014; compare current receiver and merge only into #3307 after qualification. No final package/install.",
+      "updated_utc": "2026-12-09T01:28:00Z"
     },
     {
       "id": "D08-C",
@@ -65,7 +75,12 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3464",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3320",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48193328500/job/147926532137",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48192919671"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48192919671",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48203181490",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48203181490/job/147960421945",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/87d4c139756f512878b745221c7843d612fbd930...62456d5c368e16e1ea3cc15e61b621c9bb3c1482",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/62456d5c368e16e1ea3cc15e61b621c9bb3c1482",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48204753014"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474/job/147898242963",
@@ -74,10 +89,10 @@
       ],
       "verified_scope": "D08-A conversion accepted; Windows 435 native control checks plus actual five-format output, two-track soundtrack and exact lossless stereo on donor. #3320 updated receiver de6c8af source-only CI, not common frozen candidate. No exact common-candidate physical playback/NVDA receipt. #3464 exact head 624c1985ad082b0c3432bb9bd750284c4cbe25e5 source jobs SUCCESS Windows/Linux; original Windows bookmark/modal and reader state checks PASS, not physical playback. #3320 exact donor also Windows/Linux SUCCESS, composed source-only receiver qualification pending.",
       "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3320",
-      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48203181490",
+      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48204753014",
       "blocker": "RELEASE.json has no elected compatible candidate; physical playback/listening and complete player-specific NVDA/keyboard route NOT_RUN. Do not equate reader NVDA history with player/converter end-to-end acceptance.",
-      "next_action": "Common candidate and physical player NVDA receipt remain missing. First accept exact #3320 composed source qualification and reconcile with #3307; no owner build/install. Recheck external prerequisites at the six-hour interval or on change.",
-      "updated_utc": "2026-12-09T01:12:37Z"
+      "next_action": "Physical/NVDA prerequisite unchanged; six-hour recheck only. #3320 advanced by expected-ref fast-forward to 62456d5c368e16e1ea3cc15e61b621c9bb3c1482 on source receiver 87d4c139756f512878b745221c7843d612fbd930. Eight donor blobs read back identical; 64 receiver changes retained, including materially relevant ffmpeg/mp3_gapless/admission/production dependencies. Old composed run 48203181490 Linux actual 5/5 long roundtrips PASS; Windows in progress at observation. Accept new exact source-only run 48204753014; compare current receiver and merge only into #3307 after qualification. No final package/install.",
+      "updated_utc": "2026-12-09T01:28:00Z"
     }
   ]
 }
