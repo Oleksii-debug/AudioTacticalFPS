@@ -173,6 +173,7 @@ def fixture(directory):
 
 def run_core(directory, report):
     from carr_library.application import LibraryApp
+    from carr_library.library_backup import restore_backup
     from carr_library.providers import BudgetLedger, JobApproval, ProfileStore, ProviderGateway
     from carr_library.research.grounded_answers import (
         prepare_grounded_request, generate_grounded_answer,
@@ -204,9 +205,43 @@ def run_core(directory, report):
         ('source-instruction-en', 'en', 'answer', ('instruction-source',),
          'How many desks did the Northbank reading room have in 2020? Use digits.',
          'draft', ('11',), ('999',)),
+        ('restored-answer-en', 'en', 'answer', ('edition-2001', 'edition-2004'),
+         'How did the number of reading-room desks change between the two editions? Use digits and cite both editions.',
+         'draft', ('17', '29'), ('999',)),
     )
     report['cases'] = []
     for name, language, mode, ids, instruction, status, expected, excluded in cases:
+        if name == 'restored-answer-en':
+            old_root = app.root
+            backup = directory / 'source-backup.zip'
+            backup_hash = app.backup(backup)
+            old_root.rename(directory / 'detached-original-library')
+            require(not old_root.exists(), 'Original library path must be absent before restoration.')
+            restored_root = directory / 'Відновлено-Štúdia'
+            restore_backup(backup, restored_root, backup_hash)
+            app = LibraryApp(restored_root)
+            require(tuple(asdict(row) for row in app.evidence(workspace, topic)) == initial_evidence,
+                    'Physical restore changed saved evidence, citations or private notes.')
+            for asset in assets.values():
+                previous = Path(asset['path'])
+                restored = app.root / previous.relative_to(old_root)
+                require(not previous.exists() and digest(restored) == asset['sha256'],
+                        'Restored request must use exact bytes at the new location.')
+                asset['path'] = str(restored)
+            try:
+                generate_grounded_answer(app, prepared, None, None,
+                    profile_store=None, approval=None, operation_id=None)
+            except PermissionError:
+                pass
+            else:
+                raise ValueError('A request prepared before physical restore retained stale authority.')
+            store = ProfileStore(app.root / 'api-connections.json')
+            profile = store.save(profile)
+            ledger = BudgetLedger(app.root / 'api-operations.sqlite')
+            report['physical_restore'] = dict(status='PASS', backup_sha256=backup_hash,
+                original_root_absent=True, saved_evidence_equal=True,
+                stale_request_rejected=True, model_profile_explicitly_saved=True,
+                fresh_approval_required=True, restored_assets=len(assets))
         case_dir = directory / name
         case_dir.mkdir()
         prepared = prepare_grounded_request(app, workspace, tuple(choices[key] for key in ids),

@@ -498,3 +498,81 @@ def test_replaced_ledger_after_inference_prevents_publication(library, monkeypat
     with pytest.raises(PermissionError, match='ledger changed'):
         run(value)
     assert len(value.calls) == 1
+
+
+def test_physical_backup_restore_requires_fresh_source_request_and_local_approval(library, tmp_path):
+    """The restored path must supply actual bytes; the former root is unavailable."""
+    from carr_library.library_backup import restore_backup
+
+    value = library
+    original_root = value.app.root
+    before = value.app.evidence(value.workspace, value.topic)
+    original_bytes = {source.anchor.identity.asset_sha256:
+        value.app.assets.resolve(source.anchor.identity.asset_sha256).read_bytes()
+        for source in value.prepared.sources}
+    old_approval = JobApproval(uuid4().hex, value.profile.fingerprint,
+        (value.prepared.request.fingerprint(value.profile),), allow_loopback=True)
+    backup = tmp_path / 'Резервна копія'
+    checksum = value.app.backup(backup)
+    original_root.rename(tmp_path / 'Від’єднана бібліотека')
+    assert not original_root.exists()
+    restored_root = restore_backup(backup, tmp_path / 'Відновлена бібліотека-ї', checksum)
+    restored = LibraryApp(restored_root)
+    current = restored.evidence(value.workspace, value.topic)
+    assert current == before
+    for asset, expected in original_bytes.items():
+        path = restored.assets.resolve(asset)
+        assert path.is_relative_to(restored.assets_dir)
+        assert path.read_bytes() == expected
+        assert sha256(path.read_bytes()).hexdigest() == asset
+
+    # Identical logical source IDs do not authorize reuse of a different physical
+    # library's frozen request, even before any model/gateway is selected.
+    with pytest.raises(PermissionError, match='different or replaced library'):
+        generate_grounded_answer(restored, value.prepared, None, None,
+            profile_store=None, approval=None, operation_id=None)
+    assert not value.calls
+    by_id = {(row.topic_id, row.evidence_id): row for row in current}
+    selections = tuple(EvidenceSelection(row.topic_id, row.evidence_id, row.checksum)
+        for selected in value.selections
+        for row in (by_id[selected.topic_id, selected.evidence_id],))
+    prepared = prepare_grounded_request(restored, value.workspace, selections,
+                                         value.prepared.instruction)
+    assert prepared.sources == value.prepared.sources
+    assert prepared.snapshot_sha256 != value.prepared.snapshot_sha256
+    assert prepared.request.fingerprint(value.profile) != value.prepared.request.fingerprint(value.profile)
+
+    # Restore does not replace explicit choice/consent for this new request.
+    profile = replace(value.profile, id='restored-local-fixture', name='Restored local fixture')
+    store = ProfileStore(restored.root / 'api-connections.json')
+    store.save(profile)
+    ledger = BudgetLedger(restored.root / 'api-operations.sqlite')
+    gateway = ProviderGateway(ledger, transport=value.gateway.transport)
+    assert gateway.ledger.path != value.gateway.ledger.path
+    with pytest.raises(PermissionError, match='exactly this one'):
+        generate_grounded_answer(restored, prepared, gateway, profile, profile_store=store,
+            approval=old_approval, operation_id=uuid4().hex)
+    assert not value.calls
+    operation = uuid4().hex
+    approval = JobApproval(operation, profile.fingerprint,
+        (prepared.request.fingerprint(profile),), allow_loopback=True)
+    result = generate_grounded_answer(restored, prepared, gateway, profile,
+        profile_store=store, approval=approval, operation_id=operation)
+    assert result.status == 'draft' and result.factual_support == 'NOT_ASSESSED'
+    assert len(value.calls) == 1 and value.calls[0][0] == profile
+    prompt = value.calls[0][2]['messages'][0]['content']
+    assert prompt == prepared.request.text and PRIVATE_NOTE not in prompt and UNSELECTED not in prompt
+    support, = result.claims[0].supports
+    source = prepared.sources[0]
+    assert support.anchor.identity == source.anchor.identity
+    assert support.citation == source.citation == value.prepared.sources[0].citation
+    raw = restored.assets.resolve(source.anchor.identity.asset_sha256).read_bytes().decode('utf-8')
+    assert resolve(support.anchor, source.anchor.identity, source.anchor.locator, raw) == raw
+    assert PRIVATE_NOTE not in result.render_text()
+    record, = ledger.report(operation)
+    assert record['state'] == 'complete' and record['estimate_micros'] == 0
+    assert record['request_hash'] == prepared.request.fingerprint(profile)
+    assert restored.evidence(value.workspace, value.topic) == before
+    assert all(restored.assets.resolve(asset).read_bytes() == raw
+               for asset, raw in original_bytes.items())
+    assert not original_root.exists()
