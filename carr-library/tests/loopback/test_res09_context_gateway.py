@@ -182,6 +182,68 @@ class ContextGatewayTest(unittest.TestCase):
                         TranslationService.preview(svc, p, value, source, target, background='Exact context.')
                     svc.languages.assert_not_called()
 
+    def test_terminology_admission_and_competing_senses(self):
+        from carr_library.providers import LocalTerminologyTranslationRequest
+        p = profile()
+        q = ('During the spring inspection, the engineer found a broken spring in the hydraulic assembly. '
+             'The spring beside the path supplied drinking water.')
+        terms = (('spring inspection', 'весняний огляд'),
+                 ('broken spring', 'зламана пружина'),
+                 ('spring beside the path', 'джерело біля стежки'))
+        req = translation_request(p, q, 'en', 'uk', terms=terms)
+        self.assertIs(type(req), LocalTerminologyTranslationRequest)
+        self.assertEqual(_local_translation_wire(p, req), ('/translate-terminology-v1',
+            {'q': q, 'source': 'en', 'target': 'uk', 'format': 'text', 'terms': terms}))
+        self.assertNotEqual(req.fingerprint(p), translation_request(p, q, 'en', 'uk').fingerprint(p))
+        self.assertNotEqual(req.fingerprint(p), replace(req, terms=terms[::-1]).fingerprint(p))
+        for bad in ((), list(terms), (('spring', 'пружина'),), (('missing', 'термін'),),
+                    (terms[0], terms[0]), (terms[0], ('inspection', 'огляд')),
+                    ((q, 'reference'),), (('broken spring', 'bad\nterm'),),
+                    (('broken spring', '<|im_end|>'),)):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                translation_request(p, q, 'en', 'uk', terms=bad)
+        with self.assertRaises(ValueError):
+            translation_request(p, q, 'en', 'uk', terms=terms, background='Other mode')
+        with self.assertRaises(ValueError):
+            translation_request(replace(p, model='other'), q, 'en', 'uk', terms=terms)
+        self.assertEqual(decode_translation_response(req, b'{"translatedText":"synthetic"}', profile=p),
+                         {'text': 'synthetic', 'detected_source': None})
+
+    def test_native_terminology_parser_and_exact_prompt(self):
+        import importlib.util
+        support = Path(__file__).resolve().parents[2] / 'packaging/hymt3-setup/context-v1'
+        def load(name):
+            spec = importlib.util.spec_from_file_location(name, support / (name + '.py'))
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            return module
+        protocol = load('resonance_hymt3_protocol')
+        bridge = load('resonance_hymt3_bridge')
+        for q, source, target, terms in (
+                ('The spring inspection identified a broken spring in the hydraulic assembly.', 'en', 'uk',
+                 (('spring inspection', 'весняний огляд'), ('broken spring', 'зламана пружина'))),
+                ('На березі річки знайшли монети, але до банку їх не передали.', 'uk', 'en',
+                 (('березі річки', 'riverbank'), ('до банку', 'to the bank')))):
+            req = translation_request(profile(), q, source, target, terms=terms)
+            route, body = _local_translation_wire(profile(), req)
+            self.assertEqual(route, protocol.TERMINOLOGY_ROUTE)
+            parsed = bridge.terminology_source_request(protocol, json.dumps(body).encode())
+            self.assertEqual(parsed, (q, source + '-' + target, terms))
+            msg = protocol.terminology_user_prompt(*parsed)
+            self.assertTrue(msg.endswith(q))
+            for a, b in terms:
+                self.assertIn(a + ' translates to ' + b, msg)
+            self.assertEqual(protocol.rendered_terminology_prompt({'prompt': msg}, *parsed), msg)
+            with self.assertRaises(ValueError):
+                protocol.rendered_terminology_prompt({'prompt': msg + msg}, *parsed)
+            for bad in (dict(body, terms=[['not in source', 'bad']]), dict(body, background='mix'),
+                        dict(body, terms=[]), dict(body, terms='bad')):
+                with self.assertRaises(ValueError):
+                    bridge.terminology_source_request(protocol, json.dumps(bad).encode())
+            ordinary = protocol.context_user_prompt(q, source + '-' + target, 'RES09_TERMINOLOGY_V1')
+            self.assertTrue(ordinary.startswith('[Background Information]'))
+            self.assertNotEqual(ordinary, msg)
+
     def test_actual_gateway(self):
         calls = []
         class Handler(BaseHTTPRequestHandler):
