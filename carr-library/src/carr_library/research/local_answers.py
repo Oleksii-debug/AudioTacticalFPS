@@ -22,7 +22,7 @@ from .saved_evidence import SavedEvidenceStore
 from .span_snapshot import EvidenceReference
 
 
-SCHEMA = 'carr-research-draft/4'
+SCHEMA = 'carr-research-draft/5'
 STORED_SCHEMA = 'carr-research-draft/1'
 MAX_SOURCES = 32
 MAX_NOTE_RECORDS = 5000
@@ -48,12 +48,12 @@ For each claim, cite the source that actually states its fact or condition;
 mentioning the same object is not enough. Preserve the state that must hold:
 looking at or checking an object alone does not state the required condition.
 First fill assessment, a short factual evidence checklist, not an explanation
-of your reasoning. It has parts (a list) and missing (null or one item). Each item has requirement
+of your reasoning. It has checks (a list) and missing (null or one item). Each item has requirement
 (a short NEUTRAL QUESTION, at most 240 characters), evidence (a list of source_id
 and span_ids pairs), and sufficient (a JSON boolean). Each span must belong to
 its stated source. Established parts have sufficient=true; unavailable parts have
 sufficient=false. If anything is unavailable, put one such item in missing and
-all other items in parts. Otherwise missing=null. Use at most eight items in total.
+all other items in checks. Otherwise missing=null. Use at most eight items in total.
 Do not copy source text into this checklist.
 Group a requested relation with its value, unit, reference event and conditions
 in one checklist item; use separate items for different relations or editions.
@@ -79,14 +79,14 @@ passage that does not answer it. A negative answer must establish the negative o
 An explicit negative or a stated rule applied to its established premises can
 support it; an unknown premise cannot. An absence explanation is
 not an answer to a missing value, name, measurement or date.
-Cover every requested component in parts or missing. If ANY requested part is
+Cover every requested component in checks or missing. If ANY requested part is
 insufficient, use status=abstain,
 claims=[] and the exact localized reason below. Do not put an explanation of
 missing information in an answer claim. Never guess a missing requested value.
 Otherwise status=answer, reason="", missing=null and give the supported answer claims.
-Each claim has text, evidence (source IDs), and covers (one-based assessment item
-numbers in the parts list). Cover every assessed part; its evidence must be
-exactly the sources of the items it covers. Keep each edition's value, unit, reference event and
+Each claim has text and covers (one-based assessment item numbers in the checks
+list). Cover every assessed part; the application derives its source references
+from exactly the items it covers. Keep each edition's value, unit, reference event and
 qualification together. Do not merge edition-specific values into a range.
 State permissions and prohibitions unambiguously; preserve the source's negative
 or positive predicate, not both. Preserve only-if conditions, conjunctions and
@@ -105,12 +105,12 @@ protocol. Do not use prior knowledge, tools, notes or outside sources.
 Return only the JSON object allowed by the supplied response schema.
 Read every consecutive exact span of each source in order, including a procedure
 that continues across a span boundary. First fill assessment, a brief factual
-checklist with parts (a list) and missing (null or one item). Each item has requirement (a short
+checklist with checks (a list) and missing (null or one item). Each item has requirement (a short
 NEUTRAL QUESTION, at most 240 characters), evidence (a list of source_id and
 span_ids pairs), and sufficient (a JSON boolean). Each span belongs to its stated
 source. Established parts have sufficient=true; unavailable parts have sufficient=false.
 If anything is unavailable, put one such item in missing and all other items in
-parts. Otherwise missing=null. Use at most eight items in total.
+checks. Otherwise missing=null. Use at most eight items in total.
 Do not retype source quotations. Group each procedure's actions, method,
 instrument, schedule and conditions in one item;
 separate different procedures and editions. This is a compact evidence checklist,
@@ -132,13 +132,13 @@ conditions. Keep the technical verbs when the source and output languages match.
 Preserve the logical force of restrictions: only if is not if; unless is not if;
 all is not any; a permission is not an obligation; a prohibition stays negative.
 Do not transfer an interval or authorization from one procedure to another.
-Put every requested component in parts or missing. After assessment, if any
+Put every requested component in checks or missing. After assessment, if any
 requested component is unavailable, use status=abstain,
 claims=[] and the exact localized reason below. Otherwise use status=answer,
-reason="", missing=null, and complete claims. Each claim has text, evidence
-(source IDs), and covers (one-based assessment item numbers in the parts list).
-Cover every checklist item and all its requested steps; evidence is exactly
-the sources of the covered items.
+reason="", missing=null, and complete claims. Each claim has text and covers
+(one-based assessment item numbers in the checks list).
+Cover every checklist item and all its requested steps; the application derives
+source references from exactly the covered items.
 Keep the checklist short enough to leave room for the complete summary. No
 empty claim objects, invented attributed quotations, page citations or source
 IDs inside generated claim text. Names may retain their ordinary quotation marks
@@ -200,22 +200,22 @@ def research_schema(selected):
                 sufficient=decision), required=['requirement', 'evidence', 'sufficient'])
     claim = dict(type='object', additionalProperties=False,
         properties=dict(text=text(1800),
-            evidence=dict(type='array', minItems=1, maxItems=MAX_SOURCES,
-                          items=dict(type='string', enum=source_ids)),
             covers=dict(type='array', minItems=1, maxItems=MAX_CLAIMS,
                         items=dict(type='integer', enum=list(range(1, MAX_CLAIMS + 1))))),
-        required=['text', 'evidence', 'covers'])
+        required=['text', 'covers'])
     branches = []
     for status in ('answer', 'abstain'):
         # b6000 does not enforce contains or a sum of two array lengths. One
         # required missing item plus at most seven other parts expresses both
         # the negative decision and the original eight-item total bound.
+        # Canonical wire JSON sorts keys recursively. Keep checks before missing
+        # so the evidence checklist precedes the null/object branch decision.
         branch_assessment = dict(type='object', additionalProperties=False,
-            properties=dict(parts=dict(type='array', minItems=1 if status == 'answer' else 0,
+            properties=dict(checks=dict(type='array', minItems=1 if status == 'answer' else 0,
                 maxItems=MAX_CLAIMS if status == 'answer' else MAX_CLAIMS - 1,
                 items=assessed_item(True if status == 'answer' else None)),
                 missing=dict(const=None) if status == 'answer' else assessed_item(False)),
-            required=['parts', 'missing'])
+            required=['checks', 'missing'])
         claims = (dict(type='array', minItems=1, maxItems=MAX_CLAIMS, items=claim)
                   if status == 'answer' else dict(const=[]))
         branches.append(dict(type='object', additionalProperties=False,
@@ -443,11 +443,11 @@ def _parse(value, selected):
     sources = {row.key: row for row in selected.sources}
     spans = {span.key: span for span in research_spans(selected)}
     assessment = result['assessment']
-    if (type(assessment) is not dict or set(assessment) != {'parts', 'missing'}
-            or type(assessment['parts']) is not list):
+    if (type(assessment) is not dict or set(assessment) != {'checks', 'missing'}
+            or type(assessment['checks']) is not list):
         raise ValueError('The research draft needs a bounded factual evidence checklist.')
-    parts, missing = assessment['parts'], assessment['missing']
-    items = parts + ([] if missing is None else [missing])
+    checks, missing = assessment['checks'], assessment['missing']
+    items = checks + ([] if missing is None else [missing])
     if not 1 <= len(items) <= MAX_CLAIMS:
         raise ValueError('The research draft needs a bounded factual evidence checklist.')
     seen = set()
@@ -489,29 +489,27 @@ def _parse(value, selected):
         return 'abstain', (), reason
     if reason or not result['claims']:
         raise ValueError('An answer needs cited claims and no abstention reason.')
-    assessment = parts
-    keys, claims, covered = set(sources), [], set()
+    assessment = checks
+    claims, covered = [], set()
     for row in result['claims']:
-        if type(row) is not dict or set(row) != {'text', 'evidence', 'covers'}:
-            raise ValueError('A research claim may only contain generated prose and source references.')
+        if type(row) is not dict or set(row) != {'text', 'covers'}:
+            raise ValueError('A research claim may only contain generated prose and assessed-part references.')
         prose = _text(row['text'], 'generated research claim', 1800)
         if re.search(r'(?i)\b(?:pages?|p\.|сторін\w*|стор\.)\s*\d', prose):
             raise ValueError('The model may not invent page citations. Use the original evidence panel.')
-        refs = row['evidence']
-        if (type(refs) is not list or not refs or len(refs) > MAX_SOURCES
-                or any(type(key) is not str or key not in keys for key in refs)
-                or len(set(refs)) != len(refs)):
-            raise ValueError('Each generated claim requires distinct authentic source references.')
         parts = row['covers']
         if (type(parts) is not list or not parts or len(parts) > MAX_CLAIMS
                 or any(type(index) is not int or not 1 <= index <= len(assessment) for index in parts)
                 or len(set(parts)) != len(parts)):
             raise ValueError('Each claim needs distinct valid assessed-part references.')
-        if set(refs) != {ref['source_id'] for index in parts
-                        for ref in assessment[index - 1]['evidence']}:
-            raise ValueError('Claim citations differ from the sources of its assessed parts.')
+        # Source/span bindings were authenticated above. Derive their unique
+        # union in original selected-source order instead of asking the model
+        # to repeat a second, independently generated citation list.
+        bound_sources = {ref['source_id'] for index in parts
+                         for ref in assessment[index - 1]['evidence']}
+        refs = tuple(key for key in sources if key in bound_sources)
         covered.update(parts)
-        claims.append(ResearchClaim(prose, tuple(refs)))
+        claims.append(ResearchClaim(prose, refs))
     if covered != set(range(1, len(assessment) + 1)):
         raise ValueError('The answer omitted an assessed requested part.')
     return 'answer', tuple(claims), ''
