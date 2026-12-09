@@ -43,6 +43,13 @@ EXPECTED = {
     ),
 }
 
+EDITOR_EXPECTED = {
+    'en': ('Reading copy — ', 'Original text (read only)',
+           'Editable reading copy (not quotation evidence)'),
+    'uk': ('Копія для читання — ', 'Початковий текст (лише читання)',
+           'Редагована копія для читання (не джерело цитат)'),
+}
+
 
 def require(condition, message):
     if not condition:
@@ -276,13 +283,16 @@ def run(report, timeout):
                         key(wx.WXK_SPACE)
                     yield from wait(lambda: modal(expected[3]) is None, 'The native preview did not close.')
                 if stage == 'create':
-                    editor = yield from wait(lambda: modal('Reading copy — ' + title), 'The existing real reading-copy editor did not open.', 20)
+                    editor_expected = EDITOR_EXPECTED[report['language']]
+                    editor_title = editor_expected[0] + title
+                    editor = yield from wait(lambda: modal(editor_title), 'The localized real reading-copy editor did not open.', 20)
                     values = {item.GetName(): item.GetValue() for item in children(editor) if isinstance(item, wx.TextCtrl)}
-                    check('actual existing editor receives exact source and historical text',
-                          values['Original text (read only)'] == original_text
-                          and values['Editable reading copy (not quotation evidence)'] == (selected_text if selected else original_text))
+                    check('actual localized editor receives exact source and historical text',
+                          editor.ui_language == report['language']
+                          and values[editor_expected[1]] == original_text
+                          and values[editor_expected[2]] == (selected_text if selected else original_text))
                     key(wx.WXK_ESCAPE)
-                    yield from wait(lambda: modal('Reading copy — ' + title) is None, 'The unchanged real editor did not close.')
+                    yield from wait(lambda: modal(editor_title) is None, 'The real localized editor did not close.')
                 yield from wait(settled, 'The owned desktop did not resume after the historical route.')
                 after = store.list_projects()
                 created = [row['project'] for row in after if row['project'].id not in before]
@@ -360,7 +370,7 @@ def main(argv=None):
     report = dict(status='FAIL', language=args.language, source_commit=args.source_commit,
         checks=[], cases=[], keyboard_events=[], provider_stages=[], nvda='NOT_RUN', physical_keyboard='NOT_RUN',
         language_quality='NOT_RUN', application_build='NOT_RUN', application_install='NOT_RUN',
-        editor_localization='NOT_ASSESSED_EXISTING_HANDOFF')
+        editor_localization='NATIVE_NAMES_AND_LITERAL_VALUES')
     try:
         run(report, args.timeout)
     except Exception:
