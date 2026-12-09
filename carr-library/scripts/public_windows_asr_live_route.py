@@ -165,6 +165,23 @@ def _runtime_transcript(row):
     return ' '.join(s['text'].strip() for s in row['segments']).strip()
 
 
+def _raw_model_number(value):
+    """Preserve real scalar value in the JSON receipt, not its NumPy class.
+
+    Faster-Whisper word alignment can emit numpy.float64 timestamps (JSON
+    serializable but rejected by the deliberately strict receipt validator).
+    Widen only IEEE float16/32/64; no string coercion, clipping or rounding.
+    """
+    if type(value) not in (int, float):
+        import numpy as np
+        if type(value) not in (np.float16, np.float32, np.float64):
+            raise ValueError(f'Unsupported raw model numeric type: {type(value).__name__}')
+        value = float(value)
+    if not stress.finite_number(value):
+        raise ValueError('Nonfinite raw model number.')
+    return value
+
+
 def _runtime_raw_boundary_ok(row, duration):
     """Fail closed on raw geometry; independent host scorer checks every observation."""
     segments, word_rows = row['segments'], row['word_rows']
@@ -240,6 +257,7 @@ def boundary_target(args):
                 case = {'frames': stress.inspect_pcm(path), 'sha256': base.sha(path),
                         'reference': reference, 'transform': transform}
                 cases[name] = case
+                base.write_json(directory / 'cases.json', cases)
                 order = (False, True)
                 attempted = []
                 decision = 'rejected'
@@ -257,11 +275,12 @@ def boundary_target(args):
                         raise ValueError('Runtime did not apply word-timestamps option.')
                     segments, captured = [], []
                     for segment in generated:
-                        segments.append({'start': segment.start, 'end': segment.end, 'text': segment.text})
+                        segments.append({'start': _raw_model_number(segment.start),
+                            'end': _raw_model_number(segment.end), 'text': segment.text})
                         words = getattr(segment, 'words', None)
                         captured.append(None if words is None else [
-                            {'start': w.start, 'end': w.end, 'word': w.word,
-                             'probability': w.probability} for w in words])
+                            {'start': _raw_model_number(w.start), 'end': _raw_model_number(w.end),
+                             'word': w.word, 'probability': _raw_model_number(w.probability)} for w in words])
                     result = {'segments': segments, 'duration': info.duration,
                               'detected_language': info.language,
                               'language_probability': info.language_probability,
