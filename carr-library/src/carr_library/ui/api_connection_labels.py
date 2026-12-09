@@ -1,6 +1,10 @@
 """Ukrainian captions for connection settings; stored provider values stay literal."""
 
 UK = {
+    "The selected library changed. Reopen translation before reviewing a request.":
+        "Вибрана бібліотека змінилася. Знову відкрийте переклад перед переглядом запиту.",
+    "The selected translation connection changed or was removed. Reopen AI/API connections and select it again.":
+        "Вибране підключення перекладу змінено або видалено. Знову відкрийте підключення ШІ та API й виберіть його.",
     "AI and API connections":
         "Підключення ШІ та API",
     "Default: LOCAL ONLY. Profiles do not enable automatic external requests.":

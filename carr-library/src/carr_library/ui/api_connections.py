@@ -23,6 +23,11 @@ from .studio_dialog_language import accessible_caption, dialog_translator
 from .api_connection_labels import UK
 
 
+TRANSLATION_CONNECTION_CHANGED = (
+    'The selected translation connection changed or was removed. '
+    'Reopen AI/API connections and select it again.')
+
+
 def parse_budget(text):
     try:
         amount = Decimal(text)
@@ -132,7 +137,9 @@ class ConnectionsController:
 def show_api_connections(frame):
     import wx
     t = dialog_translator(frame, UK)
-    controller = ConnectionsController(frame.library.root)
+    scoped_library = frame.library
+    controller = ConnectionsController(scoped_library.root)
+    translation_handoff = None
 
     class Dialog(wx.Dialog):
         def __init__(self):
@@ -393,12 +400,32 @@ def show_api_connections(frame):
                 self.status.SetFocus()
 
         def run(self, event):
+            nonlocal translation_handoff
             try:
                 profile = self.selected()
                 if profile.provider in TRANSLATION_PROVIDERS:
                     from .translation_dialog import show_translation
+                    def open_translation():
+                        # Keep only the original library and immutable profile;
+                        # a changed account must never fall back to the first row.
+                        if not frame or getattr(frame, '_closing', False):
+                            return
+                        try:
+                            if (frame.library is not scoped_library
+                                    or Path(frame.library.root).absolute() != controller.root.absolute()):
+                                raise ProviderError('The selected library changed. Reopen translation before reviewing a request.')
+                            current = next((item for item in controller.store.profiles()
+                                            if item.id == profile.id), None)
+                            if current is None or current.fingerprint != profile.fingerprint:
+                                raise ProviderError(TRANSLATION_CONNECTION_CHANGED)
+                            show_translation(frame, initial_profile=current)
+                        except Exception as exc:
+                            frame.report(t(str(exc)))
                     self.EndModal(wx.ID_OK)
-                    wx.CallAfter(show_translation, frame)
+                    # The modal loop drains pending events before returning;
+                    # top-level Destroy can then defer native retirement again.
+                    # The outer owner queues this only on its destroy event.
+                    translation_handoff = open_translation
                     return
                 index = self.choose('Task', list(profile.capabilities))
                 if index is None:
@@ -453,8 +480,21 @@ def show_api_connections(frame):
                 self.status.SetFocus()
 
     dialog = Dialog()
+    # Destruction can expose a different base-class wx wrapper; the framework
+    # window ID captured while it is live remains the same throughout it.
+    dialog_id = dialog.GetId()
+    def after_settings_destroyed(event):
+        nonlocal translation_handoff
+        if event.GetId() == dialog_id and translation_handoff is not None:
+            callback, translation_handoff = translation_handoff, None
+            # Run after this owner's destructor returns. Child destroy events
+            # cannot release the handoff, and it can only be scheduled once.
+            wx.CallAfter(callback)
+        event.Skip()
     try:
         dialog.ShowModal()
+        if translation_handoff is not None:
+            dialog.Bind(wx.EVT_WINDOW_DESTROY, after_settings_destroyed, id=dialog_id)
     finally:
         dialog.Destroy()
 

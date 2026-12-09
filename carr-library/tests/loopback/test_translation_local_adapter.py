@@ -572,6 +572,22 @@ def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports
     calls = list(local.state.calls)
     assert restored.export(complete, output)['status'] == 'complete'
     assert {path.name: path.read_bytes() for path in output.iterdir()} == expected_offline
+    offline_exports = {path.name: path.read_bytes() for path in output.iterdir()}
+    # A portable backup retains accepted output but deliberately excludes its
+    # live provider ledger. Every derivative stays exact; provenance must state
+    # the narrower evidence available in the restored library.
+    live_report = json.loads(exports.pop('translation-provenance.json'))
+    offline_report = json.loads(offline_exports.pop('translation-provenance.json'))
+    assert offline_exports == exports
+    receipts = json.loads(before[complete])['receipts']
+    assert any(row['operation_id'] is not None for row in receipts)
+    assert live_report['decoded_receipt_evidence'] == [
+        'literal' if row['operation_id'] is None else 'ledger-bound' for row in receipts]
+    expected_offline_report = dict(live_report, decoded_receipt_evidence=[
+        'literal' if row['operation_id'] is None else 'checkpoint-only' for row in receipts])
+    assert offline_report == expected_offline_report
+    assert (output / 'translation-provenance.json').read_bytes() == (
+        canonical(expected_offline_report) + '\n').encode('utf-8')
     with pytest.raises(PermissionError, match='moved/restored'):
         restored.resume(queued)
     assert local.state.calls == calls
