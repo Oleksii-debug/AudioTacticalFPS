@@ -1,11 +1,15 @@
 ﻿param(
-    [string]$BootstrapDirectory = (Join-Path $PSScriptRoot '..\..\packaging\owner-bootstrap'),
+    [string]$BootstrapDirectory = '',
     [Parameter(Mandatory=$true)][string]$ReportPath
 )
 
 # Native prerequisites only. Keep CI admission intact: never call the owner-only
 # assembler, setup helper, launcher, a model or a physical audio/NVDA operation.
 $ErrorActionPreference = 'Stop'
+# PowerShell 5.1 can bind advanced script defaults before PSScriptRoot is set.
+if (-not $BootstrapDirectory) {
+    $BootstrapDirectory = Join-Path $PSScriptRoot '..\..\packaging\owner-bootstrap'
+}
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT -or
     -not [Environment]::Is64BitOperatingSystem -or [IntPtr]::Size -ne 8) {
     throw 'This prerequisite check requires native Windows x64 PowerShell.'

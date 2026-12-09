@@ -23,13 +23,13 @@ jobs:
         with:
           persist-credentials: false
       - name: Native Windows PowerShell boundaries
-        shell: pwsh
+        shell: powershell
         run: |
           New-Item -ItemType Directory -Path bootstrap-results | Out-Null
           & powershell.exe -NoProfile -ExecutionPolicy Bypass -File carr-library/tests/packaging/test_owner_bootstrap.ps1 2>&1 | Tee-Object -FilePath bootstrap-results/boundaries.log
           if ($LASTEXITCODE -ne 0) { throw 'Native bootstrap boundary checks failed.' }
       - name: Actual pinned downloads, anonymous source checkout and private Python
-        shell: pwsh
+        shell: powershell
         run: |
           & powershell.exe -NoProfile -ExecutionPolicy Bypass -File carr-library/tests/packaging/qualify_owner_bootstrap_prerequisites.ps1 -ReportPath "$env:GITHUB_WORKSPACE\bootstrap-results\prerequisites.json" 2>&1 | Tee-Object -FilePath bootstrap-results/prerequisites.log
           if ($LASTEXITCODE -ne 0) { throw 'Native bootstrap prerequisite checks failed.' }
