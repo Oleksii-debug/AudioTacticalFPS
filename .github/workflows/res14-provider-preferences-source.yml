@@ -3,7 +3,7 @@ name: RES14 provider preferences and typed task source
 on:
   workflow_dispatch:
   push:
-    branches: [res14/provider-preferences-integrated-20261209]
+    branches: [res14/provider-preferences-integrated-20261209, res14/provider-jobs-integrated-20261209]
 
 permissions:
   contents: read
@@ -67,11 +67,25 @@ jobs:
           Path('preference-results/source-before.json').write_text(json.dumps(before, indent=2)+'\n', encoding='utf-8')
           suites = [
               'tests/e2e/test_provider_preferences.py',
+              'tests/e2e/test_provider_jobs.py',
+              'tests/e2e/test_provider_history_binding_review.py',
+              'tests/e2e/test_provider_history_passive.py',
+              'tests/storage/test_provider_jobs_media_backup.py',
+              'tests/storage/test_provider_jobs_backup.py',
+              'tests/ui/test_provider_jobs_dialog.py',
+              'tests/ui/test_provider_plan_policy.py',
+              'tests/ui/test_provider_connection_test.py',
+              'tests/ui/test_api_history_integration.py',
+              'tests/ui/test_provider_jobs_native.py',
+              'tests/e2e/test_provider_ocr.py',
+              'tests/ui/test_provider_ocr_tasks.py',
+              'tests/loopback/test_provider_ocr_wire.py',
               'tests/e2e/test_res14_profile_restore.py',
               'tests/e2e/test_provider_capabilities.py',
               'tests/ui/test_provider_preferences_dialog.py',
               'tests/ui/test_provider_preference_recovery.py',
               'tests/ui/test_provider_preference_dispatch_review.py',
+              'tests/ui/test_provider_preference_saved_job_review.py',
               'tests/ui/test_translation_provider_preferences.py',
               'tests/ui/test_api_connections_locale.py',
               'tests/ui/test_api_connections.py',
@@ -90,7 +104,7 @@ jobs:
           ]
           env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(root/'src'), str(root))))
           loopback = ['tests/e2e/test_res14_profile_restore.py',
-                      'tests/loopback/test_provider_audio_upload.py']
+                      'tests/loopback/test_provider_audio_upload.py', 'tests/loopback/test_provider_ocr_wire.py']
           groups = [([], [suite for suite in suites if suite not in loopback]),
                     (['--allow-loopback'], loopback)]
           logs, exits = [], []

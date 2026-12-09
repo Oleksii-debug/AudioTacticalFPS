@@ -80,21 +80,36 @@ def test_paid_completion_is_retained_before_changed_policy_stops_next_step_and_f
     assert view.preferences.path.read_bytes() == before
 
 
-@pytest.mark.parametrize('change', ['library', 'account'])
+@pytest.mark.parametrize('change', ['library', 'root', 'account'])
 def test_deferred_plan_rechecks_original_library_and_exact_account(view, change):
     def mutate(frame):
         if change == 'library':
             frame.library = SimpleNamespace(root=view.root)
+        elif change == 'root':
+            frame.library.root = view.root.parent / 'changed-root'
         else:
             view.service.store.save(replace(view.local, model='changed-after-whole-plan-review'))
     options = dict(choices=(0, 0), texts=('Exact input',), files=(view.output,), decisions=(True,),
                    project='owned-project', before_queued=mutate, defer_destroy=True)
-    if change == 'account':
+    if change in ('root', 'account'):
         with pytest.raises(ProviderError):
             view.open('en', add_and_approve, **options)
     else:
         view.open('en', add_and_approve, **options)
     assert not view.calls and not view.service.history.records() and not view.output.exists()
+
+
+def test_root_changed_inside_whole_plan_confirmation_cannot_publish_approved_plan(view):
+    selected = {}
+    def inspect(v):
+        selected['frame'] = v.frame
+        add_and_approve(v)
+        assert 'selected library changed' in v.dialog.details.value
+    def change_root():
+        selected['frame'].library.root = view.root.parent / 'changed-during-confirmation'
+    view.open('en', inspect, choices=(0, 0), texts=('Exact input',), files=(view.output,),
+              decisions=(True,), before_decision=change_root, project='owned-project')
+    assert not view.calls and not view.service.summaries() and not view.service.history.records()
 
 
 def test_project_mode_is_visible_without_changing_library_defaults_or_approving_calls(view):

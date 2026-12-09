@@ -1068,9 +1068,13 @@ class JobApproval:
 
 class BudgetLedger:
     """Reservation survives crash/timeout; only explicit reconciliation releases it."""
-    def __init__(self, path):
+    def __init__(self, path, *, initialize=True):
         self.path = _plain(path)
         _plain(self.path.parent, directory=True)
+        if not initialize:
+            from .security._files import file_info
+            file_info(self.path)
+            return
         with self._db() as db:
             db.executescript('CREATE TABLE IF NOT EXISTS approval (id TEXT PRIMARY KEY, digest TEXT NOT NULL);'
                 'CREATE TABLE IF NOT EXISTS operation (id TEXT PRIMARY KEY, job TEXT NOT NULL, request_hash TEXT NOT NULL,'
@@ -1079,9 +1083,10 @@ class BudgetLedger:
                 'FOREIGN KEY(id) REFERENCES operation(id));')
 
     @contextmanager
-    def _db(self):
+    def _db(self, *, existing=False):
         _plain(self.path)
-        db = sqlite3.connect(self.path, timeout=10)
+        db = (sqlite3.connect(self.path.absolute().as_uri() + '?mode=rw', uri=True, timeout=10)
+              if existing else sqlite3.connect(self.path, timeout=10))
         try:
             db.execute('PRAGMA synchronous=FULL')
             with db:
@@ -1193,10 +1198,31 @@ class BudgetLedger:
             db.row_factory = sqlite3.Row
             return [dict(row) for row in db.execute('SELECT * FROM operation WHERE job=? ORDER BY rowid', (job_id,))]
 
-    def reconcile_no_charge(self, identity, *, confirmed=False):
+    def reconcile_no_charge(self, identity, *, confirmed=False,
+                            expected_binding=None, expected_ledger_identity=None):
         if confirmed is not True:
             raise ProviderError('Explicit reconciliation of provider billing is required.')
-        with self._operation_guard(identity), self._db() as db:
+        if expected_binding is not None or expected_ledger_identity is not None:
+            if (type(expected_binding) is not tuple or len(expected_binding) != 4
+                    or type(expected_binding[0]) is not str or not _ID.fullmatch(expected_binding[0])
+                    or any(type(expected_binding[n]) is not str or not re.fullmatch('[0-9a-f]{64}', expected_binding[n])
+                           for n in (1, 3))
+                    or type(expected_binding[2]) is not int or not 0 <= expected_binding[2] <= 10**12
+                    or type(expected_ledger_identity) is not tuple or len(expected_ledger_identity) != 2
+                    or any(type(n) is not int or n < 0 for n in expected_ledger_identity)):
+                raise ProviderError('Reconciliation requires the exact retained operation and original ledger.')
+        with self._operation_guard(identity), self._db(existing=True) as db:
+            db.execute('BEGIN IMMEDIATE')
+            if expected_binding is not None:
+                from .security._files import file_info
+                info = file_info(self.path)
+                if (info.st_dev, info.st_ino) != expected_ledger_identity:
+                    raise ProviderError('The original provider ledger changed after review.')
+                current = db.execute(
+                    'SELECT o.job,o.request_hash,o.estimate_micros,a.digest FROM operation o '
+                    'LEFT JOIN approval a ON a.id=o.job WHERE o.id=?', (identity,)).fetchone()
+                if current != expected_binding:
+                    raise ProviderError('The current ledger operation differs from its retained review.')
             cursor = db.execute("UPDATE operation SET state='reconciled_no_charge' WHERE id=? AND state IN ('reserved','uncertain')", (identity,))
             if cursor.rowcount != 1:
                 raise ProviderError('Only an uncertain operation can be reconciled without charge.')

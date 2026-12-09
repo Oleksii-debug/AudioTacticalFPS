@@ -6,34 +6,21 @@ never creates current connection profiles or task execution authority.
 """
 from dataclasses import dataclass
 from hashlib import sha256
-from pathlib import Path, PurePosixPath, PureWindowsPath
+from pathlib import Path
 
 from .ingest.writer_guard import exclusive_writer
 from .provider_preferences import (
     FILENAME, MAX_BYTES, MAX_PROJECTS, SCHEMA, ProviderPreferences,
-    _identity,
+    _identity, decode_preferences, physical_root_scope, _ensure_physical_root_scope,
 )
 from .providers import ProfileStore, ProviderError, _atomic_json, _json
-from .security._files import directory, json_value, read_bytes
+from .security._files import directory, read_bytes
 
 
 def validate_preferences_bytes(raw):
     """Validate the existing schema without activating or visiting its old root."""
-    if type(raw) is not bytes or not 0 < len(raw) <= MAX_BYTES:
-        raise ProviderError('Provider preferences are empty or exceed their size limit.')
-    value = json_value(raw, maximum=MAX_BYTES)
-    if (type(value) is not dict or set(value) != {'schema', 'library_root', 'projects'}
-            or value['schema'] != SCHEMA or type(value['projects']) is not dict
-            or len(value['projects']) > MAX_PROJECTS):
-        raise ProviderError('Unsupported portable provider preferences.')
+    value = decode_preferences(raw)
     origin = value['library_root']
-    if (type(origin) is not str or not 0 < len(origin) <= 32768 or '\x00' in origin
-            or not (PurePosixPath(origin).is_absolute() or PureWindowsPath(origin).is_absolute())):
-        raise ProviderError('The provider preference origin must be an absolute library path.')
-    try:
-        origin.encode('utf-8', errors='strict')
-    except UnicodeError:
-        raise ProviderError('The provider preference origin is not valid Unicode.') from None
     projects = tuple(sorted((_identity(name), ProviderPreferences.from_dict(prefs))
                             for name, prefs in value['projects'].items()))
     return origin, projects
@@ -65,7 +52,9 @@ def review_restored_preferences(root):
     identity = before.st_dev, before.st_ino
     if (after.st_dev, after.st_ino) != identity:
         raise ProviderError('The restored library changed during preference review.')
-    if origin == str(root):
+    value = decode_preferences(raw)
+    if (value['schema'] == SCHEMA and origin == str(root)
+            and value['root_scope'] == physical_root_scope(root)):
         raise ProviderError('These preferences already belong to this library; use the normal settings editor.')
     return PreferenceImportReview(root, identity, origin, sha256(raw).hexdigest(), projects)
 
@@ -101,6 +90,7 @@ def apply_restored_preferences(review, choices):
                 if capability not in selected.current(profiles).capabilities:
                     raise ProviderError('The selected current account does not support this task.')
         value = {'schema': SCHEMA, 'library_root': str(review.root),
+                 'root_scope': _ensure_physical_root_scope(review.root),
                  'projects': {name: prefs.to_dict() for name, prefs in projects}}
         raw = _json(value)
         validate_preferences_bytes(raw)

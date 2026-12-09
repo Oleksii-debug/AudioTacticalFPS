@@ -121,7 +121,8 @@ def show_provider_jobs(frame, *, prepare_request=None, preference_store=None, pr
             sizer.Add(button, 0, wx.ALL, 4)
 
         def current(self):
-            if frame.library is not library or getattr(frame, '_closing', False):
+            if (frame.library is not library or getattr(frame, '_closing', False)
+                    or Path(frame.library.root).absolute() != service.root):
                 raise ValueError(t('The selected library changed. Reopen this dialog.'))
 
         def error(self, exc):

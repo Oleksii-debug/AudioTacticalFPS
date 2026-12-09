@@ -376,4 +376,13 @@ UK = {
     'Restored provider preferences changed; review them again.': 'Відновлені налаштування підключень змінилися; перегляньте їх знову.',
     'The selected current account does not support this task.': 'Вибране поточне підключення не підтримує це завдання.',
     'Preferences were published, but directory synchronization failed. Review them before use.': 'Налаштування записано, але синхронізація каталогу не вдалася. Перегляньте їх перед використанням.',
+    'Provider preferences are invalid. No default account or remote mode was enabled.': 'Налаштування підключень некоректні. Типове підключення та режим зовнішніх запитів не ввімкнено.',
+    'Provider preferences changed. Review the task again.': 'Налаштування підключень змінилися. Перегляньте завдання знову.',
+    'Restored provider choices are inactive. Use Review restored choices before saving settings.': 'Відновлені налаштування підключень неактивні. Перед збереженням скористайтеся дією «Переглянути відновлені налаштування».',
+    'Review the current physical library for this provider task.': 'Перегляньте поточну бібліотеку для цього завдання постачальника.',
+    'The current library identity is invalid. Review its settings.': 'Не вдалося підтвердити ідентичність поточної бібліотеки. Перегляньте її налаштування.',
+    'The library identity could not be synchronized. Review the settings again.': 'Не вдалося синхронізувати ідентифікатор бібліотеки. Перегляньте налаштування знову.',
+    'The selected library changed before review completed.': 'Вибрана бібліотека змінилася до завершення перегляду.',
+    'The selected library changed before settings were saved.': 'Вибрана бібліотека змінилася до збереження налаштувань.',
+    'The selected library changed during preference review.': 'Вибрана бібліотека змінилася під час перегляду налаштувань.',
 }

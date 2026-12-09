@@ -1,4 +1,5 @@
 """Independent refusal checks for the native provider evidence boundary."""
+import ast
 import importlib.util
 import json
 import os
@@ -18,6 +19,50 @@ def probe():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+@pytest.fixture
+def native_readback_matches(probe):
+    # Execute the actual nested predicate without starting a Windows GUI.
+    # The outer speech_since ownership/time filtering remains in the probe.
+    tree = ast.parse(Path(probe.__file__).read_text(encoding='utf-8'))
+    run = next(node for node in tree.body
+               if isinstance(node, ast.FunctionDef) and node.name == 'run_native')
+    speech = next(node for node in run.body
+                  if isinstance(node, ast.FunctionDef) and node.name == 'speech_since')
+    predicate = next(node for node in speech.body
+                     if isinstance(node, ast.FunctionDef) and node.name == 'matches')
+    code = compile(ast.Module(body=[predicate], type_ignores=[]), probe.__file__, 'exec')
+
+    def matches(texts):
+        rows = [{'text': text} for text in texts]
+        scope = {'rows': lambda: rows, 'required': [probe.DERIVATIVE]}
+        exec(code, scope)
+        result = scope['matches']()
+        assert rows == [{'text': text} for text in texts]
+        return result
+
+    return matches
+
+
+@pytest.mark.parametrize('texts', [
+    # Exact generated_speech207 from original fdb Windows EN artifact16303249365.
+    ['CONTROLLED  LOCAL DERIVATIVE:  The archive keeps  this exact text.'],
+    ['CONTROLLED  LOCAL DERIVATIVE:', 'The archive keeps\nthis exact text.'],
+])
+def test_native_readback_accepts_complete_words_across_speech_segments(native_readback_matches, texts):
+    assert native_readback_matches(texts)
+
+
+@pytest.mark.parametrize('text', [
+    'CONTROLLED DERIVATIVE: The archive keeps this exact text.',
+    'CONTROLLED LOCAL DERIVATIVE: The archive this keeps exact text.',
+    'CONTROLLED LOCAL DERIVATIVE The archive keeps this exact text.',
+    'CONTROLLED LOCAL DERIVATIVE: The archive keeps this other text.',
+    'CONTROLLED LOCAL DERIVATIVE: The archive keeps this exacttext.',
+])
+def test_native_readback_refuses_changed_words_order_or_punctuation(native_readback_matches, text):
+    assert not native_readback_matches([text])
 
 
 @pytest.fixture

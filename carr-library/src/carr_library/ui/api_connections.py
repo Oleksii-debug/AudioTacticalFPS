@@ -274,7 +274,7 @@ def show_api_connections(frame):
             self.status.ChangeValue(t('{name}\nEndpoint: {endpoint}\nModel: {model}\n'
                 'Capabilities: {capabilities}\nCredential: {credential}\n'
                 'No requests have been sent by opening this dialog.',
-                name=p.name, endpoint=p.endpoint, model=p.model, capabilities=', '.join(p.capabilities),
+                name=p.name, endpoint=p.endpoint, model=p.model, capabilities=', '.join(t(value) for value in p.capabilities),
                 credential=t('stored in Windows vault' if p.credential_ref else 'not connected')))
 
         def prompt(self, title, label, value='', *, password=False, multiline=False):

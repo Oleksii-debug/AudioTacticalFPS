@@ -7,6 +7,16 @@ STATE_LABELS = {'prepared': 'Reviewed; transmission not established', 'reserved'
 MODE_LABELS = {'LOCAL_ONLY': 'LOCAL ONLY: local steps', 'APPROVED_REMOTE': 'APPROVED REMOTE: external steps',
                'HYBRID': 'HYBRID: local and external steps'}
 UK = {
+    'The original provider ledger changed during history inspection.':
+        'Початковий журнал операцій провайдера змінився під час перегляду історії.',
+    'Reconciliation requires the exact retained operation and original ledger.':
+        'Узгодження потребує точного збереженого запиту й початкового журналу операцій.',
+    'The original provider ledger changed after review.':
+        'Початковий журнал операцій провайдера змінився після перегляду.',
+    'The current ledger operation differs from its retained review.':
+        'Поточний запис операції відрізняється від збережених погоджених даних.',
+    'A reviewed account changed or was disconnected. Review a new plan; no fallback was selected.':
+        'Погоджене підключення змінилося або його від’єднано. Перегляньте новий план; заміну не вибрано.',
     'Provider plans': 'Плани запитів до провайдерів',
     'Provider history and costs': 'Історія запитів і витрат',
     'Saved provider operations': 'Збережені запити до провайдерів',

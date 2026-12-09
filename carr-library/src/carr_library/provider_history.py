@@ -7,7 +7,7 @@ rebinds execution or billing reconciliation to a restored library.
 """
 from __future__ import annotations
 
-from contextlib import contextmanager, nullcontext
+from contextlib import closing, contextmanager, nullcontext
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -15,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import re
+import sqlite3
 import tempfile
 
 from .providers import BudgetLedger, JobApproval, ProviderError, ProviderProfile, _digest
@@ -269,9 +270,19 @@ class ProviderHistory:
         self.root = directory(root)
         self.folder = self.root / DIRECTORY
         self.path = self.folder / HISTORY
-        self.ledger = ledger or BudgetLedger(self.root / 'api-operations.sqlite')
-        if Path(self.ledger.path).absolute() != self.root / 'api-operations.sqlite':
+        self.ledger_path = self.root / 'api-operations.sqlite'
+        self.ledger = ledger
+        if ledger is not None and Path(ledger.path).absolute() != self.ledger_path:
             raise ProviderError('Use this library\'s original provider ledger.')
+
+    def _write_ledger(self, *, initialize=False):
+        # Passive history never constructs or migrates a budget ledger. New
+        # authority is created only while explicitly preparing a reviewed task.
+        if self.ledger is None:
+            self.ledger = BudgetLedger(self.ledger_path, initialize=initialize)
+        if Path(self.ledger.path).absolute() != self.ledger_path:
+            raise ProviderError('Use this library\'s original provider ledger.')
+        return self.ledger
 
     def _value(self):
         if not optional_present(self.path):
@@ -291,12 +302,21 @@ class ProviderHistory:
     def _binding(self, context):
         return (context['root'] == str(self.root)
                 and context['root_identity'] == identity(self.root, folder=True)
-                and context['ledger_identity'] == identity(self.ledger.path))
+                and optional_present(self.ledger_path)
+                and context['ledger_identity'] == identity(self.ledger_path))
 
     def _operation(self, operation):
-        with self.ledger._db() as db:
-            db.row_factory = __import__('sqlite3').Row
-            row = db.execute('SELECT * FROM operation WHERE id=?', (operation,)).fetchone()
+        if not optional_present(self.ledger_path):
+            return None
+        before = identity(self.ledger_path)
+        with closing(sqlite3.connect(self.ledger_path.as_uri() + '?mode=ro', uri=True, timeout=5)) as db:
+            db.execute('PRAGMA query_only=ON')
+            db.execute('PRAGMA trusted_schema=OFF')
+            db.row_factory = sqlite3.Row
+            row = db.execute('SELECT o.*,a.digest AS approval_digest FROM operation o '
+                'LEFT JOIN approval a ON a.id=o.job WHERE o.id=?', (operation,)).fetchone()
+        if identity(self.ledger_path) != before:
+            raise ProviderError('The original provider ledger changed during history inspection.')
         return dict(row) if row is not None else None
 
     def prepare(self, profile, request, approval, operation, estimate, output, *, plan=None):
@@ -306,9 +326,10 @@ class ProviderHistory:
         requested = Path(output).absolute()
         checked, parent, _ = _destination(requested, self.root,
             reject_existing=FileExistsError('Choose a new provider result filename.'))
+        self._write_ledger(initialize=True)
         context = {'operation': _identifier(operation), 'plan': plan, 'created': now(),
             'root': str(self.root), 'root_identity': identity(self.root, folder=True),
-            'ledger_identity': identity(self.ledger.path), 'profile': profile_description(profile),
+            'ledger_identity': identity(self.ledger_path), 'profile': profile_description(profile),
             'request': request_description(request), 'approval': asdict(approval),
             'request_hash': request.fingerprint(profile), 'estimate_micros': estimate,
             'output': str(checked), 'output_parent_identity': list(parent)}
@@ -374,8 +395,10 @@ class ProviderHistory:
 
     def perform(self, gateway, profile, request, *, approval, operation_id, estimated_micros,
                 output, plan=None, cancelled=lambda: False, _guarded=False):
-        if gateway.ledger.path != self.ledger.path:
+        if Path(gateway.ledger.path).absolute() != self.ledger_path:
             raise ProviderError('The provider gateway changed ledgers.')
+        if self.ledger is None:
+            self.ledger = gateway.ledger
         with nullcontext() if _guarded else self.execution_guard():
             self.prepare(profile, request, approval, operation_id, estimated_micros, output, plan=plan)
             context = next(row['context'] for row in self._value()['operations']
@@ -446,6 +469,14 @@ class ProviderHistory:
         for row in rows:
             bound = self._binding(row['context'])
             current = self._operation(row['context']['operation']) if bound else None
+            if current is not None:
+                context = row['context']
+                bound = self._binding(context) and (
+                    current['job'], current['request_hash'], current['estimate_micros'], current['approval_digest']) == (
+                    context['approval']['job_id'], context['request_hash'],
+                    context['estimate_micros'], _digest(context['approval']))
+                if not bound:
+                    current = None
             row['state'] = current['state'] if current is not None else row['recorded_state']
             row['original_ledger'] = bound
             row['can_reconcile'] = bool(bound and current and current['state'] in {'reserved', 'uncertain'})
@@ -457,7 +488,11 @@ class ProviderHistory:
         def reconcile(row):
             if expected_context_sha256 != row['context_sha256']:
                 raise ProviderError('The reviewed provider history changed. Inspect it again.')
-            self.ledger.reconcile_no_charge(operation, confirmed=True)
+            context = row['context']
+            self._write_ledger().reconcile_no_charge(operation, confirmed=True,
+                expected_binding=(context['approval']['job_id'], context['request_hash'],
+                                  context['estimate_micros'], _digest(context['approval'])),
+                expected_ledger_identity=tuple(context['ledger_identity']))
             row.update(recorded_state='reconciled_no_charge', reconciled_at=now())
         self._update(_identifier(operation), reconcile)
 

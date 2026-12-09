@@ -514,8 +514,11 @@ def run_native(args, report):
                     if row.get('kind') == 'generated_speech'
                     and row.get('focus', {}).get('process_id') == os.getpid()]
         def matches():
-            actual = ' '.join(row.get('text', '') for row in rows()).casefold()
-            return all(part.casefold() in actual for part in required)
+            # Native say-all can split a visually wrapped line into segments
+            # that already end with whitespace. Keep the raw receipt and exact
+            # control value; only compare inter-word speech spacing here.
+            actual = ' '.join(' '.join(row.get('text', '') for row in rows()).split()).casefold()
+            return all(' '.join(part.split()).casefold() in actual for part in required)
         yield from wait(matches, 'Actual NVDA-generated text: ' + description, 20)
         observed = rows()
         checked('Owned NVDA identity: ' + description,

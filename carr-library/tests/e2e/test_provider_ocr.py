@@ -141,7 +141,8 @@ def test_image_response_rejects_secret_reflection_in_non_text_metadata(secret_te
 
 
 @pytest.mark.parametrize('raw', [b'{"choices":[],"choices":[]}', b'{"choices":[],"metadata":NaN}',
-    b'\xff', b' ' * (MAX_OCR_RESPONSE + 1)])
+    b'\xff', b' ' * (MAX_OCR_RESPONSE + 1)],
+    ids=['duplicate-key', 'non-finite-number', 'invalid-utf8', 'response-too-large'])
 def test_image_response_refuses_ambiguous_or_excessive_json(raw):
     with pytest.raises(ProviderError):
         decode_ocr_response(raw)
