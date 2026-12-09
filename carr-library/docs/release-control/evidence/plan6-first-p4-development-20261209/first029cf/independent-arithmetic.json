@@ -1,0 +1,201 @@
+{
+  "schema": "plan6-p4-independent-arithmetic-audit-v1",
+  "status": "PASS_INDEPENDENT_ARITHMETIC_AND_BINDINGS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "audit_input_checkpoint": "fd7a6680f7578bc178c31d4ecf6190aaa9b8da50",
+  "source_commit": "029cf0d5b2d96f5f927485bd6c7d32fbc23bdf66",
+  "run_id": 48402257183,
+  "job_id": 148654865141,
+  "original_artifact_id": 16334355957,
+  "input_files": [
+    {
+      "path": "features.json",
+      "bytes": 369472,
+      "sha256": "3f415d80e5ef7f9a9471e3f3e34b93e01906930544d0e6419c9dfc7a5da367bb"
+    },
+    {
+      "path": "selection.json",
+      "bytes": 359461,
+      "sha256": "d163b4fc8aa04e00375fdb487d12e6ade78240c89d056a2bcb2d6245d2c8cdce"
+    },
+    {
+      "path": "preflight.json",
+      "bytes": 58272,
+      "sha256": "88232006d5ef0ab70791e682285ddae3c25862bceea7da8a3cf3b8c0c05752ac"
+    },
+    {
+      "path": "original-job.log",
+      "bytes": 474314,
+      "sha256": "7046f70b8d17ffa1ea1b3d2cc424ab45ff30a9da07c14a62915cea76cc02407d"
+    }
+  ],
+  "method": [
+    "Read the original bytes from the root-intaken immutable checkpoint. Do not redownload or regenerate an original artifact.",
+    "Independently derive all 384 fixture query/document/label/strict-lexical bindings, exact input text hashes, phrase/atom/support counts, old P3 admission bits and canonical projection hash from the frozen original fixture and original P3 predictions.",
+    "Recompute the complete 131 declared candidate prediction vectors and all overall, language and query-level objective counts directly from the actual raw feature values.",
+    "Prove the optimum independently by monotonic admission sets and the smallest atomic coverage of required nonlexical positive scopes, rather than using the selector's optimization procedure.",
+    "Validate the exact model manifest and computed identity, protocol/function-word hashes, source tree key set, and complete equality of collector preflight/before/after bindings."
+  ],
+  "arithmetic": {
+    "status": "PASS_INDEPENDENT_ARITHMETIC",
+    "source_commit": "029cf0d5b2d96f5f927485bd6c7d32fbc23bdf66",
+    "complete_pairs": 384,
+    "old_P3_bits_matched": 384,
+    "old_admissions": 89,
+    "all131_grid_rows_matched": true,
+    "monotonic_optimum_milli": 335,
+    "positive_constraint_min": 0.33778087753444885,
+    "positive_constraint_ordinals": [
+      171
+    ],
+    "feasible_rows": 68,
+    "selected": {
+      "milli": 335,
+      "counts": {
+        "overall": {
+          "positive": 36,
+          "retained_positive": 36,
+          "negative": 348,
+          "admitted_negative": 52
+        },
+        "uk": {
+          "positive": 12,
+          "retained_positive": 12,
+          "negative": 116,
+          "admitted_negative": 21
+        },
+        "en": {
+          "positive": 12,
+          "retained_positive": 12,
+          "negative": 116,
+          "admitted_negative": 13
+        },
+        "sk": {
+          "positive": 12,
+          "retained_positive": 12,
+          "negative": 116,
+          "admitted_negative": 18
+        }
+      },
+      "feasible": true,
+      "negativeQueries": 9,
+      "wrongQueries": 11
+    },
+    "production_readiness": "NOT_READY_FOR_PRODUCTION",
+    "quality_acceptance": "NOT_ASSESSED"
+  },
+  "bindings": {
+    "status": "PASS_INDEPENDENT_BINDINGS",
+    "source_commit": "029cf0d5b2d96f5f927485bd6c7d32fbc23bdf66",
+    "collector_source_files": 518,
+    "complete_source_before_after_and_preflight_equal": true,
+    "independent_projection_sha256": "d53900e320a297f3dd0590c224e1767c9e4f78ca5ab4ee54a238c109d2ac950c",
+    "protocol_sha256": "b7aa4d47aeb1df63066e657f1982026b814d7322bf87de49bdd5be0c2173cca5",
+    "atomic_function_words_sha256": "8c3d088ddea0bda9923ce5c83f39ef3636edb63baad63d6a74a9116e9e4a4886",
+    "model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+    "selection_binds_exact_feature_sha256": "3f415d80e5ef7f9a9471e3f3e34b93e01906930544d0e6419c9dfc7a5da367bb",
+    "all_query_source_hashes_and_phrase_atom_counts_verified": 384
+  },
+  "selected_vs_historical_p3": {
+    "previous": {
+      "admitted": 89,
+      "rejected": 295,
+      "retained_positive": 36,
+      "admitted_negative": 53,
+      "original_negative_pairs": 29,
+      "wrong_edition_pairs": 24
+    },
+    "selected": {
+      "admitted": 88,
+      "rejected": 296,
+      "retained_positive": 36,
+      "admitted_negative": 52,
+      "original_negative_pairs": 28,
+      "wrong_edition_pairs": 24
+    },
+    "changed_pairs": [
+      {
+        "ordinal": 272,
+        "query_ordinal": 17,
+        "document_ordinal": 16,
+        "document_id": "d4",
+        "positive": false,
+        "language": "en",
+        "subgroup": "original-negative",
+        "whole_cosine": 0.43186987825693396,
+        "context_coverage": 0.3328645551843944,
+        "atomic_coverage": 0.30136144257515185,
+        "lexical": false,
+        "old_admitted": true,
+        "new_admitted": false
+      }
+    ],
+    "unchanged_pairs": 383,
+    "original_negative_queries": 9,
+    "wrong_edition_queries": 11
+  },
+  "independent_optimality": {
+    "candidate_floors_milli": {
+      "minimum": 0,
+      "maximum": 650,
+      "step": 5,
+      "count": 131
+    },
+    "positive_constraint": {
+      "ordinal": 171,
+      "query_ordinal": 11,
+      "document_ordinal": 11,
+      "document_id": "rail-en",
+      "language": "en",
+      "atomic_coverage": 0.33778087753444885
+    },
+    "feasible_candidates": 68,
+    "selected_floor_milli": 335,
+    "next_candidate": {
+      "atomic_floor_milli": 340,
+      "retained_positive": 35,
+      "en_retained_positive": 11,
+      "feasible": false
+    },
+    "proof": "Atomic gating only removes prior semantic admissions and leaves the strict lexical route intact. As the shared floor rises, all three declared negative objectives are nonincreasing. Every floor above335 in the fixed5-milli grid rejects the required nonlexical positive scope171. The largest-floor final tie-break therefore selects335 among the68 feasible candidates. Every recorded candidate exactly matches the independent raw-feature recomputation."
+  },
+  "actual_source_validation": {
+    "modules": 31,
+    "passed": 1685,
+    "failed": 0,
+    "skipped": 0,
+    "actual_tokenizer_contracts_passed": 9,
+    "tracked_source_paths": 3038,
+    "collector_paths": 518
+  },
+  "feature_collection": {
+    "status": "COMPLETE",
+    "pairs": 384,
+    "model_instances": 1,
+    "unique_embedded_texts": 1197,
+    "elapsed_seconds": 13.390999999999622,
+    "timing_scope": "DEVELOPMENT_ONLY_NOT_PRODUCT_LATENCY",
+    "native_attempt_measurement": "NOT_MEASURED"
+  },
+  "recommended_next_finite_check": [
+    "Freeze exactly335 and this selection under a distinct P4 candidate profile; preserve historical P3 files and all first-failure evidence.",
+    "Integrate pure atomic-first and old-context coverage in the same existing eligible anchor without changing score/order, strict lexical routing, scope, tokenizer, cancellation or capacity contracts.",
+    "Run one ordinary-ranker 384-pair selected-scope replay with expected88/296 bits and explicitly compare its single change with historical P3 89/295; no feature-observer result can replace this replay.",
+    "Require all eight legacy/exposed v1-v4 topic/selected quality regressions, unchanged positive/work/source/latency/false-positive gates and first-output preservation before any untouched fresh v5 campaign."
+  ],
+  "restrictions": {
+    "new_grid": false,
+    "new_threshold_search": false,
+    "new_labels": false,
+    "model_rerun_by_auditor": false,
+    "production_activation": false
+  },
+  "quality_acceptance": "NOT_ASSESSED",
+  "production_readiness": "NOT_READY_FOR_PRODUCTION",
+  "limitations": [
+    "The one-pair development improvement is small and does not establish product quality or exposed-cohort false-positive compliance.",
+    "Collection duration is not ordinary product latency. Native egress attempt counts were not measured.",
+    "No local executor was available for this audit; pure independent arithmetic was executed in JavaScript. Actual source suites and tokenizer tests are evidenced by the original completed CI log.",
+    "The first17733 checkout failure and firstbb3d dependency failure both had zero model calls and remain preserved; this audit does not rewrite or retry either failure."
+  ]
+}
