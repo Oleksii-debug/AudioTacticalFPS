@@ -54,9 +54,17 @@ def acquire_english(directory):
     for name, size in FILES.items():
         relative = SUBDIR + '/' + name
         row = records[relative]
-        require(row['size'] == size, 'Immutable tree size mismatch: ' + name)
-        data = download(ROOT + '/resolve/' + REVISION + '/' + relative, size)
-        require(len(data) == size, 'Incomplete public asset: ' + name)
+        observed_size = row['size']
+        if name == MODEL:
+            require(observed_size == size, 'Immutable ONNX size mismatch.')
+        else:
+            # The historical voices.json catalog can report a different byte
+            # count from the immutable Git object. The object ID and bounded
+            # physical bytes, not the catalog length, are authoritative here.
+            require(type(observed_size) is int and 0 < observed_size <= 64 * 1024,
+                    'Invalid immutable small-file size: ' + name)
+        data = download(ROOT + '/resolve/' + REVISION + '/' + relative, observed_size)
+        require(len(data) == observed_size, 'Incomplete public asset: ' + name)
         digest = sha256(data).hexdigest()
         if name == MODEL:
             require(digest == MODEL_SHA and row['lfs']['oid'] == MODEL_SHA,
@@ -65,7 +73,7 @@ def acquire_english(directory):
             require(git_blob(data) == row['oid'], 'Immutable Git blob mismatch: ' + name)
         with (directory / name).open('xb') as stream:
             stream.write(data)
-        pins[name] = {'bytes': size, 'sha256': digest, 'git_oid': row['oid'],
+        pins[name] = {'bytes': observed_size, 'catalog_bytes': size, 'sha256': digest, 'git_oid': row['oid'],
                       'source': ROOT + '/blob/' + REVISION + '/' + relative}
     card = (directory / 'MODEL_CARD').read_text(encoding='utf-8')
     config = json.loads((directory / CONFIG).read_text(encoding='utf-8'))
