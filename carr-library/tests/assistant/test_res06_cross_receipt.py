@@ -111,8 +111,8 @@ def test_journal_rejects_changed_or_incomplete_inventory(harness, mode):
 def test_boundary_recheck_after_shared_collector(harness, monkeypatch, mode):
     h = harness
     collect = h.service._artifacts
-    def mutate(*args):
-        records = collect(*args)
+    def mutate(*args, **kwargs):
+        records = collect(*args, **kwargs)
         if mode == 'rewrite':
             h.master.write_bytes(b'z'*len(h.original))
         elif mode == 'replace-same-bytes':

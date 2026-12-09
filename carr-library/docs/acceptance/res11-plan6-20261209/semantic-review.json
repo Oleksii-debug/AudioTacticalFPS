@@ -1,0 +1,1106 @@
+{
+  "schema": "resonance-retrieval-independent-review/1",
+  "review_date_utc": "2026-12-09",
+  "reviewer_role": "Independent source and primary-run reviewer; no production algorithm, model, fixture, metric or threshold edits in this review.",
+  "verdict": "QUALIFIED_TOPIC_RETRIEVAL_WITH_LIMITATIONS",
+  "scope": "D12-B local bounded topical/hybrid retrieval on the tested approved Windows CPU MiniLM profile; semantic model scores rank source excerpts for researcher inspection.",
+  "candidate_sha": "1b47041eba2482b74e3c1b48f88f49530ecb97cc",
+  "candidate_tree_sha": "a3425964a81aec3c8df3a3ed10057b5b066a3945",
+  "baseline_candidate_sha": "35f0785db1124358e7620305eebd1420b38b4b00",
+  "candidate_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3606",
+  "candidate_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48290860519",
+  "current_model_job": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48290860519/job/148257647830",
+  "baseline_model_job": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48221052470/job/148021054347",
+  "decision_basis": {
+    "preexisting_comparator": "Offline semantic retrieval must improve the measured lexical baseline (contracts/v0.md).",
+    "baseline_improvement": "On each unchanged measured axis, semantic recall, MRR, precision and nDCG exceed the lexical thematic baseline. The tradeoff is higher negative false positives on some fixtures; these are retained as real limitations.",
+    "source_fidelity_requirement": "Every returned hit is checked against the exact imported edition, revision, original raw span, source digest, reopened context and copied text by the unchanged executed evaluator. All five reports PASS source checks.",
+    "operating_point_accepted": {
+      "minimum_similarity": 0.25,
+      "diagnostic_override": false,
+      "model_changed": false,
+      "threshold_changed": false
+    },
+    "numerical_release_cutoffs": "No fixed recall/MRR/precision/FPR numerical release cutoffs were found in the cited original authorities. No new cutoff is introduced or existing cutoff weakened here. Similarity .25 is the existing operating threshold, not an accuracy score; calibrate_retrieval.MAX_LOSS=.05 is explicitly diagnostic only.",
+    "independent_decision": "The original harness intentionally does not decide quality. This external review accepts the measured retrieval utility and declared limitations under the original comparative contract; it does not edit the raw NOT_DECIDED receipts or assert general research quality.",
+    "negative_treatment": "All six observed gold/morphology off-topic false positives remain false positives. A topical source without the requested fact remains negative on the separate answer axis. No gold relabeling, negative removal or score substitution.",
+    "exclusions": [
+      "Factual answer/entailment verification",
+      "Guaranteed no-answer or out-of-domain rejection",
+      "Complete recall of every edition or language",
+      "New model inference during this review",
+      "Whole Plan 6 completion",
+      "Final package, physical user acceptance or release"
+    ],
+    "blocking_defect_in_reviewed_original_retrieval_contract": null,
+    "integration_condition": "The reviewed PR must be integrated and its dependent source/fixture/runtime identity checked on the elected common candidate by the integrating reviewer. This document does not itself mutate RELEASE.json or mark a whole plan DONE."
+  },
+  "authority": [
+    {
+      "path": "carr-library/docs/contracts/v0.md",
+      "blob_sha": "0a3bb7d22c7668be7b8e5624481ab290c3239aa0",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/1b47041eba2482b74e3c1b48f88f49530ecb97cc/carr-library/docs/contracts/v0.md",
+      "applicable_contract": "Optional semantic embeddings must be offline and improve the measured baseline; exact immutable source and scoped authorization remain mandatory."
+    },
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V2.md",
+      "blob_sha": "ec82be295ec74658b0715b77367f2e5875f7464d",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/1b47041eba2482b74e3c1b48f88f49530ecb97cc/carr-library/docs/UNIVERSAL_SCOPE_V2.md",
+      "applicable_contract": "Preserve scoped multilingual source retrieval and quotation integrity; a licensed local model needs a relevance benchmark."
+    },
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+      "blob_sha": "d0b2761dd22b33233b311d4800230fb47f5d3d8b",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/1b47041eba2482b74e3c1b48f88f49530ecb97cc/carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+      "applicable_contract": "V3-07 retains bounded hybrid retrieval and exact source verification. V3-08 separately describes source-grounded generated research answers and abstention."
+    },
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+      "blob_sha": "ed1cbbd711414d88bf9e33ba92af520679ef706b",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/1b47041eba2482b74e3c1b48f88f49530ecb97cc/carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+      "applicable_contract": "Capability qualification binds actual engine/runtime and supported scenario with explicit limitations; native offline behavior is distinct from Python flags."
+    },
+    {
+      "path": "carr-library/docs/acceptance.md",
+      "blob_sha": "8afdd8125c89399d3d38c3b054047bcde0fc1194",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/1b47041eba2482b74e3c1b48f88f49530ecb97cc/carr-library/docs/acceptance.md",
+      "applicable_contract": "G3 requires scoped semantic retrieval with held-out relevance metrics and no invented pages or quotes; quality and execution are distinct."
+    },
+    {
+      "path": "carr-library/docs/contracts/SEMANTIC_WINDOW_V2.md",
+      "blob_sha": "83786e777033e16a41e41ffd6eb4469b508be4fc",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/1b47041eba2482b74e3c1b48f88f49530ecb97cc/carr-library/docs/contracts/SEMANTIC_WINDOW_V2.md",
+      "applicable_contract": "Requires actual offline pinned-model benchmark, negative/misleading cases, exact source spans, independent held-out queries and review; no numerical release cutoffs are set."
+    }
+  ],
+  "runtime": {
+    "model": {
+      "repo": "Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+      "revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0",
+      "license": "Apache-2.0",
+      "hashes": {
+        ".gitattributes": "f7dedb2d755f02ca56e95bd4eaa8bc5588742f97d8537dc5294aa995bade538f",
+        "README.md": "c96c17d91a9e83ec840da5a517277f5164315bd765e21da4216a568008c4f74e",
+        "config.json": "c8ec081fdad2df991bf5abbf18418fec7a5cdaa421f60ffb060a30040b8c376f",
+        "model_optimized.onnx": "634d0f66c29dc934c8fa72b8a4fe91dd4d420a22f1d82a241058d4316e659a99",
+        "ort_config.json": "99881c45e073696289224931dd48694398bc6bcd1fe7cb7018bca1e0cc00e1fc",
+        "special_tokens_map.json": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+        "tokenizer.json": "fa685fc160bbdbab64058d4fc91b60e62d207e8dc60b9af5c002c5ab946ded00",
+        "tokenizer_config.json": "0666eebf692422757e1dddf3c9fb1ded73ba3dc726c5828671fc89e45bf3609f",
+        "unigram.json": "da145b5e7700ae40f16691ec32a0b1fdc1ee3298db22a31ea55f57a966c4a65d"
+      }
+    },
+    "model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+    "host_profile": {
+      "os": "Windows",
+      "machine": "AMD64",
+      "logical_cpus": 4
+    },
+    "runtime_profile": {
+      "requested_provider": "CPUExecutionProvider",
+      "gpu_qualification": "NOT_RUN",
+      "threads": 2,
+      "minimum_similarity": 0.25,
+      "diagnostic_threshold_override": false,
+      "diagnostic_numeric_evidence": false,
+      "diagnostic_numeric_cutoff": null,
+      "minimum_prominence": null
+    },
+    "versions": {
+      "fastembed": "0.9.1",
+      "onnxruntime": "1.32.0",
+      "tokenizers": "0.23.3",
+      "numpy": "2.3.5"
+    },
+    "harness_sha256": "8efea9f5e9eab85b9cc46f16fada2296c1fe476f9c2a2f85632c347f3d19c2f3",
+    "module_sha256": {
+      "carr_library.application": "19d235d67d4e1b670bddfcfa2e589952a6760fe17b268fec8a194a5f47a41c13",
+      "carr_library.search.thematic": "7adb0a3ea02af41caa5c252325760c43c511f2d349103da03ecb37a3e193ae94",
+      "carr_library.semantic": "10e42f2f2a41e7365d0109f830a130225178b4b6fae60b7fdeb51200f1c6967a",
+      "carr_library.semantic_cache": "79939044d8d8c35fb127ad89eb077f789918d348c9a6104e16a1540334e38e86",
+      "carr_library.search.semantic_windows": "6c82c8b729cf762f2bdffa6c7486e9b724e7461bdb3fa4b94e7eedc164ce868d",
+      "carr_library.search.semantic_prominence": "074376f45a1d064f6692410cf88d5ae6b2e7dd5e352946f95061ce01b701f642",
+      "carr_library.search.semantic_numeric": "6b1cbf0889ff067b8c5f0197c48904ea74c43be96a75d28117dee2587f90dd12"
+    }
+  },
+  "offline_evidence": {
+    "python_socket_policy": "BLOCKED",
+    "native_control": "PASS: existing Windows ActiveStore outbound Block rules for the venv python.exe and base python.exe, all profiles, checked before and after actual in-process ONNX evaluation; owned cleanup/profile restoration PASS.",
+    "scope": "Those two interpreter processes only; not a host-wide process sandbox.",
+    "attempt_measurement": "NOT_MEASURED",
+    "original_report_native_egress": "NOT_MEASURED"
+  },
+  "source_jobs": [
+    {
+      "job_id": 148257648329,
+      "platform": "ubuntu-24.04",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48290860519/job/148257648329",
+      "strict_suites": [
+        {
+          "path": "tests/search/test_res11_window_join_controls.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.72
+        },
+        {
+          "path": "tests/search/test_thematic_semantic_windows.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.37
+        },
+        {
+          "path": "tests/search/test_retrieval_evaluation.py",
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.37
+        },
+        {
+          "path": "tests/search/test_res11_retrieval_metrics.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.4
+        },
+        {
+          "path": "tests/search/test_thematic_hybrid_fusion.py",
+          "passed": 359,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.95
+        },
+        {
+          "path": "tests/search/test_res11_semantic_admission.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.35
+        },
+        {
+          "path": "tests/search/test_res11_semantic_source_id.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.35
+        },
+        {
+          "path": "tests/search/test_res11_semantic_token_admission.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.33
+        },
+        {
+          "path": "tests/search/test_res11_semantic_snapshot_bounds.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.77
+        },
+        {
+          "path": "tests/search/test_semantic_bundle_integrity.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.32
+        },
+        {
+          "path": "tests/search/test_semantic_cache.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.91
+        },
+        {
+          "path": "tests/packaging/test_model_bundle.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.53
+        },
+        {
+          "path": "tests/search/test_semantic_cache_boundary.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.27
+        }
+      ],
+      "total_passed": 667,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "job_id": 148257648459,
+      "platform": "windows-2022",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48290860519/job/148257648459",
+      "strict_suites": [
+        {
+          "path": "tests/search/test_res11_window_join_controls.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.91
+        },
+        {
+          "path": "tests/search/test_thematic_semantic_windows.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.86
+        },
+        {
+          "path": "tests/search/test_thematic_hybrid_fusion.py",
+          "passed": 359,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.92
+        },
+        {
+          "path": "tests/search/test_res11_retrieval_metrics.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.86
+        },
+        {
+          "path": "tests/search/test_retrieval_evaluation.py",
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.66
+        },
+        {
+          "path": "tests/search/test_res11_semantic_admission.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.77
+        },
+        {
+          "path": "tests/search/test_res11_semantic_source_id.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.86
+        },
+        {
+          "path": "tests/search/test_res11_semantic_snapshot_bounds.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.53
+        },
+        {
+          "path": "tests/search/test_res11_semantic_token_admission.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.78
+        },
+        {
+          "path": "tests/search/test_semantic_bundle_integrity.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.8
+        },
+        {
+          "path": "tests/search/test_semantic_cache.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.42
+        },
+        {
+          "path": "tests/search/test_semantic_cache_boundary.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.56
+        },
+        {
+          "path": "tests/packaging/test_model_bundle.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.42
+        }
+      ],
+      "total_passed": 667,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "primary_receipt_review": {
+    "baseline_and_current_reports_recomputed": 10,
+    "report_fixture_identity": "MATCH",
+    "all_current_module_sha256_against_tested_checkout": "MATCH",
+    "fixture_model_runtime_harness_identity_current_vs_baseline": "MATCH",
+    "thematic_rankings_current_vs_baseline": "UNCHANGED",
+    "paired_axes": {
+      "holdout-topic/holdout-answer": {
+        "rank_identity": "MATCH",
+        "different_ordinals": {
+          "thematic": [],
+          "semantic": []
+        }
+      },
+      "frozen-topic/frozen-answer": {
+        "rank_identity": "MATCH",
+        "different_ordinals": {
+          "thematic": [],
+          "semantic": []
+        }
+      }
+    },
+    "new_actual_model_inference": "NOT_RUN; existing primary Windows execution reviewed",
+    "note": "Report JSON digests cover exact one-line JSON stdout after removing the Actions timestamp and before the newline; source job counts are from actual strict per-suite completion lines."
+  },
+  "metric_interpretation": {
+    "precision_definition_unchanged": "Precision@k = number of unique relevant editions in the first k unique results divided by fixed k, including missing ranks as misses.",
+    "per_positive_query_precision_ceiling": "min(k, number of relevant editions) / k",
+    "aggregate_precision_ceiling": "Arithmetic mean of those ceilings over the original positive queries; supplemental explanation only, not a replacement metric.",
+    "frozen_topic_diversity": "The frozen topic fixture has 4 editions per relevant work. Existing work-then-edition diversity can place other works before a second relevant edition; recall@5 still remains exactly 47/80. Across all reported results it is 79/80. This does not excuse the missing edition or change the top-5 score.",
+    "answer_precision": "Frozen answer .2 equals its attainable .2 ceiling (one relevant edition per query, k=5); morphology answer .275 is below its .3 ceiling. Neither is evidence of factual entailment."
+  },
+  "axes": {
+    "gold": {
+      "fixture_sha256": "fcec3da96b0c744a10ca81f49f6737b077a4e1567e405037330e5a64c9389217",
+      "current_original_stdout_report_json_sha256": "be8c2831a0ac89818ad064b57e354f6bd62c7ec20814e3a1108a7ffb411183f8",
+      "baseline_original_stdout_report_json_sha256": "516170e5b7009eef69d1e79e559aa0ce2795336c6375609303b71dc2addf6360",
+      "receipt_recomputation": "MATCH",
+      "documents": 24,
+      "positive_queries": 18,
+      "negative_queries": 6,
+      "k": 5,
+      "precision_at_k_ceiling": 0.6,
+      "semantic_current": {
+        "positive_queries": 18,
+        "negative_queries": 6,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "precision": 0.6,
+        "ndcg": 1.0,
+        "negative_false_positive_rate": 0.6666666666666666,
+        "p50_ms": 136.2752999999941,
+        "p95_ms": 164.24789999996392
+      },
+      "semantic_baseline": {
+        "positive_queries": 18,
+        "negative_queries": 6,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "precision": 0.6,
+        "ndcg": 1.0,
+        "negative_false_positive_rate": 0.6666666666666666,
+        "p50_ms": 143.10734999999397,
+        "p95_ms": 162.07560000000854
+      },
+      "semantic_delta_from_baseline_excluding_timings": {
+        "recall": 0.0,
+        "mrr": 0.0,
+        "precision": 0.0,
+        "ndcg": 0.0,
+        "negative_false_positive_rate": 0.0
+      },
+      "thematic_current": {
+        "positive_queries": 18,
+        "negative_queries": 6,
+        "recall": 0.037037037037037035,
+        "mrr": 0.1111111111111111,
+        "precision": 0.022222222222222223,
+        "ndcg": 0.05214208066919516,
+        "negative_false_positive_rate": 0,
+        "p50_ms": 3.222450000009758,
+        "p95_ms": 11.380400000007285
+      },
+      "semantic_by_language": {
+        "en": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.6,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 1,
+          "p50_ms": 134.97499999999718,
+          "p95_ms": 161.90269999998463
+        },
+        "sk": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.6,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 1,
+          "p50_ms": 139.84385000000543,
+          "p95_ms": 164.24789999996392
+        },
+        "uk": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.6,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 142.7568000000008,
+          "p95_ms": 490.2551999999787
+        }
+      },
+      "source_evidence": {
+        "thematic": {
+          "status": "PASS",
+          "verified_hits": 2,
+          "cases_with_hits": 2
+        },
+        "semantic": {
+          "status": "PASS",
+          "verified_hits": 144,
+          "cases_with_hits": 22
+        }
+      },
+      "supplementary_original_rank_audit": {
+        "does_not_replace_fixed_k_metrics": true,
+        "top1_relevant_positive_queries": 18,
+        "all_returned_relevant_occurrences": 54,
+        "all_gold_relevant_occurrences": 54,
+        "mean_recall_among_all_up_to_100_returned_hits": 1.0,
+        "missing_from_all_returned_hits": []
+      },
+      "original_report_qualification": "NOT_DECIDED",
+      "original_gold_independence": "NOT_ESTABLISHED_BY_HARNESS",
+      "original_native_egress": "NOT_MEASURED"
+    },
+    "holdout-topic": {
+      "fixture_sha256": "38105e6d93062767fea9efd87e5668a0c7f3055ddb2963bfc1846f6ea791b287",
+      "current_original_stdout_report_json_sha256": "ccb93b271bb19ef1a8a3e4e2de8e9f45aba63de83b5a9387ea7cfd7c154518cb",
+      "baseline_original_stdout_report_json_sha256": "73230b45f2a8a2f3aad30887a694f023139728f204ed6acc19b58374396e1bb4",
+      "receipt_recomputation": "MATCH",
+      "documents": 20,
+      "positive_queries": 16,
+      "negative_queries": 8,
+      "k": 5,
+      "precision_at_k_ceiling": 0.8,
+      "semantic_current": {
+        "positive_queries": 16,
+        "negative_queries": 8,
+        "recall": 0.96875,
+        "mrr": 1.0,
+        "precision": 0.775,
+        "ndcg": 0.9702682343860372,
+        "negative_false_positive_rate": 0.25,
+        "p50_ms": 119.95989999999779,
+        "p95_ms": 187.05119999998487
+      },
+      "semantic_baseline": {
+        "positive_queries": 16,
+        "negative_queries": 8,
+        "recall": 0.96875,
+        "mrr": 1.0,
+        "precision": 0.775,
+        "ndcg": 0.976223407543095,
+        "negative_false_positive_rate": 0.25,
+        "p50_ms": 123.13604999999939,
+        "p95_ms": 187.3335999999881
+      },
+      "semantic_delta_from_baseline_excluding_timings": {
+        "recall": 0.0,
+        "mrr": 0.0,
+        "precision": 0.0,
+        "ndcg": -0.005955173157057847,
+        "negative_false_positive_rate": 0.0
+      },
+      "thematic_current": {
+        "positive_queries": 16,
+        "negative_queries": 8,
+        "recall": 0.203125,
+        "mrr": 0.625,
+        "precision": 0.1625,
+        "ndcg": 0.29016922913395043,
+        "negative_false_positive_rate": 0,
+        "p50_ms": 3.895799999980909,
+        "p95_ms": 20.03789999997707
+      },
+      "semantic_by_language": {
+        "en": {
+          "positive_queries": 4,
+          "negative_queries": 2,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.8,
+          "ndcg": 0.9719023278609408,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 124.53229999997006,
+          "p95_ms": 161.06740000003583
+        },
+        "sk": {
+          "positive_queries": 4,
+          "negative_queries": 2,
+          "recall": 0.875,
+          "mrr": 1.0,
+          "precision": 0.7000000000000001,
+          "ndcg": 0.909170609683208,
+          "negative_false_positive_rate": 0.5,
+          "p50_ms": 116.293450000029,
+          "p95_ms": 187.05119999998487
+        },
+        "uk": {
+          "positive_queries": 8,
+          "negative_queries": 4,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.8,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 0.25,
+          "p50_ms": 126.24759999999924,
+          "p95_ms": 471.6845000000376
+        }
+      },
+      "source_evidence": {
+        "thematic": {
+          "status": "PASS",
+          "verified_hits": 14,
+          "cases_with_hits": 10
+        },
+        "semantic": {
+          "status": "PASS",
+          "verified_hits": 125,
+          "cases_with_hits": 18
+        }
+      },
+      "supplementary_original_rank_audit": {
+        "does_not_replace_fixed_k_metrics": true,
+        "top1_relevant_positive_queries": 16,
+        "all_returned_relevant_occurrences": 64,
+        "all_gold_relevant_occurrences": 64,
+        "mean_recall_among_all_up_to_100_returned_hits": 1.0,
+        "missing_from_all_returned_hits": []
+      },
+      "original_report_qualification": "NOT_DECIDED",
+      "original_gold_independence": "NOT_ESTABLISHED_BY_HARNESS",
+      "original_native_egress": "NOT_MEASURED"
+    },
+    "holdout-answer": {
+      "fixture_sha256": "c3f17c96ebe76780e11d301d6a96109fc4cbe209bd2f295c7862856196571e2f",
+      "current_original_stdout_report_json_sha256": "a5ee3f7ae1b8e0ba84a16a7cf7a6ff6561eaa1d8a583d168f218ac440a0c1994",
+      "baseline_original_stdout_report_json_sha256": "a975e042873ea0ef57b0ef8ab015c14c3513e947aeec6f3035265daaaaa64337",
+      "receipt_recomputation": "MATCH",
+      "documents": 20,
+      "positive_queries": 8,
+      "negative_queries": 16,
+      "k": 5,
+      "precision_at_k_ceiling": 0.30000000000000004,
+      "semantic_current": {
+        "positive_queries": 8,
+        "negative_queries": 16,
+        "recall": 0.875,
+        "mrr": 0.8125,
+        "precision": 0.275,
+        "ndcg": 0.79790161093105,
+        "negative_false_positive_rate": 0.625,
+        "p50_ms": 120.33990000000472,
+        "p95_ms": 249.35269999997445
+      },
+      "semantic_baseline": {
+        "positive_queries": 8,
+        "negative_queries": 16,
+        "recall": 0.875,
+        "mrr": 0.75,
+        "precision": 0.275,
+        "ndcg": 0.7696148127396855,
+        "negative_false_positive_rate": 0.625,
+        "p50_ms": 125.6381000000033,
+        "p95_ms": 234.89420000004202
+      },
+      "semantic_delta_from_baseline_excluding_timings": {
+        "recall": 0.0,
+        "mrr": 0.0625,
+        "precision": 0.0,
+        "ndcg": 0.028286798191364593,
+        "negative_false_positive_rate": 0.0
+      },
+      "thematic_current": {
+        "positive_queries": 8,
+        "negative_queries": 16,
+        "recall": 0.3125,
+        "mrr": 0.5,
+        "precision": 0.1,
+        "ndcg": 0.3549301972870469,
+        "negative_false_positive_rate": 0.375,
+        "p50_ms": 4.2095000000017535,
+        "p95_ms": 20.382400000016787
+      },
+      "semantic_by_language": {
+        "en": {
+          "positive_queries": 2,
+          "negative_queries": 4,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "ndcg": 0.885032847341471,
+          "negative_false_positive_rate": 0.5,
+          "p50_ms": 134.9620499999844,
+          "p95_ms": 167.29339999994863
+        },
+        "sk": {
+          "positive_queries": 2,
+          "negative_queries": 4,
+          "recall": 0.5,
+          "mrr": 0.5,
+          "precision": 0.1,
+          "ndcg": 0.5,
+          "negative_false_positive_rate": 0.75,
+          "p50_ms": 116.07430000000818,
+          "p95_ms": 181.0045999999943
+        },
+        "uk": {
+          "positive_queries": 4,
+          "negative_queries": 8,
+          "recall": 1.0,
+          "mrr": 0.875,
+          "precision": 0.30000000000000004,
+          "ndcg": 0.9032867981913646,
+          "negative_false_positive_rate": 0.625,
+          "p50_ms": 129.80689999997708,
+          "p95_ms": 433.2241000000181
+        }
+      },
+      "source_evidence": {
+        "thematic": {
+          "status": "PASS",
+          "verified_hits": 14,
+          "cases_with_hits": 10
+        },
+        "semantic": {
+          "status": "PASS",
+          "verified_hits": 125,
+          "cases_with_hits": 18
+        }
+      },
+      "supplementary_original_rank_audit": {
+        "does_not_replace_fixed_k_metrics": true,
+        "top1_relevant_positive_queries": 6,
+        "all_returned_relevant_occurrences": 12,
+        "all_gold_relevant_occurrences": 12,
+        "mean_recall_among_all_up_to_100_returned_hits": 1.0,
+        "missing_from_all_returned_hits": []
+      },
+      "original_report_qualification": "NOT_DECIDED",
+      "original_gold_independence": "NOT_ESTABLISHED_BY_HARNESS",
+      "original_native_egress": "NOT_MEASURED"
+    },
+    "frozen-topic": {
+      "fixture_sha256": "6c00f0189df8bf0365fcfb952b573461800510d72a54b236bef1bf5f95994101",
+      "current_original_stdout_report_json_sha256": "c80fa81788c409ffc04c2a3dea5b2571910ea7c90d981e5268b822548fc6691f",
+      "baseline_original_stdout_report_json_sha256": "1f683abafcfa7163e48b238efbbaed410a84e49a03680e237dce569d148d3fed",
+      "receipt_recomputation": "MATCH",
+      "documents": 16,
+      "positive_queries": 20,
+      "negative_queries": 4,
+      "k": 5,
+      "precision_at_k_ceiling": 0.8,
+      "semantic_current": {
+        "positive_queries": 20,
+        "negative_queries": 4,
+        "recall": 0.5875,
+        "mrr": 1.0,
+        "precision": 0.47000000000000003,
+        "ndcg": 0.6094254851172688,
+        "negative_false_positive_rate": 0,
+        "p50_ms": 145.83694999998897,
+        "p95_ms": 195.6908000000226
+      },
+      "semantic_baseline": {
+        "positive_queries": 20,
+        "negative_queries": 4,
+        "recall": 0.5875,
+        "mrr": 1.0,
+        "precision": 0.47000000000000003,
+        "ndcg": 0.6094254851172688,
+        "negative_false_positive_rate": 0,
+        "p50_ms": 149.52059999998824,
+        "p95_ms": 194.35820000001058
+      },
+      "semantic_delta_from_baseline_excluding_timings": {
+        "recall": 0.0,
+        "mrr": 0.0,
+        "precision": 0.0,
+        "ndcg": 0.0,
+        "negative_false_positive_rate": 0
+      },
+      "thematic_current": {
+        "positive_queries": 20,
+        "negative_queries": 4,
+        "recall": 0.1,
+        "mrr": 0.4,
+        "precision": 0.08,
+        "ndcg": 0.15615201999684067,
+        "negative_false_positive_rate": 0,
+        "p50_ms": 3.3034499999757827,
+        "p95_ms": 12.25619999996752
+      },
+      "semantic_by_language": {
+        "en": {
+          "positive_queries": 7,
+          "negative_queries": 1,
+          "recall": 0.6428571428571429,
+          "mrr": 1.0,
+          "precision": 0.5142857142857143,
+          "ndcg": 0.6413386159069645,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 145.83694999998897,
+          "p95_ms": 427.43260000003147
+        },
+        "sk": {
+          "positive_queries": 7,
+          "negative_queries": 1,
+          "recall": 0.6071428571428571,
+          "mrr": 1.0,
+          "precision": 0.4857142857142857,
+          "ndcg": 0.6158983149137162,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 141.4431000000036,
+          "p95_ms": 195.6908000000226
+        },
+        "uk": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 0.5,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "ndcg": 0.5646418644334353,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 152.6388000000054,
+          "p95_ms": 185.05770000001576
+        }
+      },
+      "source_evidence": {
+        "thematic": {
+          "status": "PASS",
+          "verified_hits": 8,
+          "cases_with_hits": 8
+        },
+        "semantic": {
+          "status": "PASS",
+          "verified_hits": 201,
+          "cases_with_hits": 20
+        }
+      },
+      "supplementary_original_rank_audit": {
+        "does_not_replace_fixed_k_metrics": true,
+        "top1_relevant_positive_queries": 20,
+        "all_returned_relevant_occurrences": 79,
+        "all_gold_relevant_occurrences": 80,
+        "mean_recall_among_all_up_to_100_returned_hits": 0.9875,
+        "missing_from_all_returned_hits": [
+          {
+            "query_ordinal": 10,
+            "missing_document_ids": [
+              "tm4"
+            ]
+          }
+        ]
+      },
+      "original_report_qualification": "NOT_DECIDED",
+      "original_gold_independence": "NOT_ESTABLISHED_BY_HARNESS",
+      "original_native_egress": "NOT_MEASURED"
+    },
+    "frozen-answer": {
+      "fixture_sha256": "41ff5e28c7684e63d18f1238da0a32b2a7431b0619366837f9cbfed37f0e0ebc",
+      "current_original_stdout_report_json_sha256": "4f28fc9059d709ca0a409bc39edae27bc09afde88be16f096c523f413de9071a",
+      "baseline_original_stdout_report_json_sha256": "2727c64f76ef5e120ff47cdf2af6d90dc9a69e71d46a2e4d841fc6231b87d842",
+      "receipt_recomputation": "MATCH",
+      "documents": 16,
+      "positive_queries": 16,
+      "negative_queries": 8,
+      "k": 5,
+      "precision_at_k_ceiling": 0.2,
+      "semantic_current": {
+        "positive_queries": 16,
+        "negative_queries": 8,
+        "recall": 1.0,
+        "mrr": 0.95,
+        "precision": 0.2,
+        "ndcg": 0.9616783004521589,
+        "negative_false_positive_rate": 0.5,
+        "p50_ms": 146.11615000001166,
+        "p95_ms": 185.10140000000774
+      },
+      "semantic_baseline": {
+        "positive_queries": 16,
+        "negative_queries": 8,
+        "recall": 1.0,
+        "mrr": 0.75625,
+        "precision": 0.2,
+        "ndcg": 0.8138694711156507,
+        "negative_false_positive_rate": 0.5,
+        "p50_ms": 156.09724999995933,
+        "p95_ms": 195.61260000000402
+      },
+      "semantic_delta_from_baseline_excluding_timings": {
+        "recall": 0.0,
+        "mrr": 0.19374999999999998,
+        "precision": 0.0,
+        "ndcg": 0.14780882933650819,
+        "negative_false_positive_rate": 0.0
+      },
+      "thematic_current": {
+        "positive_queries": 16,
+        "negative_queries": 8,
+        "recall": 0.3125,
+        "mrr": 0.3125,
+        "precision": 0.0625,
+        "ndcg": 0.3125,
+        "negative_false_positive_rate": 0.375,
+        "p50_ms": 3.3806499999968764,
+        "p95_ms": 11.353100000007998
+      },
+      "semantic_by_language": {
+        "en": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 0.5,
+          "p50_ms": 144.16255000003275,
+          "p95_ms": 467.7842000000396
+        },
+        "sk": {
+          "positive_queries": 5,
+          "negative_queries": 3,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 0.6666666666666666,
+          "p50_ms": 145.10740000000055,
+          "p95_ms": 179.4532999999774
+        },
+        "uk": {
+          "positive_queries": 5,
+          "negative_queries": 3,
+          "recall": 1.0,
+          "mrr": 0.84,
+          "precision": 0.2,
+          "ndcg": 0.8773705614469083,
+          "negative_false_positive_rate": 0.3333333333333333,
+          "p50_ms": 148.5919999999794,
+          "p95_ms": 185.10140000000774
+        }
+      },
+      "source_evidence": {
+        "thematic": {
+          "status": "PASS",
+          "verified_hits": 8,
+          "cases_with_hits": 8
+        },
+        "semantic": {
+          "status": "PASS",
+          "verified_hits": 201,
+          "cases_with_hits": 20
+        }
+      },
+      "supplementary_original_rank_audit": {
+        "does_not_replace_fixed_k_metrics": true,
+        "top1_relevant_positive_queries": 15,
+        "all_returned_relevant_occurrences": 16,
+        "all_gold_relevant_occurrences": 16,
+        "mean_recall_among_all_up_to_100_returned_hits": 1.0,
+        "missing_from_all_returned_hits": []
+      },
+      "original_report_qualification": "NOT_DECIDED",
+      "original_gold_independence": "NOT_ESTABLISHED_BY_HARNESS",
+      "original_native_egress": "NOT_MEASURED"
+    }
+  },
+  "observed_off_topic_false_positive_examples": [
+    {
+      "fixture": "gold",
+      "query_ordinal": 21,
+      "query": "Bus battery recycling through high-temperature metal recovery",
+      "returned_document_ordinal": 21,
+      "returned_document_id": "d3-sk",
+      "returned_source_text": "Dopravný podnik meral spotrebu paliva mestských autobusov; zvukové hlásenia ani prístupnosť neboli predmetom skúšky.",
+      "review": "FALSE_POSITIVE_RETAINED",
+      "labels_changed": false
+    },
+    {
+      "fixture": "gold",
+      "query_ordinal": 22,
+      "query": "Estimating the cost of printing a modern textbook",
+      "returned_document_ordinal": 18,
+      "returned_document_id": "e3-sk",
+      "returned_source_text": "Porovnanie dvoch tlačených vydaní odhalilo vypustený odsek a odlišné číslovanie strán. Odkazy zostali viazané na konkrétne vydanie.",
+      "review": "FALSE_POSITIVE_RETAINED",
+      "labels_changed": false
+    },
+    {
+      "fixture": "gold",
+      "query_ordinal": 23,
+      "query": "Vplyv slnečných erupcií na rádiovú komunikáciu",
+      "returned_document_ordinal": 14,
+      "returned_document_id": "a2-en",
+      "returned_source_text": "Sound-absorbing wall treatments shortened the decay of reverberant sound in a lecture hall, improving speech intelligibility.",
+      "review": "FALSE_POSITIVE_RETAINED",
+      "labels_changed": false
+    },
+    {
+      "fixture": "gold",
+      "query_ordinal": 24,
+      "query": "Výpočet tepelnej rozťažnosti kovového mosta",
+      "returned_document_ordinal": 23,
+      "returned_document_id": "d5-uk",
+      "returned_source_text": "Пористість теплоізоляційних панелей визначали за теплопровідністю, не вимірюючи акустику або розбірливість мовлення.",
+      "review": "FALSE_POSITIVE_RETAINED",
+      "labels_changed": false
+    },
+    {
+      "fixture": "holdout-topic",
+      "query_ordinal": 10,
+      "query": "Як розраховують відсотки за складним депозитом?",
+      "returned_document_ordinal": 12,
+      "returned_document_id": "manuscript-method",
+      "returned_source_text": "Fiktívny návod pre opis rukopisu Runa vysvetľuje číslovanie listov bez uvedenia ich celkového počtu.",
+      "review": "FALSE_POSITIVE_RETAINED",
+      "labels_changed": false
+    },
+    {
+      "fixture": "holdout-topic",
+      "query_ordinal": 24,
+      "query": "Aké sú základné pravidlá výpočtu matice inverznej k regulárnej matici?",
+      "returned_document_ordinal": 4,
+      "returned_document_id": "herb-method",
+      "returned_source_text": "У вигаданій інструкції до гербарію Терен описано спосіб реєстрації висушених зразків без кількісного підсумку.",
+      "review": "FALSE_POSITIVE_RETAINED",
+      "labels_changed": false
+    }
+  ],
+  "patch_review": {
+    "base_sha": "af0e103ed93f131aa3986f57c5efcac6f68b9872",
+    "changed_paths": [
+      ".github/workflows/res11-receiver-minilm-evidence.yml",
+      "carr-library/src/carr_library/search/semantic_windows.py",
+      "carr-library/tests/search/test_thematic_semantic_windows.py"
+    ],
+    "production_delta": "17 added lines in semantic_windows.py reuse existing question_match and source-local BM25 only for existing model-admitted spans when strict lexical search is empty; it can reorder existing candidates, never admit additional pages or replace the returned semantic source span.",
+    "source_tests_delta": "Eight new parameterized/regression cases (89 added test-file lines) preserve excluded cross-language pages, no-model admission, noneligible query cost, and source-local window corroboration.",
+    "workflow_delta": "Existing exact source/model gate branch selector plus process-scoped native outbound enforcement. The earlier invalid YAML run 48290673020 remains a failed historical attempt; corrected 48290860519 is the reviewed success.",
+    "ranking_tradeoffs": "Factual morphology MRR .75 to .8125; frozen answer MRR .75625 to .95. Morphology topical nDCG .976223407543095 to .9702682343860372 is a small retained regression; topic recall/MRR/precision/FPR and frozen topic metrics unchanged. No FPR improvement is claimed.",
+    "artifact_identities": [
+      {
+        "path": ".github/workflows/res11-receiver-minilm-evidence.yml",
+        "blob_sha": "92bef0e664312928e10e26610afebf1d37d6ab2d",
+        "sha256": "c2be9a8f61fefba860298a0f03e596665f0087f7a74daeab644c3a2dcb447f5c"
+      },
+      {
+        "path": "carr-library/src/carr_library/search/semantic_windows.py",
+        "blob_sha": "080c8c0f9c3d4c44884be8bd7047d1f7a18d7d4c",
+        "sha256": "6c82c8b729cf762f2bdffa6c7486e9b724e7461bdb3fa4b94e7eedc164ce868d"
+      },
+      {
+        "path": "carr-library/tests/search/test_thematic_semantic_windows.py",
+        "blob_sha": "eddd84941316cfdf1c0994d04b0fd58e8afd8287",
+        "sha256": "d279ecd61f0225c5733a54068f610846c3eae4e9148bda3497cc1bb1e7dc543b"
+      },
+      {
+        "path": "carr-library/src/carr_library/semantic.py",
+        "blob_sha": "a568b2efefd9449b8cd3b189b267a6fb343e5090",
+        "sha256": "10e42f2f2a41e7365d0109f830a130225178b4b6fae60b7fdeb51200f1c6967a"
+      },
+      {
+        "path": "carr-library/src/carr_library/search/thematic.py",
+        "blob_sha": "64d27f3c3ddf9fff08eae87c8226adcbba489d3b",
+        "sha256": "7adb0a3ea02af41caa5c252325760c43c511f2d349103da03ecb37a3e193ae94"
+      },
+      {
+        "path": "carr-library/src/carr_library/search/question_terms.py",
+        "blob_sha": "ce1d9fdb60f15faf745807782d129d0d18941e9b",
+        "sha256": "5689d1f4bc3509ae63f60256f0afaddf5e3ce07f73585d3a33f24eec5dd4f840"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/search_result_notices.py",
+        "blob_sha": "ead3658a02587a3a30164c72772787bbfaab09d9",
+        "sha256": "54ba6d1ad16fd8e3b6dda065d0df3639b758375a4757d4941de435dba28b02bb"
+      },
+      {
+        "path": "carr-library/scripts/evaluate_retrieval.py",
+        "blob_sha": "a021c3303cd29c9eca883b78adacf05c501b9f49",
+        "sha256": "8efea9f5e9eab85b9cc46f16fada2296c1fe476f9c2a2f85632c347f3d19c2f3"
+      },
+      {
+        "path": "carr-library/scripts/verify_retrieval_receipt.py",
+        "blob_sha": "cfb1de7f90df6a8a59605f8cfed490c3504d37a9",
+        "sha256": "1e728a2a939454fec71b89e472e88b72d3cd886b86aac466a1a2af11f145a8b3"
+      },
+      {
+        "path": "carr-library/scripts/project_retrieval_intents.py",
+        "blob_sha": "96ed6e33806279de2d644922ede1ff0e1551d6e0",
+        "sha256": "3dcee52b88c77c0eca283d14597307c415ae02deeb0bbbb302cee8cbff4e065e"
+      },
+      {
+        "path": "carr-library/scripts/calibrate_retrieval.py",
+        "blob_sha": "abe8c048e2ae9ce51f58456394adbc8fb8a9fcbf",
+        "sha256": "8351ce4f485047700bfc7f687411eb6f34a5af62bc9bd2ea138f1392d5be627f"
+      },
+      {
+        "path": "carr-library/packaging/windows-semantic-cp311.lock",
+        "blob_sha": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+        "sha256": "85d04bb4ae6ffbb7f34e2fc0ae9c96467a11ed78a07c9a2cd9a9797903e680d7"
+      },
+      {
+        "path": "carr-library/tests/search/fixtures/retrieval_edition_unseen_README.md",
+        "blob_sha": "c54a49f2f35013db6eea2468676dd14358448381",
+        "sha256": "9e07bbb2ccf5c708fabc86ea7857c802bcca3417c4fd87d88d12d592fbee6ce2"
+      }
+    ]
+  },
+  "honest_product_boundary": {
+    "ui_path": "carr-library/src/carr_library/ui/search_result_notices.py",
+    "en": "Factual support: not assessed. A search match or verified quotation does not establish that the source answers the query or that its claims are correct.",
+    "uk": "Підтвердження твердження: не оцінювалося. Збіг пошуку або перевірена цитата не доводять, що джерело відповідає на запит чи його твердження правильні.",
+    "presentation": "Existing single-library and federated details present the source/entailment distinction before the original quotation."
+  },
+  "corpus_limits": "All fixtures are lawful synthetic controls. The frozen-edition README records pre-inference authoring and forbids threshold selection on the holdout. This review does not generalize to a representative human research corpus, approve extra languages, or rewrite original gold_independence=NOT_ESTABLISHED_BY_HARNESS.",
+  "integration_observation": {
+    "pr": 3606,
+    "merged": true,
+    "exact_tested_head_sha": "1b47041eba2482b74e3c1b48f88f49530ecb97cc",
+    "merge_commit_sha": "56fb35fa5a2cd123df704349ad01565dd83e6adf",
+    "merged_at": "2026-12-09T12:53:16Z",
+    "observed_via": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/pulls/3606",
+    "shared_candidate_dependency_acceptance": "SEPARATE_INTEGRATOR_ACTION"
+  }
+}

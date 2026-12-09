@@ -340,33 +340,61 @@ class LiveReadingDialog:
         if self.closed:
             return
         idle = self.future is None and self.session is None and not self.close_pending
-        for control in (self.voice, self.language, self.rate, self.pitch, self.volume, self.mode,
-                        self.playback_speed, self.playback_pitch, self.playback_volume,
-                        self.playback_pan, self.playback_mib, self.playback_timeout):
-            control.Enable(idle)
-        for key in ('voices', 'language_voices', 'read', 'prepare', 'resume'):
-            self.controls[key].Enable(idle)
+        states = [(control, idle) for control in (
+            self.voice, self.language, self.mode, self.playback_speed, self.playback_pitch,
+            self.playback_volume, self.playback_pan, self.playback_mib, self.playback_timeout)]
+        states.extend(self._voice_states(idle))
+        states.extend((self.controls[key], idle)
+                      for key in ('voices', 'language_voices', 'read', 'prepare', 'resume'))
         ready = self.session is not None and self.session.current is not None and self.future is None
-        self.controls['play'].Enable(ready and not self.playing and not self.close_pending)
         active = self.session is not None or self.through_book and self.future is not None
         pausable = active and (self.playing or self.auto_advance or self.through_book or self.pause_requested)
-        self.controls['pause'].Enable(pausable and self.player.native is not None
-                                      and not self.close_pending and not self.cleanup_pending)
-        self.controls['seek'].Enable(ready and self.player.native is not None and self.player.path is not None)
-        self.controls['stop'].Enable(self.session is not None or self.future is not None)
-        if idle:
-            self._voice_controls()
+        actions = {
+            'play': ready and not self.playing and not self.close_pending,
+            'pause': pausable and self.player.native is not None
+                     and not self.close_pending and not self.cleanup_pending,
+            'seek': ready and self.player.native is not None and self.player.path is not None,
+            'stop': self.session is not None or self.future is not None,
+        }
+        states.extend((self.controls[key], enabled) for key, enabled in actions.items())
+        destination = (self.status if self.close_pending else
+                       self.controls['pause'] if actions['pause'] else
+                       self.controls['play'] if actions['play'] else
+                       self.controls['stop'] if actions['stop'] else
+                       self.controls['read'] if idle else self.status)
+        self._apply_enabled(states, destination)
+
+    def _apply_enabled(self, states, destination):
+        # A native focused control must keep an enabled successor before it is
+        # disabled. Preserve focus on text/status/settings that remain usable.
+        lost_focus = any(not enabled and control.HasFocus() for control, enabled in states)
+        for control, enabled in states:
+            if enabled:
+                control.Enable(True)
+        if lost_focus:
+            destination.SetFocus()
+        for control, enabled in states:
+            if not enabled:
+                control.Enable(False)
+
+    def _voice_states(self, idle):
+        index = self.voice.GetSelection()
+        voice = self.voice_rows[index] if 0 <= index < len(self.voice_rows) else None
+        states = []
+        for name, control, default in (('rate', self.rate, '0'), ('pitch', self.pitch, '0'),
+                                      ('volume', self.volume, '1')):
+            supported = voice is None or name in voice.controls
+            states.append((control, idle and supported))
+            if idle and not supported:
+                control.ChangeValue(default)
+        return states
 
     def _voice_controls(self, event=None):
-        index = self.voice.GetSelection()
-        if 0 <= index < len(self.voice_rows):
-            voice = self.voice_rows[index]
-            for name, control, default in (('rate', self.rate, '0'), ('pitch', self.pitch, '0'),
-                                            ('volume', self.volume, '1')):
-                supported = name in voice.controls
-                control.Enable(supported and self.session is None and self.future is None)
-                if not supported:
-                    control.ChangeValue(default)
+        if self.closed:
+            return
+        idle = self.session is None and self.future is None and not self.close_pending
+        self._apply_enabled(self._voice_states(idle),
+                            self.voice if self.voice.IsEnabled() else self.status)
 
     def _work(self, action, done):
         if self.future is not None or self.closed:
@@ -452,32 +480,55 @@ class LiveReadingDialog:
         return result
 
     def choose_language_voices(self, event=None):
-        if self.future is not None or self.session is not None or self.close_pending:
+        if (self.closed or self.close_pending or self.cleanup_pending
+                or self.future is not None or self.session is not None):
             return
-        rows = [(voice.id, locale, f'{locale} — {voice.name} — {voice.id}')
-                for voice in self.voice_rows if voice.available for locale in voice.languages]
-        if not rows:
-            self._error(ValueError('Refresh installed voices before choosing automatic language voices.'))
-            return
-        wx = self.wx
-        dialog = wx.MultiChoiceDialog(self.dialog,
-            self._text('Choose one voice per additional language. Short or uncertain excerpts use the default voice. A clearly detected unassigned language stops reading. '
-            'Each voice uses its supported synthesis controls. Playback speed and pitch apply across voices.'),
-            self._text('Automatic language voices'), [label for _, _, label in rows])
-        dialog.SetSelections([index for index, (voice, locale, _) in enumerate(rows)
-                              if (voice, locale) in self.language_voices])
         try:
-            if dialog.ShowModal() != wx.ID_OK:
+            self.guard()
+            catalog, previous = tuple(self.voice_rows), self.language_voices
+            rows = [(voice.id, locale, f'{locale} — {voice.name} — {voice.id}')
+                    for voice in catalog if voice.available for locale in voice.languages]
+            if not rows:
+                raise ValueError('Refresh installed voices before choosing automatic language voices.')
+            self.cancelled.clear()
+            wx = self.wx
+            dialog = wx.MultiChoiceDialog(self.dialog,
+                self._text('Choose one voice per additional language. Short or uncertain excerpts use the default voice. A clearly detected unassigned language stops reading. '
+                'Each voice uses its supported synthesis controls. Playback speed and pitch apply across voices.'),
+                self._text('Automatic language voices'), [label for _, _, label in rows])
+            try:
+                from .research_actions import localize_dialog_buttons
+                dialog.SetName(self._text('Automatic language voices'))
+                localize_dialog_buttons(dialog, self.parent, wx)
+                dialog.SetSelections([index for index, (voice, locale, _) in enumerate(rows)
+                                      if (voice, locale) in previous])
+                accepted = dialog.ShowModal() == wx.ID_OK
+                indices = tuple(dialog.GetSelections()) if accepted else ()
+            finally:
+                dialog.Destroy()
+            # A native modal runs a nested event loop. Its result belongs only
+            # to the same idle reader, explicit assignments and voice catalog.
+            if (self.closed or self.close_pending or self.cleanup_pending
+                    or self.future is not None or self.session is not None):
                 return
-            choices = tuple(rows[index][:2] for index in dialog.GetSelections())
-        finally:
-            dialog.Destroy()
-        if len({language_base(locale) for _, locale in choices}) != len(choices):
-            self._error(ValueError('Choose only one automatic voice for each language.'))
-            return
-        self.language_voices = choices
-        self._say(self._text('Automatic language switching has {count} additional voices for this reading window.', count=len(choices))
-                  if choices else 'Automatic language switching is off.')
+            self.guard()
+            if not accepted or self.cancelled.is_set():
+                self._say('Automatic language voice selection cancelled. Existing language voices were kept.')
+                self.controls['language_voices'].SetFocus()
+                return
+            if tuple(self.voice_rows) != catalog or self.language_voices != previous:
+                raise ValueError('The local voice choices changed. Reopen automatic language voices.')
+            if any(type(index) is not int or not 0 <= index < len(rows) for index in indices):
+                raise ValueError('Choose valid voices from the current list.')
+            choices = tuple(rows[index][:2] for index in indices)
+            if len({language_base(locale) for _, locale in choices}) != len(choices):
+                raise ValueError('Choose only one automatic voice for each language.')
+            self.language_voices = choices
+            self._say(self._text('Automatic language switching has {count} additional voices for this reading window.', count=len(choices))
+                      if choices else 'Automatic language switching is off.')
+            self.controls['language_voices'].SetFocus()
+        except Exception as exc:
+            self._error(exc)
 
     def _playback_settings(self):
         controls = PlaybackControls(float(self.playback_speed.GetValue()),

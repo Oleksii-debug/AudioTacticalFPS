@@ -145,10 +145,15 @@ def parse_language_report(report, *, expected_directory=None):
         raise OcrLanguageError('The OCR engine returned an invalid Unicode inventory.') from exc
     if size > MAX_REPORT_BYTES:
         raise OcrLanguageError('The OCR engine returned an oversized model inventory.')
-    lines = tuple(line for line in report.lstrip('\ufeff').splitlines() if line)
+    # Native reports use LF or CRLF, not Python's broader Unicode line
+    # boundaries. Other separators may occur inside a legitimate Unicode
+    # directory name but cannot separate model identifiers. Preserve empty
+    # interior rows so malformed output cannot become a valid inventory.
+    normalized = report.removeprefix('\ufeff').replace('\r\n', '\n')
+    lines = normalized.removesuffix('\n').split('\n')
     if any(line != line.strip() for line in lines):
         raise OcrLanguageError('The OCR engine returned whitespace in a model identifier.')
-    if not lines:
+    if lines == ['']:
         raise OcrLanguageError('The OCR engine returned no model inventory.')
     header = re.fullmatch(r'List of available languages in "([^"\r\n]+)" \(([0-9]{1,5})\):', lines[0])
     if header is None or '\x00' in header[1]:
@@ -294,7 +299,7 @@ def validate_presets_bytes(raw):
     except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
         raise OcrLanguageError('The saved OCR presets are invalid.') from exc
     if (type(data) is not dict or set(data) != {'version', 'presets'}
-            or type(data['version']) is not int or data['version'] not in (1, 2, 3, 4)
+            or type(data['version']) is not int or data['version'] not in (1, 2, 3, 4, 5)
             or type(data['presets']) is not list or len(data['presets']) > MAX_PRESETS):
         raise OcrLanguageError('The saved OCR preset format is unsupported.')
     names = set()
@@ -303,11 +308,15 @@ def validate_presets_bytes(raw):
         pack_fields = {'model_pack_path', 'model_pack_sha256'}
         old_shapes = (fields, fields | pack_fields, fields | {'model_profile'})
         allowed = (*old_shapes, *(shape | {'automatic_languages'} for shape in old_shapes))
+        allowed = (*allowed, *(shape | {'rotation_clockwise'} for shape in allowed))
         if (type(item) is not dict or set(item) not in allowed
                 or data['version'] == 1 and set(item) != fields
                 or data['version'] < 3 and 'model_profile' in item
                 or 'automatic_languages' in item and (
-                    data['version'] < 4 or item['automatic_languages'] is not True)):
+                    data['version'] < 4 or item['automatic_languages'] is not True)
+                or 'rotation_clockwise' in item and (
+                    data['version'] < 5 or type(item['rotation_clockwise']) is not int
+                    or item['rotation_clockwise'] not in (90, 180, 270))):
             raise OcrLanguageError('The saved OCR preset fields are invalid.')
         name = _name(item['name']).casefold()
         if name in names:
@@ -325,6 +334,8 @@ def validate_presets_bytes(raw):
         if 'model_profile' in item and (item['model_profile'] not in ('fast', 'best')
                 or item['model_profile'] == 'best' and item['model_policy'] == POLICY):
             raise OcrLanguageError('The saved managed OCR profile is invalid.')
+    if data['version'] == 5 and not any('rotation_clockwise' in item for item in data['presets']):
+        raise OcrLanguageError('The saved rotation preset has no manual rotation choice.')
     return data
 
 
@@ -367,6 +378,11 @@ def store_preset(root, name, config, *, replace=False):
         if config.automatic_languages is not True:
             raise OcrLanguageError('Automatic OCR language review must be an explicit boolean choice.')
         item['automatic_languages'] = True
+    rotation = getattr(config, 'rotation_clockwise', 0)
+    if type(rotation) is not int or rotation not in (0, 90, 180, 270):
+        raise OcrLanguageError('Choose an OCR rotation of 0, 90, 180 or 270 clockwise degrees.')
+    if rotation:
+        item['rotation_clockwise'] = rotation
     with exclusive_writer(root) as base:
         presets = list(load_presets(base))
         existing = next((i for i, old in enumerate(presets)
@@ -392,7 +408,8 @@ def delete_preset(root, name):
 
 
 def _write_presets(root, presets):
-    version = (4 if any('automatic_languages' in row for row in presets) else
+    version = (5 if any('rotation_clockwise' in row for row in presets) else
+               4 if any('automatic_languages' in row for row in presets) else
                3 if any('model_profile' in row for row in presets) else
                2 if any('model_pack_path' in row for row in presets) else 1)
     raw = (json.dumps({'version': version, 'presets': presets}, ensure_ascii=False,

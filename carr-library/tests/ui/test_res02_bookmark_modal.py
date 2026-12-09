@@ -21,6 +21,9 @@ class Control:
         assert not self.owner.closed, 'must not focus a closed reader'
         self.owner.focus = self.name
 
+    def HasFocus(self):
+        return self.owner.focus == self.name
+
     def Enable(self):
         self.enabled = True
 
