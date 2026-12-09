@@ -119,6 +119,8 @@ _UK = {
     "Recovery draft saved. Ctrl+S commits the project.": "Чернетку відновлення збережено. Ctrl+S зберігає проєкт.",
     "Recovery draft was not saved: {error}": "Чернетку відновлення не збережено: {error}",
     "Import original UTF-8 or Unicode text for narration": "Імпортувати оригінальний текст UTF-8 або Unicode для начитування",
+    "Choose valid UTF-8, UTF-16 or UTF-32 text.": "Виберіть коректний текст UTF-8, UTF-16 або UTF-32.",
+    "Imported text contains a NUL character. Choose a plain Unicode text file.": "Імпортований текст містить нульовий символ. Виберіть звичайний текстовий файл Unicode.",
     "Text imported as an immutable original with a separate editable reading copy.": "Текст імпортовано як незмінний оригінал з окремою редагованою копією для читання.",
     "{count} literal replacement(s) applied to the reading copy. Original text unchanged.": "Кількість дослівних замін у копії для читання: {count}. Оригінал не змінено.",
     "The dictionary has no additional unambiguous stress suggestions here.": "Словник не містить додаткових однозначних пропозицій наголосів для цього тексту.",
