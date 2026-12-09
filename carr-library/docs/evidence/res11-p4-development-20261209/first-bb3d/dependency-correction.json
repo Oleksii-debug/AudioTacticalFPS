@@ -1,0 +1,49 @@
+{
+  "schema": "plan6-p4-inherited-test-dependency-correction/1",
+  "parent_source": "bb3d2cdc771baf4f6e21aa30abaf75fee994a6d5",
+  "dependency": "reportlab",
+  "version": "4.4.9",
+  "existing_pin": {
+    "path": "carr-library/pyproject.toml",
+    "git_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "section": "project.optional-dependencies.test",
+    "requirement": "reportlab==4.4.9"
+  },
+  "successful_prior_source_qualification": {
+    "source_commit": "b150ed467eb089052532aebd58e7695b360a7a9a",
+    "run_id": 48389570079,
+    "job_id": 148609326217,
+    "source_suite_count": 29,
+    "passed_tests": 1628,
+    "decoded_log": {
+      "bytes": 409501,
+      "sha256": "a8f8aae5c8165242c2568616001757cc32878c269261eb2ec480203c4bb987d1"
+    },
+    "reportlab_install_lines": [
+      "2026-12-09T19:45:38.1317021Z Collecting reportlab==4.4.9",
+      "2026-12-09T19:45:38.1369178Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)",
+      "2026-12-09T19:45:44.9732116Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)",
+      "2026-12-09T19:46:16.2612084Z Successfully installed Pillow-13.0.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 beautifulsoup4-4.15.0 bibtexparser-2.1.0 certifi-2026.11.20 charset-normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 colorama-0.4.6 defusedxml-0.7.1 et-xmlfile-2.0.0 fastembed-0.9.1 filelock-3.29.0 flatbuffers-25.12.19 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.2 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.16.1 idna-3.21 iniconfig-2.3.1 joblib-1.6.0 loguru-0.7.3 lxml-6.2.1 markdown-it-py-4.3.0 mdurl-0.1.2 mmh3-5.3.2 nltk-3.9.2 numpy-2.3.5 onnxruntime-1.32.0 openpyxl-3.1.5 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 protobuf-7.37.0 py-rust-stemmers-0.1.8 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytesseract-0.3.13 pytest-9.0.2 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 rapidfuzz-3.14.6 regex-2026.12.8 reportlab-4.4.9 requests-2.34.2 rich-15.0.0 shellingham-1.5.4 soupsieve-4.1.4 tokenizers-0.23.3 tqdm-4.70.1 typer-0.29.3 typing-inspection-0.4.5 typing_extensions-4.16.0 urllib3-2.8.0 win32-setctime-1.2.1 zstandard-0.25.0"
+    ]
+  },
+  "publisher_wheel": {
+    "filename": "reportlab-4.4.9-py3-none-any.whl",
+    "sha256": "68e2d103ae8041a37714e8896ec9b79a1c1e911d68c3bd2ea17546568cf17bfd",
+    "source": "https://pypi.org/project/reportlab/4.4.9/#files",
+    "verified_date": "2026-12-09"
+  },
+  "preexisting_transitive_dependencies": {
+    "lock_path": "carr-library/packaging/windows-semantic-cp311.lock",
+    "git_blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+    "pins": {
+      "pillow": "13.0.0",
+      "charset-normalizer": "3.5.3"
+    },
+    "changed": false
+  },
+  "install_contract": "--only-binary=:all: --no-deps --require-hashes; existing pip check remains before every source test",
+  "new_lock": "carr-library/packaging/windows-p4-development-test-cp311.lock",
+  "model_runtime_dependencies_changed": false,
+  "source_tests_or_quality_gates_changed": false,
+  "actual_feature_collection": "NOT_RUN"
+}
