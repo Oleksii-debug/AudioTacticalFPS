@@ -13,7 +13,7 @@ import pytest
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('method,command_id,en_title,uk_title', [
-    ('resume_import', 'library.resume_import', 'Resume import', 'Продовжити імпорт'),
+    ('resume_import', 'library.resume_import', 'Resume interrupted import', 'Продовжити перерваний імпорт'),
     ('review_pending_import', 'library.review_import', 'Review imported page', 'Перевірити імпортовану сторінку'),
 ])
 def test_native_retained_import_menu_chooser(tmp_path, language, method, command_id, en_title, uk_title):
@@ -40,9 +40,13 @@ def test_native_retained_import_menu_chooser(tmp_path, language, method, command
         dict(request_id='exact-one', file='Synthetic & {first}.pdf', state='quarantined'),
         dict(request_id='exact-two', file='Synthetic & {second}.pdf', state='quarantined'),
     ]
+    separator = ': '
+    if method == 'resume_import':
+        separator = ' — '
+        state_caption = 'очікує перевірки' if language == 'uk' else 'quarantined'
     expected_rows = [
-        '1. Synthetic & {first}.pdf: ' + state_caption,
-        '2. Synthetic & {second}.pdf: ' + state_caption,
+        '1. Synthetic & {first}.pdf' + separator + state_caption,
+        '2. Synthetic & {second}.pdf' + separator + state_caption,
     ]
     real_choice = wx.SingleChoiceDialog
     errors, observed = [], []
