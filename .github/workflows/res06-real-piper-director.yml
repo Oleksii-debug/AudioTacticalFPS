@@ -51,7 +51,7 @@ jobs:
           set -euo pipefail
           mkdir res06-piper-results
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
-          test "$(git rev-parse HEAD:carr-library/scripts/prepare_piper_studio_runtime.py)" = e7a5da286fb1e5ba07b8cf6472544b4ddf193db3
+          test "$(git rev-parse HEAD:carr-library/scripts/prepare_piper_studio_runtime.py)" = f1bb1c27c77ad9a74883d77462a43b6fda9d60c1
           test "$(git rev-parse HEAD:carr-library/scripts/qualify_piper_studio.py)" = 0da02a58a39276a8f4f8c388b79c23cee009c8f0
           git rev-parse HEAD > res06-piper-results/source-commit.txt
           git rev-parse HEAD:carr-library > res06-piper-results/product-tree.txt
@@ -111,7 +111,7 @@ jobs:
           runtime_root="$RUNNER_TEMP/res06-public-director"
           mkdir "$runtime_root"
           python -B scripts/prepare_piper_studio_runtime.py \
-            --destination "$runtime_root/piper" 2>&1 | tee res06-piper-results/piper-preparation.txt
+            --language uk --destination "$runtime_root/piper" 2>&1 | tee res06-piper-results/piper-preparation.txt
           cp "$runtime_root/piper/manifest.json" res06-piper-results/piper-manifest.json
           # Exact pins from res06-real-model-profile.yml@929439c553c88e171aaab8ca00129661adb6a921.
           # The approved public Qwen revision is Apache-2.0. No models are uploaded.
