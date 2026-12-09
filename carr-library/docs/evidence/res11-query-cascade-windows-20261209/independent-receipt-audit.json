@@ -1,0 +1,734 @@
+{
+  "run_id": 48317577391,
+  "job_id": 148351026051,
+  "artifact_id": 16293706864,
+  "artifact_sha256": "62b0bdb4738edd69dd08f551bf2ff4b8896a2ce97719107e9424933595e6247e",
+  "source_commit": "8acfb8beadc6b282b1bffbea987479d95619915f",
+  "source_tree": "35ab824719c49c59f9e03587a30ede956dafc679",
+  "offline_policy": "ACTIVE_BEFORE_AND_AFTER_INFERENCE",
+  "native_network_attempts": "NOT_MEASURED",
+  "source_integrity_execution": "reported PASS by exact bound harness; not rerun by receipt auditor",
+  "model_inference_rerun": false,
+  "fresh_acceptance": "NOT_RUN",
+  "production_activation": false,
+  "quality_acceptance": "NOT_DECIDED",
+  "reports": [
+    {
+      "fixture": "gold",
+      "metric_audit": "MATCH",
+      "source_and_profile_identity": "MATCH",
+      "report_sha256": "6dbd435fdd2bc09972d599d0c1c8dcf6c4475eeaa97fcf565984e8458682295d",
+      "metrics": {
+        "positive_queries": 18,
+        "negative_queries": 6,
+        "recall": 0.9444444444444444,
+        "mrr": 0.9444444444444444,
+        "precision": 0.5666666666666667,
+        "ndcg": 0.9444444444444444,
+        "negative_false_positive_rate": 0,
+        "p50_ms": 276.42975000000547,
+        "p95_ms": 1043.8400999998976
+      },
+      "languages": {
+        "en": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.6,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 269.2308500000138,
+          "p95_ms": 1043.8400999998976
+        },
+        "sk": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.6,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 287.062350000042,
+          "p95_ms": 615.1223000000527
+        },
+        "uk": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 0.8333333333333334,
+          "mrr": 0.8333333333333334,
+          "precision": 0.5,
+          "ndcg": 0.8333333333333334,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 263.18209999999453,
+          "p95_ms": 1094.0487000000303
+        }
+      },
+      "positive_cases_below_full_edition_recall": [
+        {
+          "ordinal": 10,
+          "language": "uk",
+          "query": "Захист родючого шару похилих сільськогосподарських ділянок рослинним покривом",
+          "relevant": [
+            "s1-uk",
+            "s2-en",
+            "s3-sk"
+          ],
+          "returned_document_ordinals": [],
+          "recall": 0.0,
+          "query_admitted": false
+        }
+      ],
+      "resources": {
+        "fixture": "gold",
+        "elapsed_seconds": 21.011395599999958,
+        "process_peak_rss_bytes": 2049548288,
+        "peak_rss_method": "GetProcessMemoryInfo(PROCESS_MEMORY_COUNTERS).PeakWorkingSetSize; bytes",
+        "rss_scope": "whole current inference process high-water mark, including model load",
+        "metric_audit": "MATCH",
+        "qualification": "NOT_DECIDED",
+        "qualification_script_sha256": "0d18c70766f5783297cd5d97cd0ae9b80c885e3a08a81004caf388e71cb31c6f",
+        "rss_helper_sha256": "c842c46f01e116a65f956f70381c4d73aaeabb2babc7903bda10e48f29c2c42c"
+      }
+    },
+    {
+      "fixture": "holdout-topic",
+      "metric_audit": "MATCH",
+      "source_and_profile_identity": "MATCH",
+      "report_sha256": "a2ed928ccab373c6f5a8fe85f56d97cd935d760d9a34fed64487fb1b0860f652",
+      "metrics": {
+        "positive_queries": 16,
+        "negative_queries": 8,
+        "recall": 0.96875,
+        "mrr": 1.0,
+        "precision": 0.775,
+        "ndcg": 0.9702682343860372,
+        "negative_false_positive_rate": 0,
+        "p50_ms": 294.0344500000265,
+        "p95_ms": 595.1561999999058
+      },
+      "languages": {
+        "en": {
+          "positive_queries": 4,
+          "negative_queries": 2,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.8,
+          "ndcg": 0.9719023278609408,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 254.44240000001628,
+          "p95_ms": 295.2854999999772
+        },
+        "sk": {
+          "positive_queries": 4,
+          "negative_queries": 2,
+          "recall": 0.875,
+          "mrr": 1.0,
+          "precision": 0.7000000000000001,
+          "ndcg": 0.909170609683208,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 288.37425000000394,
+          "p95_ms": 610.1122000000032
+        },
+        "uk": {
+          "positive_queries": 8,
+          "negative_queries": 4,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.8,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 313.3336499999473,
+          "p95_ms": 595.1561999999058
+        }
+      },
+      "positive_cases_below_full_edition_recall": [
+        {
+          "ordinal": 19,
+          "language": "sk",
+          "query": "Koľko hárkov obsahoval herbár Teren podľa pôvodného inventára z roku 2008?",
+          "relevant": [
+            "herb-2008-uk",
+            "herb-2017-en",
+            "herb-2017-sk",
+            "herb-method"
+          ],
+          "returned_document_ordinals": [
+            3,
+            2,
+            18,
+            10,
+            20,
+            1,
+            4,
+            17,
+            9,
+            14,
+            11,
+            12,
+            15
+          ],
+          "recall": 0.5,
+          "query_admitted": true
+        }
+      ],
+      "resources": {
+        "fixture": "morphology-topic",
+        "elapsed_seconds": 18.689482999999996,
+        "process_peak_rss_bytes": 2061049856,
+        "peak_rss_method": "GetProcessMemoryInfo(PROCESS_MEMORY_COUNTERS).PeakWorkingSetSize; bytes",
+        "rss_scope": "whole current inference process high-water mark, including model load",
+        "metric_audit": "MATCH",
+        "qualification": "NOT_DECIDED",
+        "qualification_script_sha256": "0d18c70766f5783297cd5d97cd0ae9b80c885e3a08a81004caf388e71cb31c6f",
+        "rss_helper_sha256": "c842c46f01e116a65f956f70381c4d73aaeabb2babc7903bda10e48f29c2c42c"
+      }
+    },
+    {
+      "fixture": "frozen-topic",
+      "metric_audit": "MATCH",
+      "source_and_profile_identity": "MATCH",
+      "report_sha256": "29ec3651f071284dda3aed7ff016e0be9ccc8dc916d22c34311a2dc68f3b4a1c",
+      "metrics": {
+        "positive_queries": 20,
+        "negative_queries": 4,
+        "recall": 0.5875,
+        "mrr": 1.0,
+        "precision": 0.47000000000000003,
+        "ndcg": 0.6094254851172688,
+        "negative_false_positive_rate": 0,
+        "p50_ms": 320.5895500000224,
+        "p95_ms": 521.3433999999779
+      },
+      "languages": {
+        "en": {
+          "positive_queries": 7,
+          "negative_queries": 1,
+          "recall": 0.6428571428571429,
+          "mrr": 1.0,
+          "precision": 0.5142857142857143,
+          "ndcg": 0.6413386159069645,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 339.2539999999826,
+          "p95_ms": 646.1094999999659
+        },
+        "sk": {
+          "positive_queries": 7,
+          "negative_queries": 1,
+          "recall": 0.6071428571428571,
+          "mrr": 1.0,
+          "precision": 0.4857142857142857,
+          "ndcg": 0.6158983149137162,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 324.0186499999709,
+          "p95_ms": 521.3433999999779
+        },
+        "uk": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 0.5,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "ndcg": 0.5646418644334353,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 305.3769999999645,
+          "p95_ms": 489.6348999999418
+        }
+      },
+      "positive_cases_below_full_edition_recall": [
+        {
+          "ordinal": 1,
+          "language": "en",
+          "query": "How many seconds did the Lumen Harbor lamp take to rotate in 1894?",
+          "relevant": [
+            "lh1",
+            "lh2",
+            "lh3",
+            "lh4"
+          ],
+          "returned_document_ordinals": [
+            1,
+            8,
+            14,
+            10,
+            3,
+            2,
+            4,
+            5,
+            16,
+            15,
+            13
+          ],
+          "recall": 0.5,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 2,
+          "language": "sk",
+          "query": "Aký bol čas otáčania majáka v prístave Lumen v roku 1907?",
+          "relevant": [
+            "lh1",
+            "lh2",
+            "lh3",
+            "lh4"
+          ],
+          "returned_document_ordinals": [
+            2,
+            5,
+            14,
+            3,
+            1,
+            4,
+            8,
+            7,
+            15,
+            6
+          ],
+          "recall": 0.75,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 3,
+          "language": "uk",
+          "query": "Якого кольору було світло маяка Лумен у 1922 році?",
+          "relevant": [
+            "lh1",
+            "lh2",
+            "lh3",
+            "lh4"
+          ],
+          "returned_document_ordinals": [
+            3,
+            8,
+            10,
+            15,
+            2,
+            4,
+            1,
+            14,
+            16,
+            5,
+            13
+          ],
+          "recall": 0.5,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 4,
+          "language": "en",
+          "query": "What was the backup generator's power at Lumen Harbor in 1936?",
+          "relevant": [
+            "lh1",
+            "lh2",
+            "lh3",
+            "lh4"
+          ],
+          "returned_document_ordinals": [
+            4,
+            5,
+            16,
+            3,
+            1,
+            2,
+            8,
+            6
+          ],
+          "recall": 0.75,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 5,
+          "language": "sk",
+          "query": "Kto bol autorom stavebného plánu majáka v prístave Lumen?",
+          "relevant": [
+            "lh1",
+            "lh2",
+            "lh3",
+            "lh4"
+          ],
+          "returned_document_ordinals": [
+            3,
+            5,
+            13,
+            10,
+            1,
+            2,
+            4,
+            8
+          ],
+          "recall": 0.5,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 6,
+          "language": "sk",
+          "query": "Koľko drevených tkáčskych stavov mala továreň Tarin v roku 1848?",
+          "relevant": [
+            "tm1",
+            "tm2",
+            "tm3",
+            "tm4"
+          ],
+          "returned_document_ordinals": [
+            5,
+            9,
+            2,
+            6,
+            7,
+            8,
+            10,
+            12,
+            1,
+            3,
+            4
+          ],
+          "recall": 0.75,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 7,
+          "language": "uk",
+          "query": "Яка потужність парового двигуна фабрики Тарін у 1871 році?",
+          "relevant": [
+            "tm1",
+            "tm2",
+            "tm3",
+            "tm4"
+          ],
+          "returned_document_ordinals": [
+            6,
+            1,
+            13,
+            10,
+            4,
+            7,
+            8,
+            5,
+            2,
+            3
+          ],
+          "recall": 0.25,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 8,
+          "language": "en",
+          "query": "What dye is listed for the Tarin textile mill in 1890?",
+          "relevant": [
+            "tm1",
+            "tm2",
+            "tm3",
+            "tm4"
+          ],
+          "returned_document_ordinals": [
+            7,
+            10,
+            3,
+            5,
+            8,
+            6,
+            12,
+            9,
+            1,
+            2
+          ],
+          "recall": 0.75,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 9,
+          "language": "sk",
+          "query": "Koľko elektrických lámp bolo v pradiarni Tarin pri kontrole v roku 1915?",
+          "relevant": [
+            "tm1",
+            "tm2",
+            "tm3",
+            "tm4"
+          ],
+          "returned_document_ordinals": [
+            8,
+            3,
+            13,
+            10,
+            2,
+            1,
+            4,
+            6,
+            5,
+            16,
+            14,
+            7,
+            15,
+            12
+          ],
+          "recall": 0.25,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 10,
+          "language": "uk",
+          "query": "Якою була тижнева зарплата ткаля на фабриці Тарін?",
+          "relevant": [
+            "tm1",
+            "tm2",
+            "tm3",
+            "tm4"
+          ],
+          "returned_document_ordinals": [
+            7,
+            6,
+            5
+          ],
+          "recall": 0.75,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 11,
+          "language": "uk",
+          "query": "Скільки аркушів із папоротями було в гербарії Сова 1862 року?",
+          "relevant": [
+            "sh1",
+            "sh2",
+            "sh3",
+            "sh4"
+          ],
+          "returned_document_ordinals": [
+            10,
+            13,
+            6,
+            2,
+            9,
+            12,
+            11,
+            5,
+            7,
+            3
+          ],
+          "recall": 0.5,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 12,
+          "language": "en",
+          "query": "What colour of ink was used for Sova herbarium labels in 1883?",
+          "relevant": [
+            "sh1",
+            "sh2",
+            "sh3",
+            "sh4"
+          ],
+          "returned_document_ordinals": [
+            10,
+            7,
+            13,
+            3,
+            9,
+            12,
+            11,
+            8,
+            5
+          ],
+          "recall": 0.5,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 13,
+          "language": "sk",
+          "query": "Koľko lisovaných vysokohorských kvetov uvádza katalóg herbára Sova z roku 1911?",
+          "relevant": [
+            "sh1",
+            "sh2",
+            "sh3",
+            "sh4"
+          ],
+          "returned_document_ordinals": [
+            11,
+            13,
+            7,
+            9,
+            10,
+            12,
+            15,
+            5
+          ],
+          "recall": 0.75,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 14,
+          "language": "uk",
+          "query": "Скільки шухляд мала нова металева шафа гербарію Сова 1930 року?",
+          "relevant": [
+            "sh1",
+            "sh2",
+            "sh3",
+            "sh4"
+          ],
+          "returned_document_ordinals": [
+            12,
+            5,
+            3,
+            13,
+            10,
+            9,
+            7,
+            11,
+            6,
+            2,
+            8,
+            16,
+            15,
+            1,
+            4
+          ],
+          "recall": 0.5,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 16,
+          "language": "en",
+          "query": "What was the diameter of the objective at Vela observatory in 1875?",
+          "relevant": [
+            "vo1",
+            "vo2",
+            "vo3",
+            "vo4"
+          ],
+          "returned_document_ordinals": [
+            13,
+            10,
+            4,
+            6,
+            14,
+            16,
+            15,
+            9,
+            11,
+            2
+          ],
+          "recall": 0.5,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 17,
+          "language": "sk",
+          "query": "Aký priemer otvoru ďalekohľadu mala hvezdáreň Vela v roku 1902?",
+          "relevant": [
+            "vo1",
+            "vo2",
+            "vo3",
+            "vo4"
+          ],
+          "returned_document_ordinals": [
+            14,
+            2,
+            11,
+            8,
+            15,
+            13,
+            16,
+            12,
+            3,
+            10,
+            9,
+            4,
+            1
+          ],
+          "recall": 0.5,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 18,
+          "language": "uk",
+          "query": "Яка ширина фотопластинки обсерваторії Вела у 1927 році?",
+          "relevant": [
+            "vo1",
+            "vo2",
+            "vo3",
+            "vo4"
+          ],
+          "returned_document_ordinals": [
+            15,
+            2,
+            10,
+            8,
+            13,
+            16,
+            14,
+            3,
+            12,
+            4,
+            5,
+            11,
+            9
+          ],
+          "recall": 0.5,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 19,
+          "language": "en",
+          "query": "How long was the antenna wire in the Vela observatory report of 1941?",
+          "relevant": [
+            "vo1",
+            "vo2",
+            "vo3",
+            "vo4"
+          ],
+          "returned_document_ordinals": [
+            16,
+            3,
+            8,
+            10,
+            14,
+            13,
+            15,
+            2,
+            4,
+            1,
+            5,
+            12,
+            9,
+            7
+          ],
+          "recall": 0.5,
+          "query_admitted": true
+        },
+        {
+          "ordinal": 20,
+          "language": "sk",
+          "query": "Aká bola zemepisná šírka hvezdárne Vela?",
+          "relevant": [
+            "vo1",
+            "vo2",
+            "vo3",
+            "vo4"
+          ],
+          "returned_document_ordinals": [
+            15,
+            10,
+            3,
+            13,
+            14,
+            16,
+            9,
+            11
+          ],
+          "recall": 0.75,
+          "query_admitted": true
+        }
+      ],
+      "resources": {
+        "fixture": "frozen-edition-topic",
+        "elapsed_seconds": 21.337178900000026,
+        "process_peak_rss_bytes": 2063896576,
+        "peak_rss_method": "GetProcessMemoryInfo(PROCESS_MEMORY_COUNTERS).PeakWorkingSetSize; bytes",
+        "rss_scope": "whole current inference process high-water mark, including model load",
+        "metric_audit": "MATCH",
+        "qualification": "NOT_DECIDED",
+        "qualification_script_sha256": "0d18c70766f5783297cd5d97cd0ae9b80c885e3a08a81004caf388e71cb31c6f",
+        "rss_helper_sha256": "c842c46f01e116a65f956f70381c4d73aaeabb2babc7903bda10e48f29c2c42c"
+      }
+    }
+  ]
+}

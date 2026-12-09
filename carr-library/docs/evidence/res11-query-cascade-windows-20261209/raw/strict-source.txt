@@ -1,0 +1,186 @@
+RUN: required suite: tests/search/test_query_cascade_qualification.py
+RUN: required suite: tests/search/test_query_relevance_cascade_diagnostic.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-query-cascade-venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/search/test_query_relevance_cascade_diagnostic.py::test_one_complete_passing_pair_preserves_all_original_ordered_keys PASSED [ 11%]
+tests/search/test_query_relevance_cascade_diagnostic.py::test_no_admitted_pair_rejects_the_whole_model_query PASSED [ 22%]
+tests/search/test_query_relevance_cascade_diagnostic.py::test_minilm_empty_scope_cannot_run_or_promote_reranker_candidates PASSED [ 33%]
+tests/search/test_query_relevance_cascade_diagnostic.py::test_invalid_or_incomplete_witness_never_admits_query[values0] PASSED [ 44%]
+tests/search/test_query_relevance_cascade_diagnostic.py::test_invalid_or_incomplete_witness_never_admits_query[values1] PASSED [ 55%]
+tests/search/test_query_relevance_cascade_diagnostic.py::test_invalid_or_incomplete_witness_never_admits_query[values2] PASSED [ 66%]
+tests/search/test_query_relevance_cascade_diagnostic.py::test_invalid_or_incomplete_witness_never_admits_query[values3] PASSED [ 77%]
+tests/search/test_query_relevance_cascade_diagnostic.py::test_stop_after_passing_pair_still_cancels_the_query PASSED [ 88%]
+tests/search/test_query_relevance_cascade_diagnostic.py::test_candidate_bound_checked_before_any_gate_inference PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-oqs2agy3\junit.xml -
+============================= slowest 5 durations =============================
+0.00s setup    tests/search/test_query_relevance_cascade_diagnostic.py::test_one_complete_passing_pair_preserves_all_original_ordered_keys
+0.00s call     tests/search/test_query_relevance_cascade_diagnostic.py::test_candidate_bound_checked_before_any_gate_inference
+0.00s setup    tests/search/test_query_relevance_cascade_diagnostic.py::test_invalid_or_incomplete_witness_never_admits_query[values0]
+0.00s setup    tests/search/test_query_relevance_cascade_diagnostic.py::test_invalid_or_incomplete_witness_never_admits_query[values1]
+0.00s setup    tests/search/test_query_relevance_cascade_diagnostic.py::test_invalid_or_incomplete_witness_never_admits_query[values2]
+============================== 9 passed in 0.24s ==============================
+PASS: tests/search/test_query_relevance_cascade_diagnostic.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.98
+RUN: required suite: tests/search/test_retrieval_cascade_diagnostic.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-query-cascade-venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/search/test_query_cascade_qualification.py::test_unknown_fixture_cannot_reach_model PASSED [ 16%]
+tests/search/test_query_cascade_qualification.py::test_runtime_change_rejected_before_model PASSED [ 33%]
+tests/search/test_query_cascade_qualification.py::test_changed_execution_identity_cannot_publish_qualified_receipt[source] PASSED [ 50%]
+tests/search/test_query_cascade_qualification.py::test_changed_execution_identity_cannot_publish_qualified_receipt[runner] PASSED [ 66%]
+tests/search/test_query_cascade_qualification.py::test_changed_execution_identity_cannot_publish_qualified_receipt[profile] PASSED [ 83%]
+tests/search/test_query_cascade_qualification.py::test_changed_execution_identity_cannot_publish_qualified_receipt[runtime] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-1039jpz4\junit.xml -
+============================= slowest 5 durations =============================
+0.00s setup    tests/search/test_query_cascade_qualification.py::test_unknown_fixture_cannot_reach_model
+0.00s call     tests/search/test_query_cascade_qualification.py::test_runtime_change_rejected_before_model
+0.00s call     tests/search/test_query_cascade_qualification.py::test_changed_execution_identity_cannot_publish_qualified_receipt[source]
+0.00s setup    tests/search/test_query_cascade_qualification.py::test_runtime_change_rejected_before_model
+0.00s call     tests/search/test_query_cascade_qualification.py::test_changed_execution_identity_cannot_publish_qualified_receipt[runner]
+============================== 6 passed in 0.31s ==============================
+PASS: tests/search/test_query_cascade_qualification.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.06
+RUN: required suite: tests/search/test_retrieval_evaluation.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-query-cascade-venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/search/test_retrieval_cascade_diagnostic.py::test_fixed_gate_cannot_promote_a_minilm_rejected_source PASSED [  7%]
+tests/search/test_retrieval_cascade_diagnostic.py::test_empty_minilm_admission_cannot_run_or_admit_a_pair PASSED [ 15%]
+tests/search/test_retrieval_cascade_diagnostic.py::test_incomplete_or_invalid_scores_never_publish_partial_results[scores0] PASSED [ 23%]
+tests/search/test_retrieval_cascade_diagnostic.py::test_incomplete_or_invalid_scores_never_publish_partial_results[scores1] PASSED [ 30%]
+tests/search/test_retrieval_cascade_diagnostic.py::test_incomplete_or_invalid_scores_never_publish_partial_results[scores2] PASSED [ 38%]
+tests/search/test_retrieval_cascade_diagnostic.py::test_incomplete_or_invalid_scores_never_publish_partial_results[scores3] PASSED [ 46%]
+tests/search/test_retrieval_cascade_diagnostic.py::test_incomplete_or_invalid_scores_never_publish_partial_results[scores4] PASSED [ 53%]
+tests/search/test_retrieval_cascade_diagnostic.py::test_stop_after_native_inference_does_not_publish_success PASSED [ 61%]
+tests/search/test_retrieval_cascade_diagnostic.py::test_pair_limit_includes_both_query_and_document PASSED [ 69%]
+tests/search/test_retrieval_cascade_diagnostic.py::test_same_length_changed_tokens_are_not_accepted PASSED [ 76%]
+tests/search/test_retrieval_cascade_diagnostic.py::test_noncontiguous_mask_cannot_hide_a_runtime_token PASSED [ 84%]
+tests/search/test_retrieval_cascade_diagnostic.py::test_unexpected_bundle_inventory_fails_before_runtime_load PASSED [ 92%]
+tests/search/test_retrieval_cascade_diagnostic.py::test_publisher_hashes_cannot_be_substituted_by_local_files PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-iwzi4al3\junit.xml -
+============================= slowest 5 durations =============================
+0.02s call     tests/search/test_retrieval_cascade_diagnostic.py::test_unexpected_bundle_inventory_fails_before_runtime_load
+0.01s call     tests/search/test_retrieval_cascade_diagnostic.py::test_publisher_hashes_cannot_be_substituted_by_local_files
+0.00s setup    tests/search/test_retrieval_cascade_diagnostic.py::test_publisher_hashes_cannot_be_substituted_by_local_files
+0.00s setup    tests/search/test_retrieval_cascade_diagnostic.py::test_unexpected_bundle_inventory_fails_before_runtime_load
+0.00s setup    tests/search/test_retrieval_cascade_diagnostic.py::test_fixed_gate_cannot_promote_a_minilm_rejected_source
+============================= 13 passed in 0.22s ==============================
+PASS: tests/search/test_retrieval_cascade_diagnostic.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.84
+RUN: required suite: tests/search/test_thematic_semantic_windows.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-query-cascade-venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 24 items
+
+tests/search/test_thematic_semantic_windows.py::test_exact_partition_and_tail[railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway TAIL] PASSED [  4%]
+tests/search/test_thematic_semantic_windows.py::test_exact_partition_and_tail[\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u043e\u0441\u0442\u0430\u043d\u043d\u044f \u0447\u0430\u0441\u0442\u0438\u043d\u0430] PASSED [  8%]
+tests/search/test_thematic_semantic_windows.py::test_exact_partition_and_tail[\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u4e2d\u6587\u3002\u672b\u5c3e] PASSED [ 12%]
+tests/search/test_thematic_semantic_windows.py::test_exact_partition_and_tail[\u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0646\u0647\u0627\u064a\u0629] PASSED [ 16%]
+tests/search/test_thematic_semantic_windows.py::test_exact_partition_and_tail[Cafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tkoniec] PASSED [ 20%]
+tests/search/test_thematic_semantic_windows.py::test_exact_partition_and_tail[  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ] PASSED [ 25%]
+tests/search/test_thematic_semantic_windows.py::test_exact_partition_and_tail[  \t\n] PASSED [ 29%]
+tests/search/test_thematic_semantic_windows.py::test_special_tokens_count PASSED [ 33%]
+tests/search/test_thematic_semantic_windows.py::test_enabled_truncation_rejected PASSED [ 37%]
+tests/search/test_thematic_semantic_windows.py::test_window_budget_rejected PASSED [ 41%]
+tests/search/test_thematic_semantic_windows.py::test_bad_offsets_rejected PASSED [ 45%]
+tests/search/test_thematic_semantic_windows.py::test_unsplittable_rejected PASSED [ 50%]
+tests/search/test_thematic_semantic_windows.py::test_cancelled_before_encoding PASSED [ 54%]
+tests/search/test_thematic_semantic_windows.py::test_real_hybrid_handoff_with_synthetic_ranker PASSED [ 58%]
+tests/search/test_thematic_semantic_windows.py::test_foreign_scope_before_encoding PASSED [ 62%]
+tests/search/test_thematic_semantic_windows.py::test_overlong_query_before_ranking PASSED [ 66%]
+tests/search/test_thematic_semantic_windows.py::test_question_corroboration_only_reranks_model_admitted_pages PASSED [ 70%]
+tests/search/test_thematic_semantic_windows.py::test_partial_question_without_model_admission_does_not_expand_results PASSED [ 75%]
+tests/search/test_thematic_semantic_windows.py::test_question_corroboration_does_not_exclude_cross_language_results PASSED [ 79%]
+tests/search/test_thematic_semantic_windows.py::test_noneligible_query_does_not_reindex_admitted_pages[railway] PASSED [ 83%]
+tests/search/test_thematic_semantic_windows.py::test_noneligible_query_does_not_reindex_admitted_pages[What railway did not open?] PASSED [ 87%]
+tests/search/test_thematic_semantic_windows.py::test_noneligible_query_does_not_reindex_admitted_pages[What color?] PASSED [ 91%]
+tests/search/test_thematic_semantic_windows.py::test_question_corroboration_requires_exact_returned_window[False] PASSED [ 95%]
+tests/search/test_thematic_semantic_windows.py::test_question_corroboration_requires_exact_returned_window[True] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-idg25lit\junit.xml -
+============================= slowest 5 durations =============================
+0.05s call     tests/search/test_thematic_semantic_windows.py::test_real_hybrid_handoff_with_synthetic_ranker
+0.01s call     tests/search/test_thematic_semantic_windows.py::test_exact_partition_and_tail[Cafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tCafe\u0301.\n\tkoniec]
+0.01s call     tests/search/test_thematic_semantic_windows.py::test_exact_partition_and_tail[railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway railway TAIL]
+0.00s call     tests/search/test_thematic_semantic_windows.py::test_exact_partition_and_tail[\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u0416\u043e\u0441\u0442\u0430\u043d\u043d\u044f \u0447\u0430\u0441\u0442\u0438\u043d\u0430]
+0.00s call     tests/search/test_thematic_semantic_windows.py::test_exact_partition_and_tail[\u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0639\u0631\u0628\u064a \u0646\u0647\u0627\u064a\u0629]
+============================= 24 passed in 0.21s ==============================
+PASS: tests/search/test_thematic_semantic_windows.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.78
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-query-cascade-venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 43 items
+
+tests/search/test_retrieval_evaluation.py::test_valid_fixture PASSED     [  2%]
+tests/search/test_retrieval_evaluation.py::test_invalid_gold[duplicate_id] PASSED [  4%]
+tests/search/test_retrieval_evaluation.py::test_invalid_gold[duplicate_text] PASSED [  6%]
+tests/search/test_retrieval_evaluation.py::test_invalid_gold[unknown_relevance] PASSED [  9%]
+tests/search/test_retrieval_evaluation.py::test_invalid_gold[duplicate_relevance] PASSED [ 11%]
+tests/search/test_retrieval_evaluation.py::test_invalid_gold[no_negative] PASSED [ 13%]
+tests/search/test_retrieval_evaluation.py::test_invalid_gold[no_positive] PASSED [ 16%]
+tests/search/test_retrieval_evaluation.py::test_invalid_gold[multiline] PASSED [ 18%]
+tests/search/test_retrieval_evaluation.py::test_fixture_bound_and_duplicate_keys[duplicate-json-key] PASSED [ 20%]
+tests/search/test_retrieval_evaluation.py::test_fixture_bound_and_duplicate_keys[oversized-fixture] PASSED [ 23%]
+tests/search/test_retrieval_evaluation.py::test_duplicate_windows_do_not_inflate_score PASSED [ 25%]
+tests/search/test_retrieval_evaluation.py::test_miss_and_negative_queries PASSED [ 27%]
+tests/search/test_retrieval_evaluation.py::test_aggregation_separates_negatives PASSED [ 30%]
+tests/search/test_retrieval_evaluation.py::test_exact_query_cannot_repeat[uk-relevant0] PASSED [ 32%]
+tests/search/test_retrieval_evaluation.py::test_exact_query_cannot_repeat[uk-relevant1] PASSED [ 34%]
+tests/search/test_retrieval_evaluation.py::test_exact_query_cannot_repeat[en-relevant2] PASSED [ 37%]
+tests/search/test_retrieval_evaluation.py::test_exact_query_cannot_repeat[en-relevant3] PASSED [ 39%]
+tests/search/test_retrieval_evaluation.py::test_exact_query_cannot_repeat[UK-relevant4] PASSED [ 41%]
+tests/search/test_retrieval_evaluation.py::test_distinct_multilingual_queries_keep_labels PASSED [ 44%]
+tests/search/test_retrieval_evaluation.py::test_independent_smoke_fixture_identity_and_schema PASSED [ 46%]
+tests/search/test_retrieval_evaluation.py::test_evaluation_rejects_empty_production_concepts_before_inference[!!!] PASSED [ 48%]
+tests/search/test_retrieval_evaluation.py::test_evaluation_rejects_empty_production_concepts_before_inference[\u2026] PASSED [ 51%]
+tests/search/test_retrieval_evaluation.py::test_evaluation_rejects_empty_production_concepts_before_inference[---] PASSED [ 53%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_keeps_distinct_edition_ids_and_shared_work PASSED [ 55%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_rejects_malformed_metadata[work-] PASSED [ 58%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_rejects_malformed_metadata[work-../history] PASSED [ 60%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_rejects_malformed_metadata[work-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED [ 62%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_rejects_malformed_metadata[work-True] PASSED [ 65%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_rejects_malformed_metadata[work-value4] PASSED [ 67%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_rejects_malformed_metadata[edition-] PASSED [ 69%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_rejects_malformed_metadata[edition- 1901] PASSED [ 72%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_rejects_malformed_metadata[edition-1901\n1921] PASSED [ 74%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_rejects_malformed_metadata[edition-1901] PASSED [ 76%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_rejects_malformed_metadata[edition-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED [ 79%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_requires_explicit_metadata[work] PASSED [ 81%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_requires_explicit_metadata[edition] PASSED [ 83%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_does_not_infer_work_from_title_or_edition_label PASSED [ 86%]
+tests/search/test_retrieval_evaluation.py::test_legacy_gold_has_no_inferred_groups PASSED [ 88%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_actual_thematic_import_and_citation_roundtrip[1921] PASSED [ 90%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_actual_thematic_import_and_citation_roundtrip[1901] PASSED [ 93%]
+tests/search/test_retrieval_evaluation.py::test_grouped_gold_actual_thematic_import_and_citation_roundtrip[None] PASSED [ 95%]
+tests/search/test_retrieval_evaluation.py::test_grouped_holdout_labels_share_originals_but_distinguish_answer_support PASSED [ 97%]
+tests/search/test_retrieval_evaluation.py::test_grouped_receipt_attests_work_layout_and_rejects_changed_axes PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-rdbe30z9\junit.xml -
+============================= slowest 5 durations =============================
+0.89s call     tests/search/test_retrieval_evaluation.py::test_grouped_gold_actual_thematic_import_and_citation_roundtrip[1921]
+0.54s call     tests/search/test_retrieval_evaluation.py::test_grouped_receipt_attests_work_layout_and_rejects_changed_axes
+0.53s call     tests/search/test_retrieval_evaluation.py::test_grouped_gold_actual_thematic_import_and_citation_roundtrip[1901]
+0.52s call     tests/search/test_retrieval_evaluation.py::test_grouped_gold_actual_thematic_import_and_citation_roundtrip[None]
+0.03s call     tests/search/test_retrieval_evaluation.py::test_evaluation_rejects_empty_production_concepts_before_inference[!!!]
+============================= 43 passed in 2.76s ==============================
+PASS: tests/search/test_retrieval_evaluation.py: junit_passed=43, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.33
+Required suites complete: 5; passed=5; failed=0
