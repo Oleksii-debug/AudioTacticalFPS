@@ -73,7 +73,8 @@ def formats(rows, metadata):
         for i, row in enumerate(rows, 1)) + '\n'
     return {'txt': text.encode('utf-8'), 'srt': subtitles(',').encode('utf-8'),
             'vtt': ('WEBVTT\n\n' + subtitles('.')).encode('utf-8'),
-            'json': canonical({'segments': rows, 'public_model_inference': metadata}) + b'\n'}
+            'json': canonical({'segments': rows, 'text': text.rstrip('\n'),
+                'duration': metadata['duration'], 'public_model_inference': metadata}) + b'\n'}
 
 
 def verify_input(row):
@@ -142,7 +143,7 @@ def run(job):
         metadata = {'engine': 'faster-whisper', 'version': versions['faster-whisper'],
                     'model_revision': manifest['revision'], 'model_sha256': model_identity,
                     'input_sha256': row['sha256'], 'language': info.language,
-                    'duration': info.duration, 'source': 'generated-public-Piper-audio',
+                    'duration': info.duration, 'source': 'verified-retained-public-audio',
                     'private_supplied_worker': 'NOT_RUN'}
         for kind, data in formats(rows, metadata).items():
             name = f'transcript-{index + 1:04}.{kind}'
