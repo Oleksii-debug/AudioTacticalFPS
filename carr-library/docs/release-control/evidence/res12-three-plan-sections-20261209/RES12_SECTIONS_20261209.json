@@ -1,0 +1,153 @@
+{
+  "schema": "res12-sequential-section-acceptance/1",
+  "reviewed_utc": "2026-12-09T21:54:59Z",
+  "requested_goal": "Three original plans fully DONE, with each required section accepted in sequence.",
+  "goal_status": "IN_PROGRESS",
+  "elected_release_candidate": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+  "observed_receiver_sha": "54e6d3ab3e253afae12063f768c1f546d968acae",
+  "new_full_plans_done": 0,
+  "already_completed_original_plans": [
+    7
+  ],
+  "new_ceu_done": [],
+  "postimages_verified": {
+    ".github/workflows/res04-receiver-book-modal-authority.yml": "6ce085f2b9d08e3994403e83273589608056d905",
+    "carr-library/src/carr_library/audio/book_plan.py": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+    "carr-library/src/carr_library/audio/book_store.py": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+    "carr-library/src/carr_library/ui/audio_markers.py": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+    "carr-library/src/carr_library/ui/audio_publication.py": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+    "carr-library/tests/audio/test_res03_book_split_linear.py": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20",
+    "carr-library/tests/audio/test_res03_book_store_cancel.py": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70",
+    "carr-library/tests/test_res13_publication_dialog.py": "17914cd052f88e25ceba26436f296be042979d48",
+    "carr-library/tests/ui/test_res13_marker_publication.py": "fb82b995357181913267f62e4d96193f4c2d19d1",
+    "carr-library/tests/audio/test_res05_generated_cue_scene.py": "268c52261fcf34de2e2315db77dd17d7bd3528fc",
+    ".github/workflows/res05-receiver-cue-scenes.yml": "7c8cfb6b1dd6e3eac9185d71b2e6963cd9bbfa90",
+    "carr-library/src/carr_library/ui/assistant_dialog.py": "93b053c2bf92cea17e5d4d73e0d5f088598d1afb",
+    "carr-library/tests/assistant/test_res06_proposal_modal_ownership.py": "210311461fa724020fb3efe376efecfb90f7adee",
+    "carr-library/tests/loopback/test_res09_context_gateway.py": "5f93d499fa820040a6067e2e8b6b25304fc91be3",
+    ".github/workflows/res12-schema12-protected-merge.yml": "6df57fc8f62717e9dfe20fb299286f0cd45388da",
+    "carr-library/src/carr_library/assistant/translation_state.py": "ce505287a8d57ad8b54c5091c341ee45b7817e1d",
+    "carr-library/tests/assistant/test_translation.py": "5106b7ac470e75ebea3f632efaedb1dfeb642484"
+  },
+  "sections": [
+    {
+      "order": 1,
+      "plan": 7,
+      "direction": "D15-B",
+      "scope": "Schema12 protected snapshot and non-destructive same-input merge",
+      "status": "DONE",
+      "tested_sha": "444fb9b66fefa033e3b133dbb981bfa13aec494a",
+      "integrated_sha": "4e440fcfeb4b5beeb78052e7c72ca3856aab9607",
+      "primary_receipt": "schema12-accepted.json",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3738#issuecomment-7566913949",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48407859915",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48407859915/job/148674995457",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48407859915/job/148674996092"
+      ]
+    },
+    {
+      "order": 2,
+      "plan": 2,
+      "direction": "D03/D04",
+      "scope": "Book literal geometry, bounded Stop and Studio modal ownership",
+      "status": "DONE",
+      "tested_sha": "a6ec7181780cc489ab84cf5c359cc2e269e43ab7",
+      "integrated_sha": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+      "primary_receipt": "plan2-ready.json",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3734",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48406877667"
+      ]
+    },
+    {
+      "order": 3,
+      "plan": 3,
+      "direction": "D05-C",
+      "scope": "Procedural generated cues, exact scene/stem pan and selective cache invalidation",
+      "status": "DONE",
+      "tested_sha": "8f8d66c5b76fad96dc0e73e3d73b762746f72b05",
+      "integrated_sha": "08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1",
+      "primary_receipt": "plan3-ready.json",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3740",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408272333",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408272333/job/148676465030",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408272333/job/148676465940"
+      ]
+    },
+    {
+      "order": 4,
+      "plan": 3,
+      "direction": "D06-C",
+      "scope": "Draft settings belong to exact reviewed proposal; stale modal cannot replace current approval or focus",
+      "status": "DONE",
+      "tested_sha": "cd6963c5f26923b6273a8d1849c017cfb17a4829",
+      "integrated_sha": "bfb0d137b8216c0b10f02b008afe234ab0776949",
+      "primary_receipt": "plan3-ready.json",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3741",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534376",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534376/job/148677411295",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534376/job/148677412132",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534356",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534356/job/148677410388",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534356/job/148677411243"
+      ]
+    },
+    {
+      "order": 5,
+      "plan": 7,
+      "direction": "D15/D17-B",
+      "scope": "Historical canonical Qwen schema6/7 checkpoint identity, strict provider/model disambiguation",
+      "status": "DONE",
+      "tested_sha": "acba9cd6ca27f87cc40ef9939b9365be1663efe4",
+      "integrated_sha": "54e6d3ab3e253afae12063f768c1f546d968acae",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3742#issuecomment-7567019369",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408716662"
+      ],
+      "source_cases_per_os": 694,
+      "source_subtests_per_os": 94,
+      "windows_native_vault_cases": 29,
+      "windows_native_profile_scenarios": 8,
+      "actual_nvda_for_this_scope": "NOT_RUN",
+      "other_native_director_run": "48408716608 FAIL; separate diagnosis required, not implied PASS"
+    }
+  ],
+  "original_plan_status": {
+    "7": {
+      "status": "DONE",
+      "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+      "new_done": false,
+      "remaining": []
+    },
+    "2": {
+      "status": "BLOCKED",
+      "remaining": [
+        "D04-B actual physical microphone/output/monitoring with frame/level evidence",
+        "D04-C common Windows/NVDA full recording/edit/mix/reopen and independent listening"
+      ]
+    },
+    "3": {
+      "status": "BLOCKED",
+      "remaining": [
+        "D05-B actual multihour neural generation on authorized persistent local runtime",
+        "D05-C/D06-C independent acoustic listening, actual physical keyboard/operator, exact rights and common-candidate acceptance"
+      ]
+    }
+  },
+  "compatibility": {
+    "ancestor": "c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a",
+    "observed_intermediate": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+    "reviewed_changes": "Before schema7 fix: exactly15 paths from five runtime files (book_plan, book_store, assistant_dialog, audio_markers, audio_publication), seven test files and three branch-only workflows. Schema7 fix adds translation_state and its existing regression module. All17 exact postimages independently read back on the final receiver. No whole-release candidate election implied.",
+    "schema12_effect": "Qwen6/7 discrimination does not change the explicit context/terminology schema12 branches, provider policy or protected backup/merge implementation.",
+    "book_director_effect": "Book plan/store and Studio marker/publication guard changes do not alter director settings closure or underlying cue renderer; exact scoped primary receipts retained."
+  },
+  "limitations": [
+    "Only section scopes above newly accepted. Full Plan2/3 are not DONE.",
+    "Elected956 and existing Plan7/two route acceptance are retained; successor shared release not promoted.",
+    "Source/native/injected-input evidence is not physical/manual/listening proof.",
+    "No final application build or installation; no paid/cloud inference."
+  ]
+}

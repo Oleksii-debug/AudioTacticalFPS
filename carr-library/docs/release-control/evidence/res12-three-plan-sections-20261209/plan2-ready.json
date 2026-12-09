@@ -1,0 +1,315 @@
+{
+  "schema": 1,
+  "scope": "Plan 2/4: exact #3734 bounded book review and Studio modal settlement",
+  "reviewer": "RES-12 independent Plan 2 readiness review",
+  "reviewed_utc": "2026-12-09T21:51:26Z",
+  "status": "DONE",
+  "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3734",
+  "candidate_sha": "a6ec7181780cc489ab84cf5c359cc2e269e43ab7",
+  "base_sha": "4c343a11c6f58a41ec6dd8eda68230e550b5abba",
+  "observed_receiver_sha": "c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a",
+  "source_tree": "ed38a0adfc4f7570f567f91f5f9aad2c148b3abe",
+  "test_tree": "82c4292d09c59169a8fdf38525590223fb1fb0b8",
+  "verified_postimages": {
+    ".github/workflows/res04-receiver-book-modal-authority.yml": "6ce085f2b9d08e3994403e83273589608056d905",
+    "carr-library/src/carr_library/audio/book_plan.py": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+    "carr-library/src/carr_library/audio/book_store.py": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+    "carr-library/src/carr_library/ui/audio_markers.py": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+    "carr-library/src/carr_library/ui/audio_publication.py": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+    "carr-library/tests/audio/test_res03_book_split_linear.py": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20",
+    "carr-library/tests/audio/test_res03_book_store_cancel.py": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70",
+    "carr-library/tests/test_res13_publication_dialog.py": "17914cd052f88e25ceba26436f296be042979d48",
+    "carr-library/tests/ui/test_res13_marker_publication.py": "fb82b995357181913267f62e4d96193f4c2d19d1"
+  },
+  "runtime_review": [
+    "book_plan.py: CRLF atomic groups prevent treating one CRLF as a blank separator; mixed CR/LF preserved. A separate scanned cursor ensures whitespace spans are inspected only once, while original cursor preserves complete source geometry; MAX_BOUNDARIES/MAX_PARTS retained.",
+    "book_store.py: Stop/guard checked after inventory, retained identity load, retained durability acknowledgement, each size stat and before private publication. Existing identity, snapshot budget, guarded commit and rollback contracts retained.",
+    "audio_markers.py: queued callbacks require unsettled, modal AND shown form; initial setup may populate before modal. Explicit cancellation during current checks cannot mutate a hidden MSW dialog or steal focus.",
+    "audio_publication.py: owned setup inside try/finally, late ready/confirm and exception callbacks inert after hidden/cancelled MSW dialog; exact metadata validation, localized labels and normal publication semantics retained."
+  ],
+  "primary_run": {
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48406877667",
+    "head_sha": "a6ec7181780cc489ab84cf5c359cc2e269e43ab7",
+    "event": "push",
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 148671457774,
+        "os": "windows-2022",
+        "passed": 277,
+        "failed": 0,
+        "skipped_tests": 0,
+        "required_suites": 7,
+        "complete_suites": 7
+      },
+      {
+        "id": 148671458477,
+        "os": "ubuntu-24.04",
+        "passed": 277,
+        "failed": 0,
+        "skipped_tests": 0,
+        "required_suites": 7,
+        "complete_suites": 7
+      }
+    ],
+    "suite_counts": {
+      "tests/audio/test_res03_book_split_linear.py": 15,
+      "tests/audio/test_res03_book_store_cancel.py": 32,
+      "tests/audio/test_book_plans.py": 16,
+      "tests/audio/test_book_batch.py": 33,
+      "tests/ui/test_res13_marker_publication.py": 141,
+      "tests/test_res13_publication_dialog.py": 34,
+      "tests/ui/test_audio_publication.py": 6
+    }
+  },
+  "artifacts": [
+    {
+      "id": 16337140307,
+      "bytes": 13376,
+      "sha256": "97b41a802c6ae82c5e390c2f862226b1e5442d5be4c233db9644e59b566d9aa0",
+      "independent_download_hash_verified": true
+    },
+    {
+      "id": 16336548631,
+      "bytes": 9304,
+      "sha256": "1cbf270cd8d63b6e1fdda353ecda87cd7157a65471cfe9a2803c1d7544bb35ea",
+      "independent_download_hash_verified": true
+    }
+  ],
+  "compatibility": {
+    "base": "4c343a11c6f58a41ec6dd8eda68230e550b5abba",
+    "head": "c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a",
+    "ahead_by": 28,
+    "behind_by": 0,
+    "complete_changed_paths": [
+      ".github/workflows/res02-receiver-appearance-picker.yml",
+      ".github/workflows/res07-receiver-reviewed-completion.yml",
+      "carr-library/packaging/hymt3-setup/context-v1/resonance_hymt3_bridge.py",
+      "carr-library/packaging/hymt3-setup/context-v1/resonance_hymt3_protocol.py",
+      "carr-library/packaging/setup_local_translation.py",
+      "carr-library/src/carr_library/assistant/translation.py",
+      "carr-library/src/carr_library/assistant/translation_state.py",
+      "carr-library/src/carr_library/providers.py",
+      "carr-library/src/carr_library/transcription_exports.py",
+      "carr-library/src/carr_library/transcription_service.py",
+      "carr-library/src/carr_library/transcription_subtitles.py",
+      "carr-library/src/carr_library/translation_cli.py",
+      "carr-library/src/carr_library/ui/reader_appearance.py",
+      "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "carr-library/src/carr_library/ui/translation_dialog.py",
+      "carr-library/src/carr_library/ui/translation_labels.py",
+      "carr-library/src/carr_library/ui/translation_terminology.py",
+      "carr-library/tests/loopback/test_res09_context_gateway.py",
+      "carr-library/tests/packaging/test_local_translation_setup.py",
+      "carr-library/tests/test_transcription_exports.py",
+      "carr-library/tests/ui/test_reader_appearance.py",
+      "carr-library/tests/ui/test_transcription_dialog.py",
+      "carr-library/tests/ui/test_translation_advanced.py",
+      "carr-library/tests/ui/test_translation_structure.py"
+    ],
+    "patch_path_intersection": [],
+    "dependency_finding": "All 24 intervening changed paths are translation/terminology, transcription completion authority, reader appearance and corresponding workflows/tests. No book plan/store/batch, audio production/models/jobs/backup/publishing/DAISY, Studio marker/publication, reader capture/narration, dialog translator, library application/exclusive writer or seven qualified suite changes. This supports scoped source merge; no whole Plan 2 or new native/model/physical acceptance."
+  },
+  "preserved_failures": [
+    {
+      "run": 48395745400,
+      "head_sha": "42f1e2bcdafa9913d8b27ccf953d4f5d5d7d266b",
+      "per_os_passed": 264,
+      "per_os_failed": 13,
+      "reason": "Missing real FFmpeg admission in workflow; later one-file workflow amendment used pinned Windows archive identity and native verification plus actual Linux FFmpeg. Runtime/tests unchanged in correction."
+    }
+  ],
+  "limits": {
+    "nvda_speech": "NOT_RUN",
+    "human_listening": "NOT_RUN",
+    "physical_microphone_output": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "final_build_install": "NOT_RUN",
+    "original_plan_2": "BLOCKED",
+    "new_ceu_done": 0
+  },
+  "remaining": [
+    {
+      "id": "D04-B",
+      "requirement": "Authorized physical Windows recording/output/monitoring with actual frames and levels."
+    },
+    {
+      "id": "D04-C",
+      "requirement": "Common-candidate full keyboard/NVDA recording/edit/mix, reopen, Stop/Resume and independent listening/device quality."
+    }
+  ],
+  "next_action": "Preserve integrated #3734 exact scope DONE and old failures. D04-B/C remain BLOCKED pending existing physical device, complete keyboard/NVDA recording/mix and independent listening protocol. Do not rerun unchanged source or promote whole Plan 2.",
+  "physical_acceptance_packet": {
+    "status": "EXISTING_PROTOCOL_REUSED_NO_NEW_EXECUTION",
+    "d03_registry_status": "DONE: D03-A/B/C; shared candidate 95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+    "d04_registry_status": "D04-A DONE; D04-B and D04-C BLOCKED",
+    "nonhuman_remaining_found": "Only the already active #3734 bounded book/modal receiver amendment in this scoped review. Existing 110-module DSP/PCM/source evidence and historical complete local episode retained; no redundant qualification requested.",
+    "protocols": [
+      {
+        "path": "carr-library/docs/RECORDING.md",
+        "blob_sha": "72f2264a3a2027e3b5ad758e8f9d9f9bce18d769",
+        "scope": "Ordinary Audio menu recording workflow, explicit fresh input, Stop/Cancel, independent Studio use, retained original and inert restore."
+      },
+      {
+        "path": "carr-library/docs/RECORDING_CONTROLS.md",
+        "blob_sha": "2bc2cafd450016254f9d4f02aba7d7bae3f38413",
+        "scope": "Start/Pause/Resume, exact physical input identity, default-off explicitly selected monitoring output, actual frame joins and recorded measurements; synthetic/native fixtures do not prove physical output."
+      },
+      {
+        "path": "carr-library/docs/WASAPI_CAPTURE_ACCEPTANCE.md",
+        "blob_sha": "afeaec23267d08039d8632a7cc96cd46135e8e33",
+        "scope": "Existing exact endpoint loopback measurement adapter; owned process/candidate/NVDA binding still required. Mixed endpoint PCM alone never proves microphone, physical output or human intelligibility."
+      },
+      {
+        "path": "carr-library/docs/acceptance/RES13_MANUAL_ROUTES_20261203_UK.md",
+        "blob_sha": "5cdb944dd22005288ce8d916feb28115d0a53db9",
+        "scope": "Existing isolated Windows/NVDA/manual acceptance protocol; historical evidence retains its own executed source. Not an authorization for new final build/install."
+      }
+    ],
+    "missing_receipts": [
+      "Physical microphone recording and audible monitoring/output with actual device identity and measurements",
+      "Full shared-candidate keyboard/NVDA recording, editing, mix, Stop/Resume, save/reopen journey",
+      "Independent listening verdict for recorded/mixed output"
+    ],
+    "no_substitution": "Hosted synthetic FFmpeg/WinMM and WASAPI loopback, real eSpeak or native injected keys cannot be relabelled physical or human acceptance."
+  },
+  "integrated_candidate_sha": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+  "receiver_head_readback": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+  "scope_status": "DONE",
+  "whole_plan_status": "BLOCKED",
+  "merge_commit_sha": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+  "pr_merged_confirmed": true,
+  "postimage_readback": {
+    ".github/workflows/res04-receiver-book-modal-authority.yml": {
+      "expected": "6ce085f2b9d08e3994403e83273589608056d905",
+      "actual": "6ce085f2b9d08e3994403e83273589608056d905",
+      "match": true
+    },
+    "carr-library/src/carr_library/audio/book_plan.py": {
+      "expected": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+      "actual": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+      "match": true
+    },
+    "carr-library/src/carr_library/audio/book_store.py": {
+      "expected": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+      "actual": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+      "match": true
+    },
+    "carr-library/src/carr_library/ui/audio_markers.py": {
+      "expected": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+      "actual": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+      "match": true
+    },
+    "carr-library/src/carr_library/ui/audio_publication.py": {
+      "expected": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+      "actual": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+      "match": true
+    },
+    "carr-library/tests/audio/test_res03_book_split_linear.py": {
+      "expected": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20",
+      "actual": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20",
+      "match": true
+    },
+    "carr-library/tests/audio/test_res03_book_store_cancel.py": {
+      "expected": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70",
+      "actual": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70",
+      "match": true
+    },
+    "carr-library/tests/test_res13_publication_dialog.py": {
+      "expected": "17914cd052f88e25ceba26436f296be042979d48",
+      "actual": "17914cd052f88e25ceba26436f296be042979d48",
+      "match": true
+    },
+    "carr-library/tests/ui/test_res13_marker_publication.py": {
+      "expected": "fb82b995357181913267f62e4d96193f4c2d19d1",
+      "actual": "fb82b995357181913267f62e4d96193f4c2d19d1",
+      "match": true
+    }
+  },
+  "additional_carry": {
+    "from": "c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a",
+    "to": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+    "ahead_by": 11,
+    "behind_by": 0,
+    "files": [
+      ".github/workflows/res04-receiver-book-modal-authority.yml",
+      ".github/workflows/res05-receiver-cue-scenes.yml",
+      ".github/workflows/res12-schema12-protected-merge.yml",
+      "carr-library/src/carr_library/audio/book_plan.py",
+      "carr-library/src/carr_library/audio/book_store.py",
+      "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "carr-library/src/carr_library/ui/audio_markers.py",
+      "carr-library/src/carr_library/ui/audio_publication.py",
+      "carr-library/tests/assistant/test_res06_proposal_modal_ownership.py",
+      "carr-library/tests/audio/test_res03_book_split_linear.py",
+      "carr-library/tests/audio/test_res03_book_store_cancel.py",
+      "carr-library/tests/audio/test_res05_generated_cue_scene.py",
+      "carr-library/tests/loopback/test_res09_context_gateway.py",
+      "carr-library/tests/test_res13_publication_dialog.py",
+      "carr-library/tests/ui/test_res13_marker_publication.py"
+    ],
+    "prs": [
+      {
+        "number": 3738,
+        "scope": "Only two additive schema12 protected/merge test methods in loopback fixture plus branch-only workflow. No runtime, book dependency or tested book module changes."
+      },
+      {
+        "number": 3740,
+        "merge_sha": "08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1",
+        "paths": [
+          ".github/workflows/res05-receiver-cue-scenes.yml",
+          "carr-library/tests/audio/test_res05_generated_cue_scene.py"
+        ],
+        "review": "Both added files; no runtime change. Workflow runs only its isolated source branch, not receiver merge. Four generated cue scenes at two sample rates, quantitative stereo pan and selective asset replacement oracle exercise existing ordinary production. No impact on #3734 book/modal source postimages or required suites."
+      },
+      {
+        "number": 3741,
+        "merge_sha": "bfb0d137b8216c0b10f02b008afe234ab0776949",
+        "paths": [
+          "carr-library/src/carr_library/ui/assistant_dialog.py",
+          "carr-library/tests/assistant/test_res06_proposal_modal_ownership.py"
+        ],
+        "review": "Runtime diff confined to draft_settings closure: reject nested proposal settings, retain captured plan/job/results ownership, invalidate only owned failed review, release lock and conditionally restore focus. Does not change book plan/store/batch, audio production, marker/publication modules, persisted schemas or seven #3734 suites. Assistant UI acceptance remains that PR's independent scope; this carry does not claim combined native/human results."
+      }
+    ]
+  },
+  "test_to_merge_compare": {
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/a6ec7181780cc489ab84cf5c359cc2e269e43ab7...a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+    "ahead_by": 37,
+    "behind_by": 0,
+    "complete_changed_paths": [
+      ".github/workflows/res02-receiver-appearance-picker.yml",
+      ".github/workflows/res05-receiver-cue-scenes.yml",
+      ".github/workflows/res07-receiver-reviewed-completion.yml",
+      ".github/workflows/res12-schema12-protected-merge.yml",
+      "carr-library/packaging/hymt3-setup/context-v1/resonance_hymt3_bridge.py",
+      "carr-library/packaging/hymt3-setup/context-v1/resonance_hymt3_protocol.py",
+      "carr-library/packaging/setup_local_translation.py",
+      "carr-library/src/carr_library/assistant/translation.py",
+      "carr-library/src/carr_library/assistant/translation_state.py",
+      "carr-library/src/carr_library/providers.py",
+      "carr-library/src/carr_library/transcription_exports.py",
+      "carr-library/src/carr_library/transcription_service.py",
+      "carr-library/src/carr_library/transcription_subtitles.py",
+      "carr-library/src/carr_library/translation_cli.py",
+      "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "carr-library/src/carr_library/ui/reader_appearance.py",
+      "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "carr-library/src/carr_library/ui/translation_dialog.py",
+      "carr-library/src/carr_library/ui/translation_labels.py",
+      "carr-library/src/carr_library/ui/translation_terminology.py",
+      "carr-library/tests/assistant/test_res06_proposal_modal_ownership.py",
+      "carr-library/tests/audio/test_res05_generated_cue_scene.py",
+      "carr-library/tests/loopback/test_res09_context_gateway.py",
+      "carr-library/tests/packaging/test_local_translation_setup.py",
+      "carr-library/tests/test_transcription_exports.py",
+      "carr-library/tests/ui/test_reader_appearance.py",
+      "carr-library/tests/ui/test_transcription_dialog.py",
+      "carr-library/tests/ui/test_translation_advanced.py",
+      "carr-library/tests/ui/test_translation_structure.py"
+    ],
+    "own_postimage_paths_changed": []
+  }
+}

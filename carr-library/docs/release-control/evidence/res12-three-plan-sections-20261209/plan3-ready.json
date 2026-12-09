@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "reviewer": "/root/plan3_readiness",
+  "reviewed_utc_date": "2026-12-09",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "observed_receiver_sha": "c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a",
+  "review_method": "Primary job logs, exact PR patches and file blobs, live job status and bounded dependency compare. No jobs rerun. No GitHub writes by reviewer.",
+  "receipts": [
+    {
+      "pr": 3740,
+      "candidate_sha": "8f8d66c5b76fad96dc0e73e3d73b762746f72b05",
+      "upstream_sha": "2af4e71fdc5fbf05d9beb4ee5a6a9c69f4cf47e2",
+      "status": "REVIEWED_READY_FOR_EXPECTED_HEAD_MERGE",
+      "scope": "D05-C generated cues, scene PCM geometry/pan, selective replacement/cache preservation (subscope only)",
+      "files": [
+        {
+          "path": "carr-library/tests/audio/test_res05_generated_cue_scene.py",
+          "blob_sha": "268c52261fcf34de2e2315db77dd17d7bd3528fc"
+        },
+        {
+          "path": ".github/workflows/res05-receiver-cue-scenes.yml",
+          "blob_sha": "7c8cfb6b1dd6e3eac9185d71b2e6963cd9bbfa90"
+        }
+      ],
+      "runs": [
+        {
+          "id": 48408272333,
+          "source_sha": "8f8d66c5b76fad96dc0e73e3d73b762746f72b05",
+          "jobs": [
+            {
+              "id": 148676465030,
+              "platform": "Windows",
+              "cases": 14,
+              "failures": 0,
+              "skips": 0,
+              "elapsed_seconds": 213.56,
+              "artifact_id": 16337445151
+            },
+            {
+              "id": 148676465940,
+              "platform": "Linux",
+              "cases": 14,
+              "failures": 0,
+              "skips": 0,
+              "elapsed_seconds": 23.57,
+              "artifact_id": 16335533692
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        "carr-library/src/carr_library/audio/music.py",
+        "carr-library/src/carr_library/audio/production.py",
+        "carr-library/src/carr_library/audio/ffmpeg.py",
+        "carr-library/src/carr_library/audio/runtime.py",
+        "carr-library/src/carr_library/audio/models.py",
+        "carr-library/src/carr_library/audio/jobs.py"
+      ],
+      "assertions": [
+        "Eight actual door/click/chime/noise cue-to-scene runs at 24000/48000Hz; exact clip provenance, positioned frame ranges, ordered chapter/master PCM identity, stem geometry.",
+        "Actual PCM energy ratio checked at five pan values including hard-right in scene fixture and -1,-.5,0,.5 standalone checks; tolerance .005 unchanged.",
+        "Two same-size/same-mtime source replacements invalidate only dependent mix/stems; prior outputs retained byte-identical; unchanged synthetic speech call count preserved.",
+        "Actual local FFmpeg process used; pinned Windows9.1 archive/binary/license native qualification before tests; Linux actual binary/version/digest recorded.",
+        "Strict JUnit checks require exactly14 cases and zero failure/error/skip; successful source diff guard.",
+        "Workflow push restricted to PR work branch; permissions contents:read; no runtime modifications."
+      ],
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3740",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408272333",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408272333/job/148676465030",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408272333/job/148676465940"
+      ]
+    },
+    {
+      "pr": 3741,
+      "candidate_sha": "cd6963c5f26923b6273a8d1849c017cfb17a4829",
+      "upstream_sha": "c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a",
+      "status": "REVIEWED_READY_FOR_EXPECTED_HEAD_MERGE",
+      "scope": "D06-C draft settings review/modal ownership and existing director source/native acceptance (subscope only)",
+      "files": [
+        {
+          "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+          "blob_sha": "93b053c2bf92cea17e5d4d73e0d5f088598d1afb"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_res06_proposal_modal_ownership.py",
+          "blob_sha": "210311461fa724020fb3efe376efecfb90f7adee"
+        }
+      ],
+      "runs": [
+        {
+          "id": 48408534376,
+          "source_sha": "cd6963c5f26923b6273a8d1849c017cfb17a4829",
+          "jobs": [
+            {
+              "id": 148677411295,
+              "platform": "Linux",
+              "modules": 34,
+              "cases": 1215,
+              "failures": 0,
+              "skips": 0,
+              "artifact_id": 16335039884
+            },
+            {
+              "id": 148677412132,
+              "platform": "Windows",
+              "modules": 34,
+              "cases": 1215,
+              "failures": 0,
+              "skips": 0,
+              "artifact_id": 16338390002
+            }
+          ]
+        },
+        {
+          "id": 48408534356,
+          "source_sha": "cd6963c5f26923b6273a8d1849c017cfb17a4829",
+          "jobs": [
+            {
+              "id": 148677410388,
+              "language": "en",
+              "native_checks": 318,
+              "failures": 0,
+              "observer_cases": 491,
+              "artifact_id": 16337051211
+            },
+            {
+              "id": 148677411243,
+              "language": "uk",
+              "native_checks": 318,
+              "failures": 0,
+              "observer_cases": 491,
+              "artifact_id": 16337521057
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        "carr-library/src/carr_library/ui/assistant_dialog.py",
+        "carr-library/src/carr_library/assistant/",
+        "carr-library/src/carr_library/ui/audio_studio.py",
+        "carr-library/src/carr_library/ui/studio_labels.py",
+        "carr-library/src/carr_library/ui/desktop_app.py",
+        "carr-library/src/carr_library/providers.py"
+      ],
+      "assertions": [
+        "Modal shares existing proposal lock; original review identity binds revision, plan, job and results.",
+        "Stale modal completion/error cannot replace newer review, settings summary, selection or focus.",
+        "Owned modal error invalidates old reviewed Run before reporting error; cancel/unchanged settings retain current review.",
+        "Twenty additive exact-closure source cases; whole34-module source gate1215 PASS perOS with no failures or skipped cases.",
+        "Native source gate checks actual eSpeak process identity, fresh speech, actual focus/native input, two independent editable/saved/reopened detached Studio copies, unchanged durable job and original research source, no extra publication.",
+        "Bound WASAPI render evidence and owned NVDA cleanup independently enforced; native gate uses injected keys, not a physical operator."
+      ],
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3741",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534376",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534376/job/148677411295",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534376/job/148677412132",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534356",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534356/job/148677410388",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534356/job/148677411243"
+      ]
+    }
+  ],
+  "dependency_compare": {
+    "base": "2af4e71fdc5fbf05d9beb4ee5a6a9c69f4cf47e2",
+    "head": "c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a",
+    "ahead": 1,
+    "behind": 0,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/2af4e71fdc5fbf05d9beb4ee5a6a9c69f4cf47e2...c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a",
+    "changed_paths": [
+      ".github/workflows/res02-receiver-appearance-picker.yml",
+      "carr-library/src/carr_library/ui/reader_appearance.py",
+      "carr-library/tests/ui/test_reader_appearance.py"
+    ],
+    "impact": "No intersection with D05 cue runtime/test or D06 assistant changes. Recheck live receiver before merge."
+  },
+  "limitations": [
+    "No new CEU DONE; no full Plan3 acceptance.",
+    "D05-B actual multihour neural generation requires authorized persistent local CPU/GPU runner with pinned runtime, reviewed profile and durable disk; existing two-hour FluidSynth evidence is not neural inference.",
+    "D05-C and D06-C independent musical/professional acoustic listening and physical keyboard/operator evidence still unavailable.",
+    "Exact model/reference/output/distribution rights remain separately qualified; private test inference is not distribution clearance.",
+    "Existing selected common release candidate95699e79 is preserved; these current receiver proofs do not elect a successor by themselves.",
+    "Public artifact metadata/digests observed from primary logs; original ZIPs not independently downloaded/rehashed in this review.",
+    "No final build/install, paid or cloud generation."
+  ]
+}
