@@ -200,22 +200,27 @@ def boundary_target(args):
                 order = (False, True) if (pair + ci) % 2 == 0 else (True, False)
                 for aligned in order:
                     started = time.monotonic()
-                    captured = []
-                    def transcribe(pcm, **kwargs):
-                        generated, info = model.transcribe(pcm, **kwargs, word_timestamps=aligned)
-                        if info.transcription_options.word_timestamps is not aligned:
-                            raise ValueError('Runtime did not apply word-timestamps option.')
-                        def observe():
-                            for segment in generated:
-                                words = getattr(segment, 'words', None)
-                                captured.append(None if words is None else [
-                                    {'start': w.start, 'end': w.end, 'word': w.word,
-                                     'probability': w.probability} for w in words])
-                                yield segment
-                        return observe(), info
-                    result = stress.decode_unsplit(transcribe,
-                        stress.bound_stress_pcm(path, case), frames=case['frames'],
-                        selected='auto', vad_filter=False, multilingual=False)
+                    # Diagnostic collector: preserve finite raw timestamps even
+                    # when the production decoder rejects their geometry.
+                    # Never normalize, clip, reorder, or return these as valid cues.
+                    pcm = stress.bound_stress_pcm(path, case)
+                    generated, info = model.transcribe(pcm, language=None, task='transcribe',
+                        beam_size=stress.BEAM, vad_filter=False, multilingual=False,
+                        condition_on_previous_text=False, word_timestamps=aligned)
+                    stress.verify_unsplit_runtime(info, selected='auto', vad_filter=False, multilingual=False)
+                    if info.transcription_options.word_timestamps is not aligned:
+                        raise ValueError('Runtime did not apply word-timestamps option.')
+                    segments, captured = [], []
+                    for segment in generated:
+                        segments.append({'start': segment.start, 'end': segment.end, 'text': segment.text})
+                        words = getattr(segment, 'words', None)
+                        captured.append(None if words is None else [
+                            {'start': w.start, 'end': w.end, 'word': w.word,
+                             'probability': w.probability} for w in words])
+                    result = {'segments': segments, 'duration': info.duration,
+                              'detected_language': info.language,
+                              'language_probability': info.language_probability,
+                              'inference_completed': True, 'decoder_calls': 1}
                     report['observations'].append({'pair': pair, 'case': name,
                         'audio_sha256': case['sha256'], 'word_timestamps': aligned,
                         'order': list(order), 'word_rows': captured,
@@ -267,35 +272,50 @@ def boundary_score(output, sources, report, head):
         if type(segments) is not list or type(word_rows) is not list or len(segments) != len(word_rows):
             raise ValueError('Incomplete segment/word evidence.')
         previous, segment_overrun, word_overrun, word_count = 0., 0., 0., 0
+        segment_geometry_errors, word_geometry_errors, word_coverage_errors = 0, 0, 0
+        previous_word = 0.
         for segment, words in zip(segments, word_rows, strict=True):
             start, end = segment['start'], segment['end']
             if (not stress.finite_number(start) or not stress.finite_number(end)
-                    or not previous <= start <= end or type(segment['text']) is not str):
-                raise ValueError('Invalid raw segment evidence.')
-            previous = start
-            segment_overrun = max(segment_overrun, end - duration)
+                    or type(segment['text']) is not str):
+                raise ValueError('Invalid raw segment evidence schema.')
+            if not previous <= start <= end:
+                segment_geometry_errors += 1
+            previous = max(previous, start)
+            segment_overrun = max(segment_overrun, start - duration, end - duration)
             if not aligned:
                 if words not in (None, []):
                     raise ValueError('Unexpected baseline word alignment.')
                 continue
+            if words is None:
+                words = []
             if type(words) is not list:
-                raise ValueError('Missing actual word alignment.')
+                raise ValueError('Invalid raw word evidence schema.')
             for word in words:
                 ws, we, prob = word['start'], word['end'], word['probability']
-                if (not stress.finite_number(ws) or not stress.finite_number(we) or not 0 <= ws <= we
+                if (not stress.finite_number(ws) or not stress.finite_number(we)
                         or not stress.finite_number(prob) or not 0 <= prob <= 1
                         or type(word['word']) is not str):
-                    raise ValueError('Invalid raw word evidence.')
-                word_overrun = max(word_overrun, we - duration)
+                    raise ValueError('Invalid raw word evidence schema.')
+                if (not previous_word <= ws <= we or ws < start - BOUNDARY_TOLERANCE
+                        or we > end + BOUNDARY_TOLERANCE):
+                    word_geometry_errors += 1
+                previous_word = max(previous_word, ws)
+                word_overrun = max(word_overrun, ws - duration, we - duration)
                 word_count += 1
+            if ''.join(word['word'] for word in words).strip() != segment['text'].strip():
+                word_coverage_errors += 1
         transcript = ' '.join(s['text'].strip() for s in segments).strip()
         w = quality.review_recognized_words(expected, transcript)
         c = quality.review_recognized_characters(expected, transcript)
         scores.append({'pair': pair, 'case': name, 'word_timestamps': aligned,
             'audio_sha256': case['sha256'], 'duration_seconds': duration,
             'segment_overrun_seconds': segment_overrun, 'word_overrun_seconds': word_overrun,
-            'aligned_words': word_count, 'raw_boundary': 'PASS' if (
+            'aligned_words': word_count, 'segment_geometry_errors': segment_geometry_errors,
+            'word_geometry_errors': word_geometry_errors, 'word_coverage_errors': word_coverage_errors,
+            'raw_boundary': 'PASS' if (
                 segment_overrun <= BOUNDARY_TOLERANCE and word_overrun <= BOUNDARY_TOLERANCE
+                and segment_geometry_errors == word_geometry_errors == word_coverage_errors == 0
                 and (not aligned or not transcript or word_count > 0)) else 'FAIL',
             'word_errors': w['word_errors'], 'reference_words': w['reference_words'],
             'character_errors': c['character_errors'], 'reference_characters': c['reference_characters'],
