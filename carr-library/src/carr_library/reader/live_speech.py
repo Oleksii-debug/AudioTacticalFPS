@@ -26,7 +26,8 @@ from ..backup_files import optional_present
 from ..ingest.writer_guard import exclusive_writer
 from ..operations import ResourceBroker
 from ..operations.admission import production_request
-from .language_routing import language_base, resolve_language
+from .language_routing import (language_base, mixed_language_prefix, resolve_detected_language,
+                               resolve_language)
 from .reading_state import ReadingLocation, ReadingState, _location, _now, _timestamp, _unique
 
 
@@ -487,7 +488,19 @@ class SpeechSession:
                 pending = None
             settings = self.settings if routed is None else routed[1]
             if self.language_voices and routed is None:
-                route = resolve_language(value, settings.language, self.language_voices)
+                mixed = (mixed_language_prefix(value)
+                         if language_base(settings.language) in ('en', 'uk') else None)
+                if mixed is None:
+                    route = resolve_language(value, settings.language, self.language_voices)
+                else:
+                    offset, language = mixed
+                    selected = SpeechSelection(selected.start, selected.start + offset)
+                    value = self.text[selected.start:selected.end]
+                    utterance_end = selected.end
+                    # A confirmed clause boundary supersedes a pending sentence
+                    # terminator, but only for the selected prefix.
+                    pending = None
+                    route = resolve_detected_language(language, settings.language, self.language_voices)
                 settings = self.language_voices.get(route, settings)
             self._check()
             voices = self.registry.voices(cancelled=self._check)

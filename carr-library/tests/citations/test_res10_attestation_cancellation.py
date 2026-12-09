@@ -149,8 +149,13 @@ def test_text_source_binding_matrix(text_corpus, key, index, check):
         assert (found_id, found_loc, found_raw, verified) == (identity, locator, raw, True)
         anchor = make_anchor(identity, locator, raw, 0, len(raw) - 1, Metadata(None, 'Synthetic'), text_verified=True)
         if check == 'shifted-offset':
-            with pytest.raises(ValueError, match='quotation mismatch'):
+            # A shortened range with the old quote is structurally invalid.
+            with pytest.raises(ValueError, match='^invalid source anchor$'):
                 resolve(replace(anchor, start=1), found_id, found_loc, found_raw)
+            # A same-length shifted range is structurally valid but quotes the wrong text.
+            assert raw[1:] != anchor.quote
+            with pytest.raises(ValueError, match='^source digest or quotation mismatch$'):
+                resolve(replace(anchor, start=1, end=len(raw)), found_id, found_loc, found_raw)
         else:
             assert resolve(anchor, found_id, found_loc, found_raw) == raw
             assert anchor.quote == raw[:-1]
