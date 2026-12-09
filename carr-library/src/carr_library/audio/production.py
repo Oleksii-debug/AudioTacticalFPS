@@ -6,6 +6,7 @@ from dataclasses import asdict, replace
 import hashlib
 import inspect
 import json
+import math
 import os
 from pathlib import Path
 import shlex
@@ -848,6 +849,66 @@ def _fluid_midi_publication_names(plan, cancelled):
     return names
 
 
+def _measure_master_snapshot(master, *, ffmpeg, cancelled):
+    """Retain one master identity across both meters and the sealed hash."""
+    check_cancelled(cancelled)
+    with verified_reader(master) as stream:
+        identity = file_identity(os.fstat(stream.fileno()))
+        native_time = stream_change_time(stream)
+        measurements = audio.measure_peak(master, cancelled=cancelled)
+        check_cancelled(cancelled)
+        measurements.update(audio.measure_loudness(master, ffmpeg=ffmpeg, cancelled=cancelled))
+        check_cancelled(cancelled)
+        checksum = sha256_file(master, cancelled=cancelled, expected_identity=identity,
+                               expected_change_time=native_time)
+        check_cancelled(cancelled)
+    return measurements, (master, identity, native_time, checksum)
+
+
+def _master_measurements_match(report, frames, rate):
+    """Check the typed PCM16 and loudness contract of a hash-bound receipt."""
+    if not isinstance(report, dict):
+        return False
+
+    def finite(value):
+        try:
+            return type(value) in (int, float) and math.isfinite(value)
+        except OverflowError:
+            return False
+
+    if any(type(report.get(key)) is not int or report[key] != value
+           for key, value in (('frames', frames), ('sample_rate', rate), ('channels', 2))):
+        return False
+    duration = report.get('duration_seconds')
+    if not finite(duration) or duration != frames / rate:
+        return False
+    peak = report.get('peak')
+    if not finite(peak) or not 0 <= peak <= 1:
+        return False
+    # The actual PCM16 peak is an integer magnitude divided by 32768.
+    magnitude = peak * 32768
+    if magnitude != int(magnitude) or report.get('clipped') is not (magnitude >= 32767):
+        return False
+    # A clipped PCM master cannot be a successfully published production.
+    if report['clipped']:
+        return False
+    for key in ('integrated_lufs', 'true_peak_dbfs'):
+        if key not in report or (report[key] is not None and not finite(report[key])):
+            return False
+    spread = report.get('loudness_range_lu')
+    if not finite(spread) or spread < 0:
+        return False
+    method = report.get('measurement')
+    return (method == 'FFmpeg loudnorm input measurements'
+            or (0 < frames < rate and report['true_peak_dbfs'] is not None
+                and method == 'FFmpeg loudnorm input measurements; true peak only uses zero padding to one second'))
+
+
+def _require_measured_master(snapshot, output_snapshots):
+    if snapshot not in output_snapshots:
+        raise RuntimeError('The PCM master changed after its audio measurements.')
+
+
 def _collect_output_records(directory, *, cancelled):
     files, snapshots = [], []
     for path in sorted(directory.iterdir()):
@@ -859,7 +920,7 @@ def _collect_output_records(directory, *, cancelled):
             checksum = sha256_file(path, cancelled=cancelled, expected_identity=identity)
             check_cancelled(cancelled)
             files.append({'name': path.name, 'size': info.st_size, 'sha256': checksum})
-            snapshots.append((path, identity, native_time))
+            snapshots.append((path, identity, native_time, checksum))
     return files, snapshots
 
 
@@ -874,11 +935,14 @@ def _write_output_receipt(marker, result, *, cancelled):
         if sha256_file(marker, cancelled=cancelled, expected_identity=identity) != expected:
             raise RuntimeError('The production completion receipt changed during publication.')
         check_cancelled(cancelled)
-        return marker, identity, native_time
+        return marker, identity, native_time, expected
 
 
-def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled, source_guard):
-    expected_names = {path.name for path, _, _ in snapshots}
+def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled, source_guard,
+                             input_guard=lambda: None):
+    expected_names = {path.name for path, _, _, _ in snapshots}
+    identities = [(path, identity, native_time)
+                  for path, identity, native_time, _ in snapshots]
 
     def publication_guard():
         if cancelled():
@@ -896,7 +960,21 @@ def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled,
                 remaining.remove(entry.name)
         if remaining:
             raise RuntimeError('The staged production artifact inventory changed during publication.')
-        _verify_output_snapshots(snapshots, cancelled=cancelled)
+        recheck_inputs = input_guard()
+        # Timestamp observations can collide for a same-size in-place write,
+        # including a completion receipt whose mtime was restored. Check the
+        # original sealed bytes, then recheck the complete metadata set.
+        for path, identity, _, checksum in snapshots:
+            check_cancelled(cancelled)
+            if sha256_file(path, cancelled=cancelled, expected_identity=identity) != checksum:
+                raise RuntimeError('A staged production artifact changed during publication.')
+        _verify_output_snapshots(identities, cancelled=cancelled)
+        check_cancelled(cancelled)
+        if recheck_inputs is not None:
+            recheck_inputs()
+            # Input verification can take time after the last output hash.
+            # Recheck output identities again before allowing the native move.
+            _verify_output_snapshots(identities, cancelled=cancelled)
         check_cancelled(cancelled)
         if file_identity(staged_output.lstat()) != directory_identity:
             raise RuntimeError('The staged production artifact inventory changed during publication.')
@@ -993,6 +1071,14 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
                         path, cancelled=cancelled, expected_identity=identity) != record['sha256']):
                     return None
                 snapshots.append((path, identity, native_time))
+        # Historical completions predate the master measurement digest. When
+        # present, it must agree with the exact master bytes verified above.
+        if 'measurement_sha256' in result and (
+                result.get('measurement_artifact') != 'master.wav'
+                or result['measurement_sha256'] != next(
+                    row['sha256'] for row in records if row['name'] == 'master.wav')
+                or not _master_measurements_match(result.get('measurements'), frames, plan.sample_rate)):
+            return None
         if expected_output != 'master.wav' and (
                 result.get('measurement_artifact') != 'master.wav' or not encoded_measurement_matches(
                     result.get('encoded_measurements'), expected_output, records)
@@ -1282,6 +1368,36 @@ def _render_input_inventory(plan, root, *, cancelled, selected_music_model):
     return assets, asset_identities, music_models, music_identities, composer_identity
 
 
+def _verify_render_assets(root, assets, identities, *, cancelled):
+    """Hash retained inputs and return a bounded native-aware freshness check."""
+    check_cancelled(cancelled)
+    snapshots = []
+    if assets:
+        folder = checked_directory(root / 'assets')
+        for name, digest_value in assets.items():
+            check_cancelled(cancelled)
+            path, identity = folder / name, identities[name]
+            # Hold the existing verified reader across hashing so the native
+            # change-time stamp actually belongs to the validated input bytes.
+            with verified_reader(path, expected_identity=identity) as stream:
+                native_time = stream_change_time(stream)
+                if sha256_file(path, cancelled=cancelled, expected_identity=identity) != digest_value:
+                    raise RuntimeError('A retained audio input changed before publication. Restart the production.')
+            snapshots.append((path, identity, native_time))
+
+    def recheck():
+        # An earlier input can change while a later input or an output is
+        # reviewed. No full-size reads belong in the final freshness pass.
+        for path, identity, native_time in snapshots:
+            check_cancelled(cancelled)
+            with verified_reader(path, expected_identity=identity) as stream:
+                if stream_change_time(stream) != native_time:
+                    raise RuntimeError('A retained audio input changed before publication. Restart the production.')
+        check_cancelled(cancelled)
+
+    return recheck
+
+
 def _guard_render_budget(cache, requested_cancelled, *, clock=time.monotonic):
     """Poll cancellation on every call; space expensive scans after completion."""
     last_budget_check = None
@@ -1346,6 +1462,16 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
 
     assets, asset_identities, music_models, music_identities, composer_identity = _render_input_inventory(
         plan, root, cancelled=cancelled, selected_music_model=selected_music_model)
+
+    asset_review = None
+
+    def verify_assets():
+        nonlocal asset_review
+        if asset_review is None:
+            asset_review = _verify_render_assets(root, assets, asset_identities, cancelled=cancelled)
+        asset_review()
+        return asset_review
+
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
@@ -1426,10 +1552,12 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if output_dir.exists():
         if not output_dir.is_dir():
             raise ValueError('The output destination is not a directory.')
+        recheck_assets = verify_assets()
         previous = _verified_output(output_dir, run_key, cancelled, plan=plan,
                                     reject_conflicting_plan=True)
         if previous:
             source_guard()
+            recheck_assets()
             check_cancelled(cancelled)
             # The run key above was recomputed from this exact typed plan,
             # current input identities and engines before accepting old audio.
@@ -1894,8 +2022,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     'stems': 'pre-master processing'}
             else:
                 audio.concatenate([p for p, _ in scene_audio], master, cancelled=cancelled, on_status=on_status)
-            measurements = audio.measure_peak(master, cancelled=cancelled)
-            measurements.update(audio.measure_loudness(master, ffmpeg=ffmpeg, cancelled=cancelled))
+            measurements, master_snapshot = _measure_master_snapshot(
+                master, ffmpeg=ffmpeg, cancelled=cancelled)
             if master_report is not None:
                 from .master_loudness import master_loudness_report
                 target_report = master_loudness_report(plan.master_effects, plan.master_mix, measurements)
@@ -1903,6 +2031,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     master_report['loudness_target'] = target_report
             if measurements['clipped']:
                 raise RuntimeError('The final output contains clipped samples; lower the mix level before exporting.')
+            if not _master_measurements_match(measurements, position, plan.sample_rate):
+                raise RuntimeError('The final PCM master measurements are invalid.')
             stem_names, stem_labels = [], {}
             if plan.export_stems:
                 stem_names, stem_labels = _export_stems(
@@ -1946,6 +2076,10 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 elif encoded_peak_guard['status'] == 'corrected':
                     on_status(f"Listening-copy peak corrected with {encoded_peak_guard['gain_db']:.2f} dB gain; PCM master unchanged.")
             files, output_snapshots = _collect_output_records(staged_output, cancelled=cancelled)
+            check_cancelled(cancelled)
+            _require_measured_master(master_snapshot, output_snapshots)
+            if master_report is not None and master_report['output_sha256'] != master_snapshot[3]:
+                raise RuntimeError('The PCM master differs from the accepted mastering output.')
             if encoded_measurements is not None and (not encoded_measurement_matches(
                     encoded_measurements, output_name, files) or not peak_guard_matches(
                         encoded_peak_guard, encoded_measurements)):
@@ -1957,6 +2091,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                       'duration_seconds': position / plan.sample_rate, 'sample_rate': plan.sample_rate,
                       'frames': position, 'chapters': chapters, 'stem_names': stem_names, 'stem_labels': stem_labels,
                       'measurements': measurements, 'measurement_artifact': 'master.wav',
+                      'measurement_sha256': master_snapshot[3],
                       'files': files, 'engines': identities, 'processor': processor,
                       'mix_revision': audio.MIX_REVISION,
                       'music_models': music_identities,
@@ -1986,7 +2121,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             check_cancelled(cancelled)
             cache.reserve(0)
             _publish_verified_output(staged_output, output_dir, output_snapshots,
-                                     cancelled=cancelled, source_guard=source_guard)
+                                     cancelled=cancelled, source_guard=source_guard,
+                                     input_guard=verify_assets)
             state.update(state='complete', output=str(output_dir / output_name), duration_seconds=result['duration_seconds'])
             atomic_json(journal, state)
             on_status(f"Audio production complete: {result['duration_seconds']:.2f} seconds.")
