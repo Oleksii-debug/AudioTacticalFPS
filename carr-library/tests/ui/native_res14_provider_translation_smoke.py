@@ -208,6 +208,14 @@ def retire_desktop(wx, gui, frame, retired, *, native, require_main_loop=True):
     return receipt
 
 
+def native_menu_matches(menu, command_ids):
+    """Bind a native menu event by its complete command inventory, not its wrapper."""
+    if menu is None or not command_ids or len(command_ids) > 64:
+        return False
+    observed = tuple(item.GetId() for item in menu.GetMenuItems() if not item.IsSeparator())
+    return observed == command_ids and len(set(observed)) == len(observed)
+
+
 def run_native(args, report):
     import wx
     from carr_library.application import LibraryApp
@@ -404,7 +412,7 @@ def run_native(args, report):
 
     menu_state = {}
     def observe_menu_open(event):
-        if event.GetMenu() == menu_state.get('menu'):
+        if native_menu_matches(event.GetMenu(), menu_state.get('command_ids', ())):
             menu_state['opened'] = True
         event.Skip()
 
@@ -414,27 +422,40 @@ def run_native(args, report):
         event.Skip()
 
     def open_menu(frame, item):
-        menu = item.GetMenu()
+        target_id = item.GetId()
         positions = [index for index in range(frame.menu_bar.GetMenuCount())
-                     if frame.menu_bar.GetMenu(index) == menu]
+                     if any(entry.GetId() == target_id
+                            for entry in frame.menu_bar.GetMenu(index).GetMenuItems()
+                            if not entry.IsSeparator())]
         checked('Selected command belongs to one native menu', len(positions) == 1 and item.IsEnabled())
-        title = frame.menu_bar.GetMenuLabel(positions[0])
-        mnemonic = re.search(r'&(.)', title)
-        checked('Native menu has an ASCII access key', mnemonic is not None and mnemonic[1].isascii())
+        menu = frame.menu_bar.GetMenu(positions[0])
+        command_ids = tuple(entry.GetId() for entry in menu.GetMenuItems() if not entry.IsSeparator())
+        checked('Native menu command inventory is bounded and unique',
+                native_menu_matches(menu, command_ids))
         menu_state.clear()
-        menu_state.update(menu=menu, opened=False, highlight=None)
-        press(ord(mnemonic[1].upper()), wx.MOD_ALT)
-        yield from wait(lambda: menu_state['opened'], 'Native menu opened from its access key')
+        menu_state.update(command_ids=command_ids, opened=False, highlight=None)
+        # F10 uses the ordinary Windows menu route without assuming the current
+        # keyboard layout maps an ASCII access key to the intended command.
+        # Each yield lets the original wx dispatcher deliver native key events.
+        press(wx.WXK_F10)
+        yield from wait(lambda: True, 'Enter the actual native menu bar')
+        press(wx.WXK_HOME)
+        yield from wait(lambda: True, 'Select the first native menu')
+        for _ in range(positions[0]):
+            press(wx.WXK_RIGHT)
+            yield from wait(lambda: True, 'Navigate the actual native menu bar')
+        press(wx.WXK_DOWN)
+        yield from wait(lambda: menu_state['opened'], 'Exact native menu opened from the keyboard')
         entries = [entry for entry in menu.GetMenuItems() if not entry.IsSeparator() and entry.IsEnabled()]
-        checked('Native menu target is bounded and unique', len(entries) <= 64 and entries.count(item) == 1)
+        entry_ids = [entry.GetId() for entry in entries]
+        checked('Native menu target is bounded and unique', len(entries) <= 64 and entry_ids.count(target_id) == 1)
         press(wx.WXK_HOME)
         yield from wait(lambda: menu_state['highlight'] == entries[0].GetId(), 'Home selects first menu item')
-        for entry in entries[:entries.index(item)]:
-            position = entries.index(entry) + 1
+        for position in range(1, entry_ids.index(target_id) + 1):
             press(wx.WXK_DOWN)
             yield from wait(lambda selected=entries[position].GetId(): menu_state['highlight'] == selected,
                             'Down selects next native menu item')
-        checked('Exact intended command highlighted', menu_state['highlight'] == item.GetId())
+        checked('Exact intended command highlighted', menu_state['highlight'] == target_id)
         press(wx.WXK_RETURN)
 
     def native_confirmation(title):
