@@ -37,6 +37,39 @@ FIRST_NOTE = 'First native retained note.'
 SECOND_NOTE = 'Second native reviewed note.'
 
 
+def terminal_chord(simulator, keys, guard, window_exists, actions, wait):
+    """Keep every key-down owned; release held keys after ordinary retirement.
+
+    Alt+F4 can destroy the last owned HWND before F4's key-up. Once that exact
+    HWND is gone, releasing this helper's attempted keys is cleanup, as on the
+    existing ordinary chord's failure path. A live window with lost foreground
+    still refuses the chord, and no new key-down is allowed after losing focus.
+    """
+    held = []
+    try:
+        for key in keys:
+            guard()
+            held.append(key)
+            accepted = bool(simulator.KeyDown(key))
+            actions.append(dict(event='key_down', key=key, wx_accepted=accepted, terminal=True))
+            require(accepted, 'Native terminal key-down was rejected.')
+            yield from wait(lambda: True, 'native terminal key-down delivery')
+        for key in reversed(keys):
+            try:
+                guard()
+            except AssertionError:
+                require(not window_exists(), 'Foreground changed while the owned closing window is still alive.')
+            accepted = bool(simulator.KeyUp(key))
+            actions.append(dict(event='key_up', key=key, wx_accepted=accepted, terminal=True))
+            require(accepted, 'Native terminal key-up was rejected.')
+            held.remove(key)
+            yield from wait(lambda: True, 'native terminal key-up delivery')
+    finally:
+        for key in reversed(held):
+            accepted = bool(simulator.KeyUp(key))
+            actions.append(dict(event='key_up', key=key, wx_accepted=accepted, terminal=True, cleanup=True))
+
+
 def inventory(root):
     return {path.relative_to(root).as_posix(): sha256(path.read_bytes()).hexdigest()
             for path in root.rglob('*') if path.is_file()}
@@ -362,7 +395,8 @@ def child(args):
         report['product_module_sha256'] = support.module_origins('source', required_modules=MODULES)
         saved_hwnd = frame.GetHandle()
         cancel_event, progress = frame.cancel_event, frame.operation_progress
-        yield from chord(wx.WXK_ALT, wx.WXK_F4)
+        yield from terminal_chord(simulator, (wx.WXK_ALT, wx.WXK_F4), guard,
+            lambda: bool(native.user.IsWindow(saved_hwnd)), report['keyboard_events'], wait)
         yield from wait(lambda: not native.user.IsWindow(saved_hwnd), 'owned DesktopFrame HWND retired')
         require(cancel_event.is_set() and progress.closed, 'Ordinary close did not finish application cleanup.')
         report.update(status='PASS', ordinary_close=True)

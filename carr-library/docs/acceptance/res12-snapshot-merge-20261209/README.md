@@ -99,3 +99,17 @@ both outcomes. The ordinary comparison now places exact changed editable values
 and the unchanged quotation in readable text; the probe uses the existing native
 NVDA read-all gesture and unchanged control/focus guards. No deadline or data
 criterion was weakened. The full native successor remains pending.
+
+
+Second native run `48330255435` on `baeb1697723a5237c5ce1487d016466e4b1205b1`
+completed both real product journeys through readable NVDA conflict comparison,
+default-No refusal, explicit merge, unchanged inputs, exact original/quotation/
+note/assistant bytes, refusal of old permissions and ordinary reopened library.
+The overall gate nevertheless remained **FAIL**: the generic Alt+F4 helper
+required owned foreground on key-up after F4 key-down had already closed the
+owned window. [Exact terminal failures](native-terminal-failure.json) are retained.
+The successor changes only this diagnostic boundary. New key-downs still require
+owned foreground; only previously attempted keys may be released after the exact
+owned HWND disappears. Six source ownership/aborted-chord checks pass; genuine
+normal process exit, HWND retirement, NVDA shutdown and audio cleanup remain
+mandatory, pending the complete native successor.

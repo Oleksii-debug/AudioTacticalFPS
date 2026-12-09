@@ -139,7 +139,7 @@ jobs:
                      "test_nvda_distribution_admission.py", "test_windows_audio_session_observer.py",
                      "test_nvda_installed_research.py", "test_nvda_audio_sidecar.py",
                      "test_nvda_pcm_observer.py", "test_nvda_feed_integration.py",
-                     "test_native_application_recovery.py")
+                     "test_native_application_recovery.py", "test_native_snapshot_merge_probe.py")
           for pattern in modules:
               cases = loader.discover("tests/ui", pattern=pattern)
               assert cases.countTestCases() > 0, pattern
