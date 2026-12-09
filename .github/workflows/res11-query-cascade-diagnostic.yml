@@ -1,0 +1,275 @@
+name: RES-11 frozen query cascade Windows diagnostic
+on:
+  push:
+    branches: ['res11/semantic-admission-20261209']
+    paths: ['carr-library/**', '.github/workflows/res11-query-cascade-diagnostic.yml']
+permissions:
+  contents: read
+concurrency:
+  group: res11-query-cascade-diagnostic-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows-query-cascade:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTHONPATH: src;.
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: 'false'
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.11'
+        architecture: x64
+    - name: Install hash-locked dependencies and prove source origin
+      timeout-minutes: 10
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Force res11-query-cascade-results | Out-Null
+        $sha = (git rev-parse HEAD).Trim()
+        if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout' }
+        $sha | Set-Content res11-query-cascade-results/tested-commit.txt
+        $venv = Join-Path $env:RUNNER_TEMP 'res11-query-cascade-venv'
+        python -B -m venv $venv
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $python = Join-Path $venv 'Scripts/python.exe'
+        & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock -r packaging/windows-sync-test-cp311.lock
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip check
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -c "import carr_library,bootstrap,pathlib; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); print('PASS: source application, no application install')" | Tee-Object res11-query-cascade-results/source-path.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -c "import importlib.metadata as m,tomllib,pathlib; name=tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']['name']; assert not any(d.metadata.get('Name','').lower()==name.lower() for d in m.distributions()), 'Application distribution must remain uninstalled'"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip list --format=json | Set-Content res11-query-cascade-results/dependencies.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+    - name: Strict diagnostic and original source contracts without inference
+      timeout-minutes: 10
+      run: |
+        & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 tests/search/test_query_cascade_qualification.py tests/search/test_query_relevance_cascade_diagnostic.py tests/search/test_retrieval_cascade_diagnostic.py tests/search/test_retrieval_evaluation.py tests/search/test_thematic_semantic_windows.py 2>&1 | Tee-Object res11-query-cascade-results/strict-source.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Acquire both exact public revisions and verify pinned publisher identities
+      timeout-minutes: 12
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $directory = Join-Path $env:RUNNER_TEMP 'res11-query-cascade-models'
+        $env:HF_HUB_OFFLINE = '0'
+        try {
+          & $env:CARR_SOURCE_PYTHON -B scripts/acquire_query_cascade_diagnostic.py --directory $directory | Tee-Object res11-query-cascade-results/model-acquisition.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        } finally { $env:HF_HUB_OFFLINE = '1' }
+        $model = Join-Path $directory 'minilm'
+        $manifest = Join-Path $directory 'minilm-manifest.json'
+        $reranker = Join-Path $directory 'bge'
+        $verify = @'
+        import sys
+        sys.path.insert(0, 'scripts')
+        from carr_library.semantic import verify_model_bundle
+        from evaluate_retrieval_cascade import verified_bundle
+        verify_model_bundle(sys.argv[1], sys.argv[2])
+        with verified_bundle(sys.argv[3]):
+            pass
+        print('PASS: exact local MiniLM and diagnostic BGE bytes; no model initialization')
+        '@
+        $verify | & $env:CARR_SOURCE_PYTHON -B - $model $manifest $reranker | Tee-Object res11-query-cascade-results/model-local-verification.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_TEST_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "CARR_QUERY_RERANKER_DIR=$reranker" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+    - name: Project only the unchanged historical morphology topic axis
+      timeout-minutes: 2
+      run: |
+        & $env:CARR_SOURCE_PYTHON -B scripts/project_retrieval_intents.py --fixture tests/search/fixtures/res11_uk_morphology_revision_holdout_20261205.json --axis topic --output res11-query-cascade-results/holdout-topic.json | Tee-Object res11-query-cascade-results/projection-topic-receipt.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    - name: Bind unchanged source and fixtures to the checked-out commit before inference
+      run: |
+        git diff --exit-code HEAD -- src bootstrap tests scripts packaging pyproject.toml .gitattributes ../.github/workflows/res11-query-cascade-diagnostic.yml
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    - name: Enforce process-scoped native outbound isolation for actual evaluation
+      id: firewall
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-query-cascade-results'
+        $base = (& $env:CARR_SOURCE_PYTHON -I -B -c "import sys; print(sys._base_executable)").Trim()
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot identify base interpreter' }
+        $programs = @(@($env:CARR_SOURCE_PYTHON, $base) | ForEach-Object { (Get-Item -LiteralPath $_ -ErrorAction Stop).FullName } | Sort-Object -Unique)
+        if ($programs.Count -ne 2 -or @($programs | Where-Object { [IO.Path]::GetExtension($_) -ne '.exe' }).Count -ne 0) { throw 'Unexpected interpreter inventory' }
+        $prefix = 'RES11-query-cascade-job-' + [guid]::NewGuid().ToString('N')
+        $profiles = @(Get-NetFirewallProfile | Select-Object Name,Enabled)
+        if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Name -notin @('Domain','Private','Public') }).Count -ne 0) { throw 'Unexpected firewall profiles' }
+        $profiles | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-profiles-before.json')
+        $names = @("$prefix-0","$prefix-1")
+        $names | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-owned.json')
+        $programs | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-programs.json')
+        Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True
+        for ($i=0; $i -lt $programs.Count; $i++) {
+          New-NetFirewallRule -Name $names[$i] -DisplayName $names[$i] -Direction Outbound -Action Block -Profile Any -Program $programs[$i] -Enabled True | Out-Null
+        }
+        $receipt = 'firewall-before.json'
+        $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $names)
+        $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
+        if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
+        @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
+    - name: Execute only the three frozen historical topic fixtures
+      timeout-minutes: 20
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $PSNativeCommandUseErrorActionPreference = $false
+        $evaluations = @(
+          @{ Name = 'gold'; Fixture = 'tests/search/fixtures/res11_retrieval_gold_v1.json' },
+          @{ Name = 'holdout-topic'; Fixture = 'res11-query-cascade-results/holdout-topic.json' },
+          @{ Name = 'frozen-topic'; Fixture = 'tests/search/fixtures/retrieval_edition_unseen_topic_uk_en_sk.json' }
+        )
+        $records = @()
+        foreach ($evaluation in $evaluations) {
+          $fixture = $evaluation.Fixture
+          $report = Join-Path 'res11-query-cascade-results' ('retrieval-' + $evaluation.Name + '.json')
+          $stderr = Join-Path 'res11-query-cascade-results' ('retrieval-' + $evaluation.Name + '-stderr.txt')
+          $audit = Join-Path 'res11-query-cascade-results' ('retrieval-' + $evaluation.Name + '-receipt-audit.json')
+          $timer = [System.Diagnostics.Stopwatch]::StartNew()
+          & $env:CARR_SOURCE_PYTHON -B scripts/qualify_query_cascade_case.py --fixture $fixture --model-dir $env:CARR_TEST_MODEL_DIR --reranker-dir $env:CARR_QUERY_RERANKER_DIR 2> $stderr | Tee-Object $report
+          $exitCode = $LASTEXITCODE
+          $timer.Stop()
+          $reportHash = $null
+          $reportBytes = 0
+          if (Test-Path -LiteralPath $report) {
+            $reportHash = (Get-FileHash -LiteralPath $report -Algorithm SHA256).Hash.ToLowerInvariant()
+            $reportBytes = (Get-Item -LiteralPath $report).Length
+          }
+          $records += [ordered]@{
+            fixture = $evaluation.Name
+            fixture_sha256 = (Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash.ToLowerInvariant()
+            report_sha256 = $reportHash
+            report_bytes = $reportBytes
+            exit_code = $exitCode
+            elapsed_seconds = $timer.Elapsed.TotalSeconds
+          }
+          [ordered]@{ source_commit = $env:EXPECTED_SOURCE; records = $records; qualification = 'NOT_DECIDED'; fresh_acceptance = 'NOT_RUN'; production_activation = $false } | ConvertTo-Json -Depth 8 | Set-Content 'res11-query-cascade-results/evaluation-run-receipt.json'
+          if ($exitCode -ne 0) { exit $exitCode }
+          & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture $fixture --report $report | Tee-Object $audit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
+
+    - name: Verify native outbound rules remained active through actual evaluation
+      if: always() && steps.firewall.outcome == 'success'
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-query-cascade-results'
+        $names = @(Get-Content -LiteralPath (Join-Path $e 'firewall-owned.json') -Raw | ConvertFrom-Json)
+        $programs = @(Get-Content -LiteralPath (Join-Path $e 'firewall-programs.json') -Raw | ConvertFrom-Json)
+        $receipt = 'firewall-after.json'
+        $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $names)
+        $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
+        if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
+        @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
+        git diff --exit-code HEAD -- src bootstrap tests scripts packaging pyproject.toml .gitattributes ../.github/workflows/res11-query-cascade-diagnostic.yml
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Restore only owned native firewall state
+      if: always()
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-query-cascade-results'
+        $rp = Join-Path $e 'firewall-owned.json'
+        $pp = Join-Path $e 'firewall-profiles-before.json'
+        if (!(Test-Path -LiteralPath $pp)) { exit 0 }
+        if (Test-Path -LiteralPath $rp) {
+          $names = @(Get-Content -LiteralPath $rp -Raw | ConvertFrom-Json)
+          if ($names.Count -ne 2 -or @($names | Where-Object { $_ -cnotmatch '^RES11-query-cascade-job-[0-9a-f]{32}-[01]$' }).Count -ne 0) { throw 'Refusing unrelated firewall cleanup' }
+          foreach ($name in $names) { Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule }
+          if (@($names | ForEach-Object { Get-NetFirewallRule -Name $_ -ErrorAction SilentlyContinue }).Count -ne 0) { throw 'Owned firewall rule remains' }
+        }
+        $profiles = @(Get-Content -LiteralPath $pp -Raw | ConvertFrom-Json)
+        if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Name -notin @('Domain','Private','Public') }).Count -ne 0) { throw 'Unexpected original firewall profiles' }
+        foreach ($profile in $profiles) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled }
+        if (@(Compare-Object ($profiles | Sort-Object Name) (@(Get-NetFirewallProfile | Select-Object Name,Enabled) | Sort-Object Name) -Property Name,Enabled).Count -ne 0) { throw 'Firewall profile restoration failed' }
+        @{status='PASS'} | ConvertTo-Json | Tee-Object -FilePath (Join-Path $e 'firewall-cleanup.json')
+    - name: Audit exact source and profile identity without a quality verdict
+      timeout-minutes: 3
+      run: |
+        $identity = @'
+        import hashlib, json, os, pathlib, subprocess, sys
+        sys.path.insert(0, 'scripts')
+        from carr_library.semantic import APPROVED_MANIFEST
+        from carr_library.semantic_cache import model_identity
+        from evaluate_retrieval_cascade import RERANKER
+        from evaluate_query_relevance_cascade import QUERY_PROFILE
+        from evaluate_calibrated_retrieval_cascade import CALIBRATION
+        root = pathlib.Path('.')
+        source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+        assert source == os.environ['EXPECTED_SOURCE']
+        harness = hashlib.sha256((root / 'scripts/evaluate_retrieval.py').read_bytes()).hexdigest()
+        query_runner = hashlib.sha256((root / 'scripts/evaluate_query_relevance_cascade.py').read_bytes()).hexdigest()
+        assert query_runner == '2508d71bf0225540c3406cab8d5111b2b538171ff026669c28d1324bcfd04419'
+        summaries = []
+        for name in ('gold', 'holdout-topic', 'frozen-topic'):
+            report = json.loads((root / 'res11-query-cascade-results' / ('retrieval-' + name + '.json')).read_text(encoding='utf-8-sig'))
+            assert report['harness_sha256'] == harness
+            assert report['model'] == APPROVED_MANIFEST and report['model_identity'] == model_identity(APPROVED_MANIFEST)
+            assert report['executed_modes'] == ['thematic', 'semantic'] and report['semantic_status'] == 'EXECUTED'
+            profile = report['runtime_profile']
+            assert profile['requested_provider'] == 'CPUExecutionProvider' and profile['threads'] == 2
+            assert profile['minimum_similarity'] == .25 and profile['diagnostic_threshold_override'] is False
+            assert profile['minimum_prominence'] is None and profile['diagnostic_query_relevance_cascade'] is True
+            diagnostic = report['diagnostic_query_cascade']
+            assert diagnostic['reranker'] == RERANKER and diagnostic['profile'] == QUERY_PROFILE
+            assert diagnostic['calibration_provenance'] == CALIBRATION and diagnostic['script_sha256'] == query_runner
+            assert QUERY_PROFILE['batch_size'] == 1 and QUERY_PROFILE['minimum_logit'] == -4.850573539733887
+            assert QUERY_PROFILE['production_activation'] is False
+            assert len(diagnostic['cases']) == len(report['modes']['semantic']['cases'])
+            assert report['source_checks'] == 'PASS' and report['python_socket_policy'] == 'BLOCKED'
+            assert report['native_egress'] == 'NOT_MEASURED' and report['qualification'] == 'NOT_DECIDED'
+            for module, expected in report['module_sha256'].items():
+                path = root.joinpath('src', *module.split('.')).with_suffix('.py')
+                assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
+            resources = report['diagnostic_execution']
+            assert type(resources['process_peak_rss_bytes']) is int and resources['process_peak_rss_bytes'] > 0
+            assert resources['qualification'] == 'NOT_DECIDED' and resources['metric_audit'] == 'MATCH'
+            summaries.append({'fixture': name, 'source_checks': report['source_checks'], 'resources': resources,
+                              'metrics': report['modes']['semantic']['overall']})
+        for phase in ('before', 'after'):
+            firewall = json.loads((root / 'res11-query-cascade-results' / ('firewall-' + phase + '.json')).read_text(encoding='utf-8-sig'))
+            assert firewall['status'] == 'PASS' and firewall['attempt_measurement'] == 'NOT_MEASURED'
+        print(json.dumps({'source_commit': source, 'report_identity': 'MATCH', 'reports': summaries,
+                          'native_outbound_policy': 'ACTIVE_BEFORE_AND_AFTER_INFERENCE',
+                          'native_connection_attempts': 'NOT_MEASURED', 'quality_qualification': 'NOT_DECIDED',
+                          'fresh_acceptance': 'NOT_RUN', 'production_activation': False}, sort_keys=True))
+        '@
+        $identity | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-query-cascade-results/report-identity-audit.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    - name: Preserve textual evaluation evidence
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: res11-query-cascade-diagnostic-${{ github.sha }}
+        path: carr-library/res11-query-cascade-results/
+        if-no-files-found: error
+        retention-days: 14

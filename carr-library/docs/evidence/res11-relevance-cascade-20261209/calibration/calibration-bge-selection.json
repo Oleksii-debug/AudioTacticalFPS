@@ -1,0 +1,2851 @@
+{
+  "schema": "carr-relevance-calibration-selection/1",
+  "qualification": "DEVELOPMENT_CALIBRATION_ONLY",
+  "fixture_sha256": "78274c387534456dd0c4c2ef6d9e15ac762a92d2ea97f98a0dddbfd4b387526e",
+  "scores_sha256": "5bc734f54c6f24a867986ec2902d21c171ac88ac76240749a3ba99b8695d5a4f",
+  "protocol_sha256": "9cf02a6a0f85643035d8c0c45b1ca617663cbedc4b029eaa91ee883b81302a02",
+  "selector_sha256": "261fdb4251fb1cd9e6db2cc1a9f7e5a079aaee35d4eec300bf029fbf62222014",
+  "rule": "recall>=0.95 per query language; min FPR; tie highest observed threshold; logit>=threshold",
+  "selected": {
+    "threshold": -4.850573539733887,
+    "feasible": true,
+    "overall": {
+      "positives": 40,
+      "negatives": 40,
+      "true_positives": 38,
+      "false_positives": 12,
+      "recall": 0.95,
+      "false_positive_rate": 0.3,
+      "returned_precision": 0.76
+    },
+    "per_query_language": {
+      "uk": {
+        "positives": 20,
+        "negatives": 20,
+        "true_positives": 19,
+        "false_positives": 6,
+        "recall": 0.95,
+        "false_positive_rate": 0.3,
+        "returned_precision": 0.76
+      },
+      "en": {
+        "positives": 20,
+        "negatives": 20,
+        "true_positives": 19,
+        "false_positives": 6,
+        "recall": 0.95,
+        "false_positive_rate": 0.3,
+        "returned_precision": 0.76
+      }
+    }
+  },
+  "per_language_direction": {
+    "uk->uk": {
+      "positives": 10,
+      "negatives": 10,
+      "true_positives": 10,
+      "false_positives": 5,
+      "recall": 1.0,
+      "false_positive_rate": 0.5,
+      "returned_precision": 0.6666666666666666
+    },
+    "uk->en": {
+      "positives": 10,
+      "negatives": 10,
+      "true_positives": 9,
+      "false_positives": 1,
+      "recall": 0.9,
+      "false_positive_rate": 0.1,
+      "returned_precision": 0.9
+    },
+    "en->uk": {
+      "positives": 10,
+      "negatives": 10,
+      "true_positives": 9,
+      "false_positives": 2,
+      "recall": 0.9,
+      "false_positive_rate": 0.2,
+      "returned_precision": 0.8181818181818182
+    },
+    "en->en": {
+      "positives": 10,
+      "negatives": 10,
+      "true_positives": 10,
+      "false_positives": 4,
+      "recall": 1.0,
+      "false_positive_rate": 0.4,
+      "returned_precision": 0.7142857142857143
+    }
+  },
+  "errors": [
+    {
+      "id": "cal-018",
+      "family": "stable_sort",
+      "query_language": "uk",
+      "document_language": "uk",
+      "relevant": false,
+      "logit": 0.9839214086532593,
+      "admitted": true
+    },
+    {
+      "id": "cal-020",
+      "family": "stable_sort",
+      "query_language": "uk",
+      "document_language": "en",
+      "relevant": false,
+      "logit": -0.6514472961425781,
+      "admitted": true
+    },
+    {
+      "id": "cal-022",
+      "family": "stable_sort",
+      "query_language": "en",
+      "document_language": "uk",
+      "relevant": false,
+      "logit": -1.3826699256896973,
+      "admitted": true
+    },
+    {
+      "id": "cal-024",
+      "family": "stable_sort",
+      "query_language": "en",
+      "document_language": "en",
+      "relevant": false,
+      "logit": -0.42294955253601074,
+      "admitted": true
+    },
+    {
+      "id": "cal-026",
+      "family": "tire_tread",
+      "query_language": "uk",
+      "document_language": "uk",
+      "relevant": false,
+      "logit": -3.889908790588379,
+      "admitted": true
+    },
+    {
+      "id": "cal-032",
+      "family": "tire_tread",
+      "query_language": "en",
+      "document_language": "en",
+      "relevant": false,
+      "logit": -3.8161778450012207,
+      "admitted": true
+    },
+    {
+      "id": "cal-035",
+      "family": "maze_cues",
+      "query_language": "uk",
+      "document_language": "en",
+      "relevant": true,
+      "logit": -7.647761344909668,
+      "admitted": false
+    },
+    {
+      "id": "cal-037",
+      "family": "maze_cues",
+      "query_language": "en",
+      "document_language": "uk",
+      "relevant": true,
+      "logit": -6.844608783721924,
+      "admitted": false
+    },
+    {
+      "id": "cal-042",
+      "family": "polarizer_angle",
+      "query_language": "uk",
+      "document_language": "uk",
+      "relevant": false,
+      "logit": -4.368015766143799,
+      "admitted": true
+    },
+    {
+      "id": "cal-046",
+      "family": "polarizer_angle",
+      "query_language": "en",
+      "document_language": "uk",
+      "relevant": false,
+      "logit": -4.474392890930176,
+      "admitted": true
+    },
+    {
+      "id": "cal-058",
+      "family": "pulley_load",
+      "query_language": "uk",
+      "document_language": "uk",
+      "relevant": false,
+      "logit": -3.2535078525543213,
+      "admitted": true
+    },
+    {
+      "id": "cal-064",
+      "family": "pulley_load",
+      "query_language": "en",
+      "document_language": "en",
+      "relevant": false,
+      "logit": -2.055608034133911,
+      "admitted": true
+    },
+    {
+      "id": "cal-066",
+      "family": "ink_chromatography",
+      "query_language": "uk",
+      "document_language": "uk",
+      "relevant": false,
+      "logit": -1.6575478315353394,
+      "admitted": true
+    },
+    {
+      "id": "cal-072",
+      "family": "ink_chromatography",
+      "query_language": "en",
+      "document_language": "en",
+      "relevant": false,
+      "logit": -3.899343490600586,
+      "admitted": true
+    }
+  ],
+  "candidates": [
+    {
+      "threshold": -11.011032104492188,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 40,
+        "recall": 1.0,
+        "false_positive_rate": 1.0,
+        "returned_precision": 0.5
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 20,
+          "recall": 1.0,
+          "false_positive_rate": 1.0,
+          "returned_precision": 0.5
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 20,
+          "recall": 1.0,
+          "false_positive_rate": 1.0,
+          "returned_precision": 0.5
+        }
+      }
+    },
+    {
+      "threshold": -10.993306159973145,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 39,
+        "recall": 1.0,
+        "false_positive_rate": 0.975,
+        "returned_precision": 0.5063291139240507
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 20,
+          "recall": 1.0,
+          "false_positive_rate": 1.0,
+          "returned_precision": 0.5
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 19,
+          "recall": 1.0,
+          "false_positive_rate": 0.95,
+          "returned_precision": 0.5128205128205128
+        }
+      }
+    },
+    {
+      "threshold": -10.854004859924316,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 38,
+        "recall": 1.0,
+        "false_positive_rate": 0.95,
+        "returned_precision": 0.5128205128205128
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 19,
+          "recall": 1.0,
+          "false_positive_rate": 0.95,
+          "returned_precision": 0.5128205128205128
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 19,
+          "recall": 1.0,
+          "false_positive_rate": 0.95,
+          "returned_precision": 0.5128205128205128
+        }
+      }
+    },
+    {
+      "threshold": -10.79075813293457,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 37,
+        "recall": 1.0,
+        "false_positive_rate": 0.925,
+        "returned_precision": 0.5194805194805194
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 18,
+          "recall": 1.0,
+          "false_positive_rate": 0.9,
+          "returned_precision": 0.5263157894736842
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 19,
+          "recall": 1.0,
+          "false_positive_rate": 0.95,
+          "returned_precision": 0.5128205128205128
+        }
+      }
+    },
+    {
+      "threshold": -10.209588050842285,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 36,
+        "recall": 1.0,
+        "false_positive_rate": 0.9,
+        "returned_precision": 0.5263157894736842
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 17,
+          "recall": 1.0,
+          "false_positive_rate": 0.85,
+          "returned_precision": 0.5405405405405406
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 19,
+          "recall": 1.0,
+          "false_positive_rate": 0.95,
+          "returned_precision": 0.5128205128205128
+        }
+      }
+    },
+    {
+      "threshold": -10.131204605102539,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 35,
+        "recall": 1.0,
+        "false_positive_rate": 0.875,
+        "returned_precision": 0.5333333333333333
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 17,
+          "recall": 1.0,
+          "false_positive_rate": 0.85,
+          "returned_precision": 0.5405405405405406
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 18,
+          "recall": 1.0,
+          "false_positive_rate": 0.9,
+          "returned_precision": 0.5263157894736842
+        }
+      }
+    },
+    {
+      "threshold": -10.078657150268555,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 34,
+        "recall": 1.0,
+        "false_positive_rate": 0.85,
+        "returned_precision": 0.5405405405405406
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 17,
+          "recall": 1.0,
+          "false_positive_rate": 0.85,
+          "returned_precision": 0.5405405405405406
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 17,
+          "recall": 1.0,
+          "false_positive_rate": 0.85,
+          "returned_precision": 0.5405405405405406
+        }
+      }
+    },
+    {
+      "threshold": -9.892951965332031,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 33,
+        "recall": 1.0,
+        "false_positive_rate": 0.825,
+        "returned_precision": 0.547945205479452
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 16,
+          "recall": 1.0,
+          "false_positive_rate": 0.8,
+          "returned_precision": 0.5555555555555556
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 17,
+          "recall": 1.0,
+          "false_positive_rate": 0.85,
+          "returned_precision": 0.5405405405405406
+        }
+      }
+    },
+    {
+      "threshold": -9.841209411621094,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 32,
+        "recall": 1.0,
+        "false_positive_rate": 0.8,
+        "returned_precision": 0.5555555555555556
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 16,
+          "recall": 1.0,
+          "false_positive_rate": 0.8,
+          "returned_precision": 0.5555555555555556
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 16,
+          "recall": 1.0,
+          "false_positive_rate": 0.8,
+          "returned_precision": 0.5555555555555556
+        }
+      }
+    },
+    {
+      "threshold": -8.767149925231934,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 31,
+        "recall": 1.0,
+        "false_positive_rate": 0.775,
+        "returned_precision": 0.5633802816901409
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 15,
+          "recall": 1.0,
+          "false_positive_rate": 0.75,
+          "returned_precision": 0.5714285714285714
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 16,
+          "recall": 1.0,
+          "false_positive_rate": 0.8,
+          "returned_precision": 0.5555555555555556
+        }
+      }
+    },
+    {
+      "threshold": -8.657208442687988,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 30,
+        "recall": 1.0,
+        "false_positive_rate": 0.75,
+        "returned_precision": 0.5714285714285714
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 15,
+          "recall": 1.0,
+          "false_positive_rate": 0.75,
+          "returned_precision": 0.5714285714285714
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 15,
+          "recall": 1.0,
+          "false_positive_rate": 0.75,
+          "returned_precision": 0.5714285714285714
+        }
+      }
+    },
+    {
+      "threshold": -8.585369110107422,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 29,
+        "recall": 1.0,
+        "false_positive_rate": 0.725,
+        "returned_precision": 0.5797101449275363
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 14,
+          "recall": 1.0,
+          "false_positive_rate": 0.7,
+          "returned_precision": 0.5882352941176471
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 15,
+          "recall": 1.0,
+          "false_positive_rate": 0.75,
+          "returned_precision": 0.5714285714285714
+        }
+      }
+    },
+    {
+      "threshold": -8.082717895507812,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 28,
+        "recall": 1.0,
+        "false_positive_rate": 0.7,
+        "returned_precision": 0.5882352941176471
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 14,
+          "recall": 1.0,
+          "false_positive_rate": 0.7,
+          "returned_precision": 0.5882352941176471
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 14,
+          "recall": 1.0,
+          "false_positive_rate": 0.7,
+          "returned_precision": 0.5882352941176471
+        }
+      }
+    },
+    {
+      "threshold": -7.898632526397705,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 27,
+        "recall": 1.0,
+        "false_positive_rate": 0.675,
+        "returned_precision": 0.5970149253731343
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 13,
+          "recall": 1.0,
+          "false_positive_rate": 0.65,
+          "returned_precision": 0.6060606060606061
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 14,
+          "recall": 1.0,
+          "false_positive_rate": 0.7,
+          "returned_precision": 0.5882352941176471
+        }
+      }
+    },
+    {
+      "threshold": -7.8889312744140625,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 26,
+        "recall": 1.0,
+        "false_positive_rate": 0.65,
+        "returned_precision": 0.6060606060606061
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 12,
+          "recall": 1.0,
+          "false_positive_rate": 0.6,
+          "returned_precision": 0.625
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 14,
+          "recall": 1.0,
+          "false_positive_rate": 0.7,
+          "returned_precision": 0.5882352941176471
+        }
+      }
+    },
+    {
+      "threshold": -7.69298791885376,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 25,
+        "recall": 1.0,
+        "false_positive_rate": 0.625,
+        "returned_precision": 0.6153846153846154
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 11,
+          "recall": 1.0,
+          "false_positive_rate": 0.55,
+          "returned_precision": 0.6451612903225806
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 14,
+          "recall": 1.0,
+          "false_positive_rate": 0.7,
+          "returned_precision": 0.5882352941176471
+        }
+      }
+    },
+    {
+      "threshold": -7.647761344909668,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 40,
+        "false_positives": 24,
+        "recall": 1.0,
+        "false_positive_rate": 0.6,
+        "returned_precision": 0.625
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 11,
+          "recall": 1.0,
+          "false_positive_rate": 0.55,
+          "returned_precision": 0.6451612903225806
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 13,
+          "recall": 1.0,
+          "false_positive_rate": 0.65,
+          "returned_precision": 0.6060606060606061
+        }
+      }
+    },
+    {
+      "threshold": -7.580230712890625,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 39,
+        "false_positives": 24,
+        "recall": 0.975,
+        "false_positive_rate": 0.6,
+        "returned_precision": 0.6190476190476191
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 11,
+          "recall": 0.95,
+          "false_positive_rate": 0.55,
+          "returned_precision": 0.6333333333333333
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 13,
+          "recall": 1.0,
+          "false_positive_rate": 0.65,
+          "returned_precision": 0.6060606060606061
+        }
+      }
+    },
+    {
+      "threshold": -6.994890213012695,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 39,
+        "false_positives": 23,
+        "recall": 0.975,
+        "false_positive_rate": 0.575,
+        "returned_precision": 0.6290322580645161
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 10,
+          "recall": 0.95,
+          "false_positive_rate": 0.5,
+          "returned_precision": 0.6551724137931034
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 13,
+          "recall": 1.0,
+          "false_positive_rate": 0.65,
+          "returned_precision": 0.6060606060606061
+        }
+      }
+    },
+    {
+      "threshold": -6.978704929351807,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 39,
+        "false_positives": 22,
+        "recall": 0.975,
+        "false_positive_rate": 0.55,
+        "returned_precision": 0.639344262295082
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 9,
+          "recall": 0.95,
+          "false_positive_rate": 0.45,
+          "returned_precision": 0.6785714285714286
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 13,
+          "recall": 1.0,
+          "false_positive_rate": 0.65,
+          "returned_precision": 0.6060606060606061
+        }
+      }
+    },
+    {
+      "threshold": -6.925714492797852,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 39,
+        "false_positives": 21,
+        "recall": 0.975,
+        "false_positive_rate": 0.525,
+        "returned_precision": 0.65
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 9,
+          "recall": 0.95,
+          "false_positive_rate": 0.45,
+          "returned_precision": 0.6785714285714286
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 12,
+          "recall": 1.0,
+          "false_positive_rate": 0.6,
+          "returned_precision": 0.625
+        }
+      }
+    },
+    {
+      "threshold": -6.844608783721924,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 39,
+        "false_positives": 20,
+        "recall": 0.975,
+        "false_positive_rate": 0.5,
+        "returned_precision": 0.6610169491525424
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 9,
+          "recall": 0.95,
+          "false_positive_rate": 0.45,
+          "returned_precision": 0.6785714285714286
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 20,
+          "false_positives": 11,
+          "recall": 1.0,
+          "false_positive_rate": 0.55,
+          "returned_precision": 0.6451612903225806
+        }
+      }
+    },
+    {
+      "threshold": -6.755356311798096,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 38,
+        "false_positives": 20,
+        "recall": 0.95,
+        "false_positive_rate": 0.5,
+        "returned_precision": 0.6551724137931034
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 9,
+          "recall": 0.95,
+          "false_positive_rate": 0.45,
+          "returned_precision": 0.6785714285714286
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 11,
+          "recall": 0.95,
+          "false_positive_rate": 0.55,
+          "returned_precision": 0.6333333333333333
+        }
+      }
+    },
+    {
+      "threshold": -6.512113094329834,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 38,
+        "false_positives": 19,
+        "recall": 0.95,
+        "false_positive_rate": 0.475,
+        "returned_precision": 0.6666666666666666
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 8,
+          "recall": 0.95,
+          "false_positive_rate": 0.4,
+          "returned_precision": 0.7037037037037037
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 11,
+          "recall": 0.95,
+          "false_positive_rate": 0.55,
+          "returned_precision": 0.6333333333333333
+        }
+      }
+    },
+    {
+      "threshold": -6.433469772338867,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 38,
+        "false_positives": 18,
+        "recall": 0.95,
+        "false_positive_rate": 0.45,
+        "returned_precision": 0.6785714285714286
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 8,
+          "recall": 0.95,
+          "false_positive_rate": 0.4,
+          "returned_precision": 0.7037037037037037
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 10,
+          "recall": 0.95,
+          "false_positive_rate": 0.5,
+          "returned_precision": 0.6551724137931034
+        }
+      }
+    },
+    {
+      "threshold": -6.3146071434021,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 38,
+        "false_positives": 17,
+        "recall": 0.95,
+        "false_positive_rate": 0.425,
+        "returned_precision": 0.6909090909090909
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 8,
+          "recall": 0.95,
+          "false_positive_rate": 0.4,
+          "returned_precision": 0.7037037037037037
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 9,
+          "recall": 0.95,
+          "false_positive_rate": 0.45,
+          "returned_precision": 0.6785714285714286
+        }
+      }
+    },
+    {
+      "threshold": -5.6237077713012695,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 38,
+        "false_positives": 16,
+        "recall": 0.95,
+        "false_positive_rate": 0.4,
+        "returned_precision": 0.7037037037037037
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 7,
+          "recall": 0.95,
+          "false_positive_rate": 0.35,
+          "returned_precision": 0.7307692307692307
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 9,
+          "recall": 0.95,
+          "false_positive_rate": 0.45,
+          "returned_precision": 0.6785714285714286
+        }
+      }
+    },
+    {
+      "threshold": -5.472233295440674,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 38,
+        "false_positives": 15,
+        "recall": 0.95,
+        "false_positive_rate": 0.375,
+        "returned_precision": 0.7169811320754716
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 7,
+          "recall": 0.95,
+          "false_positive_rate": 0.35,
+          "returned_precision": 0.7307692307692307
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 8,
+          "recall": 0.95,
+          "false_positive_rate": 0.4,
+          "returned_precision": 0.7037037037037037
+        }
+      }
+    },
+    {
+      "threshold": -5.45236873626709,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 38,
+        "false_positives": 14,
+        "recall": 0.95,
+        "false_positive_rate": 0.35,
+        "returned_precision": 0.7307692307692307
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 7,
+          "recall": 0.95,
+          "false_positive_rate": 0.35,
+          "returned_precision": 0.7307692307692307
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 7,
+          "recall": 0.95,
+          "false_positive_rate": 0.35,
+          "returned_precision": 0.7307692307692307
+        }
+      }
+    },
+    {
+      "threshold": -5.316315174102783,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 38,
+        "false_positives": 13,
+        "recall": 0.95,
+        "false_positive_rate": 0.325,
+        "returned_precision": 0.7450980392156863
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 6,
+          "recall": 0.95,
+          "false_positive_rate": 0.3,
+          "returned_precision": 0.76
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 7,
+          "recall": 0.95,
+          "false_positive_rate": 0.35,
+          "returned_precision": 0.7307692307692307
+        }
+      }
+    },
+    {
+      "threshold": -4.850573539733887,
+      "feasible": true,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 38,
+        "false_positives": 12,
+        "recall": 0.95,
+        "false_positive_rate": 0.3,
+        "returned_precision": 0.76
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 6,
+          "recall": 0.95,
+          "false_positive_rate": 0.3,
+          "returned_precision": 0.76
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 6,
+          "recall": 0.95,
+          "false_positive_rate": 0.3,
+          "returned_precision": 0.76
+        }
+      }
+    },
+    {
+      "threshold": -4.474392890930176,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 37,
+        "false_positives": 12,
+        "recall": 0.925,
+        "false_positive_rate": 0.3,
+        "returned_precision": 0.7551020408163265
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 6,
+          "recall": 0.95,
+          "false_positive_rate": 0.3,
+          "returned_precision": 0.76
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 18,
+          "false_positives": 6,
+          "recall": 0.9,
+          "false_positive_rate": 0.3,
+          "returned_precision": 0.75
+        }
+      }
+    },
+    {
+      "threshold": -4.368015766143799,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 37,
+        "false_positives": 11,
+        "recall": 0.925,
+        "false_positive_rate": 0.275,
+        "returned_precision": 0.7708333333333334
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 6,
+          "recall": 0.95,
+          "false_positive_rate": 0.3,
+          "returned_precision": 0.76
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 18,
+          "false_positives": 5,
+          "recall": 0.9,
+          "false_positive_rate": 0.25,
+          "returned_precision": 0.782608695652174
+        }
+      }
+    },
+    {
+      "threshold": -4.0564866065979,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 37,
+        "false_positives": 10,
+        "recall": 0.925,
+        "false_positive_rate": 0.25,
+        "returned_precision": 0.7872340425531915
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 19,
+          "false_positives": 5,
+          "recall": 0.95,
+          "false_positive_rate": 0.25,
+          "returned_precision": 0.7916666666666666
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 18,
+          "false_positives": 5,
+          "recall": 0.9,
+          "false_positive_rate": 0.25,
+          "returned_precision": 0.782608695652174
+        }
+      }
+    },
+    {
+      "threshold": -3.899343490600586,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 36,
+        "false_positives": 10,
+        "recall": 0.9,
+        "false_positive_rate": 0.25,
+        "returned_precision": 0.782608695652174
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 18,
+          "false_positives": 5,
+          "recall": 0.9,
+          "false_positive_rate": 0.25,
+          "returned_precision": 0.782608695652174
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 18,
+          "false_positives": 5,
+          "recall": 0.9,
+          "false_positive_rate": 0.25,
+          "returned_precision": 0.782608695652174
+        }
+      }
+    },
+    {
+      "threshold": -3.889908790588379,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 36,
+        "false_positives": 9,
+        "recall": 0.9,
+        "false_positive_rate": 0.225,
+        "returned_precision": 0.8
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 18,
+          "false_positives": 5,
+          "recall": 0.9,
+          "false_positive_rate": 0.25,
+          "returned_precision": 0.782608695652174
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 18,
+          "false_positives": 4,
+          "recall": 0.9,
+          "false_positive_rate": 0.2,
+          "returned_precision": 0.8181818181818182
+        }
+      }
+    },
+    {
+      "threshold": -3.8161778450012207,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 36,
+        "false_positives": 8,
+        "recall": 0.9,
+        "false_positive_rate": 0.2,
+        "returned_precision": 0.8181818181818182
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 18,
+          "false_positives": 4,
+          "recall": 0.9,
+          "false_positive_rate": 0.2,
+          "returned_precision": 0.8181818181818182
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 18,
+          "false_positives": 4,
+          "recall": 0.9,
+          "false_positive_rate": 0.2,
+          "returned_precision": 0.8181818181818182
+        }
+      }
+    },
+    {
+      "threshold": -3.7381036281585693,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 36,
+        "false_positives": 7,
+        "recall": 0.9,
+        "false_positive_rate": 0.175,
+        "returned_precision": 0.8372093023255814
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 18,
+          "false_positives": 4,
+          "recall": 0.9,
+          "false_positive_rate": 0.2,
+          "returned_precision": 0.8181818181818182
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 18,
+          "false_positives": 3,
+          "recall": 0.9,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.8571428571428571
+        }
+      }
+    },
+    {
+      "threshold": -3.4462544918060303,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 35,
+        "false_positives": 7,
+        "recall": 0.875,
+        "false_positive_rate": 0.175,
+        "returned_precision": 0.8333333333333334
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 17,
+          "false_positives": 4,
+          "recall": 0.85,
+          "false_positive_rate": 0.2,
+          "returned_precision": 0.8095238095238095
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 18,
+          "false_positives": 3,
+          "recall": 0.9,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.8571428571428571
+        }
+      }
+    },
+    {
+      "threshold": -3.2535078525543213,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 34,
+        "false_positives": 7,
+        "recall": 0.85,
+        "false_positive_rate": 0.175,
+        "returned_precision": 0.8292682926829268
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 17,
+          "false_positives": 4,
+          "recall": 0.85,
+          "false_positive_rate": 0.2,
+          "returned_precision": 0.8095238095238095
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 17,
+          "false_positives": 3,
+          "recall": 0.85,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.85
+        }
+      }
+    },
+    {
+      "threshold": -3.2445054054260254,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 34,
+        "false_positives": 6,
+        "recall": 0.85,
+        "false_positive_rate": 0.15,
+        "returned_precision": 0.85
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 17,
+          "false_positives": 3,
+          "recall": 0.85,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.85
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 17,
+          "false_positives": 3,
+          "recall": 0.85,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.85
+        }
+      }
+    },
+    {
+      "threshold": -2.4443728923797607,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 33,
+        "false_positives": 6,
+        "recall": 0.825,
+        "false_positive_rate": 0.15,
+        "returned_precision": 0.8461538461538461
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 17,
+          "false_positives": 3,
+          "recall": 0.85,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.85
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 16,
+          "false_positives": 3,
+          "recall": 0.8,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.8421052631578947
+        }
+      }
+    },
+    {
+      "threshold": -2.403010606765747,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 32,
+        "false_positives": 6,
+        "recall": 0.8,
+        "false_positive_rate": 0.15,
+        "returned_precision": 0.8421052631578947
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 17,
+          "false_positives": 3,
+          "recall": 0.85,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.85
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 15,
+          "false_positives": 3,
+          "recall": 0.75,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.8333333333333334
+        }
+      }
+    },
+    {
+      "threshold": -2.3798725605010986,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 31,
+        "false_positives": 6,
+        "recall": 0.775,
+        "false_positive_rate": 0.15,
+        "returned_precision": 0.8378378378378378
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 17,
+          "false_positives": 3,
+          "recall": 0.85,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.85
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 14,
+          "false_positives": 3,
+          "recall": 0.7,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.8235294117647058
+        }
+      }
+    },
+    {
+      "threshold": -2.2732741832733154,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 30,
+        "false_positives": 6,
+        "recall": 0.75,
+        "false_positive_rate": 0.15,
+        "returned_precision": 0.8333333333333334
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 16,
+          "false_positives": 3,
+          "recall": 0.8,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.8421052631578947
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 14,
+          "false_positives": 3,
+          "recall": 0.7,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.8235294117647058
+        }
+      }
+    },
+    {
+      "threshold": -2.158872127532959,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 29,
+        "false_positives": 6,
+        "recall": 0.725,
+        "false_positive_rate": 0.15,
+        "returned_precision": 0.8285714285714286
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 15,
+          "false_positives": 3,
+          "recall": 0.75,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.8333333333333334
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 14,
+          "false_positives": 3,
+          "recall": 0.7,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.8235294117647058
+        }
+      }
+    },
+    {
+      "threshold": -2.0706450939178467,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 28,
+        "false_positives": 6,
+        "recall": 0.7,
+        "false_positive_rate": 0.15,
+        "returned_precision": 0.8235294117647058
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 14,
+          "false_positives": 3,
+          "recall": 0.7,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.8235294117647058
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 14,
+          "false_positives": 3,
+          "recall": 0.7,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.8235294117647058
+        }
+      }
+    },
+    {
+      "threshold": -2.055608034133911,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 27,
+        "false_positives": 6,
+        "recall": 0.675,
+        "false_positive_rate": 0.15,
+        "returned_precision": 0.8181818181818182
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 14,
+          "false_positives": 3,
+          "recall": 0.7,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.8235294117647058
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 13,
+          "false_positives": 3,
+          "recall": 0.65,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.8125
+        }
+      }
+    },
+    {
+      "threshold": -1.6575478315353394,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 27,
+        "false_positives": 5,
+        "recall": 0.675,
+        "false_positive_rate": 0.125,
+        "returned_precision": 0.84375
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 14,
+          "false_positives": 3,
+          "recall": 0.7,
+          "false_positive_rate": 0.15,
+          "returned_precision": 0.8235294117647058
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 13,
+          "false_positives": 2,
+          "recall": 0.65,
+          "false_positive_rate": 0.1,
+          "returned_precision": 0.8666666666666667
+        }
+      }
+    },
+    {
+      "threshold": -1.6460676193237305,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 27,
+        "false_positives": 4,
+        "recall": 0.675,
+        "false_positive_rate": 0.1,
+        "returned_precision": 0.8709677419354839
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 14,
+          "false_positives": 2,
+          "recall": 0.7,
+          "false_positive_rate": 0.1,
+          "returned_precision": 0.875
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 13,
+          "false_positives": 2,
+          "recall": 0.65,
+          "false_positive_rate": 0.1,
+          "returned_precision": 0.8666666666666667
+        }
+      }
+    },
+    {
+      "threshold": -1.5737844705581665,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 26,
+        "false_positives": 4,
+        "recall": 0.65,
+        "false_positive_rate": 0.1,
+        "returned_precision": 0.8666666666666667
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 14,
+          "false_positives": 2,
+          "recall": 0.7,
+          "false_positive_rate": 0.1,
+          "returned_precision": 0.875
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 12,
+          "false_positives": 2,
+          "recall": 0.6,
+          "false_positive_rate": 0.1,
+          "returned_precision": 0.8571428571428571
+        }
+      }
+    },
+    {
+      "threshold": -1.4507803916931152,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 25,
+        "false_positives": 4,
+        "recall": 0.625,
+        "false_positive_rate": 0.1,
+        "returned_precision": 0.8620689655172413
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 13,
+          "false_positives": 2,
+          "recall": 0.65,
+          "false_positive_rate": 0.1,
+          "returned_precision": 0.8666666666666667
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 12,
+          "false_positives": 2,
+          "recall": 0.6,
+          "false_positive_rate": 0.1,
+          "returned_precision": 0.8571428571428571
+        }
+      }
+    },
+    {
+      "threshold": -1.3826699256896973,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 24,
+        "false_positives": 4,
+        "recall": 0.6,
+        "false_positive_rate": 0.1,
+        "returned_precision": 0.8571428571428571
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 13,
+          "false_positives": 2,
+          "recall": 0.65,
+          "false_positive_rate": 0.1,
+          "returned_precision": 0.8666666666666667
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 11,
+          "false_positives": 2,
+          "recall": 0.55,
+          "false_positive_rate": 0.1,
+          "returned_precision": 0.8461538461538461
+        }
+      }
+    },
+    {
+      "threshold": -1.1264897584915161,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 24,
+        "false_positives": 3,
+        "recall": 0.6,
+        "false_positive_rate": 0.075,
+        "returned_precision": 0.8888888888888888
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 13,
+          "false_positives": 2,
+          "recall": 0.65,
+          "false_positive_rate": 0.1,
+          "returned_precision": 0.8666666666666667
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 11,
+          "false_positives": 1,
+          "recall": 0.55,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.9166666666666666
+        }
+      }
+    },
+    {
+      "threshold": -0.996393084526062,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 23,
+        "false_positives": 3,
+        "recall": 0.575,
+        "false_positive_rate": 0.075,
+        "returned_precision": 0.8846153846153846
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 13,
+          "false_positives": 2,
+          "recall": 0.65,
+          "false_positive_rate": 0.1,
+          "returned_precision": 0.8666666666666667
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 10,
+          "false_positives": 1,
+          "recall": 0.5,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.9090909090909091
+        }
+      }
+    },
+    {
+      "threshold": -0.6514472961425781,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 22,
+        "false_positives": 3,
+        "recall": 0.55,
+        "false_positive_rate": 0.075,
+        "returned_precision": 0.88
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 12,
+          "false_positives": 2,
+          "recall": 0.6,
+          "false_positive_rate": 0.1,
+          "returned_precision": 0.8571428571428571
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 10,
+          "false_positives": 1,
+          "recall": 0.5,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.9090909090909091
+        }
+      }
+    },
+    {
+      "threshold": -0.5706383585929871,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 22,
+        "false_positives": 2,
+        "recall": 0.55,
+        "false_positive_rate": 0.05,
+        "returned_precision": 0.9166666666666666
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 12,
+          "false_positives": 1,
+          "recall": 0.6,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.9230769230769231
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 10,
+          "false_positives": 1,
+          "recall": 0.5,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.9090909090909091
+        }
+      }
+    },
+    {
+      "threshold": -0.5398482084274292,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 21,
+        "false_positives": 2,
+        "recall": 0.525,
+        "false_positive_rate": 0.05,
+        "returned_precision": 0.9130434782608695
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 12,
+          "false_positives": 1,
+          "recall": 0.6,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.9230769230769231
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 9,
+          "false_positives": 1,
+          "recall": 0.45,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.9
+        }
+      }
+    },
+    {
+      "threshold": -0.498221218585968,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 20,
+        "false_positives": 2,
+        "recall": 0.5,
+        "false_positive_rate": 0.05,
+        "returned_precision": 0.9090909090909091
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 11,
+          "false_positives": 1,
+          "recall": 0.55,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.9166666666666666
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 9,
+          "false_positives": 1,
+          "recall": 0.45,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.9
+        }
+      }
+    },
+    {
+      "threshold": -0.42294955253601074,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 19,
+        "false_positives": 2,
+        "recall": 0.475,
+        "false_positive_rate": 0.05,
+        "returned_precision": 0.9047619047619048
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 11,
+          "false_positives": 1,
+          "recall": 0.55,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.9166666666666666
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 8,
+          "false_positives": 1,
+          "recall": 0.4,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.8888888888888888
+        }
+      }
+    },
+    {
+      "threshold": 0.04862625151872635,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 19,
+        "false_positives": 1,
+        "recall": 0.475,
+        "false_positive_rate": 0.025,
+        "returned_precision": 0.95
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 11,
+          "false_positives": 1,
+          "recall": 0.55,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.9166666666666666
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 8,
+          "false_positives": 0,
+          "recall": 0.4,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 0.3616645336151123,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 18,
+        "false_positives": 1,
+        "recall": 0.45,
+        "false_positive_rate": 0.025,
+        "returned_precision": 0.9473684210526315
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 10,
+          "false_positives": 1,
+          "recall": 0.5,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.9090909090909091
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 8,
+          "false_positives": 0,
+          "recall": 0.4,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 0.5316108465194702,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 17,
+        "false_positives": 1,
+        "recall": 0.425,
+        "false_positive_rate": 0.025,
+        "returned_precision": 0.9444444444444444
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 9,
+          "false_positives": 1,
+          "recall": 0.45,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.9
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 8,
+          "false_positives": 0,
+          "recall": 0.4,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 0.6716295480728149,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 16,
+        "false_positives": 1,
+        "recall": 0.4,
+        "false_positive_rate": 0.025,
+        "returned_precision": 0.9411764705882353
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 9,
+          "false_positives": 1,
+          "recall": 0.45,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.9
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 7,
+          "false_positives": 0,
+          "recall": 0.35,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 0.731148362159729,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 15,
+        "false_positives": 1,
+        "recall": 0.375,
+        "false_positive_rate": 0.025,
+        "returned_precision": 0.9375
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 9,
+          "false_positives": 1,
+          "recall": 0.45,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.9
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 6,
+          "false_positives": 0,
+          "recall": 0.3,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 0.8902743458747864,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 14,
+        "false_positives": 1,
+        "recall": 0.35,
+        "false_positive_rate": 0.025,
+        "returned_precision": 0.9333333333333333
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 8,
+          "false_positives": 1,
+          "recall": 0.4,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.8888888888888888
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 6,
+          "false_positives": 0,
+          "recall": 0.3,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 0.9839214086532593,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 13,
+        "false_positives": 1,
+        "recall": 0.325,
+        "false_positive_rate": 0.025,
+        "returned_precision": 0.9285714285714286
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 8,
+          "false_positives": 1,
+          "recall": 0.4,
+          "false_positive_rate": 0.05,
+          "returned_precision": 0.8888888888888888
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 5,
+          "false_positives": 0,
+          "recall": 0.25,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 1.1937057971954346,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 13,
+        "false_positives": 0,
+        "recall": 0.325,
+        "false_positive_rate": 0.0,
+        "returned_precision": 1.0
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 8,
+          "false_positives": 0,
+          "recall": 0.4,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 5,
+          "false_positives": 0,
+          "recall": 0.25,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 1.2520238161087036,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 12,
+        "false_positives": 0,
+        "recall": 0.3,
+        "false_positive_rate": 0.0,
+        "returned_precision": 1.0
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 7,
+          "false_positives": 0,
+          "recall": 0.35,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 5,
+          "false_positives": 0,
+          "recall": 0.25,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 1.30784273147583,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 11,
+        "false_positives": 0,
+        "recall": 0.275,
+        "false_positive_rate": 0.0,
+        "returned_precision": 1.0
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 7,
+          "false_positives": 0,
+          "recall": 0.35,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 4,
+          "false_positives": 0,
+          "recall": 0.2,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 1.3963786363601685,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 10,
+        "false_positives": 0,
+        "recall": 0.25,
+        "false_positive_rate": 0.0,
+        "returned_precision": 1.0
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 6,
+          "false_positives": 0,
+          "recall": 0.3,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 4,
+          "false_positives": 0,
+          "recall": 0.2,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 1.414236068725586,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 9,
+        "false_positives": 0,
+        "recall": 0.225,
+        "false_positive_rate": 0.0,
+        "returned_precision": 1.0
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 5,
+          "false_positives": 0,
+          "recall": 0.25,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 4,
+          "false_positives": 0,
+          "recall": 0.2,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 1.472825527191162,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 8,
+        "false_positives": 0,
+        "recall": 0.2,
+        "false_positive_rate": 0.0,
+        "returned_precision": 1.0
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 4,
+          "false_positives": 0,
+          "recall": 0.2,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 4,
+          "false_positives": 0,
+          "recall": 0.2,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 1.824758529663086,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 7,
+        "false_positives": 0,
+        "recall": 0.175,
+        "false_positive_rate": 0.0,
+        "returned_precision": 1.0
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 3,
+          "false_positives": 0,
+          "recall": 0.15,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 4,
+          "false_positives": 0,
+          "recall": 0.2,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 1.9811326265335083,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 6,
+        "false_positives": 0,
+        "recall": 0.15,
+        "false_positive_rate": 0.0,
+        "returned_precision": 1.0
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 2,
+          "false_positives": 0,
+          "recall": 0.1,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 4,
+          "false_positives": 0,
+          "recall": 0.2,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 2.134791135787964,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 5,
+        "false_positives": 0,
+        "recall": 0.125,
+        "false_positive_rate": 0.0,
+        "returned_precision": 1.0
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 2,
+          "false_positives": 0,
+          "recall": 0.1,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 3,
+          "false_positives": 0,
+          "recall": 0.15,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 2.5346312522888184,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 4,
+        "false_positives": 0,
+        "recall": 0.1,
+        "false_positive_rate": 0.0,
+        "returned_precision": 1.0
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 2,
+          "false_positives": 0,
+          "recall": 0.1,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 2,
+          "false_positives": 0,
+          "recall": 0.1,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 3.064228057861328,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 3,
+        "false_positives": 0,
+        "recall": 0.075,
+        "false_positive_rate": 0.0,
+        "returned_precision": 1.0
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 1,
+          "false_positives": 0,
+          "recall": 0.05,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 2,
+          "false_positives": 0,
+          "recall": 0.1,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 3.419018507003784,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 2,
+        "false_positives": 0,
+        "recall": 0.05,
+        "false_positive_rate": 0.0,
+        "returned_precision": 1.0
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 0,
+          "false_positives": 0,
+          "recall": 0.0,
+          "false_positive_rate": 0.0,
+          "returned_precision": null
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 2,
+          "false_positives": 0,
+          "recall": 0.1,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    },
+    {
+      "threshold": 3.911484718322754,
+      "feasible": false,
+      "overall": {
+        "positives": 40,
+        "negatives": 40,
+        "true_positives": 1,
+        "false_positives": 0,
+        "recall": 0.025,
+        "false_positive_rate": 0.0,
+        "returned_precision": 1.0
+      },
+      "per_query_language": {
+        "uk": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 0,
+          "false_positives": 0,
+          "recall": 0.0,
+          "false_positive_rate": 0.0,
+          "returned_precision": null
+        },
+        "en": {
+          "positives": 20,
+          "negatives": 20,
+          "true_positives": 1,
+          "false_positives": 0,
+          "recall": 0.05,
+          "false_positive_rate": 0.0,
+          "returned_precision": 1.0
+        }
+      }
+    }
+  ],
+  "acceptance": "NOT_EVALUATED; original regressions and unseen rubric remain required"
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "carr-relevance-calibration-manifest/1",
+  "created_utc": "2026-12-09T13:15:27Z",
+  "status": "FROZEN_BEFORE_MODEL_SCORING",
+  "model_inference_performed_by_author": false,
+  "counts": {
+    "families": 10,
+    "pairs": 80,
+    "positive": 40,
+    "negative": 40,
+    "positive_per_query_language": 20,
+    "negative_per_query_language": 20,
+    "pairs_per_language_direction": 20,
+    "unknown_numeric_answer_positive_families": 4
+  },
+  "selector_check": "Synthetic arithmetic-only scores: selected exact threshold 2.0, recall .95 per language, FPR 0; no model invocation.",
+  "files": {
+    "PROTOCOL.md": {
+      "sha256": "9cf02a6a0f85643035d8c0c45b1ca617663cbedc4b029eaa91ee883b81302a02",
+      "bytes": 5508
+    },
+    "author_calibration.py": {
+      "sha256": "bdecb19ec2e013e731b8ce521b58690955e95f40433dfb121082f5ebcdb810d4",
+      "bytes": 22349
+    },
+    "calibration.json": {
+      "sha256": "78274c387534456dd0c4c2ef6d9e15ac762a92d2ea97f98a0dddbfd4b387526e",
+      "bytes": 48510
+    },
+    "label_audit.json": {
+      "sha256": "3243001bf87fa2ebb07adabd8525bf8f5734705fe71cd403835a85d968b6a811",
+      "bytes": 22328
+    },
+    "select_threshold.py": {
+      "sha256": "261fdb4251fb1cd9e6db2cc1a9f7e5a079aaee35d4eec300bf029fbf62222014",
+      "bytes": 4889
+    }
+  },
+  "acceptance": "NOT_EVALUATED; entirely separate unseen acceptance fixture remains withheld"
+}

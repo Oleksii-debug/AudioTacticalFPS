@@ -1,0 +1,33 @@
+{
+  "schema": "carr-relevance-cascade-development-status/1",
+  "tested_commit": "9665c058",
+  "runner_sha256": "be322e26a9e6b391e4afe7e64cfb225c8826c23d48fc72e791b2a59a668faeb8",
+  "minimum_logit": -4.850573539733887,
+  "batch_size": 1,
+  "completed": [
+    "gold",
+    "morphology-topic",
+    "morphology-answer"
+  ],
+  "terminated": {
+    "fixture": "retrieval_edition_unseen_topic_uk_en_sk.json",
+    "signal": 9,
+    "report_bytes": 0,
+    "cause": "NOT_MEASURED"
+  },
+  "not_run": [
+    "retrieval_edition_unseen_answer_uk_en_sk.json"
+  ],
+  "fresh_acceptance": "NOT_RUN",
+  "production_activation": false,
+  "candidate_decision": "REJECTED: material original-gold edition recall regression (1.0 to .7037037037)",
+  "receipt_sha256": {
+    "morphology-topic.json": "caaf82e2118f0601e29a66cb27cff5baee27eb2e18b9fafa569c9db48693d523",
+    "holdout-topic.json": "38105e6d93062767fea9efd87e5668a0c7f3055ddb2963bfc1846f6ea791b287",
+    "morphology-answer.json": "073de6aa5bfe8cc97c149606b633457ff4284a884a39bede64e1676973b5db8a",
+    "gold.json": "5ece3633bd5c9cf1b3e15c24ce4e5d4c253e30d3c12263bf0f15adcea453c452",
+    "holdout-answer.json": "c3f17c96ebe76780e11d301d6a96109fc4cbe209bd2f295c7862856196571e2f",
+    "projection-answer-receipt.json": "2a1a438c9721354f262d64b94849ecaf6f092e6e4bb823705e9ab79a4c1aa8ef",
+    "projection-topic-receipt.json": "709cbfc978ce3faef23f68000971285af9ae044b605691351e554848b750e700"
+  }
+}
