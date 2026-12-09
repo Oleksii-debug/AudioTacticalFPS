@@ -96,6 +96,19 @@ def _local_preflight(work: Path, commit: str) -> Path:
     return destination
 
 
+def _require_transferable_planned_profile():
+    """Reject the actual sealed lock before any acquisition or package creation.
+
+    This early negative gate does not certify a different lock as transferable.
+    The completed manifest must still pass independent admission.
+    The existing private assembler and final owner base use this same lock.
+    """
+    builder = load("owner_delivery_lock", HERE / "build_windows_bundle.py")
+    pins = builder.read_lock(HERE / "windows-semantic-cp311.lock")
+    delivery = load("owner_delivery_rights", HERE / "create_delivery.py")
+    delivery._require_transferable_wheel_projects(pins)
+
+
 def assemble(work: Path, commit: str, *, local_only=False):
     if type(local_only) is not bool:
         raise ValueError("Explicit local-only mode must be a boolean.")
@@ -105,6 +118,8 @@ def assemble(work: Path, commit: str, *, local_only=False):
         raise RuntimeError("Build and qualify this owner-install base on Windows x64.")
     if local_only:
         work = _local_preflight(work, commit)
+    else:
+        _require_transferable_planned_profile()
     existing = load("owner_existing_profile", HERE / "res10_private_package.py")
     existing.source(commit)
     work = work.absolute()
