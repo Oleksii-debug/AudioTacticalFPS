@@ -1,0 +1,255 @@
+{
+  "schema": "plan7-common-native-primary-review/1",
+  "status": "PASS",
+  "source_commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+  "source_tree": "a094c948d9354675c4d192a889132d9d907fc84d",
+  "historical_ba9_outcome": "FAIL, preserved; not reclassified",
+  "reviewer_execution": "receipt and exact byte replay only; no application, native, model or remote run",
+  "review_script_sha256": "fba9f2638f7494c781ea99848e33eb3d6be4c19e85e95887c21cc65678768165",
+  "results": [
+    {
+      "status": "INDEPENDENT_PRIMARY_REPLAY_PASS",
+      "source_commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "run_id": 48356398720,
+      "language": "en",
+      "job_id": 148490684059,
+      "artifact_id": 16311406702,
+      "artifact_sha256": "e233be9b33243e15faf98668662955a6c0a7303104324e5ad9b71a16d5ff69d6",
+      "artifact_bytes": 17201612,
+      "report_sha256": "2ae5e4195fbfd67291b7dc00e6bf04d01a1cf8682105aaa05811800758d64ed7",
+      "transcript_sha256": "2cb4d86347503e5697aef0985346420e14aa6e3ca38a72018efaa6cd174d81a9",
+      "transcript_events": 3067,
+      "loaded_product_modules": 304,
+      "native_checks": 1405,
+      "native_keys": 1229,
+      "speech_assertions": 56,
+      "causal_disclosure_observations": 22,
+      "causal_pairs": 22,
+      "source_suites": {
+        "tests/ui/test_res14_connections_native_probe.py": 78,
+        "tests/ui/test_native_res12_merge_journey.py": 31,
+        "tests/ui/test_res14_provider_probe_receipt.py": 184,
+        "tests/ui/test_native_provider_preferences_journey.py": 44,
+        "tests/ui/test_native_provider_preference_recovery_journey.py": 17,
+        "tests/ui/test_nvda_feed_integration.py": 27,
+        "tests/ui/test_native_provider_ocr_journey.py": 52,
+        "tests/ui/test_provider_connection_test.py": 8
+      },
+      "source_tests": 441,
+      "gui_elapsed_seconds": 196.17200000000003,
+      "stage_timings": {
+        "preferences": {
+          "seconds": 71.656,
+          "native_checks": 520
+        },
+        "preferences_restore": {
+          "seconds": 45.0,
+          "native_checks": 322
+        },
+        "ocr": {
+          "seconds": 49.81299999999999,
+          "native_checks": 331
+        }
+      },
+      "completed_reads": [
+        {
+          "name": "provider-result",
+          "control_sha256": "1f015bb26492ff2521c5c9bfab48491f92abb6a6a3edb01286bfee1f8f2761c3",
+          "control_hwnd": 66200,
+          "synth_sequences": [
+            375,
+            377
+          ]
+        },
+        {
+          "name": "default task result",
+          "control_sha256": "f0abc03a1a9110180ebc99c93c03b25898d0280998592ede161bef9df437f496",
+          "control_hwnd": 131902,
+          "synth_sequences": [
+            971,
+            973
+          ]
+        },
+        {
+          "name": "connection Test result",
+          "control_sha256": "56924041a0d08764301e658abd31029f4fc58ba1922cde22daaec1d1f1b6708d",
+          "control_hwnd": 131902,
+          "synth_sequences": [
+            1606,
+            1608,
+            1610
+          ]
+        }
+      ],
+      "captures": {
+        "original": {
+          "wav_sha256": "b984ede80c56961ed1fe30168a145c7ba74f0742f39bbacdee0ebdb58fc548d3",
+          "pcm_sha256": "bb58024ad2454a8ffcb09ebcbfe871a0a22cd1fdc88eceaade04a447eab2e638",
+          "bytes": 11151360,
+          "packets": 2904,
+          "seconds": 29.062000000000012
+        },
+        "preferences": {
+          "wav_sha256": "b014843fd6982013debea946034e86c9412eac906d96502e682b730c5e841470",
+          "pcm_sha256": "9daf4afac388b9fe43ed91e2c505be76c8dd0c1a9a57e90723883ddbbab38a2d",
+          "bytes": 27459840,
+          "packets": 7151,
+          "seconds": 71.53199999999998
+        },
+        "preferences_restore": {
+          "wav_sha256": "d0ef2a6cdcb137996d99a045b6b8b500afc6f745d042640b30d6fff25a1b77bf",
+          "pcm_sha256": "0fe5b2855a0e4e7cb1a96c416b916a225afc9959f565d41c4853369864064699",
+          "bytes": 17222400,
+          "packets": 4485,
+          "seconds": 44.875
+        },
+        "ocr": {
+          "wav_sha256": "3ad68dbd8a086a4103fee593d7706821de4e2297f0030db432685438771cfe77",
+          "pcm_sha256": "4862ad67541a5057a54301277506e27e0796fb13a30a51d60bb6415feeff2bd8",
+          "bytes": 19069440,
+          "packets": 4966,
+          "seconds": 49.68799999999999
+        }
+      },
+      "nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 3768,
+        "forced_termination": false,
+        "window_handle": 197052,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "runtime": {
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "windows": "Windows-10-10.0.20348-SP0",
+        "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+        "nvda_version": "2026.3.2",
+        "nvda_download_sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e",
+        "nvda_executable_sha256": "23cadc236ad260d237c3ae3e6f2f3a58fc669f8bde6d9529a680a5a921037871"
+      },
+      "no_remote_model_or_human_listening_claim": true
+    },
+    {
+      "status": "INDEPENDENT_PRIMARY_REPLAY_PASS",
+      "source_commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "run_id": 48356398720,
+      "language": "uk",
+      "job_id": 148490683490,
+      "artifact_id": 16311152411,
+      "artifact_sha256": "a65abc73dfcce3f69acc880c6bbc6d869bb7983ff4569e55f6f009f55c4e4f46",
+      "artifact_bytes": 17209238,
+      "report_sha256": "3952988b7170a967cedfdb8d3347c507e3a2a977c937fa333cabf1e51ae3ebdd",
+      "transcript_sha256": "c043614de3ebdf1ca60ff415ff255b84d0c1cdb5702273110079e77021528730",
+      "transcript_events": 3032,
+      "loaded_product_modules": 304,
+      "native_checks": 1405,
+      "native_keys": 1229,
+      "speech_assertions": 56,
+      "causal_disclosure_observations": 22,
+      "causal_pairs": 22,
+      "source_suites": {
+        "tests/ui/test_res14_connections_native_probe.py": 78,
+        "tests/ui/test_native_res12_merge_journey.py": 31,
+        "tests/ui/test_res14_provider_probe_receipt.py": 184,
+        "tests/ui/test_native_provider_preferences_journey.py": 44,
+        "tests/ui/test_native_provider_preference_recovery_journey.py": 17,
+        "tests/ui/test_nvda_feed_integration.py": 27,
+        "tests/ui/test_native_provider_ocr_journey.py": 52,
+        "tests/ui/test_provider_connection_test.py": 8
+      },
+      "source_tests": 441,
+      "gui_elapsed_seconds": 210.03099999999995,
+      "stage_timings": {
+        "preferences": {
+          "seconds": 74.34399999999982,
+          "native_checks": 520
+        },
+        "preferences_restore": {
+          "seconds": 48.10900000000015,
+          "native_checks": 322
+        },
+        "ocr": {
+          "seconds": 56.297000000000025,
+          "native_checks": 331
+        }
+      },
+      "completed_reads": [
+        {
+          "name": "provider-result",
+          "control_sha256": "ac061dbc134ddeba2285f58b5c4fb336a7943fba383b383c398ea0fde8e9b7e1",
+          "control_hwnd": 66172,
+          "synth_sequences": [
+            374,
+            376,
+            378
+          ]
+        },
+        {
+          "name": "default task result",
+          "control_sha256": "8b792496c0eb5d7021a0abb66a92cd378b24d9ce19c6c7b44c8ae5f0b5230432",
+          "control_hwnd": 131876,
+          "synth_sequences": [
+            965,
+            967
+          ]
+        },
+        {
+          "name": "connection Test result",
+          "control_sha256": "f0290e638ac9631eb52ab9e8b7f8c5ca2df2b0b7091108cda64d8f5eea4c378f",
+          "control_hwnd": 131876,
+          "synth_sequences": [
+            1590,
+            1592
+          ]
+        }
+      ],
+      "captures": {
+        "original": {
+          "wav_sha256": "8d4fb9d54649efcdf8fa9f6ce3071aa5bcbd22fb82022bee7aa471d5b49be1bb",
+          "pcm_sha256": "525efbed4bf7f66bf01e3f6a5ccf3d5155f771ada1d06c522813e22f54616249",
+          "bytes": 11654400,
+          "packets": 3035,
+          "seconds": 30.375
+        },
+        "preferences": {
+          "wav_sha256": "6b0ef71d739928a9a6b68d3743cc451140e47be0600234736192746b19d30355",
+          "pcm_sha256": "fa19b309fd662bbb322b3f810a993a12456b8de925b3e4c7b715eff51220ad9b",
+          "bytes": 28485120,
+          "packets": 7418,
+          "seconds": 74.20399999999995
+        },
+        "preferences_restore": {
+          "wav_sha256": "c15c1a2abf8b7d54dd89d8bc1488351d4a65f3cd306a396d37e07f9eceb0dcd8",
+          "pcm_sha256": "c38b43742381cea3afc838e2c7d9ffd463d1fa273fcb3937f09c78c40be938e5",
+          "bytes": 18412800,
+          "packets": 4795,
+          "seconds": 47.968999999999824
+        },
+        "ocr": {
+          "wav_sha256": "67abad43979dbe7202397b989624626580865fbb6208881f29a859e73e1bca62",
+          "pcm_sha256": "1451ebfab60c222883b3a33f67401c27c2e89b4f3bfcea166e07642061cc0ec9",
+          "bytes": 21553920,
+          "packets": 5613,
+          "seconds": 56.14099999999985
+        }
+      },
+      "nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 1188,
+        "forced_termination": false,
+        "window_handle": 458820,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "runtime": {
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "windows": "Windows-10-10.0.20348-SP0",
+        "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+        "nvda_version": "2026.3.2",
+        "nvda_download_sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e",
+        "nvda_executable_sha256": "23cadc236ad260d237c3ae3e6f2f3a58fc669f8bde6d9529a680a5a921037871"
+      },
+      "no_remote_model_or_human_listening_claim": true
+    }
+  ]
+}
