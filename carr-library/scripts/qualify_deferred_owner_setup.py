@@ -175,7 +175,7 @@ def qualify(args):
         report['installed_checks'] = {}
         for name, arguments in commands:
             report['installed_checks'][name] = support.run_owned(
-                [str(installed_python), '-I', '-B', *arguments], PROJECT,
+                [str(installed_python), '-I', '-B', '-X', 'utf8', *arguments], PROJECT,
                 args.evidence, name, 180, deadline, owner)
         verifier = load('original_bundle_verifier', PROJECT / 'packaging/install_windows.py')
         verifier.verify(bundle)
