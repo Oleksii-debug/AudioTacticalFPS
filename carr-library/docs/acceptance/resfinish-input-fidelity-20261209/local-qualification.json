@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "base_source": "08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1",
+  "status": "LOCAL_SOURCE_PASS_WINDOWS_PENDING",
+  "scopes": [
+    {
+      "plan": 5,
+      "scope": "Authored DOCX page/column boundaries survive logical extraction, actual import/search/reopen and original-byte checks",
+      "local_cases": 198,
+      "new_regressions": 17,
+      "before_failed": 12,
+      "evidence": "../res10-docx-explicit-breaks-20261209/acceptance.json"
+    },
+    {
+      "plan": 6,
+      "scope": "Literal DOI/URL identity survives BibTeX parse, ordinary import/export, duplicate preview and durable reopen",
+      "local_cases": 311,
+      "new_regressions": 33,
+      "before_failed": 28
+    },
+    {
+      "plan": 8,
+      "scope": "Qualified but non-transferable OCR profile refuses before local payload reads, hashing, staging or publisher; prior downstream integrity retained",
+      "local_cases": 287,
+      "new_regressions": 1,
+      "before_failed": 1
+    }
+  ],
+  "runtime": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "reports": {
+    "delivery-before.xml": {
+      "sha256": "e337558568ac0d6f4a6aa726a2351cc04a6999c1f6cededb5067e9a97ec97fac",
+      "cases": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "delivery-after.xml": {
+      "sha256": "3b2018871275dcde1f3f8519b106d99b37d3e01276ed1b63f7acfd3794405aa7",
+      "cases": 287,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "bibtex-before.xml": {
+      "sha256": "946704fc6480a608db5ec177e36c83010567293c8f8ab27a0b4cae0f48a87f9a",
+      "cases": 33,
+      "failures": 28,
+      "errors": 0,
+      "skipped": 0
+    },
+    "bibtex-after.xml": {
+      "sha256": "4d37bc6220962c5747855486df14009917b4fed27c054abb52a3e143dbe3c950",
+      "cases": 311,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "files": {
+    "carr-library/packaging/res10_private_package.py": {
+      "sha256": "cb4e736f36bd884dfe0811a742a37c9ac0f7a089ef7202587314f07b1a1fd8f0",
+      "git_blob": "e436a385d7f66b4598b3c23cf6c46fc7feb17812"
+    },
+    "carr-library/src/carr_library/extract/docx_ordered.py": {
+      "sha256": "24181d5321b240dcaf39a02260980c569e33d2df21e0d2c7432e4fadba0642c3",
+      "git_blob": "5ceff1eeeddfd5239f3ae7abe5f97a75001bce0c"
+    },
+    "carr-library/src/carr_library/research/bibtex_import.py": {
+      "sha256": "66e88e3252a29659aab58b492cc06642684a4187e5fd4fdef9b2f0a0fcc4d0fc",
+      "git_blob": "a82f4cd163a0c6243fc75600f925d6a5f947ed87"
+    },
+    "carr-library/tests/packaging/test_res10_private_package.py": {
+      "sha256": "0921f9c48c1811d7c1f097589ca4f3a42a62f604962252f49ce2229b94ab82fa",
+      "git_blob": "7da3a938449bdf3ed6224067456a040ec221d2a9"
+    },
+    "carr-library/tests/extract/test_res10_docx_explicit_breaks.py": {
+      "sha256": "5b379f829b05fe3d81c49e9d9ef577e158c5704d7abe8f2b88f720e598b8222f",
+      "git_blob": "096b0092cc5bf4794a9b1cd77ae0ee803b39ed22"
+    },
+    "carr-library/tests/research/test_res11_bibtex_identifier_fidelity.py": {
+      "sha256": "b1e60f50a590c5f1cd515ff0b22a5ad9c8d0cc94d104cafd432b63a66dcf8166",
+      "git_blob": "590f12e205df1efb4223dae57ab2af4bf7cae377"
+    }
+  },
+  "independent_review": {
+    "docx": "PASS: independent agent compared AST/preconditions, source hashes and primary XML; original tests unchanged",
+    "bibtex": "PASS: root reviewed pinned upstream node hook, exact identifier roundtrip and unchanged prose/validation behavior",
+    "delivery": "PASS: independent agent compared AST and all prior test assertions; real second publisher gate retained"
+  },
+  "limits": [
+    "Synthetic public inputs only",
+    "Local test results are source acceptance, not independent linguistic/acoustic quality",
+    "Windows CPython3.11 qualification pending dedicated exact-source workflow",
+    "No final application build/install, paid API, private voice input, human keyboard or physical microphone use",
+    "No new CEU or whole-plan DONE from these bounded repairs"
+  ]
+}

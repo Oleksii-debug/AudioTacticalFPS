@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="28" skipped="0" tests="33" time="0.514" timestamp="2026-12-09T21:54:08.139367+00:00" hostname="0c39c4e8e89d"><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[doi-10.1234/a--b]" time="0.016"><failure message="AssertionError: assert '10.1234/a–b' == '10.1234/a--b'&#10;  &#10;  - 10.1234/a--b&#10;  ?          ^^&#10;  + 10.1234/a–b&#10;  ?          ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   AssertionError: assert '10.1234/a–b' == '10.1234/a--b'
+E     
+E     - 10.1234/a--b
+E     ?          ^^
+E     + 10.1234/a–b
+E     ?          ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[doi-10.1234/a---b]" time="0.011"><failure message="AssertionError: assert '10.1234/a—b' == '10.1234/a---b'&#10;  &#10;  - 10.1234/a---b&#10;  ?          ^^^&#10;  + 10.1234/a—b&#10;  ?          ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   AssertionError: assert '10.1234/a—b' == '10.1234/a---b'
+E     
+E     - 10.1234/a---b
+E     ?          ^^^
+E     + 10.1234/a—b
+E     ?          ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[doi-10.1234/with~tilde]" time="0.001"><failure message="AssertionError: assert '10.1234/with tilde' == '10.1234/with~tilde'&#10;  &#10;  - 10.1234/with~tilde&#10;  ?             ^&#10;  + 10.1234/with tilde&#10;  ?             ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   AssertionError: assert '10.1234/with tilde' == '10.1234/with~tilde'
+E     
+E     - 10.1234/with~tilde
+E     ?             ^
+E     + 10.1234/with tilde
+E     ?             ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[doi-10.1234/two''quotes]" time="0.001"><failure message="assert '10.1234/two”quotes' == &quot;10.1234/two''quotes&quot;&#10;  &#10;  - 10.1234/two''quotes&#10;  ?            ^^&#10;  + 10.1234/two”quotes&#10;  ?            ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   assert '10.1234/two”quotes' == "10.1234/two''quotes"
+E     
+E     - 10.1234/two''quotes
+E     ?            ^^
+E     + 10.1234/two”quotes
+E     ?            ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[doi-10.1234/two``quotes]" time="0.001"><failure message="AssertionError: assert '10.1234/two“quotes' == '10.1234/two``quotes'&#10;  &#10;  - 10.1234/two``quotes&#10;  ?            ^^&#10;  + 10.1234/two“quotes&#10;  ?            ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   AssertionError: assert '10.1234/two“quotes' == '10.1234/two``quotes'
+E     
+E     - 10.1234/two``quotes
+E     ?            ^^
+E     + 10.1234/two“quotes
+E     ?            ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[doi-10.1234/what?`really]" time="0.001"><failure message="AssertionError: assert '10.1234/what¿really' == '10.1234/what?`really'&#10;  &#10;  - 10.1234/what?`really&#10;  ?             ^^&#10;  + 10.1234/what¿really&#10;  ?             ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   AssertionError: assert '10.1234/what¿really' == '10.1234/what?`really'
+E     
+E     - 10.1234/what?`really
+E     ?             ^^
+E     + 10.1234/what¿really
+E     ?             ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[doi-10.1234/look!`here]" time="0.002"><failure message="AssertionError: assert '10.1234/look¡here' == '10.1234/look!`here'&#10;  &#10;  - 10.1234/look!`here&#10;  ?             ^^&#10;  + 10.1234/look¡here&#10;  ?             ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   AssertionError: assert '10.1234/look¡here' == '10.1234/look!`here'
+E     
+E     - 10.1234/look!`here
+E     ?             ^^
+E     + 10.1234/look¡here
+E     ?             ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[doi-10.1234/research&amp;development]" time="0.002"><failure message="AssertionError: assert '10.1234/research development' == '10.1234/research&amp;development'&#10;  &#10;  - 10.1234/research&amp;development&#10;  ?                 ^&#10;  + 10.1234/research development&#10;  ?                 ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   AssertionError: assert '10.1234/research development' == '10.1234/research&amp;development'
+E     
+E     - 10.1234/research&amp;development
+E     ?                 ^
+E     + 10.1234/research development
+E     ?                 ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[doi-10.1234/\xc4--\u0407]" time="0.002"><failure message="AssertionError: assert '10.1234/Ä–Ї' == '10.1234/Ä--Ї'&#10;  &#10;  - 10.1234/Ä--Ї&#10;  ?          ^^&#10;  + 10.1234/Ä–Ї&#10;  ?          ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   AssertionError: assert '10.1234/Ä–Ї' == '10.1234/Ä--Ї'
+E     
+E     - 10.1234/Ä--Ї
+E     ?          ^^
+E     + 10.1234/Ä–Ї
+E     ?          ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[url-https://example.org/a--b]" time="0.001"><failure message="AssertionError: assert 'https://example.org/a–b' == 'https://example.org/a--b'&#10;  &#10;  - https://example.org/a--b&#10;  ?                      ^^&#10;  + https://example.org/a–b&#10;  ?                      ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   AssertionError: assert 'https://example.org/a–b' == 'https://example.org/a--b'
+E     
+E     - https://example.org/a--b
+E     ?                      ^^
+E     + https://example.org/a–b
+E     ?                      ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[url-https://example.org/a---b]" time="0.002"><failure message="AssertionError: assert 'https://example.org/a—b' == 'https://example.org/a---b'&#10;  &#10;  - https://example.org/a---b&#10;  ?                      ^^^&#10;  + https://example.org/a—b&#10;  ?                      ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   AssertionError: assert 'https://example.org/a—b' == 'https://example.org/a---b'
+E     
+E     - https://example.org/a---b
+E     ?                      ^^^
+E     + https://example.org/a—b
+E     ?                      ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[url-https://example.org/~research]" time="0.002"><failure message="AssertionError: assert 'https://exam...org/ research' == 'https://exam...org/~research'&#10;  &#10;  - https://example.org/~research&#10;  ?                     ^&#10;  + https://example.org/ research&#10;  ?                     ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   AssertionError: assert 'https://exam...org/ research' == 'https://exam...org/~research'
+E     
+E     - https://example.org/~research
+E     ?                     ^
+E     + https://example.org/ research
+E     ?                     ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[url-https://example.org/two''quotes]" time="0.002"><failure message="assert 'https://exam...rg/two”quotes' == &quot;https://exam...g/two''quotes&quot;&#10;  &#10;  - https://example.org/two''quotes&#10;  ?                        ^^&#10;  + https://example.org/two”quotes&#10;  ?                        ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   assert 'https://exam...rg/two”quotes' == "https://exam...g/two''quotes"
+E     
+E     - https://example.org/two''quotes
+E     ?                        ^^
+E     + https://example.org/two”quotes
+E     ?                        ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[url-https://example.org/two``quotes]" time="0.002"><failure message="AssertionError: assert 'https://exam...rg/two“quotes' == 'https://exam...g/two``quotes'&#10;  &#10;  - https://example.org/two``quotes&#10;  ?                        ^^&#10;  + https://example.org/two“quotes&#10;  ?                        ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   AssertionError: assert 'https://exam...rg/two“quotes' == 'https://exam...g/two``quotes'
+E     
+E     - https://example.org/two``quotes
+E     ?                        ^^
+E     + https://example.org/two“quotes
+E     ?                        ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[url-https://example.org/look!`here]" time="0.001"><failure message="AssertionError: assert 'https://exam...org/look¡here' == 'https://exam...rg/look!`here'&#10;  &#10;  - https://example.org/look!`here&#10;  ?                         ^^&#10;  + https://example.org/look¡here&#10;  ?                         ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   AssertionError: assert 'https://exam...org/look¡here' == 'https://exam...rg/look!`here'
+E     
+E     - https://example.org/look!`here
+E     ?                         ^^
+E     + https://example.org/look¡here
+E     ?                         ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[url-https://example.org/?first=1&amp;second=2]" time="0.001"><failure message="AssertionError: assert 'https://exam...st=1 second=2' == 'https://exam...st=1&amp;second=2'&#10;  &#10;  - https://example.org/?first=1&amp;second=2&#10;  ?                             ^&#10;  + https://example.org/?first=1 second=2&#10;  ?                             ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   AssertionError: assert 'https://exam...st=1 second=2' == 'https://exam...st=1&amp;second=2'
+E     
+E     - https://example.org/?first=1&amp;second=2
+E     ?                             ^
+E     + https://example.org/?first=1 second=2
+E     ?                             ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_plain_identifier_punctuation_survives_import[url-https://example.org/\u0414\u043e\u0441\u043b\u0456\u0434\u0436\u0435\u043d\u043d\u044f--\u0161t\xfadia]" time="0.002"><failure message="AssertionError: assert 'https://exam...дження–štúdia' == 'https://exam...ження--štúdia'&#10;  &#10;  - https://example.org/Дослідження--štúdia&#10;  ?                                ^^&#10;  + https://example.org/Дослідження–štúdia&#10;  ?                                ^">tests/research/test_res11_bibtex_identifier_fidelity.py:32: in test_plain_identifier_punctuation_survives_import
+    assert raw[field] == literal
+E   AssertionError: assert 'https://exam...дження–štúdia' == 'https://exam...ження--štúdia'
+E     
+E     - https://example.org/Дослідження--štúdia
+E     ?                                ^^
+E     + https://example.org/Дослідження–štúdia
+E     ?                                ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_identifier_decoding_reuses_escapes_wrappers_and_strings[doi-{10.1234/a\\_b\\%25\\#part\\&amp;other\\$value--end}-10.1234/a_b%25#part&amp;other$value--end]" time="0.002"><failure message="AssertionError: assert '10.1234/a_b%...her$value–end' == '10.1234/a_b%...er$value--end'&#10;  &#10;  - 10.1234/a_b%25#part&amp;other$value--end&#10;  ?                                ^^&#10;  + 10.1234/a_b%25#part&amp;other$value–end&#10;  ?                                ^">tests/research/test_res11_bibtex_identifier_fidelity.py:56: in test_identifier_decoding_reuses_escapes_wrappers_and_strings
+    assert fields[field] == expected
+E   AssertionError: assert '10.1234/a_b%...her$value–end' == '10.1234/a_b%...er$value--end'
+E     
+E     - 10.1234/a_b%25#part&amp;other$value--end
+E     ?                                ^^
+E     + 10.1234/a_b%25#part&amp;other$value–end
+E     ?                                ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_identifier_decoding_reuses_escapes_wrappers_and_strings[url-{https://example.org/a\\_b\\%25\\#part\\&amp;other\\$value--end}-https://example.org/a_b%25#part&amp;other$value--end]" time="0.002"><failure message="AssertionError: assert 'https://exam...her$value–end' == 'https://exam...er$value--end'&#10;  &#10;  Skipping 33 identical leading characters in diff, use -v to show&#10;  - ther$value--end&#10;  ?           ^^&#10;  + ther$value–end&#10;  ?           ^">tests/research/test_res11_bibtex_identifier_fidelity.py:56: in test_identifier_decoding_reuses_escapes_wrappers_and_strings
+    assert fields[field] == expected
+E   AssertionError: assert 'https://exam...her$value–end' == 'https://exam...er$value--end'
+E     
+E     Skipping 33 identical leading characters in diff, use -v to show
+E     - ther$value--end
+E     ?           ^^
+E     + ther$value–end
+E     ?           ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_identifier_decoding_reuses_escapes_wrappers_and_strings[url-{\\url{https://example.org/~research?a=1\\&amp;b=2}}-https://example.org/~research?a=1&amp;b=2]" time="0.002"><failure message="ValueError: Reference 1: Use a public HTTP or HTTPS URL, without embedded credentials.">src/carr_library/research/academic_library.py:224: in _validate
+    raise ValueError
+E   ValueError
+
+The above exception was the direct cause of the following exception:
+src/carr_library/research/academic_library.py:635: in _parse_import
+    result.append((_validate({**_DEFAULTS, **values}), tuple(warnings)))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/research/academic_library.py:227: in _validate
+    raise ValueError('Use a public HTTP or HTTPS URL, without embedded credentials.') from exc
+E   ValueError: Use a public HTTP or HTTPS URL, without embedded credentials.
+
+The above exception was the direct cause of the following exception:
+tests/research/test_res11_bibtex_identifier_fidelity.py:55: in test_identifier_decoding_reuses_escapes_wrappers_and_strings
+    [(fields, _)], _ = _parse_import(source.encode('utf-8'), 'bibtex')
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/research/academic_library.py:637: in _parse_import
+    raise ValueError(f'Reference {number}: {exc}') from exc
+E   ValueError: Reference 1: Use a public HTTP or HTTPS URL, without embedded credentials.</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_identifier_decoding_reuses_escapes_wrappers_and_strings[doi-{10.1234/{\\textasciitilde}item{\\textasciicircum}x--y}-10.1234/~item^x--y]" time="0.002"><failure message="AssertionError: assert '10.1234/~item^x–y' == '10.1234/~item^x--y'&#10;  &#10;  - 10.1234/~item^x--y&#10;  ?                ^^&#10;  + 10.1234/~item^x–y&#10;  ?                ^">tests/research/test_res11_bibtex_identifier_fidelity.py:56: in test_identifier_decoding_reuses_escapes_wrappers_and_strings
+    assert fields[field] == expected
+E   AssertionError: assert '10.1234/~item^x–y' == '10.1234/~item^x--y'
+E     
+E     - 10.1234/~item^x--y
+E     ?                ^^
+E     + 10.1234/~item^x–y
+E     ?                ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_identifier_decoding_reuses_escapes_wrappers_and_strings[url-{https://example.org/{\\textbraceleft}item{\\textbraceright}--x}-https://example.org/{item}--x]" time="0.002"><failure message="AssertionError: assert 'https://example.org/{item}–x' == 'https://exam...org/{item}--x'&#10;  &#10;  - https://example.org/{item}--x&#10;  ?                           ^^&#10;  + https://example.org/{item}–x&#10;  ?                           ^">tests/research/test_res11_bibtex_identifier_fidelity.py:56: in test_identifier_decoding_reuses_escapes_wrappers_and_strings
+    assert fields[field] == expected
+E   AssertionError: assert 'https://example.org/{item}–x' == 'https://exam...org/{item}--x'
+E     
+E     - https://example.org/{item}--x
+E     ?                           ^^
+E     + https://example.org/{item}–x
+E     ?                           ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_identifier_decoding_reuses_escapes_wrappers_and_strings[doi-prefix # {a--b}-10.1234/a--b]" time="0.002"><failure message="AssertionError: assert '10.1234/a–b' == '10.1234/a--b'&#10;  &#10;  - 10.1234/a--b&#10;  ?          ^^&#10;  + 10.1234/a–b&#10;  ?          ^">tests/research/test_res11_bibtex_identifier_fidelity.py:56: in test_identifier_decoding_reuses_escapes_wrappers_and_strings
+    assert fields[field] == expected
+E   AssertionError: assert '10.1234/a–b' == '10.1234/a--b'
+E     
+E     - 10.1234/a--b
+E     ?          ^^
+E     + 10.1234/a–b
+E     ?          ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_identifier_decoding_reuses_escapes_wrappers_and_strings[url-site # {~research?a=1&amp;b=2}-https://example.org/~research?a=1&amp;b=2]" time="0.002"><failure message="ValueError: Reference 1: Use a public HTTP or HTTPS URL, without embedded credentials.">src/carr_library/research/academic_library.py:224: in _validate
+    raise ValueError
+E   ValueError
+
+The above exception was the direct cause of the following exception:
+src/carr_library/research/academic_library.py:635: in _parse_import
+    result.append((_validate({**_DEFAULTS, **values}), tuple(warnings)))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/research/academic_library.py:227: in _validate
+    raise ValueError('Use a public HTTP or HTTPS URL, without embedded credentials.') from exc
+E   ValueError: Use a public HTTP or HTTPS URL, without embedded credentials.
+
+The above exception was the direct cause of the following exception:
+tests/research/test_res11_bibtex_identifier_fidelity.py:55: in test_identifier_decoding_reuses_escapes_wrappers_and_strings
+    [(fields, _)], _ = _parse_import(source.encode('utf-8'), 'bibtex')
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/research/academic_library.py:637: in _parse_import
+    raise ValueError(f'Reference {number}: {exc}') from exc
+E   ValueError: Reference 1: Use a public HTTP or HTTPS URL, without embedded credentials.</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_identifiers_keep_literal_characters_while_prose_keeps_tex_typography" time="0.003"><failure message="ValueError: Reference 1: Use a public HTTP or HTTPS URL, without embedded credentials.">src/carr_library/research/academic_library.py:224: in _validate
+    raise ValueError
+E   ValueError
+
+The above exception was the direct cause of the following exception:
+src/carr_library/research/academic_library.py:635: in _parse_import
+    result.append((_validate({**_DEFAULTS, **values}), tuple(warnings)))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/research/academic_library.py:227: in _validate
+    raise ValueError('Use a public HTTP or HTTPS URL, without embedded credentials.') from exc
+E   ValueError: Use a public HTTP or HTTPS URL, without embedded credentials.
+
+The above exception was the direct cause of the following exception:
+tests/research/test_res11_bibtex_identifier_fidelity.py:66: in test_identifiers_keep_literal_characters_while_prose_keeps_tex_typography
+    [(fields, _)], _ = _parse_import(source.encode('utf-8'), 'bibtex')
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/research/academic_library.py:637: in _parse_import
+    raise ValueError(f'Reference {number}: {exc}') from exc
+E   ValueError: Reference 1: Use a public HTTP or HTTPS URL, without embedded credentials.</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_literal_url_decoding_keeps_existing_url_refusals[https://example.org/a\\ b]" time="0.002" /><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_literal_url_decoding_keeps_existing_url_refusals[https://example.org/{\\textbackslash}bad]" time="0.002" /><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_literal_url_decoding_keeps_existing_url_refusals[file:///local/notes]" time="0.002" /><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_literal_url_decoding_keeps_existing_url_refusals[https://user:password@example.org/private]" time="0.002" /><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_bibtex_import_does_not_conflate_typographic_and_literal_dois" time="0.156"><failure message="AssertionError: assert '10.1234/a–b' == '10.1234/a--b'&#10;  &#10;  - 10.1234/a--b&#10;  ?          ^^&#10;  + 10.1234/a–b&#10;  ?          ^">tests/research/test_res11_bibtex_identifier_fidelity.py:94: in test_bibtex_import_does_not_conflate_typographic_and_literal_dois
+    assert preview.entries[0].fields['doi'] == '10.1234/a--b'
+E   AssertionError: assert '10.1234/a–b' == '10.1234/a--b'
+E     
+E     - 10.1234/a--b
+E     ?          ^^
+E     + 10.1234/a–b
+E     ?          ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_export_import_reopen_preserves_identifier_and_scope[10.1234/A--B-https://example.org/~research?a=1&amp;b=2#part]" time="0.013"><failure message="AssertionError: assert '10.1234/a–b' == '10.1234/a--b'&#10;  &#10;  - 10.1234/a--b&#10;  ?          ^^&#10;  + 10.1234/a–b&#10;  ?          ^">tests/research/test_res11_bibtex_identifier_fidelity.py:122: in test_export_import_reopen_preserves_identifier_and_scope
+    assert preview.entries[0].fields['doi'] == original.doi
+E   AssertionError: assert '10.1234/a–b' == '10.1234/a--b'
+E     
+E     - 10.1234/a--b
+E     ?          ^^
+E     + 10.1234/a–b
+E     ?          ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_export_import_reopen_preserves_identifier_and_scope[10.1234/\xc4---\u0407-https://example.org/\u0414\u043e\u0441\u043b\u0456\u0434\u0436\u0435\u043d\u043d\u044f--\u0161t\xfadia]" time="0.013"><failure message="AssertionError: assert '10.1234/Ä—Ї' == '10.1234/Ä---Ї'&#10;  &#10;  - 10.1234/Ä---Ї&#10;  ?          ^^^&#10;  + 10.1234/Ä—Ї&#10;  ?          ^">tests/research/test_res11_bibtex_identifier_fidelity.py:122: in test_export_import_reopen_preserves_identifier_and_scope
+    assert preview.entries[0].fields['doi'] == original.doi
+E   AssertionError: assert '10.1234/Ä—Ї' == '10.1234/Ä---Ї'
+E     
+E     - 10.1234/Ä---Ї
+E     ?          ^^^
+E     + 10.1234/Ä—Ї
+E     ?          ^</failure></testcase><testcase classname="tests.research.test_res11_bibtex_identifier_fidelity" name="test_export_import_reopen_preserves_identifier_and_scope[10.1234/_%#&amp;$~^{}-https://example.org/_%25#&amp;$~^{}]" time="0.024" /></testsuite></testsuites>
