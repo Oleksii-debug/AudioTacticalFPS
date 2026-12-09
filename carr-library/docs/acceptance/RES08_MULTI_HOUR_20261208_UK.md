@@ -28,7 +28,7 @@ python -B scripts/ci_check.py scripts/qualification/res08/test_multi_hour_conver
 Відкриті критерії: фізичне відтворення/слухова оцінка, ручна клавіатура, фактичне озвучення NVDA, пікова пам'ять, повна кваліфікація актуального інтегрованого дерева — NOT_RUN. Новий postmerge CI має власний SHA і не отримує автоматично попередній PASS. #3320 залишається відкритим: цільова гілка запускає owner-install і product-completion автоматично, заборона передчасного складання й інсталяції збережена. Main і канонічна carr-library не змінені.
 
 
-## 9 грудня — повторне приймання і завершення 13 програмних обсягів RES-08
+## 9 грудня — матриця 13 перевірених програмних обсягів RES-08 (не нові CEU)
 
 Точний кваліфікований донор `6ab637826daaa247ee77e81c775b656cb09a6f40`, [run 48185190474](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474). [Windows job 147898242963](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474/job/147898242963): 95 distinct modules, 7598 PASS; [Linux job 147898242533](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474/job/147898242533): 54 distinct modules, 4082 PASS. Нуль FAIL/SKIP. Підрахунок із первинних strict JUnit PASS-рядків; native checks окремо. Результати не додаються до старих прогонів і не переносяться на інший SHA.
 
@@ -46,7 +46,7 @@ python -B scripts/ci_check.py scripts/qualification/res08/test_multi_hour_conver
 | 8 | DONE — локальне кодування/повторне відкриття WAV, MP3, FLAC, Opus, M4A | 49 native checks на кожний формат, actual_ffmpeg PASS |
 | 9 | DONE — явний вибір потрібної звукової доріжки відео | 59 native checks із двома аудіодоріжками |
 | 10 | DONE — точні канали, частота, тривалість, Unicode й метадані | output_metadata 25 + real 10 per OS; lossless native WAV/FLAC по 51 check; duration_disclosure 24/24 |
-| 11 | DONE — відхилення підтверджених пошкоджених контейнерів і меж аудіо | RF64 1230, AIFF/AIFF-C 779, ASF 816, MP3 extent 46 на кожній ОС; declared extent 81; Windows додаткові MOV/ADTS/OGG модулі |
+| 11 | DONE — відхилення підтверджених пошкоджених контейнерів і меж аудіо | RF64 1230, AIFF/AIFF-C 779, MP3 extent 46, declared extent 81 на кожній ОС; ASF 816 Windows-only у цьому прогоні; Windows додаткові MOV/ADTS/OGG модулі |
 | 12 | DONE — цілісність публікації, скасування, відновлення і дискові відмови | media_conversion 133/133, verification_coherence 103/103, export_stop 22/22, queue_process_crash 20/20; kernel ENOSPC Linux 11; backup Windows 20 |
 | 13 | DONE — 1–2 години всіх п'яти форматів, обмежені MP3 checkpoints, Stop/Resume довгого FLAC | 5/5 multi-hour на кожній ОС; MP3 46/46 та незалежна 32-frame checkpoint матриця |
 
@@ -72,4 +72,4 @@ python -B scripts/ci_check.py --jobs 2 tests/reader/test_reading_state.py tests/
 python -B tests/ui/native_reading_desk_smoke.py --native --source .
 ```
 
-Мета наступних запусків: закривати до 13 повних функціональних обсягів із новим перевіреним результатом за запуск; не видавати кількість тестів, документів або запланованих дій за закриті продуктового рівня розділи. Приймання всього RES-08 залишається IN_PROGRESS до спільного кандидата та невиконаних перевірок.
+Офіційний контроль v1.1: D08-A DONE (1/3 CEU); D08-B/C BLOCKED, див. control branch state/D08.json. Матриця з 13 програмних обсягів не є 13 CEU. Наступні запуски мають ціль 13 повних CEU з GATES.json, включно з доступними суміжними напрямами після блокування власного. Не повторювати незмінні докази або дробити критерії. Приймання всього RES-08 залишається відкритим до спільного кандидата та невиконаних перевірок.
