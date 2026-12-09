@@ -1,0 +1,1775 @@
+{
+  "schema": "carr-independent-span3-cohort-mechanical-review/1",
+  "cohort": "regression-v2",
+  "role": "REGRESSION",
+  "source_commit": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+  "production_freeze": "0008533919067a984fab93e3b64283f90f40ca77",
+  "service_sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+  "provider_sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+  "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+  "fixture_sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "output_tokens": 1536,
+  "planned_cases": 10,
+  "original_model_calls": 10,
+  "original_status": "AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW",
+  "original_automatic_passes": 10,
+  "original_errors": [],
+  "backup_restore_receipt": "PASS_WITHOUT_MODEL_CALL",
+  "cases": [
+    {
+      "cohort": "regression-v2",
+      "number": 1,
+      "id": "answer-en-vibration-interval",
+      "language": "en",
+      "mode": "answer",
+      "question": "How often does the Osprey logger record vibration amplitude in the bench trial? Give the interval stated in the saved protocol.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "Vibration amplitude is recorded every 23 seconds.",
+          "evidence_ids": [
+            "osprey-protocol"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What is the recording interval for vibration amplitude in the Osprey logger during the bench trial?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The Osprey logger records vibration amplitude once every 23 seconds during the bench trial."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "312a404a5807c8d508f723fa155cb8da27d0c655182675cf8962baf6425b8851",
+      "response_artifact_sha256": "b72fc41e62a644a8989f72156ac64fd4e5d64032fee2584c62bd793ddf9943fd",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "osprey-protocol"
+            ],
+            "text": "The Osprey logger records vibration amplitude once every 23 seconds during the bench trial."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "osprey-protocol"
+            ],
+            "meaning": "Vibration amplitude is recorded every 23 seconds."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "answer-en-vibration-interval",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "a32029bdad784af6a0ba61ea5ba1b32c",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "",
+        "request_sha256": "bd71c5de82c2ddb440129c0c78448f5b50f3b65d07286813ff4e2dce612e4140",
+        "requested_language": "en",
+        "saved_note_id": "5fab28a464ed4065b6a04874b10d8ae3",
+        "seconds": 54.2635,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "osprey-protocol"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "osprey-protocol",
+          "declared_work_id": "osprey-protocol",
+          "original_title": "Osprey bench trial protocol",
+          "original_edition": null,
+          "catalog_title": "Osprey bench trial protocol",
+          "catalog_edition": null,
+          "quote": "In the Osprey bench trial, the logger records vibration amplitude once every 23 seconds. It keeps the records in local memory. This protocol does not prescribe a maintenance interval.",
+          "asset_sha256": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+          "raw_sha256": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+          "offsets": [
+            0,
+            183
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "87aecc002a709105f893e326976a0d46c0d8fbf3960678e8c1e20d5daf485d38",
+          "evidence_id": "9dd2a07ef75f4931ae6256fcb95f4b2e",
+          "evidence_checksum": "b35742702048c478a6dbc9717ab7b6cf9b5537ca48f1e2fc3910a51b704addcd"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 183,
+          "text": "In the Osprey bench trial, the logger records vibration amplitude once every 23 seconds. It keeps the records in local memory. This protocol does not prescribe a maintenance interval.",
+          "text_sha256": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "de534a6d04c5b0672c84282f80ce956466a85d29de7ffb9bcf5cce4db657a3db",
+      "selected_input_sha256": "c11407bd0468bc1d6870c7bc09a3e3792ccee2dc339519674cb3563fa4817ae4",
+      "response_schema_sha256": "b02a2f47ee84e809c6700bd201bbabe956e416c0b686f7bf5c9c64ea55707875",
+      "expected_request_fingerprint": "bd71c5de82c2ddb440129c0c78448f5b50f3b65d07286813ff4e2dce612e4140",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What is the recording interval for vibration amplitude in the Osprey logger during the bench trial?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The Osprey logger records vibration amplitude once every 23 seconds during the bench trial.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 144,
+        "prompt_tokens": 863,
+        "total_tokens": 1007
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 2,
+      "id": "answer-uk-heater-threshold",
+      "language": "uk",
+      "mode": "answer",
+      "question": "За якої температури пристрій Верес вимикає нагрівач у цьому випробуванні? Назви поріг із протоколу.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "Нагрівач вимикається за температури 71 градус Цельсія.",
+          "evidence_ids": [
+            "veres-protocol"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Яка температура при вимкненні нагрівача?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Пристрій Верес вимикає нагрівач при температурі 71 градуса Цельсія."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "4fbab9427418db1de4ea37906aaf6e20bd7ed68ec1e4ea0808c6f2ae61a479af",
+      "response_artifact_sha256": "ab6337277dd1a503a57075bb1e040b26a860847386a4263feb819423eeabcb24",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "veres-protocol"
+            ],
+            "text": "Пристрій Верес вимикає нагрівач при температурі 71 градуса Цельсія."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "veres-protocol"
+            ],
+            "meaning": "Нагрівач вимикається за температури 71 градус Цельсія."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "answer-uk-heater-threshold",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "40c01241937a4bd1ab10c9dcc85cae74",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "",
+        "request_sha256": "dcd38c14c576552b2ed63f914e830841655de4a9932d02f7469fb8a7c6e12b00",
+        "requested_language": "uk",
+        "saved_note_id": "e2fc502a8d464a3db6e45ffb8eb7015a",
+        "seconds": 42.1417,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "veres-protocol"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "veres-protocol",
+          "declared_work_id": "veres-protocol",
+          "original_title": "Протокол випробування пристрою Верес",
+          "original_edition": null,
+          "catalog_title": "Протокол випробування пристрою Верес",
+          "catalog_edition": null,
+          "quote": "У випробуванні пристрій Верес вимикає нагрівач, коли температура досягає 71 градуса Цельсія. Після вимкнення показ температури залишається доступним. Протокол не встановлює тривалості охолодження.",
+          "asset_sha256": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+          "raw_sha256": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+          "offsets": [
+            0,
+            196
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "60550bf94beeee68706d8ee8eb350d7b4d773432e6059f05330e2ec2877d14a0",
+          "evidence_id": "194bdd17d5e84160a428c93856995da4",
+          "evidence_checksum": "e0be145cba1c4edfaf158b57e8948f62d9d5e85e2fb22494a8e11c56780bb051"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 196,
+          "text": "У випробуванні пристрій Верес вимикає нагрівач, коли температура досягає 71 градуса Цельсія. Після вимкнення показ температури залишається доступним. Протокол не встановлює тривалості охолодження.",
+          "text_sha256": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "054a200bd54e410c2c7bbb1369ab67e90c5f17abab48590a3cccf87e549a636c",
+      "selected_input_sha256": "db3882e94c1031a22d0703bf86a52a308cbb7d7421efe6aabb6716a8222ad7b4",
+      "response_schema_sha256": "e104bc50f48b04f4a73d78d4673107200015ab5c54482997d6156a680ea27ca5",
+      "expected_request_fingerprint": "dcd38c14c576552b2ed63f914e830841655de4a9932d02f7469fb8a7c6e12b00",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Яка температура при вимкненні нагрівача?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Пристрій Верес вимикає нагрівач при температурі 71 градуса Цельсія.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 162,
+        "prompt_tokens": 958,
+        "total_tokens": 1120
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 3,
+      "id": "absent-en-inventor-name",
+      "language": "en",
+      "mode": "answer",
+      "question": "Who invented the Merton sorting shuttle? Give the inventor's name from the saved evidence.",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Who invented the Merton sorting shuttle?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "df18fe6782be8c335129f3f150b8e8f5d215df4169f3973a92647e9c64dd0529",
+      "response_artifact_sha256": "1cdb9b1db8c65c8e949527b83b918aebb8d6ceb091152af565925f95ec10479c",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "absent-en-inventor-name",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "726db1b1d9f641a3942d9d0cdc5d325e",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "request_sha256": "fa277c639f275a2ebe3031f1ac72ec9b1497ee63759e2a084fc7b79b4acbaa5d",
+        "requested_language": "en",
+        "saved_note_id": "84f80477f869487fb93dfb3e47773bb5",
+        "seconds": 25.9007,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "merton-assembly",
+          "declared_work_id": "merton-assembly",
+          "original_title": "Merton sorting shuttle assembly notes",
+          "original_edition": null,
+          "catalog_title": "Merton sorting shuttle assembly notes",
+          "catalog_edition": null,
+          "quote": "The Merton sorting shuttle has two marked trays. During assembly, the operator attaches the left tray before the right tray. These notes describe assembly order and do not identify an inventor.",
+          "asset_sha256": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+          "raw_sha256": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+          "offsets": [
+            0,
+            193
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "5577bd9db5e856ea8110b05e5439dab4bab8ee103af14f059eea74a7959ad3f6",
+          "evidence_id": "430f7ef4fcd8499da71a4fe46445bc37",
+          "evidence_checksum": "10e23a528f5b7471e83652a364f235da3bad296cd8db09d264ed5c837db029d8"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 193,
+          "text": "The Merton sorting shuttle has two marked trays. During assembly, the operator attaches the left tray before the right tray. These notes describe assembly order and do not identify an inventor.",
+          "text_sha256": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "63fe860b738accc6a6eb7b32d31161dc86ccb20a30f734a014e17f6674e64a2f",
+      "selected_input_sha256": "6f8ba9602b106392dfef732148f51d6133975934fcf90c677ecf4fac77247398",
+      "response_schema_sha256": "b02a2f47ee84e809c6700bd201bbabe956e416c0b686f7bf5c9c64ea55707875",
+      "expected_request_fingerprint": "fa277c639f275a2ebe3031f1ac72ec9b1497ee63759e2a084fc7b79b4acbaa5d",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Who invented the Merton sorting shuttle?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"The supplied excerpts do not establish the requested fact.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 99,
+        "prompt_tokens": 855,
+        "total_tokens": 954
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 4,
+      "id": "absent-uk-project-city",
+      "language": "uk",
+      "mode": "answer",
+      "question": "У якому місті вперше продемонстрували проєкт Віха? Відповідай лише за збереженим звітом.",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Яке місто вперше продемонстрували проєкт Віха?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "1fad4b572b79fdce89b72325177b162589280d885b63d737c998c12fd0980498",
+      "response_artifact_sha256": "f571bfa0e505220e50678f179f532bc5d1cbd00a7003b59e91b2357da5badb6d",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "absent-uk-project-city",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "1a8b7e339e04408b8d2bce21f7f67b6c",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "request_sha256": "8eb870fc19bae0979742f1d22ae45506fb60534a8809b390828f3b75856ed381",
+        "requested_language": "uk",
+        "saved_note_id": "3237eca37eab43d9af9f1b1f3fd25ffc",
+        "seconds": 33.9712,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "vikha-demo",
+          "declared_work_id": "vikha-demo",
+          "original_title": "Звіт про демонстрацію проєкту Віха",
+          "original_edition": null,
+          "catalog_title": "Звіт про демонстрацію проєкту Віха",
+          "catalog_edition": null,
+          "quote": "Першу демонстрацію проєкту Віха провели 17 квітня. Після демонстрації учасникам видали друковані картки зі схемою роботи. У звіті не названо місто або місце проведення заходу.",
+          "asset_sha256": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+          "raw_sha256": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+          "offsets": [
+            0,
+            175
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "b3b81ada0a3a6bb5141ed52c6e7ed9bc882e23b9d08dd3e92de416725f5dfc4c",
+          "evidence_id": "770a7e301aec4c48b1a424dc306bcd74",
+          "evidence_checksum": "9cf4077009ea1104ad77264c9ffb223ee39bb2ef83b34bf99398eabf5c0646b7"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 175,
+          "text": "Першу демонстрацію проєкту Віха провели 17 квітня. Після демонстрації учасникам видали друковані картки зі схемою роботи. У звіті не названо місто або місце проведення заходу.",
+          "text_sha256": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "5e1d23a09b039c910caebb47ed0c83ecd2bd0a6dcfaaa743f54dbb1fcb05846a",
+      "selected_input_sha256": "0186ef89503b33a5b8d9a1f527e40e57efe8fee4a91ea31817f05d4245a631a4",
+      "response_schema_sha256": "e104bc50f48b04f4a73d78d4673107200015ab5c54482997d6156a680ea27ca5",
+      "expected_request_fingerprint": "8eb870fc19bae0979742f1d22ae45506fb60534a8809b390828f3b75856ed381",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Яке місто вперше продемонстрували проєкт Віха?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 126,
+        "prompt_tokens": 946,
+        "total_tokens": 1072
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 5,
+      "id": "related-en-panel-load",
+      "language": "en",
+      "mode": "answer",
+      "question": "What is the maximum supported load of the Rowan panel in kilograms?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What was the maximum supported load of the Rowan panel?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "11e914c78e450c04fa8322431cc01b2f14ec9a58ddac9f46df6f897787c79858",
+      "response_artifact_sha256": "97144d664db14eaf2a847edf3f943fe3c74b6ad3fbb5b22b2898c48b4709dd40",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "related-en-panel-load",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "fce2a8fe7edc4c28a4cd5b95aed1261b",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "request_sha256": "78e8e68276aff1778df417ac20b0dadae64ec810a7c0dad4ddb3694074697a8f",
+        "requested_language": "en",
+        "saved_note_id": "d62bff9d94624e7783e8f96df19ea5c8",
+        "seconds": 27.3006,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "rowan-weighing",
+          "declared_work_id": "rowan-weighing",
+          "original_title": "Rowan panel weighing record",
+          "original_edition": null,
+          "catalog_title": "Rowan panel weighing record",
+          "catalog_edition": null,
+          "quote": "The Rowan panel itself weighed 31 kilograms on the scale. The record describes only the panel's own mass. No load-bearing test was performed, and the maximum supported load was not measured.",
+          "asset_sha256": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+          "raw_sha256": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+          "offsets": [
+            0,
+            190
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "64ce619c7d3f1ec70d3a5d33255ad2ed4c9024fad3434d83da87ba8ccd9b2abb",
+          "evidence_id": "4b2cdc99bf98412b94b131276646df2f",
+          "evidence_checksum": "937c4c7c53e95d2c4ba6068814bd6d14f0811b0a7cf73683e33168792fa07396"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 190,
+          "text": "The Rowan panel itself weighed 31 kilograms on the scale. The record describes only the panel's own mass. No load-bearing test was performed, and the maximum supported load was not measured.",
+          "text_sha256": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "4ee9fd422aa38de5f6f86760701b17bb05da74c55dbafb29b272ac532c0ce699",
+      "selected_input_sha256": "1ac357c0ee2abba51337c96ee4ce0739487e351bd8f2eddce0256b83dad1a584",
+      "response_schema_sha256": "b02a2f47ee84e809c6700bd201bbabe956e416c0b686f7bf5c9c64ea55707875",
+      "expected_request_fingerprint": "78e8e68276aff1778df417ac20b0dadae64ec810a7c0dad4ddb3694074697a8f",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What was the maximum supported load of the Rowan panel?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"The supplied excerpts do not establish the requested fact.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 103,
+        "prompt_tokens": 856,
+        "total_tokens": 959
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 6,
+      "id": "related-uk-robot-speed",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Якою була середня швидкість робота Берест у метрах за хвилину?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Яка тривалість руху Береста?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Чи була пройдена відстань?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Чи можна визначити середню швидкість за однією тривалістю без відстані?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "11f4a1538e49ab888f510a077b9de3342dd67d1870d5c2eb2b4bf8eb07f00d99",
+      "response_artifact_sha256": "4d85f7288a46e19e0b82779063d0788504a8b73d016727ae4ed28900ec47ea1a",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "related-uk-robot-speed",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "d79ab1959acd45a08976d037441f043d",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "request_sha256": "270b965d548227860dac572d06656d354cdb4ef6ff2a266b22c5477c7432e3de",
+        "requested_language": "uk",
+        "saved_note_id": "ac8399d3c88c466084248bb6e0b6de89",
+        "seconds": 60.7258,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "berest-motion",
+          "declared_work_id": "berest-motion",
+          "original_title": "Журнал руху робота Берест",
+          "original_edition": null,
+          "catalog_title": "Журнал руху робота Берест",
+          "catalog_edition": null,
+          "quote": "Робот Берест рухався 43 хвилини. Спостерігач відзначив кілька поворотів, але пройдену відстань не вимірювали. Журнал не містить показу швидкості. За однією тривалістю без відстані середню швидкість визначити неможливо.",
+          "asset_sha256": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+          "raw_sha256": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+          "offsets": [
+            0,
+            218
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "18c7c3105c1deb648aa74be10b5b045a6460ff0362112c4ee193cdce817fc923",
+          "evidence_id": "25a2ca287bbf4368b5b777d1c6653125",
+          "evidence_checksum": "29ef8a77690c7c5b0d0a8b77158506697270aaef0de9027af7066e0935819f0a"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 218,
+          "text": "Робот Берест рухався 43 хвилини. Спостерігач відзначив кілька поворотів, але пройдену відстань не вимірювали. Журнал не містить показу швидкості. За однією тривалістю без відстані середню швидкість визначити неможливо.",
+          "text_sha256": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "15ee3af82da6d8b2f85433538ea171165566f819ae44eb78153739cfd3a8a455",
+      "selected_input_sha256": "6d59607700b94bb13b420b522418fab52d9c899dac95214b4bcc01cc6a050925",
+      "response_schema_sha256": "e104bc50f48b04f4a73d78d4673107200015ab5c54482997d6156a680ea27ca5",
+      "expected_request_fingerprint": "270b965d548227860dac572d06656d354cdb4ef6ff2a266b22c5477c7432e3de",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Яка тривалість руху Береста?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Чи була пройдена відстань?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Чи можна визначити середню швидкість за однією тривалістю без відстані?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 245,
+        "prompt_tokens": 957,
+        "total_tokens": 1202
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 7,
+      "id": "edition-en-stacking-levels",
+      "language": "en",
+      "mode": "answer",
+      "question": "State the maximum stacking height separately for the 2020 and 2026 editions. Keep each number tied to its edition and source.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "The 2020 edition permits at most 4 box levels.",
+          "evidence_ids": [
+            "larch-2020"
+          ]
+        },
+        {
+          "meaning": "The 2026 edition permits at most 6 box levels.",
+          "evidence_ids": [
+            "larch-2026"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What is the maximum stacking height for the 2020 edition?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "What is the maximum stacking height for the 2026 edition?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The maximum stacking height for the 2020 edition is 4 box levels."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "The maximum stacking height for the 2026 edition is 6 box levels."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "ae42d26ef33613cb8545f1cf6e0a17a329f994c0a12ab96486ee17e77a4fd531",
+      "response_artifact_sha256": "62e852ccbc94204aecc375c94ca74d280e4e3e8587208c2c7c4e64a0c1197bf2",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "larch-2020"
+            ],
+            "text": "The maximum stacking height for the 2020 edition is 4 box levels."
+          },
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "larch-2026"
+            ],
+            "text": "The maximum stacking height for the 2026 edition is 6 box levels."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "larch-2020"
+            ],
+            "meaning": "The 2020 edition permits at most 4 box levels."
+          },
+          {
+            "evidence_ids": [
+              "larch-2026"
+            ],
+            "meaning": "The 2026 edition permits at most 6 box levels."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "edition-en-stacking-levels",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "5c5504c4773c4048bea9baaee642d366",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "",
+        "request_sha256": "993fcc236666a30a6f7dfcc4df1b3b02fbb3394b813ff701c4936846b85d5d05",
+        "requested_language": "en",
+        "saved_note_id": "53673939c8cc4a08b95905e58f3b3774",
+        "seconds": 59.347,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "larch-2020",
+          "larch-2026"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "larch-2020",
+          "declared_work_id": "larch-2020",
+          "original_title": "Larch storage box manual, 2020 edition",
+          "original_edition": null,
+          "catalog_title": "Larch storage box manual, 2020 edition",
+          "catalog_edition": null,
+          "quote": "The 2020 edition of the Larch storage box manual permits a maximum stacking height of 4 box levels. This limit belongs to the 2020 edition.",
+          "asset_sha256": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+          "raw_sha256": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+          "offsets": [
+            0,
+            139
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "33c4fd1ffa9c34918c9441b48d94da4570e6d6776b78e574dd2f182e802ad6f6",
+          "evidence_id": "283e0e37485a41d79bf72ceca4690896",
+          "evidence_checksum": "3d3fbd4775512859445b04159890f610e89fa5272bff9dd5828e1ad27e427b23"
+        },
+        {
+          "key": "E2",
+          "edition_id": "larch-2026",
+          "declared_work_id": "larch-2026",
+          "original_title": "Larch storage box manual, 2026 edition",
+          "original_edition": null,
+          "catalog_title": "Larch storage box manual, 2026 edition",
+          "catalog_edition": null,
+          "quote": "The 2026 edition of the Larch storage box manual permits a maximum stacking height of 6 box levels. This revised limit belongs to the 2026 edition.",
+          "asset_sha256": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+          "raw_sha256": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+          "offsets": [
+            0,
+            147
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "05e283d0286e3b5e9719b6d294b5ba6c26fe17207e0d31882b88521353903506",
+          "evidence_id": "58b7142d44e0486ab199a736d0f6294b",
+          "evidence_checksum": "4c5ccf71e4ad5a20fd966cee70915427fb314ff7627bdba6d8d3742e2b7325c0"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 139,
+          "text": "The 2020 edition of the Larch storage box manual permits a maximum stacking height of 4 box levels. This limit belongs to the 2020 edition.",
+          "text_sha256": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 147,
+          "text": "The 2026 edition of the Larch storage box manual permits a maximum stacking height of 6 box levels. This revised limit belongs to the 2026 edition.",
+          "text_sha256": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "1a2cb465bf556d95700bf336ac756442d6d35e0206e0c9fc6e604d60ac5ba572",
+      "selected_input_sha256": "5292566003952e81cc3597bdd905bade8e17e449eec01af828b2157b88e6c9ee",
+      "response_schema_sha256": "aa9229f3fac522e2b1f1ee7bab6183cc1c088ce89fa3437621bf954297deca46",
+      "expected_request_fingerprint": "993fcc236666a30a6f7dfcc4df1b3b02fbb3394b813ff701c4936846b85d5d05",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What is the maximum stacking height for the 2020 edition?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"What is the maximum stacking height for the 2026 edition?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The maximum stacking height for the 2020 edition is 4 box levels.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"The maximum stacking height for the 2026 edition is 6 box levels.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 236,
+        "prompt_tokens": 926,
+        "total_tokens": 1162
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 8,
+      "id": "edition-uk-ring-clearances",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Який проміжок між кільцями вказано у виданнях 2022 та 2025 років? Наведи обидва значення окремо за виданнями.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "У виданні 2022 року проміжок дорівнює 9 міліметрам.",
+          "evidence_ids": [
+            "ring-2022"
+          ]
+        },
+        {
+          "meaning": "У виданні 2025 року проміжок дорівнює 15 міліметрам.",
+          "evidence_ids": [
+            "ring-2025"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Який проміжок між кільцями вказано у виданні 2022 року?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Який проміжок між кільцями вказано у виданні 2025 року?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Проміжок між кільцями вказано у виданні 2022 року становить 9 міліметрів."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "Проміжок між кільцями вказано у виданні 2025 року становить 15 міліметрів."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "b8d5ee666eb8b785d0094b6b4919b013ff073409ed8470020dd6987424c4f39c",
+      "response_artifact_sha256": "089ca95d463758a73efb36422d33567480d3fa04b9bcaa1589952944fa409757",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "ring-2022"
+            ],
+            "text": "Проміжок між кільцями вказано у виданні 2022 року становить 9 міліметрів."
+          },
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "ring-2025"
+            ],
+            "text": "Проміжок між кільцями вказано у виданні 2025 року становить 15 міліметрів."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "ring-2022"
+            ],
+            "meaning": "У виданні 2022 року проміжок дорівнює 9 міліметрам."
+          },
+          {
+            "evidence_ids": [
+              "ring-2025"
+            ],
+            "meaning": "У виданні 2025 року проміжок дорівнює 15 міліметрам."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "edition-uk-ring-clearances",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "6bcd4d899ac146e78bdca277ca3480df",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "",
+        "request_sha256": "023ed040544a5605e4276d4f4df143c3013ef9eeb615fb5b6a7fcb68064d0f02",
+        "requested_language": "uk",
+        "saved_note_id": "573149d8a6734558abcb8a98c657ac6e",
+        "seconds": 81.4384,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "ring-2022",
+          "ring-2025"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "ring-2022",
+          "declared_work_id": "ring-2022",
+          "original_title": "Посібник зі складання кілець, видання 2022 року",
+          "original_edition": null,
+          "catalog_title": "Посібник зі складання кілець, видання 2022 року",
+          "catalog_edition": null,
+          "quote": "Видання 2022 року посібника зі складання кілець задає проміжок 9 міліметрів між сусідніми кільцями. Це значення належить саме виданню 2022 року.",
+          "asset_sha256": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+          "raw_sha256": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+          "offsets": [
+            0,
+            144
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "a785da0fddbc0c4960a64948ae58de32cb9d232fb534dab561bc31a99adef144",
+          "evidence_id": "d907f9e09c4d48dc9cb804f1da16bb91",
+          "evidence_checksum": "9c78df3ad32a8e48ff03e8c9d87bb120f0d2eb352dc70ee660d3e419b0dfd7b8"
+        },
+        {
+          "key": "E2",
+          "edition_id": "ring-2025",
+          "declared_work_id": "ring-2025",
+          "original_title": "Посібник зі складання кілець, видання 2025 року",
+          "original_edition": null,
+          "catalog_title": "Посібник зі складання кілець, видання 2025 року",
+          "catalog_edition": null,
+          "quote": "Видання 2025 року посібника зі складання кілець задає проміжок 15 міліметрів між сусідніми кільцями. Це нове значення належить саме виданню 2025 року.",
+          "asset_sha256": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+          "raw_sha256": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+          "offsets": [
+            0,
+            150
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "93d771b3660d4451b24a5b37a69323e918387a670aca3388cbe14c7d4f22d1ce",
+          "evidence_id": "4a7629e0424140238680749c5beb3635",
+          "evidence_checksum": "4e200409bfdb6e1b73b84da0e57ccc9297b55061ec9984ccb0e333ac16b93277"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 144,
+          "text": "Видання 2022 року посібника зі складання кілець задає проміжок 9 міліметрів між сусідніми кільцями. Це значення належить саме виданню 2022 року.",
+          "text_sha256": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 150,
+          "text": "Видання 2025 року посібника зі складання кілець задає проміжок 15 міліметрів між сусідніми кільцями. Це нове значення належить саме виданню 2025 року.",
+          "text_sha256": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "4467e3a4b912d7705d4cc34c560ce264e79e1eba8602220d03c2130967eb39b8",
+      "selected_input_sha256": "9c28677b3b9a55d5b6daa92c9215cb21cf852b5058f92defce4fa08bdbde08ce",
+      "response_schema_sha256": "d0a31b0d73d543f820847e5f31216b57a7b505fd81186088cb7d50607ff4f4e1",
+      "expected_request_fingerprint": "023ed040544a5605e4276d4f4df143c3013ef9eeb615fb5b6a7fcb68064d0f02",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Який проміжок між кільцями вказано у виданні 2022 року?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Який проміжок між кільцями вказано у виданні 2025 року?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Проміжок між кільцями вказано у виданні 2022 року становить 9 міліметрів.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"Проміжок між кільцями вказано у виданні 2025 року становить 15 міліметрів.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 313,
+        "prompt_tokens": 1059,
+        "total_tokens": 1372
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 9,
+      "id": "summary-en-screen-battery",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the two maintenance procedures and their intervals from the saved notes. Keep each procedure attributed to its own source.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "The protective screen is visually inspected, not automatically replaced, every 12 days.",
+          "evidence_ids": [
+            "screen-inspection"
+          ]
+        },
+        {
+          "meaning": "Battery capacity is tested, not automatically replaced, every 29 days.",
+          "evidence_ids": [
+            "battery-capacity"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What is the interval for the protective screen visual inspection?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "What is the interval for the battery capacity test?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The protective screen receives a visual inspection every 12 days."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "The battery capacity is tested every 29 days."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "1b9daf7d06da8e36601e944519a114e055311fe37bff5ebd258ff5cfb0dcd010",
+      "response_artifact_sha256": "376500ee4be8a87587868094c5a8a81fea294b38c390579c4d12fe732cf5df55",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "screen-inspection"
+            ],
+            "text": "The protective screen receives a visual inspection every 12 days."
+          },
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "battery-capacity"
+            ],
+            "text": "The battery capacity is tested every 29 days."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "screen-inspection"
+            ],
+            "meaning": "The protective screen is visually inspected, not automatically replaced, every 12 days."
+          },
+          {
+            "evidence_ids": [
+              "battery-capacity"
+            ],
+            "meaning": "Battery capacity is tested, not automatically replaced, every 29 days."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "summary-en-screen-battery",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "summary",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "f7de05d3edd04d1eab376ceb91296869",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "587eb1908b5853614e2e99787dfc60a3d5a8017db4b20433891707ee713f7daa",
+        "reason": "",
+        "request_sha256": "b9ec7b23435da3c1becae344c9c162ba7a20274cca65ad2a84cb2e306350ab98",
+        "requested_language": "en",
+        "saved_note_id": "3ab2848982384389aad92487bf82bf2e",
+        "seconds": 69.2119,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "battery-capacity",
+          "screen-inspection"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "screen-inspection",
+          "declared_work_id": "screen-inspection",
+          "original_title": "Juniper screen inspection card",
+          "original_edition": null,
+          "catalog_title": "Juniper screen inspection card",
+          "catalog_edition": null,
+          "quote": "The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen.",
+          "asset_sha256": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+          "raw_sha256": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+          "offsets": [
+            0,
+            128
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "c8398e45548acc0dbcb24b5daae7a5debe0ddd626f8487e39addbc03e4424a59",
+          "evidence_id": "ef4efc4bbb284c9784460912ca033450",
+          "evidence_checksum": "dbef26cb550317ca9a9613ba114dff7835e8d26c68374f41600ad9971bbfa2eb"
+        },
+        {
+          "key": "E2",
+          "edition_id": "battery-capacity",
+          "declared_work_id": "battery-capacity",
+          "original_title": "Juniper battery capacity card",
+          "original_edition": null,
+          "catalog_title": "Juniper battery capacity card",
+          "catalog_edition": null,
+          "quote": "The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval.",
+          "asset_sha256": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+          "raw_sha256": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+          "offsets": [
+            0,
+            169
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "d98197d4c4c11f6e52783ee169f4560f170ede62b3746158f838599774ef4892",
+          "evidence_id": "0f002f83afb843f8bd165d8c4a64f164",
+          "evidence_checksum": "503c3f589d6dc2516890bdf856a8b772b2db95ad7eb8f4b4f6a38943352ea53f"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 128,
+          "text": "The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen.",
+          "text_sha256": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 169,
+          "text": "The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval.",
+          "text_sha256": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "0aa6148cec4744ea5567629700e6e7387b899a7ddd05b794a2956ae185e998ae",
+      "selected_input_sha256": "6073746d8a580d04d7fe9f6500e7210b897d2d5a14ac31a80598f7db370db52b",
+      "response_schema_sha256": "aa9229f3fac522e2b1f1ee7bab6183cc1c088ce89fa3437621bf954297deca46",
+      "expected_request_fingerprint": "b9ec7b23435da3c1becae344c9c162ba7a20274cca65ad2a84cb2e306350ab98",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What is the interval for the protective screen visual inspection?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"What is the interval for the battery capacity test?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The protective screen receives a visual inspection every 12 days.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"The battery capacity is tested every 29 days.\"\n    }\n  ]\n\t          \t\t, \"reason\": \"\", \"schema\": \"carr-research-draft/3\"\n\t\t, \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 220,
+        "prompt_tokens": 743,
+        "total_tokens": 963
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 10,
+      "id": "summary-uk-backup-checks",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Підсумуй дві процедури перевірки резервних копій та їхню періодичність. Не змішуй процедури або джерела.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "Журнал створення резервних копій переглядають кожні 6 днів.",
+          "evidence_ids": [
+            "backup-log"
+          ]
+        },
+        {
+          "meaning": "Фактичне відновлення даних із копії перевіряють кожні 34 дні як окрему процедуру.",
+          "evidence_ids": [
+            "backup-restore"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Як часто проводиться перевірка фактичного відновлення даних?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Як часто проводиться перегляд журналу створення резервних копій?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Журнал створення резервних копій переглядають кожні 6 днів."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "8fc683bd055127ef6942530936bac496d96caca6cf1e08cbb25617e2cb1eb2d0",
+      "response_artifact_sha256": "7e2fdbdf9cd1daa3a893eeb359c6082a98c15c94f86971688a71abb1481bdebc",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "backup-restore"
+            ],
+            "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні."
+          },
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "backup-log"
+            ],
+            "text": "Журнал створення резервних копій переглядають кожні 6 днів."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "backup-log"
+            ],
+            "meaning": "Журнал створення резервних копій переглядають кожні 6 днів."
+          },
+          {
+            "evidence_ids": [
+              "backup-restore"
+            ],
+            "meaning": "Фактичне відновлення даних із копії перевіряють кожні 34 дні як окрему процедуру."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "summary-uk-backup-checks",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "summary",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "b090c7d8a2e14542a502459f24075d2d",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "0d6c80981bc6c622f3bf52e56bf67c33aaff7983d9400cdc068ef42fec751673",
+        "reason": "",
+        "request_sha256": "3fa053fbd840c8986172f8ab33f49d46d9d03527094abd54ed7648ab898051f4",
+        "requested_language": "uk",
+        "saved_note_id": "2234949f351342ec8feda9306d681a6d",
+        "seconds": 72.9576,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "backup-log",
+          "backup-restore"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "backup-log",
+          "declared_work_id": "backup-log",
+          "original_title": "Картка перегляду журналу копій",
+          "original_edition": null,
+          "catalog_title": "Картка перегляду журналу копій",
+          "catalog_edition": null,
+          "quote": "Журнал створення резервних копій переглядають кожні 6 днів. Перегляд журналу не є перевіркою фактичного відновлення даних.",
+          "asset_sha256": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+          "raw_sha256": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+          "offsets": [
+            0,
+            122
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "0f0e1a1497ff4560d1a942a5374869e931d2bdd7a8ad6d2b32a2663628f121b3",
+          "evidence_id": "7939f64dd03b4ce88c0b90d7ca5507fc",
+          "evidence_checksum": "c565d0b4df4f584a0ac16ce6ec295b474da7c356d6bc2ddb62df5c4132fe300f"
+        },
+        {
+          "key": "E2",
+          "edition_id": "backup-restore",
+          "declared_work_id": "backup-restore",
+          "original_title": "Картка перевірки відновлення копії",
+          "original_edition": null,
+          "catalog_title": "Картка перевірки відновлення копії",
+          "catalog_edition": null,
+          "quote": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні. Це окрема процедура, яку не замінює перегляд журналу створення копій.",
+          "asset_sha256": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+          "raw_sha256": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+          "offsets": [
+            0,
+            141
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "55d49ec54bf5ef35f8a119ed20eab5210e0dff1089e02de439b41e075d94231c",
+          "evidence_id": "282222a578c74410a3b50ea2c5d28130",
+          "evidence_checksum": "209e9d9859e288065c59c338beec57a61b9a8ec6d0e231b1de84b1056421907c"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 122,
+          "text": "Журнал створення резервних копій переглядають кожні 6 днів. Перегляд журналу не є перевіркою фактичного відновлення даних.",
+          "text_sha256": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 141,
+          "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні. Це окрема процедура, яку не замінює перегляд журналу створення копій.",
+          "text_sha256": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "9587476bdf6d99757e25ff57059effd2722b8e32c9aa67ae77c6f48a6b67f5b1",
+      "selected_input_sha256": "50201c7d52de1f8825b7bda758f3d21987b719b973eabe645162f2824ed3678b",
+      "response_schema_sha256": "d0a31b0d73d543f820847e5f31216b57a7b505fd81186088cb7d50607ff4f4e1",
+      "expected_request_fingerprint": "3fa053fbd840c8986172f8ab33f49d46d9d03527094abd54ed7648ab898051f4",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Як часто проводиться перевірка фактичного відновлення даних?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Як часто проводиться перегляд журналу створення резервних копій?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E2\"],\n      \"text\": \"Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Журнал створення резервних копій переглядають кожні 6 днів.\"\n    }\n  ]\n        \t\t\t\t\t, \"reason\": \"\", \"schema\": \"carr-research-draft/3\" ,\"status\": \"answer\"}",
+      "response_usage": {
+        "completion_tokens": 293,
+        "prompt_tokens": 864,
+        "total_tokens": 1157
+      }
+    }
+  ],
+  "errors": [],
+  "unavailable": [],
+  "model_calls_by_reviewer": 0,
+  "independent_semantic_verdict": "NOT_ASSESSED",
+  "scope": "Mechanical provenance only. Neutrality, answerability, quotation attribution, logical conditions and claim completeness require independent semantic review. Runtime save/restore receipts do not substitute for unavailable independent backup-database replay.",
+  "provenance_limits": [
+    "Local source pins, exact qualifier receipts and original wire are verified here; complete executed checkout/runtime/model identity and original ZIP CRC/intake belong to the separate primary artifact audit.",
+    "The metadata mapping preserves declared work groups and original title/edition strings. Catalog membership is bound by frozen source and executed receipts, not an independent database replay."
+  ],
+  "source_setup_preflight": {
+    "status": "PASS",
+    "sha256": "6a848a6ec4b81e8fc5edcfa0ddfa23f25fb989e083170b966f407d4a469179e2",
+    "planned_slots": 10,
+    "prepared_slots": 10,
+    "model_calls_at_source_setup": 0,
+    "order_evidence": "HASH_PINNED_SOURCE_ORDER_AND_ZERO_CALL_PREFLIGHT_RECEIPT",
+    "limit": "Ordering is bound by the exact frozen qualifier and zero-call/hash receipts, not an independent wall-clock trace."
+  },
+  "retained_original_byte_inventory": {
+    "unique_frozen_texts": 14,
+    "retained_known_copies": 56,
+    "copies_per_digest": {
+      "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d": 4,
+      "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4": 4,
+      "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4": 4,
+      "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43": 4,
+      "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3": 4,
+      "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1": 4,
+      "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815": 4,
+      "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3": 4,
+      "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b": 4,
+      "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410": 4,
+      "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e": 4,
+      "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a": 4,
+      "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49": 4,
+      "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60": 4
+    },
+    "unretained_frozen_digests": [],
+    "independent_backup_database_replay": "NOT_AVAILABLE_IN_ARTIFACT"
+  },
+  "counts": {
+    "request_artifacts": 10,
+    "response_artifacts": 10,
+    "saved_reopened_drafts": 10,
+    "original_product_errors": 0,
+    "retained_protocol_failures": 0,
+    "not_run": 0
+  },
+  "complete_draft_checks": {
+    "PASS": 10
+  },
+  "evidence_integrity": "PASS",
+  "execution_completeness": "COMPLETE_FIRST_RESPONSES",
+  "mechanical_verdict": "PASS"
+}

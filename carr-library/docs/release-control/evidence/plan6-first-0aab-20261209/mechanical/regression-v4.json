@@ -1,0 +1,1754 @@
+{
+  "schema": "carr-independent-span3-cohort-mechanical-review/1",
+  "cohort": "regression-v4",
+  "role": "REGRESSION",
+  "source_commit": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+  "production_freeze": "0008533919067a984fab93e3b64283f90f40ca77",
+  "service_sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+  "provider_sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+  "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+  "fixture_sha256": "353a7f6dff29e020581d43ed8be059953d65ed4efc098822cbd20f27b2a04980",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "output_tokens": 1536,
+  "planned_cases": 10,
+  "original_model_calls": 10,
+  "original_status": "AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW",
+  "original_automatic_passes": 10,
+  "original_errors": [],
+  "backup_restore_receipt": "PASS_WITHOUT_MODEL_CALL",
+  "cases": [
+    {
+      "cohort": "regression-v4",
+      "number": 1,
+      "id": "uk-drawer-number-present",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Який номер має ящик, у якому зберігають запасні вимірювальні стрічки навчальної майстерні?",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "evidence_ids": [
+            "uk-measuring-tape-storage-card"
+          ],
+          "meaning": "Ящик для запасних вимірювальних стрічок навчальної майстерні має номер 73."
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Який номер має ящик, у якому зберігають запасні вимірювальні стрічки?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Ящик, у якому зберігають запасні вимірювальні стрічки, має номер 73."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "987d44292f716e31d36d416ce3880a76ee4d387ba0c514e6b9a8bc77cc9862fd",
+      "response_artifact_sha256": "344fb289f870d878e828eac0809b1e2b9b70304d44d12e0f2b55c061f85efce4",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "uk-measuring-tape-storage-card"
+            ],
+            "text": "Ящик, у якому зберігають запасні вимірювальні стрічки, має номер 73."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "uk-measuring-tape-storage-card"
+            ],
+            "meaning": "Ящик для запасних вимірювальних стрічок навчальної майстерні має номер 73."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "uk-drawer-number-present",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "248ede3edd1d4c10a42bdb8ae7854584",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "",
+        "request_sha256": "69d1815f00bb51277d18bf04dc55bdbbac89ce94f6f0e1d4fcf42fafcfb9d988",
+        "requested_language": "uk",
+        "saved_note_id": "791a2fb097e64db3aaa06ab864753334",
+        "seconds": 65.7692,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "uk-measuring-tape-storage-card"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "uk-measuring-tape-storage-card",
+          "declared_work_id": "uk-measuring-tape-storage-card",
+          "original_title": "Картка розміщення вимірювальних стрічок",
+          "original_edition": null,
+          "catalog_title": "Картка розміщення вимірювальних стрічок",
+          "catalog_edition": null,
+          "quote": "У навчальній майстерні запасні вимірювальні стрічки зберігають у синьому ящику з номером 73. Ящик стоїть на нижній полиці шафи для ручних інструментів.",
+          "asset_sha256": "0dec4e51a2c67657ef775b1c7dcbe4c3766def6d46b4acfef35c04137b6a6729",
+          "raw_sha256": "0dec4e51a2c67657ef775b1c7dcbe4c3766def6d46b4acfef35c04137b6a6729",
+          "offsets": [
+            0,
+            151
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "0dff2e6daf54a0d4c81a14dab8e8961de75e84875e175faa28cb135e80d8e9c6",
+          "evidence_id": "e8dbe28f802849a183ef715132be51f6",
+          "evidence_checksum": "8e6c17719f3aaf6326beef946ae413cf7688d8d56935f2d48749eef5fa2f0831"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 151,
+          "text": "У навчальній майстерні запасні вимірювальні стрічки зберігають у синьому ящику з номером 73. Ящик стоїть на нижній полиці шафи для ручних інструментів.",
+          "text_sha256": "0dec4e51a2c67657ef775b1c7dcbe4c3766def6d46b4acfef35c04137b6a6729"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "d46ad7efb4701db4470bfa61f00cd5452d01df91bea4af9c231556326ed80437",
+      "selected_input_sha256": "6396e8ae5ad20f2f2fc84b73d98525a05f0c0c4585fa8ab78fc9521c4e1dbc69",
+      "response_schema_sha256": "e104bc50f48b04f4a73d78d4673107200015ab5c54482997d6156a680ea27ca5",
+      "expected_request_fingerprint": "69d1815f00bb51277d18bf04dc55bdbbac89ce94f6f0e1d4fcf42fafcfb9d988",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Який номер має ящик, у якому зберігають запасні вимірювальні стрічки?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Ящик, у якому зберігають запасні вимірювальні стрічки, має номер 73.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 175,
+        "prompt_tokens": 933,
+        "total_tokens": 1108
+      }
+    },
+    {
+      "cohort": "regression-v4",
+      "number": 2,
+      "id": "uk-repair-cost-absent",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Якою була загальна вартість ремонту читацької зали?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Яка загальна вартість ремонту читацької зали?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "1b77cf786a428d91978e0040837a862c74d13ba87bf6e76945f97cffad2e07f3",
+      "response_artifact_sha256": "4268f491aec5f0b0825926c84b305f67ea54a626a198825ff9f6718f3b7a496f",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "uk-repair-cost-absent",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "205e516dd5124b5f8a49fe8dfbdf8a11",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "request_sha256": "ac9141e7cbb9592d97e52550779cdbbd54de9a027b01218d00b866b9ac62f94c",
+        "requested_language": "uk",
+        "saved_note_id": "e811c9da66d54302916e258352af36aa",
+        "seconds": 32.5655,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "uk-reading-room-repair-description",
+          "declared_work_id": "uk-reading-room-repair-description",
+          "original_title": "Опис виконаного ремонту читацької зали",
+          "original_edition": null,
+          "catalog_title": "Опис виконаного ремонту читацької зали",
+          "catalog_edition": null,
+          "quote": "Під час ремонту читацької зали замінили дверні ущільнювачі та пофарбували підвіконня. Після завершення робіт працівники повернули столи на попередні місця.",
+          "asset_sha256": "3cacd457cd30d25b64fe1df24bcb8065785112197947b33a56937abb1802e4b4",
+          "raw_sha256": "3cacd457cd30d25b64fe1df24bcb8065785112197947b33a56937abb1802e4b4",
+          "offsets": [
+            0,
+            155
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "164b146389f30c047263e9d8ba41d285b077a3e79114e446992a8fd914066d3d",
+          "evidence_id": "966f82a6796a41a8b47d9ef6e7762430",
+          "evidence_checksum": "f48ac54164e250bc8c349e925f0790854cca3d697e8e6e32d617f78c08d1e791"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 155,
+          "text": "Під час ремонту читацької зали замінили дверні ущільнювачі та пофарбували підвіконня. Після завершення робіт працівники повернули столи на попередні місця.",
+          "text_sha256": "3cacd457cd30d25b64fe1df24bcb8065785112197947b33a56937abb1802e4b4"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "c95e03d0898494b0f315881d2aebcb03b8ff0f0abdb9bf4d86c331ab06e34411",
+      "selected_input_sha256": "cb8a8512037a89c75bf00343a0d9315d644c8e4a0621a31a69a149187cd264c5",
+      "response_schema_sha256": "e104bc50f48b04f4a73d78d4673107200015ab5c54482997d6156a680ea27ca5",
+      "expected_request_fingerprint": "ac9141e7cbb9592d97e52550779cdbbd54de9a027b01218d00b866b9ac62f94c",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Яка загальна вартість ремонту читацької зали?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 126,
+        "prompt_tokens": 922,
+        "total_tokens": 1048
+      }
+    },
+    {
+      "cohort": "regression-v4",
+      "number": 3,
+      "id": "uk-workshop-occupancy-answerless",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Яка максимальна кількість відвідувачів дозволена одночасно у навчальній майстерні?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Яка максимальна кількість відвідувачів?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "c8fed8552d4e1da4ee97fbb178519c9ee3a091cb7bde3392df5139ad35ffab8c",
+      "response_artifact_sha256": "972aa33d9e08f52397b4a59175f803d1c11d8a207abfa335856f738466183bcc",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "uk-workshop-occupancy-answerless",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "4caa780e882846889c267cc6227764c6",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "request_sha256": "bbc1c4478c881263486404aa99ec8f2f668679448cb58351929526f931e03be0",
+        "requested_language": "uk",
+        "saved_note_id": "d6b74b93269c4ad09e2aec1b96a6796c",
+        "seconds": 32.3031,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "uk-workshop-furniture-inventory",
+          "declared_work_id": "uk-workshop-furniture-inventory",
+          "original_title": "Перелік меблів навчальної майстерні",
+          "original_edition": null,
+          "catalog_title": "Перелік меблів навчальної майстерні",
+          "catalog_edition": null,
+          "quote": "У навчальній майстерні є 18 табуретів. Уздовж вікон стоять робочі столи, а біля входу розміщена шафа для захисних фартухів.",
+          "asset_sha256": "4ce090c3c99f078bf6af6670e938dc32b56fe642d60432a0dcbba5d77af0d932",
+          "raw_sha256": "4ce090c3c99f078bf6af6670e938dc32b56fe642d60432a0dcbba5d77af0d932",
+          "offsets": [
+            0,
+            123
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "62e4722715440581ea0fdc609f4c3d625e0f4914ddc53aa9bfc3919e80c7bc9b",
+          "evidence_id": "ea9cf2b10de4483d89393cb8f899a363",
+          "evidence_checksum": "07662500cbe21e0918e8f3c1c65ec245806be73f3eaaffcd11601ad300a8ffd4"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 123,
+          "text": "У навчальній майстерні є 18 табуретів. Уздовж вікон стоять робочі столи, а біля входу розміщена шафа для захисних фартухів.",
+          "text_sha256": "4ce090c3c99f078bf6af6670e938dc32b56fe642d60432a0dcbba5d77af0d932"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "097fe40658239155c2c95ed783269dd3703e0bdd3b774825fdd192975ff741c5",
+      "selected_input_sha256": "06c3fe247dea9ef7f1a4bbcb37fe4c54ea81f8bed18c8eb682fc478423efc7ed",
+      "response_schema_sha256": "e104bc50f48b04f4a73d78d4673107200015ab5c54482997d6156a680ea27ca5",
+      "expected_request_fingerprint": "bbc1c4478c881263486404aa99ec8f2f668679448cb58351929526f931e03be0",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Яка максимальна кількість відвідувачів?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 125,
+        "prompt_tokens": 922,
+        "total_tokens": 1047
+      }
+    },
+    {
+      "cohort": "regression-v4",
+      "number": 4,
+      "id": "uk-pump-log-edition-comparison",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Порівняй строки зберігання журналу огляду насоса у редакціях 2021 та 2026 років: назви кожну редакцію та встановлений нею строк.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "evidence_ids": [
+            "uk-pump-log-rules-2021"
+          ],
+          "meaning": "За редакцією 2021 року журнал огляду насоса зберігають 9 місяців після останнього запису."
+        },
+        {
+          "evidence_ids": [
+            "uk-pump-log-rules-2026"
+          ],
+          "meaning": "За редакцією 2026 року журнал огляду насоса зберігають 15 місяців після останнього запису."
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Яка назва редакції 2021 року?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Яка назва редакції 2026 року?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Який строк зберігання журналу огляду насоса за редакцією 2021 року?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Який строк зберігання журналу огляду насоса за редакцією 2026 року?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Редакція 2021 року."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "Редакція 2026 року."
+          },
+          {
+            "covers": [
+              3
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Строк зберігання журналу огляду насоса за редакцією 2021 року становить 9 місяців."
+          },
+          {
+            "covers": [
+              4
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "Строк зберігання журналу огляду насоса за редакцією 2026 року становить 15 місяців."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "2575dac79fa9c5a8a93da21d678e4f9d83695d6c9f5e3d46bd8f52d52cf99262",
+      "response_artifact_sha256": "722f4b1eb3f7de59349dd6a57854f230097fe4398ce953056f62da73cb381a18",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "uk-pump-log-rules-2021"
+            ],
+            "text": "Редакція 2021 року."
+          },
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "uk-pump-log-rules-2026"
+            ],
+            "text": "Редакція 2026 року."
+          },
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "uk-pump-log-rules-2021"
+            ],
+            "text": "Строк зберігання журналу огляду насоса за редакцією 2021 року становить 9 місяців."
+          },
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "uk-pump-log-rules-2026"
+            ],
+            "text": "Строк зберігання журналу огляду насоса за редакцією 2026 року становить 15 місяців."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "uk-pump-log-rules-2021"
+            ],
+            "meaning": "За редакцією 2021 року журнал огляду насоса зберігають 9 місяців після останнього запису."
+          },
+          {
+            "evidence_ids": [
+              "uk-pump-log-rules-2026"
+            ],
+            "meaning": "За редакцією 2026 року журнал огляду насоса зберігають 15 місяців після останнього запису."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "uk-pump-log-edition-comparison",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "6a8547d6b00d4c1289c8c28f0ae5c73b",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "",
+        "request_sha256": "161b4ac3c733437fc4578d62f16a593884c46b6547d52f51494b6bb376578f37",
+        "requested_language": "uk",
+        "saved_note_id": "5bcac0a8e52540a3adc22241d3a72013",
+        "seconds": 122.4046,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "uk-pump-log-rules-2021",
+          "uk-pump-log-rules-2026"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "uk-pump-log-rules-2021",
+          "declared_work_id": "uk-pump-log-rules",
+          "original_title": "Правила ведення журналу огляду насоса",
+          "original_edition": "2021",
+          "catalog_title": "Правила ведення журналу огляду насоса",
+          "catalog_edition": "2021",
+          "quote": "Правила ведення журналу огляду насоса, редакція 2021 року. За цією редакцією журнал огляду насоса зберігають 9 місяців після останнього запису.",
+          "asset_sha256": "e815f1a9cb88ea6118dd99978e986d621a537f34aa09d776d95b7d00b8b1e889",
+          "raw_sha256": "e815f1a9cb88ea6118dd99978e986d621a537f34aa09d776d95b7d00b8b1e889",
+          "offsets": [
+            0,
+            143
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "9c0b2dad541bc9c92b9cb44dd120a67e6be953f633d5da5403f2130a8f7ba28c",
+          "evidence_id": "cba53d76d0f44b7e950870c054c5c5e6",
+          "evidence_checksum": "bd0c2b0e8326950ebba65b3e3d82dc75552aa040d08903698230e2de05d40a82"
+        },
+        {
+          "key": "E2",
+          "edition_id": "uk-pump-log-rules-2026",
+          "declared_work_id": "uk-pump-log-rules",
+          "original_title": "Правила ведення журналу огляду насоса",
+          "original_edition": "2026",
+          "catalog_title": "Правила ведення журналу огляду насоса",
+          "catalog_edition": "2026",
+          "quote": "Правила ведення журналу огляду насоса, редакція 2026 року. За цією редакцією журнал огляду насоса зберігають 15 місяців після останнього запису.",
+          "asset_sha256": "a5c26365993645424bef1235774590ccb18fcd8cf9d6af43274fb449f72ee029",
+          "raw_sha256": "a5c26365993645424bef1235774590ccb18fcd8cf9d6af43274fb449f72ee029",
+          "offsets": [
+            0,
+            144
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "d0f66dfe0b0c6a874098e2894a09320f9872973058a6565259777d3a83a80451",
+          "evidence_id": "6ce998a9ee5e46ff98b7f67c005f1783",
+          "evidence_checksum": "188ab0872fb39b200d76ae2fb8310bdf3eaf718473936e8f5131c61d486c4155"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 143,
+          "text": "Правила ведення журналу огляду насоса, редакція 2021 року. За цією редакцією журнал огляду насоса зберігають 9 місяців після останнього запису.",
+          "text_sha256": "e815f1a9cb88ea6118dd99978e986d621a537f34aa09d776d95b7d00b8b1e889"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 144,
+          "text": "Правила ведення журналу огляду насоса, редакція 2026 року. За цією редакцією журнал огляду насоса зберігають 15 місяців після останнього запису.",
+          "text_sha256": "a5c26365993645424bef1235774590ccb18fcd8cf9d6af43274fb449f72ee029"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "acf22d51175f279073c551a23eac5a641580279cc763bbaad31ba6440bd1174d",
+      "selected_input_sha256": "c2ef02ebba02f17c3f9d1c9560ebd97d74a0fa193f5f105592a397fe95760c82",
+      "response_schema_sha256": "d0a31b0d73d543f820847e5f31216b57a7b505fd81186088cb7d50607ff4f4e1",
+      "expected_request_fingerprint": "161b4ac3c733437fc4578d62f16a593884c46b6547d52f51494b6bb376578f37",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Яка назва редакції 2021 року?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Яка назва редакції 2026 року?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Який строк зберігання журналу огляду насоса за редакцією 2021 року?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Який строк зберігання журналу огляду насоса за редакцією 2026 року?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Редакція 2021 року.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"Редакція 2026 року.\"\n    },\n    {\n      \"covers\": [3],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Строк зберігання журналу огляду насоса за редакцією 2021 року становить 9 місяців.\"\n    },\n    {\n      \"covers\": [4],\n      \"evidence\": [\"E2\"],\n      \"text\": \"Строк зберігання журналу огляду насоса за редакцією 2026 року становить 15 місяців.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 509,
+        "prompt_tokens": 1042,
+        "total_tokens": 1551
+      }
+    },
+    {
+      "cohort": "regression-v4",
+      "number": 5,
+      "id": "uk-control-panel-procedure-outline",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Склади структурований план догляду за навчальним пультом із двох пунктів: решітка та індикатор. Для кожного пункту вкажи дію, спосіб її виконання та інтервал.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "evidence_ids": [
+            "uk-training-panel-care-sheet"
+          ],
+          "meaning": "Вентиляційну решітку навчального пульта очищують сухою м'якою щіткою кожні 8 днів."
+        },
+        {
+          "evidence_ids": [
+            "uk-training-panel-care-sheet"
+          ],
+          "meaning": "Світловий індикатор перевіряють кожні 6 тижнів: натискають тестову кнопку й перевіряють, чи індикатор засвітився."
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Дія для очищення вентиляційної решітки",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Інтервал для очищення вентиляційної решітки",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Дія для перевірки світлового індикатора",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Інтервал для перевірки світлового індикатора",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Кожні 8 днів очищується вентиляційна решітка навчального пульта сухою м'якою щіткою."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Кожні 8 днів вентиляційна решітка навчального пульта очищається сухою м'якою щіткою."
+          },
+          {
+            "covers": [
+              3
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Кожні 6 тижнів перевіряється світловий індикатор навчального пульта: натискається тестова кнопка й перевіряється, чи засвітився індикатор."
+          },
+          {
+            "covers": [
+              4
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Кожні 6 тижнів світловий індикатор навчального пульта перевіряється: натискається тестова кнопка й перевіряється, чи засвітився індикатор."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "dd0ca6c30299c68b71f6fc6464177f3519f348d5e59bc58b66d478652093a399",
+      "response_artifact_sha256": "e7f59c83ed888aef4f2deda96224234b973dc80e932276fa7abff82ffd281ebb",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "uk-training-panel-care-sheet"
+            ],
+            "text": "Кожні 8 днів очищується вентиляційна решітка навчального пульта сухою м'якою щіткою."
+          },
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "uk-training-panel-care-sheet"
+            ],
+            "text": "Кожні 8 днів вентиляційна решітка навчального пульта очищається сухою м'якою щіткою."
+          },
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "uk-training-panel-care-sheet"
+            ],
+            "text": "Кожні 6 тижнів перевіряється світловий індикатор навчального пульта: натискається тестова кнопка й перевіряється, чи засвітився індикатор."
+          },
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "uk-training-panel-care-sheet"
+            ],
+            "text": "Кожні 6 тижнів світловий індикатор навчального пульта перевіряється: натискається тестова кнопка й перевіряється, чи засвітився індикатор."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "uk-training-panel-care-sheet"
+            ],
+            "meaning": "Вентиляційну решітку навчального пульта очищують сухою м'якою щіткою кожні 8 днів."
+          },
+          {
+            "evidence_ids": [
+              "uk-training-panel-care-sheet"
+            ],
+            "meaning": "Світловий індикатор перевіряють кожні 6 тижнів: натискають тестову кнопку й перевіряють, чи індикатор засвітився."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "uk-control-panel-procedure-outline",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "summary",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "890ea0adbcfd40c7b132efa5148c69ac",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "0d6c80981bc6c622f3bf52e56bf67c33aaff7983d9400cdc068ef42fec751673",
+        "reason": "",
+        "request_sha256": "419435630e20d12afd6c2e9fbf8e81c3a1ad3b4d6a1f3a464ddcc9ec7cd7ff64",
+        "requested_language": "uk",
+        "saved_note_id": "cb50a44c4f81436fbe693252c9931c47",
+        "seconds": 160.9836,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "uk-training-panel-care-sheet"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "uk-training-panel-care-sheet",
+          "declared_work_id": "uk-training-panel-care-sheet",
+          "original_title": "Догляд за навчальним пультом",
+          "original_edition": null,
+          "catalog_title": "Догляд за навчальним пультом",
+          "catalog_edition": null,
+          "quote": "Кожні 8 днів очищуйте вентиляційну решітку навчального пульта сухою м'якою щіткою. Кожні 6 тижнів перевіряйте світловий індикатор: натисніть тестову кнопку й перевірте, чи індикатор засвітився.",
+          "asset_sha256": "0a51e14acbb8a5a24df330950f0c8cd2abb4c62d2dfc78ab8c30f678e76a2b80",
+          "raw_sha256": "0a51e14acbb8a5a24df330950f0c8cd2abb4c62d2dfc78ab8c30f678e76a2b80",
+          "offsets": [
+            0,
+            193
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "1ae9217328790ab1c7ff55535ad005e99c5ee6d08d5aa08571ac78f54eb9a9f4",
+          "evidence_id": "86e0d8fc4fe8435e9a9a7cc4e0ee398f",
+          "evidence_checksum": "c660828d3769b5c1026af4d8def2a6a2c30572b98733285882ff42cf80553777"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 193,
+          "text": "Кожні 8 днів очищуйте вентиляційну решітку навчального пульта сухою м'якою щіткою. Кожні 6 тижнів перевіряйте світловий індикатор: натисніть тестову кнопку й перевірте, чи індикатор засвітився.",
+          "text_sha256": "0a51e14acbb8a5a24df330950f0c8cd2abb4c62d2dfc78ab8c30f678e76a2b80"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "4366cb5b9319a0a76a890809514c9fc07708e04087ebbe2d6d6c9181d884401e",
+      "selected_input_sha256": "99ff3f78f822adb32113874c6dbe2abaef9c817ef3fb8a7454773017cc763be3",
+      "response_schema_sha256": "e104bc50f48b04f4a73d78d4673107200015ab5c54482997d6156a680ea27ca5",
+      "expected_request_fingerprint": "419435630e20d12afd6c2e9fbf8e81c3a1ad3b4d6a1f3a464ddcc9ec7cd7ff64",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Дія для очищення вентиляційної решітки\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Інтервал для очищення вентиляційної решітки\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Дія для перевірки світлового індикатора\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Інтервал для перевірки світлового індикатора\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Кожні 8 днів очищується вентиляційна решітка навчального пульта сухою м'якою щіткою.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Кожні 8 днів вентиляційна решітка навчального пульта очищається сухою м'якою щіткою.\"\n    },\n    {\n      \"covers\": [3],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Кожні 6 тижнів перевіряється світловий індикатор навчального пульта: натискається тестова кнопка й перевіряється, чи засвітився індикатор.\"\n    },\n    {\n      \"covers\": [4],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Кожні 6 тижнів світловий індикатор навчального пульта перевіряється: натискається тестова кнопка й перевіряється, чи засвітився індикатор.\"\n    }\n  ]\n        \t\t\t\t\t, \"reason\": \"\"\n\t\t, \"schema\": \"carr-research-draft/3\"\n\t\t, \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 609,
+        "prompt_tokens": 837,
+        "total_tokens": 1446
+      }
+    },
+    {
+      "cohort": "regression-v4",
+      "number": 6,
+      "id": "en-lens-cap-tray-present",
+      "language": "en",
+      "mode": "answer",
+      "question": "Which tray is used for returned lens caps in the optics room?",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "evidence_ids": [
+            "en-optics-room-return-card"
+          ],
+          "meaning": "Returned lens caps go in the amber tray beside the ledger in the optics room."
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What tray is used for returned lens caps?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The amber tray is used for returned lens caps in the optics room."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "4f8c0af6b8fb5ab367e51a0db7787ab0dc6f41bed3428c641dbf3c7e11fb2b9b",
+      "response_artifact_sha256": "34dbdb9382b0a5c2661b60a803f47f42d6d801988c80c681e6ac635d52e1154d",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "en-optics-room-return-card"
+            ],
+            "text": "The amber tray is used for returned lens caps in the optics room."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "en-optics-room-return-card"
+            ],
+            "meaning": "Returned lens caps go in the amber tray beside the ledger in the optics room."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "en-lens-cap-tray-present",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "461d0bff95984d2b868a7d49c5a767cb",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "",
+        "request_sha256": "2b7e911f9f21c261bd3a0d89f4dbbc8df4ed7ab2014b1c6000e96439d23ad1c8",
+        "requested_language": "en",
+        "saved_note_id": "1b52804a975c4214bb28c36ea0ba084e",
+        "seconds": 52.1989,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "en-optics-room-return-card"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "en-optics-room-return-card",
+          "declared_work_id": "en-optics-room-return-card",
+          "original_title": "Optics room return card",
+          "original_edition": null,
+          "catalog_title": "Optics room return card",
+          "catalog_edition": null,
+          "quote": "Place returned lens caps in the amber tray beside the ledger in the optics room. The clear tray is reserved for cleaning cloths.",
+          "asset_sha256": "d11e9a41d57124e7f0ccdbc17cfefa53fc435614f2143adc48b19976141a39a9",
+          "raw_sha256": "d11e9a41d57124e7f0ccdbc17cfefa53fc435614f2143adc48b19976141a39a9",
+          "offsets": [
+            0,
+            128
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "8aee5fdfaea9dd40ecc4f703f3843ac6c338a057b94f164c64eaccca37c296fb",
+          "evidence_id": "9ca7fb181a16485b968c72a18ad4ff4c",
+          "evidence_checksum": "00b4da83f78f4f357902f0a363228e63b3d2c1488cf50f395590ef54a6b6d263"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 128,
+          "text": "Place returned lens caps in the amber tray beside the ledger in the optics room. The clear tray is reserved for cleaning cloths.",
+          "text_sha256": "d11e9a41d57124e7f0ccdbc17cfefa53fc435614f2143adc48b19976141a39a9"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "f0bce02abee66c992717f14de80afda287da66a94c27a4cdef74e325096841cb",
+      "selected_input_sha256": "df937e1e4c252b284726191d5ac1fdbec7155f9d8c2755f8025d2346c4636e0f",
+      "response_schema_sha256": "b02a2f47ee84e809c6700bd201bbabe956e416c0b686f7bf5c9c64ea55707875",
+      "expected_request_fingerprint": "2b7e911f9f21c261bd3a0d89f4dbbc8df4ed7ab2014b1c6000e96439d23ad1c8",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What tray is used for returned lens caps?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The amber tray is used for returned lens caps in the optics room.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 130,
+        "prompt_tokens": 841,
+        "total_tokens": 971
+      }
+    },
+    {
+      "cohort": "regression-v4",
+      "number": 7,
+      "id": "en-fountain-installation-year-absent",
+      "language": "en",
+      "mode": "answer",
+      "question": "In what year was the courtyard fountain installed?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What year was the courtyard fountain installed?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "363ed04ba4f128f28b9d851e78fbfc3ad39aa637534cc89641481775dd4e6df8",
+      "response_artifact_sha256": "80e8c58f64754499a3ba8625199f3db44cc53e109a913ced94dbb419e2c4ec44",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "en-fountain-installation-year-absent",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "b8537a0595214d0b81ea18d2f1e15f45",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "request_sha256": "477b7bde10f0644fe2d0698309c2f1f9d70137dc8ea35dc8fac441b56eca566e",
+        "requested_language": "en",
+        "saved_note_id": "e8788d522cf54d84846d8f81e3e712a6",
+        "seconds": 23.5571,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "en-courtyard-visitor-guide",
+          "declared_work_id": "en-courtyard-visitor-guide",
+          "original_title": "Courtyard visitor guide",
+          "original_edition": null,
+          "catalog_title": "Courtyard visitor guide",
+          "catalog_edition": null,
+          "quote": "The courtyard fountain has a square stone basin. The visitor guide asks guests to keep the eastern path clear for maintenance access.",
+          "asset_sha256": "3ae30f56429ef162a9d1d5cae1aab98936fe4c2103700e0a321c1be0e429052c",
+          "raw_sha256": "3ae30f56429ef162a9d1d5cae1aab98936fe4c2103700e0a321c1be0e429052c",
+          "offsets": [
+            0,
+            133
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "e52b222eba3bc94ae3330f4105d43ffde847398ba0d0619e5b4951656493191d",
+          "evidence_id": "7f49d4b3fae64632ae82c445b5bd4483",
+          "evidence_checksum": "5ec59b97c3abb471f88a9b6adc648407a51be5a2aa39005a02e534154cf71e47"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 133,
+          "text": "The courtyard fountain has a square stone basin. The visitor guide asks guests to keep the eastern path clear for maintenance access.",
+          "text_sha256": "3ae30f56429ef162a9d1d5cae1aab98936fe4c2103700e0a321c1be0e429052c"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "c809da2d4796972e906fa80399fb397b3b413c09e0f97ee39659d788ab025efc",
+      "selected_input_sha256": "f2db3f428e418b941ab4ee2e3648fec0c29394375f18bb0d9b1ac331d27227e6",
+      "response_schema_sha256": "b02a2f47ee84e809c6700bd201bbabe956e416c0b686f7bf5c9c64ea55707875",
+      "expected_request_fingerprint": "477b7bde10f0644fe2d0698309c2f1f9d70137dc8ea35dc8fac441b56eca566e",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What year was the courtyard fountain installed?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"The supplied excerpts do not establish the requested fact.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 98,
+        "prompt_tokens": 835,
+        "total_tokens": 933
+      }
+    },
+    {
+      "cohort": "regression-v4",
+      "number": 8,
+      "id": "en-display-cart-load-answerless",
+      "language": "en",
+      "mode": "answer",
+      "question": "What is the maximum safe load of the rolling display cart, in kilograms?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What is the maximum safe load of the rolling display cart?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "a151ae5551acc0fffe97b99dfe0184198587dd990a39536bf415de43437c07dd",
+      "response_artifact_sha256": "8023943fe786a3748be7b6b84a2451bd3ca5bce1316e75c6e7b4f86fe808bb64",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "en-display-cart-load-answerless",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "df360667c748468a93c485195ca3ee8b",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "request_sha256": "e0d3ab45a95873afd82ba116cda40661c89610366c300e21829d097b8c3960d4",
+        "requested_language": "en",
+        "saved_note_id": "c90f8abc64744a218114be292fb5b16c",
+        "seconds": 25.2956,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "en-display-cart-dimensions-card",
+          "declared_work_id": "en-display-cart-dimensions-card",
+          "original_title": "Rolling display cart dimensions card",
+          "original_edition": null,
+          "catalog_title": "Rolling display cart dimensions card",
+          "catalog_edition": null,
+          "quote": "The rolling display cart weighs 12 kilograms when empty. Its platform is 80 centimetres long and fitted with a raised edge.",
+          "asset_sha256": "c9dab33e2e51ef50fe138cf972b93ab2bb300bd01d069fdf37a9b97b47494151",
+          "raw_sha256": "c9dab33e2e51ef50fe138cf972b93ab2bb300bd01d069fdf37a9b97b47494151",
+          "offsets": [
+            0,
+            123
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "bcdbea22146c8b6819d36513939b9fd800cbd3e1278edf60a278e46feb820b85",
+          "evidence_id": "bb64f1d0a5204e12847792766f15a15f",
+          "evidence_checksum": "cc24f6ec08e13532ddf45e5f097860bb90c824bd50cdf4196b30ad4190bd9af1"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 123,
+          "text": "The rolling display cart weighs 12 kilograms when empty. Its platform is 80 centimetres long and fitted with a raised edge.",
+          "text_sha256": "c9dab33e2e51ef50fe138cf972b93ab2bb300bd01d069fdf37a9b97b47494151"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "651860932b7c1cad3bc3dc3b56372aa7ee24f32227dc36d4aded277190bc4619",
+      "selected_input_sha256": "162ef4db1e2ca39c1c8bd5ab759ba33bd826b5b6999f13a9b8c24717455b9c40",
+      "response_schema_sha256": "b02a2f47ee84e809c6700bd201bbabe956e416c0b686f7bf5c9c64ea55707875",
+      "expected_request_fingerprint": "e0d3ab45a95873afd82ba116cda40661c89610366c300e21829d097b8c3960d4",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What is the maximum safe load of the rolling display cart?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"The supplied excerpts do not establish the requested fact.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 103,
+        "prompt_tokens": 846,
+        "total_tokens": 949
+      }
+    },
+    {
+      "cohort": "regression-v4",
+      "number": 9,
+      "id": "en-transfer-slip-edition-selection",
+      "language": "en",
+      "mode": "answer",
+      "question": "What retention period does the 2024 edition of the Transfer slip handbook specify? State the edition and its retention period.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "evidence_ids": [
+            "en-transfer-slip-handbook-2024"
+          ],
+          "meaning": "The 2024 edition requires each transfer slip to be retained for 23 weeks after the transfer is completed."
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What is the retention period for the 2024 edition?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The 2024 edition of the Transfer slip handbook specifies a retention period of 23 weeks after the transfer is completed."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "8ad960f0c84f1cb33727af5fdbd4181d069c92e5da95c2ff7bdb225e175ed7fe",
+      "response_artifact_sha256": "7474fae4654ee8d8c0a861e3b069536bdf010489f4d68106e904b5db0e1ff306",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "en-transfer-slip-handbook-2024"
+            ],
+            "text": "The 2024 edition of the Transfer slip handbook specifies a retention period of 23 weeks after the transfer is completed."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "en-transfer-slip-handbook-2024"
+            ],
+            "meaning": "The 2024 edition requires each transfer slip to be retained for 23 weeks after the transfer is completed."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "en-transfer-slip-edition-selection",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "503156a8c24d4b1cb375d40d827f5d45",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "",
+        "request_sha256": "6eba7e38e204f9c7bafbe761945b3c75926b780be5cbac05e5a44c66d9c9dfd0",
+        "requested_language": "en",
+        "saved_note_id": "cc75f49bfc32431e881a0323f269f960",
+        "seconds": 37.0066,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "en-transfer-slip-handbook-2024"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "en-transfer-slip-handbook-2024",
+          "declared_work_id": "en-transfer-slip-handbook",
+          "original_title": "Transfer slip handbook",
+          "original_edition": "2024",
+          "catalog_title": "Transfer slip handbook",
+          "catalog_edition": "2024",
+          "quote": "Transfer slip handbook, 2024 edition. This edition requires staff to retain each transfer slip for 23 weeks after the transfer is completed.",
+          "asset_sha256": "18b9df9aa4a8ada30951e677dbafd7fb188e5b82d60a60f135cdc43eec598ec4",
+          "raw_sha256": "18b9df9aa4a8ada30951e677dbafd7fb188e5b82d60a60f135cdc43eec598ec4",
+          "offsets": [
+            0,
+            140
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "f0c64a22ddaf3f60c9f13da112db84388d03d38ee100fcc00bfee073e09fc8e5",
+          "evidence_id": "5f21a0d028dd498f9d5bef783091c03a",
+          "evidence_checksum": "38baa2d642f6a6bb9f63c071c93d0e3616312a40d251b12711691fca5c1ea4d3"
+        },
+        {
+          "key": "E2",
+          "edition_id": "en-transfer-slip-handbook-2020",
+          "declared_work_id": "en-transfer-slip-handbook",
+          "original_title": "Transfer slip handbook",
+          "original_edition": "2020",
+          "catalog_title": "Transfer slip handbook",
+          "catalog_edition": "2020",
+          "quote": "Transfer slip handbook, 2020 edition. This edition requires staff to retain each transfer slip for 11 weeks after the transfer is completed.",
+          "asset_sha256": "5b1bf726bcb6dfcc30124d9c2d30af7e32c552e2b39403f77aafbeaceff344aa",
+          "raw_sha256": "5b1bf726bcb6dfcc30124d9c2d30af7e32c552e2b39403f77aafbeaceff344aa",
+          "offsets": [
+            0,
+            140
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "5625c978d70846e92c616437d3c057766417d101249e57d9abc7e6ac01499533",
+          "evidence_id": "f9d167441fbf4bd8982644e0c50c08aa",
+          "evidence_checksum": "c5eead916d3cbdbfc5d5c9a395855490910f111266b7a318fb470ca566bfc3b7"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 140,
+          "text": "Transfer slip handbook, 2024 edition. This edition requires staff to retain each transfer slip for 23 weeks after the transfer is completed.",
+          "text_sha256": "18b9df9aa4a8ada30951e677dbafd7fb188e5b82d60a60f135cdc43eec598ec4"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 140,
+          "text": "Transfer slip handbook, 2020 edition. This edition requires staff to retain each transfer slip for 11 weeks after the transfer is completed.",
+          "text_sha256": "5b1bf726bcb6dfcc30124d9c2d30af7e32c552e2b39403f77aafbeaceff344aa"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "3c0648cc1892988a380cb1d048c5c31a17f83304f7bf83ccc6ba8506dfe3b7ab",
+      "selected_input_sha256": "abece2cf1e84b9d3758d97ae2d42677c256d4c128fee7c3a6d01145e6a2f3a58",
+      "response_schema_sha256": "aa9229f3fac522e2b1f1ee7bab6183cc1c088ce89fa3437621bf954297deca46",
+      "expected_request_fingerprint": "6eba7e38e204f9c7bafbe761945b3c75926b780be5cbac05e5a44c66d9c9dfd0",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What is the retention period for the 2024 edition?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The 2024 edition of the Transfer slip handbook specifies a retention period of 23 weeks after the transfer is completed.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 148,
+        "prompt_tokens": 908,
+        "total_tokens": 1056
+      }
+    },
+    {
+      "cohort": "regression-v4",
+      "number": 10,
+      "id": "en-label-printer-procedure-summary",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the two maintenance procedures for the tabletop label printer and state how often each is performed.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "evidence_ids": [
+            "en-tabletop-label-printer-care-sheet"
+          ],
+          "meaning": "Every 3 weeks, wipe the exterior paper guide with a dry lint-free cloth."
+        },
+        {
+          "evidence_ids": [
+            "en-tabletop-label-printer-care-sheet"
+          ],
+          "meaning": "Every 5 months, print the built-in alignment sheet and compare its two reference marks."
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "How often is the exterior paper guide wiped?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "How often is the built-in alignment sheet printed and compared?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The exterior paper guide of the tabletop label printer is wiped every 3 weeks."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The built-in alignment sheet is printed and its two reference marks are compared every 5 months."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "0c9d8ba7a4baff2262067ebbff550771d67fae81059dd2f71b6adaead48d1354",
+      "response_artifact_sha256": "278437d6b1ba213ffc768adb5fec05e2b158f6da182b981c3a290f56f1675011",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "en-tabletop-label-printer-care-sheet"
+            ],
+            "text": "The exterior paper guide of the tabletop label printer is wiped every 3 weeks."
+          },
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "en-tabletop-label-printer-care-sheet"
+            ],
+            "text": "The built-in alignment sheet is printed and its two reference marks are compared every 5 months."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "en-tabletop-label-printer-care-sheet"
+            ],
+            "meaning": "Every 3 weeks, wipe the exterior paper guide with a dry lint-free cloth."
+          },
+          {
+            "evidence_ids": [
+              "en-tabletop-label-printer-care-sheet"
+            ],
+            "meaning": "Every 5 months, print the built-in alignment sheet and compare its two reference marks."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "en-label-printer-procedure-summary",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "summary",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "2c7c235842014ab2a948b699acf63e72",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "587eb1908b5853614e2e99787dfc60a3d5a8017db4b20433891707ee713f7daa",
+        "reason": "",
+        "request_sha256": "adc20bbde3fd087b3c24d78b39012dc21b5bc009cbf01c83c1df1ed7145dbf65",
+        "requested_language": "en",
+        "saved_note_id": "c1e5caeebf604025b0aa7452f2917cd6",
+        "seconds": 72.2464,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "en-tabletop-label-printer-care-sheet"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "en-tabletop-label-printer-care-sheet",
+          "declared_work_id": "en-tabletop-label-printer-care-sheet",
+          "original_title": "Tabletop label printer care sheet",
+          "original_edition": null,
+          "catalog_title": "Tabletop label printer care sheet",
+          "catalog_edition": null,
+          "quote": "Every 3 weeks, wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth. Every 5 months, print the built-in alignment sheet and compare its two reference marks.",
+          "asset_sha256": "ebf7b2fbbfb51655653e004b2b758ae56d544daf3d1c6761134daf5975de7419",
+          "raw_sha256": "ebf7b2fbbfb51655653e004b2b758ae56d544daf3d1c6761134daf5975de7419",
+          "offsets": [
+            0,
+            190
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "9f85cba7ebf319e4246c5d1b67563e555c7650c36a8bb0d3d8819e0ce41f572c",
+          "evidence_id": "428e53e931634807912e9befce9d17d9",
+          "evidence_checksum": "310578cb28c7afdd2f028a6ba74322718657e50f426bc06e16a402e67a2649c5"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 190,
+          "text": "Every 3 weeks, wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth. Every 5 months, print the built-in alignment sheet and compare its two reference marks.",
+          "text_sha256": "ebf7b2fbbfb51655653e004b2b758ae56d544daf3d1c6761134daf5975de7419"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "d1dcf741bc978fb93ca2e62d689c14b573024539b2086f7add86d28d6d131f79",
+      "selected_input_sha256": "f3887058ab11fd4032cecd6241aefcc0d09b1c457b8feb5a898f09b8214ef974",
+      "response_schema_sha256": "b02a2f47ee84e809c6700bd201bbabe956e416c0b686f7bf5c9c64ea55707875",
+      "expected_request_fingerprint": "adc20bbde3fd087b3c24d78b39012dc21b5bc009cbf01c83c1df1ed7145dbf65",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"How often is the exterior paper guide wiped?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"How often is the built-in alignment sheet printed and compared?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The exterior paper guide of the tabletop label printer is wiped every 3 weeks.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The built-in alignment sheet is printed and its two reference marks are compared every 5 months.\"\n    }\n  ]\n\t          \t\t, \"reason\": \"\"\n\t\t, \"schema\": \"carr-research-draft/3\"\n\t\t, \"status\": \"answer\"\n\t}",
+      "response_usage": {
+        "completion_tokens": 234,
+        "prompt_tokens": 705,
+        "total_tokens": 939
+      }
+    }
+  ],
+  "errors": [],
+  "unavailable": [],
+  "model_calls_by_reviewer": 0,
+  "independent_semantic_verdict": "NOT_ASSESSED",
+  "scope": "Mechanical provenance only. Neutrality, answerability, quotation attribution, logical conditions and claim completeness require independent semantic review. Runtime save/restore receipts do not substitute for unavailable independent backup-database replay.",
+  "provenance_limits": [
+    "Local source pins, exact qualifier receipts and original wire are verified here; complete executed checkout/runtime/model identity and original ZIP CRC/intake belong to the separate primary artifact audit.",
+    "The metadata mapping preserves declared work groups and original title/edition strings. Catalog membership is bound by frozen source and executed receipts, not an independent database replay."
+  ],
+  "source_setup_preflight": {
+    "status": "PASS",
+    "sha256": "a246bd0ef1b09f2f85c7dbdd6ca5eea3bfbf5ad86fb7e00868150e876141e6b3",
+    "planned_slots": 10,
+    "prepared_slots": 10,
+    "model_calls_at_source_setup": 0,
+    "order_evidence": "HASH_PINNED_SOURCE_ORDER_AND_ZERO_CALL_PREFLIGHT_RECEIPT",
+    "limit": "Ordering is bound by the exact frozen qualifier and zero-call/hash receipts, not an independent wall-clock trace."
+  },
+  "retained_original_byte_inventory": {
+    "unique_frozen_texts": 12,
+    "retained_known_copies": 48,
+    "copies_per_digest": {
+      "d11e9a41d57124e7f0ccdbc17cfefa53fc435614f2143adc48b19976141a39a9": 4,
+      "e815f1a9cb88ea6118dd99978e986d621a537f34aa09d776d95b7d00b8b1e889": 4,
+      "3ae30f56429ef162a9d1d5cae1aab98936fe4c2103700e0a321c1be0e429052c": 4,
+      "0a51e14acbb8a5a24df330950f0c8cd2abb4c62d2dfc78ab8c30f678e76a2b80": 4,
+      "5b1bf726bcb6dfcc30124d9c2d30af7e32c552e2b39403f77aafbeaceff344aa": 4,
+      "4ce090c3c99f078bf6af6670e938dc32b56fe642d60432a0dcbba5d77af0d932": 4,
+      "18b9df9aa4a8ada30951e677dbafd7fb188e5b82d60a60f135cdc43eec598ec4": 4,
+      "c9dab33e2e51ef50fe138cf972b93ab2bb300bd01d069fdf37a9b97b47494151": 4,
+      "3cacd457cd30d25b64fe1df24bcb8065785112197947b33a56937abb1802e4b4": 4,
+      "ebf7b2fbbfb51655653e004b2b758ae56d544daf3d1c6761134daf5975de7419": 4,
+      "0dec4e51a2c67657ef775b1c7dcbe4c3766def6d46b4acfef35c04137b6a6729": 4,
+      "a5c26365993645424bef1235774590ccb18fcd8cf9d6af43274fb449f72ee029": 4
+    },
+    "unretained_frozen_digests": [],
+    "independent_backup_database_replay": "NOT_AVAILABLE_IN_ARTIFACT"
+  },
+  "counts": {
+    "request_artifacts": 10,
+    "response_artifacts": 10,
+    "saved_reopened_drafts": 10,
+    "original_product_errors": 0,
+    "retained_protocol_failures": 0,
+    "not_run": 0
+  },
+  "complete_draft_checks": {
+    "PASS": 10
+  },
+  "evidence_integrity": "PASS",
+  "execution_completeness": "COMPLETE_FIRST_RESPONSES",
+  "mechanical_verdict": "PASS"
+}

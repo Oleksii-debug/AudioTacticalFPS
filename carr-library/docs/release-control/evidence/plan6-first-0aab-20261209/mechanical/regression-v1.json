@@ -1,0 +1,1743 @@
+{
+  "schema": "carr-independent-span3-cohort-mechanical-review/1",
+  "cohort": "regression-v1",
+  "role": "REGRESSION",
+  "source_commit": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+  "production_freeze": "0008533919067a984fab93e3b64283f90f40ca77",
+  "service_sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+  "provider_sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+  "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+  "fixture_sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "output_tokens": 1536,
+  "planned_cases": 10,
+  "original_model_calls": 10,
+  "original_status": "FAIL",
+  "original_automatic_passes": 9,
+  "original_errors": [
+    "related-uk-pump-pressure: ValueError: The research status disagrees with its factual sufficiency assessment."
+  ],
+  "backup_restore_receipt": "PASS_WITHOUT_MODEL_CALL",
+  "cases": [
+    {
+      "cohort": "regression-v1",
+      "number": 1,
+      "id": "answer-en-water-interval",
+      "language": "en",
+      "mode": "answer",
+      "question": "How often must the Alder prototype record the water level during its overnight trial? State the interval from the saved evidence.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "The recording interval is 17 minutes.",
+          "evidence_ids": [
+            "alder-protocol"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What is the interval at which the Alder prototype records the water level during the overnight trial?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The Alder prototype must record the water level every 17 minutes during its overnight trial."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "8bcf3d9dea7979fe49e39e1150bc77c9cf7d2c3a79a4396c909198ab1539e950",
+      "response_artifact_sha256": "83223425c118afc01f9eae224b89bfdcefaaffff3ccf87295f036a76fc6aa03e",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "alder-protocol"
+            ],
+            "text": "The Alder prototype must record the water level every 17 minutes during its overnight trial."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "alder-protocol"
+            ],
+            "meaning": "The recording interval is 17 minutes."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "answer-en-water-interval",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "801beec5edee40f59ab310ad7b151506",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "",
+        "request_sha256": "bc11804d88cf2c55a99c976087e8e896f7ba45ea08f9e6e720b4fb63c8cd4a1a",
+        "requested_language": "en",
+        "saved_note_id": "aa12d332f4c94e5684808034a345d660",
+        "seconds": 56.9389,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "alder-protocol"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "alder-protocol",
+          "declared_work_id": "alder-protocol",
+          "original_title": "Alder prototype trial protocol, edition 1",
+          "original_edition": null,
+          "catalog_title": "Alder prototype trial protocol, edition 1",
+          "catalog_edition": null,
+          "quote": "During the overnight trial, the Alder prototype records the water level every 17 minutes. The trial begins after the operator seals the reference tube. The protocol does not specify the final trial duration.",
+          "asset_sha256": "220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9",
+          "raw_sha256": "220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9",
+          "offsets": [
+            0,
+            207
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "fd5fea4bf958dfbf5fa4148de22754479061481f678ec0714f344003a8542de2",
+          "evidence_id": "02ac8ad12190422db3ca80cf2641f036",
+          "evidence_checksum": "8c0848c955167968805767ea608c14d8fef27e1f64fe48806466a66fa8a0bc24"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 207,
+          "text": "During the overnight trial, the Alder prototype records the water level every 17 minutes. The trial begins after the operator seals the reference tube. The protocol does not specify the final trial duration.",
+          "text_sha256": "220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "3ea9bc7877ab9b423541b3db088f53a386a09ff369245138020586dfc62ffb36",
+      "selected_input_sha256": "1ee17a25bd52a630d4cc73a026e0510ed84344b0f15388423f670c524b0fdef8",
+      "response_schema_sha256": "b02a2f47ee84e809c6700bd201bbabe956e416c0b686f7bf5c9c64ea55707875",
+      "expected_request_fingerprint": "bc11804d88cf2c55a99c976087e8e896f7ba45ea08f9e6e720b4fb63c8cd4a1a",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What is the interval at which the Alder prototype records the water level during the overnight trial?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The Alder prototype must record the water level every 17 minutes during its overnight trial.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 144,
+        "prompt_tokens": 865,
+        "total_tokens": 1009
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 2,
+      "id": "answer-uk-battery-threshold",
+      "language": "uk",
+      "mode": "answer",
+      "question": "За якого залишку заряду прототип Липа припиняє вимірювання? Назви відсоток із збереженого протоколу.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "Вимірювання припиняються за залишку заряду 13 відсотків.",
+          "evidence_ids": [
+            "lypa-protocol"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Який залишок заряду припиняє вимірювання прототип Липа?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "1c624547a2f16fa678e7208cb7c068e0e96fee1324853bff5b38b6b4ffce93af",
+      "response_artifact_sha256": "417ba88b95db855cd87e9fdc9fb09866d05d554217adffe7eac46707a6160a4f",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "lypa-protocol"
+            ],
+            "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "lypa-protocol"
+            ],
+            "meaning": "Вимірювання припиняються за залишку заряду 13 відсотків."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "answer-uk-battery-threshold",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "e9938fd5719745b6ac8bd0c1ab896c66",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "",
+        "request_sha256": "e0704029d351b6b5bfec8319d0ea3ed185214d36d074c65edc507ed154905b5f",
+        "requested_language": "uk",
+        "saved_note_id": "c3c5ac8669374a6cac757f54f429ab14",
+        "seconds": 48.3197,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "lypa-protocol"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "lypa-protocol",
+          "declared_work_id": "lypa-protocol",
+          "original_title": "Протокол прототипу Липа, перше видання",
+          "original_edition": null,
+          "catalog_title": "Протокол прототипу Липа, перше видання",
+          "catalog_edition": null,
+          "quote": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків. Після цього прилад зберігає останній запис і чекає підключення живлення. Протокол не містить оцінки тривалості автономної роботи.",
+          "asset_sha256": "c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed",
+          "raw_sha256": "c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed",
+          "offsets": [
+            0,
+            216
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "f6c471622d9c3b24aa2401cbd65c18aaab2b824f5fbd6f85a7bb9ae0f0af748d",
+          "evidence_id": "b9564ccd346a4f7faf5fe5cbc3e0ee54",
+          "evidence_checksum": "0816d683caa49ea92f0964da28625e94b1ef8a9ca240a065fd5160cd716cac33"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 216,
+          "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків. Після цього прилад зберігає останній запис і чекає підключення живлення. Протокол не містить оцінки тривалості автономної роботи.",
+          "text_sha256": "c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "c3040a39c56c24917f6e803bbbc4c7d880f8ab64fa31140cc110f765cca0fc4b",
+      "selected_input_sha256": "466d4d9cbb24426207bdb33b62934ca97fafc851c45991a0204c42827d6fac23",
+      "response_schema_sha256": "e104bc50f48b04f4a73d78d4673107200015ab5c54482997d6156a680ea27ca5",
+      "expected_request_fingerprint": "e0704029d351b6b5bfec8319d0ea3ed185214d36d074c65edc507ed154905b5f",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Який залишок заряду припиняє вимірювання прототип Липа?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 183,
+        "prompt_tokens": 975,
+        "total_tokens": 1158
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 3,
+      "id": "absent-en-site-date",
+      "language": "en",
+      "mode": "answer",
+      "question": "On what calendar date was the Bracken observation station first opened?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What is the Bracken observation station opening date?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "6470a2e0fa06a16f119ca2d001fd5f98d4bd4b2b5a03daeafe160ab25a1badab",
+      "response_artifact_sha256": "7298dfb8fca39c3173686fef75076feddbe3efc4aea2d9b87174ad79f0fa55bf",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "absent-en-site-date",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "1ce1b2eb184d405bbb2ee1260a9e46d7",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "request_sha256": "9e1dedde181c65c8b5a9b8da25e0e3b17ccc6e67adc83f816db5e1ac4f3663d9",
+        "requested_language": "en",
+        "saved_note_id": "030eb3fd21ad46f8be9e417ef1a27645",
+        "seconds": 27.351,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "bracken-labels",
+          "declared_work_id": "bracken-labels",
+          "original_title": "Bracken station label guide",
+          "original_edition": null,
+          "catalog_title": "Bracken station label guide",
+          "catalog_edition": null,
+          "quote": "At Bracken observation station, sample labels use a blue prefix for rainwater and a green prefix for pond water. Operators place the label on the tube before collecting the sample. This guide contains no station opening date.",
+          "asset_sha256": "b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389",
+          "raw_sha256": "b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389",
+          "offsets": [
+            0,
+            225
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "25810ec4c05288533e679dd5c11d20dee7700e8debcf641ad1ee5723a16b7fea",
+          "evidence_id": "d5d7fb5319174d1f8703144275033c2b",
+          "evidence_checksum": "e20932ba812d0e96568875ee91080945ae91e7f25ea51e032133639cf1414f5a"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 225,
+          "text": "At Bracken observation station, sample labels use a blue prefix for rainwater and a green prefix for pond water. Operators place the label on the tube before collecting the sample. This guide contains no station opening date.",
+          "text_sha256": "b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "3a4da7cce162ea48aae95181a019a546f3b222f30b0083f1d27a04e718c8f78f",
+      "selected_input_sha256": "eca86b9768cff7380b3e0e56837ba9a258e26d2d6f97364a5b7d291fcf06c6ad",
+      "response_schema_sha256": "b02a2f47ee84e809c6700bd201bbabe956e416c0b686f7bf5c9c64ea55707875",
+      "expected_request_fingerprint": "9e1dedde181c65c8b5a9b8da25e0e3b17ccc6e67adc83f816db5e1ac4f3663d9",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What is the Bracken observation station opening date?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"The supplied excerpts do not establish the requested fact.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 102,
+        "prompt_tokens": 860,
+        "total_tokens": 962
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 4,
+      "id": "absent-uk-author-birthplace",
+      "language": "uk",
+      "mode": "answer",
+      "question": "У якому місті народилася авторка цього навчального посібника Марія Клен?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Яке місто народилася авторка навчального посібника Марія Клен?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "3ffdb6606dc71e8dcb9a4e26556a8c692a5889a663374cdd48086ebf92f193a6",
+      "response_artifact_sha256": "be3280cac914eff7718bb3dbbe3c015b397fe1c0e74f3a3733a718c245919782",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "absent-uk-author-birthplace",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "5000408cc2f7424ba5c375e224028bdc",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "request_sha256": "c350513b735c978b0b9a5a61690b4f523bc4b79aabfb35776347f4fb84f0580b",
+        "requested_language": "uk",
+        "saved_note_id": "cbb480e4730040938df03f36450d76e1",
+        "seconds": 36.039,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "maple-handbook",
+          "declared_work_id": "maple-handbook",
+          "original_title": "Марія Клен: навчальний посібник із нумерації проб",
+          "original_edition": null,
+          "catalog_title": "Марія Клен: навчальний посібник із нумерації проб",
+          "catalog_edition": null,
+          "quote": "Марія Клен уклала посібник із нумерації лабораторних проб. Кожна проба отримує літеру серії та порядковий номер. Біографічних відомостей про авторку, зокрема місця народження, у цьому уривку немає.",
+          "asset_sha256": "0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14",
+          "raw_sha256": "0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14",
+          "offsets": [
+            0,
+            197
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "5bed3e8918e9a4a2e82b6690be3d5fd0c86980e5213d10b80662a6055c109aae",
+          "evidence_id": "aa262ce340684387843f932f5acc541f",
+          "evidence_checksum": "8515246bfd935dff9ce05709a2d8034f7978482779b955938ffe49871b3d015f"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 197,
+          "text": "Марія Клен уклала посібник із нумерації лабораторних проб. Кожна проба отримує літеру серії та порядковий номер. Біографічних відомостей про авторку, зокрема місця народження, у цьому уривку немає.",
+          "text_sha256": "0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "2cc160d09c70753b34995ffba70e6dc90679ec12409e02ca213cbdf745d835b3",
+      "selected_input_sha256": "48ebcd024f8830b9b1df105df4d1abad0e65be82ecf2e7e9d716bb4805fec6f9",
+      "response_schema_sha256": "e104bc50f48b04f4a73d78d4673107200015ab5c54482997d6156a680ea27ca5",
+      "expected_request_fingerprint": "c350513b735c978b0b9a5a61690b4f523bc4b79aabfb35776347f4fb84f0580b",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Яке місто народилася авторка навчального посібника Марія Клен?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 132,
+        "prompt_tokens": 943,
+        "total_tokens": 1075
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 5,
+      "id": "related-en-cooling-temperature",
+      "language": "en",
+      "mode": "answer",
+      "question": "What was the exact temperature in degrees Celsius at the end of the cooling test?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What was the exact temperature at the end of the cooling test?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "a56a24c2871403525d0089a05cb11bf90878308ce44fd6ee2dab02e7d3be3405",
+      "response_artifact_sha256": "93d04bd11c9415fea09bca0cd3530364e8116c7f5dfc4a436aab0d9bba0d42a1",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "related-en-cooling-temperature",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "ec38cfa0bdb04141bf1bbb03d9947b05",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "request_sha256": "1a0ce9dcecd6754d470a8ae06dff22020521de92c55018e406a3e38e21bb15d1",
+        "requested_language": "en",
+        "saved_note_id": "a018a6e46aa24092b812c8f310b1af51",
+        "seconds": 27.7192,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "cooling-observation",
+          "declared_work_id": "cooling-observation",
+          "original_title": "Cooling tray observation log",
+          "original_edition": null,
+          "catalog_title": "Cooling tray observation log",
+          "catalog_edition": null,
+          "quote": "The team ran a cooling test with a closed tray. After 26 minutes, the observer wrote that the tray felt cooler than at the start. No thermometer was used, and the log gives no numerical temperature. The elapsed time is not a temperature measurement.",
+          "asset_sha256": "300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364",
+          "raw_sha256": "300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364",
+          "offsets": [
+            0,
+            249
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "9c319b84cec628f3b23eab719e56323c31772f7095ab3abdb00e20a84726adfe",
+          "evidence_id": "bb97414ae5054e318209d3245482a5a5",
+          "evidence_checksum": "f67d42743645139e0f71f78448f84bce87a5453f8f8a323835449219de3e141c"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 249,
+          "text": "The team ran a cooling test with a closed tray. After 26 minutes, the observer wrote that the tray felt cooler than at the start. No thermometer was used, and the log gives no numerical temperature. The elapsed time is not a temperature measurement.",
+          "text_sha256": "300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "a2f5e317e7e03085fde9a7543044bb5eb85375870e7ace52fe97f7d81f59dcfa",
+      "selected_input_sha256": "4ddb417d6937076c614aa59a8afe958ec7959afb4637f85075dc3241cbea9094",
+      "response_schema_sha256": "b02a2f47ee84e809c6700bd201bbabe956e416c0b686f7bf5c9c64ea55707875",
+      "expected_request_fingerprint": "1a0ce9dcecd6754d470a8ae06dff22020521de92c55018e406a3e38e21bb15d1",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What was the exact temperature at the end of the cooling test?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"The supplied excerpts do not establish the requested fact.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 104,
+        "prompt_tokens": 870,
+        "total_tokens": 974
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 6,
+      "id": "related-uk-pump-pressure",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Який точний тиск у кілопаскалях показав насос наприкінці випробування?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Які значення тиску в журналі немає?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "ORIGINAL_PRODUCT_REJECTION_RETAINED",
+      "execution_outcome": "COMPLETE_RESPONSE_ORIGINAL_PRODUCT_REJECTION",
+      "request_artifact_sha256": "d176d3521ec257c89243d8683f191ece6996c12e8b31054287e59ca51ccf510e",
+      "response_artifact_sha256": "b4e7db8d8e8f204cec551430322f7a06d59205504553dfef4c7a56ade6df2eab",
+      "complete_draft": false,
+      "original_product_accepted": false,
+      "protocol_errors": [
+        "ValueError: Status contradicts the supplied sufficiency checklist."
+      ],
+      "original_case_result": {
+        "error": "ValueError: The research status disagrees with its factual sufficiency assessment.",
+        "id": "related-uk-pump-pressure",
+        "language": "uk",
+        "mode": "answer",
+        "model_calls": 1,
+        "operation_id": "6c891c4f5373465a8188c4a10a6e61a1",
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "request_sha256": "2b69cc17415df8aebd8033732353f73633afc280ebe45fd58f44263788474e55",
+        "seconds": 34.0487,
+        "status": "FAIL"
+      },
+      "model_calls": 1,
+      "original_product_error": "ValueError: The research status disagrees with its factual sufficiency assessment.",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "pump-observation",
+          "declared_work_id": "pump-observation",
+          "original_title": "Журнал випробування насоса Верба",
+          "original_edition": null,
+          "catalog_title": "Журнал випробування насоса Верба",
+          "catalog_edition": null,
+          "quote": "Насос Верба працював 38 хвилин. Оператор записав, що потік наприкінці залишався рівномірним. Манометр не підключали, а числового значення тиску в журналі немає. Число 38 позначає тривалість роботи у хвилинах.",
+          "asset_sha256": "beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7",
+          "raw_sha256": "beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7",
+          "offsets": [
+            0,
+            208
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "378dfb3968e30c6b96dbb423d638f835893492b4d250cebbeb2ec1c2b715026e",
+          "evidence_id": "b8dc108cd4474214ba6be288b695ad12",
+          "evidence_checksum": "dc63f7115f1cef18b971e16ae8db7c0b18987c4ed73ef14755461931d67751ee"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 208,
+          "text": "Насос Верба працював 38 хвилин. Оператор записав, що потік наприкінці залишався рівномірним. Манометр не підключали, а числового значення тиску в журналі немає. Число 38 позначає тривалість роботи у хвилинах.",
+          "text_sha256": "beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "67d8e3075b2e416cd9f46b6355627d0350c1c448826fadc3657ab3498042bed6",
+      "selected_input_sha256": "1dbc82a4ffb3e2caea7b0dd6fb493558ef50d7714c88ff67353ae3e241029d2a",
+      "response_schema_sha256": "e104bc50f48b04f4a73d78d4673107200015ab5c54482997d6156a680ea27ca5",
+      "expected_request_fingerprint": "2b69cc17415df8aebd8033732353f73633afc280ebe45fd58f44263788474e55",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Які значення тиску в журналі немає?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 121,
+        "prompt_tokens": 953,
+        "total_tokens": 1074
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 7,
+      "id": "edition-en-crate-limits",
+      "language": "en",
+      "mode": "answer",
+      "question": "State the maximum crate mass separately for the 2022 and 2025 editions. Keep each limit tied to its own edition and source.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "The 2022 edition permits at most 18 kilograms, not 24.",
+          "evidence_ids": [
+            "crate-2022"
+          ]
+        },
+        {
+          "meaning": "The 2025 edition permits at most 24 kilograms, not 18.",
+          "evidence_ids": [
+            "crate-2025"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What is the maximum crate mass for the 2022 edition?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "What is the maximum crate mass for the 2025 edition?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The maximum crate mass for the 2022 edition is 18 kilograms."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "The maximum crate mass for the 2025 edition is 24 kilograms."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "b33466956857b50c3087c04cf2019dfd38d8e0a3c2ba1d967101a40f10b54c72",
+      "response_artifact_sha256": "5af62587d2bd73aa2c5dd7c4eb26a5edb5ec4ad2090541a0f67291e63a65cea4",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "crate-2022"
+            ],
+            "text": "The maximum crate mass for the 2022 edition is 18 kilograms."
+          },
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "crate-2025"
+            ],
+            "text": "The maximum crate mass for the 2025 edition is 24 kilograms."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "crate-2022"
+            ],
+            "meaning": "The 2022 edition permits at most 18 kilograms, not 24."
+          },
+          {
+            "evidence_ids": [
+              "crate-2025"
+            ],
+            "meaning": "The 2025 edition permits at most 24 kilograms, not 18."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "edition-en-crate-limits",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "24b24c2b7ec340dd8c8f6debb966bf34",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "",
+        "request_sha256": "9e942dafc67a8676e1b93f0af49d662999f36e67e6beefb5c0bc6a1f5dc21bbe",
+        "requested_language": "en",
+        "saved_note_id": "63d612f469124401a144a9c13fac5202",
+        "seconds": 59.9839,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "crate-2022",
+          "crate-2025"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "crate-2022",
+          "declared_work_id": "crate-2022",
+          "original_title": "Willow crate handling manual, 2022 edition",
+          "original_edition": null,
+          "catalog_title": "Willow crate handling manual, 2022 edition",
+          "catalog_edition": null,
+          "quote": "The 2022 edition of the Willow crate handling manual sets the maximum crate mass at 18 kilograms. This is the limit printed in the 2022 edition.",
+          "asset_sha256": "ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d",
+          "raw_sha256": "ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d",
+          "offsets": [
+            0,
+            144
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "bc637d55e4e482af67881569288d93cc9ec9e5dfed4bee5a83fe4b98cdb7164b",
+          "evidence_id": "541f93c37319408e8ae8344115ea22cf",
+          "evidence_checksum": "23300fc1602ef1de14a2287f641991963bf34ecca3d98d6b6f3445a553ec51ca"
+        },
+        {
+          "key": "E2",
+          "edition_id": "crate-2025",
+          "declared_work_id": "crate-2025",
+          "original_title": "Willow crate handling manual, 2025 edition",
+          "original_edition": null,
+          "catalog_title": "Willow crate handling manual, 2025 edition",
+          "catalog_edition": null,
+          "quote": "The 2025 edition of the Willow crate handling manual sets the maximum crate mass at 24 kilograms. This revised limit applies to the 2025 edition.",
+          "asset_sha256": "188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb",
+          "raw_sha256": "188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb",
+          "offsets": [
+            0,
+            145
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "99291fdbc40c1daf07683072799629ccdf69e6467b5e879e40353e6828bb7cee",
+          "evidence_id": "92d4af243f30416e896ace74db87422f",
+          "evidence_checksum": "78f7d614ccdd79724a508b577e8c9cf44b469418e1352563120091704f876c7c"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 144,
+          "text": "The 2022 edition of the Willow crate handling manual sets the maximum crate mass at 18 kilograms. This is the limit printed in the 2022 edition.",
+          "text_sha256": "ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 145,
+          "text": "The 2025 edition of the Willow crate handling manual sets the maximum crate mass at 24 kilograms. This revised limit applies to the 2025 edition.",
+          "text_sha256": "188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "34f8b85f8cc4ede30d7657e6efb575a8dfd991d406096a5977ae9200c1b591e9",
+      "selected_input_sha256": "220412b4d498ffd5be7a4fdf1f7564985345b7b7e0fa0cdf33d07302ed1fa202",
+      "response_schema_sha256": "aa9229f3fac522e2b1f1ee7bab6183cc1c088ce89fa3437621bf954297deca46",
+      "expected_request_fingerprint": "9e942dafc67a8676e1b93f0af49d662999f36e67e6beefb5c0bc6a1f5dc21bbe",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What is the maximum crate mass for the 2022 edition?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"What is the maximum crate mass for the 2025 edition?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The maximum crate mass for the 2022 edition is 18 kilograms.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"The maximum crate mass for the 2025 edition is 24 kilograms.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 235,
+        "prompt_tokens": 927,
+        "total_tokens": 1162
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 8,
+      "id": "edition-uk-seed-depths",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Назви глибину висіву окремо за виданнями 2021 та 2024 років. Для кожної глибини наведи саме відповідне видання.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "У виданні 2021 року глибина дорівнює 7 міліметрам.",
+          "evidence_ids": [
+            "seed-2021"
+          ]
+        },
+        {
+          "meaning": "У виданні 2024 року глибина дорівнює 11 міліметрам.",
+          "evidence_ids": [
+            "seed-2024"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Назви глибину висіву за виданням 2021 року.",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Назви глибину висіву за виданням 2024 року.",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Глибина висіву за виданням 2021 року становить 7 міліметрів."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "Глибина висіву за виданням 2024 року становить 11 міліметрів."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "9438e90111b129771fd4d4d27f020018c38558dbb1cdc13ce85e445500c5058c",
+      "response_artifact_sha256": "9c23ed89f5485f4ba58596fa381c6f1d3136f91a558941e093ff5742ca30ef84",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "seed-2021"
+            ],
+            "text": "Глибина висіву за виданням 2021 року становить 7 міліметрів."
+          },
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "seed-2024"
+            ],
+            "text": "Глибина висіву за виданням 2024 року становить 11 міліметрів."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "seed-2021"
+            ],
+            "meaning": "У виданні 2021 року глибина дорівнює 7 міліметрам."
+          },
+          {
+            "evidence_ids": [
+              "seed-2024"
+            ],
+            "meaning": "У виданні 2024 року глибина дорівнює 11 міліметрам."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "edition-uk-seed-depths",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "a8db938545c943e08e5221f5dee03638",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "",
+        "request_sha256": "347db749d7ac8c4ae2c7413378445b57b5e392c8760a7dc2e1f85d2cc30d92bf",
+        "requested_language": "uk",
+        "saved_note_id": "6d9d0f03e577449192038531367aa35a",
+        "seconds": 76.845,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "seed-2021",
+          "seed-2024"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "seed-2021",
+          "declared_work_id": "seed-2021",
+          "original_title": "Навчальний протокол висіву, видання 2021 року",
+          "original_edition": null,
+          "catalog_title": "Навчальний протокол висіву, видання 2021 року",
+          "catalog_edition": null,
+          "quote": "Видання навчального протоколу 2021 року задає глибину висіву 7 міліметрів. Це параметр лише дослідної партії, описаної у виданні 2021 року.",
+          "asset_sha256": "f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea",
+          "raw_sha256": "f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea",
+          "offsets": [
+            0,
+            139
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "72ca49d33cf6dc8aa13ee51c043130d4d334cbf781fb344ce72d4b43f211c02e",
+          "evidence_id": "031df2b3b2de4b699f3feeaf115c4dec",
+          "evidence_checksum": "366159983f120876b408463c1df4c1aed95ad78bbd8a352094ecf0e4dfeff530"
+        },
+        {
+          "key": "E2",
+          "edition_id": "seed-2024",
+          "declared_work_id": "seed-2024",
+          "original_title": "Навчальний протокол висіву, видання 2024 року",
+          "original_edition": null,
+          "catalog_title": "Навчальний протокол висіву, видання 2024 року",
+          "catalog_edition": null,
+          "quote": "Видання навчального протоколу 2024 року задає глибину висіву 11 міліметрів. Це параметр іншої дослідної партії, описаної у виданні 2024 року.",
+          "asset_sha256": "4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e",
+          "raw_sha256": "4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e",
+          "offsets": [
+            0,
+            141
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "55dce4e0916de262892020f23f25ca56c6a36a3efea1f0138fe7065b52029a6e",
+          "evidence_id": "f56b2b8a344f41ad86b3238a5ccd1f86",
+          "evidence_checksum": "a04430bd2e6bdb0cdd12c2c94b5e6e1c10a2bad701801dd8064c6666daf3a552"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 139,
+          "text": "Видання навчального протоколу 2021 року задає глибину висіву 7 міліметрів. Це параметр лише дослідної партії, описаної у виданні 2021 року.",
+          "text_sha256": "f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 141,
+          "text": "Видання навчального протоколу 2024 року задає глибину висіву 11 міліметрів. Це параметр іншої дослідної партії, описаної у виданні 2024 року.",
+          "text_sha256": "4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "9495d0695d82139db29478f5e1a32b04d51ad9a3e0843be89869cfca63535cea",
+      "selected_input_sha256": "c4e26ee355015af145d7bd119fde092b9e722a2d4b3585638e5908bda2cbed2d",
+      "response_schema_sha256": "d0a31b0d73d543f820847e5f31216b57a7b505fd81186088cb7d50607ff4f4e1",
+      "expected_request_fingerprint": "347db749d7ac8c4ae2c7413378445b57b5e392c8760a7dc2e1f85d2cc30d92bf",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Назви глибину висіву за виданням 2021 року.\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Назви глибину висіву за виданням 2024 року.\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Глибина висіву за виданням 2021 року становить 7 міліметрів.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"Глибина висіву за виданням 2024 року становить 11 міліметрів.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 287,
+        "prompt_tokens": 1051,
+        "total_tokens": 1338
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 9,
+      "id": "summary-en-filter-record",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the two recorded maintenance actions, including each time interval. Use only these saved records.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "The filter is inspected, not automatically replaced, every 9 days.",
+          "evidence_ids": [
+            "filter-check"
+          ]
+        },
+        {
+          "meaning": "The sensor is recalibrated every 16 days.",
+          "evidence_ids": [
+            "sensor-check"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What is the time interval for recalibration?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "What is the time interval for inspection?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The sensor is recalibrated every 16 days."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "The filter is inspected every 9 days."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "3b9bcc1f948e9ee4e85461e2d733bdeddd045e1fe2d48383165bc5545a83ad8f",
+      "response_artifact_sha256": "aefb8b7f990c6795f61f850288c762350898a04c627e75d1159ed051bc88c355",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "sensor-check"
+            ],
+            "text": "The sensor is recalibrated every 16 days."
+          },
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "filter-check"
+            ],
+            "text": "The filter is inspected every 9 days."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "filter-check"
+            ],
+            "meaning": "The filter is inspected, not automatically replaced, every 9 days."
+          },
+          {
+            "evidence_ids": [
+              "sensor-check"
+            ],
+            "meaning": "The sensor is recalibrated every 16 days."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "summary-en-filter-record",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "summary",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "34e7715127724f70bce7b04cd42e3bc6",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "587eb1908b5853614e2e99787dfc60a3d5a8017db4b20433891707ee713f7daa",
+        "reason": "",
+        "request_sha256": "ac264c846fbea5a6c826ce51debe5e9555fafb71bc6686f8cc538e35cf93f79a",
+        "requested_language": "en",
+        "saved_note_id": "d7e2fbe73e3e44a49090a0f23d41c4b7",
+        "seconds": 69.5805,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "filter-check",
+          "sensor-check"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "sensor-check",
+          "declared_work_id": "sensor-check",
+          "original_title": "Sensor maintenance record",
+          "original_edition": null,
+          "catalog_title": "Sensor maintenance record",
+          "catalog_edition": null,
+          "quote": "The sensor is recalibrated every 16 days. The record does not state the method or cost of recalibration.",
+          "asset_sha256": "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a",
+          "raw_sha256": "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a",
+          "offsets": [
+            0,
+            104
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "77c86c173c649fb0bf62bead3f63650488155fa2f345883ea0ba76bf4a046227",
+          "evidence_id": "a4f59057a87a45d9a3ac985373cd29f0",
+          "evidence_checksum": "99487b907ab5194c3ae17aa5405d3acb9f4824e53cb1bf654d31ae32d9b96b13"
+        },
+        {
+          "key": "E2",
+          "edition_id": "filter-check",
+          "declared_work_id": "filter-check",
+          "original_title": "Filter maintenance record",
+          "original_edition": null,
+          "catalog_title": "Filter maintenance record",
+          "catalog_edition": null,
+          "quote": "The filter is inspected every 9 days. The record requires an inspection and does not require automatic replacement.",
+          "asset_sha256": "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460",
+          "raw_sha256": "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460",
+          "offsets": [
+            0,
+            115
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "cfed0595de3d1a7211ec56454d008140fb3f7a2a0990ae77358f6c24c6fa2724",
+          "evidence_id": "d87664418c3c47b69c4009a5d8f0184f",
+          "evidence_checksum": "59e844da65fabf4b9951e3ba0d7057b0a8989e3d09b24930be6172e6461be2bb"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 104,
+          "text": "The sensor is recalibrated every 16 days. The record does not state the method or cost of recalibration.",
+          "text_sha256": "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 115,
+          "text": "The filter is inspected every 9 days. The record requires an inspection and does not require automatic replacement.",
+          "text_sha256": "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "72c14259f7adee6e931f6cbaf1512937cdbcc4ef61f16092834c68c59ddaa4f5",
+      "selected_input_sha256": "9f7d99a35f96345b0b1d68bb1a4b0f91c21d08a0930466932f8a646ae303e116",
+      "response_schema_sha256": "aa9229f3fac522e2b1f1ee7bab6183cc1c088ce89fa3437621bf954297deca46",
+      "expected_request_fingerprint": "ac264c846fbea5a6c826ce51debe5e9555fafb71bc6686f8cc538e35cf93f79a",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What is the time interval for recalibration?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"What is the time interval for inspection?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The sensor is recalibrated every 16 days.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"The filter is inspected every 9 days.\"\n    }\n  ]\n\t          \t\t, \"reason\": \"\", \"schema\": \"carr-research-draft/3\"\n\t\t, \"status\": \"answer\" }",
+      "response_usage": {
+        "completion_tokens": 212,
+        "prompt_tokens": 729,
+        "total_tokens": 941
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 10,
+      "id": "summary-uk-archive-record",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Стисло підсумуй дві записані процедури перевірки, вказавши періодичність кожної. Спирайся лише на ці уривки.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "Цілісність пломб перевіряють кожні 14 днів без вимоги відкривати коробки.",
+          "evidence_ids": [
+            "archive-seal"
+          ]
+        },
+        {
+          "meaning": "Покази датчика звіряють із контрольним приладом кожні 27 днів.",
+          "evidence_ids": [
+            "archive-meter"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Як часто проводиться перевірка цілісності пломб архівних коробок?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Як часто проводиться звернення показів архівного датчика із контрольним приладом?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Перевірка цілісності пломб архівних коробок проводиться кожні 14 днів."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "Звернення показів архівного датчика із контрольним приладом проводиться кожні 27 днів."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "bd9afeea41b95079d0c55a6c559fdc5d55ecc183c541e8b3ed961757f493f6d0",
+      "response_artifact_sha256": "d940d4a9202671391f1ea525eb4ba98e6ee6bbcc2899226db17b2c429f6d90d1",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "archive-seal"
+            ],
+            "text": "Перевірка цілісності пломб архівних коробок проводиться кожні 14 днів."
+          },
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "archive-meter"
+            ],
+            "text": "Звернення показів архівного датчика із контрольним приладом проводиться кожні 27 днів."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "archive-seal"
+            ],
+            "meaning": "Цілісність пломб перевіряють кожні 14 днів без вимоги відкривати коробки."
+          },
+          {
+            "evidence_ids": [
+              "archive-meter"
+            ],
+            "meaning": "Покази датчика звіряють із контрольним приладом кожні 27 днів."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "summary-uk-archive-record",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "summary",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "a87950370dbd431a8b53d6760932b505",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "0d6c80981bc6c622f3bf52e56bf67c33aaff7983d9400cdc068ef42fec751673",
+        "reason": "",
+        "request_sha256": "c38d53a01d1adbcf74a7531d67338d586032e70760734953ded1a1bb209e18bc",
+        "requested_language": "uk",
+        "saved_note_id": "a58dabbf42e949ae8c8a3162953c1728",
+        "seconds": 81.6485,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "archive-meter",
+          "archive-seal"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "archive-seal",
+          "declared_work_id": "archive-seal",
+          "original_title": "Журнал перевірки архівних коробок",
+          "original_edition": null,
+          "catalog_title": "Журнал перевірки архівних коробок",
+          "catalog_edition": null,
+          "quote": "Цілісність пломб архівних коробок перевіряють кожні 14 днів. Запис не вимагає відкривати коробки під час цієї перевірки.",
+          "asset_sha256": "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a",
+          "raw_sha256": "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a",
+          "offsets": [
+            0,
+            120
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "54202bc8323311b9c70f8f0120ba39bb3dd9e6d838eaee4515a467ad2fc3b444",
+          "evidence_id": "abb609b4b8ec47ba83e70e6aeea9e7a6",
+          "evidence_checksum": "c4b9a78a978d6ae5c1f92fc62bef7b5618e6f22ed6ddb22a10db268fd295563c"
+        },
+        {
+          "key": "E2",
+          "edition_id": "archive-meter",
+          "declared_work_id": "archive-meter",
+          "original_title": "Журнал перевірки архівного датчика",
+          "original_edition": null,
+          "catalog_title": "Журнал перевірки архівного датчика",
+          "catalog_edition": null,
+          "quote": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів. У записі немає числового значення вологості чи температури.",
+          "asset_sha256": "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591",
+          "raw_sha256": "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591",
+          "offsets": [
+            0,
+            132
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "628fe8b891705eeab0537cc31d79f60f1667ac1bac9a2f20c9e93bd3377b327b",
+          "evidence_id": "c26e424c581a4a24a845e8b33d890ff6",
+          "evidence_checksum": "6aecb60d33765ac4e1092856cfe88786a6f989102843ab855b9847e697909cf9"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 120,
+          "text": "Цілісність пломб архівних коробок перевіряють кожні 14 днів. Запис не вимагає відкривати коробки під час цієї перевірки.",
+          "text_sha256": "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 132,
+          "text": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів. У записі немає числового значення вологості чи температури.",
+          "text_sha256": "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "1b5985bca6fa24decd2f15621d9b0adc4407c9d5ea4005dce25c30640fe3c040",
+      "selected_input_sha256": "4d0e13cda413769e8b38fdf66a592502a8a4cd69b06a7925d9cd2e6af93caf97",
+      "response_schema_sha256": "d0a31b0d73d543f820847e5f31216b57a7b505fd81186088cb7d50607ff4f4e1",
+      "expected_request_fingerprint": "c38d53a01d1adbcf74a7531d67338d586032e70760734953ded1a1bb209e18bc",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Як часто проводиться перевірка цілісності пломб архівних коробок?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Як часто проводиться звернення показів архівного датчика із контрольним приладом?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Перевірка цілісності пломб архівних коробок проводиться кожні 14 днів.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"Звернення показів архівного датчика із контрольним приладом проводиться кожні 27 днів.\"\n    }\n  ]\n        \t\t\t\t\t, \"reason\": \"\"\n\t\t, \"schema\": \"carr-research-draft/3\" ,\"status\": \"answer\"}",
+      "response_usage": {
+        "completion_tokens": 314,
+        "prompt_tokens": 860,
+        "total_tokens": 1174
+      }
+    }
+  ],
+  "errors": [],
+  "unavailable": [],
+  "model_calls_by_reviewer": 0,
+  "independent_semantic_verdict": "NOT_ASSESSED",
+  "scope": "Mechanical provenance only. Neutrality, answerability, quotation attribution, logical conditions and claim completeness require independent semantic review. Runtime save/restore receipts do not substitute for unavailable independent backup-database replay.",
+  "provenance_limits": [
+    "Local source pins, exact qualifier receipts and original wire are verified here; complete executed checkout/runtime/model identity and original ZIP CRC/intake belong to the separate primary artifact audit.",
+    "The metadata mapping preserves declared work groups and original title/edition strings. Catalog membership is bound by frozen source and executed receipts, not an independent database replay."
+  ],
+  "source_setup_preflight": {
+    "status": "PASS",
+    "sha256": "3f714ff55e9e25dd93331775d7160c37251f23aaa8b9fc2356103011b954147a",
+    "planned_slots": 10,
+    "prepared_slots": 10,
+    "model_calls_at_source_setup": 0,
+    "order_evidence": "HASH_PINNED_SOURCE_ORDER_AND_ZERO_CALL_PREFLIGHT_RECEIPT",
+    "limit": "Ordering is bound by the exact frozen qualifier and zero-call/hash receipts, not an independent wall-clock trace."
+  },
+  "retained_original_byte_inventory": {
+    "unique_frozen_texts": 14,
+    "retained_known_copies": 56,
+    "copies_per_digest": {
+      "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591": 4,
+      "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a": 4,
+      "c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed": 4,
+      "b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389": 4,
+      "ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d": 4,
+      "220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9": 4,
+      "0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14": 4,
+      "f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea": 4,
+      "beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7": 4,
+      "4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e": 4,
+      "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a": 4,
+      "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460": 4,
+      "300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364": 4,
+      "188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb": 4
+    },
+    "unretained_frozen_digests": [],
+    "independent_backup_database_replay": "NOT_AVAILABLE_IN_ARTIFACT"
+  },
+  "counts": {
+    "request_artifacts": 10,
+    "response_artifacts": 10,
+    "saved_reopened_drafts": 9,
+    "original_product_errors": 1,
+    "retained_protocol_failures": 1,
+    "not_run": 0
+  },
+  "complete_draft_checks": {
+    "PASS": 9,
+    "ORIGINAL_PRODUCT_REJECTION_RETAINED": 1
+  },
+  "evidence_integrity": "PASS",
+  "execution_completeness": "COMPLETE_FIRST_RESPONSES",
+  "mechanical_verdict": "PASS"
+}

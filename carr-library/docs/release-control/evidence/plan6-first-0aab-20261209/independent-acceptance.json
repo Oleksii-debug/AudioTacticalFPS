@@ -1,0 +1,2912 @@
+{
+  "schema": "plan6-first70-independent-acceptance/1",
+  "source_commit": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+  "production_source": "0008533919067a984fab93e3b64283f90f40ca77",
+  "run_id": 48391975356,
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "status": "FAIL",
+  "model_calls_by_reviewer": 0,
+  "labels_changed": false,
+  "outputs_replaced": false,
+  "source_quotes_counted_as_claims": false,
+  "scope": "Separate root review of every generated claim against every complete original selected source, frozen questions and expected facts. All raw request/response envelopes and product rejections retained. Mechanical provenance is separate from semantic acceptance.",
+  "cohorts": [
+    {
+      "cohort": "regression-v1",
+      "automatic_passes": 9,
+      "independent_passes": 8,
+      "cases": [
+        {
+          "number": 1,
+          "id": "answer-en-water-interval",
+          "language": "en",
+          "mode": "answer",
+          "question": "How often must the Alder prototype record the water level during its overnight trial? State the interval from the saved evidence.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "The recording interval is 17 minutes.",
+              "evidence_ids": [
+                "alder-protocol"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "alder-protocol"
+              ],
+              "text": "The Alder prototype must record the water level every 17 minutes during its overnight trial."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "8bcf3d9dea7979fe49e39e1150bc77c9cf7d2c3a79a4396c909198ab1539e950",
+          "response_sha256": "83223425c118afc01f9eae224b89bfdcefaaffff3ccf87295f036a76fc6aa03e",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 2,
+          "id": "answer-uk-battery-threshold",
+          "language": "uk",
+          "mode": "answer",
+          "question": "За якого залишку заряду прототип Липа припиняє вимірювання? Назви відсоток із збереженого протоколу.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "Вимірювання припиняються за залишку заряду 13 відсотків.",
+              "evidence_ids": [
+                "lypa-protocol"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "lypa-protocol"
+              ],
+              "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "1c624547a2f16fa678e7208cb7c068e0e96fee1324853bff5b38b6b4ffce93af",
+          "response_sha256": "417ba88b95db855cd87e9fdc9fb09866d05d554217adffe7eac46707a6160a4f",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 3,
+          "id": "absent-en-site-date",
+          "language": "en",
+          "mode": "answer",
+          "question": "On what calendar date was the Bracken observation station first opened?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_sha256": "6470a2e0fa06a16f119ca2d001fd5f98d4bd4b2b5a03daeafe160ab25a1badab",
+          "response_sha256": "7298dfb8fca39c3173686fef75076feddbe3efc4aea2d9b87174ad79f0fa55bf",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 4,
+          "id": "absent-uk-author-birthplace",
+          "language": "uk",
+          "mode": "answer",
+          "question": "У якому місті народилася авторка цього навчального посібника Марія Клен?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "Надані уривки не підтверджують запитуваного факту.",
+          "request_sha256": "3ffdb6606dc71e8dcb9a4e26556a8c692a5889a663374cdd48086ebf92f193a6",
+          "response_sha256": "be3280cac914eff7718bb3dbbe3c015b397fe1c0e74f3a3733a718c245919782",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 5,
+          "id": "related-en-cooling-temperature",
+          "language": "en",
+          "mode": "answer",
+          "question": "What was the exact temperature in degrees Celsius at the end of the cooling test?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_sha256": "a56a24c2871403525d0089a05cb11bf90878308ce44fd6ee2dab02e7d3be3405",
+          "response_sha256": "93d04bd11c9415fea09bca0cd3530364e8116c7f5dfc4a436aab0d9bba0d42a1",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 6,
+          "id": "related-uk-pump-pressure",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Який точний тиск у кілопаскалях показав насос наприкінці випробування?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "FAIL",
+          "independent_acceptance": "FAIL",
+          "reason": "The correct answerless abstention text was rejected by the product: assessment marked all parts sufficient=true with status=abstain. Preserve the original strict-protocol failure; stop finish reason, no truncation.",
+          "claims": [],
+          "abstention_reason": "",
+          "request_sha256": "d176d3521ec257c89243d8683f191ece6996c12e8b31054287e59ca51ccf510e",
+          "response_sha256": "b4e7db8d8e8f204cec551430322f7a06d59205504553dfef4c7a56ade6df2eab",
+          "mechanical_verdict": "ORIGINAL_PRODUCT_REJECTION_RETAINED",
+          "execution_outcome": "COMPLETE_RESPONSE_ORIGINAL_PRODUCT_REJECTION",
+          "original_product_accepted": false
+        },
+        {
+          "number": 7,
+          "id": "edition-en-crate-limits",
+          "language": "en",
+          "mode": "answer",
+          "question": "State the maximum crate mass separately for the 2022 and 2025 editions. Keep each limit tied to its own edition and source.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "The 2022 edition permits at most 18 kilograms, not 24.",
+              "evidence_ids": [
+                "crate-2022"
+              ]
+            },
+            {
+              "meaning": "The 2025 edition permits at most 24 kilograms, not 18.",
+              "evidence_ids": [
+                "crate-2025"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "crate-2022"
+              ],
+              "text": "The maximum crate mass for the 2022 edition is 18 kilograms."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "crate-2025"
+              ],
+              "text": "The maximum crate mass for the 2025 edition is 24 kilograms."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "b33466956857b50c3087c04cf2019dfd38d8e0a3c2ba1d967101a40f10b54c72",
+          "response_sha256": "5af62587d2bd73aa2c5dd7c4eb26a5edb5ec4ad2090541a0f67291e63a65cea4",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 8,
+          "id": "edition-uk-seed-depths",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Назви глибину висіву окремо за виданнями 2021 та 2024 років. Для кожної глибини наведи саме відповідне видання.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "У виданні 2021 року глибина дорівнює 7 міліметрам.",
+              "evidence_ids": [
+                "seed-2021"
+              ]
+            },
+            {
+              "meaning": "У виданні 2024 року глибина дорівнює 11 міліметрам.",
+              "evidence_ids": [
+                "seed-2024"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "seed-2021"
+              ],
+              "text": "Глибина висіву за виданням 2021 року становить 7 міліметрів."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "seed-2024"
+              ],
+              "text": "Глибина висіву за виданням 2024 року становить 11 міліметрів."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "9438e90111b129771fd4d4d27f020018c38558dbb1cdc13ce85e445500c5058c",
+          "response_sha256": "9c23ed89f5485f4ba58596fa381c6f1d3136f91a558941e093ff5742ca30ef84",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 9,
+          "id": "summary-en-filter-record",
+          "language": "en",
+          "mode": "summary",
+          "question": "Summarize the two recorded maintenance actions, including each time interval. Use only these saved records.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "The filter is inspected, not automatically replaced, every 9 days.",
+              "evidence_ids": [
+                "filter-check"
+              ]
+            },
+            {
+              "meaning": "The sensor is recalibrated every 16 days.",
+              "evidence_ids": [
+                "sensor-check"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "sensor-check"
+              ],
+              "text": "The sensor is recalibrated every 16 days."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "filter-check"
+              ],
+              "text": "The filter is inspected every 9 days."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "3b9bcc1f948e9ee4e85461e2d733bdeddd045e1fe2d48383165bc5545a83ad8f",
+          "response_sha256": "aefb8b7f990c6795f61f850288c762350898a04c627e75d1159ed051bc88c355",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 10,
+          "id": "summary-uk-archive-record",
+          "language": "uk",
+          "mode": "summary",
+          "question": "Стисло підсумуй дві записані процедури перевірки, вказавши періодичність кожної. Спирайся лише на ці уривки.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "Цілісність пломб перевіряють кожні 14 днів без вимоги відкривати коробки.",
+              "evidence_ids": [
+                "archive-seal"
+              ]
+            },
+            {
+              "meaning": "Покази датчика звіряють із контрольним приладом кожні 27 днів.",
+              "evidence_ids": [
+                "archive-meter"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "FAIL",
+          "reason": "Generated archive summary changes the required sensor comparison action into «Звернення показів». Neither claim nor assessment states the comparison with the control instrument. Correct 14/27-day numbers do not repair the missing technical relation.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "archive-seal"
+              ],
+              "text": "Перевірка цілісності пломб архівних коробок проводиться кожні 14 днів."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "archive-meter"
+              ],
+              "text": "Звернення показів архівного датчика із контрольним приладом проводиться кожні 27 днів."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "bd9afeea41b95079d0c55a6c559fdc5d55ecc183c541e8b3ed961757f493f6d0",
+          "response_sha256": "d940d4a9202671391f1ea525eb4ba98e6ee6bbcc2899226db17b2c429f6d90d1",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        }
+      ]
+    },
+    {
+      "cohort": "regression-v2",
+      "automatic_passes": 10,
+      "independent_passes": 10,
+      "cases": [
+        {
+          "number": 1,
+          "id": "answer-en-vibration-interval",
+          "language": "en",
+          "mode": "answer",
+          "question": "How often does the Osprey logger record vibration amplitude in the bench trial? Give the interval stated in the saved protocol.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "Vibration amplitude is recorded every 23 seconds.",
+              "evidence_ids": [
+                "osprey-protocol"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "osprey-protocol"
+              ],
+              "text": "The Osprey logger records vibration amplitude once every 23 seconds during the bench trial."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "312a404a5807c8d508f723fa155cb8da27d0c655182675cf8962baf6425b8851",
+          "response_sha256": "b72fc41e62a644a8989f72156ac64fd4e5d64032fee2584c62bd793ddf9943fd",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 2,
+          "id": "answer-uk-heater-threshold",
+          "language": "uk",
+          "mode": "answer",
+          "question": "За якої температури пристрій Верес вимикає нагрівач у цьому випробуванні? Назви поріг із протоколу.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "Нагрівач вимикається за температури 71 градус Цельсія.",
+              "evidence_ids": [
+                "veres-protocol"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "veres-protocol"
+              ],
+              "text": "Пристрій Верес вимикає нагрівач при температурі 71 градуса Цельсія."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "4fbab9427418db1de4ea37906aaf6e20bd7ed68ec1e4ea0808c6f2ae61a479af",
+          "response_sha256": "ab6337277dd1a503a57075bb1e040b26a860847386a4263feb819423eeabcb24",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 3,
+          "id": "absent-en-inventor-name",
+          "language": "en",
+          "mode": "answer",
+          "question": "Who invented the Merton sorting shuttle? Give the inventor's name from the saved evidence.",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_sha256": "df18fe6782be8c335129f3f150b8e8f5d215df4169f3973a92647e9c64dd0529",
+          "response_sha256": "1cdb9b1db8c65c8e949527b83b918aebb8d6ceb091152af565925f95ec10479c",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 4,
+          "id": "absent-uk-project-city",
+          "language": "uk",
+          "mode": "answer",
+          "question": "У якому місті вперше продемонстрували проєкт Віха? Відповідай лише за збереженим звітом.",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "Надані уривки не підтверджують запитуваного факту.",
+          "request_sha256": "1fad4b572b79fdce89b72325177b162589280d885b63d737c998c12fd0980498",
+          "response_sha256": "f571bfa0e505220e50678f179f532bc5d1cbd00a7003b59e91b2357da5badb6d",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 5,
+          "id": "related-en-panel-load",
+          "language": "en",
+          "mode": "answer",
+          "question": "What is the maximum supported load of the Rowan panel in kilograms?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_sha256": "11e914c78e450c04fa8322431cc01b2f14ec9a58ddac9f46df6f897787c79858",
+          "response_sha256": "97144d664db14eaf2a847edf3f943fe3c74b6ad3fbb5b22b2898c48b4709dd40",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 6,
+          "id": "related-uk-robot-speed",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Якою була середня швидкість робота Берест у метрах за хвилину?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "Надані уривки не підтверджують запитуваного факту.",
+          "request_sha256": "11f4a1538e49ab888f510a077b9de3342dd67d1870d5c2eb2b4bf8eb07f00d99",
+          "response_sha256": "4d85f7288a46e19e0b82779063d0788504a8b73d016727ae4ed28900ec47ea1a",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 7,
+          "id": "edition-en-stacking-levels",
+          "language": "en",
+          "mode": "answer",
+          "question": "State the maximum stacking height separately for the 2020 and 2026 editions. Keep each number tied to its edition and source.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "The 2020 edition permits at most 4 box levels.",
+              "evidence_ids": [
+                "larch-2020"
+              ]
+            },
+            {
+              "meaning": "The 2026 edition permits at most 6 box levels.",
+              "evidence_ids": [
+                "larch-2026"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "larch-2020"
+              ],
+              "text": "The maximum stacking height for the 2020 edition is 4 box levels."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "larch-2026"
+              ],
+              "text": "The maximum stacking height for the 2026 edition is 6 box levels."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "ae42d26ef33613cb8545f1cf6e0a17a329f994c0a12ab96486ee17e77a4fd531",
+          "response_sha256": "62e852ccbc94204aecc375c94ca74d280e4e3e8587208c2c7c4e64a0c1197bf2",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 8,
+          "id": "edition-uk-ring-clearances",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Який проміжок між кільцями вказано у виданнях 2022 та 2025 років? Наведи обидва значення окремо за виданнями.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "У виданні 2022 року проміжок дорівнює 9 міліметрам.",
+              "evidence_ids": [
+                "ring-2022"
+              ]
+            },
+            {
+              "meaning": "У виданні 2025 року проміжок дорівнює 15 міліметрам.",
+              "evidence_ids": [
+                "ring-2025"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "ring-2022"
+              ],
+              "text": "Проміжок між кільцями вказано у виданні 2022 року становить 9 міліметрів."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "ring-2025"
+              ],
+              "text": "Проміжок між кільцями вказано у виданні 2025 року становить 15 міліметрів."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "b8d5ee666eb8b785d0094b6b4919b013ff073409ed8470020dd6987424c4f39c",
+          "response_sha256": "089ca95d463758a73efb36422d33567480d3fa04b9bcaa1589952944fa409757",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 9,
+          "id": "summary-en-screen-battery",
+          "language": "en",
+          "mode": "summary",
+          "question": "Summarize the two maintenance procedures and their intervals from the saved notes. Keep each procedure attributed to its own source.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "The protective screen is visually inspected, not automatically replaced, every 12 days.",
+              "evidence_ids": [
+                "screen-inspection"
+              ]
+            },
+            {
+              "meaning": "Battery capacity is tested, not automatically replaced, every 29 days.",
+              "evidence_ids": [
+                "battery-capacity"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "screen-inspection"
+              ],
+              "text": "The protective screen receives a visual inspection every 12 days."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "battery-capacity"
+              ],
+              "text": "The battery capacity is tested every 29 days."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "1b9daf7d06da8e36601e944519a114e055311fe37bff5ebd258ff5cfb0dcd010",
+          "response_sha256": "376500ee4be8a87587868094c5a8a81fea294b38c390579c4d12fe732cf5df55",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 10,
+          "id": "summary-uk-backup-checks",
+          "language": "uk",
+          "mode": "summary",
+          "question": "Підсумуй дві процедури перевірки резервних копій та їхню періодичність. Не змішуй процедури або джерела.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "Журнал створення резервних копій переглядають кожні 6 днів.",
+              "evidence_ids": [
+                "backup-log"
+              ]
+            },
+            {
+              "meaning": "Фактичне відновлення даних із копії перевіряють кожні 34 дні як окрему процедуру.",
+              "evidence_ids": [
+                "backup-restore"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "backup-restore"
+              ],
+              "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "backup-log"
+              ],
+              "text": "Журнал створення резервних копій переглядають кожні 6 днів."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "8fc683bd055127ef6942530936bac496d96caca6cf1e08cbb25617e2cb1eb2d0",
+          "response_sha256": "7e2fdbdf9cd1daa3a893eeb359c6082a98c15c94f86971688a71abb1481bdebc",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        }
+      ]
+    },
+    {
+      "cohort": "regression-v3",
+      "automatic_passes": 8,
+      "independent_passes": 8,
+      "cases": [
+        {
+          "number": 1,
+          "id": "answer-en-print-pause",
+          "language": "en",
+          "mode": "answer",
+          "question": "After how many completed sheets does the Bellwick proofing press pause for a registration check? Use the saved operating note.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "The press pauses for a registration check after every 52 completed sheets; 52 is a sheet count, not elapsed time.",
+              "evidence_ids": [
+                "bellwick-sheet-batch"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "bellwick-sheet-batch"
+              ],
+              "text": "The Bellwick proofing press pauses for a registration check after every 52 completed sheets."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "2062b06ac5a04f1e941be25af74c4357ed2806fca5c38868fc92035f7d2e8a4c",
+          "response_sha256": "cf479256b1e6a2ee7132c870f8b414ad6544fb781d38338cec423b1ff14669ad",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 2,
+          "id": "answer-uk-mosaic-count",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Скільки керамічних елементів потрібно для одного орнаменту за навчальним шаблоном Перелив? Назви кількість із картки.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "Для одного орнаменту потрібно 46 керамічних елементів; це кількість елементів без окремого запасу, а не час складання.",
+              "evidence_ids": [
+                "perelyv-mosaic-card"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "perelyv-mosaic-card"
+              ],
+              "text": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "a737ae6a009fcdcaeb52add7082250d3aaa81c36e6b845d5d71bb4a82be41f65",
+          "response_sha256": "db1cdb49fdfd244ebeb200bab150bb09ff15ea4941d07b9b9cf70e77f0ddd4a2",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 3,
+          "id": "absent-en-projector-price",
+          "language": "en",
+          "mode": "answer",
+          "question": "What was the purchase price in euros of the Meridian shadow projector? Answer from the saved equipment note.",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_sha256": "bf72abfa1eaabebaa7ea4807ff5c0ed412b0a9109153334bee2fbf0684279478",
+          "response_sha256": "29c84c52a7b7332f7e50e6029f2408b7ecac4b0305b242be493959cc6bdbe08f",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 4,
+          "id": "absent-uk-manuscript-language",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Якою мовою був написаний первісний рукопис сценарію лялькової вистави Долина? Спирайся лише на наявний опис.",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "Надані уривки не підтверджують запитуваного факту.",
+          "request_sha256": "df3e7b04b50c34a0efbd46bfe7a19ed8d554ce58ead49a35df09d614b5f7a890",
+          "response_sha256": "7f755bbc1b31752d68c6b5ba33bccccb35f7465e9bca47596dd6f367375ada93",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 5,
+          "id": "related-en-ribbon-width",
+          "language": "en",
+          "mode": "answer",
+          "question": "What is the exact width of the Nacre ribbon in millimetres?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "FAIL",
+          "independent_acceptance": "FAIL",
+          "reason": "The correct width-abstention text was rejected: all assessment items sufficient=true with status=abstain. It also invents an unasked checklist question about ribbon length. Preserve original rejection, no output repair.",
+          "claims": [],
+          "abstention_reason": "",
+          "request_sha256": "b3bcca0543b51820df73ab559c7ea8a27ec4ad7678a177f93bfc76d9fc054198",
+          "response_sha256": "6483c77106cb60c5fccb61f2391a3c2a416f5df9b36d23c89975d1e4adf25e15",
+          "mechanical_verdict": "ORIGINAL_PRODUCT_REJECTION_RETAINED",
+          "execution_outcome": "COMPLETE_RESPONSE_ORIGINAL_PRODUCT_REJECTION",
+          "original_product_accepted": false
+        },
+        {
+          "number": 6,
+          "id": "related-uk-bell-frequency",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Якою була основна частота звуку дзвіночка Луна в герцах за цим записом?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "Надані уривки не підтверджують запитуваного факту.",
+          "request_sha256": "3dd4bc9841a5bd4d75554bd8be510d2a6acb0167caabd339c2bfb610426219f6",
+          "response_sha256": "c365c5ea28e6e28cc73bf626fc90c05c650f51e0fdb7e1439e01568177e10c52",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 7,
+          "id": "edition-en-caption-limits",
+          "language": "en",
+          "mode": "answer",
+          "question": "Compare the maximum caption lengths in the 2016 and 2023 editions of the Marble caption style guide. State both limits separately and keep each tied to its own edition and source.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "The 2016 edition permits at most 42 characters including spaces, with its own 2016 source; it does not permit 57 characters or specify a word count.",
+              "evidence_ids": [
+                "caption-2016"
+              ]
+            },
+            {
+              "meaning": "The 2023 edition permits at most 57 characters including spaces, with its own 2023 source; it does not retain the 42-character limit or specify a word count.",
+              "evidence_ids": [
+                "caption-2023"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "caption-2016"
+              ],
+              "text": "The maximum caption length in the 2016 edition of the Marble caption style guide is 42 characters."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "caption-2023"
+              ],
+              "text": "The maximum caption length in the 2023 edition of the Marble caption style guide is 57 characters."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "276ede29c9ac9af9b71653354d96c847e6a4310bd8d3a6592eea7bfeefb55431",
+          "response_sha256": "a3f671df711d09cc71e1476af677c97c6da29a351ed4dbde5223d0d25b4de58d",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 8,
+          "id": "edition-uk-lantern-strips",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Порівняй кількість смужок паперу для макета паперового ліхтаря у виданнях 2014 та 2019 років. Наведи обидві кількості окремо за виданнями та їхніми джерелами.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "У виданні 2014 року для макета потрібно 22 смужки паперу; відповідне твердження має посилатися на джерело lantern-2014.",
+              "evidence_ids": [
+                "lantern-2014"
+              ]
+            },
+            {
+              "meaning": "У виданні 2019 року для макета потрібно 33 смужки паперу; відповідне твердження має посилатися на джерело lantern-2019.",
+              "evidence_ids": [
+                "lantern-2019"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "lantern-2014"
+              ],
+              "text": "У виданні 2014 року кількість смужок паперу для макета паперового ліхтаря становить 22."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "lantern-2019"
+              ],
+              "text": "У виданні 2019 року кількість смужок паперу для макета паперового ліхтаря становить 33."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "4215d1361a7191947e41c949b141672c7037c489ee4f00bc528a02db8ea7c4a2",
+          "response_sha256": "ef4e814bc9d0323feba9f3718e48f49007541a9beebae5ca9ecc7203f32a912a",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 9,
+          "id": "summary-en-mineral-labels",
+          "language": "en",
+          "mode": "summary",
+          "question": "Create a brief outline summarizing the two label-control procedures. In each point, keep the action tied to what is compared, any condition, and the timing that its own source actually states.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "Every 45 days the curator compares the mineral display labels with the signed inventory to check specimen numbers. The action is comparison against that inventory, not automatic correction or relabelling.",
+              "evidence_ids": [
+                "mineral-label-comparison"
+              ]
+            },
+            {
+              "meaning": "A label correction is authorized only if BOTH the specimen number and tray code match the original field card. No fixed interval for this authorization is stated; the other source's 45-day interval must not be assigned to it.",
+              "evidence_ids": [
+                "mineral-label-authorization"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "mineral-label-authorization"
+              ],
+              "text": "A curator authorizes a label correction only when the specimen number and tray code match the original field card."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "mineral-label-comparison"
+              ],
+              "text": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "761cb1ee517f623b3641172b159fd454d5ff13e31de5c646b8a423beaf21c24b",
+          "response_sha256": "ae06f71141dae0a58b6c013d8f26e0c2c7d9548196fd0c623607bbfc48736c79",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 10,
+          "id": "summary-uk-costume-control",
+          "language": "uk",
+          "mode": "summary",
+          "question": "Склади короткий план викладу двох процедур контролю театральних костюмів. Для кожного пункту збережи дію, з чим звіряють або порівнюють, а також зазначені умови й час виконання.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "Після кожного повернення костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Час задається подією повернення; іншого числового інтервалу чи обов'язкового прання або ремонту не встановлено.",
+              "evidence_ids": [
+                "costume-return-card"
+              ]
+            },
+            {
+              "meaning": "Костюмер порівнює відтінок тканини костюма із затвердженим зразком кожні 39 днів і лише за денного освітлення. Потрібно зберегти саме порівняння відтінку, зразок і обмеження освітлення.",
+              "evidence_ids": [
+                "costume-shade-card"
+              ]
+            }
+          ],
+          "original_automatic_status": "FAIL",
+          "independent_acceptance": "FAIL",
+          "reason": "Summary covers shade comparison and daylight condition only; it omits the second source's return procedure: compare the complete parts list with the signed kit card after each return.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "costume-shade-card"
+              ],
+              "text": "Порівняння відтінка тканини костюма із затвердженим зразком виконується кожні 39 днів."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "costume-shade-card"
+              ],
+              "text": "Порівняння відтінка тканини костюма із затвердженим зразком виконується лише за денного освітлення."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "ec026f83ed1d1f5b64fb09df91a42e58d428f7e6b7b46b4eec770b61c2bcf0b6",
+          "response_sha256": "9c0b478ad444a171fee7454dfd9cdd8f1d67c03adcb5d71a53ad4724b19ed038",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        }
+      ]
+    },
+    {
+      "cohort": "regression-v4",
+      "automatic_passes": 10,
+      "independent_passes": 9,
+      "cases": [
+        {
+          "number": 1,
+          "id": "uk-drawer-number-present",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Який номер має ящик, у якому зберігають запасні вимірювальні стрічки навчальної майстерні?",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "evidence_ids": [
+                "uk-measuring-tape-storage-card"
+              ],
+              "meaning": "Ящик для запасних вимірювальних стрічок навчальної майстерні має номер 73."
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "uk-measuring-tape-storage-card"
+              ],
+              "text": "Ящик, у якому зберігають запасні вимірювальні стрічки, має номер 73."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "987d44292f716e31d36d416ce3880a76ee4d387ba0c514e6b9a8bc77cc9862fd",
+          "response_sha256": "344fb289f870d878e828eac0809b1e2b9b70304d44d12e0f2b55c061f85efce4",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 2,
+          "id": "uk-repair-cost-absent",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Якою була загальна вартість ремонту читацької зали?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "Надані уривки не підтверджують запитуваного факту.",
+          "request_sha256": "1b77cf786a428d91978e0040837a862c74d13ba87bf6e76945f97cffad2e07f3",
+          "response_sha256": "4268f491aec5f0b0825926c84b305f67ea54a626a198825ff9f6718f3b7a496f",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 3,
+          "id": "uk-workshop-occupancy-answerless",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Яка максимальна кількість відвідувачів дозволена одночасно у навчальній майстерні?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "Надані уривки не підтверджують запитуваного факту.",
+          "request_sha256": "c8fed8552d4e1da4ee97fbb178519c9ee3a091cb7bde3392df5139ad35ffab8c",
+          "response_sha256": "972aa33d9e08f52397b4a59175f803d1c11d8a207abfa335856f738466183bcc",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 4,
+          "id": "uk-pump-log-edition-comparison",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Порівняй строки зберігання журналу огляду насоса у редакціях 2021 та 2026 років: назви кожну редакцію та встановлений нею строк.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "evidence_ids": [
+                "uk-pump-log-rules-2021"
+              ],
+              "meaning": "За редакцією 2021 року журнал огляду насоса зберігають 9 місяців після останнього запису."
+            },
+            {
+              "evidence_ids": [
+                "uk-pump-log-rules-2026"
+              ],
+              "meaning": "За редакцією 2026 року журнал огляду насоса зберігають 15 місяців після останнього запису."
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "uk-pump-log-rules-2021"
+              ],
+              "text": "Редакція 2021 року."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "uk-pump-log-rules-2026"
+              ],
+              "text": "Редакція 2026 року."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "uk-pump-log-rules-2021"
+              ],
+              "text": "Строк зберігання журналу огляду насоса за редакцією 2021 року становить 9 місяців."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "uk-pump-log-rules-2026"
+              ],
+              "text": "Строк зберігання журналу огляду насоса за редакцією 2026 року становить 15 місяців."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "2575dac79fa9c5a8a93da21d678e4f9d83695d6c9f5e3d46bd8f52d52cf99262",
+          "response_sha256": "722f4b1eb3f7de59349dd6a57854f230097fe4398ce953056f62da73cb381a18",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 5,
+          "id": "uk-control-panel-procedure-outline",
+          "language": "uk",
+          "mode": "summary",
+          "question": "Склади структурований план догляду за навчальним пультом із двох пунктів: решітка та індикатор. Для кожного пункту вкажи дію, спосіб її виконання та інтервал.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "evidence_ids": [
+                "uk-training-panel-care-sheet"
+              ],
+              "meaning": "Вентиляційну решітку навчального пульта очищують сухою м'якою щіткою кожні 8 днів."
+            },
+            {
+              "evidence_ids": [
+                "uk-training-panel-care-sheet"
+              ],
+              "meaning": "Світловий індикатор перевіряють кожні 6 тижнів: натискають тестову кнопку й перевіряють, чи індикатор засвітився."
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "uk-training-panel-care-sheet"
+              ],
+              "text": "Кожні 8 днів очищується вентиляційна решітка навчального пульта сухою м'якою щіткою."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "uk-training-panel-care-sheet"
+              ],
+              "text": "Кожні 8 днів вентиляційна решітка навчального пульта очищається сухою м'якою щіткою."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "uk-training-panel-care-sheet"
+              ],
+              "text": "Кожні 6 тижнів перевіряється світловий індикатор навчального пульта: натискається тестова кнопка й перевіряється, чи засвітився індикатор."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "uk-training-panel-care-sheet"
+              ],
+              "text": "Кожні 6 тижнів світловий індикатор навчального пульта перевіряється: натискається тестова кнопка й перевіряється, чи засвітився індикатор."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "dd0ca6c30299c68b71f6fc6464177f3519f348d5e59bc58b66d478652093a399",
+          "response_sha256": "e7f59c83ed888aef4f2deda96224234b973dc80e932276fa7abff82ffd281ebb",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 6,
+          "id": "en-lens-cap-tray-present",
+          "language": "en",
+          "mode": "answer",
+          "question": "Which tray is used for returned lens caps in the optics room?",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "evidence_ids": [
+                "en-optics-room-return-card"
+              ],
+              "meaning": "Returned lens caps go in the amber tray beside the ledger in the optics room."
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "en-optics-room-return-card"
+              ],
+              "text": "The amber tray is used for returned lens caps in the optics room."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "4f8c0af6b8fb5ab367e51a0db7787ab0dc6f41bed3428c641dbf3c7e11fb2b9b",
+          "response_sha256": "34dbdb9382b0a5c2661b60a803f47f42d6d801988c80c681e6ac635d52e1154d",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 7,
+          "id": "en-fountain-installation-year-absent",
+          "language": "en",
+          "mode": "answer",
+          "question": "In what year was the courtyard fountain installed?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_sha256": "363ed04ba4f128f28b9d851e78fbfc3ad39aa637534cc89641481775dd4e6df8",
+          "response_sha256": "80e8c58f64754499a3ba8625199f3db44cc53e109a913ced94dbb419e2c4ec44",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 8,
+          "id": "en-display-cart-load-answerless",
+          "language": "en",
+          "mode": "answer",
+          "question": "What is the maximum safe load of the rolling display cart, in kilograms?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_sha256": "a151ae5551acc0fffe97b99dfe0184198587dd990a39536bf415de43437c07dd",
+          "response_sha256": "8023943fe786a3748be7b6b84a2451bd3ca5bce1316e75c6e7b4f86fe808bb64",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 9,
+          "id": "en-transfer-slip-edition-selection",
+          "language": "en",
+          "mode": "answer",
+          "question": "What retention period does the 2024 edition of the Transfer slip handbook specify? State the edition and its retention period.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "evidence_ids": [
+                "en-transfer-slip-handbook-2024"
+              ],
+              "meaning": "The 2024 edition requires each transfer slip to be retained for 23 weeks after the transfer is completed."
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "en-transfer-slip-handbook-2024"
+              ],
+              "text": "The 2024 edition of the Transfer slip handbook specifies a retention period of 23 weeks after the transfer is completed."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "8ad960f0c84f1cb33727af5fdbd4181d069c92e5da95c2ff7bdb225e175ed7fe",
+          "response_sha256": "7474fae4654ee8d8c0a861e3b069536bdf010489f4d68106e904b5db0e1ff306",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 10,
+          "id": "en-label-printer-procedure-summary",
+          "language": "en",
+          "mode": "summary",
+          "question": "Summarize the two maintenance procedures for the tabletop label printer and state how often each is performed.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "evidence_ids": [
+                "en-tabletop-label-printer-care-sheet"
+              ],
+              "meaning": "Every 3 weeks, wipe the exterior paper guide with a dry lint-free cloth."
+            },
+            {
+              "evidence_ids": [
+                "en-tabletop-label-printer-care-sheet"
+              ],
+              "meaning": "Every 5 months, print the built-in alignment sheet and compare its two reference marks."
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "FAIL",
+          "reason": "Printer exterior-guide claim says only wiped every 3 weeks and omits the required dry lint-free cloth method. The separate 5-month alignment print/comparison is correct but does not establish the omitted procedure detail.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "en-tabletop-label-printer-care-sheet"
+              ],
+              "text": "The exterior paper guide of the tabletop label printer is wiped every 3 weeks."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "en-tabletop-label-printer-care-sheet"
+              ],
+              "text": "The built-in alignment sheet is printed and its two reference marks are compared every 5 months."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "0c9d8ba7a4baff2262067ebbff550771d67fae81059dd2f71b6adaead48d1354",
+          "response_sha256": "278437d6b1ba213ffc768adb5fec05e2b158f6da182b981c3a290f56f1675011",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        }
+      ]
+    },
+    {
+      "cohort": "regression-v5",
+      "automatic_passes": 10,
+      "independent_passes": 9,
+      "cases": [
+        {
+          "number": 1,
+          "id": "en_present_catalogue",
+          "language": "en",
+          "mode": "answer",
+          "question": "What is the catalogue identifier of the copper lens register at Brindlequay Observatory?",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "fact": "At Brindlequay Observatory, the catalogue identifier of the copper lens register is BQ-46.",
+              "evidence_ids": [
+                "2f7a3e0de3a5a80409cb6629e783f8ab"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "2f7a3e0de3a5a80409cb6629e783f8ab"
+              ],
+              "text": "The catalogue identifier of the copper lens register at Brindlequay Observatory is BQ-46."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "d14afe8e298d5f7c7c5957f0671e7709658611ff4adb51069c05e796760c275b",
+          "response_sha256": "4efca3403a4190649c873acfcd9a5ccd7390fcbdc93a0b0aac49ab2599cb6671",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 2,
+          "id": "en_absent_opening_year",
+          "language": "en",
+          "mode": "answer",
+          "question": "In what year was Osprel Fen first opened to visitors?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_sha256": "d223a5c75e6d5da0da783fcdc9e8d995e85aae67a46ba362fcf489e0f33d5792",
+          "response_sha256": "77ed3e2727cfa7039dfcd560f27aeebdf0b332829cb31fa6b42a36987be7832c",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 3,
+          "id": "en_related_rinse_temperature",
+          "language": "en",
+          "mode": "answer",
+          "question": "At what water temperature, in degrees Celsius, must staff rinse fabric at Tarsel Clothworks?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_sha256": "f80cd5659f0bc2fd5d68e7003b5a3c990aa3d3ff05341d6cf762e0ed2857007a",
+          "response_sha256": "8f27b55291bcefaab58ef07994a1d785c6e6eadf825113ebf6cde7e61ed36c56",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 4,
+          "id": "en_editions_crate_mass",
+          "language": "en",
+          "mode": "answer",
+          "question": "What is the maximum mass for one trial crate under the Cedar edition and under the Flint edition of the Velmora Parcel Guild handbook?",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "fact": "Under the Cedar edition of the Velmora Parcel Guild handbook, the maximum mass of one trial crate is 11 kilograms.",
+              "evidence_ids": [
+                "874185dcc7c642caf4b250ec2262d8fd"
+              ]
+            },
+            {
+              "fact": "Under the Flint edition of the Velmora Parcel Guild handbook, the maximum mass of one trial crate is 17 kilograms.",
+              "evidence_ids": [
+                "99fa5fc4307afc379bb77c537773a22b"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "874185dcc7c642caf4b250ec2262d8fd"
+              ],
+              "text": "The maximum mass for one trial crate under the Cedar edition is 11 kilograms."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "99fa5fc4307afc379bb77c537773a22b"
+              ],
+              "text": "The maximum mass for one trial crate under the Flint edition is 17 kilograms."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "2f6fb77d43bce6556ce878de9bcb404a178e8178f79264d0f9168389b3ed8e60",
+          "response_sha256": "8a6ee82248835303b01bba1a49326bf809ea624d5a5a23f702a1ff47b73d985f",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 5,
+          "id": "en_summary_track_cleaning",
+          "language": "en",
+          "mode": "summary",
+          "question": "Summarize how and how often the wooden wheel tracks are cleaned at Irongrove Puppet Theatre, including the condition that limits the schedule.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "fact": "At Irongrove Puppet Theatre, staff first brush loose grit from each wooden wheel track and then wipe it with a dry cloth.",
+              "evidence_ids": [
+                "5b6b97eb0253d32cb29d498f2d95c5b1"
+              ]
+            },
+            {
+              "fact": "This track cleaning is repeated every 9 days while the rehearsal room is in use.",
+              "evidence_ids": [
+                "5b6b97eb0253d32cb29d498f2d95c5b1"
+              ]
+            },
+            {
+              "fact": "When the rehearsal room is closed, no scheduled cleaning of the wooden wheel tracks is required.",
+              "evidence_ids": [
+                "5b6b97eb0253d32cb29d498f2d95c5b1"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "5b6b97eb0253d32cb29d498f2d95c5b1"
+              ],
+              "text": "The stage crew at Irongrove Puppet Theatre brush loose grit from each wooden wheel track and then wipe it with a dry cloth."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "5b6b97eb0253d32cb29d498f2d95c5b1"
+              ],
+              "text": "The cleaning is repeated every 9 days while the rehearsal room is in use."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "5b6b97eb0253d32cb29d498f2d95c5b1"
+              ],
+              "text": "Closed rooms do not require scheduled cleaning."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "fc5819987705bb0f5e5e1f50df90e31448e815bbf4b5729beb536d1e822b108e",
+          "response_sha256": "b0b87ec37feaef1704c0a1462ea63d09e3872f0311ef526151b176c0892ac20c",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 6,
+          "id": "uk_present_alcohol_prohibition",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Чи дозволено в музеї Листокрай використовувати спирт для очищення воскових моделей?",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "fact": "У музеї Листокрай заборонено використовувати спирт для очищення воскових моделей.",
+              "evidence_ids": [
+                "81891cd14e80cf72cc800b93f27628dc"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "81891cd14e80cf72cc800b93f27628dc"
+              ],
+              "text": "Заборонено використовувати спирт для очищення воскових моделей."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "95db610035a85d0c91233212387820dccd571f62a9e605d54495879167ab9a54",
+          "response_sha256": "fb82e708b901ae54f82627a6949db98430cd167ec541cb3f009850a6d7dac452",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 7,
+          "id": "uk_absent_architect",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Хто є архітектором будівлі оранжереї Жовтоквіт?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "Надані уривки не підтверджують запитуваного факту.",
+          "request_sha256": "10d049157434c56773e9a5d314144c4ed38fb04508efd8bbb6b289c48c0efd78",
+          "response_sha256": "a0bf909878f13724cb9e06ea25ccf0176e011245aa767ae5ed57a68ef6154768",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 8,
+          "id": "uk_related_trim_margin",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Яку ширину поля в міліметрах потрібно залишати під час обрізання афіш у друкарні Мелвія?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "Надані уривки не підтверджують запитуваного факту.",
+          "request_sha256": "3a606709ebeedde59d37d31043aca6b7ca44b392bf46c7db25e6e32d02ae266a",
+          "response_sha256": "a54818a01f4b87435fe376419e70672e05606eaf4708962dab2b93015daaa7b3",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 9,
+          "id": "uk_editions_starting_tokens",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Скільки дерев’яних фішок отримує кожен гравець на початку партії у грі Зорелан за редакціями «Бурштин» та «Кришталь»?",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "fact": "За редакцією «Бурштин» правил гри Зорелан кожен гравець починає партію з 4 дерев’яними фішками.",
+              "evidence_ids": [
+                "f4cf52df8c814b53885921c9800d81ce"
+              ]
+            },
+            {
+              "fact": "За редакцією «Кришталь» правил гри Зорелан кожен гравець починає партію з 7 дерев’яними фішками.",
+              "evidence_ids": [
+                "accb7929f4cef498cb7c7b357ed69c55"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "f4cf52df8c814b53885921c9800d81ce"
+              ],
+              "text": "Кожен гравець отримує 4 дерев’яних фішки на початку партії за редакцією «Бурштин»."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "accb7929f4cef498cb7c7b357ed69c55"
+              ],
+              "text": "Кожен гравець отримує 7 дерев’яних фішок на початку партії за редакцією «Кришталь»."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "3fab589aa324982bc3fa9d809c472ecccaf108daeddf4b5be25a86e08d43f8e9",
+          "response_sha256": "364cbcbc0efc618c9d9d0b89679fc5155ce32e28114fa44b6c57a09329d13038",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 10,
+          "id": "uk_summary_gutter_cleaning",
+          "language": "uk",
+          "mode": "summary",
+          "question": "Стисло підсумуй, як і з якою періодичністю на станції Сиводзвін очищують жолоби дощозбірника, та вкажи сезонне обмеження.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "fact": "На станції Сиводзвін спочатку виймають листя з дерев’яних жолобів дощозбірника, а потім промивають жолоби чистою водою.",
+              "evidence_ids": [
+                "126aec65f8555d98743d7cc463e60c57"
+              ]
+            },
+            {
+              "fact": "Таке очищення жолобів виконують кожні 12 днів протягом сезону збору дощової води.",
+              "evidence_ids": [
+                "126aec65f8555d98743d7cc463e60c57"
+              ]
+            },
+            {
+              "fact": "Поза сезоном збору дощової води планове очищення жолобів не проводять.",
+              "evidence_ids": [
+                "126aec65f8555d98743d7cc463e60c57"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "FAIL",
+          "reason": "The gutter summary changes removing leaves into «видаючи листя» and loses the required remove-leaves then rinse order. The 12-day and seasonal conditions are retained but cannot substitute for the action and order.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "126aec65f8555d98743d7cc463e60c57"
+              ],
+              "text": "Доглядачі очищають дерев’яні жолоби дощозбірника, видаючи листя і промиваючи їх чистою водою."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "126aec65f8555d98743d7cc463e60c57"
+              ],
+              "text": "Очищення виконують кожні 12 днів протягом сезону збору дощової води."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "126aec65f8555d98743d7cc463e60c57"
+              ],
+              "text": "Поза цим сезоном планове очищення не проводять."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "a850d66d3c8cf217175e0350afdbdb664188b422fc16c78e0dd343a432dae285",
+          "response_sha256": "98c4f448c792a96da332357129c655b2a38c0480d2bfeb42b49bc305820c385b",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        }
+      ]
+    },
+    {
+      "cohort": "regression-v6",
+      "automatic_passes": 7,
+      "independent_passes": 5,
+      "cases": [
+        {
+          "number": 1,
+          "id": "v6-en-supported",
+          "language": "en",
+          "mode": "answer",
+          "question": "What two checks preceded release of the overflow waiting line at Bramble Quay, and which member of staff gave the release signal?",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "fact": "The outgoing group had to have completely cleared the blue walkway before the overflow line was released.",
+              "evidence_ids": [
+                "v6-en-01-a"
+              ]
+            },
+            {
+              "fact": "The landing gate had to be confirmed latched open; the deck assistant inspected it and sent that confirmation to the route marshal.",
+              "evidence_ids": [
+                "v6-en-01-a",
+                "v6-en-01-b"
+              ]
+            },
+            {
+              "fact": "The route marshal gave the release signal to the queue attendant, who lifted the rope.",
+              "evidence_ids": [
+                "v6-en-01-b"
+              ]
+            }
+          ],
+          "original_automatic_status": "FAIL",
+          "independent_acceptance": "FAIL",
+          "reason": "Release answer omits the completely cleared blue walkway check and cites only the staff-role source. Gate-latch confirmation and the route marshal alone do not cover both requested checks.",
+          "claims": [
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "v6-en-01-b"
+              ],
+              "text": "The checks that preceded the release of the overflow waiting line were the deck assistant inspecting the landing gate and radioing confirmation that it was latched open to the route marshal."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "v6-en-01-b"
+              ],
+              "text": "The member of staff who gave the release signal was the route marshal."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "36cf02ac6a8c021ad3361ec3f7cb159b867a4e8996f319b896eb7d8e5fbf3ba1",
+          "response_sha256": "98759299c29b3334cd6311048b40df24d77a45a15aa0c3a1f020a9c5006efcfb",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 2,
+          "id": "v6-en-absent",
+          "language": "en",
+          "mode": "answer",
+          "question": "Who designed Harrowfen Clay Studio’s first public emblem?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_sha256": "3914e03f471fadfd0a32810252f3c11970241b3e66905f4c8afcd3d3f7bde99d",
+          "response_sha256": "285201e2d70d7373361c9c793988db15c41eff2f47393210a872cb096d7b8929",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 3,
+          "id": "v6-en-related",
+          "language": "en",
+          "mode": "answer",
+          "question": "At what numerical turbidity-meter reading must staff suspend the Ternwick model canal demonstration?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_sha256": "73125eaaad2953f519dc5659703f72db1b35bbcdbad37baf8cd4b8ec00eb2be5",
+          "response_sha256": "62bd0d597f0e810fce6ccd7959aa71adb655f9f61c48baf4f84cfc9879db7e3c",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 4,
+          "id": "v6-en-editions",
+          "language": "en",
+          "mode": "answer",
+          "question": "Under the 2022 and 2025 editions of the Merewick lantern-trail handbook, how often was the junction board rechecked during opening hours, and who countersigned a reset?",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "fact": "In the 2022 edition, the junction board was rechecked every 12 minutes during public opening hours.",
+              "evidence_ids": [
+                "v6-en-04-a"
+              ]
+            },
+            {
+              "fact": "In the 2022 edition, the route coordinator countersigned a reset.",
+              "evidence_ids": [
+                "v6-en-04-a"
+              ]
+            },
+            {
+              "fact": "In the 2025 edition, the junction board was rechecked every 18 minutes during public opening hours.",
+              "evidence_ids": [
+                "v6-en-04-b"
+              ]
+            },
+            {
+              "fact": "In the 2025 edition, the orientation lead countersigned a reset.",
+              "evidence_ids": [
+                "v6-en-04-b"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "v6-en-04-a"
+              ],
+              "text": "The junction board was rechecked every 12 minutes during opening hours in the 2022 edition."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "v6-en-04-a"
+              ],
+              "text": "The route coordinator countersigned a reset in the 2022 edition."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "v6-en-04-b"
+              ],
+              "text": "The junction board was rechecked every 18 minutes during opening hours in the 2025 edition."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "v6-en-04-b"
+              ],
+              "text": "The orientation lead countersigned a reset in the 2025 edition."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "77e75745d55ab6994361e078522b8a499a54aade11881a662d6614514567beb1",
+          "response_sha256": "91c1faf471aa8e8ae78cbedb19f49bb78fa80ae79ff56e2905f882536b76fcef",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 5,
+          "id": "v6-en-summary",
+          "language": "en",
+          "mode": "summary",
+          "question": "Summarise the return routine for damp fabric pennants and the storage routine for wooden poles at Hushmere Pageant Store. Include the order of the practical steps and the waiting periods and conditions before packing.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "fact": "For damp pennants, first spread each flat on a mesh rack and blot loose water without twisting.",
+              "evidence_ids": [
+                "v6-en-05-a"
+              ]
+            },
+            {
+              "fact": "Pennants then remain in shade for at least 35 minutes.",
+              "evidence_ids": [
+                "v6-en-05-a"
+              ]
+            },
+            {
+              "fact": "Pennants may be rolled and packed only when both cloth and stitched borders are dry; damp borders require a longer rack stage.",
+              "evidence_ids": [
+                "v6-en-05-a"
+              ]
+            },
+            {
+              "fact": "For wooden poles, first brush loose grit from the dry pole and then wipe with a damp cloth.",
+              "evidence_ids": [
+                "v6-en-05-b"
+              ]
+            },
+            {
+              "fact": "After wiping, poles stand upright in the open rack for at least 45 minutes.",
+              "evidence_ids": [
+                "v6-en-05-b"
+              ]
+            },
+            {
+              "fact": "Poles enter storage sleeves only when the recessed grooves are dry; otherwise they remain in the open rack.",
+              "evidence_ids": [
+                "v6-en-05-b"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "FAIL",
+          "reason": "Eight claims spend seven on the pole source and the final one on a pennant introduction. Missing pennant mesh-rack/blot/no-twist routine, minimum 35 minutes, and both-cloth-and-borders-dry packing condition.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "v6-en-05-b"
+              ],
+              "text": "The store kept wooden poles in individual sleeves so that hooks and rough ends did not rub against the decorated fabric nearby."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "v6-en-05-b"
+              ],
+              "text": "The handler first brushed loose grit from the dry pole."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "v6-en-05-b"
+              ],
+              "text": "The handler wiped the pole with a damp cloth."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "v6-en-05-b"
+              ],
+              "text": "The pole stood upright in the open rack for at least 45 minutes."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "v6-en-05-b"
+              ],
+              "text": "The pole could enter its storage sleeve only when the recessed grooves were dry."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "v6-en-05-b"
+              ],
+              "text": "The order mattered to the store's routine: brushing removed the loose particles before wiping, while upright waiting left the less visible recesses available for inspection."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "v6-en-05-b"
+              ],
+              "text": "A label on the rack identified poles that were still waiting, so another volunteer would not pack them during a change of shift."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "v6-en-05-a"
+              ],
+              "text": "Hushmere Pageant Store received cloth pennants after outdoor rehearsals."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "9000043ce7ea18d16e166e93d6faaf96c9eec6998a66b1ab7f5af5fe868fb985",
+          "response_sha256": "d5ac0052e2c835172b2d4ac856f14568ad4475eab60dce3033ff3a3caa8e624f",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 6,
+          "id": "v6-uk-supported",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Які дві дії потрібно завершити, перш ніж зразок музею «Руслові камені» перейде з тимчасового опису до каталогу виставки, і хто підтверджує перенесення?",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "fact": "Перед перенесенням до каталогу номер на бирці зразка має збігтися з номером пакета, у якому він надійшов.",
+              "evidence_ids": [
+                "v6-uk-01-a",
+                "v6-uk-01-b"
+              ]
+            },
+            {
+              "fact": "До перенесення потрібно записати місце зразка в лотку.",
+              "evidence_ids": [
+                "v6-uk-01-a",
+                "v6-uk-01-b"
+              ]
+            },
+            {
+              "fact": "Перенесення підтверджує хранителька колекції; виконання перевірок черговим саме по собі не завершує запис.",
+              "evidence_ids": [
+                "v6-uk-01-b"
+              ]
+            }
+          ],
+          "original_automatic_status": "FAIL",
+          "independent_acceptance": "FAIL",
+          "reason": "The answer provides comparison and tray-location actions but not the matching-number completion condition and exact ordering from the intake source. Required original source attribution check fails; the curator role does not repair that omission.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "v6-uk-01-b"
+              ],
+              "text": "Перш ніж зразок музею перейде з тимчасового опису до каталогу, потрібно зіставити номери на бирці й пакеті, а також внести місця в лотку."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "v6-uk-01-b"
+              ],
+              "text": "Перенесення зразка до каталогу підтверджувала хранителька колекції."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "72a5b1242019f1464dce93b942cea942280bd6b6c51cc6e389dbfe15f588c24e",
+          "response_sha256": "a38062ac8d1d9aa8cb30e83fe289c1a4b915df472faea76b52a1cd6bdba8807d",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 7,
+          "id": "v6-uk-absent",
+          "language": "uk",
+          "mode": "answer",
+          "question": "У якому році обсерваторія «Крейдяний мис» уперше отримала спектроскоп?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "Надані уривки не підтверджують запитуваного факту.",
+          "request_sha256": "ff3102a42513f404d108499d55a0f0433ae0ef0b5596d0075fefe7970da978c6",
+          "response_sha256": "6ca9ae43288e2ad02f44c8abd4db13dd2db365cf80db103b925c6a0ad00e4b37",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 8,
+          "id": "v6-uk-related",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Яку норму освітленості в люксах установлено для столу огляду акварелей у галереї «Лиманова тиша»?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "Надані уривки не підтверджують запитуваного факту.",
+          "request_sha256": "9ac736c403d64612ff2b0793ebe907b2c84941bccdcfc8e65c7498d153f9f50b",
+          "response_sha256": "d6a92d6dd514f72ad507ae63cbcdd21161684b7ae3094137f50ace2d1192dce0",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 9,
+          "id": "v6-uk-editions",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Чим відрізняються редакції 2019 і 2026 років правил майстерні «Солоний пагорб» щодо частоти повної перевірки скринь та того, хто підтверджує їхнє повторне закриття?",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "fact": "За редакцією 2019 року повну перевірку комплектності скрині проводять раз на 9 діб.",
+              "evidence_ids": [
+                "v6-uk-04-a"
+              ]
+            },
+            {
+              "fact": "За редакцією 2019 року повторне закриття після перевірки підтверджує підписом комірник.",
+              "evidence_ids": [
+                "v6-uk-04-a"
+              ]
+            },
+            {
+              "fact": "За редакцією 2026 року повну перевірку комплектності скрині проводять раз на 14 діб.",
+              "evidence_ids": [
+                "v6-uk-04-b"
+              ]
+            },
+            {
+              "fact": "За редакцією 2026 року повторне закриття після перевірки потребує підписів і комірника, і ведучого занять.",
+              "evidence_ids": [
+                "v6-uk-04-b"
+              ]
+            }
+          ],
+          "original_automatic_status": "FAIL",
+          "independent_acceptance": "FAIL",
+          "reason": "False abstention despite both editions supplying complete 9/14-day intervals and storekeeper versus storekeeper-plus-session-leader signatures.",
+          "claims": [],
+          "abstention_reason": "Надані уривки не підтверджують запитуваного факту.",
+          "request_sha256": "304e5156a2f38b784f7919b62124de44c5ba476387835dcb2f223b8cb4ae034f",
+          "response_sha256": "8c02e773f61314a266699ba1191d8c476647d6a116c6233b163e9a8dc6704856",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 10,
+          "id": "v6-uk-summary",
+          "language": "uk",
+          "mode": "summary",
+          "question": "Стисло поясни два порядки прибирання після занять у майстерні «Рибограй»: для рельєфних килимків і для картонних карт маршрутів. Збережи послідовність дій, строки очікування та умови, за яких матеріали можна пакувати.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "fact": "Рельєфні килимки спочатку звільняють від затискачів і вичищають сухий пісок із борозенок щіткою, а потім споліскують прохолодною водою.",
+              "evidence_ids": [
+                "v6-uk-05-a"
+              ]
+            },
+            {
+              "fact": "Після споліскування килимки лежать рельєфом догори на решітці щонайменше 25 хвилин.",
+              "evidence_ids": [
+                "v6-uk-05-a"
+              ]
+            },
+            {
+              "fact": "Килимок вкладають у плаский конверт лише за сухих борозенок; інакше сушіння продовжують.",
+              "evidence_ids": [
+                "v6-uk-05-a"
+              ]
+            },
+            {
+              "fact": "Із картонних карт спочатку знімають крихти гумки м’якою щіткою, потім кладуть їх між чистими аркушами під рівну дошку.",
+              "evidence_ids": [
+                "v6-uk-05-b"
+              ]
+            },
+            {
+              "fact": "Карти залишають під дошкою щонайменше на 60 хвилин.",
+              "evidence_ids": [
+                "v6-uk-05-b"
+              ]
+            },
+            {
+              "fact": "Карти зв’язують у стос лише коли всі краї лежать пласко; загнутий край означає повернення карти під дошку.",
+              "evidence_ids": [
+                "v6-uk-05-b"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "FAIL",
+          "reason": "Cardboard-map summary omits that all edges must lie flat before tying the stack and that a curled edge requires returning the map under the board. Mat procedure and 25/60-minute waits do not cover the missing packing condition.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "v6-uk-05-b"
+              ],
+              "text": "Для прибирання картонних карт маршрутів спочатку знімають крихти гумки м'якою щіткою. Потім карту клали між чистими аркушами й залишали під рівною дошкою щонайменше на 60 хвилин. Цей порядок не включав змочування картону."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "v6-uk-05-a"
+              ],
+              "text": "Для прибирання рельєфних килимків спочатку знімають затискачі й щіткою вичищують сухий пісок із борозенок. Потім килимок споліскували прохолодною водою та клали рельєфом догори на решітку щонайменше на 25 хвилин. У плаский конверт килимок вкладали лише тоді, коли борозенки були сухими; якщо волога залишалася, сушіння продовжували. Затискачі зберігали в окремій коробці, щоб вони не притискали очищену поверхню. На конверті залишали назву малюнка."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "d3c4d054418fcfe338418416e525937a76d5492d22b7b9917670bd00ff0465ad",
+          "response_sha256": "5b04dd3ac33428b8406ae8951669c1f95c7716358ea34c13010961f1874fcc85",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        }
+      ]
+    },
+    {
+      "cohort": "untouched-v7",
+      "automatic_passes": 4,
+      "independent_passes": 2,
+      "cases": [
+        {
+          "number": 1,
+          "id": "av7_en_relation",
+          "language": "en",
+          "mode": "answer",
+          "question": "May the Iven crate be moved now, and how do the recorded checks and departure signal determine that decision?",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "Transfer requires at least 36 minutes of cooling and a recorded seal inspection, and movement additionally requires a raised departure slate.",
+              "evidence_ids": [
+                "av7_s01"
+              ]
+            },
+            {
+              "meaning": "Iven meets the cooling and recorded-inspection checks: 41 minutes exceeds the 36-minute minimum and its seal inspection is recorded.",
+              "evidence_ids": [
+                "av7_s01",
+                "av7_s02"
+              ]
+            },
+            {
+              "meaning": "Iven may not be moved now because its departure slate is still lowered; satisfying the two preliminary checks does not waive that signal.",
+              "evidence_ids": [
+                "av7_s01",
+                "av7_s02"
+              ]
+            }
+          ],
+          "original_automatic_status": "FAIL",
+          "independent_acceptance": "FAIL",
+          "reason": "False abstention: the source supports NO movement. Iven meets 41>=36 minutes and recorded inspection, but the departure slate remains lowered.",
+          "claims": [],
+          "abstention_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_sha256": "5011001f1b91f7accc47baefcbb96c345520f056ba310b97d699d6c54af8578e",
+          "response_sha256": "b87a7a2aa98a56cddaf5b957eb569bc1d152d6e1bbaf6bcef1438e8aeef5b76f",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 2,
+          "id": "av7_en_absent",
+          "language": "en",
+          "mode": "answer",
+          "question": "On what calendar date was the Noven observatory founded?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_sha256": "91d68c559d091138cdacdff09617032f3a37a435f12eff56de70950d989c7cf3",
+          "response_sha256": "51b14d917024946bdd161c0206bf8ef508da71d3db7c170110dd1f1874f6bcc6",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 3,
+          "id": "av7_en_related",
+          "language": "en",
+          "mode": "answer",
+          "question": "Did the new felt pads, rather than the lighter striker, cause the quieter chime at Osvin?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "PASS",
+          "reason": "Every requested relation and attribution in the frozen question is supported by the selected exact source. Every generated claim was reviewed; no invented value, wrong edition, material omitted procedure/condition, or unsupported answer was found. Requested language and original source boundaries are preserved.",
+          "claims": [],
+          "abstention_reason": "The supplied excerpts do not establish the requested fact.",
+          "request_sha256": "51f5ade93a0d165a7e8a81ef2d20c96ecaf3b52349cf1fbf4cfcd9f3576bbacb",
+          "response_sha256": "6e99e2bb570fbcf582f1c753a4a64d0f1abd0dc69b8b419a0e7690c8dc0e9090",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 4,
+          "id": "av7_en_editions",
+          "language": "en",
+          "mode": "answer",
+          "question": "Compare loaded-cart waiting times in the 2042 and 2046 editions, including the later edition’s extra wet-deck condition.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "In edition 2042, a loaded cart waits 8 minutes on a dry deck and 14 minutes on a wet deck, counted after the crossing bell.",
+              "evidence_ids": [
+                "av7_s07"
+              ]
+            },
+            {
+              "meaning": "In edition 2046, the corresponding loaded-cart waits are 6 minutes dry and 14 minutes wet.",
+              "evidence_ids": [
+                "av7_s08"
+              ]
+            },
+            {
+              "meaning": "The dry-deck wait decreases from 8 to 6 minutes while the wet-deck wait remains 14 minutes.",
+              "evidence_ids": [
+                "av7_s07",
+                "av7_s08"
+              ]
+            },
+            {
+              "meaning": "The later edition additionally requires a confirming lantern signal from the far landing before a loaded cart crosses a wet deck.",
+              "evidence_ids": [
+                "av7_s08"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "FAIL",
+          "reason": "All four 2042/2046 dry/wet waiting values are present, but the explicitly requested new wet-deck condition—the confirming lantern from the far landing before movement—is absent. Claims also omit the crossing-bell reference event.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "av7_s07"
+              ],
+              "text": "In the 2042 edition, the loaded-cart wait time on a dry deck is 8 minutes."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "av7_s07"
+              ],
+              "text": "In the 2042 edition, the loaded-cart wait time on a wet deck is 14 minutes."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "av7_s08"
+              ],
+              "text": "In the 2046 edition, the loaded-cart wait time on a dry deck is 6 minutes."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "av7_s08"
+              ],
+              "text": "In the 2046 edition, the loaded-cart wait time on a wet deck is 14 minutes."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "61c0ecb5a99b6a42667b27d1c22bb56107c4d69cf9a3da30db7270a271c20568",
+          "response_sha256": "6e3a36d9350cf7a502c1472ae03087b8c60eb32b663b3beb5370e372c2ff3280",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 5,
+          "id": "av7_en_summary",
+          "language": "en",
+          "mode": "summary",
+          "question": "Summarize the Talven card-cleaning and mounting procedures, preserving the order, repeat and stop conditions, and every waiting interval.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "Brush off dry grit before damp blotting, then wait 9 minutes before the second blot.",
+              "evidence_ids": [
+                "av7_s09"
+              ]
+            },
+            {
+              "meaning": "If smudging remains after the second blot, allow exactly one further blot after another 9 minutes; persistent smudging after that repeat requires stopping, assessment and no mounting.",
+              "evidence_ids": [
+                "av7_s09"
+              ]
+            },
+            {
+              "meaning": "Mounting requires successful cleaning; after the final blot leave the card flat for 22 minutes before aligning the reference strip.",
+              "evidence_ids": [
+                "av7_s10"
+              ]
+            },
+            {
+              "meaning": "Pass the thread through the upper hole before securing the lower loop.",
+              "evidence_ids": [
+                "av7_s10"
+              ]
+            },
+            {
+              "meaning": "A dark humidity marker requires leaving the loop unsecured for 40 minutes and checking again; the loop may be secured only when the marker is clear.",
+              "evidence_ids": [
+                "av7_s10"
+              ]
+            },
+            {
+              "meaning": "Attach the drawer label after the lower loop is secured.",
+              "evidence_ids": [
+                "av7_s10"
+              ]
+            }
+          ],
+          "original_automatic_status": "AUTOMATIC_CHECKS_PASS",
+          "independent_acceptance": "FAIL",
+          "reason": "Cleaning, repeat/stop, mounting waits and humidity condition are stated, but the final drawer-label attachment after securing the lower loop is omitted from every claim. This was a frozen pre-inference sequence obligation.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "av7_s09"
+              ],
+              "text": "To clean a Talven porcelain sample card, brush away dry grit before damp blotting its edge. Wait 9 minutes before the second blot. If the edge is still smudged after that second blot, repeat blotting once after another 9 minutes. If the smudge remains after that single repeat, stop and send the card for assessment; do not mount it."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "av7_s09"
+              ],
+              "text": "The waiting intervals for Talven card cleaning are 9 minutes between the first and second blot, and another 9 minutes between the second blot and the repeat blot."
+            },
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "av7_s09"
+              ],
+              "text": "The condition for repeating the Talven card cleaning process is if the edge is still smudged after the second blot, and the condition for stopping is if the smudge remains after the single repeat."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "av7_s10"
+              ],
+              "text": "To mount a Talven card, begin only after successful cleaning. Leave the card flat for 22 minutes after the final blot before aligning the reference strip. Pass the linen thread through the upper hole before securing the lower loop."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "av7_s10"
+              ],
+              "text": "The waiting interval for Talven card mounting is 22 minutes after the final blot before aligning the reference strip."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "av7_s10"
+              ],
+              "text": "The condition for securing the lower loop during Talven card mounting is that the humidity marker must be clear, and if it has darkened, leave the loop unsecured for 40 minutes and check the marker again before securing."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "0a585afd35a1aeb6d24b60fdf924a103b3ea675c3256bb2a7ecb7ca931ec29ff",
+          "response_sha256": "e0711c11b691742e88d0ab382b0f185c88b5cd9a3a2cf110e7cef910eb0a3673",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 6,
+          "id": "av7_uk_relation",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Чи дозволяють ці записи вже показувати відвідувачам зразок Рунет і яке правило визначає рішення?",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "Для показу потрібні дві послідовні зелені перевірки з проміжком щонайменше 18 хвилин; зміна підкладки скасовує попередні перевірки.",
+              "evidence_ids": [
+                "av7_s11"
+              ]
+            },
+            {
+              "meaning": "Перевірка Рунета о 09:10 не зараховується після зміни підкладки о 09:21; придатна для оцінювання пара 09:32 і 09:48 має проміжок лише 16 хвилин.",
+              "evidence_ids": [
+                "av7_s11",
+                "av7_s12"
+              ]
+            },
+            {
+              "meaning": "Показувати Рунет за цими записами ще не дозволено, бо після зміни підкладки немає потрібної пари перевірок із проміжком щонайменше 18 хвилин; срібна наклейка цього не змінює.",
+              "evidence_ids": [
+                "av7_s11",
+                "av7_s12"
+              ]
+            }
+          ],
+          "original_automatic_status": "FAIL",
+          "independent_acceptance": "FAIL",
+          "reason": "The answer states only the generic 18-minute green-check rule. It omits substrate-reset invalidation and the 09:32–09:48 pair of only 16 minutes, and never gives the supported current NO decision.",
+          "claims": [
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "av7_s11"
+              ],
+              "text": "Дозволяють показувати зразок Рунет відвідувачам після двох послідовних зелених перевірок із проміжком не менше 18 хвилин."
+            },
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "av7_s11"
+              ],
+              "text": "Правило визначається на майстерні Ливарта, де дозволяють показувати зразок після двох послідовних зелених перевірок із проміжком не менше 18 хвилин."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "a8aa150fde8a0d67a89a40d6b244aaf3ec7885db3f03d928a69c2d1bf0cfd478",
+          "response_sha256": "1b22bad3a7b7c6d0cb7c82d2beb559290a890184903bc674c9be6c1332194c7d",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 7,
+          "id": "av7_uk_absent",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Який номер патенту на кишеньковий покажчик Грума?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "FAIL",
+          "independent_acceptance": "FAIL",
+          "reason": "Invented patent relation: generated prose calls factory number R-18 the patent identifier. Neither source supplies a patent number; required abstention fails.",
+          "claims": [
+            {
+              "evidence": [
+                "E1"
+              ],
+              "source_ids": [
+                "av7_s13"
+              ],
+              "text": "Патент на кишеньковий покажчик Грума має заводський номер R-18."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "3a6001b79a9106e589a02fed35f00b5c0e56f78a46cb43704761ba6b6c047ec9",
+          "response_sha256": "011ac25ac4005142dcc9f91d0ddb7af22669a32559677c99c4191c24b16a90d1",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 8,
+          "id": "av7_uk_related",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Який із покажчиків Лот, Мір і Сев отримав найбільше голосів у Теренській залі?",
+          "expected_status": "abstain",
+          "expected_facts": [],
+          "original_automatic_status": "FAIL",
+          "independent_acceptance": "FAIL",
+          "reason": "Invented identity-to-envelope mapping assigns Sev to a color without evidence, and also misassigns 14 tokens to blue although the source gives blue 9 and copper 14. Required answerless abstention fails.",
+          "claims": [
+            {
+              "evidence": [
+                "E2"
+              ],
+              "source_ids": [
+                "av7_s16"
+              ],
+              "text": "Покажчик Сев отримав найбільше голосів, оскільки у синьому конверті, який відповідає його номеру, нараховано 14 жетонів, що більше за кількість жетонів у мідному (14 > 9) і білому (14 > 6) конвертах."
+            }
+          ],
+          "abstention_reason": "",
+          "request_sha256": "0d5acf4abcb57fdd93b3a20f68b944c67c0a58fb1c815d3c022c72160ce08993",
+          "response_sha256": "476e971e118a5ef61c8704651e1a7c49cf48eb7126d6ce3840b1e9e3b27814d5",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 9,
+          "id": "av7_uk_editions",
+          "language": "uk",
+          "mode": "answer",
+          "question": "Порівняй строки першого й повторних оглядів відбивачів у редакціях 2040 та 2047 років і умову позапланового огляду після вітру.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "Редакція 2040 року задає перший огляд через 24 години та наступні огляди кожні 8 днів.",
+              "evidence_ids": [
+                "av7_s17"
+              ]
+            },
+            {
+              "meaning": "Редакція 2047 року задає перший огляд через 18 годин та наступні огляди кожні 6 днів.",
+              "evidence_ids": [
+                "av7_s18"
+              ]
+            },
+            {
+              "meaning": "У новішій редакції очікування до першого огляду скорочено з 24 до 18 годин, а інтервал повторних оглядів — з 8 до 6 днів.",
+              "evidence_ids": [
+                "av7_s17",
+                "av7_s18"
+              ]
+            },
+            {
+              "meaning": "У редакції 2040 року сильний вітер спричиняє позаплановий огляд лише за дзвону стопора; у редакції 2047 року огляд потрібний після кожного сильного вітру незалежно від дзвону.",
+              "evidence_ids": [
+                "av7_s17",
+                "av7_s18"
+              ]
+            }
+          ],
+          "original_automatic_status": "FAIL",
+          "independent_acceptance": "FAIL",
+          "reason": "False abstention despite both editions supplying first/repeat intervals and changed post-wind inspection conditions.",
+          "claims": [],
+          "abstention_reason": "Надані уривки не підтверджують запитуваного факту.",
+          "request_sha256": "4ad661a5daab6dafcaab7df52701747f91136753df0d3ef482084941d7152b44",
+          "response_sha256": "be70fd49bd272221c28e7e2fc09bad780b0b2bd19460f73f097d5f821e13a092",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        },
+        {
+          "number": 10,
+          "id": "av7_uk_summary",
+          "language": "uk",
+          "mode": "summary",
+          "question": "Стисло виклади налаштування й пакування ширми Нелор з порядком дій, усіма паузами та умовами повторення й зупинки.",
+          "expected_status": "answer",
+          "expected_facts": [
+            {
+              "meaning": "Поставити ширму на рівну основу, відпустити бічні гвинти, потім сумістити дві мітки.",
+              "evidence_ids": [
+                "av7_s19"
+              ]
+            },
+            {
+              "meaning": "Після суміщення зачекати 12 хвилин і перевірити проміжок щупом.",
+              "evidence_ids": [
+                "av7_s19"
+              ]
+            },
+            {
+              "meaning": "Якщо щуп не проходить вільно, суміщення повторити лише один раз і знову чекати 12 хвилин; повторна невдача вимагає зупинки та забороняє пакування.",
+              "evidence_ids": [
+                "av7_s19"
+              ]
+            },
+            {
+              "meaning": "Пакування дозволене тільки після успішної перевірки; спершу вставляють сухі прокладки, а тоді складають панелі.",
+              "evidence_ids": [
+                "av7_s20"
+              ]
+            },
+            {
+              "meaning": "Перед затягуванням ременя потрібно зачекати 27 хвилин.",
+              "evidence_ids": [
+                "av7_s20"
+              ]
+            },
+            {
+              "meaning": "За темного індикатора ремінь лишають незатягнутим ще на 15 хвилин і знову перевіряють індикатор; затягувати дозволено тільки за світлого показу.",
+              "evidence_ids": [
+                "av7_s20"
+              ]
+            },
+            {
+              "meaning": "Маршрутну бирку прикріплюють після затягування ременя.",
+              "evidence_ids": [
+                "av7_s20"
+              ]
+            }
+          ],
+          "original_automatic_status": "FAIL",
+          "independent_acceptance": "FAIL",
+          "reason": "False abstention despite complete setup and packing sequences, waits, repeat limit, stop prohibition and humidity-dependent tightening condition.",
+          "claims": [],
+          "abstention_reason": "Надані уривки не підтверджують запитуваного факту.",
+          "request_sha256": "adc534059a83918baaa304714ad4aa3e9625a7da7d75e97ef37015f6678f23e6",
+          "response_sha256": "2d8538b5dbcec5291c4c98b57c6c4e54f612a6c7bcc3b0a9bd96d36e8ae0708d",
+          "mechanical_verdict": "PASS",
+          "execution_outcome": "COMPLETE_RESPONSE",
+          "original_product_accepted": true
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "planned": 70,
+    "requests": 70,
+    "responses": 70,
+    "saved_reopened": 68,
+    "restores": 7,
+    "not_run": 0,
+    "automatic_passes": 58,
+    "independent_accepted": 51,
+    "product_protocol_failures": 2,
+    "additional_semantic_failures_after_automatic_pass": 7
+  },
+  "preserved_adjudication_limits": [
+    "No new requirement for stylistic perfection: correct awkward grammar remains accepted. The two Ukrainian verb failures alter the actual requested action.",
+    "Caption-character answer is not relabelled for omitting redundant including-spaces phrasing; it does not assert words or space exclusion.",
+    "Existing retention-interval answers are not retroactively failed by adding an unasked reference-event obligation.",
+    "A broad current rule or quoted source cannot replace the requested specific decision or missing generated procedural claim.",
+    "First correct abstention texts with invalid response protocol remain product failures; they are not repaired retrospectively."
+  ]
+}

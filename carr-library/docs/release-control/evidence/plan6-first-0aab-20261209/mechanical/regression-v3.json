@@ -1,0 +1,1750 @@
+{
+  "schema": "carr-independent-span3-cohort-mechanical-review/1",
+  "cohort": "regression-v3",
+  "role": "REGRESSION",
+  "source_commit": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+  "production_freeze": "0008533919067a984fab93e3b64283f90f40ca77",
+  "service_sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+  "provider_sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+  "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+  "fixture_sha256": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "output_tokens": 1536,
+  "planned_cases": 10,
+  "original_model_calls": 10,
+  "original_status": "FAIL",
+  "original_automatic_passes": 8,
+  "original_errors": [
+    "related-en-ribbon-width: ValueError: The research status disagrees with its factual sufficiency assessment."
+  ],
+  "backup_restore_receipt": "PASS_WITHOUT_MODEL_CALL",
+  "cases": [
+    {
+      "cohort": "regression-v3",
+      "number": 1,
+      "id": "answer-en-print-pause",
+      "language": "en",
+      "mode": "answer",
+      "question": "After how many completed sheets does the Bellwick proofing press pause for a registration check? Use the saved operating note.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "The press pauses for a registration check after every 52 completed sheets; 52 is a sheet count, not elapsed time.",
+          "evidence_ids": [
+            "bellwick-sheet-batch"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "How many completed sheets trigger a registration check?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The Bellwick proofing press pauses for a registration check after every 52 completed sheets."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "2062b06ac5a04f1e941be25af74c4357ed2806fca5c38868fc92035f7d2e8a4c",
+      "response_artifact_sha256": "cf479256b1e6a2ee7132c870f8b414ad6544fb781d38338cec423b1ff14669ad",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "bellwick-sheet-batch"
+            ],
+            "text": "The Bellwick proofing press pauses for a registration check after every 52 completed sheets."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "bellwick-sheet-batch"
+            ],
+            "meaning": "The press pauses for a registration check after every 52 completed sheets; 52 is a sheet count, not elapsed time."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "answer-en-print-pause",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "a72826d7300a4400bb33d6fac85d5ae7",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "",
+        "request_sha256": "ca66f7e5fbcc0930605ef85fc69fd30cd24ed4c0b75de2e36e32cec5bf27d332",
+        "requested_language": "en",
+        "saved_note_id": "55ae9615f4364ee4a4cfce8c4b334045",
+        "seconds": 52.1279,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "bellwick-sheet-batch"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "bellwick-sheet-batch",
+          "declared_work_id": "bellwick-sheet-batch",
+          "original_title": "Bellwick proofing press operating note",
+          "original_edition": null,
+          "catalog_title": "Bellwick proofing press operating note",
+          "catalog_edition": null,
+          "quote": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets. The operator keeps rejected sheets outside that batch count. The note gives no duration for printing a batch.",
+          "asset_sha256": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb",
+          "raw_sha256": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb",
+          "offsets": [
+            0,
+            211
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "ca3d051340854aa4c8754213972da973ea5c60523f885b9a49de691b867468e0",
+          "evidence_id": "703d5a486e324f509b9eac5341c4d16a",
+          "evidence_checksum": "914691a0b28fcf26f62f40f435e88eaa77a8aff399351fb4e243a91a66c1cf7c"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 211,
+          "text": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets. The operator keeps rejected sheets outside that batch count. The note gives no duration for printing a batch.",
+          "text_sha256": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "096aea582ca61867d28196f4ef656d45e9d8eae758b81b90943738a6643833c1",
+      "selected_input_sha256": "3340ead9e53bb8c2420522d8a56a05519b14724c72fb374a21a629f62d401203",
+      "response_schema_sha256": "b02a2f47ee84e809c6700bd201bbabe956e416c0b686f7bf5c9c64ea55707875",
+      "expected_request_fingerprint": "ca66f7e5fbcc0930605ef85fc69fd30cd24ed4c0b75de2e36e32cec5bf27d332",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"How many completed sheets trigger a registration check?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The Bellwick proofing press pauses for a registration check after every 52 completed sheets.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 135,
+        "prompt_tokens": 866,
+        "total_tokens": 1001
+      }
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 2,
+      "id": "answer-uk-mosaic-count",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Скільки керамічних елементів потрібно для одного орнаменту за навчальним шаблоном Перелив? Назви кількість із картки.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "Для одного орнаменту потрібно 46 керамічних елементів; це кількість елементів без окремого запасу, а не час складання.",
+          "evidence_ids": [
+            "perelyv-mosaic-card"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Скільки керамічних елементів потрібно для одного орнаменту за навчальним шаблоном Перелив?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "a737ae6a009fcdcaeb52add7082250d3aaa81c36e6b845d5d71bb4a82be41f65",
+      "response_artifact_sha256": "db1cdb49fdfd244ebeb200bab150bb09ff15ea4941d07b9b9cf70e77f0ddd4a2",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "perelyv-mosaic-card"
+            ],
+            "text": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "perelyv-mosaic-card"
+            ],
+            "meaning": "Для одного орнаменту потрібно 46 керамічних елементів; це кількість елементів без окремого запасу, а не час складання."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "answer-uk-mosaic-count",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "8d48dc374c854655a310e03f5917f3f8",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "",
+        "request_sha256": "7d1b3bb31a105df3d41e960e956dc67309ebb624b7328ea7d998f1f6c9c5255e",
+        "requested_language": "uk",
+        "saved_note_id": "f019bf84645d4b1b90d07d16278b43f5",
+        "seconds": 48.9668,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "perelyv-mosaic-card"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "perelyv-mosaic-card",
+          "declared_work_id": "perelyv-mosaic-card",
+          "original_title": "Картка навчального шаблону Перелив",
+          "original_edition": null,
+          "catalog_title": "Картка навчального шаблону Перелив",
+          "catalog_edition": null,
+          "quote": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів. Запасні елементи зберігають окремо й не включають до цієї кількості. Картка не встановлює тривалості складання орнаменту.",
+          "asset_sha256": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10",
+          "raw_sha256": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10",
+          "offsets": [
+            0,
+            207
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "6f0321a2abc457632bf8318acbe6c29d0ac4b96c1e34811ba7b83f6cc2698e22",
+          "evidence_id": "5a297ec6b7cb451893bed50aeb11a4e2",
+          "evidence_checksum": "6108b2cf429839cac3de33b275aae63d3a094aa164a7c4fe6fbdf86fe2041781"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 207,
+          "text": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів. Запасні елементи зберігають окремо й не включають до цієї кількості. Картка не встановлює тривалості складання орнаменту.",
+          "text_sha256": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "cf4c020d0e85d25b1a520456ac2e24477a65815ac8f7aec948f1796aa271afff",
+      "selected_input_sha256": "0b69e16b040df9dc7423f9f614d39b2e130ff985dbeb3d11af494eafcaa6dfb8",
+      "response_schema_sha256": "e104bc50f48b04f4a73d78d4673107200015ab5c54482997d6156a680ea27ca5",
+      "expected_request_fingerprint": "7d1b3bb31a105df3d41e960e956dc67309ebb624b7328ea7d998f1f6c9c5255e",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Скільки керамічних елементів потрібно для одного орнаменту за навчальним шаблоном Перелив?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 191,
+        "prompt_tokens": 973,
+        "total_tokens": 1164
+      }
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 3,
+      "id": "absent-en-projector-price",
+      "language": "en",
+      "mode": "answer",
+      "question": "What was the purchase price in euros of the Meridian shadow projector? Answer from the saved equipment note.",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Was the purchase price in euros of the Meridian shadow projector stated?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "bf72abfa1eaabebaa7ea4807ff5c0ed412b0a9109153334bee2fbf0684279478",
+      "response_artifact_sha256": "29c84c52a7b7332f7e50e6029f2408b7ecac4b0305b242be493959cc6bdbe08f",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "absent-en-projector-price",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "8e975d97e0df412b8002c7bb8bcba96f",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "request_sha256": "fd2a9f1e9c2eefb274abddc125d78329a148c6f30c41fe340869407b9f81ffe0",
+        "requested_language": "en",
+        "saved_note_id": "2d25ce884cf1406bb953f43494467a5e",
+        "seconds": 27.2594,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "meridian-equipment-note",
+          "declared_work_id": "meridian-equipment-note",
+          "original_title": "Meridian shadow projector equipment note",
+          "original_edition": null,
+          "catalog_title": "Meridian shadow projector equipment note",
+          "catalog_edition": null,
+          "quote": "The Meridian shadow projector uses a replaceable silhouette disc. The operator stores spare discs in a labelled sleeve. This equipment note contains no purchase price, invoice or currency amount.",
+          "asset_sha256": "27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2",
+          "raw_sha256": "27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2",
+          "offsets": [
+            0,
+            195
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "5673442973c0d787437048e55819d8a27aaf1be15aed5ee1b49d28dcdee0d862",
+          "evidence_id": "63c9254a2c144c99a3a72c79b4f3db14",
+          "evidence_checksum": "a9cb8457f07b311fe4c6c0e08f4c29f898d6f4f4e878865c692414a50b335fa0"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 195,
+          "text": "The Meridian shadow projector uses a replaceable silhouette disc. The operator stores spare discs in a labelled sleeve. This equipment note contains no purchase price, invoice or currency amount.",
+          "text_sha256": "27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "94bff35ea06c7172843d104ec64e32ac48ff541d2e936301523753a0447d6030",
+      "selected_input_sha256": "e79f6b02269b485cdf24ddb9e54c41f9ef1b657563be854eee267af8576640f9",
+      "response_schema_sha256": "b02a2f47ee84e809c6700bd201bbabe956e416c0b686f7bf5c9c64ea55707875",
+      "expected_request_fingerprint": "fd2a9f1e9c2eefb274abddc125d78329a148c6f30c41fe340869407b9f81ffe0",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Was the purchase price in euros of the Meridian shadow projector stated?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"The supplied excerpts do not establish the requested fact.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 105,
+        "prompt_tokens": 857,
+        "total_tokens": 962
+      }
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 4,
+      "id": "absent-uk-manuscript-language",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Якою мовою був написаний первісний рукопис сценарію лялькової вистави Долина? Спирайся лише на наявний опис.",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Яка мова був написаний первісний рукопис сценарію лялькової вистави Долина?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "df3e7b04b50c34a0efbd46bfe7a19ed8d554ce58ead49a35df09d614b5f7a890",
+      "response_artifact_sha256": "7f755bbc1b31752d68c6b5ba33bccccb35f7465e9bca47596dd6f367375ada93",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "absent-uk-manuscript-language",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "3260b4922a1b41d687c4006428acf11e",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "request_sha256": "f92b00df37913238370949d9bde8cffe777216762dd4a47ecd4aa0db82965b69",
+        "requested_language": "uk",
+        "saved_note_id": "53fda18849054f6398a59ed129a2b7fb",
+        "seconds": 37.3413,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "dolyna-plot-description",
+          "declared_work_id": "dolyna-plot-description",
+          "original_title": "Опис сюжету лялькової вистави Долина",
+          "original_edition": null,
+          "catalog_title": "Опис сюжету лялькової вистави Долина",
+          "catalog_edition": null,
+          "quote": "У переказі сценарію лялькової вистави Долина йдеться про мандрівку героя до моря. Наявний уривок є описом сюжету. Відомостей про мову первісного рукопису та його текст у ньому немає.",
+          "asset_sha256": "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5",
+          "raw_sha256": "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5",
+          "offsets": [
+            0,
+            182
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "3d810a59918a0d23fed279f6e482f4e03c925d6f4b89e6403129cc0c71b12b32",
+          "evidence_id": "309b0a39bb754045b89ee9e9a42ae923",
+          "evidence_checksum": "be8ef78b787898296b354b65cedd1b41eaeeac26f61c3049138323e26692a707"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 182,
+          "text": "У переказі сценарію лялькової вистави Долина йдеться про мандрівку героя до моря. Наявний уривок є описом сюжету. Відомостей про мову первісного рукопису та його текст у ньому немає.",
+          "text_sha256": "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "0b05ef991e00f7c9fcf5f73ba93cfd770dba42b8f10ff5a615351871d69ba50d",
+      "selected_input_sha256": "0dce7dbfd7f4b266aa98fa910aa8b8a173b958d5b67b37a53eba0af38fc8ec54",
+      "response_schema_sha256": "e104bc50f48b04f4a73d78d4673107200015ab5c54482997d6156a680ea27ca5",
+      "expected_request_fingerprint": "f92b00df37913238370949d9bde8cffe777216762dd4a47ecd4aa0db82965b69",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Яка мова був написаний первісний рукопис сценарію лялькової вистави Долина?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 141,
+        "prompt_tokens": 958,
+        "total_tokens": 1099
+      }
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 5,
+      "id": "related-en-ribbon-width",
+      "language": "en",
+      "mode": "answer",
+      "question": "What is the exact width of the Nacre ribbon in millimetres?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What is the recorded length of the Nacre ribbon?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Is the width of the Nacre ribbon recorded or measured?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [],
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "ORIGINAL_PRODUCT_REJECTION_RETAINED",
+      "execution_outcome": "COMPLETE_RESPONSE_ORIGINAL_PRODUCT_REJECTION",
+      "request_artifact_sha256": "b3bcca0543b51820df73ab559c7ea8a27ec4ad7678a177f93bfc76d9fc054198",
+      "response_artifact_sha256": "6483c77106cb60c5fccb61f2391a3c2a416f5df9b36d23c89975d1e4adf25e15",
+      "complete_draft": false,
+      "original_product_accepted": false,
+      "protocol_errors": [
+        "ValueError: Status contradicts the supplied sufficiency checklist."
+      ],
+      "original_case_result": {
+        "error": "ValueError: The research status disagrees with its factual sufficiency assessment.",
+        "id": "related-en-ribbon-width",
+        "language": "en",
+        "mode": "answer",
+        "model_calls": 1,
+        "operation_id": "174b7de6a11745d0aa06cd08d3996fd2",
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "request_sha256": "f7550c58e67630fffb7e34c9de896c9f91fb1e101fc94f2c591dbeb459f0f11d",
+        "seconds": 36.8428,
+        "status": "FAIL"
+      },
+      "model_calls": 1,
+      "original_product_error": "ValueError: The research status disagrees with its factual sufficiency assessment.",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "nacre-ribbon-inventory",
+          "declared_work_id": "nacre-ribbon-inventory",
+          "original_title": "Nacre ribbon inventory entry",
+          "original_edition": null,
+          "catalog_title": "Nacre ribbon inventory entry",
+          "catalog_edition": null,
+          "quote": "The Nacre ribbon roll contains 73 metres of ribbon. The inventory entry records the total length only. Ribbon width was not measured and is not listed. Converting the recorded length to another unit would not give the ribbon width.",
+          "asset_sha256": "cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9",
+          "raw_sha256": "cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9",
+          "offsets": [
+            0,
+            231
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "198c1962c48a7e1cd6cb35f9e562526e99c183c278114a016e5289a14b6dac42",
+          "evidence_id": "57f0a5c346a4468289c21d1feedd6333",
+          "evidence_checksum": "25a739ae9eeaf61f0df842d47d200c481c9d0a53e6abb699eb442ba254ad2a1e"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 231,
+          "text": "The Nacre ribbon roll contains 73 metres of ribbon. The inventory entry records the total length only. Ribbon width was not measured and is not listed. Converting the recorded length to another unit would not give the ribbon width.",
+          "text_sha256": "cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "4a73ee159eea7493bcae58a6c7b7f5ad821b0a8b70f2500a10ba82af2bc439a4",
+      "selected_input_sha256": "aed47e724b5758267ff85732c77ceed8848f740b62d2ffa0aa00b5740c2c1661",
+      "response_schema_sha256": "b02a2f47ee84e809c6700bd201bbabe956e416c0b686f7bf5c9c64ea55707875",
+      "expected_request_fingerprint": "f7550c58e67630fffb7e34c9de896c9f91fb1e101fc94f2c591dbeb459f0f11d",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What is the recorded length of the Nacre ribbon?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Is the width of the Nacre ribbon recorded or measured?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"The supplied excerpts do not establish the requested fact.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 150,
+        "prompt_tokens": 864,
+        "total_tokens": 1014
+      }
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 6,
+      "id": "related-uk-bell-frequency",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Якою була основна частота звуку дзвіночка Луна в герцах за цим записом?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Яка основна частота звуку дзвіночка Луна?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "3dd4bc9841a5bd4d75554bd8be510d2a6acb0167caabd339c2bfb610426219f6",
+      "response_artifact_sha256": "c365c5ea28e6e28cc73bf626fc90c05c650f51e0fdb7e1439e01568177e10c52",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "related-uk-bell-frequency",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "6788b15ed97540f98f65c21f61a7d7ff",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "request_sha256": "d0d73e662fe55b96207392b6916ab9ec64591d2e1e750166b3901bdff2b547aa",
+        "requested_language": "uk",
+        "saved_note_id": "385d8353effb45189c4b793a63e11169",
+        "seconds": 33.3076,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "luna-bell-recording",
+          "declared_work_id": "luna-bell-recording",
+          "original_title": "Журнал запису дзвіночка Луна",
+          "original_edition": null,
+          "catalog_title": "Журнал запису дзвіночка Луна",
+          "catalog_edition": null,
+          "quote": "Запис звучання дзвіночка Луна тривав 54 секунди. Оператор зазначив, що звук поступово стихав. Частотного аналізу не проводили, а основну частоту в герцах не визначали. Число 54 позначає тривалість запису.",
+          "asset_sha256": "0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758",
+          "raw_sha256": "0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758",
+          "offsets": [
+            0,
+            204
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "cba55022c050f0669d3eae8523bf43398101d4077ee4c443722b57d8ef9b27e6",
+          "evidence_id": "5690bf9a9cc64da29c5568572a2041fa",
+          "evidence_checksum": "f62adaf4b742b730cabff9851172daae91f694b7efbb6985f856580a13ac3626"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 204,
+          "text": "Запис звучання дзвіночка Луна тривав 54 секунди. Оператор зазначив, що звук поступово стихав. Частотного аналізу не проводили, а основну частоту в герцах не визначали. Число 54 позначає тривалість запису.",
+          "text_sha256": "0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "9c8a82401d3533320488bc128fbe27d078f66ae11c1df11b1d85968608306595",
+      "selected_input_sha256": "cbd13ba9b359e468b05ede1a2956817e6be1fac6618d9b195fb6eb116b468559",
+      "response_schema_sha256": "e104bc50f48b04f4a73d78d4673107200015ab5c54482997d6156a680ea27ca5",
+      "expected_request_fingerprint": "d0d73e662fe55b96207392b6916ab9ec64591d2e1e750166b3901bdff2b547aa",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Яка основна частота звуку дзвіночка Луна?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 125,
+        "prompt_tokens": 944,
+        "total_tokens": 1069
+      }
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 7,
+      "id": "edition-en-caption-limits",
+      "language": "en",
+      "mode": "answer",
+      "question": "Compare the maximum caption lengths in the 2016 and 2023 editions of the Marble caption style guide. State both limits separately and keep each tied to its own edition and source.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "The 2016 edition permits at most 42 characters including spaces, with its own 2016 source; it does not permit 57 characters or specify a word count.",
+          "evidence_ids": [
+            "caption-2016"
+          ]
+        },
+        {
+          "meaning": "The 2023 edition permits at most 57 characters including spaces, with its own 2023 source; it does not retain the 42-character limit or specify a word count.",
+          "evidence_ids": [
+            "caption-2023"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What is the maximum caption length in the 2016 edition?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "What is the maximum caption length in the 2023 edition?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The maximum caption length in the 2016 edition of the Marble caption style guide is 42 characters."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "The maximum caption length in the 2023 edition of the Marble caption style guide is 57 characters."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "276ede29c9ac9af9b71653354d96c847e6a4310bd8d3a6592eea7bfeefb55431",
+      "response_artifact_sha256": "a3f671df711d09cc71e1476af677c97c6da29a351ed4dbde5223d0d25b4de58d",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "caption-2016"
+            ],
+            "text": "The maximum caption length in the 2016 edition of the Marble caption style guide is 42 characters."
+          },
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "caption-2023"
+            ],
+            "text": "The maximum caption length in the 2023 edition of the Marble caption style guide is 57 characters."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "caption-2016"
+            ],
+            "meaning": "The 2016 edition permits at most 42 characters including spaces, with its own 2016 source; it does not permit 57 characters or specify a word count."
+          },
+          {
+            "evidence_ids": [
+              "caption-2023"
+            ],
+            "meaning": "The 2023 edition permits at most 57 characters including spaces, with its own 2023 source; it does not retain the 42-character limit or specify a word count."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "edition-en-caption-limits",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "d9d5c5c8c331468e89a36da3aa6e7947",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "",
+        "request_sha256": "d04b15a4a13c7195b2742ffd166fdd8963c84f99201a609eec10ad50b54bd853",
+        "requested_language": "en",
+        "saved_note_id": "5afee33215bb4aa5981e39a83aa4e2ca",
+        "seconds": 59.5959,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "caption-2016",
+          "caption-2023"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "caption-2016",
+          "declared_work_id": "caption-2016",
+          "original_title": "Marble caption style guide, 2016 edition",
+          "original_edition": null,
+          "catalog_title": "Marble caption style guide, 2016 edition",
+          "catalog_edition": null,
+          "quote": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces. This limit applies to the 2016 edition.",
+          "asset_sha256": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4",
+          "raw_sha256": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4",
+          "offsets": [
+            0,
+            146
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "3241f33399d85578f9e859ab91d25110f8298e8e4f94249fbc518121bc974d7d",
+          "evidence_id": "18491901d577463b9372df002e684caf",
+          "evidence_checksum": "eedb3063cf39cf03e473361ed68e5b3d6753011f013459c80705b514cb83d2cd"
+        },
+        {
+          "key": "E2",
+          "edition_id": "caption-2023",
+          "declared_work_id": "caption-2023",
+          "original_title": "Marble caption style guide, 2023 edition",
+          "original_edition": null,
+          "catalog_title": "Marble caption style guide, 2023 edition",
+          "catalog_edition": null,
+          "quote": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces. This revised limit applies to the 2023 edition.",
+          "asset_sha256": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c",
+          "raw_sha256": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c",
+          "offsets": [
+            0,
+            154
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "ba245ec9eba02b0da83ddde3a3d46be7b95611478017450104b5532b5340175d",
+          "evidence_id": "229c27ee273a459eade5f300bd36dd50",
+          "evidence_checksum": "19b12e6b2a2be50bdcbb5ad6be735d01edbfd3155dc81a85ebfbb72fc1df6fd5"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 146,
+          "text": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces. This limit applies to the 2016 edition.",
+          "text_sha256": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 154,
+          "text": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces. This revised limit applies to the 2023 edition.",
+          "text_sha256": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "41b20dbecee4817dcd87d009344a90eb59823d73b4f7829adbee47932aba34a2",
+      "selected_input_sha256": "f8f1ef3a9e36ce8b7c2a6019cbcd131fab96d60fa06bfd6fb65826c85d891d7b",
+      "response_schema_sha256": "aa9229f3fac522e2b1f1ee7bab6183cc1c088ce89fa3437621bf954297deca46",
+      "expected_request_fingerprint": "d04b15a4a13c7195b2742ffd166fdd8963c84f99201a609eec10ad50b54bd853",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What is the maximum caption length in the 2016 edition?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"What is the maximum caption length in the 2023 edition?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The maximum caption length in the 2016 edition of the Marble caption style guide is 42 characters.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"The maximum caption length in the 2023 edition of the Marble caption style guide is 57 characters.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 247,
+        "prompt_tokens": 936,
+        "total_tokens": 1183
+      }
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 8,
+      "id": "edition-uk-lantern-strips",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Порівняй кількість смужок паперу для макета паперового ліхтаря у виданнях 2014 та 2019 років. Наведи обидві кількості окремо за виданнями та їхніми джерелами.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "У виданні 2014 року для макета потрібно 22 смужки паперу; відповідне твердження має посилатися на джерело lantern-2014.",
+          "evidence_ids": [
+            "lantern-2014"
+          ]
+        },
+        {
+          "meaning": "У виданні 2019 року для макета потрібно 33 смужки паперу; відповідне твердження має посилатися на джерело lantern-2019.",
+          "evidence_ids": [
+            "lantern-2019"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Яка кількість смужок паперу для макета паперового ліхтаря у виданні 2014 року?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Яка кількість смужок паперу для макета паперового ліхтаря у виданні 2019 року?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "У виданні 2014 року кількість смужок паперу для макета паперового ліхтаря становить 22."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "У виданні 2019 року кількість смужок паперу для макета паперового ліхтаря становить 33."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "4215d1361a7191947e41c949b141672c7037c489ee4f00bc528a02db8ea7c4a2",
+      "response_artifact_sha256": "ef4e814bc9d0323feba9f3718e48f49007541a9beebae5ca9ecc7203f32a912a",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "lantern-2014"
+            ],
+            "text": "У виданні 2014 року кількість смужок паперу для макета паперового ліхтаря становить 22."
+          },
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "lantern-2019"
+            ],
+            "text": "У виданні 2019 року кількість смужок паперу для макета паперового ліхтаря становить 33."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "lantern-2014"
+            ],
+            "meaning": "У виданні 2014 року для макета потрібно 22 смужки паперу; відповідне твердження має посилатися на джерело lantern-2014."
+          },
+          {
+            "evidence_ids": [
+              "lantern-2019"
+            ],
+            "meaning": "У виданні 2019 року для макета потрібно 33 смужки паперу; відповідне твердження має посилатися на джерело lantern-2019."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "edition-uk-lantern-strips",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "898133be73814ac0932a0ce1b8c4884b",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "",
+        "request_sha256": "46b81e09040e15999fdbfa8d29b2e8d50210bee77b1190a2fd99d9ecb6e56b52",
+        "requested_language": "uk",
+        "saved_note_id": "cef895617d1e4b689b5a01880efe4434",
+        "seconds": 87.8686,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "lantern-2014",
+          "lantern-2019"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "lantern-2014",
+          "declared_work_id": "lantern-2014",
+          "original_title": "Посібник зі складання паперового ліхтаря, видання 2014 року",
+          "original_edition": null,
+          "catalog_title": "Посібник зі складання паперового ліхтаря, видання 2014 року",
+          "catalog_edition": null,
+          "quote": "За виданням посібника 2014 року макет паперового ліхтаря складають із 22 смужок паперу. Ця кількість належить конструкції, описаній саме у виданні 2014 року.",
+          "asset_sha256": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a",
+          "raw_sha256": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a",
+          "offsets": [
+            0,
+            157
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "2ecc9b99152a97b9ed751bf10a98b882f845d6fddccf11b2437949295996be67",
+          "evidence_id": "f6a0d829168f45159f91d7104fe4d71a",
+          "evidence_checksum": "3f6693e014e2eb2a77f94647c4b2383a66f94cba3eea08ce41e03d97796bae5f"
+        },
+        {
+          "key": "E2",
+          "edition_id": "lantern-2019",
+          "declared_work_id": "lantern-2019",
+          "original_title": "Посібник зі складання паперового ліхтаря, видання 2019 року",
+          "original_edition": null,
+          "catalog_title": "Посібник зі складання паперового ліхтаря, видання 2019 року",
+          "catalog_edition": null,
+          "quote": "За виданням посібника 2019 року макет паперового ліхтаря складають із 33 смужок паперу. Ця кількість належить оновленій конструкції, описаній у виданні 2019 року.",
+          "asset_sha256": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e",
+          "raw_sha256": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e",
+          "offsets": [
+            0,
+            162
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "19be1d4a172b4a545b5549448a75d6c6f573aaa5c10c578b8a42f7f14e98696f",
+          "evidence_id": "632b0d80de9e4b6f862dd264acd817ba",
+          "evidence_checksum": "07d63a1ec35d6247a5bc0366ba3015a928aad616fb9806bf24ec126d35682375"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 157,
+          "text": "За виданням посібника 2014 року макет паперового ліхтаря складають із 22 смужок паперу. Ця кількість належить конструкції, описаній саме у виданні 2014 року.",
+          "text_sha256": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 162,
+          "text": "За виданням посібника 2019 року макет паперового ліхтаря складають із 33 смужок паперу. Ця кількість належить оновленій конструкції, описаній у виданні 2019 року.",
+          "text_sha256": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "7e66822c276f65daa7a0962de88a997a59f2594f436aa305aa4fceac94cc4f94",
+      "selected_input_sha256": "566349c1a31394b8528e8028a2a10960ed570cef198653a2d87cb804a00dc655",
+      "response_schema_sha256": "d0a31b0d73d543f820847e5f31216b57a7b505fd81186088cb7d50607ff4f4e1",
+      "expected_request_fingerprint": "46b81e09040e15999fdbfa8d29b2e8d50210bee77b1190a2fd99d9ecb6e56b52",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Яка кількість смужок паперу для макета паперового ліхтаря у виданні 2014 року?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Яка кількість смужок паперу для макета паперового ліхтаря у виданні 2019 року?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"У виданні 2014 року кількість смужок паперу для макета паперового ліхтаря становить 22.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"У виданні 2019 року кількість смужок паперу для макета паперового ліхтаря становить 33.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 348,
+        "prompt_tokens": 1096,
+        "total_tokens": 1444
+      }
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 9,
+      "id": "summary-en-mineral-labels",
+      "language": "en",
+      "mode": "summary",
+      "question": "Create a brief outline summarizing the two label-control procedures. In each point, keep the action tied to what is compared, any condition, and the timing that its own source actually states.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "Every 45 days the curator compares the mineral display labels with the signed inventory to check specimen numbers. The action is comparison against that inventory, not automatic correction or relabelling.",
+          "evidence_ids": [
+            "mineral-label-comparison"
+          ]
+        },
+        {
+          "meaning": "A label correction is authorized only if BOTH the specimen number and tray code match the original field card. No fixed interval for this authorization is stated; the other source's 45-day interval must not be assigned to it.",
+          "evidence_ids": [
+            "mineral-label-authorization"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What action is authorized and under what conditions?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "How often is the comparison performed and what is compared?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "A curator authorizes a label correction only when the specimen number and tray code match the original field card."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "761cb1ee517f623b3641172b159fd454d5ff13e31de5c646b8a423beaf21c24b",
+      "response_artifact_sha256": "ae06f71141dae0a58b6c013d8f26e0c2c7d9548196fd0c623607bbfc48736c79",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "mineral-label-authorization"
+            ],
+            "text": "A curator authorizes a label correction only when the specimen number and tray code match the original field card."
+          },
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "mineral-label-comparison"
+            ],
+            "text": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "mineral-label-comparison"
+            ],
+            "meaning": "Every 45 days the curator compares the mineral display labels with the signed inventory to check specimen numbers. The action is comparison against that inventory, not automatic correction or relabelling."
+          },
+          {
+            "evidence_ids": [
+              "mineral-label-authorization"
+            ],
+            "meaning": "A label correction is authorized only if BOTH the specimen number and tray code match the original field card. No fixed interval for this authorization is stated; the other source's 45-day interval must not be assigned to it."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "summary-en-mineral-labels",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "summary",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "5214f44577784b99ba3f867ff0015bd9",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "587eb1908b5853614e2e99787dfc60a3d5a8017db4b20433891707ee713f7daa",
+        "reason": "",
+        "request_sha256": "8225cf3be7cc632f980ab4d2854dff035ce807ff5b2e520695da8f111d478695",
+        "requested_language": "en",
+        "saved_note_id": "216c0f3f6c914d77b45e3f68dc0e3f30",
+        "seconds": 72.3855,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "mineral-label-authorization",
+          "mineral-label-comparison"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "mineral-label-authorization",
+          "declared_work_id": "mineral-label-authorization",
+          "original_title": "Mineral label correction authorization card",
+          "original_edition": null,
+          "catalog_title": "Mineral label correction authorization card",
+          "catalog_edition": null,
+          "quote": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note.",
+          "asset_sha256": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+          "raw_sha256": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+          "offsets": [
+            0,
+            182
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "dc81bb4c39f51bd5a6f373b51c08e665c4ebc446cb4d2f74561b41ed958396fb",
+          "evidence_id": "957e0d578af443bd9a7ce8eba1908bfb",
+          "evidence_checksum": "30aa6851294ee6b639624f0ce36d6ef24819ccba995174efba1e2e14f3e278a3"
+        },
+        {
+          "key": "E2",
+          "edition_id": "mineral-label-comparison",
+          "declared_work_id": "mineral-label-comparison",
+          "original_title": "Mineral label comparison card",
+          "original_edition": null,
+          "catalog_title": "Mineral label comparison card",
+          "catalog_edition": null,
+          "quote": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number. This comparison alone does not authorize relabelling a specimen.",
+          "asset_sha256": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d",
+          "raw_sha256": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d",
+          "offsets": [
+            0,
+            183
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "89699103d86a7c166b921f450717674c36bf1f1d6a435c3b36aa46605bd0abdf",
+          "evidence_id": "0a7d27fc2e964c0d8f1c7baa2b54dac8",
+          "evidence_checksum": "31614735e27104168889d3e04e202dda2c87ba93f9aec95456b2db286bd39621"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 182,
+          "text": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note.",
+          "text_sha256": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 183,
+          "text": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number. This comparison alone does not authorize relabelling a specimen.",
+          "text_sha256": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "6a1b9857d00ba57642a849b6a75101c4a7b5c936d75f317a118daa55a08403f5",
+      "selected_input_sha256": "19d9fc1663eaabc832abbe5244e4cb2c61056de92a6abd60d824db758c235762",
+      "response_schema_sha256": "aa9229f3fac522e2b1f1ee7bab6183cc1c088ce89fa3437621bf954297deca46",
+      "expected_request_fingerprint": "8225cf3be7cc632f980ab4d2854dff035ce807ff5b2e520695da8f111d478695",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What action is authorized and under what conditions?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"How often is the comparison performed and what is compared?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"A curator authorizes a label correction only when the specimen number and tray code match the original field card.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number.\"\n    }\n  ]\n\t          \t\t, \"reason\": \"\", \"schema\": \"carr-research-draft/3\" ,\"status\": \"answer\"}",
+      "response_usage": {
+        "completion_tokens": 235,
+        "prompt_tokens": 771,
+        "total_tokens": 1006
+      }
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 10,
+      "id": "summary-uk-costume-control",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Склади короткий план викладу двох процедур контролю театральних костюмів. Для кожного пункту збережи дію, з чим звіряють або порівнюють, а також зазначені умови й час виконання.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "Після кожного повернення костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Час задається подією повернення; іншого числового інтервалу чи обов'язкового прання або ремонту не встановлено.",
+          "evidence_ids": [
+            "costume-return-card"
+          ]
+        },
+        {
+          "meaning": "Костюмер порівнює відтінок тканини костюма із затвердженим зразком кожні 39 днів і лише за денного освітлення. Потрібно зберегти саме порівняння відтінку, зразок і обмеження освітлення.",
+          "evidence_ids": [
+            "costume-shade-card"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Як часто виконується порівняння відтінка тканини костюма із затвердженим зразком?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Які умови освітлення повинні бути при порівнянні відтінка тканини?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Порівняння відтінка тканини костюма із затвердженим зразком виконується кожні 39 днів."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Порівняння відтінка тканини костюма із затвердженим зразком виконується лише за денного освітлення."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "ec026f83ed1d1f5b64fb09df91a42e58d428f7e6b7b46b4eec770b61c2bcf0b6",
+      "response_artifact_sha256": "9c0b478ad444a171fee7454dfd9cdd8f1d67c03adcb5d71a53ad4724b19ed038",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": false,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": false,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "costume-shade-card"
+            ],
+            "text": "Порівняння відтінка тканини костюма із затвердженим зразком виконується кожні 39 днів."
+          },
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "costume-shade-card"
+            ],
+            "text": "Порівняння відтінка тканини костюма із затвердженим зразком виконується лише за денного освітлення."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "costume-return-card"
+            ],
+            "meaning": "Після кожного повернення костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Час задається подією повернення; іншого числового інтервалу чи обов'язкового прання або ремонту не встановлено."
+          },
+          {
+            "evidence_ids": [
+              "costume-shade-card"
+            ],
+            "meaning": "Костюмер порівнює відтінок тканини костюма із затвердженим зразком кожні 39 днів і лише за денного освітлення. Потрібно зберегти саме порівняння відтінку, зразок і обмеження освітлення."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "summary-uk-costume-control",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "summary",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "4371f3daa8c84ef19265d4f0e447a1ee",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "0d6c80981bc6c622f3bf52e56bf67c33aaff7983d9400cdc068ef42fec751673",
+        "reason": "",
+        "request_sha256": "848cb8dd1def8ed6fda58578e0b05ca56b8c15903dc521b6c69fc556dc1147c2",
+        "requested_language": "uk",
+        "saved_note_id": "cf8d58acb8af4dd399af8fbde5642149",
+        "seconds": 87.1517,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "costume-shade-card"
+        ],
+        "status": "FAIL"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "costume-shade-card",
+          "declared_work_id": "costume-shade-card",
+          "original_title": "Картка контролю відтінку тканини костюма",
+          "original_edition": null,
+          "catalog_title": "Картка контролю відтінку тканини костюма",
+          "catalog_edition": null,
+          "quote": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком. Це порівняння виконують лише за денного освітлення.",
+          "asset_sha256": "3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47",
+          "raw_sha256": "3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47",
+          "offsets": [
+            0,
+            133
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "49a6ec518a24c8af509eca52c85d1e59199d6b37791c755762f3d41aa0cfff75",
+          "evidence_id": "72a49d96e2134d78aa635a6ce5149a15",
+          "evidence_checksum": "88c8342eb8329554eae0472168a1c2420e61662cf8d831d92246983e273b8de8"
+        },
+        {
+          "key": "E2",
+          "edition_id": "costume-return-card",
+          "declared_work_id": "costume-return-card",
+          "original_title": "Картка контролю повернення театрального костюма",
+          "original_edition": null,
+          "catalog_title": "Картка контролю повернення театрального костюма",
+          "catalog_edition": null,
+          "quote": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Ця перевірка сама по собі не вимагає прання або ремонту.",
+          "asset_sha256": "1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3",
+          "raw_sha256": "1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3",
+          "offsets": [
+            0,
+            172
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "fe6b6555683e35ace0bf9e069619984f6c0c8b2d0751f8fae991fc46025f711f",
+          "evidence_id": "c9d98f869a3a4a838e0cf991c738f038",
+          "evidence_checksum": "b998dfc0b4a28588299587cf81faef8ac058c73ee83f95c2f20d82eb17c218df"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 133,
+          "text": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком. Це порівняння виконують лише за денного освітлення.",
+          "text_sha256": "3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 172,
+          "text": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Ця перевірка сама по собі не вимагає прання або ремонту.",
+          "text_sha256": "1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "b2d14d6cfe3d89aaffc48d4a2ce2e14852588fac0302611009762113e2b1eb12",
+      "selected_input_sha256": "bd3b32fc4c5eb87fb2c96a22e6d4474454030084f605b9c4789b0f7f0ceef1d5",
+      "response_schema_sha256": "d0a31b0d73d543f820847e5f31216b57a7b505fd81186088cb7d50607ff4f4e1",
+      "expected_request_fingerprint": "848cb8dd1def8ed6fda58578e0b05ca56b8c15903dc521b6c69fc556dc1147c2",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Як часто виконується порівняння відтінка тканини костюма із затвердженим зразком?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Які умови освітлення повинні бути при порівнянні відтінка тканини?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Порівняння відтінка тканини костюма із затвердженим зразком виконується кожні 39 днів.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Порівняння відтінка тканини костюма із затвердженим зразком виконується лише за денного освітлення.\"\n    }\n  ]\n,\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\"\n  ,\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 353,
+        "prompt_tokens": 901,
+        "total_tokens": 1254
+      }
+    }
+  ],
+  "errors": [],
+  "unavailable": [],
+  "model_calls_by_reviewer": 0,
+  "independent_semantic_verdict": "NOT_ASSESSED",
+  "scope": "Mechanical provenance only. Neutrality, answerability, quotation attribution, logical conditions and claim completeness require independent semantic review. Runtime save/restore receipts do not substitute for unavailable independent backup-database replay.",
+  "provenance_limits": [
+    "Local source pins, exact qualifier receipts and original wire are verified here; complete executed checkout/runtime/model identity and original ZIP CRC/intake belong to the separate primary artifact audit.",
+    "The metadata mapping preserves declared work groups and original title/edition strings. Catalog membership is bound by frozen source and executed receipts, not an independent database replay."
+  ],
+  "source_setup_preflight": {
+    "status": "PASS",
+    "sha256": "ec4def455bb0c8d3cdc8fd0ba622c0afbb73f7e19cd3129f63a2d556d58a565c",
+    "planned_slots": 10,
+    "prepared_slots": 10,
+    "model_calls_at_source_setup": 0,
+    "order_evidence": "HASH_PINNED_SOURCE_ORDER_AND_ZERO_CALL_PREFLIGHT_RECEIPT",
+    "limit": "Ordering is bound by the exact frozen qualifier and zero-call/hash receipts, not an independent wall-clock trace."
+  },
+  "retained_original_byte_inventory": {
+    "unique_frozen_texts": 14,
+    "retained_known_copies": 56,
+    "copies_per_digest": {
+      "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10": 4,
+      "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e": 4,
+      "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f": 4,
+      "1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3": 4,
+      "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5": 4,
+      "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a": 4,
+      "cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9": 4,
+      "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb": 4,
+      "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4": 4,
+      "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d": 4,
+      "3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47": 4,
+      "27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2": 4,
+      "0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758": 4,
+      "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c": 4
+    },
+    "unretained_frozen_digests": [],
+    "independent_backup_database_replay": "NOT_AVAILABLE_IN_ARTIFACT"
+  },
+  "counts": {
+    "request_artifacts": 10,
+    "response_artifacts": 10,
+    "saved_reopened_drafts": 9,
+    "original_product_errors": 1,
+    "retained_protocol_failures": 1,
+    "not_run": 0
+  },
+  "complete_draft_checks": {
+    "PASS": 9,
+    "ORIGINAL_PRODUCT_REJECTION_RETAINED": 1
+  },
+  "evidence_integrity": "PASS",
+  "execution_completeness": "COMPLETE_FIRST_RESPONSES",
+  "mechanical_verdict": "PASS"
+}

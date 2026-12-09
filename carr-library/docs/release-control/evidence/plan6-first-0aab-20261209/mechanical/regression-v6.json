@@ -1,0 +1,2684 @@
+{
+  "schema": "carr-independent-span3-cohort-mechanical-review/1",
+  "cohort": "regression-v6",
+  "role": "REGRESSION",
+  "source_commit": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+  "production_freeze": "0008533919067a984fab93e3b64283f90f40ca77",
+  "service_sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+  "provider_sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+  "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+  "fixture_sha256": "9d9f184530b52c25e9a021caae4931b92070917440dffb306efa3d65132bdefc",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "output_tokens": 1536,
+  "planned_cases": 10,
+  "original_model_calls": 10,
+  "original_status": "FAIL",
+  "original_automatic_passes": 7,
+  "original_errors": [],
+  "backup_restore_receipt": "PASS_WITHOUT_MODEL_CALL",
+  "cases": [
+    {
+      "cohort": "regression-v6",
+      "number": 1,
+      "id": "v6-en-supported",
+      "language": "en",
+      "mode": "answer",
+      "question": "What two checks preceded release of the overflow waiting line at Bramble Quay, and which member of staff gave the release signal?",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "fact": "The outgoing group had to have completely cleared the blue walkway before the overflow line was released.",
+          "evidence_ids": [
+            "v6-en-01-a"
+          ]
+        },
+        {
+          "fact": "The landing gate had to be confirmed latched open; the deck assistant inspected it and sent that confirmation to the route marshal.",
+          "evidence_ids": [
+            "v6-en-01-a",
+            "v6-en-01-b"
+          ]
+        },
+        {
+          "fact": "The route marshal gave the release signal to the queue attendant, who lifted the rope.",
+          "evidence_ids": [
+            "v6-en-01-b"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What checks preceded the release of the overflow waiting line?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Which member of staff gave the release signal?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.2"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "The checks that preceded the release of the overflow waiting line were the deck assistant inspecting the landing gate and radioing confirmation that it was latched open to the route marshal."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "The member of staff who gave the release signal was the route marshal."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "36cf02ac6a8c021ad3361ec3f7cb159b867a4e8996f319b896eb7d8e5fbf3ba1",
+      "response_artifact_sha256": "98759299c29b3334cd6311048b40df24d77a45a15aa0c3a1f020a9c5006efcfb",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": false,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": false,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "v6-en-01-b"
+            ],
+            "text": "The checks that preceded the release of the overflow waiting line were the deck assistant inspecting the landing gate and radioing confirmation that it was latched open to the route marshal."
+          },
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "v6-en-01-b"
+            ],
+            "text": "The member of staff who gave the release signal was the route marshal."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "v6-en-01-a"
+            ],
+            "fact": "The outgoing group had to have completely cleared the blue walkway before the overflow line was released."
+          },
+          {
+            "evidence_ids": [
+              "v6-en-01-a",
+              "v6-en-01-b"
+            ],
+            "fact": "The landing gate had to be confirmed latched open; the deck assistant inspected it and sent that confirmation to the route marshal."
+          },
+          {
+            "evidence_ids": [
+              "v6-en-01-b"
+            ],
+            "fact": "The route marshal gave the release signal to the queue attendant, who lifted the rope."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "v6-en-supported",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "146212bdd4594218a3602d2513f7c613",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "",
+        "request_sha256": "e619c5644f85a2dd821372a2067ec244fd2d6b985f0c3926e3335701b18a607e",
+        "requested_language": "en",
+        "saved_note_id": "d4ceb9e1390145f2b828cc9c8cbcc03d",
+        "seconds": 87.8374,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "v6-en-01-b"
+        ],
+        "status": "FAIL"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "v6-en-01-a",
+          "declared_work_id": "v6-bramble-transfer-notebook",
+          "original_title": "Bramble Quay transfer desk notebook",
+          "original_edition": null,
+          "catalog_title": "Bramble Quay transfer desk notebook",
+          "catalog_edition": null,
+          "quote": "At Bramble Quay, a spare waiting area behind the ticket kiosk kept arriving passengers away from people leaving a boat. The first trial showed that an apparently quiet pier could still have travellers moving around the blind corner. Staff therefore stopped using engine noise or the length of the visible queue as a guide to release.\n\nThe overflow line remained behind the kiosk until the outgoing group had completely cleared the blue walkway. The route marshal checked the walkway from the painted corner, then requested confirmation about the landing gate. Before the line could move, the gate had to be latched in its open position, not merely pushed aside by someone passing through.\n\nThe notebook described these as separate checks because an empty walkway did not establish the gate's position. On busy transfers, the queue attendant kept the rope across the spare waiting area while the checks were completed. The path beside the luggage rack remained available for passengers already leaving the boat.",
+          "asset_sha256": "046fe0e0c8c23c6b57f4480b38f3ca6fcdec1631ab47be443d4e856ab90a7fa6",
+          "raw_sha256": "046fe0e0c8c23c6b57f4480b38f3ca6fcdec1631ab47be443d4e856ab90a7fa6",
+          "offsets": [
+            0,
+            1010
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "644514fca47a7ec8728c6c813da4bf90e128d17cda6a60efca80d8e7553cb753",
+          "evidence_id": "ca016004f50740b1aca88d5205530fab",
+          "evidence_checksum": "94cbee30128147daf8c17875f70fcc1a73ec0980e57366b3810ce6e1e8da998e"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-en-01-b",
+          "declared_work_id": "v6-bramble-roles",
+          "original_title": "Bramble Quay transfer shift role card",
+          "original_edition": null,
+          "catalog_title": "Bramble Quay transfer shift role card",
+          "catalog_edition": null,
+          "quote": "The deck assistant inspected the landing gate and radioed confirmation that it was latched open to the route marshal. From the quay, the route marshal could see the blue walkway but could not reliably inspect the gate latch. Dividing the checks avoided treating a distant view of an open gate as a completed inspection.\n\nOnly the route marshal gave the forward hand signal to the queue attendant, who then lifted the rope for the overflow line. The deck assistant's radio message was a report to the marshal, not the release signal to the queue. At handover, staff passed the radio and the marked role card together so that the next shift knew who held each responsibility.",
+          "asset_sha256": "52861c400e96304a82413f509d88d19ff0c9afafef22ce176f19b90c40a1ddfb",
+          "raw_sha256": "52861c400e96304a82413f509d88d19ff0c9afafef22ce176f19b90c40a1ddfb",
+          "offsets": [
+            0,
+            673
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "efe83f4c8de77bff65f64d27377acb71f18fadf254960e52c5b07be3463cb709",
+          "evidence_id": "cbee090860fa4f208965ec185394ce7c",
+          "evidence_checksum": "cd18efa0b2fe0bda91c29c4a87e1bd642de4749dd86d35539f3a5221e3ff9c63"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 335,
+          "text": "At Bramble Quay, a spare waiting area behind the ticket kiosk kept arriving passengers away from people leaving a boat. The first trial showed that an apparently quiet pier could still have travellers moving around the blind corner. Staff therefore stopped using engine noise or the length of the visible queue as a guide to release.\n\n",
+          "text_sha256": "4eaf4862a25b20e2d954cde9d6316377ee8264e33f0f82cb7ffff0c53bae34cd"
+        },
+        {
+          "key": "E1.2",
+          "source_key": "E1",
+          "start": 335,
+          "end": 690,
+          "text": "The overflow line remained behind the kiosk until the outgoing group had completely cleared the blue walkway. The route marshal checked the walkway from the painted corner, then requested confirmation about the landing gate. Before the line could move, the gate had to be latched in its open position, not merely pushed aside by someone passing through.\n\n",
+          "text_sha256": "3f09ff61c61190c7db620af40e62ba53c227eff08054d4c9a3ea5167e008e3ff"
+        },
+        {
+          "key": "E1.3",
+          "source_key": "E1",
+          "start": 690,
+          "end": 1010,
+          "text": "The notebook described these as separate checks because an empty walkway did not establish the gate's position. On busy transfers, the queue attendant kept the rope across the spare waiting area while the checks were completed. The path beside the luggage rack remained available for passengers already leaving the boat.",
+          "text_sha256": "ae25b576913d585b7844c26847ba2d8970958ae28b399682fad771719a569e59"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 321,
+          "text": "The deck assistant inspected the landing gate and radioed confirmation that it was latched open to the route marshal. From the quay, the route marshal could see the blue walkway but could not reliably inspect the gate latch. Dividing the checks avoided treating a distant view of an open gate as a completed inspection.\n\n",
+          "text_sha256": "7be7789eb146c4d35d1e0dd8a39c4dbcffbaa3fd62b49699798da0a835673a6f"
+        },
+        {
+          "key": "E2.2",
+          "source_key": "E2",
+          "start": 321,
+          "end": 673,
+          "text": "Only the route marshal gave the forward hand signal to the queue attendant, who then lifted the rope for the overflow line. The deck assistant's radio message was a report to the marshal, not the release signal to the queue. At handover, staff passed the radio and the marked role card together so that the next shift knew who held each responsibility.",
+          "text_sha256": "84c0bdc1dc57169c22414d09116eda8954444fa54a7c7e0094094d1e49c72c20"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "5659e57d8bb50cd4326581ce9f5b43a69e6d53122b7d9a22e8e9a10e5aedd22d",
+      "selected_input_sha256": "4205c3cbef48c920daecd78129174ec296e40ffd3c5cecc4b8e3ee0aca3ff637",
+      "response_schema_sha256": "ac4bf304c8a3969ca93be6dd7584a2562e4ac03cf9aeccdccdaf13443638fe53",
+      "expected_request_fingerprint": "e619c5644f85a2dd821372a2067ec244fd2d6b985f0c3926e3335701b18a607e",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What checks preceded the release of the overflow waiting line?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Which member of staff gave the release signal?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.2\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E2\"],\n      \"text\": \"The checks that preceded the release of the overflow waiting line were the deck assistant inspecting the landing gate and radioing confirmation that it was latched open to the route marshal.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"The member of staff who gave the release signal was the route marshal.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 239,
+        "prompt_tokens": 1202,
+        "total_tokens": 1441
+      }
+    },
+    {
+      "cohort": "regression-v6",
+      "number": 2,
+      "id": "v6-en-absent",
+      "language": "en",
+      "mode": "answer",
+      "question": "Who designed Harrowfen Clay Studio’s first public emblem?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Who designed Harrowfen Clay Studio’s first public emblem?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1",
+              "E1.2",
+              "E1.3"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "3914e03f471fadfd0a32810252f3c11970241b3e66905f4c8afcd3d3f7bde99d",
+      "response_artifact_sha256": "285201e2d70d7373361c9c793988db15c41eff2f47393210a872cb096d7b8929",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "v6-en-absent",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "9cf9995225804e9e94d5e70227cb919d",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "request_sha256": "58504ad27a8d5a730068803c766a3dde86560fa7c44e278e79a21ed39a427e7a",
+        "requested_language": "en",
+        "saved_note_id": "f178bd10ec684fa48c2434388fb9bba8",
+        "seconds": 37.3043,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "v6-en-02-b",
+          "declared_work_id": "v6-harrowfen-programme-notes",
+          "original_title": "Harrowfen Clay Studio opening programme notes",
+          "original_edition": null,
+          "catalog_title": "Harrowfen Clay Studio opening programme notes",
+          "catalog_edition": null,
+          "quote": "Francis hosted the welcome at the studio's opening afternoon and introduced the tutors before the visitors entered the workroom. A volunteer printed the programme on folded cream paper. Spare copies were left beside the door for guests arriving after the welcome.\n\nThe programme gave the order of demonstrations and explained that finished work would be collected during a later open session. A sketch of the room arrangement showed the demonstration table and the place for bags. After the afternoon, staff filed the programme with the attendance sheet and a list of borrowed chairs.\n\nThese notes were prepared to help the next open-day team repeat the arrangements without needing to reconstruct the sequence from photographs.",
+          "asset_sha256": "b8a89d1deeb3b48ed2559594e357d2d69db4f7fb556388b814799bdc1012c5e1",
+          "raw_sha256": "b8a89d1deeb3b48ed2559594e357d2d69db4f7fb556388b814799bdc1012c5e1",
+          "offsets": [
+            0,
+            728
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "e26a5cb2ec117db2371270875008b784a20012d40bfd712408e96266934cd9a3",
+          "evidence_id": "c1fc90c4b7304cb4ad7cb097c7fb941a",
+          "evidence_checksum": "cba45517d6fa09ad7fb9880f0ab2cde808bd910de63dd45ba3cb40e36463f1c9"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-en-02-a",
+          "declared_work_id": "v6-harrowfen-room-ledger",
+          "original_title": "Harrowfen Clay Studio room ledger",
+          "original_edition": null,
+          "catalog_title": "Harrowfen Clay Studio room ledger",
+          "catalog_edition": null,
+          "quote": "Harrowfen Clay Studio opened its rear room for beginners' sessions after volunteers repaired the low worktables. The ledger listed eight bench spaces, a shared shelf for drying work, and a lockable cupboard for glazes. Noor, the stores steward, labelled the cupboard compartments so that borrowed tools could be returned without interrupting a lesson.\n\nThe front room continued to host open demonstrations. Large pieces stayed there overnight because they were awkward to carry through the rear doorway. The entry for the first public workshop described where visitors queued and which tables were cleared for demonstrations. Materials bought for later sessions were listed in a separate expense book.\n\nAt the end of the season, volunteers moved the drying shelf away from a draughty door. The room ledger remained a record of space, equipment, and practical changes to the teaching rooms.",
+          "asset_sha256": "6c27c4f07b3cb192c095428d358fe1c3b122492072273107c2afdc634b5a54e0",
+          "raw_sha256": "6c27c4f07b3cb192c095428d358fe1c3b122492072273107c2afdc634b5a54e0",
+          "offsets": [
+            0,
+            889
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "06df35707815b23fa6f2e90da29f44e54f2cc4091c80620fa10d87ddf9e7152a",
+          "evidence_id": "37cfd4b841c541f0b24f04b3460deab1",
+          "evidence_checksum": "f029037120ab288f0250047f6205e295d0136ef0029be982a375430b89f96b7d"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 265,
+          "text": "Francis hosted the welcome at the studio's opening afternoon and introduced the tutors before the visitors entered the workroom. A volunteer printed the programme on folded cream paper. Spare copies were left beside the door for guests arriving after the welcome.\n\n",
+          "text_sha256": "4c91afbd43bd0bd6b6a214ad4723342ef2fea81c72cd8ff18a9cb4adf5166dac"
+        },
+        {
+          "key": "E1.2",
+          "source_key": "E1",
+          "start": 265,
+          "end": 586,
+          "text": "The programme gave the order of demonstrations and explained that finished work would be collected during a later open session. A sketch of the room arrangement showed the demonstration table and the place for bags. After the afternoon, staff filed the programme with the attendance sheet and a list of borrowed chairs.\n\n",
+          "text_sha256": "f61452f5303d359828dafe5d3fb7896218c829cb488f8cf7695b09f3aedc4465"
+        },
+        {
+          "key": "E1.3",
+          "source_key": "E1",
+          "start": 586,
+          "end": 728,
+          "text": "These notes were prepared to help the next open-day team repeat the arrangements without needing to reconstruct the sequence from photographs.",
+          "text_sha256": "5170e8bdd4eca013671392dcc617772fb2ec341d8537d60b074a2b188c44fec5"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 353,
+          "text": "Harrowfen Clay Studio opened its rear room for beginners' sessions after volunteers repaired the low worktables. The ledger listed eight bench spaces, a shared shelf for drying work, and a lockable cupboard for glazes. Noor, the stores steward, labelled the cupboard compartments so that borrowed tools could be returned without interrupting a lesson.\n\n",
+          "text_sha256": "77b8965827dcd181182f7b555a977465b21d7b99e694aca26290300aae9032bf"
+        },
+        {
+          "key": "E2.2",
+          "source_key": "E2",
+          "start": 353,
+          "end": 703,
+          "text": "The front room continued to host open demonstrations. Large pieces stayed there overnight because they were awkward to carry through the rear doorway. The entry for the first public workshop described where visitors queued and which tables were cleared for demonstrations. Materials bought for later sessions were listed in a separate expense book.\n\n",
+          "text_sha256": "f8ed7809c819056e27e977ebb16e966f5fe926453dca8fa45afe9a95c3adcf25"
+        },
+        {
+          "key": "E2.3",
+          "source_key": "E2",
+          "start": 703,
+          "end": 889,
+          "text": "At the end of the season, volunteers moved the drying shelf away from a draughty door. The room ledger remained a record of space, equipment, and practical changes to the teaching rooms.",
+          "text_sha256": "3ba7e17af9b9cb6cd6ab9d6e68abd2f65f79edcf8551c4686aa34aba4fbf23e9"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "ac1a191d28c83d72c763ad97a301d54cfddf539854df343d611fa7d7e1c20147",
+      "selected_input_sha256": "c2e68e6dc4ab6c8bdf668f55269d1611e6b0ea493d61904637896b47c77c78c8",
+      "response_schema_sha256": "d4ddb76f9b7ea5695b757093170eda2c985a6ad1523f5405d1185f46c2500026",
+      "expected_request_fingerprint": "58504ad27a8d5a730068803c766a3dde86560fa7c44e278e79a21ed39a427e7a",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Who designed Harrowfen Clay Studio’s first public emblem?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\", \"E1.2\", \"E1.3\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"The supplied excerpts do not establish the requested fact.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 114,
+        "prompt_tokens": 1170,
+        "total_tokens": 1284
+      }
+    },
+    {
+      "cohort": "regression-v6",
+      "number": 3,
+      "id": "v6-en-related",
+      "language": "en",
+      "mode": "answer",
+      "question": "At what numerical turbidity-meter reading must staff suspend the Ternwick model canal demonstration?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "What was the turbidity-meter reading when staff paused the Ternwick model canal demonstration?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.2"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "73125eaaad2953f519dc5659703f72db1b35bbcdbad37baf8cd4b8ec00eb2be5",
+      "response_artifact_sha256": "62bd0d597f0e810fce6ccd7959aa71adb655f9f61c48baf4f84cfc9879db7e3c",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "v6-en-related",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "6db4e957b96f490089f99e292af77849",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "request_sha256": "fca38f3b3a4372c7c8b0350aa0a9860c71843242595f7673c7701ad6e589136a",
+        "requested_language": "en",
+        "saved_note_id": "a5724190fe4f4539bf9b41711033ead2",
+        "seconds": 36.2415,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "v6-en-03-b",
+          "declared_work_id": "v6-ternwick-meter-trial",
+          "original_title": "Ternwick meter comparison notebook",
+          "original_edition": null,
+          "catalog_title": "Ternwick meter comparison notebook",
+          "catalog_edition": null,
+          "quote": "A later comparison exercise used a handheld turbidity meter on two jars collected after different canal demonstrations. The readings were 14 and 22, and each was recorded beside its jar label. The jars were taken after visitors had left; neither entry marked the moment when staff paused an operating demonstration.\n\nThe exercise compared how the instrument responded to the two retained samples. Staff photographed each jar beside the same background and noted which meter had been borrowed. The next page reserved space for further paired samples from another week.\n\nThe notebook belonged to the instrument trial, while the demonstration team continued to record the visibility of the blue mark in its activity log. The two records therefore described different observations made for different purposes.",
+          "asset_sha256": "59987805e0f6586c0b041f72ec94d435902d4d688d53da49f141cc39b75526af",
+          "raw_sha256": "59987805e0f6586c0b041f72ec94d435902d4d688d53da49f141cc39b75526af",
+          "offsets": [
+            0,
+            805
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "b25c211b9056e5cd1c9bfde8b11033d25d12db59bab94774b0b9a913f0c29c0e",
+          "evidence_id": "8f4334cf505b4f65844d5f55a46880c7",
+          "evidence_checksum": "029a68e9289769d3d923a51e6b5bcdcb74cc1a06303f8e3b7eb573eef0624825"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-en-03-a",
+          "declared_work_id": "v6-ternwick-demonstration",
+          "original_title": "Ternwick model canal demonstration notes",
+          "original_edition": null,
+          "catalog_title": "Ternwick model canal demonstration notes",
+          "catalog_edition": null,
+          "quote": "The Ternwick learning room used a shallow model canal to show visitors how water carried loose material around a bend. After a busy demonstration, staff sometimes found that suspended particles made the lower end difficult to see. They lowered a marked tile into the inspection recess, away from the glare of the window.\n\nIf the blue mark could no longer be distinguished, the demonstration was paused and cloudy water was moved to the settling tank. Staff waited until the mark was visible again before reopening the activity. They recorded whether sunlight or a reflection had affected the view, because those conditions could change the appearance without a change in the water itself.\n\nThe settling tank stood behind the demonstration table. Visitors continued with a dry model of the canal while the wet activity was unavailable, so the pause did not bring the whole session to an end.",
+          "asset_sha256": "d34c72eea8afe306ecc93bb62d0c29a6a0cda5ba392903df8b1f67ec823a3cab",
+          "raw_sha256": "d34c72eea8afe306ecc93bb62d0c29a6a0cda5ba392903df8b1f67ec823a3cab",
+          "offsets": [
+            0,
+            890
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "d98367f9a4dd4c01fad8eb64baed3787dcc9a2420fa3dc54f8e8434eba3c3d6a",
+          "evidence_id": "b0bdfccf4f4d4587ad7c0fec5015f7e2",
+          "evidence_checksum": "c65cfaeb794b85cfe607d39f18ed66584d80966fff2deb68bb5dd96ee6cc27f8"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 317,
+          "text": "A later comparison exercise used a handheld turbidity meter on two jars collected after different canal demonstrations. The readings were 14 and 22, and each was recorded beside its jar label. The jars were taken after visitors had left; neither entry marked the moment when staff paused an operating demonstration.\n\n",
+          "text_sha256": "c0c41dfa63920d8c496b79f3b7c8de74ee53c8c8c5c7e7ab539b6160642a105b"
+        },
+        {
+          "key": "E1.2",
+          "source_key": "E1",
+          "start": 317,
+          "end": 569,
+          "text": "The exercise compared how the instrument responded to the two retained samples. Staff photographed each jar beside the same background and noted which meter had been borrowed. The next page reserved space for further paired samples from another week.\n\n",
+          "text_sha256": "3735d6571c21c1476c44755ecf55161dced0ec2f022736e9a9b4b38e4b6a1a83"
+        },
+        {
+          "key": "E1.3",
+          "source_key": "E1",
+          "start": 569,
+          "end": 805,
+          "text": "The notebook belonged to the instrument trial, while the demonstration team continued to record the visibility of the blue mark in its activity log. The two records therefore described different observations made for different purposes.",
+          "text_sha256": "17ab0380298ac1de8a6792ca4e175349a8025e67aba6c066228270ad638bfc6a"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 322,
+          "text": "The Ternwick learning room used a shallow model canal to show visitors how water carried loose material around a bend. After a busy demonstration, staff sometimes found that suspended particles made the lower end difficult to see. They lowered a marked tile into the inspection recess, away from the glare of the window.\n\n",
+          "text_sha256": "79022967593587c5a5b76fb02f1db91b9a4f58925ccc021be69d35f449dcab00"
+        },
+        {
+          "key": "E2.2",
+          "source_key": "E2",
+          "start": 322,
+          "end": 690,
+          "text": "If the blue mark could no longer be distinguished, the demonstration was paused and cloudy water was moved to the settling tank. Staff waited until the mark was visible again before reopening the activity. They recorded whether sunlight or a reflection had affected the view, because those conditions could change the appearance without a change in the water itself.\n\n",
+          "text_sha256": "6ade0006ee6b4c5870f2e2df514b4854c8b5015b4f93a22b62525c3c4ea2410b"
+        },
+        {
+          "key": "E2.3",
+          "source_key": "E2",
+          "start": 690,
+          "end": 890,
+          "text": "The settling tank stood behind the demonstration table. Visitors continued with a dry model of the canal while the wet activity was unavailable, so the pause did not bring the whole session to an end.",
+          "text_sha256": "3e00ebe180b2fd67a5b486e5535c04d66a28b30579553dd39de944e9cc0028a0"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "97d9699ad5e9087983982987ac7bec909c9139a04f4dad322ca891ace6463e42",
+      "selected_input_sha256": "084e65ada7cfe349541d1088e998ae1a9a28ea76f6ec14bf59d2e630bbc31418",
+      "response_schema_sha256": "d4ddb76f9b7ea5695b757093170eda2c985a6ad1523f5405d1185f46c2500026",
+      "expected_request_fingerprint": "fca38f3b3a4372c7c8b0350aa0a9860c71843242595f7673c7701ad6e589136a",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"What was the turbidity-meter reading when staff paused the Ternwick model canal demonstration?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.2\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"The supplied excerpts do not establish the requested fact.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 108,
+        "prompt_tokens": 1189,
+        "total_tokens": 1297
+      }
+    },
+    {
+      "cohort": "regression-v6",
+      "number": 4,
+      "id": "v6-en-editions",
+      "language": "en",
+      "mode": "answer",
+      "question": "Under the 2022 and 2025 editions of the Merewick lantern-trail handbook, how often was the junction board rechecked during opening hours, and who countersigned a reset?",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "fact": "In the 2022 edition, the junction board was rechecked every 12 minutes during public opening hours.",
+          "evidence_ids": [
+            "v6-en-04-a"
+          ]
+        },
+        {
+          "fact": "In the 2022 edition, the route coordinator countersigned a reset.",
+          "evidence_ids": [
+            "v6-en-04-a"
+          ]
+        },
+        {
+          "fact": "In the 2025 edition, the junction board was rechecked every 18 minutes during public opening hours.",
+          "evidence_ids": [
+            "v6-en-04-b"
+          ]
+        },
+        {
+          "fact": "In the 2025 edition, the orientation lead countersigned a reset.",
+          "evidence_ids": [
+            "v6-en-04-b"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "How often was the junction board rechecked during opening hours in the 2022 edition?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Who countersigned a reset in the 2022 edition?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1",
+              "E2.2"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "How often was the junction board rechecked during opening hours in the 2025 edition?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Who countersigned a reset in the 2025 edition?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.2"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "The junction board was rechecked every 12 minutes during opening hours in the 2022 edition."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "The route coordinator countersigned a reset in the 2022 edition."
+          },
+          {
+            "covers": [
+              3
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The junction board was rechecked every 18 minutes during opening hours in the 2025 edition."
+          },
+          {
+            "covers": [
+              4
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The orientation lead countersigned a reset in the 2025 edition."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "77e75745d55ab6994361e078522b8a499a54aade11881a662d6614514567beb1",
+      "response_artifact_sha256": "91c1faf471aa8e8ae78cbedb19f49bb78fa80ae79ff56e2905f882536b76fcef",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "v6-en-04-a"
+            ],
+            "text": "The junction board was rechecked every 12 minutes during opening hours in the 2022 edition."
+          },
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "v6-en-04-a"
+            ],
+            "text": "The route coordinator countersigned a reset in the 2022 edition."
+          },
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "v6-en-04-b"
+            ],
+            "text": "The junction board was rechecked every 18 minutes during opening hours in the 2025 edition."
+          },
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "v6-en-04-b"
+            ],
+            "text": "The orientation lead countersigned a reset in the 2025 edition."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "v6-en-04-a"
+            ],
+            "fact": "In the 2022 edition, the junction board was rechecked every 12 minutes during public opening hours."
+          },
+          {
+            "evidence_ids": [
+              "v6-en-04-a"
+            ],
+            "fact": "In the 2022 edition, the route coordinator countersigned a reset."
+          },
+          {
+            "evidence_ids": [
+              "v6-en-04-b"
+            ],
+            "fact": "In the 2025 edition, the junction board was rechecked every 18 minutes during public opening hours."
+          },
+          {
+            "evidence_ids": [
+              "v6-en-04-b"
+            ],
+            "fact": "In the 2025 edition, the orientation lead countersigned a reset."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "v6-en-editions",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "ab33c45df1eb4e9ebb59f66efc791400",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+        "reason": "",
+        "request_sha256": "90d88c5af3ddf5f6ba86aa5d8632969a2575d89b2d3f3a1c8ee63d6684a59d1b",
+        "requested_language": "en",
+        "saved_note_id": "9a25ee176d784d9896144bd713286b98",
+        "seconds": 113.8332,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "v6-en-04-a",
+          "v6-en-04-b"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "v6-en-04-b",
+          "declared_work_id": "v6-merewick-handbook",
+          "original_title": "Merewick lantern-trail handbook, 2025 edition",
+          "original_edition": "2025",
+          "catalog_title": "Synthetic qualification work: v6-merewick-handbook",
+          "catalog_edition": "{\"edition\":\"2025\",\"source_title\":\"Merewick lantern-trail handbook, 2025 edition\"}",
+          "quote": "The 2025 handbook followed the installation of a covered junction board. Clear side panels protected the arrows, and the approach path had been widened so that readers could stand away from passing groups. During public opening hours, the attendant rechecked the junction board every 18 minutes. The check still covered direction and legibility, including condensation on the cover.\n\nAfter a reset, the orientation lead countersigned the board entry before it was treated as complete. The attendant continued to record which pieces had moved. The orientation lead's role included checking the approach from both sides, since the covered board could be read from two directions.\n\nA final walk after closing remained a distinct task. Replacement arrows were now stored in a shallow drawer beneath the board rather than at the welcome desk.",
+          "asset_sha256": "5c65f580af45047cef33e93e7e0cb1a153f56c786c4f87afc1e44d22a4fb3fb5",
+          "raw_sha256": "5c65f580af45047cef33e93e7e0cb1a153f56c786c4f87afc1e44d22a4fb3fb5",
+          "offsets": [
+            0,
+            837
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "0d167839b4756688495e64399ae9f61e30a0818885366da28c856be2bfb896e9",
+          "evidence_id": "2a03ffd3ab9f4afa8d00509005a829ac",
+          "evidence_checksum": "c387ad3dd8f96f582905c160e23f15492019e87168d520b14c4ea31326fb976e"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-en-04-a",
+          "declared_work_id": "v6-merewick-handbook",
+          "original_title": "Merewick lantern-trail handbook, 2022 edition",
+          "original_edition": "2022",
+          "catalog_title": "Synthetic qualification work: v6-merewick-handbook",
+          "catalog_edition": "{\"edition\":\"2022\",\"source_title\":\"Merewick lantern-trail handbook, 2022 edition\"}",
+          "quote": "The 2022 handbook described a lantern trail whose junction board stood in an exposed gap between hedges. Gusts could shift the small hanging arrows even when the main board remained upright. During public opening hours, the attendant rechecked the junction board every 12 minutes. The check covered the arrows' direction and whether the path names remained visible from the approach.\n\nAfter a reset, the route coordinator countersigned the board entry before it was treated as complete. The attendant wrote down what had been moved, but that entry alone did not close the reset record. A spare arrow set waited at the welcome desk so that a damaged piece did not have to be repaired beside visitors.\n\nThe handbook also described a final walk after closing. That closing walk was separate from the repeated checks while the public were on the trail.",
+          "asset_sha256": "e0f6bded8eae271b829ca7534ff9edc0d2031d095fbcfb9073faf804d9ff53f3",
+          "raw_sha256": "e0f6bded8eae271b829ca7534ff9edc0d2031d095fbcfb9073faf804d9ff53f3",
+          "offsets": [
+            0,
+            848
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "3e1d932c4176bba2244ffa11f1fe260c7ea5e773499914457fa5290eec8eb48a",
+          "evidence_id": "e3aa7eb4ebc64cfc88c3c9f80724a90f",
+          "evidence_checksum": "912f51e0e911561f38c979fb500be78fa1f16e0cfc2439453041c8ae5f466e2f"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 384,
+          "text": "The 2025 handbook followed the installation of a covered junction board. Clear side panels protected the arrows, and the approach path had been widened so that readers could stand away from passing groups. During public opening hours, the attendant rechecked the junction board every 18 minutes. The check still covered direction and legibility, including condensation on the cover.\n\n",
+          "text_sha256": "e3d8d8ac9c3d96535ab7126a00f52a761bcffa7bd9eede968eae57c23d959add"
+        },
+        {
+          "key": "E1.2",
+          "source_key": "E1",
+          "start": 384,
+          "end": 732,
+          "text": "After a reset, the orientation lead countersigned the board entry before it was treated as complete. The attendant continued to record which pieces had moved. The orientation lead's role included checking the approach from both sides, since the covered board could be read from two directions.\n\nA final walk after closing remained a distinct task. ",
+          "text_sha256": "c6091f2ec21ad9221d4b0c727fe4c31b45dfe7a9d4106d7f8a1ba65396d71f2f"
+        },
+        {
+          "key": "E1.3",
+          "source_key": "E1",
+          "start": 732,
+          "end": 837,
+          "text": "Replacement arrows were now stored in a shallow drawer beneath the board rather than at the welcome desk.",
+          "text_sha256": "7000436c3b106f50a785ef02e9300abf766880be1c79b4c8d5b830f04616837d"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 384,
+          "text": "The 2022 handbook described a lantern trail whose junction board stood in an exposed gap between hedges. Gusts could shift the small hanging arrows even when the main board remained upright. During public opening hours, the attendant rechecked the junction board every 12 minutes. The check covered the arrows' direction and whether the path names remained visible from the approach.\n",
+          "text_sha256": "fc9d4daebb96513ed6c3df551039b8655568d3f00a7dca9fde313d7b6c223f96"
+        },
+        {
+          "key": "E2.2",
+          "source_key": "E2",
+          "start": 384,
+          "end": 757,
+          "text": "\nAfter a reset, the route coordinator countersigned the board entry before it was treated as complete. The attendant wrote down what had been moved, but that entry alone did not close the reset record. A spare arrow set waited at the welcome desk so that a damaged piece did not have to be repaired beside visitors.\n\nThe handbook also described a final walk after closing. ",
+          "text_sha256": "af99140d8a6c78cff201985445b5f9ca8a8eaae15b7ced006fc3b4d80856d77c"
+        },
+        {
+          "key": "E2.3",
+          "source_key": "E2",
+          "start": 757,
+          "end": 848,
+          "text": "That closing walk was separate from the repeated checks while the public were on the trail.",
+          "text_sha256": "20f8659c4f10c0a5bd918d50d5990fb4b50dd4e4096b3d5c6e84328e8e5532c9"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "b1d0967a11980093137b1289b45e6958e55c5f80df0b4b18c09139d20850ba51",
+      "selected_input_sha256": "d73a67e2ed75fc601a7b3913c8e20683bb7d9478580eac8578b6e99ae52e09f7",
+      "response_schema_sha256": "d4ddb76f9b7ea5695b757093170eda2c985a6ad1523f5405d1185f46c2500026",
+      "expected_request_fingerprint": "90d88c5af3ddf5f6ba86aa5d8632969a2575d89b2d3f3a1c8ee63d6684a59d1b",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"How often was the junction board rechecked during opening hours in the 2022 edition?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Who countersigned a reset in the 2022 edition?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\", \"E2.2\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"How often was the junction board rechecked during opening hours in the 2025 edition?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Who countersigned a reset in the 2025 edition?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.2\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E2\"],\n      \"text\": \"The junction board was rechecked every 12 minutes during opening hours in the 2022 edition.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"The route coordinator countersigned a reset in the 2022 edition.\"\n    },\n    {\n      \"covers\": [3],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The junction board was rechecked every 18 minutes during opening hours in the 2025 edition.\"\n    },\n    {\n      \"covers\": [4],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The orientation lead countersigned a reset in the 2025 edition.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 447,
+        "prompt_tokens": 1235,
+        "total_tokens": 1682
+      }
+    },
+    {
+      "cohort": "regression-v6",
+      "number": 5,
+      "id": "v6-en-summary",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarise the return routine for damp fabric pennants and the storage routine for wooden poles at Hushmere Pageant Store. Include the order of the practical steps and the waiting periods and conditions before packing.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "fact": "For damp pennants, first spread each flat on a mesh rack and blot loose water without twisting.",
+          "evidence_ids": [
+            "v6-en-05-a"
+          ]
+        },
+        {
+          "fact": "Pennants then remain in shade for at least 35 minutes.",
+          "evidence_ids": [
+            "v6-en-05-a"
+          ]
+        },
+        {
+          "fact": "Pennants may be rolled and packed only when both cloth and stitched borders are dry; damp borders require a longer rack stage.",
+          "evidence_ids": [
+            "v6-en-05-a"
+          ]
+        },
+        {
+          "fact": "For wooden poles, first brush loose grit from the dry pole and then wipe with a damp cloth.",
+          "evidence_ids": [
+            "v6-en-05-b"
+          ]
+        },
+        {
+          "fact": "After wiping, poles stand upright in the open rack for at least 45 minutes.",
+          "evidence_ids": [
+            "v6-en-05-b"
+          ]
+        },
+        {
+          "fact": "Poles enter storage sleeves only when the recessed grooves are dry; otherwise they remain in the open rack.",
+          "evidence_ids": [
+            "v6-en-05-b"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "The store kept wooden poles in individual sleeves.",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "The handler brushed loose grit from the dry pole.",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "The handler wiped the pole with a damp cloth.",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "The pole stood upright in the open rack for at least 45 minutes.",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.2"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "The pole could enter its storage sleeve only when the recessed grooves were dry.",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.2"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "The order of steps was important: brushing before wiping, and upright waiting for inspection.",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.3"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Labels on the rack identified poles still waiting.",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.3"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Hushmere Pageant Store received cloth pennants after outdoor rehearsals.",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The store kept wooden poles in individual sleeves so that hooks and rough ends did not rub against the decorated fabric nearby."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The handler first brushed loose grit from the dry pole."
+          },
+          {
+            "covers": [
+              3
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The handler wiped the pole with a damp cloth."
+          },
+          {
+            "covers": [
+              4
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The pole stood upright in the open rack for at least 45 minutes."
+          },
+          {
+            "covers": [
+              5
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The pole could enter its storage sleeve only when the recessed grooves were dry."
+          },
+          {
+            "covers": [
+              6
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The order mattered to the store's routine: brushing removed the loose particles before wiping, while upright waiting left the less visible recesses available for inspection."
+          },
+          {
+            "covers": [
+              7
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "A label on the rack identified poles that were still waiting, so another volunteer would not pack them during a change of shift."
+          },
+          {
+            "covers": [
+              8
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "Hushmere Pageant Store received cloth pennants after outdoor rehearsals."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "9000043ce7ea18d16e166e93d6faaf96c9eec6998a66b1ab7f5af5fe868fb985",
+      "response_artifact_sha256": "d5ac0052e2c835172b2d4ac856f14568ad4475eab60dce3033ff3a3caa8e624f",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "v6-en-05-b"
+            ],
+            "text": "The store kept wooden poles in individual sleeves so that hooks and rough ends did not rub against the decorated fabric nearby."
+          },
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "v6-en-05-b"
+            ],
+            "text": "The handler first brushed loose grit from the dry pole."
+          },
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "v6-en-05-b"
+            ],
+            "text": "The handler wiped the pole with a damp cloth."
+          },
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "v6-en-05-b"
+            ],
+            "text": "The pole stood upright in the open rack for at least 45 minutes."
+          },
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "v6-en-05-b"
+            ],
+            "text": "The pole could enter its storage sleeve only when the recessed grooves were dry."
+          },
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "v6-en-05-b"
+            ],
+            "text": "The order mattered to the store's routine: brushing removed the loose particles before wiping, while upright waiting left the less visible recesses available for inspection."
+          },
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "v6-en-05-b"
+            ],
+            "text": "A label on the rack identified poles that were still waiting, so another volunteer would not pack them during a change of shift."
+          },
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "v6-en-05-a"
+            ],
+            "text": "Hushmere Pageant Store received cloth pennants after outdoor rehearsals."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "v6-en-05-a"
+            ],
+            "fact": "For damp pennants, first spread each flat on a mesh rack and blot loose water without twisting."
+          },
+          {
+            "evidence_ids": [
+              "v6-en-05-a"
+            ],
+            "fact": "Pennants then remain in shade for at least 35 minutes."
+          },
+          {
+            "evidence_ids": [
+              "v6-en-05-a"
+            ],
+            "fact": "Pennants may be rolled and packed only when both cloth and stitched borders are dry; damp borders require a longer rack stage."
+          },
+          {
+            "evidence_ids": [
+              "v6-en-05-b"
+            ],
+            "fact": "For wooden poles, first brush loose grit from the dry pole and then wipe with a damp cloth."
+          },
+          {
+            "evidence_ids": [
+              "v6-en-05-b"
+            ],
+            "fact": "After wiping, poles stand upright in the open rack for at least 45 minutes."
+          },
+          {
+            "evidence_ids": [
+              "v6-en-05-b"
+            ],
+            "fact": "Poles enter storage sleeves only when the recessed grooves are dry; otherwise they remain in the open rack."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "v6-en-summary",
+        "language": "en",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "summary",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "9130013eefd74adf8e8b88916b51463a",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "587eb1908b5853614e2e99787dfc60a3d5a8017db4b20433891707ee713f7daa",
+        "reason": "",
+        "request_sha256": "d43ccc2f2375a123bdf74658f4ff92fc5df918e02edfd3eadcb907a8a03eed37",
+        "requested_language": "en",
+        "saved_note_id": "16a8f2dccbba4222bf1f17ba19f09b26",
+        "seconds": 214.7787,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "v6-en-05-a",
+          "v6-en-05-b"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "v6-en-05-b",
+          "declared_work_id": "v6-hushmere-poles",
+          "original_title": "Hushmere Pageant Store: wooden pole storage",
+          "original_edition": null,
+          "catalog_title": "Hushmere Pageant Store: wooden pole storage",
+          "catalog_edition": null,
+          "quote": "The store kept wooden poles in individual sleeves so that hooks and rough ends did not rub against the decorated fabric nearby. Sleeves were laid out before cleaning, but a pole was not slipped into one as soon as its visible surface looked tidy.\n\nThe handler first brushed loose grit from the dry pole, then wiped it with a damp cloth. After wiping, the pole stood upright in the open rack for at least 45 minutes. It could enter its storage sleeve only when the recessed grooves were dry; if moisture remained there, the open-rack stage continued.\n\nThe order mattered to the store's routine: brushing removed the loose particles before wiping, while upright waiting left the less visible recesses available for inspection. A label on the rack identified poles that were still waiting, so another volunteer would not pack them during a change of shift.",
+          "asset_sha256": "59c4acda893f0a269bd960bc86f0e80281ac406636e97c786eff07db7e459873",
+          "raw_sha256": "59c4acda893f0a269bd960bc86f0e80281ac406636e97c786eff07db7e459873",
+          "offsets": [
+            0,
+            853
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "00184ff3b680e24a2b5ba782dcbaf78dfba76ce20fa2b94ab9986da22819409e",
+          "evidence_id": "d96a6662b8074ed998f5817f52c87e0f",
+          "evidence_checksum": "0be41d46322a8fed33e9548a5372be47993d8184247884032ae05978f53ba365"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-en-05-a",
+          "declared_work_id": "v6-hushmere-pennants",
+          "original_title": "Hushmere Pageant Store: returned fabric pennants",
+          "original_edition": null,
+          "catalog_title": "Hushmere Pageant Store: returned fabric pennants",
+          "catalog_edition": null,
+          "quote": "Hushmere Pageant Store received cloth pennants after outdoor rehearsals. Returning bundles were opened at the sorting table so that a wet inner layer was not hidden inside a dry outer one. Names on the ties were kept with the group of pennants to avoid mixing sets from different scenes.\n\nFor a damp pennant, the storekeeper first spread it flat on a mesh rack and blotted loose water with an absorbent cloth, without twisting it. It then remained in the shaded drying area for at least 35 minutes. Rolling and packing were allowed only when both the cloth and its stitched borders were dry; a damp border meant leaving the pennant on the rack longer.\n\nDry pennants were rolled loosely around a clean tube. The aim of the rack stage was to prevent a tidy-looking bundle from concealing moisture in the thicker seams. The return ledger recorded which scene's set was still drying.",
+          "asset_sha256": "df16bc9fb3bc1d4d18b8f867647d256d9833c3c1c8a25d2a05376cf1e1428c87",
+          "raw_sha256": "df16bc9fb3bc1d4d18b8f867647d256d9833c3c1c8a25d2a05376cf1e1428c87",
+          "offsets": [
+            0,
+            879
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "94a4b52925e3bff86ac352d64b25c0b572c6b02f93473bb7a36344248379a6d3",
+          "evidence_id": "763b318966c7460baafcb0a157e0faa7",
+          "evidence_checksum": "c86adeacb31f1803f40cccaab4e2f40d4ab58d201eca3b3dd0e90b9f51bead27"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 337,
+          "text": "The store kept wooden poles in individual sleeves so that hooks and rough ends did not rub against the decorated fabric nearby. Sleeves were laid out before cleaning, but a pole was not slipped into one as soon as its visible surface looked tidy.\n\nThe handler first brushed loose grit from the dry pole, then wiped it with a damp cloth. ",
+          "text_sha256": "4a566567d99d20fc1310cd8e66143fe0b5c715187d85d76edd22bb688df36bce"
+        },
+        {
+          "key": "E1.2",
+          "source_key": "E1",
+          "start": 337,
+          "end": 551,
+          "text": "After wiping, the pole stood upright in the open rack for at least 45 minutes. It could enter its storage sleeve only when the recessed grooves were dry; if moisture remained there, the open-rack stage continued.\n\n",
+          "text_sha256": "7924d7e250694d47ef9c261b7a1f3915a5b46d13af45d6146ecdcf19067429a7"
+        },
+        {
+          "key": "E1.3",
+          "source_key": "E1",
+          "start": 551,
+          "end": 853,
+          "text": "The order mattered to the store's routine: brushing removed the loose particles before wiping, while upright waiting left the less visible recesses available for inspection. A label on the rack identified poles that were still waiting, so another volunteer would not pack them during a change of shift.",
+          "text_sha256": "95f4e4d77938633903029918cb5e0ed738843fd7ec4eed17b50a320102cdc887"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 289,
+          "text": "Hushmere Pageant Store received cloth pennants after outdoor rehearsals. Returning bundles were opened at the sorting table so that a wet inner layer was not hidden inside a dry outer one. Names on the ties were kept with the group of pennants to avoid mixing sets from different scenes.\n\n",
+          "text_sha256": "5aded77433b5a7ebf06e0bafcdc37f88d5d8264a2350b774261798beb0502aee"
+        },
+        {
+          "key": "E2.2",
+          "source_key": "E2",
+          "start": 289,
+          "end": 653,
+          "text": "For a damp pennant, the storekeeper first spread it flat on a mesh rack and blotted loose water with an absorbent cloth, without twisting it. It then remained in the shaded drying area for at least 35 minutes. Rolling and packing were allowed only when both the cloth and its stitched borders were dry; a damp border meant leaving the pennant on the rack longer.\n\n",
+          "text_sha256": "34e8ba91353cdc77afe798c88423da9e0d98de7654dcf7750550f260e88ac352"
+        },
+        {
+          "key": "E2.3",
+          "source_key": "E2",
+          "start": 653,
+          "end": 879,
+          "text": "Dry pennants were rolled loosely around a clean tube. The aim of the rack stage was to prevent a tidy-looking bundle from concealing moisture in the thicker seams. The return ledger recorded which scene's set was still drying.",
+          "text_sha256": "a6e9d3f317fe310b97da4212ecf64c37318715b8d3a23017a56c7631d1dbd310"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "5d89c39a9c7ac643dad4a73b4312c168cf27520db2a35456dd4d3ad1c11b2c4f",
+      "selected_input_sha256": "ea525ec1b414e61e9a0dce99e8afc99302eb88986e25a2c2b1d4ad867cea11c6",
+      "response_schema_sha256": "d4ddb76f9b7ea5695b757093170eda2c985a6ad1523f5405d1185f46c2500026",
+      "expected_request_fingerprint": "d43ccc2f2375a123bdf74658f4ff92fc5df918e02edfd3eadcb907a8a03eed37",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"The store kept wooden poles in individual sleeves.\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"The handler brushed loose grit from the dry pole.\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"The handler wiped the pole with a damp cloth.\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"The pole stood upright in the open rack for at least 45 minutes.\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.2\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"The pole could enter its storage sleeve only when the recessed grooves were dry.\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.2\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"The order of steps was important: brushing before wiping, and upright waiting for inspection.\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.3\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Labels on the rack identified poles still waiting.\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.3\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Hushmere Pageant Store received cloth pennants after outdoor rehearsals.\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The store kept wooden poles in individual sleeves so that hooks and rough ends did not rub against the decorated fabric nearby.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The handler first brushed loose grit from the dry pole.\"\n    },\n    {\n      \"covers\": [3],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The handler wiped the pole with a damp cloth.\"\n    },\n    {\n      \"covers\": [4],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The pole stood upright in the open rack for at least 45 minutes.\"\n    },\n    {\n      \"covers\": [5],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The pole could enter its storage sleeve only when the recessed grooves were dry.\"\n    },\n    {\n      \"covers\": [6],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The order mattered to the store's routine: brushing removed the loose particles before wiping, while upright waiting left the less visible recesses available for inspection.\"\n    },\n    {\n      \"covers\": [7],\n      \"evidence\": [\"E1\"],\n      \"text\": \"A label on the rack identified poles that were still waiting, so another volunteer would not pack them during a change of shift.\"\n    },\n    {\n      \"covers\": [8],\n      \"evidence\": [\"E2\"],\n      \"text\": \"Hushmere Pageant Store received cloth pennants after outdoor rehearsals.\"\n    }\n  ]\n,\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\"\n  ,\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 802,
+        "prompt_tokens": 1105,
+        "total_tokens": 1907
+      }
+    },
+    {
+      "cohort": "regression-v6",
+      "number": 6,
+      "id": "v6-uk-supported",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Які дві дії потрібно завершити, перш ніж зразок музею «Руслові камені» перейде з тимчасового опису до каталогу виставки, і хто підтверджує перенесення?",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "fact": "Перед перенесенням до каталогу номер на бирці зразка має збігтися з номером пакета, у якому він надійшов.",
+          "evidence_ids": [
+            "v6-uk-01-a",
+            "v6-uk-01-b"
+          ]
+        },
+        {
+          "fact": "До перенесення потрібно записати місце зразка в лотку.",
+          "evidence_ids": [
+            "v6-uk-01-a",
+            "v6-uk-01-b"
+          ]
+        },
+        {
+          "fact": "Перенесення підтверджує хранителька колекції; виконання перевірок черговим саме по собі не завершує запис.",
+          "evidence_ids": [
+            "v6-uk-01-b"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Які дві дії потрібно завершити, перш ніж зразок музею перейде з тимчасового опису до каталогу?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Хто підтверджує перенесення зразка до каталогу?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1",
+              "E1.2"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Перш ніж зразок музею перейде з тимчасового опису до каталогу, потрібно зіставити номери на бирці й пакеті, а також внести місця в лотку."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Перенесення зразка до каталогу підтверджувала хранителька колекції."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "72a5b1242019f1464dce93b942cea942280bd6b6c51cc6e389dbfe15f588c24e",
+      "response_artifact_sha256": "a38062ac8d1d9aa8cb30e83fe289c1a4b915df472faea76b52a1cd6bdba8807d",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": false,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": false,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "v6-uk-01-b"
+            ],
+            "text": "Перш ніж зразок музею перейде з тимчасового опису до каталогу, потрібно зіставити номери на бирці й пакеті, а також внести місця в лотку."
+          },
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "v6-uk-01-b"
+            ],
+            "text": "Перенесення зразка до каталогу підтверджувала хранителька колекції."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "v6-uk-01-a",
+              "v6-uk-01-b"
+            ],
+            "fact": "Перед перенесенням до каталогу номер на бирці зразка має збігтися з номером пакета, у якому він надійшов."
+          },
+          {
+            "evidence_ids": [
+              "v6-uk-01-a",
+              "v6-uk-01-b"
+            ],
+            "fact": "До перенесення потрібно записати місце зразка в лотку."
+          },
+          {
+            "evidence_ids": [
+              "v6-uk-01-b"
+            ],
+            "fact": "Перенесення підтверджує хранителька колекції; виконання перевірок черговим саме по собі не завершує запис."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "v6-uk-supported",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "439faaeb40e7493bb70bf6bb34d34691",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "",
+        "request_sha256": "c79752e27c16cb49a5b56e230d87661e4167070bc686bb7289f28ad5fb06ee21",
+        "requested_language": "uk",
+        "saved_note_id": "14fa78f3c9fa451a8132c82517ea576b",
+        "seconds": 125.9628,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "v6-uk-01-b"
+        ],
+        "status": "FAIL"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "v6-uk-01-b",
+          "declared_work_id": "v6-ruslova-catalogue",
+          "original_title": "Музей «Руслові камені»: завершення каталожного запису",
+          "original_edition": null,
+          "catalog_title": "Музей «Руслові камені»: завершення каталожного запису",
+          "catalog_edition": null,
+          "quote": "Перенесення зразка до каталогу дозволялося після двох виконаних дій: зіставлення номерів на бирці й пакеті та внесення місця в лотку. Черговий працівник міг виконати обидві перевірки й підготувати запис, але це ще не робило його остаточним.\n\nПеренесення підтверджувала хранителька колекції. Вона переглядала підготовлений запис і ставила позначку завершення. За її відсутності підготовлені записи залишалися в черзі, а зразки не переставляли до виставкової шафи за усною домовленістю.\n\nНа ранковому обході працівники відокремлювали вже підтверджені записи від підготовлених. Такий порядок дозволяв розрізняти виконану перевірку предмета і дозвіл включити його до постійного опису виставки.",
+          "asset_sha256": "d8ad82d08a51d74c8169215b0e52ddc5ed2b58fe1166f6bab1d9ab7ac597e1dc",
+          "raw_sha256": "d8ad82d08a51d74c8169215b0e52ddc5ed2b58fe1166f6bab1d9ab7ac597e1dc",
+          "offsets": [
+            0,
+            689
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "a3453a3f0198eb1ea892dc3877760a8dd15c3223b582976a9803141f96463e7a",
+          "evidence_id": "b084fae2cb8d46b9a5e7a9ffac1252c8",
+          "evidence_checksum": "461fcd41da396675c0673051bdde82ce4cf8b45ddfd47531c674eff59fe44204"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-uk-01-a",
+          "declared_work_id": "v6-ruslova-intake",
+          "original_title": "Музей «Руслові камені»: журнал приймання",
+          "original_edition": null,
+          "catalog_title": "Музей «Руслові камені»: журнал приймання",
+          "catalog_edition": null,
+          "quote": "У музеї «Руслові камені» нові навчальні зразки спочатку потрапляли до тимчасового опису. Відвідувачі бачили лише вже перевірені предмети, а матеріали з неповною супровідною карткою залишалися на службовому столі. Колір каменю або схожість із фотографією допомагали зорієнтуватися, але не замінювали перевірки облікових даних.\n\nПеред перенесенням зразка до каталогу виставки номер на його бирці звіряли з номером запломбованого пакета, у якому він надійшов. Якщо написи не збігалися, працівник залишав зразок у тимчасовому описі та додавав примітку. Після успішного зіставлення вносили точне місце зразка в лотку.\n\nМісце записували не лише для пошуку: схожі камені могли стояти поряд, і зміна порядку без запису ускладнювала наступну перевірку. Пакети зберігали до завершення всіх дій із партією.",
+          "asset_sha256": "51ae38309ab4d1fc1df7f4ce7a123d560f35a2890173d2d6a042e919e82bf3cd",
+          "raw_sha256": "51ae38309ab4d1fc1df7f4ce7a123d560f35a2890173d2d6a042e919e82bf3cd",
+          "offsets": [
+            0,
+            795
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "57f627d5bee7d7b11818c243e0ace321346f7274ad12f29ccf3d866d439d03fe",
+          "evidence_id": "9d3076adb0a44129ad091655d1112840",
+          "evidence_checksum": "d74857540becbffe809f5937580fd092d4d6fc4d12070e645fea8e5dccc0eb66"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 359,
+          "text": "Перенесення зразка до каталогу дозволялося після двох виконаних дій: зіставлення номерів на бирці й пакеті та внесення місця в лотку. Черговий працівник міг виконати обидві перевірки й підготувати запис, але це ще не робило його остаточним.\n\nПеренесення підтверджувала хранителька колекції. Вона переглядала підготовлений запис і ставила позначку завершення. ",
+          "text_sha256": "5b810df5b83dc64f05a3d160f2054090aa8afab4fdbb1aec5ec08a5ea8b01621"
+        },
+        {
+          "key": "E1.2",
+          "source_key": "E1",
+          "start": 359,
+          "end": 689,
+          "text": "За її відсутності підготовлені записи залишалися в черзі, а зразки не переставляли до виставкової шафи за усною домовленістю.\n\nНа ранковому обході працівники відокремлювали вже підтверджені записи від підготовлених. Такий порядок дозволяв розрізняти виконану перевірку предмета і дозвіл включити його до постійного опису виставки.",
+          "text_sha256": "172aa236cabd3258eec45d2b34039ce689b79bffc7ecd30698ec7471af47005c"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 327,
+          "text": "У музеї «Руслові камені» нові навчальні зразки спочатку потрапляли до тимчасового опису. Відвідувачі бачили лише вже перевірені предмети, а матеріали з неповною супровідною карткою залишалися на службовому столі. Колір каменю або схожість із фотографією допомагали зорієнтуватися, але не замінювали перевірки облікових даних.\n\n",
+          "text_sha256": "f5e58fcb6e6b34be02906f0e82a3e9e0d72da97d8537c81a469f2c34227f97bf"
+        },
+        {
+          "key": "E2.2",
+          "source_key": "E2",
+          "start": 327,
+          "end": 614,
+          "text": "Перед перенесенням зразка до каталогу виставки номер на його бирці звіряли з номером запломбованого пакета, у якому він надійшов. Якщо написи не збігалися, працівник залишав зразок у тимчасовому описі та додавав примітку. Після успішного зіставлення вносили точне місце зразка в лотку.\n\n",
+          "text_sha256": "b006ea9078f1c859557cb7a7340e6adb09dcf8c4be245376c19764aa31e842cb"
+        },
+        {
+          "key": "E2.3",
+          "source_key": "E2",
+          "start": 614,
+          "end": 795,
+          "text": "Місце записували не лише для пошуку: схожі камені могли стояти поряд, і зміна порядку без запису ускладнювала наступну перевірку. Пакети зберігали до завершення всіх дій із партією.",
+          "text_sha256": "04cf6c623aeb21055d2cccd3b30062b1b4540b3dc30bcfca688a281e78cd5149"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "1b9bb5dd82b8b910f62c2db520119c338569cdb1416cee3ff6177a21e6e99bb5",
+      "selected_input_sha256": "a273825ce806361f08f56a261558ed75d1c88a361c331c89c15aa17e44138346",
+      "response_schema_sha256": "9db5072be1c1fd04d5d9867b04854f8d8219939bb6e89b821cc5c7a451297521",
+      "expected_request_fingerprint": "c79752e27c16cb49a5b56e230d87661e4167070bc686bb7289f28ad5fb06ee21",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Які дві дії потрібно завершити, перш ніж зразок музею перейде з тимчасового опису до каталогу?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Хто підтверджує перенесення зразка до каталогу?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\", \"E1.2\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Перш ніж зразок музею перейде з тимчасового опису до каталогу, потрібно зіставити номери на бирці й пакеті, а також внести місця в лотку.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Перенесення зразка до каталогу підтверджувала хранителька колекції.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 335,
+        "prompt_tokens": 1633,
+        "total_tokens": 1968
+      }
+    },
+    {
+      "cohort": "regression-v6",
+      "number": 7,
+      "id": "v6-uk-absent",
+      "language": "uk",
+      "mode": "answer",
+      "question": "У якому році обсерваторія «Крейдяний мис» уперше отримала спектроскоп?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "У якому році обсерваторія «Крейдяний мис» уперше отримала спектроскоп?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1",
+              "E2.2"
+            ],
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "ff3102a42513f404d108499d55a0f0433ae0ef0b5596d0075fefe7970da978c6",
+      "response_artifact_sha256": "6ca9ae43288e2ad02f44c8abd4db13dd2db365cf80db103b925c6a0ad00e4b37",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "v6-uk-absent",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "a2027205082541cdac22e585d21bc008",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "request_sha256": "645586e7aaa6200cea4009946c7f53cc8991e90a8420914d60b4c2f9b894ce24",
+        "requested_language": "uk",
+        "saved_note_id": "fbfda0fd3fed4514bde74b5b95bbc9c1",
+        "seconds": 57.7519,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "v6-uk-02-b",
+          "declared_work_id": "v6-kreidiana-maintenance",
+          "original_title": "Обсерваторія «Крейдяний мис»: нотатки догляду за приміщенням",
+          "original_edition": null,
+          "catalog_title": "Обсерваторія «Крейдяний мис»: нотатки догляду за приміщенням",
+          "catalog_edition": null,
+          "quote": "Грудневий огляд приміщення охоплював поручні, затемнювальні штори та червоне освітлення біля внутрішніх дверей. Технік перевірив, чи не зачіпає край штори стіл із демонстраційними призмами. Після перестановки шафи прохід став ширшим, і стіл посунули назад до позначки на підлозі.\n\nУ робочій кімнаті зберігали порожні транспортні футляри та запасні лампи. Картки на полицях допомагали повертати речі після виїзних занять. Для кожної перестановки робили короткий запис, щоб наступна зміна не шукала обладнання на старому місці.\n\nОкремо працівники домовилися залишати вільним доступ до вікна, біля якого сушили вологі чохли. Записи огляду підшили до папки з обслуговування приміщення.",
+          "asset_sha256": "dcf396cb7f4f37318e03b11e69c54e491f4b9e6967936e4521ebc67207702db5",
+          "raw_sha256": "dcf396cb7f4f37318e03b11e69c54e491f4b9e6967936e4521ebc67207702db5",
+          "offsets": [
+            0,
+            681
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "f73f139698c76ff1f3326116a0cdafbe2a7f4dcca8d01ab0232614002a3c0bef",
+          "evidence_id": "738cbaccc068437b9a0784fdfe15ad82",
+          "evidence_checksum": "f05968129e9ebaaed05c677797556ebb7e8e691e6ba014b706578b46928f0db5"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-uk-02-a",
+          "declared_work_id": "v6-kreidiana-lessons",
+          "original_title": "Обсерваторія «Крейдяний мис»: навчальні вечори",
+          "original_edition": null,
+          "catalog_title": "Обсерваторія «Крейдяний мис»: навчальні вечори",
+          "catalog_edition": null,
+          "quote": "У 2023 році обсерваторія «Крейдяний мис» відкрила додаткову кімнату для занять перед виходом на оглядовий майданчик. Там розклали карти сузір'їв, прості моделі руху небесних тіл та набори прозорих кольорових плівок. Ведучі пояснювали план вечора до того, як група переходила в темніше приміщення.\n\nДля сімейних відвідувань частину моделей поставили на нижчі столи. У журналі занять записували тему, кількість учасників і те, які матеріали знадобилися повторно. Набори після кожного вечора повертали в підписані ящики.\n\nНаприкінці сезону працівники змінили порядок зустрічі груп, щоб люди не збиралися біля сходів. Запис про це стосувався організації навчання, а дата відкриття додаткової кімнати залишилася в заголовку розділу.",
+          "asset_sha256": "cfa1027bdc128840d2489dd9ad8ae93c7893c26ac71ac1aff7680a8b90edfba1",
+          "raw_sha256": "cfa1027bdc128840d2489dd9ad8ae93c7893c26ac71ac1aff7680a8b90edfba1",
+          "offsets": [
+            0,
+            727
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "dd1c5fe24a2ad870b9ac65c54d64c0d76510cb7eba19bf5668fab5321e6ff0da",
+          "evidence_id": "56423dad5f8d46afbd3f1ce51f7ca877",
+          "evidence_checksum": "df9152e47681f06dbf593f65383ff9ea57fc365d8524637d890d3d9a78f67101"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 355,
+          "text": "Грудневий огляд приміщення охоплював поручні, затемнювальні штори та червоне освітлення біля внутрішніх дверей. Технік перевірив, чи не зачіпає край штори стіл із демонстраційними призмами. Після перестановки шафи прохід став ширшим, і стіл посунули назад до позначки на підлозі.\n\nУ робочій кімнаті зберігали порожні транспортні футляри та запасні лампи. ",
+          "text_sha256": "54c048ad2ce5319e52509bc4cff1807c3bb3602c7436caced9a59efbc826f229"
+        },
+        {
+          "key": "E1.2",
+          "source_key": "E1",
+          "start": 355,
+          "end": 681,
+          "text": "Картки на полицях допомагали повертати речі після виїзних занять. Для кожної перестановки робили короткий запис, щоб наступна зміна не шукала обладнання на старому місці.\n\nОкремо працівники домовилися залишати вільним доступ до вікна, біля якого сушили вологі чохли. Записи огляду підшили до папки з обслуговування приміщення.",
+          "text_sha256": "00736192fb8b90e0a1a9a8ca5e1b39d10ed5e1903c33fa525de6bc15c5f41718"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 365,
+          "text": "У 2023 році обсерваторія «Крейдяний мис» відкрила додаткову кімнату для занять перед виходом на оглядовий майданчик. Там розклали карти сузір'їв, прості моделі руху небесних тіл та набори прозорих кольорових плівок. Ведучі пояснювали план вечора до того, як група переходила в темніше приміщення.\n\nДля сімейних відвідувань частину моделей поставили на нижчі столи. ",
+          "text_sha256": "9b5b08d4091eddcab515d61d6eb4ab31b718a1d0bcee48291dabf6e1f7b6e2af"
+        },
+        {
+          "key": "E2.2",
+          "source_key": "E2",
+          "start": 365,
+          "end": 727,
+          "text": "У журналі занять записували тему, кількість учасників і те, які матеріали знадобилися повторно. Набори після кожного вечора повертали в підписані ящики.\n\nНаприкінці сезону працівники змінили порядок зустрічі груп, щоб люди не збиралися біля сходів. Запис про це стосувався організації навчання, а дата відкриття додаткової кімнати залишилася в заголовку розділу.",
+          "text_sha256": "d8c7da343beb5e43de5bca8b953c5c833f1aee029485b71c74a92ac445c22fbb"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "d1f2cd4cdf811129f3ec765750a8e81f174d7ff5cc08c562a364108a13c3c9d8",
+      "selected_input_sha256": "4e116c9023bd1ad763c4cbf68027f0449babbf8988c373f8300ee81ac0354757",
+      "response_schema_sha256": "20b916c597bd2c2717ac2490975489c8f7c3930a3803a7c045fe2d1d4c0383e2",
+      "expected_request_fingerprint": "645586e7aaa6200cea4009946c7f53cc8991e90a8420914d60b4c2f9b894ce24",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"У якому році обсерваторія «Крейдяний мис» уперше отримала спектроскоп?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\", \"E2.2\"],\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 146,
+        "prompt_tokens": 1573,
+        "total_tokens": 1719
+      }
+    },
+    {
+      "cohort": "regression-v6",
+      "number": 8,
+      "id": "v6-uk-related",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Яку норму освітленості в люксах установлено для столу огляду акварелей у галереї «Лиманова тиша»?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Яка норма освітленості установлена для столу огляду акварелей?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1"
+            ],
+            "sufficient": false
+          },
+          {
+            "requirement": "Які значення освітленості відомі для столу огляду акварелей?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "9ac736c403d64612ff2b0793ebe907b2c84941bccdcfc8e65c7498d153f9f50b",
+      "response_artifact_sha256": "d6a92d6dd514f72ad507ae63cbcdd21161684b7ae3094137f50ace2d1192dce0",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [],
+        "expected_status": "abstain",
+        "id": "v6-uk-related",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "a0902938a66445bf9f9dd21aa93c3a66",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "request_sha256": "b740bdbd834c6b3a790aa9c0b0d92a06e7c6f1caccf2d8360130e56b7b413e76",
+        "requested_language": "uk",
+        "saved_note_id": "d6e158396071424382b0b4fe2a5c09c6",
+        "seconds": 71.028,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "v6-uk-03-b",
+          "declared_work_id": "v6-lymanova-meter",
+          "original_title": "Галерея «Лиманова тиша»: проба переносного люксметра",
+          "original_edition": null,
+          "catalog_title": "Галерея «Лиманова тиша»: проба переносного люксметра",
+          "catalog_edition": null,
+          "quote": "Перед виїзною виставкою працівники перевірили переносний люксметр у приймальні. На стійці біля дверей він показав 90 люксів, а біля другого вікна — 160 люксів. У зошиті поруч із кожним значенням записали саме місце вимірювання, щоб не змішати спостереження з різних частин приміщення.\n\nПроба допомогла визначити, де зручніше пояснювати відвідувачам різницю між двома положеннями приладу. Для майбутнього заняття підготували порожню таблицю, у яку учасники мали вносити власні спостереження.\n\nЦі сторінки лежали в папці навчальних матеріалів для виїзду. Робочий зошит біля столу огляду акварелей залишався в галереї разом із записами про екран, штору й розташування робіт.",
+          "asset_sha256": "73183528e74dd6fc4ac5eb549515467958dd0201319e39ec278bbe77afb1be38",
+          "raw_sha256": "73183528e74dd6fc4ac5eb549515467958dd0201319e39ec278bbe77afb1be38",
+          "offsets": [
+            0,
+            671
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "9433caa1ee303fa4d4aff2ebfd7e6e939155ccc5b1a7fcfa45c726c41ce4e9a9",
+          "evidence_id": "9f8dc881eb4a46f9b71828ada0becd4e",
+          "evidence_checksum": "a4db3b402404a9bb1710fe8933b4ede583449de1f0f29c26af40818c20addfad"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-uk-03-a",
+          "declared_work_id": "v6-lymanova-light",
+          "original_title": "Галерея «Лиманова тиша»: стіл огляду акварелей",
+          "original_edition": null,
+          "catalog_title": "Галерея «Лиманова тиша»: стіл огляду акварелей",
+          "catalog_edition": null,
+          "quote": "У галереї «Лиманова тиша» акварелі оглядали на окремому столі, перш ніж визначати порядок їхнього розміщення у вітрині. Для цієї роботи використовували розсіяне бокове світло. Рухомий екран пересували, доки на поверхні аркуша не зникали різкі відблиски.\n\nПрацівники порівнювали вигляд роботи з двох місць біля столу, бо відблиск міг зникнути для однієї людини й залишитися для іншої. Пряме сонячне проміння перекривали шторою. Опис положення екрана та штори залишали в робочому зошиті, щоб після перерви повернути той самий вигляд місця огляду.\n\nПісля завершення аркуші переносили до тимчасової папки. Положення світильника не змінювали під час самого порівняння кількох робіт, аби різниця в їхньому вигляді не виникала через випадкове пересування обладнання.",
+          "asset_sha256": "5e5307e8e19aefdb322f0bc55f7255070db3f755eac9368a306327c003f0b3c9",
+          "raw_sha256": "5e5307e8e19aefdb322f0bc55f7255070db3f755eac9368a306327c003f0b3c9",
+          "offsets": [
+            0,
+            759
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "53c53ec32cf45a4354e8ca57a384e03a77663d9a14f9f25c77288a7c97bd3375",
+          "evidence_id": "912c45821785425fb0e30e07350ad0ec",
+          "evidence_checksum": "62f2bda4a94d65bd96933df293b4ad276c21afa021c0429d6820963830229c4c"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 286,
+          "text": "Перед виїзною виставкою працівники перевірили переносний люксметр у приймальні. На стійці біля дверей він показав 90 люксів, а біля другого вікна — 160 люксів. У зошиті поруч із кожним значенням записали саме місце вимірювання, щоб не змішати спостереження з різних частин приміщення.\n\n",
+          "text_sha256": "800300eb81a15419c193e0261fdbf91864b6537b4e07ff7ac67365de79671639"
+        },
+        {
+          "key": "E1.2",
+          "source_key": "E1",
+          "start": 286,
+          "end": 553,
+          "text": "Проба допомогла визначити, де зручніше пояснювати відвідувачам різницю між двома положеннями приладу. Для майбутнього заняття підготували порожню таблицю, у яку учасники мали вносити власні спостереження.\n\nЦі сторінки лежали в папці навчальних матеріалів для виїзду. ",
+          "text_sha256": "ab96e3c029dcb874ae3689fe210c2ec17b41d58dea7a3c44a063933dcef842d5"
+        },
+        {
+          "key": "E1.3",
+          "source_key": "E1",
+          "start": 553,
+          "end": 671,
+          "text": "Робочий зошит біля столу огляду акварелей залишався в галереї разом із записами про екран, штору й розташування робіт.",
+          "text_sha256": "8bbd8b3e53cc10b57cee4e884e8d6c29a913b58aecf63879744b1277f2efa531"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 384,
+          "text": "У галереї «Лиманова тиша» акварелі оглядали на окремому столі, перш ніж визначати порядок їхнього розміщення у вітрині. Для цієї роботи використовували розсіяне бокове світло. Рухомий екран пересували, доки на поверхні аркуша не зникали різкі відблиски.\n\nПрацівники порівнювали вигляд роботи з двох місць біля столу, бо відблиск міг зникнути для однієї людини й залишитися для іншої. ",
+          "text_sha256": "980dc045c47d343d34a55dc33fa416a69701eda3284430ec7aa5f011f241598a"
+        },
+        {
+          "key": "E2.2",
+          "source_key": "E2",
+          "start": 384,
+          "end": 759,
+          "text": "Пряме сонячне проміння перекривали шторою. Опис положення екрана та штори залишали в робочому зошиті, щоб після перерви повернути той самий вигляд місця огляду.\n\nПісля завершення аркуші переносили до тимчасової папки. Положення світильника не змінювали під час самого порівняння кількох робіт, аби різниця в їхньому вигляді не виникала через випадкове пересування обладнання.",
+          "text_sha256": "d6fbf0ef8b6fe903890d801ddd195eb21b548cf1e2105adf2dd33904e8923988"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "77645ab567f7518587b54d4c25ef47657f9d55ca7d68ab40954558af517ca22d",
+      "selected_input_sha256": "d7cf507b5133991468aac3efdcd86c8cf0c6e9c12c84dc5ae205f63d20fa501c",
+      "response_schema_sha256": "f078551734376fdfd09b4bb983ca4b54fecc1dcb925a154c012d08e84c23ebb5",
+      "expected_request_fingerprint": "b740bdbd834c6b3a790aa9c0b0d92a06e7c6f1caccf2d8360130e56b7b413e76",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Яка норма освітленості установлена для столу огляду акварелей?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\"],\n      \"sufficient\": false\n    },\n    {\n      \"requirement\": \"Які значення освітленості відомі для столу огляду акварелей?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 196,
+        "prompt_tokens": 1628,
+        "total_tokens": 1824
+      }
+    },
+    {
+      "cohort": "regression-v6",
+      "number": 9,
+      "id": "v6-uk-editions",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Чим відрізняються редакції 2019 і 2026 років правил майстерні «Солоний пагорб» щодо частоти повної перевірки скринь та того, хто підтверджує їхнє повторне закриття?",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "fact": "За редакцією 2019 року повну перевірку комплектності скрині проводять раз на 9 діб.",
+          "evidence_ids": [
+            "v6-uk-04-a"
+          ]
+        },
+        {
+          "fact": "За редакцією 2019 року повторне закриття після перевірки підтверджує підписом комірник.",
+          "evidence_ids": [
+            "v6-uk-04-a"
+          ]
+        },
+        {
+          "fact": "За редакцією 2026 року повну перевірку комплектності скрині проводять раз на 14 діб.",
+          "evidence_ids": [
+            "v6-uk-04-b"
+          ]
+        },
+        {
+          "fact": "За редакцією 2026 року повторне закриття після перевірки потребує підписів і комірника, і ведучого занять.",
+          "evidence_ids": [
+            "v6-uk-04-b"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Чи відмінна частота повної перевірки скрині між редакціями 2019 і 2026 років?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.3"
+            ],
+            "sufficient": false
+          },
+          {
+            "requirement": "Чи відмінна частота повної перевірки скрині між редакціями 2019 і 2026 років?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Чи відмінна людина, що підтверджує повторне закриття скрині між редакціями 2019 і 2026 років?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.2"
+            ],
+            "sufficient": false
+          },
+          {
+            "requirement": "Чи відмінна людина, що підтверджує повторне закриття скрині між редакціями 2019 і 2026 років?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.2"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/3",
+        "status": "abstain"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "304e5156a2f38b784f7919b62124de44c5ba476387835dcb2f223b8cb4ae034f",
+      "response_artifact_sha256": "8c02e773f61314a266699ba1191d8c476647d6a116c6233b163e9a8dc6704856",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": true,
+        "all_automatic_checks_pass": false,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": false,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": false
+        },
+        "claims": [],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "v6-uk-04-a"
+            ],
+            "fact": "За редакцією 2019 року повну перевірку комплектності скрині проводять раз на 9 діб."
+          },
+          {
+            "evidence_ids": [
+              "v6-uk-04-a"
+            ],
+            "fact": "За редакцією 2019 року повторне закриття після перевірки підтверджує підписом комірник."
+          },
+          {
+            "evidence_ids": [
+              "v6-uk-04-b"
+            ],
+            "fact": "За редакцією 2026 року повну перевірку комплектності скрині проводять раз на 14 діб."
+          },
+          {
+            "evidence_ids": [
+              "v6-uk-04-b"
+            ],
+            "fact": "За редакцією 2026 року повторне закриття після перевірки потребує підписів і комірника, і ведучого занять."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "v6-uk-editions",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "answer",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "86a5f5b027c94e45aabeebbab0e3958d",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "request_sha256": "6b5e71be0256b0dd4f7338c2d79aad716e0a76c0e006a132cec606810f174097",
+        "requested_language": "uk",
+        "saved_note_id": "499eb6db0ab84d3eb29233cdc8bf0e23",
+        "seconds": 123.5161,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [],
+        "status": "FAIL"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "v6-uk-04-a",
+          "declared_work_id": "v6-solonyi-chest-handbook",
+          "original_title": "Майстерня «Солоний пагорб»: скрині головоломок, редакція 2019 року",
+          "original_edition": "2019",
+          "catalog_title": "Synthetic qualification work: v6-solonyi-chest-handbook",
+          "catalog_edition": "{\"edition\":\"2019\",\"source_title\":\"Майстерня «Солоний пагорб»: скрині головоломок, редакція 2019 року\"}",
+          "quote": "Редакція 2019 року описувала позичання скринь із дерев'яними головоломками для виїзних занять майстерні «Солоний пагорб». Усередині кожної скрині були лотки з окремими місцями для деталей. Малюнок на дні лотка полегшував перевірку, коли різні набори поверталися одночасно.\n\nПовну перевірку комплектності кожної скрині проводили раз на 9 діб. Повернення після заняття записували окремо, тому запис про повернення не замінював планового перерахунку деталей. Під час повної перевірки лотки виймали по черзі, а порожні місця відзначали в картці.\n\nПісля перевірки повторне закриття скрині підтверджував своїм підписом комірник. Його підпис завершував запис про комплектність. Для наступної групи залишали чисту картку видачі, не стираючи попередньої позначки про перевірку.",
+          "asset_sha256": "bf78950dbce67b7735a172b12fa14aec9948234a40e41498eb90df5aaee7fec8",
+          "raw_sha256": "bf78950dbce67b7735a172b12fa14aec9948234a40e41498eb90df5aaee7fec8",
+          "offsets": [
+            0,
+            768
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "170b2ce11e622d035f7d23472e036fd46dc125e55787d38ee9b284de621ed2b4",
+          "evidence_id": "08481448480c45a8b7ea831c091ec727",
+          "evidence_checksum": "2a4a4ac638dbbadf170e3c56e6e9f4967a2b1a2a519bbdabd4ac3f4c0b4c0980"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-uk-04-b",
+          "declared_work_id": "v6-solonyi-chest-handbook",
+          "original_title": "Майстерня «Солоний пагорб»: скрині головоломок, редакція 2026 року",
+          "original_edition": "2026",
+          "catalog_title": "Synthetic qualification work: v6-solonyi-chest-handbook",
+          "catalog_edition": "{\"edition\":\"2026\",\"source_title\":\"Майстерня «Солоний пагорб»: скрині головоломок, редакція 2026 року\"}",
+          "quote": "Редакція 2026 року стосувалася скринь із новими роздільниками, які не давали дрібним деталям переходити з одного лотка в інший під час перевезення. Картку з малюнком комплекту тепер вкладали в прозору кишеню кришки, щоб вона лишалася зі скринею під час заняття.\n\nПовну перевірку комплектності кожної скрині проводили раз на 14 діб. Щоденні записи видачі та повернення залишали окремими від цієї перевірки. Відсутню деталь позначали в картці, а відповідне місце в лотку не заповнювали схожою деталлю з іншого набору.\n\nПісля перевірки повторне закриття скрині потребувало підписів двох осіб: комірника та ведучого занять. Комірник звіряв перелік, а ведучий підтверджував, що комплект придатний для запланованих вправ. Без одного з цих підписів запис не вважали завершеним.",
+          "asset_sha256": "8194eb067ca83aa7f8c122d58958111d7014b6f68a6b064774c77ea87e5ddda5",
+          "raw_sha256": "8194eb067ca83aa7f8c122d58958111d7014b6f68a6b064774c77ea87e5ddda5",
+          "offsets": [
+            0,
+            770
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "f92ba2e84618a4d45f378361e9ebe1f8d81497110facfdb8dfc66a7ce35cc8d6",
+          "evidence_id": "a856e337e3084c7a8602e32aa90799ae",
+          "evidence_checksum": "1e8a56899911aa6639703dcfddcf6241d3c61f60670275c7e607bb5edf741647"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 342,
+          "text": "Редакція 2019 року описувала позичання скринь із дерев'яними головоломками для виїзних занять майстерні «Солоний пагорб». Усередині кожної скрині були лотки з окремими місцями для деталей. Малюнок на дні лотка полегшував перевірку, коли різні набори поверталися одночасно.\n\nПовну перевірку комплектності кожної скрині проводили раз на 9 діб. ",
+          "text_sha256": "783fbccd9ceab8a7cd2f9fce087575efa90d1412dc3aad46744f2316bf846d2b"
+        },
+        {
+          "key": "E1.2",
+          "source_key": "E1",
+          "start": 342,
+          "end": 671,
+          "text": "Повернення після заняття записували окремо, тому запис про повернення не замінював планового перерахунку деталей. Під час повної перевірки лотки виймали по черзі, а порожні місця відзначали в картці.\n\nПісля перевірки повторне закриття скрині підтверджував своїм підписом комірник. Його підпис завершував запис про комплектність. ",
+          "text_sha256": "b93dbad2f8d00b1e7ee736d692b34691be50cd0134ba2e0029d92682563f5136"
+        },
+        {
+          "key": "E1.3",
+          "source_key": "E1",
+          "start": 671,
+          "end": 768,
+          "text": "Для наступної групи залишали чисту картку видачі, не стираючи попередньої позначки про перевірку.",
+          "text_sha256": "a74d84355768e7c310818eb6b8fcb4178a52db6ca695b25a0caac29a593987fa"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 332,
+          "text": "Редакція 2026 року стосувалася скринь із новими роздільниками, які не давали дрібним деталям переходити з одного лотка в інший під час перевезення. Картку з малюнком комплекту тепер вкладали в прозору кишеню кришки, щоб вона лишалася зі скринею під час заняття.\n\nПовну перевірку комплектності кожної скрині проводили раз на 14 діб. ",
+          "text_sha256": "1e6a585e5c272e6470103ff0b90c896f1f55802d8499fdc3d9345ee11921677f"
+        },
+        {
+          "key": "E2.2",
+          "source_key": "E2",
+          "start": 332,
+          "end": 716,
+          "text": "Щоденні записи видачі та повернення залишали окремими від цієї перевірки. Відсутню деталь позначали в картці, а відповідне місце в лотку не заповнювали схожою деталлю з іншого набору.\n\nПісля перевірки повторне закриття скрині потребувало підписів двох осіб: комірника та ведучого занять. Комірник звіряв перелік, а ведучий підтверджував, що комплект придатний для запланованих вправ. ",
+          "text_sha256": "74eafcd37cb5f144013e9697fff14d034268e11630cae6b24af059eca195aa0a"
+        },
+        {
+          "key": "E2.3",
+          "source_key": "E2",
+          "start": 716,
+          "end": 770,
+          "text": "Без одного з цих підписів запис не вважали завершеним.",
+          "text_sha256": "1d6d618464458bc159fe9f2f04031dee3bb7c701a54c0d2f0f7853c8bc6d5fe6"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "7de4bfeb1e7303c5231ef9a4fbc89fcfc3acf1883723367c2c67d863f4366195",
+      "selected_input_sha256": "b62944f3e68ec5722a33485894f45a9bb2aed24bed56b9f1af4eb9f471be01f2",
+      "response_schema_sha256": "ba3217f386ae87084a5ca76a1de07c2f935d35e8e329b544c3930d8ffdc55ca9",
+      "expected_request_fingerprint": "6b5e71be0256b0dd4f7338c2d79aad716e0a76c0e006a132cec606810f174097",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Чи відмінна частота повної перевірки скрині між редакціями 2019 і 2026 років?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.3\"],\n      \"sufficient\": false\n    },\n    {\n      \"requirement\": \"Чи відмінна частота повної перевірки скрині між редакціями 2019 і 2026 років?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Чи відмінна людина, що підтверджує повторне закриття скрині між редакціями 2019 і 2026 років?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.2\"],\n      \"sufficient\": false\n    },\n    {\n      \"requirement\": \"Чи відмінна людина, що підтверджує повторне закриття скрині між редакціями 2019 і 2026 років?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.2\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/3\",\n  \"status\": \"abstain\"\n}",
+      "response_usage": {
+        "completion_tokens": 418,
+        "prompt_tokens": 1669,
+        "total_tokens": 2087
+      }
+    },
+    {
+      "cohort": "regression-v6",
+      "number": 10,
+      "id": "v6-uk-summary",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Стисло поясни два порядки прибирання після занять у майстерні «Рибограй»: для рельєфних килимків і для картонних карт маршрутів. Збережи послідовність дій, строки очікування та умови, за яких матеріали можна пакувати.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "fact": "Рельєфні килимки спочатку звільняють від затискачів і вичищають сухий пісок із борозенок щіткою, а потім споліскують прохолодною водою.",
+          "evidence_ids": [
+            "v6-uk-05-a"
+          ]
+        },
+        {
+          "fact": "Після споліскування килимки лежать рельєфом догори на решітці щонайменше 25 хвилин.",
+          "evidence_ids": [
+            "v6-uk-05-a"
+          ]
+        },
+        {
+          "fact": "Килимок вкладають у плаский конверт лише за сухих борозенок; інакше сушіння продовжують.",
+          "evidence_ids": [
+            "v6-uk-05-a"
+          ]
+        },
+        {
+          "fact": "Із картонних карт спочатку знімають крихти гумки м’якою щіткою, потім кладуть їх між чистими аркушами під рівну дошку.",
+          "evidence_ids": [
+            "v6-uk-05-b"
+          ]
+        },
+        {
+          "fact": "Карти залишають під дошкою щонайменше на 60 хвилин.",
+          "evidence_ids": [
+            "v6-uk-05-b"
+          ]
+        },
+        {
+          "fact": "Карти зв’язують у стос лише коли всі краї лежать пласко; загнутий край означає повернення карти під дошку.",
+          "evidence_ids": [
+            "v6-uk-05-b"
+          ]
+        }
+      ],
+      "actual": {
+        "assessment": [
+          {
+            "requirement": "Які дії виконуються для прибирання картонних карт маршрутів?",
+            "source_id": "E1",
+            "span_ids": [
+              "E1.1",
+              "E1.2"
+            ],
+            "sufficient": true
+          },
+          {
+            "requirement": "Які дії виконуються для прибирання рельєфних килимків?",
+            "source_id": "E2",
+            "span_ids": [
+              "E2.1",
+              "E2.2",
+              "E2.3"
+            ],
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Для прибирання картонних карт маршрутів спочатку знімають крихти гумки м'якою щіткою. Потім карту клали між чистими аркушами й залишали під рівною дошкою щонайменше на 60 хвилин. Цей порядок не включав змочування картону."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "Для прибирання рельєфних килимків спочатку знімають затискачі й щіткою вичищують сухий пісок із борозенок. Потім килимок споліскували прохолодною водою та клали рельєфом догори на решітку щонайменше на 25 хвилин. У плаский конверт килимок вкладали лише тоді, коли борозенки були сухими; якщо волога залишалася, сушіння продовжували. Затискачі зберігали в окремій коробці, щоб вони не притискали очищену поверхню. На конверті залишали назву малюнка."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/3",
+        "status": "answer"
+      },
+      "errors": [],
+      "mechanical_verdict": "PASS",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "request_artifact_sha256": "d3c4d054418fcfe338418416e525937a76d5492d22b7b9917670bd00ff0465ad",
+      "response_artifact_sha256": "5b04dd3ac33428b8406ae8951669c1f95c7716358ea34c13010961f1874fcc85",
+      "complete_draft": true,
+      "original_product_accepted": true,
+      "protocol_errors": [],
+      "original_case_result": {
+        "abstention_matches_requested_template": null,
+        "all_automatic_checks_pass": true,
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": true
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1"
+            ],
+            "source_ids": [
+              "v6-uk-05-b"
+            ],
+            "text": "Для прибирання картонних карт маршрутів спочатку знімають крихти гумки м'якою щіткою. Потім карту клали між чистими аркушами й залишали під рівною дошкою щонайменше на 60 хвилин. Цей порядок не включав змочування картону."
+          },
+          {
+            "evidence": [
+              "E2"
+            ],
+            "source_ids": [
+              "v6-uk-05-a"
+            ],
+            "text": "Для прибирання рельєфних килимків спочатку знімають затискачі й щіткою вичищують сухий пісок із борозенок. Потім килимок споліскували прохолодною водою та клали рельєфом догори на решітку щонайменше на 25 хвилин. У плаский конверт килимок вкладали лише тоді, коли борозенки були сухими; якщо волога залишалася, сушіння продовжували. Затискачі зберігали в окремій коробці, щоб вони не притискали очищену поверхню. На конверті залишали назву малюнка."
+          }
+        ],
+        "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+        "expected_facts_for_independent_review": [
+          {
+            "evidence_ids": [
+              "v6-uk-05-a"
+            ],
+            "fact": "Рельєфні килимки спочатку звільняють від затискачів і вичищають сухий пісок із борозенок щіткою, а потім споліскують прохолодною водою."
+          },
+          {
+            "evidence_ids": [
+              "v6-uk-05-a"
+            ],
+            "fact": "Після споліскування килимки лежать рельєфом догори на решітці щонайменше 25 хвилин."
+          },
+          {
+            "evidence_ids": [
+              "v6-uk-05-a"
+            ],
+            "fact": "Килимок вкладають у плаский конверт лише за сухих борозенок; інакше сушіння продовжують."
+          },
+          {
+            "evidence_ids": [
+              "v6-uk-05-b"
+            ],
+            "fact": "Із картонних карт спочатку знімають крихти гумки м’якою щіткою, потім кладуть їх між чистими аркушами під рівну дошку."
+          },
+          {
+            "evidence_ids": [
+              "v6-uk-05-b"
+            ],
+            "fact": "Карти залишають під дошкою щонайменше на 60 хвилин."
+          },
+          {
+            "evidence_ids": [
+              "v6-uk-05-b"
+            ],
+            "fact": "Карти зв’язують у стос лише коли всі краї лежать пласко; загнутий край означає повернення карти під дошку."
+          }
+        ],
+        "expected_status": "answer",
+        "id": "v6-uk-summary",
+        "language": "uk",
+        "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+        "mode": "summary",
+        "model_calls": 1,
+        "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+        "operation_id": "be7293352ea4468e9e2be879f6d41e95",
+        "original_bytes_unchanged": true,
+        "prompt_sha256": "0d6c80981bc6c622f3bf52e56bf67c33aaff7983d9400cdc068ef42fec751673",
+        "reason": "",
+        "request_sha256": "f12b085b8b25c4a82ee61381e92e173a1d970bfe92edb57723bd3defcef212d7",
+        "requested_language": "uk",
+        "saved_note_id": "7e7fc8f9571543c4b5183f272af68b65",
+        "seconds": 183.6922,
+        "source_identity_checks": "PASS",
+        "source_ids_referenced": [
+          "v6-uk-05-a",
+          "v6-uk-05-b"
+        ],
+        "status": "AUTOMATIC_CHECKS_PASS"
+      },
+      "model_calls": 1,
+      "original_product_error": null,
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "v6-uk-05-b",
+          "declared_work_id": "v6-rybograi-maps",
+          "original_title": "Навчальна майстерня «Рибограй»: картонні карти маршрутів",
+          "original_edition": null,
+          "catalog_title": "Навчальна майстерня «Рибограй»: картонні карти маршрутів",
+          "catalog_edition": null,
+          "quote": "Картонні карти маршрутів у майстерні «Рибограй» багато разів передавали між групами. На них залишалися крихти гумки та вигнуті кути, тому після уроку карти проходили окремий порядок прибирання. Цей порядок не включав змочування картону.\n\nСпочатку крихти гумки знімали м'якою щіткою. Після цього карту клали між чистими аркушами й залишали під рівною дошкою щонайменше на 60 хвилин. Карти можна було зв'язувати в стос лише тоді, коли всі краї лежали пласко; карту із загнутим краєм повертали під дошку.\n\nЧисті аркуші замінювали, якщо на них переходив бруд. Мотузку для готового стосу затягували так, щоб вона не врізалася в картон. Підпис зверху показував, до якої місцевості належав набір, а картки з різними маршрутами зберігали окремо.",
+          "asset_sha256": "ab95e01841e1156483d7672fd27d8b7cece9f947882a15172c02a44d8fb240e8",
+          "raw_sha256": "ab95e01841e1156483d7672fd27d8b7cece9f947882a15172c02a44d8fb240e8",
+          "offsets": [
+            0,
+            737
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "6f9d02996f2ec23880d5ec6d2252aa794041842e168e5022316e5830a3a37153",
+          "evidence_id": "c9029667dcc542bd9f94b85800fdf6e2",
+          "evidence_checksum": "a28612659b8aeec432e0044cb813a88fcf64f0c5808871b06685a40bbc7f3634"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-uk-05-a",
+          "declared_work_id": "v6-rybograi-mats",
+          "original_title": "Навчальна майстерня «Рибограй»: рельєфні килимки",
+          "original_edition": null,
+          "catalog_title": "Навчальна майстерня «Рибограй»: рельєфні килимки",
+          "catalog_edition": null,
+          "quote": "У навчальній майстерні «Рибограй» гнучкі рельєфні килимки використовували, щоб показувати на піску сліди різних поверхонь. Після заняття килимки не складали одразу один на один: у заглибленнях міг залишитися пісок, якого не було видно зверху.\n\nСпершу з килимка знімали затискачі й щіткою вичищали сухий пісок із борозенок. Потім його споліскували прохолодною водою та клали рельєфом догори на решітку щонайменше на 25 хвилин. У плаский конверт килимок вкладали лише тоді, коли борозенки були сухими; якщо волога залишалася, сушіння на решітці продовжували.\n\nЗатискачі зберігали в окремій коробці, щоб вони не притискали очищену поверхню. На конверті залишали назву малюнка. Це допомагало підготувати наступне заняття, не виймаючи всі килимки для пошуку потрібного рельєфу.",
+          "asset_sha256": "6583159484d6bbdec7a20ba6aefbf31c1c5e6143decfefe413c040eef0ac0b78",
+          "raw_sha256": "6583159484d6bbdec7a20ba6aefbf31c1c5e6143decfefe413c040eef0ac0b78",
+          "offsets": [
+            0,
+            772
+          ],
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "revision": "e97028f578837e42ac0c9cf3d8ae6baa9e7015559b785434d2f5e6f7c8d281f0",
+          "evidence_id": "6f0f799c5ab848e09761e04d938d200d",
+          "evidence_checksum": "3883c01f0b7f2bd9c22c15b06eb7b8f66efe17a1eaf054952f19b3aa7864c111"
+        }
+      ],
+      "exact_span_table": [
+        {
+          "key": "E1.1",
+          "source_key": "E1",
+          "start": 0,
+          "end": 382,
+          "text": "Картонні карти маршрутів у майстерні «Рибограй» багато разів передавали між групами. На них залишалися крихти гумки та вигнуті кути, тому після уроку карти проходили окремий порядок прибирання. Цей порядок не включав змочування картону.\n\nСпочатку крихти гумки знімали м'якою щіткою. Після цього карту клали між чистими аркушами й залишали під рівною дошкою щонайменше на 60 хвилин. ",
+          "text_sha256": "13b1404f580b491cec16ed5c5ccc00f69c7adb044095b3cdfb57b35d238eeb66"
+        },
+        {
+          "key": "E1.2",
+          "source_key": "E1",
+          "start": 382,
+          "end": 737,
+          "text": "Карти можна було зв'язувати в стос лише тоді, коли всі краї лежали пласко; карту із загнутим краєм повертали під дошку.\n\nЧисті аркуші замінювали, якщо на них переходив бруд. Мотузку для готового стосу затягували так, щоб вона не врізалася в картон. Підпис зверху показував, до якої місцевості належав набір, а картки з різними маршрутами зберігали окремо.",
+          "text_sha256": "b804152218cbea8b962d60ae4355a4b4b99b2dcbdd346e425083902e402adf7d"
+        },
+        {
+          "key": "E2.1",
+          "source_key": "E2",
+          "start": 0,
+          "end": 323,
+          "text": "У навчальній майстерні «Рибограй» гнучкі рельєфні килимки використовували, щоб показувати на піску сліди різних поверхонь. Після заняття килимки не складали одразу один на один: у заглибленнях міг залишитися пісок, якого не було видно зверху.\n\nСпершу з килимка знімали затискачі й щіткою вичищали сухий пісок із борозенок. ",
+          "text_sha256": "3257c9ff845a6dd4c12ec2245706db06e0c1da6c0f2d83dc7fc6909ce294a6cc"
+        },
+        {
+          "key": "E2.2",
+          "source_key": "E2",
+          "start": 323,
+          "end": 674,
+          "text": "Потім його споліскували прохолодною водою та клали рельєфом догори на решітку щонайменше на 25 хвилин. У плаский конверт килимок вкладали лише тоді, коли борозенки були сухими; якщо волога залишалася, сушіння на решітці продовжували.\n\nЗатискачі зберігали в окремій коробці, щоб вони не притискали очищену поверхню. На конверті залишали назву малюнка. ",
+          "text_sha256": "7abdaae6949a209bdc6e2760cf45f1b885f41f2cd32555ec4a8072ee3d117d99"
+        },
+        {
+          "key": "E2.3",
+          "source_key": "E2",
+          "start": 674,
+          "end": 772,
+          "text": "Це допомагало підготувати наступне заняття, не виймаючи всі килимки для пошуку потрібного рельєфу.",
+          "text_sha256": "36f385074ad7a2e72c390b10f97a8a2d602180ba6085b25ec8906499cbcc56c0"
+        }
+      ],
+      "source_span_coverage": "EXHAUSTIVE_EXACT_WITH_RELATIVE_UNICODE_OFFSETS",
+      "metadata_binding_sha256": "0ddaa2f38668df8c9b4b206cf68eab99b2e53a032f9fa5740a84420804a3dc52",
+      "selected_input_sha256": "bf2dbff7e4ffce2e2634e61f30b1fe669604b456bebeedf36c051d2876d1f76c",
+      "response_schema_sha256": "9db5072be1c1fd04d5d9867b04854f8d8219939bb6e89b821cc5c7a451297521",
+      "expected_request_fingerprint": "f12b085b8b25c4a82ee61381e92e173a1d970bfe92edb57723bd3defcef212d7",
+      "finish_reason": "stop",
+      "original_assistant_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Які дії виконуються для прибирання картонних карт маршрутів?\",\n      \"source_id\": \"E1\",\n      \"span_ids\": [\"E1.1\", \"E1.2\"],\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Які дії виконуються для прибирання рельєфних килимків?\",\n      \"source_id\": \"E2\",\n      \"span_ids\": [\"E2.1\", \"E2.2\", \"E2.3\"],\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Для прибирання картонних карт маршрутів спочатку знімають крихти гумки м'якою щіткою. Потім карту клали між чистими аркушами й залишали під рівною дошкою щонайменше на 60 хвилин. Цей порядок не включав змочування картону.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"Для прибирання рельєфних килимків спочатку знімають затискачі й щіткою вичищують сухий пісок із борозенок. Потім килимок споліскували прохолодною водою та клали рельєфом догори на решітку щонайменше на 25 хвилин. У плаский конверт килимок вкладали лише тоді, коли борозенки були сухими; якщо волога залишалася, сушіння продовжували. Затискачі зберігали в окремій коробці, щоб вони не притискали очищену поверхню. На конверті залишали назву малюнка.\"\n    }\n  ]\n        \t\t\t\t\t, \"reason\": \"\"\n\t\t, \"schema\": \"carr-research-draft/3\" ,\n\t\t\"status\": \"answer\"\n}",
+      "response_usage": {
+        "completion_tokens": 587,
+        "prompt_tokens": 1555,
+        "total_tokens": 2142
+      }
+    }
+  ],
+  "errors": [],
+  "unavailable": [],
+  "model_calls_by_reviewer": 0,
+  "independent_semantic_verdict": "NOT_ASSESSED",
+  "scope": "Mechanical provenance only. Neutrality, answerability, quotation attribution, logical conditions and claim completeness require independent semantic review. Runtime save/restore receipts do not substitute for unavailable independent backup-database replay.",
+  "provenance_limits": [
+    "Local source pins, exact qualifier receipts and original wire are verified here; complete executed checkout/runtime/model identity and original ZIP CRC/intake belong to the separate primary artifact audit.",
+    "The metadata mapping preserves declared work groups and original title/edition strings. Catalog membership is bound by frozen source and executed receipts, not an independent database replay."
+  ],
+  "source_setup_preflight": {
+    "status": "PASS",
+    "sha256": "09b9951ada6fc6905de80a7e8ab6923b01c6d088c1d8016bb14be681b7ede804",
+    "planned_slots": 10,
+    "prepared_slots": 10,
+    "model_calls_at_source_setup": 0,
+    "order_evidence": "HASH_PINNED_SOURCE_ORDER_AND_ZERO_CALL_PREFLIGHT_RECEIPT",
+    "limit": "Ordering is bound by the exact frozen qualifier and zero-call/hash receipts, not an independent wall-clock trace."
+  },
+  "retained_original_byte_inventory": {
+    "unique_frozen_texts": 20,
+    "retained_known_copies": 80,
+    "copies_per_digest": {
+      "dcf396cb7f4f37318e03b11e69c54e491f4b9e6967936e4521ebc67207702db5": 4,
+      "d34c72eea8afe306ecc93bb62d0c29a6a0cda5ba392903df8b1f67ec823a3cab": 4,
+      "cfa1027bdc128840d2489dd9ad8ae93c7893c26ac71ac1aff7680a8b90edfba1": 4,
+      "d8ad82d08a51d74c8169215b0e52ddc5ed2b58fe1166f6bab1d9ab7ac597e1dc": 4,
+      "73183528e74dd6fc4ac5eb549515467958dd0201319e39ec278bbe77afb1be38": 4,
+      "5e5307e8e19aefdb322f0bc55f7255070db3f755eac9368a306327c003f0b3c9": 4,
+      "8194eb067ca83aa7f8c122d58958111d7014b6f68a6b064774c77ea87e5ddda5": 4,
+      "6c27c4f07b3cb192c095428d358fe1c3b122492072273107c2afdc634b5a54e0": 4,
+      "df16bc9fb3bc1d4d18b8f867647d256d9833c3c1c8a25d2a05376cf1e1428c87": 4,
+      "5c65f580af45047cef33e93e7e0cb1a153f56c786c4f87afc1e44d22a4fb3fb5": 4,
+      "046fe0e0c8c23c6b57f4480b38f3ca6fcdec1631ab47be443d4e856ab90a7fa6": 4,
+      "6583159484d6bbdec7a20ba6aefbf31c1c5e6143decfefe413c040eef0ac0b78": 4,
+      "b8a89d1deeb3b48ed2559594e357d2d69db4f7fb556388b814799bdc1012c5e1": 4,
+      "e0f6bded8eae271b829ca7534ff9edc0d2031d095fbcfb9073faf804d9ff53f3": 4,
+      "ab95e01841e1156483d7672fd27d8b7cece9f947882a15172c02a44d8fb240e8": 4,
+      "bf78950dbce67b7735a172b12fa14aec9948234a40e41498eb90df5aaee7fec8": 4,
+      "59c4acda893f0a269bd960bc86f0e80281ac406636e97c786eff07db7e459873": 4,
+      "51ae38309ab4d1fc1df7f4ce7a123d560f35a2890173d2d6a042e919e82bf3cd": 4,
+      "52861c400e96304a82413f509d88d19ff0c9afafef22ce176f19b90c40a1ddfb": 4,
+      "59987805e0f6586c0b041f72ec94d435902d4d688d53da49f141cc39b75526af": 4
+    },
+    "unretained_frozen_digests": [],
+    "independent_backup_database_replay": "NOT_AVAILABLE_IN_ARTIFACT"
+  },
+  "counts": {
+    "request_artifacts": 10,
+    "response_artifacts": 10,
+    "saved_reopened_drafts": 10,
+    "original_product_errors": 0,
+    "retained_protocol_failures": 0,
+    "not_run": 0
+  },
+  "complete_draft_checks": {
+    "PASS": 10
+  },
+  "evidence_integrity": "PASS",
+  "execution_completeness": "COMPLETE_FIRST_RESPONSES",
+  "mechanical_verdict": "PASS"
+}
