@@ -294,7 +294,14 @@ def export_topic(workspace_id, topic_id, rows, *, format="text", title="Research
     if format == 'bibtex':
         return _bibtex(workspace_id, topic_id, items)
     if format == "ris":
-        from ._vendor_rispy.writer import dumps
+        from ._vendor_rispy.writer import RisWriter, dumps
+
+        class PlainRisWriter(RisWriter):
+            # Numbered preambles are not RIS tags and cannot be reopened by
+            # the strict bibliography preview. Preserve all record fields.
+            def set_header(self, count):
+                return ''
+
         grouped = {}
         for row in items:
             grouped.setdefault(row.evidence_id, []).append(row)
@@ -316,7 +323,7 @@ def export_topic(workspace_id, topic_id, rows, *, format="text", title="Research
             # Only this generated locator note is exported, never row.note.
             ref['notes'] = [single(_bibliography_locator(slices))]
             refs.append(ref)
-        return dumps(refs)
+        return dumps(refs, implementation=PlainRisWriter)
     chunks = ["# Research evidence" if format == "markdown" else "Research evidence"]
     numbers = {}
     for row in items:

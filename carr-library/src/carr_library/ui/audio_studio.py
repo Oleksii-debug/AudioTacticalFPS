@@ -1328,7 +1328,7 @@ class AudioStudioDialog:
                 # Discovery is an explicit setup action; show the choice and
                 # mark it as unsaved, never silently switch a saved voice.
                 self.voice.SetSelection(self.wx.NOT_FOUND)
-            self._message(('Local voices loaded. Choose a voice for this project.' if rows else
+            self._message(_studio_text(self, 'Local voices loaded. Choose a voice for this project.' if rows else
                            'No local voice is available. Install/configure a supported local voice and reload.') +
                           ('\n' + details if details else ''), focus=True)
         self._run('Discovering installed local voices',
@@ -2874,22 +2874,42 @@ class AudioStudioDialog:
                 self.dialog.Destroy()
 
 
+_STUDIO_ENTRY_UK = {
+    'Wait for the library operation or cancel it before opening Audio Studio.':
+        'Дочекайтеся завершення операції бібліотеки або скасуйте її, перш ніж відкривати аудіостудію.',
+    'Audio Studio could not open: {error}': 'Не вдалося відкрити аудіостудію: {error}',
+    'Wait for the library operation or cancel it first.':
+        'Спочатку дочекайтеся завершення операції бібліотеки або скасуйте її.',
+    'Select a book in Books and Collections first.':
+        'Спочатку виберіть книжку в розділі «Книжки й колекції».',
+    'Narration import cancelled.': 'Імпорт тексту для озвучення скасовано.',
+    'Search cancelled or timed out.': 'Пошук скасовано або час очікування вичерпано.',
+    'missing or ambiguous retained asset':
+        'збережений ресурс відсутній або його неможливо однозначно визначити',
+    'Narration import discarded because the selected source changed or was cancelled.':
+        'Імпорт тексту для озвучення відхилено, оскільки вибране джерело змінилося або операцію скасовано.',
+    'Narration source was not opened: {error}': 'Джерело для озвучення не відкрито: {error}',
+}
+
+
 class AudioStudioActions:
     def __init__(self, frame, *, studio_factory=AudioStudioDialog):
         self.frame, self.studio_factory = frame, studio_factory
 
     def open(self, event=None):
+        from .studio_dialog_language import dialog_translator
         frame = self.frame
+        tr = dialog_translator(frame, _STUDIO_ENTRY_UK)
         if getattr(frame, '_closing', False):
             return
         if getattr(frame, 'working', False) or getattr(frame, 'busy', False):
-            frame.report('Wait for the library operation or cancel it before opening Audio Studio.')
+            frame.report(tr('Wait for the library operation or cancel it before opening Audio Studio.'))
             return
         try:
             controller = StudioController(private_root=frame.library.root)
             self.studio_factory(frame, controller).show()
         except Exception as exc:
-            frame.report('Audio Studio could not open: ' + str(exc))
+            frame.report(tr('Audio Studio could not open: {error}', error=tr(str(exc))))
 
     def open_plan(self, plan, *, studio_defaults=None):
         frame = self.frame
@@ -2901,7 +2921,11 @@ class AudioStudioActions:
 
     def from_selected_book(self, event=None):
         from ..reader.reading_desk import ReadingDesk
+        from .studio_dialog_language import dialog_translator
         frame = self.frame
+        tr = dialog_translator(frame, _STUDIO_ENTRY_UK)
+        def failed(exc):
+            frame.report(tr('Narration source was not opened: {error}', error=tr(str(exc))))
         try:
             if getattr(frame, '_closing', False) or frame.working or getattr(frame, 'busy', False):
                 raise ValueError('Wait for the library operation or cancel it first.')
@@ -2943,12 +2967,12 @@ class AudioStudioActions:
 
             def show(controller):
                 if not current() or frame.cancel_event.is_set():
-                    frame.report('Narration import discarded because the selected source changed or was cancelled.')
+                    frame.report(tr('Narration import discarded because the selected source changed or was cancelled.'))
                     return
                 self.studio_factory(frame, controller).show()
-            frame.run_job('Preparing a separate narration copy of the selected source', read, show)
+            frame.run_job('Preparing a separate narration copy of the selected source', read, show, failed=failed)
         except Exception as exc:
-            frame.report('Narration source was not opened: ' + str(exc))
+            failed(exc)
 
 
 def install_audio_studio_actions(frame):
