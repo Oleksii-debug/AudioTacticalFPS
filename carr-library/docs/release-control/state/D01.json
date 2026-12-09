@@ -6,8 +6,8 @@
   "states": [
     {
       "id": "D01-A",
-      "status": "IN_PROGRESS",
-      "candidate_sha": "6d9fa14217b1479a3c198736c1ca3cfff256be1c",
+      "status": "BLOCKED",
+      "candidate_sha": "683d3275a3e63a68939ed5388f9e60ec5ebef1dc",
       "evidence_urls": [],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2960",
@@ -17,14 +17,17 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3466",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3475",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47770547256",
-        "https://github.com/Oleksii-debug/kx-47/actions/runs/47031186306"
+        "https://github.com/Oleksii-debug/kx-47/actions/runs/47031186306",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3496",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48193522007",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48193521896"
       ],
-      "verified_scope": "Програмна реєстрація та відмови OmniVoice/OpenVoice інтегровані. Точний історичний Windows інференс на синтетичному дозволеному матеріалі; права OmniVoice тільки noncommercial; OpenVoice proof старішої ревізії. Не переносити native evidence на змінені залежності.",
-      "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3496",
-      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48193522007",
+      "verified_scope": "Програмна реєстрація та відмови OmniVoice/OpenVoice інтегровані. Точний історичний Windows інференс на синтетичному дозволеному матеріалі; права OmniVoice тільки noncommercial; OpenVoice proof старішої ревізії. Не переносити native evidence на змінені залежності. #3496 merged at 683d3275a3e63a68939ed5388f9e60ec5ebef1dc; exact candidate 05389f7634bf53f58fd7bc35b7c2684f6466dc45, 7346 source PASS executions (overlap), 4 skipped, 0 failures; four changed blobs match after merge. Cancellation/resume and initial/final signal evidence integrated; actual inference NOT_RUN.",
+      "pending_pr": null,
+      "pending_run": null,
       "blocker": "Не підтверджено свіжий комплект OpenVoice на поточному коді та повні права конкретного комплекту для поставки. Локальні KX-47 runtime/ONNX/Piper відсутні.",
-      "next_action": "Прийняти CI #3496 exact 05389f7634bf53f58fd7bc35b7c2684f6466dc45 (OpenVoice 48193522007, OmniVoice 48193521896). 13 isolated checkpoint tests PASS. Після інтеграції виконати справжній двомовний probe з локальними дозволеними KX-47 і EN/UK Piper assets. Нативний запуск не підтверджено. Не повторювати історичні аудити.",
-      "updated_utc": "2026-12-09T00:10:25Z"
+      "next_action": "Execute integrated bilingual checkpoint probe on reviewed local KX-47 and two Piper packs when available; verify exact commercial rights. Do not repeat source gate absent impacted change.",
+      "updated_utc": "2026-12-09T00:21:00Z"
     },
     {
       "id": "D01-B",
