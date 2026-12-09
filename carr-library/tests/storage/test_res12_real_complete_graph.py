@@ -3,6 +3,7 @@
 Synthetic PCM, archived model receipts and an in-memory provider transport
 only. This is not a real cloning, ASR or translation model inference test.
 """
+from contextlib import closing
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -39,7 +40,7 @@ GRAPH_TABLES = ('workspace', 'revision', 'page', 'sealed', 'active', 'catalog_as
 
 
 def graph(database):
-    with sqlite3.connect(Path(database).as_uri() + '?mode=ro', uri=True) as db:
+    with closing(sqlite3.connect(Path(database).as_uri() + '?mode=ro', uri=True)) as db:
         assert db.execute('PRAGMA integrity_check').fetchall() == [('ok',)]
         assert db.execute('PRAGMA foreign_key_check').fetchall() == []
         return {name: sorted(db.execute('SELECT * FROM ' + name).fetchall(), key=repr)
@@ -130,7 +131,7 @@ def _check_complete_graph(combined, tmp_path, route, *, before_restore=None):
     assert len(text_calls(transport)) == calls
 
     before = graph(app.database)
-    with sqlite3.connect(app.database.as_uri() + '?mode=ro', uri=True) as db:
+    with closing(sqlite3.connect(app.database.as_uri() + '?mode=ro', uri=True)) as db:
         source_asset = db.execute('SELECT asset FROM catalog_edition WHERE workspace=? AND id=?',
                                   (workspace, edition)).fetchone()
         duplicate_asset = db.execute('SELECT asset FROM catalog_edition WHERE workspace=? AND id=?',
@@ -208,7 +209,7 @@ def _check_complete_graph(combined, tmp_path, route, *, before_restore=None):
             moved_translation.resume(moved_job)
     # TranslationService initializes a fresh local ledger on construction.
     # The restored backup had no ledger; the new ledger must remain empty.
-    with sqlite3.connect(target / 'api-operations.sqlite') as restored_ledger:
+    with closing(sqlite3.connect(target / 'api-operations.sqlite')) as restored_ledger:
         assert restored_ledger.execute('SELECT COUNT(*) FROM operation').fetchone() == (0,)
         assert restored_ledger.execute('SELECT COUNT(*) FROM approval').fetchone() == (0,)
     assert not (target / 'api-connections.json').exists()
