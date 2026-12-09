@@ -25,6 +25,7 @@ def main():
 
     uk = args.language == 'uk'
     checks, failures = [], []
+    restored_configuration = None
     def check(label, condition):
         if not condition:
             raise AssertionError(label)
@@ -55,7 +56,9 @@ def main():
     status = 'FAIL'
     try:
         with tempfile.TemporaryDirectory(prefix='carr-playback-locale-') as tmp:
-            root = Path(tmp)
+            # Windows may return an 8.3 alias for the temporary directory.
+            # The player canonicalizes queue paths; compare the same identity.
+            root = Path(tmp).resolve(strict=True)
             library = root / 'library'
             library.mkdir()
             original = root / 'Україна {джерело}.wav'
@@ -199,7 +202,14 @@ def main():
                 window.show()
                 check('native route reached close and worker settled', state['done'] and workspace.closed)
             check('original recording bytes unchanged', sha256(original.read_bytes()).hexdigest() == before)
-            check('original queue restored without playback', tuple(player.playlist) == (original,) and player.status().state == 'stopped')
+            restored_queue = tuple(player.playlist)
+            restored_state = player.status().state
+            restored_configuration = dict(expected_queue=[str(original)],
+                                          actual_queue=[str(path) for path in restored_queue],
+                                          state=restored_state)
+            print('RESTORED:', json.dumps(restored_configuration, ensure_ascii=False), flush=True)
+            check('exact original queue restored', restored_queue == (original,))
+            check('restored queue remains stopped', restored_state == 'stopped')
             check('parent enabled after modal', frame.IsEnabled())
             player.close()
             status = 'PASS' if not failures else 'FAIL'
@@ -210,6 +220,7 @@ def main():
             timer.Stop()
         frame.Destroy()
         receipt = dict(status=status, language=args.language, checks=checks, failures=failures,
+                       restored_configuration=restored_configuration,
                        actual_ffmpeg='PASS' if status == 'PASS' else 'UNCONFIRMED',
                        physical_audio='NOT_RUN', physical_keyboard='NOT_RUN', nvda='NOT_RUN')
         args.output.write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding='utf-8')
