@@ -565,11 +565,12 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
     and re-resolve selected keys from that same snapshot. A missing semantic
     backend is represented by an empty ranking, not synthetic vectors.
     Optional trusted work_ids diversify edition representatives before the
-    result cap. Keys admitted by both rankers form the first tier; within each
-    tier, new works precede further editions of represented works. Repeated
-    editions follow all representatives. Corroboration is an ordering hint,
-    not proof of relevance or factual support. Candidates and scores remain
-    unchanged before the result cap.
+    result cap. Jointly admitted keys strictly stronger than every single-
+    channel score are protected before ordinary work/edition diversity.
+    Equal or lower scores retain ordinary diversity, and repeated editions
+    follow all representatives. Corroboration is an ordering hint, not proof
+    of relevance or factual support. Candidates and scores remain unchanged
+    before the result cap.
     """
     from ._vendor.rifflux.rrf import rrf_fuse
 
@@ -606,8 +607,14 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
     if work_ids is None:
         return ranked[:limit]
     corroborated = set(lexical).intersection(semantic)
+    strongest_single = max((score for key, score in ranked if key not in corroborated),
+                           default=None)
+    # Protect only the leading corroborated score prefix. A weak overlap must
+    # not jump ahead of stronger single-channel evidence; ties keep diversity.
+    protected = {key for key, score in ranked if key in corroborated
+                 and (strongest_single is None or score > strongest_single)}
     return _diverse_ranked(ranked, lambda pair: (work_ids[pair[0]], pair[0][1]),
-                          preferred=lambda pair: pair[0] in corroborated)[:limit]
+                          preferred=lambda pair: pair[0] in protected)[:limit]
 
 
 def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,

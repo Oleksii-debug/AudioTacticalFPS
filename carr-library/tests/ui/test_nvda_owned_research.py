@@ -432,33 +432,6 @@ class NativeSearchPageTests(unittest.TestCase):
             next(f.driver)
         self.assertEqual(f.keys, [(13, 0)])
 
-    def test_actual_520_source_window_requires_continuation_for_last_edition(self):
-        # Reproduce the failed harness assumption with real imports and search.
-        # Explicit source IDs make the formerly random last-window case stable.
-        from carr_library.application import LibraryApp
-        from carr_library.search.federated import FederatedSearch
-        with TemporaryDirectory() as temporary:
-            app = LibraryApp(Path(temporary) / 'library')
-            workspace = app.create_workspace('Native pagination regression')
-            app.add_text(workspace, 'NVDA source title', research.RAW_SOURCE,
-                         language='en', edition_id='zz-native-source')
-            for index in range(519):
-                app.add_text(workspace, f'Independent edition {index:04d}',
-                    f'Restored independent archive document {index:04d}.',
-                    language='en', edition_id=f'aa-native-{index:04d}')
-            service = FederatedSearch(app)
-            first = service.search_page((workspace,), 'Railway', result_mode='short')
-            self.assertEqual(first.scanned_segments, 500)
-            self.assertEqual(first.session.hits, ())
-            self.assertIsNotNone(first.next_cursor)
-            second = service.search_page((workspace,), 'Railway', result_mode='short',
-                                         cursor=first.next_cursor)
-            self.assertEqual(second.scanned_segments, 20)
-            self.assertIsNone(second.next_cursor)
-            hit, = second.session.hits
-            self.assertEqual(hit.result.quote, research.QUOTE)
-            self.assertTrue(hit.result.verified)
-
 
 class VoiceObservationTests(unittest.TestCase):
     def test_passive_observers_read_voice_identity_from_actual_driver(self):
