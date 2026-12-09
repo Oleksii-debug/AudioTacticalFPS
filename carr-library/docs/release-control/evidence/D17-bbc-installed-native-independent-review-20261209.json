@@ -1,0 +1,189 @@
+{
+  "schema": "independent-installed-native-prerequisite-audit/1",
+  "reviewed_at_utc": "2026-12-09T23:13:32.394974+00:00",
+  "verdict": "ACCEPT_SCOPED_INTERMEDIATE_PREREQUISITE",
+  "source_commit": "bbc462b989e8bece8f88d4e38a18176f93fa9de2",
+  "source_tree": "9c50c0a41cb96fc14acd01072bcdd1f1c83f4679",
+  "source_src_tree": "0b1df86d2d771ac9e0a9ad59c7120d570573880c",
+  "run_id": 48423004808,
+  "job_id": 148729054437,
+  "artifact_id": 16346396043,
+  "original_archive": "original-artifact.zip",
+  "original_archive_bytes": 3882000,
+  "original_archive_sha256": "dd0662514b0d8ad9468e094327a3c383f81172f2b8ec28c7697555cb8a87a053",
+  "server_digest_size_and_all_51_member_crcs": "PASS",
+  "source_identity": {
+    "wheel_sha256": "b662cd072c443963849de5b1bff0e7f9456f8741f0ce26740d880305c5947906",
+    "all_595_package_payloads_match_exact_git_blob_ids": true,
+    "all_523_python_files_match": true,
+    "wheel_RECORD_sha256_and_sizes_verified": 611,
+    "installed_desktop_loaded_modules_verified": 296,
+    "native_OCR_source_modules_verified": 6,
+    "Piper_source_files_verified": 8,
+    "NVDA_loaded_modules_verified_each_language": 299,
+    "manifest_cross_bindings": "PASS",
+    "bbc_to_a260_only_changed_paths": [
+      ".github/workflows/res14-owner-bootstrap.yml",
+      "carr-library/packaging/SetupResonance.cmd.in"
+    ],
+    "bbc_and_a260_full_src_trees_equal": true,
+    "selected_new_application": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+    "selected_new_application_src_tree": "aec899f0513b27e7b8485eba66f10ee168e61804",
+    "selected_new_application_qualified_by_this_artifact": false
+  },
+  "installed_application": {
+    "all_seven_declared_outcomes": {
+      "offline_install": "PASS",
+      "production_native_checks": "PASS",
+      "shipped_launchers": "PASS",
+      "installed_desktop": "PASS",
+      "installed_contracts": "PASS",
+      "native_ocr_controls": "PASS",
+      "installed_payload_integrity": "PASS"
+    },
+    "production_python": "3.11.18",
+    "full_dependency_count": 55,
+    "pip_check": "No broken requirements found.",
+    "core_self_test_operations": 9,
+    "shipped_launcher_cases": 14,
+    "desktop_checks": 23,
+    "native_OCR_control_checks": 26,
+    "installed_contract_tests": {
+      "modules": 10,
+      "passed": 359,
+      "failed": 0,
+      "skipped": 0,
+      "unique_verbose_nodeids_match_controller_receipts": true,
+      "actual_native_OCR_module_passed": 9
+    },
+    "audio_export_contract_tests": {
+      "modules": 16,
+      "passed": 1187,
+      "failed": 0,
+      "skipped": 0,
+      "unique_verbose_nodeids_match_controller_receipts": true
+    }
+  },
+  "Piper_Studio": {
+    "status": "PASS",
+    "phases": [
+      {
+        "name": "register_and_discover",
+        "status": "PASS"
+      },
+      {
+        "name": "unsupported_mixed_text_rejected",
+        "status": "PASS"
+      },
+      {
+        "name": "save_and_reopen_exact_scene",
+        "status": "PASS"
+      },
+      {
+        "name": "real_three_speaker_bilingual_render",
+        "status": "PASS"
+      },
+      {
+        "name": "completed_render_reuse",
+        "status": "PASS"
+      },
+      {
+        "name": "selective_real_speech_rerender",
+        "status": "PASS"
+      },
+      {
+        "name": "backup_restore_and_cache_reuse",
+        "status": "PASS"
+      }
+    ],
+    "synthesis_calls_total": 5,
+    "ukrainian_piper_calls": 4,
+    "english_flite_calls": 1,
+    "ukrainian_distinct_piper_speakers": 3,
+    "initial_export_frames": 429173,
+    "initial_sample_rate": 24000,
+    "initial_export_seconds": 17.882208333333335,
+    "selective_rerender_calls": 1,
+    "completed_and_restored_cache_reuse_calls": 0,
+    "restored_project_files": 98,
+    "restored_original_detached": true,
+    "unicode_runtime_path": "Голос Piper Ω",
+    "physical_listening": "NOT_RUN",
+    "physical_playback": "NOT_RUN",
+    "audio_bytes_in_artifact": false,
+    "independent_audio_rehash_or_listening": "NOT_RUN; original measured receipts and exact harness/source binding verified",
+    "offline_scope": "Windows outbound program firewall rules are created and checked ActiveStore by the successful exact workflow; seven selected program paths retained. Linux kernel_offline is false and not claimed."
+  },
+  "NVDA": {
+    "version": "2026.3.2",
+    "official_download_sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e",
+    "selected_synthesizer": "oneCore",
+    "espeak_selected": false,
+    "receipt_mechanism": "Exact source passive pre_speechQueued observer; it does not generate speech or replace synthesizers/accessibility providers.",
+    "languages": {
+      "en": {
+        "primary_result": "PASS",
+        "review_scope": "Owned native keyboard/focus and actual NVDA queued speech",
+        "installed_loaded_modules_verified": 299,
+        "events": 82,
+        "event_kinds": {
+          "observer_ready": 1,
+          "queued_speech": 67,
+          "focus": 12,
+          "ordinary_exit_requested": 1,
+          "observer_stopped": 1
+        },
+        "required_fresh_speech_phases": 5,
+        "native_keyboard_and_text_receipts": 12,
+        "all_phase_events_exactly_match_transcript": true,
+        "pid_focus_synthesizer_and_sequence_binding": "PASS",
+        "ordinary_application_and_NVDA_exit": "PASS",
+        "selected_synthesizer": "oneCore",
+        "actual_audio_device_result": "FAILED_TO_OPEN",
+        "primary_audio_failure": "OneCore callback -> nvwave.WavePlayer.open -> OSError WinError -2147023728 Element not found",
+        "additional_UIA_subscriber_exception_present": true,
+        "manual_nvda": "NOT_RUN",
+        "auditory_quality": "NOT_RUN",
+        "physical_braille": "NOT_RUN"
+      },
+      "uk": {
+        "primary_result": "PASS",
+        "review_scope": "Owned native keyboard/focus and actual NVDA queued speech",
+        "installed_loaded_modules_verified": 299,
+        "events": 82,
+        "event_kinds": {
+          "observer_ready": 1,
+          "queued_speech": 67,
+          "focus": 12,
+          "ordinary_exit_requested": 1,
+          "observer_stopped": 1
+        },
+        "required_fresh_speech_phases": 5,
+        "native_keyboard_and_text_receipts": 12,
+        "all_phase_events_exactly_match_transcript": true,
+        "pid_focus_synthesizer_and_sequence_binding": "PASS",
+        "ordinary_application_and_NVDA_exit": "PASS",
+        "selected_synthesizer": "oneCore",
+        "actual_audio_device_result": "FAILED_TO_OPEN",
+        "primary_audio_failure": "OneCore callback -> nvwave.WavePlayer.open -> OSError WinError -2147023728 Element not found",
+        "additional_UIA_subscriber_exception_present": true,
+        "manual_nvda": "NOT_RUN",
+        "auditory_quality": "NOT_RUN",
+        "physical_braille": "NOT_RUN"
+      }
+    },
+    "rendered_or_audible_NVDA_speech": "NOT_ESTABLISHED; primary logs show failed audio device open",
+    "physical_keyboard": "NOT_RUN; wx.UIActionSimulator injects native keys/text only into owned application",
+    "base_qualification_nvda_NOT_RUN": "Earlier installation receipt precedes the separate NVDA step; raw receipt preserved without relabeling."
+  },
+  "handoff_scope": "Artifact contains first-party wheel and textual evidence, not the ordinary owner SetupResonance.cmd handoff. This run uses CI build tools and does not qualify the repaired wrapper or no-host-Python/Git setup.",
+  "limitations": [
+    "Human listening, physical input and signed release are not accepted.",
+    "No reconstructed waveforms or audio outputs were rerun; synthesized audio bytes are not retained in this textual evidence artifact.",
+    "The selected a96 candidate has a different src tree and needs its own already-running prerequisite/owner qualification.",
+    "Actual NVDA queued speech is proved; successful audio rendering is not, and the original audio-device exceptions are retained."
+  ],
+  "public_write": false,
+  "code_changes": false,
+  "UI_or_inference_reruns": false
+}
