@@ -357,7 +357,7 @@ def show_api_connections(frame):
                 if profile.provider in TRANSLATION_PROVIDERS:
                     from .translation_dialog import show_translation
                     self.EndModal(wx.ID_OK)
-                    wx.CallAfter(show_translation, frame)
+                    wx.CallAfter(show_translation, frame, initial_profile=profile)
                     return
                 index = self.choose('Task', list(profile.capabilities))
                 if index is None:

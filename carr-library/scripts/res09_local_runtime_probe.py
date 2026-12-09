@@ -356,6 +356,47 @@ def verify_export(folder, job, *, parts=None, section_parts=None):
     return report['files']
 
 
+def _expected_html_sections(sections):
+    """Independent presentation oracle for the probe's frozen Markdown input.
+
+    Stored source/translated sections stay separate. Current HTML displays the
+    embedded three-line fenced frames as code and rejoins an identifier inside
+    one prose line. This deliberately does not call the application renderer.
+    Other shapes retain their explicit section boundaries, so an unexpected
+    presentation change still fails the full-byte comparison below.
+    """
+    cursor = 0
+    while cursor < len(sections):
+        row = sections[cursor]
+        frame = sections[cursor:cursor + 3]
+        if (len(frame) == 3 and row['kind'] == 'literal' and row['text'] == '```text\n'
+                and (cursor == 0 or sections[cursor - 1]['text'].endswith('\n'))
+                and frame[-1]['text'] == '```\n'
+                and all(part['kind'] == 'literal' and part['translated'] == part['text']
+                        for part in frame)
+                and frame[1]['text'].endswith('\n') and frame[1]['text'].count('\n') == 1):
+            yield dict(kind='literal', text=''.join(part['text'] for part in frame),
+                       translated=frame[1]['text'], code=True)
+            cursor += 3
+            continue
+        end = cursor + 1
+        if row['kind'] == 'paragraph' and not any(c in row['text'] for c in '\r\n'):
+            while end + 1 < len(sections):
+                literal, prose = sections[end:end + 2]
+                if (literal['kind'] != 'literal' or prose['kind'] != 'paragraph'
+                        or literal['translated'] != literal['text']
+                        or any(c in literal['text'] + prose['text'] for c in '\r\n')):
+                    break
+                end += 2
+        if end > cursor + 1:
+            pieces = sections[cursor:end]
+            yield dict(kind='paragraph', text=''.join(part['text'] for part in pieces),
+                       translated=''.join(part['translated'] for part in pieces))
+        else:
+            yield row
+        cursor = end
+
+
 def verify_export_details(folder, job, parts, section_parts):
     """Independently bind every exported representation to accepted receipts."""
     from html import escape
@@ -383,13 +424,14 @@ def verify_export_details(folder, job, parts, section_parts):
         'Narration derivative or its source history changed.')
     payload = json.loads((folder / 'structured-translation.json').read_text(encoding='utf-8'))
     cursor = 0
-    lines = ['<!doctype html><html><head><meta charset="utf-8"><title>Translation derivative</title>'
+    lines = ['<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Translation derivative</title>'
              '</head><body><p>Machine translation derivative; original source retained.</p>']
     for index, (item, source) in enumerate(zip(payload['documents'], job['structure']['documents'])):
         if index:
             require(parts[cursor] == '\n\n' and receipts[cursor]['text'] == '\n\n', 'Document separator changed.')
             cursor += 1
-        lines.append('<article><h1>' + escape(source['title']) + '</h1>')
+        lines.append('<article><h1 lang="">' + escape(source['title']) + '</h1>')
+        expected_sections = []
         for row, section in zip(item['sections'], source['sections']):
             chunks = tuple(section_parts(section))
             end = cursor + len(chunks)
@@ -398,10 +440,19 @@ def verify_export_details(folder, job, parts, section_parts):
             expected = _joined_section(chunks, outputs) if policy else ''.join(outputs)
             require(row['translated'] == expected,
                     'Structured derivative moved across section boundaries.')
+            expected_sections.append(dict(section, translated=expected))
             cursor = end
-            tag = 'pre' if section['kind'] == 'literal' else 'h' + str(section['level']) if section['kind'] == 'heading' else 'p'
-            lines.append('<section><' + tag + '>' + escape(row['translated']) + '</' + tag +
-                '><details><summary>Original</summary><pre>' + escape(section['text']) + '</pre></details></section>')
+        for row in _expected_html_sections(expected_sections):
+            literal = row['kind'] == 'literal'
+            tag = 'pre' if literal else 'h' + str(row['level']) if row['kind'] == 'heading' else 'p'
+            target_language = '' if literal else job['target_language']
+            source_language = '' if literal or job['source_language'] == 'auto' else job['source_language']
+            translated_html = escape(row['translated'])
+            if row.get('code'):
+                translated_html = '<code>' + translated_html + '</code>'
+            lines.append('<section lang="' + escape(target_language, quote=True) + '"><' + tag + '>'
+                + translated_html + '</' + tag + '><details lang="en"><summary>Original</summary><pre lang="'
+                + escape(source_language, quote=True) + '">' + escape(row['text']) + '</pre></details></section>')
         lines.append('</article>')
     require(cursor == len(receipts), 'Unaccounted export receipts.')
     lines.append('</body></html>')
