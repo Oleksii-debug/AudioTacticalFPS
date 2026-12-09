@@ -286,7 +286,7 @@ def show_recording(frame, *, on_selected=None):
                 except Exception as exc:
                     if token is not None:
                         observe('fail', tr('Recording operation failed'), token=token)
-                    status.SetValue(str(exc))
+                    status.SetValue(tr(str(exc)))
                 controls()
                 if closing and not busy:
                     dialog.EndModal(wx.ID_CANCEL)
@@ -317,7 +317,7 @@ def show_recording(frame, *, on_selected=None):
             status.SetValue(tr('Local FFmpeg selected. Refresh microphones, then explicitly choose a device.'))
             controls()
         except Exception as exc:
-            status.SetValue(str(exc))
+            status.SetValue(tr(str(exc)))
         finally:
             chooser.Destroy()
 
@@ -487,7 +487,7 @@ def show_recording(frame, *, on_selected=None):
             busy = False
             release_holds()
             controls()
-            status.SetValue(str(exc))
+            status.SetValue(tr(str(exc)))
 
     def preview(event=None):
         index = saved.GetSelection()
@@ -500,7 +500,7 @@ def show_recording(frame, *, on_selected=None):
             nonlocal content_request
             content_request = progress.media_action(lambda: player.play(value['path']),
                 alive=lambda: current() and generation == current_generation,
-                failed=lambda exc: status.SetValue(str(exc)) if current() else None)
+                failed=lambda exc: status.SetValue(tr(str(exc))) if current() else None)
         run(lambda: service.get(records[index]['id'], cancelled=operation_cancelled), complete, tr('Verifying saved recording'))
 
     def use(event=None):
