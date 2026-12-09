@@ -1,13 +1,37 @@
 """Versioned evidence codec with read-only legacy single-anchor support."""
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from itertools import islice
 import json
+import re
 
 from ..citations.anchors import Anchor, Identity, Locator, Metadata, digest, validate_span
 from ..reader.context import open_context
 
 MAX_PAGES = 64
 MAX_PAYLOAD = 2_000_000
+MAX_REFERENCES = 32
+
+
+@dataclass(frozen=True)
+class EvidenceReference:
+    """One independent saved source span; never part of the primary quotation."""
+    topic: str
+    evidence: str
+    checksum: str
+    anchors: tuple[Anchor, ...]
+
+    def __post_init__(self):
+        if (any(not isinstance(value, str) or not value.strip() or len(value) > 256
+                or '\x00' in value for value in (self.topic, self.evidence))
+                or not isinstance(self.checksum, str)
+                or re.fullmatch('[0-9a-f]{64}', self.checksum) is None
+                or type(self.anchors) is not tuple):
+            raise ValueError('invalid independent source reference')
+        try:
+            self.topic.encode('utf-8', errors='strict')
+            self.evidence.encode('utf-8', errors='strict')
+        except UnicodeError as exc:
+            raise ValueError('invalid independent source reference Unicode') from exc
 
 
 def _encode(anchors):
@@ -44,17 +68,67 @@ def seal_span(workspace, anchors, load_page, attest_metadata):
     return payload, digest(payload)
 
 
-def restore_span(workspace, payload, checksum, load_page, attest_metadata):
+def _encode_referenced(primary, references):
+    if (not 1 <= len(references) <= MAX_REFERENCES
+            or any(not isinstance(ref, EvidenceReference) for ref in references)
+            or len({(ref.topic, ref.evidence) for ref in references}) != len(references)):
+        raise ValueError('invalid source reference count')
+    if len(primary) + sum(len(ref.anchors) for ref in references) > MAX_PAGES:
+        raise ValueError('referenced evidence exceeds the total source page budget')
+    data = dict(version=2, primary=json.loads(_encode(primary)), references=[
+        dict(topic=ref.topic, evidence=ref.evidence, checksum=ref.checksum,
+             snapshot=json.loads(_encode(ref.anchors))) for ref in references])
+    payload = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+    if len(payload.encode('utf-8')) > MAX_PAYLOAD:
+        raise ValueError('evidence snapshot too large')
+    return payload
+
+
+def _verify_referenced(workspace, primary, references, load_page, attest_metadata, attest_reference):
+    # Validate all envelopes before any historical page is opened. Every
+    # reference has its own contiguous span and independent membership check.
+    for anchors in (primary, *(ref.anchors for ref in references)):
+        if not 1 <= len(anchors) <= MAX_PAGES:
+            raise ValueError('invalid independent source span size')
+        validate_span(anchors)
+        if any(anchor.identity.workspace != workspace for anchor in anchors):
+            raise ValueError('cross-workspace independent source reference')
+    if not callable(attest_reference):
+        raise ValueError('source reference membership attestor required')
+    if any(attest_reference(ref) is not True for ref in references):
+        raise ValueError('source reference membership or snapshot changed')
+    context = _verify(workspace, primary, load_page, attest_metadata)
+    for ref in references:
+        _verify(workspace, ref.anchors, load_page, attest_metadata)
+    return context
+
+
+def seal_referenced_span(workspace, primary, references, load_page, attest_metadata,
+                         attest_reference):
+    """Seal an ordinary primary quote and separate, atomic source bindings."""
+    primary = tuple(islice(primary, MAX_PAGES + 1))
+    references = tuple(islice(references, MAX_REFERENCES + 1))
+    if not references:
+        return seal_span(workspace, primary, load_page, attest_metadata)
+    payload = _encode_referenced(primary, references)
+    _verify_referenced(workspace, primary, references, load_page, attest_metadata, attest_reference)
+    return payload, digest(payload)
+
+
+def restore_span(workspace, payload, checksum, load_page, attest_metadata, *, attest_reference=None):
     """Return verified Context; no active-revision fallback or joined quote.
 
     Caller must independently authorize topic and record membership and supply
     historical readers within one consistent read transaction.
     """
-    anchors = _decode_snapshot(payload, checksum)
+    anchors, references = decode_evidence_snapshot(payload, checksum)
+    if references:
+        return _verify_referenced(workspace, anchors, references, load_page,
+                                  attest_metadata, attest_reference)
     return _verify(workspace, anchors, load_page, attest_metadata)
 
 
-def restore_anchors(workspace, payload, checksum, load_page, attest_metadata):
+def restore_anchors(workspace, payload, checksum, load_page, attest_metadata, *, attest_reference=None):
     """Return all verified anchors from either persisted encoding.
 
     Authenticate the original payload and checksum before decoding. Legacy
@@ -62,8 +136,44 @@ def restore_anchors(workspace, payload, checksum, load_page, attest_metadata):
     retains that original checksum when binding a displayed selection to a
     later fresh authorization/copy action.
     """
-    context = restore_span(workspace, payload, checksum, load_page, attest_metadata)
+    context = restore_span(workspace, payload, checksum, load_page, attest_metadata,
+                           attest_reference=attest_reference)
     return tuple(page.anchor for page in context.pages)
+
+
+def decode_evidence_snapshot(payload, checksum):
+    """Decode only; returned anchors still need source and membership attestors.
+
+    Version 2 wraps existing version-1 spans without joining their quotations.
+    Legacy encodings and their original checksums remain byte-for-byte intact.
+    """
+    if (not isinstance(payload, str) or len(payload) > MAX_PAYLOAD
+            or len(payload.encode('utf-8')) > MAX_PAYLOAD or digest(payload) != checksum):
+        raise ValueError('evidence snapshot drift')
+    try:
+        data = json.loads(payload)
+        if not isinstance(data, dict) or data.get('version') != 2:
+            return _decode_snapshot(payload, checksum), ()
+        if (type(data['version']) is not int or set(data) != {'version', 'primary', 'references'}
+                or type(data['references']) is not list
+                or not 1 <= len(data['references']) <= MAX_REFERENCES):
+            raise ValueError('invalid referenced evidence snapshot')
+        def span(value):
+            if type(value) is not dict or set(value) != {'version', 'anchors'} or value['version'] != 1:
+                raise ValueError('independent source must use the existing span encoding')
+            encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+            return _decode_snapshot(encoded, digest(encoded))
+        primary = span(data['primary'])
+        references = []
+        for ref in data['references']:
+            if type(ref) is not dict or set(ref) != {'topic', 'evidence', 'checksum', 'snapshot'}:
+                raise ValueError('invalid source reference snapshot')
+            references.append(EvidenceReference(ref['topic'], ref['evidence'], ref['checksum'], span(ref['snapshot'])))
+        if _encode_referenced(primary, references) != payload:
+            raise ValueError('noncanonical referenced evidence snapshot')
+        return primary, tuple(references)
+    except (KeyError, TypeError, RecursionError, AttributeError) as exc:
+        raise ValueError('invalid referenced evidence snapshot') from exc
 
 
 def _decode_snapshot(payload, checksum):
