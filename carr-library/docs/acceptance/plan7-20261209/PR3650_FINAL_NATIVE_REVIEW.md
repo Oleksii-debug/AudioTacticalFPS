@@ -39,3 +39,5 @@ The formal D14-C criterion requires the common candidate's optional route/offlin
 This probe uses actual NVDA generated text with the silence synth. Vendor accounts, paid execution, inference/linguistic quality, human listening, physical input and final build/install are not claimed. Backup initiation is through the production service API and historical reopening is native; this does not replace the separate D15 Save All criterion.
 
 The complete per-locale hashes, event sequences, eight HWND cases and run metadata are in `PR3650_FINAL_NATIVE_REVIEW.json`. Public primary-review receipt: [PR #3650 comment 7555641132](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3650#issuecomment-7555641132).
+
+Final exact handoff readback: [PR #3650 comment 7555834108](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3650#issuecomment-7555834108).

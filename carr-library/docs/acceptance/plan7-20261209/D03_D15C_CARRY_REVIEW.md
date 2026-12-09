@@ -105,3 +105,87 @@ The historical D03 and `script_to_restored_scene` entries should remain accepted
 No additional model or native rerun is indicated solely by this scoped carry. This does not claim a fresh e437 full episode or application recovery execution, D06 director completion, D15-B neural graph acceptance, physical power loss/hearing/keyboard acceptance, or a built/installed release. The other Plan 7 scopes retain their own required evidence.
 
 Reproducible local checks: `verify_episode_saveall_carry.py` with `episode-saveall-verification.json`, and `verify_application_recovery_carry.py` with `application-recovery-verification.json`. Both completed PASS. The separate `PUBLISHED_CARRY_REVIEW.md` binds the shared provider/audio composition to the same e437 tree.
+
+## 5. Scoped successor carry: narration, portable snapshots, and receiver 570
+
+**Decision: PASS for this document's D03 public-Piper/manual and ordinary D15-C scopes through `5708860beae570ec6f11808716472faabee4cac1`, tree `0e5938fc89e268e8c7a0ac092bb1b03e9da06ea2`.** The intermediate target is `99c895e454ed81dff8cc57db4132f83822c63f68`, tree `2e705716e13c386109965e5c1e75c94f606b90f7`. This addendum preserves the earlier e437 findings as historical, exact-target evidence and accounts for the later changes explicitly.
+
+The review read the original primary job logs, downloaded and hashed three retained artifacts, checked their receipts and loaded sources against exact Git objects, and compared the production endpoints. It executed no product tests, native application, model, provider request, or new CI run.
+
+### Endpoint accounting and exact qualified modules
+
+e437 to `ec9873735bf430844dfb60e065ccb4f0c76963b3` changes two provider translation probe/test files and no production file. ec987 to merge `1dc36873ecc8d3f612ef766e68e084461a3c273a` changes exactly three production files: narration editor, its new caption helper, and the shared Studio language helper. 1dc to 99c changes exactly one production file, portable snapshots UI.
+
+| Current production path under `src/carr_library/` | Exact blob at 99c and 570 | Original qualified source |
+| --- | --- | --- |
+| `ui/narration_editor.py` | `52f2c4c8f0107e5bc4ea0f3280789b65620a5831` | dffa94cb, #3685 |
+| `ui/narration_editor_labels.py` | `459a83522f0618609f1948d4a8c2485b91264009` | dffa94cb, #3685 |
+| `ui/studio_dialog_language.py` | `9471ef2375f4fe29f0f92492c98153b1d5830109` | dffa94cb, #3685 |
+| `ui/portable_sync.py` | `6a52170e108663ce1a247bbe8bc64bb1c88014ee` | 8b5d0e1, #3691 |
+
+These are complete-file matches to their respective actual owner qualifications. They are not blanket claims that the owners' entire trees match 99c or 570.
+
+### Narration and Save All successor receipt
+
+[#3685](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3685) executed source `dffa94cb51afb61d698d3c374cf6a0a4e442ac66`, tree `43c45c300abc3c85dd1209b06eca094ab4762905`, in [run 48326682728 / Windows job 148383604164](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48326682728/job/148383604164). Its merge is `20806286ced6fd29c33dee02f41f9e323917f06d`.
+
+Retained artifact 16297605447 is **256,384 bytes**, SHA256 **`7c70d7d5b31a37e6e76e7b0948d1a93f5482d616898ebcc546fa8fc734f8f61d`**. The independent recheck confirms the 25 complete source suites total **595 PASS, zero failures or skips**. Its final verifier accepts eight scopes and records zero errors.
+
+| Actual native scope | EN | UK | Independent readback |
+| --- | ---: | ---: | --- |
+| Reading editor lifecycle | 6 cases; 46 assertions; 36 native key events | 6 cases; 46 assertions; 36 native key events | Open, keyboard edit, save/revision, validation refusal, close cancellation, durable recovery/reopen |
+| Cross-process editor properties | 33 UIA/MSAA rows | 33 UIA/MSAA rows | Three phases with 28/1/4 rows; exact names, native roles, focus/enabled/read-only state, and complete literal values |
+| Historical import and editor handoff | 8 cases; 140 assertions | 8 cases; 140 assertions | Four provider-observation phases, two rows each; original and archived identities retained |
+| Existing Save All native fixture | 98 assertions | 98 assertions | Ctrl+S, actual wx events, durable stores, cross-draft interactions, deferred Close |
+
+The combined conversion handoff additionally records **61 assertions, four actual conversions, and two saved/reopened projects**. Its native initial paths use fixed synthetic fixtures; it does not claim a native OS file picker in that scope.
+
+Every editor receipt's 288 loaded-module records was checked against dffa: **277 Python source hashes and 11 namespace paths**. Every Save All and conversion receipt's 291 records was checked likewise: **280 source hashes and 11 namespace paths**. The probes' source hashes, both external provider-observer helper hashes, the four historical-import source hashes, and the ten source-admission module hashes also match the executed source. Editor source-file SHA256 `2ed5955fe633840bd5230e4e2d4395eb563a7d75e66c812b70bfd2c41e3a8481` is unchanged through all six cases in both locales. Literal titles, braces, ampersands, CRLF source content, and original/project separation are retained by the actual assertions.
+
+This supplies a native successor for the changed narration presentation instead of reusing the old claim that the entire narration file still equals 4bee. `NarrationController` and `PronunciationPreviewTask` syntax trees remain identical to e437. The save, capture, edit-generation, preview-state, and preview-cancel functions remain identical. Every call to the existing controller remains identical, as do the Save All registration's key, dirty predicate, save callback, focus callback, and complete revision tuple. Only its displayed participant label is translated. New status/provenance/comparison helpers insert literal project values into captions; canonical source spans, saved revisions, original files, and store operations retain their original authority.
+
+The existing Save All engine, desktop, reading desk, reading/import model, history, and productivity modules are byte-identical across e437, dffa, 99c, and 570. In particular, the later reading-editor localization does not remove the earlier 4bee final Stop/revision boundary. That specific new reverse-sweep Stop boundary remains **SOURCE_REGRESSIONS_ONLY**; the owner receipt says so explicitly. Native automated key events are not physical-keyboard or human-language acceptance. This qualification records NVDA, installation, and model inference as NOT_RUN; the separate ordinary recovery NVDA receipts in section 2 retain their own scope.
+
+### Shared language helper: D03 and D11 compatibility
+
+The refactoring from `dialog_translator` to a separate `dialog_language` extracts the exact old language-lookup syntax tree. The lookup still walks the nearest parent with a supported `en` or `uk` value, tracks visited identities to terminate a cycle, and defaults to English if none is found. The nested translation closure and `accessible_caption` syntax trees are unchanged.
+
+For Ukrainian, the same supplied translation dictionary remains primary and the same `media_handoff_caption(language, message)` fallback remains available. English behavior, formatting only when explicit values are passed, opaque literal braces, and removal of fixed native mnemonic markers remain unchanged. No saved interface setting is changed. The new narration window explicitly inherits the resolved language so nested native prompts receive it. This supports the shared Studio/research helper carry without inventing a new D11 retrieval-quality or answer-quality result.
+
+### Portable snapshots: qualified settlement and localization
+
+[#3691](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3691) executed exact source `8b5d0e1f3b3c948e200614e233632dc02a6a308d` in [run 48330772469](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48330772469). Its recorded `source_tree` is **`0c9e94a3b89d215bbd01b65045859adc7f5e2a63`**, the **`carr-library/src` subtree**, not the complete repository tree.
+
+| Platform | Original job | Artifact / verified bytes | SHA256 |
+| --- | --- | --- | --- |
+| Windows | [148398345476](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48330772469/job/148398345476) | 16298936819 / 295,117 | `21388aafbd3549f34196df0cd35097b55a8c6f509fd294ad7dd4de2f20d63bf4` |
+| Linux | [148398346167](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48330772469/job/148398346167) | 16300245010 / 288,030 | `e6bf5483187e5ec6b773f0c3b68bcfbf75f6a8809085eb3994d42bbd4073c5b7` |
+
+The independently parsed original XML confirms **572 Linux passes** and **557 Windows passes**, with zero failures/errors/skips. Windows excludes exactly the predeclared 15 POSIX-only cases from the 572 collected cases; those are not reported as passing Windows cases. For each OS, all **2,902 before/after source-file hashes** match each other and the exact Git source, including bootstrap and dependency declarations.
+
+Windows actual native transfer retains **41 plain** and **43 encrypted** assertions: publication through the real service, explicit entered transfer code, verification before restore, a new destination, archived-library scope, unchanged current library/notebook, Stop, and deferred Close. Native control properties add **17 EN + 17 UK** assertions, including stable operation language and adopting a changed language on reopen. These particular probes explicitly record independent UIA/MSAA, physical keyboard, and NVDA as NOT_RUN; the narration provider observations above are separate evidence.
+
+The genuine non-presentation change catches a worker `BaseException` at the `Future.result()` completion boundary. It settles the existing modeless operation through the existing UI dispatch and supplies the fixed generic failure message. It does not publish a success receipt, retry the work, or expose the exception's private text. The actual source XML contains eight list/publish/inspect/restore cases for `SystemExit` and `KeyboardInterrupt`, plus both deferred-close cases.
+
+The service calls, their arguments, and all three existing pure `content_cancelled` callbacks are syntax-tree-identical to e437. Scope identity, readiness, inspection clearing, worker body, close/dispose behavior, native verification/restore handlers, and input-identity checks are unchanged. Localization only recognizes fixed status/scope templates and inserts the exact token, destination, history labels, receipt messages, and library names as data. It grants no verification authority to history and does not change a restore into an overwrite.
+
+The entire `sync` implementation, `library_backup.py`, backup capacity/captions, `AssistantService`, `runtime_settings.py`, and native file-metadata helper remain byte-identical from e437 through both 99c and 570. The ordinary D15-C backup/recovery journey therefore retains its canonical storage and original-permission refusal. No research evidence, citation identity, backup membership, or reauthorization rule is changed by the portable UI delta.
+
+### Later 99c to 570 delta: preserve the selected-engine boundary
+
+The later receiver changes ten production paths: two OmniVoice adapters, three document parsers, search pagination and its result notices, and three provider/import files. These are explicitly distinguished from the four earlier narration/portable files.
+
+The earlier statement that all 80 audio files equal actual b240 applies to e437 and 99c. At **570, 78 of 80 remain byte-identical**. The two changed files are:
+
+- `audio/kx47_omnivoice.py`, blob `1838dfca6ea5703aa59bae162faf1502142225f1`.
+- `audio/omnivoice_avx2.py`, blob `4c32933461285a0613a9cafee53ef41c5050114d`.
+
+Those changes materially strengthen OmniVoice final-output admission with retained native ChangeTime and exact output hashes across publication callbacks. They are not classified as presentation-only or globally unchanged audio. This review does not promote an old actual OmniVoice run to a new one.
+
+The retained b240 result independently identifies **`engine_route: public_piper`**. `audio/production.py`, `audio/engines.py`, `audio/jobs.py`, `audio/piper_module_worker.py`, `audio/backup.py`, `ui/audio_studio.py`, `runtime_settings.py`, and the native metadata helper all remain exact b240 at 570. The original qualification harness explicitly registers and selects its public Piper profile. The unchanged registry imports/constructs OmniVoice only when an enabled OmniVoice profile is configured; the selected Piper execution does not invoke either changed adapter. Thus the public-Piper/manual D03 bridge remains supported without a new model run or an assumption of complete audio-subtree equality.
+
+The ordinary D15-C fixture creates its synthetic literal source through `app.add_text` and uses default literal `app.search('Exact')`. The later HTML/mail/DOCX parser changes and ranked-search fallback branch do not execute in that fixture. The new pagination code retains a fallback reason specifically in `_rank`'s lexical fallback; it does not change the literal-match path. The current Ukrainian search notice can now display the translated literal-match reason, a separately owned D11 presentation change. It does not alter saved evidence, source hashes, the note/draft lifecycle, original permission records, or the specific recovery speech assertions. The provider-profile import changes retain their separate provider-owner review and do not grant the restored recovery job permission.
+
+**No new D03/manual or ordinary D15-C blocker was found at 570.** Carry remains scoped to the exact original journeys and the qualified successors described here. This does not declare current OmniVoice/model quality, D11 answer quality, paid-provider behavior, a built/installed release, or the whole Plan 7 complete.
+
+Reproducible evidence/source-only verification: `verify_narration_portable_carry.py` and `narration-portable-carry-verification.json`, completed PASS. The report retains the original b240/5fbb/4bee evidence, the newer dffa/8b5 receipts, and their different native/speech boundaries without adding overlapping suite totals together.

@@ -1,0 +1,36 @@
+{
+  "schema": "plan7-qualified-observer-donor-review/1",
+  "reviewed_commit": "11fb080d1930e5257a342fba946d72d59bcd26a0",
+  "compared_to": "ec9873735bf430844dfb60e065ccb4f0c76963b3",
+  "verdict": "PASS_TWO_QUALIFICATION_BLOBS_ONLY",
+  "paths": [
+    {
+      "path": "carr-library/tests/ui/native_res14_provider_translation_smoke.py",
+      "blob": "85c4afc0bb0d27eb7d8362c50622d803b6a4eea3",
+      "delta": "Only confirmation_speech_evidence optional event_kind/synth parameters, two fixed supported pairs and truthful source label."
+    },
+    {
+      "path": "carr-library/tests/ui/test_res14_provider_probe_receipt.py",
+      "blob": "58ceab7fc7f5856f0a1b90c2e5c6059fbbdbe4df",
+      "delta": "15 additive cases: two exact owned eSpeak variants, nine freshness/identity/content refusals, four unqualified mode refusals."
+    }
+  ],
+  "remote_blob_sha1_recomputed": true,
+  "supported_pairs": [
+    [
+      "generated_speech",
+      "silence"
+    ],
+    [
+      "synth_speech",
+      "espeak"
+    ]
+  ],
+  "default_behavior_identical_to_ec987": true,
+  "native_key_edge_fix_unchanged": true,
+  "all_existing_freshness_pid_hwnd_thread_content_checks_preserved": true,
+  "existing_tests_removed": 0,
+  "new_tests_or_native_runs_started_by_this_review": false,
+  "whole_pr_product_source_accepted": false,
+  "scope": "Reusable reviewed observer compatibility only; actual preference native execution and the elected stable product composition remain separately required."
+}
