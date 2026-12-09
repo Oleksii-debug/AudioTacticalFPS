@@ -1,0 +1,32 @@
+diff --git a/carr-library/tests/research/test_local_answers.py b/carr-library/tests/research/test_local_answers.py
+index 3fbfbe559..0ed1707ec 100644
+--- a/carr-library/tests/research/test_local_answers.py
++++ b/carr-library/tests/research/test_local_answers.py
+@@ -180,7 +180,11 @@ def test_grouped_schema_stays_within_provider_budget_at_maximum_selected_sources
+     from carr_library.providers import MAX_LOCAL_RESEARCH_SCHEMA
+     from carr_library.research.local_answers import MAX_SOURCES, MAX_SOURCE_BYTES
+     original = research.selected.sources[0]
+-    raw = 'x' * (MAX_SOURCE_BYTES // MAX_SOURCES)
++    labels = json.loads(research_request(research.selected).text)['sources'][0]['labels']
++    label_bytes = len(json.dumps(labels, ensure_ascii=False, sort_keys=True,
++                                separators=(',', ':')).encode('utf-8'))
++    raw = 'x' * (MAX_SOURCE_BYTES // MAX_SOURCES - label_bytes)
++    assert (len(raw.encode('utf-8')) + label_bytes) * MAX_SOURCES == MAX_SOURCE_BYTES
+     selected = replace(research.selected, sources=tuple(replace(original, key=f'E{n}',
+         anchor=replace(original.anchor, quote=raw, end=original.anchor.start + len(raw)))
+         for n in range(1, MAX_SOURCES + 1)))
+@@ -196,6 +200,14 @@ def test_grouped_schema_stays_within_provider_budget_at_maximum_selected_sources
+         properties = alternative['properties']
+         source = properties['source_id']['const']
+         assert all(actual[key] == source for key in properties['span_ids']['items']['enum'])
++    # Labels and quote bytes share the same unchanged input budget. One extra
++    # quote byte must be rejected even though the source count still fits.
++    first = selected.sources[0]
++    oversized = replace(selected, sources=(replace(first,
++        anchor=replace(first.anchor, quote=raw + 'x', end=first.anchor.end + 1)),
++        *selected.sources[1:]))
++    with pytest.raises(ValueError, match='budget'):
++        research_request(oversized)
+ 
+ 
+ def test_related_source_abstention_keeps_no_answer_claims(research):

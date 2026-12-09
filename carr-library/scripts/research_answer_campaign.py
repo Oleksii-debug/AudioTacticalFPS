@@ -1,4 +1,4 @@
-"""Frozen seven-cohort orchestration and offline receipt aggregation.
+"""Frozen eight-cohort orchestration and offline receipt aggregation.
 
 The existing qualifier owns every product operation and model attempt. This
 module only binds inputs, invokes one unchanged ten-case run, and audits first
@@ -19,12 +19,12 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 COHORTS = ('regression-v1', 'regression-v2', 'regression-v3', 'regression-v4',
-           'regression-v5', 'regression-v6', 'untouched-v7')
-ROLES = ('REGRESSION',) * 6 + ('UNTOUCHED',)
+           'regression-v5', 'regression-v6', 'regression-v7', 'untouched-v8')
+ROLES = ('REGRESSION',) * 7 + ('UNTOUCHED',)
 PENDING = 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
 POLICY_SHA256 = 'e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc'
-RESEARCH_WIRE = dict(draft_schema='carr-research-draft/3',
-                     assessment_reference='span_ids', max_output_tokens=1536)
+RESEARCH_WIRE = dict(draft_schema='carr-research-draft/4',
+                     assessment_reference='grouped_source_span_ids', max_output_tokens=1536)
 SERVER_PARAMETERS = ('--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 '
                      '--n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536')
 CHECKS = {'status', 'required_substrings', 'forbidden_substrings',
@@ -92,20 +92,20 @@ def load_campaign(root, path, digest):
     require(campaign['schema'] == 'carr-local-research-campaign/3', 'Unknown campaign schema.')
     cohorts = campaign['cohorts']
     require(tuple(c['id'] for c in cohorts) == COHORTS and tuple(c['role'] for c in cohorts) == ROLES,
-            'Require exactly six frozen regressions and the new untouched seventh cohort.')
-    require(len({c['sha256'] for c in cohorts}) == 7 and all(c['case_count'] == 10 for c in cohorts),
+            'Require exactly seven frozen regressions and the new untouched eighth cohort.')
+    require(len({c['sha256'] for c in cohorts}) == 8 and all(c['case_count'] == 10 for c in cohorts),
             'Every ten-case cohort needs a distinct frozen identity.')
     schedule = campaign['schedule']
-    require(schedule['kind'] == 'fixed_seven_cohort_matrix'
+    require(schedule['kind'] == 'fixed_eight_cohort_matrix'
         and schedule['fail_fast'] is False and schedule['automatic_retry'] is False
         and schedule['max_parallel'] == 5 and schedule['cases_per_cohort'] == 10
-        and schedule['maximum_first_dispatches'] == 70
-        and schedule['maximum_restore_receipts'] == 7
+        and schedule['maximum_first_dispatches'] == 80
+        and schedule['maximum_restore_receipts'] == 8
         and schedule['qualifier_seconds_per_cohort'] == 3600
         and schedule['process_wrapper_seconds_per_cohort'] == 3630
         and schedule['kill_grace_seconds'] == 30
         and schedule['inference_step_minutes'] == 65 and schedule['job_minutes'] == 90
-        and schedule['maximum_sum_of_qualifier_seconds'] == 25200,
+        and schedule['maximum_sum_of_qualifier_seconds'] == 28800,
         'The declared finite cohort partition changed.')
     require(campaign['preserved_product_bounds'] == dict(local_llm_total_seconds=600,
         io_seconds=30, parsed_output_bytes=24000, claims=8),
@@ -167,7 +167,7 @@ def load_campaign(root, path, digest):
             and self_review['target_inference_observed'] is False
             and not self_review['unresolved_authoring_ambiguities'], 'Author self-review is incomplete.')
     require(review['schema'] == 'carr-independent-pre-inference-data-review/1'
-            and review['verdict'] == 'READY_FOR_FIRST_V7_QUALIFICATION'
+            and review['verdict'] == 'READY_FOR_FIRST_V8_QUALIFICATION'
             and review['labels_passed'] == 10 and review['labels_failed'] == 0
             and not review['unresolved_authoring_ambiguities']
             and review['preserved_inputs'] is True and review['product_or_prompt_changed'] is False
@@ -207,7 +207,8 @@ def binding(campaign, digest, source, cohort):
         qualifier_sha256=campaign['source_components']['qualifier']['files']['scripts/qualify_local_research_answers.py']['sha256'],
         prompt_sha256_by_language_and_mode=campaign['prompt_sha256_by_language_and_mode'],
         model=campaign['model'], qualifier_seconds=3600, maximum_model_calls=10,
-        wire_protocol='carr-research-draft/3', max_output_tokens=1536, automatic_retry=False, first_failed_attempt_replaced=False)
+        wire_protocol=RESEARCH_WIRE['draft_schema'], max_output_tokens=RESEARCH_WIRE['max_output_tokens'],
+        automatic_retry=False, first_failed_attempt_replaced=False)
 
 
 def ancestry(campaign, source, output):
@@ -467,9 +468,10 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
         case_check(lambda: require(all(row.get(k) == frozen[k] for k in ('id', 'language', 'mode')),
                                   'Wrong or unfinished original case identity.'), 'case identity')
         calls = row.get('model_calls')
-        case_check(lambda: require(type(calls) is int and calls in (0, 1), 'Missing or invalid attempt count.'), 'attempt count')
+        valid_calls = type(calls) is int and calls in (0, 1)
+        case_check(lambda: require(valid_calls, 'Missing or invalid attempt count.'), 'attempt count')
         request_path, response_path = directory / 'request.json', directory / 'response.json'
-        if calls == 0:
+        if valid_calls and calls == 0:
             wire['status'] = 'NOT_SENT'
             case_check(lambda: require(not request_path.exists() and not response_path.exists(),
                                       'A zero-call case has a wire artifact.'), 'zero-call evidence')
@@ -501,7 +503,7 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
                         canonical(request['response_format']['schema']).encode('utf-8')).hexdigest()
                     wire['prompt_identity_audit'] = 'MATCH_ORIGINAL_REQUEST'
                 case_check(verify_request, 'request identity')
-        elif calls == 1:
+        elif valid_calls and calls == 1:
             wire['status'] = 'ATTEMPT_RECORD_INCOMPLETE'
             case_errors.append('An attempted case has no recorded request.')
             errors.append(frozen['id'] + ': An attempted case has no recorded request.')
@@ -516,7 +518,8 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
                     require(choice['message']['role'] == 'assistant'
                         and type(choice['message']['content']) is str and choice['message']['content'],
                         'A retained response is not a completed model envelope.')
-                    require(request_path.exists() and calls == 1, 'Response has no exact first request attempt.')
+                    require(request_path.exists() and valid_calls and calls == 1,
+                            'Response has no exact first request attempt.')
                     report['retained_response_envelopes'] += 1
                 case_check(verify_envelope, 'response envelope')
         if row.get('status') == 'AUTOMATIC_CHECKS_PASS':
@@ -556,7 +559,7 @@ def aggregate(campaign, fixtures, digest, source, artifacts, source_proof, *, so
     report = dict(schema='carr-local-research-campaign-result/3', campaign_id=campaign['campaign_id'],
         source_commit=source, campaign_sha256=digest, source_components=campaign['source_components'],
         policy_sha256=campaign['policy']['sha256'], prompt_sha256_by_language_and_mode=campaign['prompt_sha256_by_language_and_mode'],
-        status='FAIL', maximum_model_calls=70, maximum_restore_receipts=7, cohorts=[], errors=[], automatic_retry=False,
+        status='FAIL', maximum_model_calls=80, maximum_restore_receipts=8, cohorts=[], errors=[], automatic_retry=False,
         first_failed_attempt_replaced=False, independent_claim_review='PENDING', model_inference_by_aggregator=False,
         job_results={'source-contracts': source_job_result, 'actual-qwen': matrix_job_result})
     for name, result in report['job_results'].items():
@@ -594,9 +597,9 @@ def aggregate(campaign, fixtures, digest, source, artifacts, source_proof, *, so
     report['automatic_passes'] = sum(r.get('automatic_passes', 0) for r in report['cohorts'])
     report['case_records'] = sum(len(r.get('wire_audit', [])) for r in report['cohorts'])
     report['actual_restore_receipts'] = sum(r.get('backup_restore') == 'PASS_WITHOUT_MODEL_CALL' for r in report['cohorts'])
-    if (not report['errors'] and len(report['cohorts']) == 7
+    if (not report['errors'] and len(report['cohorts']) == 8
             and report['model_calls'] == report['observed_request_artifacts'] == report['retained_response_envelopes']
-            == report['automatic_passes'] == report['case_records'] == 70 and report['actual_restore_receipts'] == 7):
+            == report['automatic_passes'] == report['case_records'] == 80 and report['actual_restore_receipts'] == 8):
         report['status'] = PENDING
     return report
 

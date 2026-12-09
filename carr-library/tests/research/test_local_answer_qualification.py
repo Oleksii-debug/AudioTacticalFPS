@@ -50,8 +50,9 @@ def test_actual_library_harness_excludes_expected_labels_and_keeps_raw_failure(t
                     else 'Температура становила 99 градусів.')
             data = json.loads(wire['messages'][1]['content'])
             draft = dict(schema=qualification.local_answers.SCHEMA, status='answer',
-                assessment=[dict(requirement='Requested measurement', source_id='E1',
-                    span_ids=[data['sources'][0]['spans'][0]['id']], sufficient=True)],
+                assessment=dict(parts=[dict(requirement='Requested measurement',
+                    evidence=[dict(source_id='E1', span_ids=[data['sources'][0]['spans'][0]['id']])],
+                    sufficient=True)], missing=None),
                 claims=[dict(text=text, evidence=['E1'], covers=[1])], reason='')
             return json.dumps(dict(model=profile.model, choices=[dict(index=0,
                 finish_reason='stop', message=dict(role='assistant', content=json.dumps(draft)))] )).encode()

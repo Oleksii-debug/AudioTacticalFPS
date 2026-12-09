@@ -1,0 +1,138 @@
+{
+  "schema": "carr-composed-source-label-qualification/1",
+  "result": "SOURCE_INTEGRATION_ACCEPT",
+  "prior_pr_head": "47268098f72c8e3ad506f2bf18f92d4c1424722b",
+  "composed_parent": "d064ec6d07486d79fa0eb4b8f7973b8f597f5ae2",
+  "original_donor": "f69c1dbc3f64c2e298bcc323fc62a1d3fbe71fe7",
+  "production_edits_beyond_three_way_composition": false,
+  "merge_conflicts": 0,
+  "parent_guards_preserved": true,
+  "donor_input_and_consent_functions_preserved": true,
+  "donor_label_tests_preserved": true,
+  "parent_schema_boundary_test_accounting_corrected": true,
+  "results": [
+    {
+      "name": "composed-source-units.initial",
+      "tests": 219,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "composed-two-regressions",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "composed-source-units",
+      "tests": 219,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "final_modules": {
+    "tests.research.test_local_answers": 118,
+    "tests.research.test_local_answer_qualification": 5,
+    "tests.e2e.test_provider_research_schema": 62,
+    "tests.ui.test_research_actions": 34
+  },
+  "first_run_environment_failure": "Existing real-worker import admission waited on insufficient temporary filesystem capacity; product resource policy was unchanged. Retained the failure and moved only temporary test data to a private /dev/shm directory with sufficient actual free capacity.",
+  "model_calls": 0,
+  "frozen_model_fixture_files_read_during_integration": false,
+  "frozen_model_fixture_tree_changes": 0,
+  "frozen_campaign_tree_changes": 0,
+  "ongoing_parent_campaign_ref_moved": false,
+  "source_files": [
+    {
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "sha256": "e0ce5db73923e80a24d3659ea75aca34578f3b5c04e27f3065d1f1c09b1f739d",
+      "git_blob": "8b5b665a332a5bc32914450c088d9b0ddade3dda"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_answers.py",
+      "sha256": "672c8b313d71927f07d3d497fddc2230b8992c9f0bf91c8a6a4063dd541cf277",
+      "git_blob": "2c6e879c50c763a29173875b6906c2e9d98354b4"
+    },
+    {
+      "path": "carr-library/scripts/qualify_local_research_answers.py",
+      "sha256": "a22f48ff14153ad5e57218d272f5c90401dfb38cace5e0d7fc471276d796366d",
+      "git_blob": "99c11d9ac973da8897ad94d65e00d29546639a56"
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answers.py",
+      "sha256": "459cd6827c7ef1497a98761fdb56562d7676f4b557e88f806582b44f85a60c58",
+      "git_blob": "0ed1707ec116f290132a546b3b412154c4538095"
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answer_qualification.py",
+      "sha256": "ee4fe8b2cee966c727831afdf827fd5a1d7eff85528725d805c8bc35bbc267b1",
+      "git_blob": "c8040fd0d42ad7d4de03f66c57f3f73ba241751d"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_provider_research_schema.py",
+      "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+      "git_blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b"
+    },
+    {
+      "path": "carr-library/tests/ui/test_research_actions.py",
+      "sha256": "f77f4deb233bb754e430abfa56442aa9577a26ac78c25964c9f5eec6ec25fe99",
+      "git_blob": "70c129d7bd04aa666fef1d5bdf6ebad1c55b78a0"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "composed-source-unit-command.json",
+      "bytes": 751,
+      "sha256": "98a2a384802ed1fbcc48cd186ae6174205794c1daf69fb031e9f8006ca5ab01d"
+    },
+    {
+      "path": "composed-source-units.initial.log",
+      "bytes": 3756,
+      "sha256": "ea2b90ace6b784d37212525e8ca65e6e7b59ae1aeafc02717dfd26a460d4bbb7"
+    },
+    {
+      "path": "composed-source-units.initial.xml",
+      "bytes": 53744,
+      "sha256": "a08010b9dc05f82dd24187a1398e1b6479be9ecd6ff5c71788f3363bd7b0f834"
+    },
+    {
+      "path": "composed-source-units.log",
+      "bytes": 341,
+      "sha256": "2ee32c41686877693d4367518ad830394875055f6ca25163471d015e3a513489"
+    },
+    {
+      "path": "composed-source-units.xml",
+      "bytes": 50612,
+      "sha256": "4ee1924748844e6bc6bdb61879f5d3e0174a69b1adb65deadc039efbd92f7eb5"
+    },
+    {
+      "path": "composed-structural-review.json",
+      "bytes": 3506,
+      "sha256": "234cdf268b4cd73f269bb04971ba1f087c4358fa7ce4951bf8f182fa898b4f88"
+    },
+    {
+      "path": "composed-two-regressions-command.json",
+      "bytes": 855,
+      "sha256": "3899ab5289fee00b72e8da0024d223a47390168a441775e79f41b95f542f9a2e"
+    },
+    {
+      "path": "composed-two-regressions.log",
+      "bytes": 98,
+      "sha256": "ede6406d3238cee8afd3d31757a2bd92b43bfd35c52950a3da5fd6f03cfeb1f0"
+    },
+    {
+      "path": "composed-two-regressions.xml",
+      "bytes": 536,
+      "sha256": "6acf639bc562b315f4bca888517e24833f24dee05284a4ef5c91f3d31f8bc2d6"
+    },
+    {
+      "path": "synthetic-boundary-test-adjustment.patch",
+      "bytes": 2049,
+      "sha256": "02a96eadcd264b95ea4ffadff4c3c8835ff5d78cd11b9531361af49f1caa7f92"
+    }
+  ],
+  "acceptance_limit": "Source-only composition accepted; model quality of the changed request must be qualified on its own frozen candidate. Existing d064ec6d campaign and historical results remain exact; do not relabel them as evidence for this composed runtime."
+}

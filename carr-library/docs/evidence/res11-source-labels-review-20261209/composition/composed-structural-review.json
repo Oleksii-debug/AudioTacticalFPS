@@ -1,0 +1,83 @@
+{
+  "schema": "carr-composed-source-label-structure/1",
+  "result": "PASS",
+  "base_parent": "d064ec6d07486d79fa0eb4b8f7973b8f597f5ae2",
+  "donor": "f69c1dbc3f64c2e298bcc323fc62a1d3fbe71fe7",
+  "merge_conflicts": 0,
+  "parent_changed_functions": [
+    "prepare_research",
+    "research_request"
+  ],
+  "preserved_donor_functions": [
+    "research_source_labels",
+    "_research_source_bytes",
+    "prepare_research",
+    "research_request"
+  ],
+  "preserved_parent_functions": [
+    "research_schema",
+    "_parse",
+    "generate_research",
+    "render_research",
+    "save_research",
+    "research_prompt"
+  ],
+  "protected_campaign_and_fixture_tree_entries_unchanged": true,
+  "protected_paths": [
+    ".github/workflows/res11-local-research-answers.yml",
+    "carr-library/scripts/research_answer_campaign.py",
+    "carr-library/tests/research/fixtures",
+    "carr-library/docs/evidence/res11-local-research-answers-20261209",
+    "carr-library/tests/research/test_research_answer_campaign.py",
+    "carr-library/tests/ui/native_local_research_smoke.py"
+  ],
+  "frozen_fixture_directory_materialized": false,
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "sha256": "e0ce5db73923e80a24d3659ea75aca34578f3b5c04e27f3065d1f1c09b1f739d",
+      "git_blob": "8b5b665a332a5bc32914450c088d9b0ddade3dda"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_answers.py",
+      "sha256": "672c8b313d71927f07d3d497fddc2230b8992c9f0bf91c8a6a4063dd541cf277",
+      "git_blob": "2c6e879c50c763a29173875b6906c2e9d98354b4"
+    },
+    {
+      "path": "carr-library/scripts/qualify_local_research_answers.py",
+      "sha256": "a22f48ff14153ad5e57218d272f5c90401dfb38cace5e0d7fc471276d796366d",
+      "git_blob": "99c11d9ac973da8897ad94d65e00d29546639a56"
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answers.py",
+      "sha256": "459cd6827c7ef1497a98761fdb56562d7676f4b557e88f806582b44f85a60c58",
+      "git_blob": "0ed1707ec116f290132a546b3b412154c4538095"
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answer_qualification.py",
+      "sha256": "ee4fe8b2cee966c727831afdf827fd5a1d7eff85528725d805c8bc35bbc267b1",
+      "git_blob": "c8040fd0d42ad7d4de03f66c57f3f73ba241751d"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_provider_research_schema.py",
+      "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+      "git_blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b"
+    },
+    {
+      "path": "carr-library/tests/ui/test_research_actions.py",
+      "sha256": "f77f4deb233bb754e430abfa56442aa9577a26ac78c25964c9f5eec6ec25fe99",
+      "git_blob": "70c129d7bd04aa666fef1d5bdf6ebad1c55b78a0"
+    }
+  ],
+  "all_parent_module_constants_unchanged": true,
+  "donor_label_test_functions_unchanged": [
+    "_selected_source_labels",
+    "test_source_label_swap_changes_actual_request_without_changing_original_spans",
+    "test_source_labels_preserve_missing_values_and_exact_unicode",
+    "test_invalid_source_labels_fail_before_any_local_request",
+    "test_source_labels_share_the_existing_evidence_budget",
+    "test_source_label_change_cannot_reuse_an_old_consent_fingerprint",
+    "test_source_labels_are_disclosed_by_the_ordinary_consent_dialog"
+  ],
+  "parent_synthetic_boundary_test_adjustment": "Account for the existing donor title/edition bytes at exactly the unchanged 24,000-byte input limit; retain 32-source schema coverage and reject one additional quote byte."
+}
