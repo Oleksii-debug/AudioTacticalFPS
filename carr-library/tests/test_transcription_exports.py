@@ -43,7 +43,10 @@ def test_reviewed_generation_cannot_be_substituted_after_rerun(
         prepared_environment, real_protocol_child, tmp_path):
     from carr_library.transcription_subtitles import from_verified
 
-    service, manifest, _, identity, old = complete(prepared_environment)
+    service, manifest, source, settings = prepared_environment(
+        mode='timed_json', settings={'output_srt': True, 'output_json': True})
+    identity = service.prepare([source], manifest, settings)
+    old = service.run(identity, manifest, timeout=10)
     new = service.run(identity, manifest, timeout=10)
     assert old['completion_sha256'] != new['completion_sha256']
     old_sha, new_sha = old['completion_sha256'], new['completion_sha256']
