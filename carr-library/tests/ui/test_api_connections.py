@@ -126,7 +126,18 @@ class ConnectionControllerTests(unittest.TestCase):
             controller = ConnectionsController(root, transport=transport)
             profile = ProviderProfile('local', 'Local', 'openai-compatible',
                 'http://127.0.0.1:8080/v1', 'model', ('llm',), local=True)
-            with patch('os.fsync', side_effect=OSError('full disk')):
+            original_mkstemp, original_fsync = tempfile.mkstemp, os.fsync
+            result_fd = []
+            def temporary(*args, **kwargs):
+                value = original_mkstemp(*args, **kwargs)
+                if kwargs.get('prefix') == '.provider-result-':
+                    result_fd.append(value[0])
+                return value
+            def fail_only_completed_result(fd):
+                if result_fd and fd == result_fd[0] and transport.called:
+                    raise OSError('full result volume')
+                return original_fsync(fd)
+            with patch('tempfile.mkstemp', side_effect=temporary), patch('os.fsync', side_effect=fail_only_completed_result):
                 with self.assertRaisesRegex(ValueError, 'do not repeat the paid request'):
                     controller.run(profile, ProviderRequest('llm', 'Test'), Path(temp) / 'result.txt',
                                    approved=True, estimate_micros=0)

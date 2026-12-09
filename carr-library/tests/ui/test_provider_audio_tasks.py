@@ -260,7 +260,16 @@ def test_completed_response_failure_keeps_exact_result_and_localized_recovery_id
         raise OSError('synthetic disk failure')
 
     if boundary == 'fsync':
-        monkeypatch.setattr(api_connections.os, 'fsync', fail)
+        # History now has its own durable writes before and after dispatch.
+        # This case still faults the original selected-output fsync boundary,
+        # rather than accidentally failing predispatch history preparation.
+        original_fsync = api_connections.os.fsync
+        def fail_selected_output(fd):
+            for path in env.output.parent.glob('.provider-result-*'):
+                if api_connections.os.path.samestat(api_connections.os.fstat(fd), path.stat()):
+                    fail()
+            return original_fsync(fd)
+        monkeypatch.setattr(api_connections.os, 'fsync', fail_selected_output)
     else:
         monkeypatch.setattr(api_connections, 'publish_noreplace', fail)
     with pytest.raises(ProviderError) as failure:

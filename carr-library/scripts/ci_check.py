@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SUITE_TIMEOUT_SECONDS = 600
 # Explicitly reviewed synthetic TCP fixtures; do not authorize a directory or arbitrary host.
 LOOPBACK_SUITES = frozenset((
+    'tests/e2e/test_res14_profile_restore.py',
     'tests/assistant/test_res06_durable_review_handoff.py',
     'tests/assistant/test_res06_local_budget_review_handoff.py',
     'tests/assistant/test_res06_local_wire_budget.py',

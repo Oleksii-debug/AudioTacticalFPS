@@ -15,6 +15,8 @@ from ..assistant.translation_structure import capture_text, source_text, structu
 from .api_connections import parse_budget
 from .studio_dialog_language import accessible_caption, dialog_translator
 from .translation_labels import UK
+from ..provider_preferences import MODES, ProviderPreferences, validate_mode
+from .provider_preferences import UK as PREFERENCE_UK, mode_choices, selected_mode, default_mode_index
 
 
 def supports_background(profile):
@@ -33,15 +35,16 @@ class TranslationController:
 
     @staticmethod
     def selection(profile, value, source, target, budget, title, rate, glossary='', structure=None,
-                  background=None):
+                  background=None, mode=None):
+        bound_mode = () if mode is None else (validate_mode(profile, mode),)
         return (profile.fingerprint, value, source, target, parse_budget(budget), title, rate, glossary,
-                None if structure is None else structure_hash(structure), background)
+                None if structure is None else structure_hash(structure), background) + bound_mode
 
     def preview(self, profile, value, source, target, budget, *, title='Translation', rate='', glossary='',
-                structure=None, background=None):
+                structure=None, background=None, mode=None):
         self.reviewed = None
         self._reviewed_catalog = None
-        chosen = self.selection(profile, value, source, target, budget, title, rate, glossary, structure, background)
+        chosen = self.selection(profile, value, source, target, budget, title, rate, glossary, structure, background, mode)
         options = {'glossary': glossary} if glossary or profile.provider == 'google-translation-v3' else {}
         if structure is not None:
             options['structure'] = structure
@@ -57,18 +60,19 @@ class TranslationController:
         self._reviewed_catalog = result['language_catalog_sha256']
         self.reviewed = chosen
         return {**result, 'budget_micros': chosen[4], 'currency': 'USD',
-                'provider_name': profile.name, 'endpoint': profile.endpoint, 'model': profile.model}
+                'provider_name': profile.name, 'endpoint': profile.endpoint, 'model': profile.model,
+                **({'mode': chosen[10]} if mode is not None else {})}
 
     def submit(self, profile, value, source, target, budget, *, approved=False, title='Translation', rate='',
-               glossary='', structure=None, cancelled=None, background=None):
-        chosen = self.selection(profile, value, source, target, budget, title, rate, glossary, structure, background)
+               glossary='', structure=None, cancelled=None, background=None, mode=None):
+        chosen = self.selection(profile, value, source, target, budget, title, rate, glossary, structure, background, mode)
         if approved is not True or chosen != self.reviewed or self._reviewed_catalog is None:
             raise PermissionError('Preview and explicitly approve this exact account, text, pair and budget.')
         context = {} if background is None else {'background': background}
         if background is not None and not supports_background(profile):
             raise ValueError('Explicit background is available only for the selected local Hy-MT3 translator.')
         approval = translation_approval(profile, value, source, target, chosen[4], glossary=glossary,
-                                        structure=structure, **context)
+                                        structure=structure, mode=mode, **context)
         options = {'glossary': glossary} if glossary or profile.provider == 'google-translation-v3' else {}
         if structure is not None:
             options['structure'] = structure
@@ -82,15 +86,17 @@ class TranslationController:
 
 
 def show_translation(frame, *, initial_text='', title='Translation', service=None,
-                     initial_profile=None):
+                     initial_profile=None, initial_mode=None):
     import wx
-    t = dialog_translator(frame, UK)
+    t = dialog_translator(frame, {**UK, **PREFERENCE_UK})
     if (not isinstance(initial_text, str) or len(initial_text) > MAX_SOURCE_CHARACTERS
             or not isinstance(title, str) or not title.strip() or len(title) > 512):
         raise ValueError('Choose bounded selected text and a translation title.')
     if initial_profile is not None and (not isinstance(initial_profile, ProviderProfile)
             or initial_profile.capabilities != ('translation',)):
         raise ValueError('Choose an explicit Google or local translation profile in AI/API connections.')
+    if initial_mode is not None and initial_mode not in MODES:
+        raise ValueError('Choose an explicit task mode and saved provider profile.')
     controller = TranslationController(frame.library.root, service=service)
     service = controller.service
     scoped_library = frame.library
@@ -113,6 +119,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         return control
 
     provider = field('Translation &connection; Google Basic, Advanced or local', wx.Choice, choices=[])
+    task_mode = field('Task mode', wx.Choice, choices=mode_choices(t))
+    task_mode.SetSelection(MODES.index(initial_mode) if initial_mode is not None else default_mode_index(service.root))
     job_title = field('Translation &title', value=title)
     source = field('&Source language', wx.Choice, choices=[])
     target = field('Target &language', wx.Choice, choices=[])
@@ -179,7 +187,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         if not alive:
             return
         editable = not busy and current_job is None
-        for control in (provider, job_title, source, target, selected, rate, budget):
+        for control in (provider, task_mode, job_title, source, target, selected, rate, budget):
             control.Enable(editable)
         for control in source_buttons.values():
             control.Enable(editable)
@@ -241,6 +249,11 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         previous = provider.GetSelection()
         selected_profile = (profiles[previous] if 0 <= previous < len(profiles)
                             else initial_profile if not profiles_loaded else None)
+        if selected_profile is None and not profiles_loaded:
+            try:
+                selected_profile = ProviderPreferences(service.root).get_default('translation')
+            except ValueError as exc:
+                report(str(exc))
         profiles = list(service.available_profiles())
         provider.SetItems([p.name + ' — ' + p.provider + (t(' — credential not connected') if not p.local and not p.credential_ref else '') for p in profiles])
         # A settings handoff or refresh must retain the exact account the user
@@ -252,7 +265,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                               if row.id == selected_profile.id
                               and row.fingerprint == selected_profile.fingerprint), wx.NOT_FOUND)
         else:
-            selection = 0 if profiles and not profiles_loaded else wx.NOT_FOUND
+            selection = wx.NOT_FOUND
         provider.SetSelection(selection)
         profiles_loaded = True
         load_languages()
@@ -336,6 +349,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     def languages(event):
         try:
             chosen = profile()
+            mode = validate_mode(chosen, selected_mode(task_mode))
             if wx.MessageBox(
                     (t('Check the selected Qwen model at {endpoint}? No selected text is sent. '
                        'English/Ukrainian are adapter directions, not independently qualified language quality.',
@@ -349,7 +363,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                     t('Approve supported-language discovery'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                     dialog) != wx.YES:
                 return
-            approval = language_approval(chosen)
+            approval = language_approval(chosen, mode=mode)
             def complete(rows):
                 load_languages()
                 report(t('The selected Qwen model declared readiness. English/Ukrainian adapter directions cached; '
@@ -418,7 +432,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         try:
             result = controller.preview(*values(), title=job_title.GetValue(), rate=rate.GetValue().strip(),
                                         glossary=glossary.GetValue().strip(), structure=structured_source,
-                                        background=background.GetValue() or None)
+                                        background=background.GetValue() or None, mode=selected_mode(task_mode))
             result_view.ChangeValue('')
             report(json.dumps(result, ensure_ascii=False, indent=2) +
                    t('\n\nNo text sent. Translate asks permission for these exact data. '
@@ -441,7 +455,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             if current_job is None:
                 chosen = values()
                 exact = controller.selection(*chosen, job_title.GetValue(), rate.GetValue().strip(),
-                    glossary.GetValue().strip(), structured_source, background.GetValue() or None)
+                    glossary.GetValue().strip(), structured_source, background.GetValue() or None, selected_mode(task_mode))
                 if exact != controller.reviewed:
                     raise ValueError('Preview the current exact account, text, language pair and budget first.')
                 if wx.MessageBox(
@@ -451,6 +465,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                           account=chosen[0].name, endpoint=chosen[0].endpoint, model=chosen[0].model,
                           glossary=exact[7] or t('none'), characters=len(chosen[1]),
                           source=chosen[2], target=chosen[3], amount=Decimal(exact[4]) / 1000000)
+                        + t('Task mode: {mode}', mode=exact[10]) + '\n'
                         + (t('Explicit translation background (sent only to the selected local endpoint):\n{background}\n',
                              background=exact[9]) if exact[9] is not None else '')
                         + (t('Send this selected text to the displayed local endpoint? Zero remote reservation. '
@@ -462,7 +477,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                         dialog) != wx.YES:
                     return
                 current_exact = controller.selection(*values(), job_title.GetValue(), rate.GetValue().strip(),
-                                    glossary.GetValue().strip(), structured_source, background.GetValue() or None)
+                                    glossary.GetValue().strip(), structured_source, background.GetValue() or None, selected_mode(task_mode))
                 if current_exact != exact:
                     controller.reviewed = None
                     if current_exact[9] != exact[9]:
@@ -478,7 +493,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 if selected_identity is None:
                     selected_identity = controller.submit(*chosen, approved=True,
                         title=exact[5], rate=exact[6], glossary=exact[7], structure=document,
-                        cancelled=stopped, background=exact[9])
+                        cancelled=stopped, background=exact[9], mode=exact[10])
                     # Commit ownership before resume or later inspection can
                     # fail. Only UI-thread completion callbacks touch widgets.
                     current_job = selected_identity
@@ -502,6 +517,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         nonlocal current_job
         current_job = None
         controller.reviewed = None
+        task_mode.SetSelection(default_mode_index(service.root))
         budget.ChangeValue('')
         glossary.ChangeValue('')
         background.ChangeValue('')
@@ -565,6 +581,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 background.ChangeValue(saved_background)
                 selected.ChangeValue(saved_text)
                 result_view.ChangeValue(derivative)
+                task_mode.SetSelection(MODES.index(job['approval']['mode']))
                 budget.ChangeValue(reservation)
                 rate.ChangeValue('')
                 current_job = result['id']

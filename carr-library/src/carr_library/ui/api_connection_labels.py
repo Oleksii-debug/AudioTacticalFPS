@@ -1,10 +1,6 @@
 """Ukrainian captions for connection settings; stored provider values stay literal."""
 
 UK = {
-    "The selected library changed. Reopen translation before reviewing a request.":
-        "Вибрана бібліотека змінилася. Знову відкрийте переклад перед переглядом запиту.",
-    "The selected translation connection changed or was removed. Reopen AI/API connections and select it again.":
-        "Вибране підключення перекладу змінено або видалено. Знову відкрийте підключення ШІ та API й виберіть його.",
     "AI and API connections":
         "Підключення ШІ та API",
     "Default: LOCAL ONLY. Profiles do not enable automatic external requests.":
@@ -254,3 +250,46 @@ UK = {
     "LOCAL ONLY blocks every remote provider request.": "Режим «ЛИШЕ ЛОКАЛЬНО» блокує всі запити до зовнішніх постачальників.",
     "Authorize this exact local service before sending it task data.": "Погодьте цей точний локальний сервіс перед передаванням даних завдання.",
 }
+
+
+# Additional reviewed Test, OCR, preferences and result-history captions.
+UK.update({
+    "The selected library changed. Reopen translation before reviewing a request.": "Вибрана бібліотека змінилася. Знову відкрийте переклад перед переглядом запиту.",
+    "The selected translation connection changed or was removed. Reopen AI/API connections and select it again.": "Вибране підключення перекладу змінено або видалено. Знову відкрийте підключення ШІ та API й виберіть його.",
+    "Task override selected. Saved defaults are unchanged.": "Підключення вибрано для цього завдання. Збережені типові налаштування не змінено.",
+    "Saved default for: {capabilities}. Every task still needs approval.": "Типове підключення для: {capabilities}. Кожне завдання потребує окремого погодження.",
+    "Connection test: this is a real provider operation and may incur a charge. It is not a free credential-only check.": "Перевірка підключення виконує справжню операцію постачальника, яка може бути платною. Це не безкоштовна перевірка лише облікових даних.",
+    "Choose the exact image for text extraction": "Виберіть точне зображення для розпізнавання тексту",
+    "PNG and JPEG images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg": "Зображення PNG і JPEG (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg",
+    "Image upload: {path}\nType: {format}; bytes: {size}\nSHA-256: {digest}\nThe result is unverified extracted text. Review it against the original image.": "Надсилання зображення: {path}\nТип: {format}; байтів: {size}\nSHA-256: {digest}\nРезультат — неперевірений розпізнаний текст. Звірте його з оригіналом зображення.",
+    "Text length: {characters} characters. SHA-256: {digest}": "Довжина тексту: {characters} символів. SHA-256: {digest}",
+    "Exact synthetic test text: {text}": "Точний синтетичний текст перевірки: {text}",
+    "Translate this English test text to Ukrainian.": "Перекласти цей англійський текст перевірки українською.",
+    "Provider voice ID: {voice}": "Ідентифікатор голосу постачальника: {voice}",
+    "Duration: {seconds} seconds": "Тривалість: {seconds} секунд",
+    "Provider: {name}\nEndpoint: {endpoint}\nModel: {model}\nTask: {capability}\n{details}\nEstimated cost approved: USD {value}.\nOutput: {output}\nOne request only. No automatic retry or fallback. The provider may retain submitted data according to its terms. Send this exact task now?": "Постачальник: {name}\nАдреса: {endpoint}\nМодель: {model}\nЗавдання: {capability}\n{details}\nПогоджена оцінка вартості: USD {value}.\nРезультат: {output}\nЛише один запит. Без автоматичної повторної спроби чи заміни постачальника. Постачальник може зберігати надіслані дані відповідно до своїх умов. Надіслати саме це завдання зараз?",
+    "Running approved connection test": "Виконання погодженої перевірки підключення",
+    "Extracted text is unverified. Review it against the original image.": "Розпізнаний текст не перевірено. Звірте його з оригіналом зображення.",
+    "Input formats: {formats}. Selected data limit: {bytes} bytes.": "Формати вхідних даних: {formats}. Граничний розмір вибраних даних: {bytes} байтів.",
+    "Text limit: {bytes} bytes in UTF-8.": "Граничний розмір тексту: {bytes} байтів у UTF-8.",
+    "Text limit: {characters} characters.": "Гранична довжина тексту: {characters} символів.",
+    "Duration: {minimum} to {maximum} seconds.": "Тривалість: від {minimum} до {maximum} секунд.",
+    "These are application limits; the selected model or account may have lower limits.": "Це обмеження програми; вибрана модель або обліковий запис можуть мати менші межі.",
+    "Profiles do not approve requests. Choose and review the mode for each task.": "Профілі не дозволяють запити. Виберіть і перевірте режим для кожного завдання.",
+    "&Import profiles": "Імпортувати профілі (&I)",
+    "Import profiles without API keys": "Імпорт профілів без ключів API",
+    "{name}\nEndpoint: {endpoint}\nModel: {model}\nCapabilities: {capabilities}\nLocation: {scope}": "{name}\nАдреса: {endpoint}\nМодель: {model}\nМожливості: {capabilities}\nРозташування: {scope}",
+    "Add {count} connection profiles?\n\n{profiles}\n\nExisting profiles will be kept. Keys and task approvals are not imported. Reconnect external accounts before use. Every task still needs separate approval.": "Додати профілі підключення: {count}?\n\n{profiles}\n\nНаявні профілі буде збережено. Ключі та погодження завдань не імпортуються. Перед використанням зовнішніх облікових записів підключіться знову. Кожне завдання потребує окремого погодження.",
+    "Review imported connection profiles": "Перегляд профілів для імпорту",
+    "Imported {count} profiles. No requests were sent. Reconnect external accounts and review each task before running it.": "Імпортовано профілі: {count}. Запитів не надіслано. Підключіть зовнішні облікові записи та погодьте кожне завдання перед виконанням.",
+    "Test co&nnection": "Перевірити підключення (&N)",
+    "Test connection": "Перевірка підключення",
+    "OpenAI-compatible image text extraction (reviewed image upload)": "Сумісне з OpenAI розпізнавання тексту зображення: погоджене передавання зображення",
+    "This test creates a voice with the provider. It does not merely check credentials. The provider may require verification before use.": "Ця перевірка створює голос у постачальника, а не лише перевіряє облікові дані. Перед використанням постачальник може вимагати підтвердження.",
+    "Continue to review the exact recordings, rights, output and cost?": "Продовжити до перегляду точних записів, прав, результату й вартості?",
+    "Provider &plans": "Плани постачальників (&P)",
+    "&History and costs": "Історія та вартість (&H)",
+    "The selected library changed. Reopen provider tasks before continuing.": "Вибрана бібліотека змінилася. Відкрийте завдання постачальників знову перед продовженням.",
+    "The provider result was saved to {output}, but its private history could not be completed. Operation {operation}. Do not repeat the paid request.": "Результат постачальника збережено до {output}, але запис приватної історії не завершено. Операція {operation}. Не повторюйте платний запит.",
+    "Verified raw recovery copy: {path}": "Перевірена копія початкової відповіді для відновлення: {path}"
+})

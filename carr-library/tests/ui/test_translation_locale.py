@@ -172,7 +172,18 @@ def translation_accounts():
 def caption(language, original):
     from carr_library.ui.studio_dialog_language import accessible_caption
     from carr_library.ui.translation_labels import UK
-    return accessible_caption(UK.get(original, original) if language == 'uk' else original)
+    from carr_library.ui.provider_preferences import UK as PREFERENCE_UK
+    labels = {**UK, **PREFERENCE_UK}
+    return accessible_caption(labels.get(original, original) if language == 'uk' else original)
+
+
+def choose_profile(view, language, index=0, *, mode='LOCAL_ONLY'):
+    """Explicit widget actions: an ordinary open no longer selects an account."""
+    from carr_library.provider_preferences import MODES
+    choice = view.find(caption(language, 'Translation &connection; Google Basic, Advanced or local'))
+    choice.SetSelection(index)
+    choice.bindings[view.wx.EVT_CHOICE](None)
+    view.find(caption(language, 'Task mode')).SetSelection(MODES.index(mode))
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
@@ -187,6 +198,11 @@ def test_handoff_opens_exact_second_account_and_still_requires_approval(
         assert view.service.language_profiles == [selected]
         assert not view.service.calls and not view.frame.jobs and not view.questions
         view.find(caption(language, 'Maximum approved reservation in USD; no default price')).ChangeValue('0')
+        if not selected.local:
+            # Selecting an account does not switch the default local-only mode.
+            view.click(caption(language, '&Preview'))
+            assert not view.service.calls and not view.frame.jobs and not view.questions
+            view.find(caption(language, 'Task mode')).SetSelection(1)
         view.click(caption(language, '&Preview'))
         assert view.service.calls[0][1] == selected
         view.click(caption(language, 'T&ranslate / resume'))
@@ -256,8 +272,7 @@ def test_new_translation_refuses_changed_current_account_then_allows_explicit_ch
         view.click('Preview')
         assert not view.service.calls and not view.frame.jobs and not view.questions
         # The remaining account is usable only after the user chooses it.
-        choice.SetSelection(0)
-        choice.bindings[view.wx.EVT_CHOICE](None)
+        choose_profile(view, 'en', mode='APPROVED_REMOTE')
         view.find('Maximum approved reservation in USD; no default price').ChangeValue('0')
         view.click('Preview')
         assert view.service.calls[0][1] == remote
@@ -284,6 +299,7 @@ def test_complete_dialog_localizes_names_without_sending_or_changing_source(
 
 def test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title(open_workspace):
     def inspect(view):
+        choose_profile(view, 'uk')
         view.find('Мова оригіналу').SetSelection(1)  # literal en, not a translated code
         view.click('Переглянути')
         assert [call[0] for call in view.service.calls] == ['preview']
@@ -312,6 +328,7 @@ def test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title(o
 
 def test_ukrainian_declined_approval_never_submits_or_resumes(open_workspace):
     def inspect(view):
+        choose_profile(view, 'uk')
         view.click('Переглянути')
         view.click('Перекласти / продовжити')
         assert [call[0] for call in view.service.calls] == ['preview']
@@ -322,6 +339,7 @@ def test_ukrainian_declined_approval_never_submits_or_resumes(open_workspace):
 def test_ukrainian_changed_source_during_consent_requires_new_preview(open_workspace):
     selected = []
     def inspect(view):
+        choose_profile(view, 'uk')
         selected.append(view.find('Вибраний текст; оригінали залишаються без змін'))
         view.click('Переглянути')
         view.click('Перекласти / продовжити')
@@ -338,6 +356,7 @@ def test_ukrainian_changed_source_during_consent_requires_new_preview(open_works
 def test_unknown_provider_diagnostic_is_preserved_literally_in_ukrainian_ui(open_workspace):
     diagnostic = 'Engine says {target}: literal & Ångström'
     def inspect(view):
+        choose_profile(view, 'uk')
         def fail(*args, **kwargs):
             raise RuntimeError(diagnostic)
         view.service.preview = fail
@@ -370,6 +389,7 @@ def test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness(
         return self.languages(profile)
     monkeypatch.setattr(PresentationService, 'refresh_languages', refresh, raising=False)
     def inspect(view):
+        choose_profile(view, language)
         assert view.find(source_name).choices == ['en — English', 'uk — Українська']
         assert view.find(source_name).GetSelection() == 0
         assert view.find(budget_name).value == '0' and not view.find(budget_name).enabled
@@ -420,6 +440,7 @@ def test_explicit_background_is_readable_approved_and_revalidated(
     monkeypatch.setattr(PresentationService, 'submit', submit)
     fields = []
     def inspect(view):
+        choose_profile(view, language)
         field = view.find(field_name)
         fields.append(field)
         assert field.enabled and field.editable and field.value == ''
