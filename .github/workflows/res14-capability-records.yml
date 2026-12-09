@@ -1,0 +1,74 @@
+name: RES-14 versioned provider capability contracts
+on:
+  push:
+    branches: [resonance/res14-capability-records-20261209]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f1ce7485842ff9daafdc6b85ec4472a04549634c
+          path: approved-stt
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit exactly two already reviewed STT source dependencies
+        run: |
+          set -euo pipefail
+          mkdir results
+          python -B - <<'PY'
+          import hashlib,json,pathlib,shutil,subprocess,sys,tomllib
+          root=pathlib.Path('.').resolve()
+          donor=root.parent/'approved-stt'
+          assert subprocess.check_output(['git','-C',str(donor),'rev-parse','HEAD'],text=True).strip()=='f1ce7485842ff9daafdc6b85ec4472a04549634c'
+          pins={'src/carr_library/provider_stt.py':'3aa35243a24545bd6700551f424d317c1063d50f',
+                'src/carr_library/providers.py':'873684d63a29723d3f4f089221ab822b8423d659'}
+          for name,expected in pins.items():
+              source=donor/'carr-library'/name
+              assert subprocess.check_output(['git','hash-object',str(source)],text=True).strip()==expected
+              shutil.copyfile(source,root/name)
+          records={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in (root/'src').rglob('*.py')}
+          report={'scope':'controlled source composition; no inference or real provider call',
+                  'capability_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+                  'stt_commit':'f1ce7485842ff9daafdc6b85ec4472a04549634c',
+                  'approved_dependency_blobs':pins,'source_modules':records,'python':sys.version}
+          (root/'results/source-composition.json').write_text(json.dumps(report,indent=2)+'\n')
+          dependencies=tomllib.loads((root/'pyproject.toml').read_text())['project']['dependencies']
+          subprocess.run([sys.executable,'-m','pip','install',*dependencies,'pytest==9.0.2'],check=True)
+          PY
+      - name: Exercise all fourteen source contracts without service calls
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$PWD/src:$PWD"
+          python -B scripts/ci_check.py tests/e2e/test_provider_capabilities.py 2>&1 | tee results/contracts.txt
+          python -B - <<'PY'
+          import hashlib,json,pathlib
+          root=pathlib.Path('.')
+          saved=json.loads((root/'results/source-composition.json').read_text())
+          current={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in (root/'src').rglob('*.py')}
+          assert current==saved['source_modules']
+          assert 'junit_passed=14, failed=0, skipped=0, pytest_exit=0' in (root/'results/contracts.txt').read_text()
+          print('Versioned selected provider contracts: fourteen PASS; zero new real API or model calls')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-capability-records
+          path: carr-library/results/
+          if-no-files-found: error
+          retention-days: 7
