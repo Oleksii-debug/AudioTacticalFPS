@@ -1,0 +1,891 @@
+{
+  "schema": 1,
+  "status": "DONE",
+  "scope": "Owned source Windows EN/UK native keyboard and NVDA player route; actual FFmpeg preparation only",
+  "updated_utc": "2026-12-09T13:38:53Z",
+  "candidate_sha": "aea56c1f3a88acc9605e3d431160cf4b4d5713de",
+  "receiver_merge_sha": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+  "receiver_parent_sha": "2c9e5140d5c421027d0516c273dbcfcdcb2580d4",
+  "pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3655",
+  "run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48311497205",
+  "native_receipts": [
+    {
+      "language": "en",
+      "status": "PASS",
+      "job": 148329552749,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48311497205/job/148329552749",
+      "artifact_id": 16291300962,
+      "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48311497205/artifacts/16291300962",
+      "artifact_zip_sha256": "20859460be837ccfde2b9598fe21bad332ab0ba3fd38886751ba353c9c846048",
+      "artifact_digest_independently_verified": true,
+      "native_checks_count": 226,
+      "keyboard_event_count": 162,
+      "speech_assertions": [
+        {
+          "name": "open",
+          "required_text": [
+            "Independent playback controls"
+          ],
+          "sequences": [
+            11,
+            15
+          ],
+          "actual_text": [
+            "pressed  ",
+            "Independent playback controls   dialog   Recording: Україна  джерело  dot wav Prepare a private local PCM copy, then choose Play. Speed and pitch are independent of synthesis voice settings. The source recording stays unchanged. Time stretching gives an estimated original-time position; the output device keeps its existing capabilities. Playback speed multiplier Playback pitch in semitones Playback volume; zero mutes Stereo balance; minus one left, plus one right Temporary PCM allowance in Mi B Preparation and restore allowance in seconds Original recording position in seconds  "
+          ]
+        },
+        {
+          "name": "speed",
+          "required_text": [
+            "Playback speed multiplier"
+          ],
+          "sequences": [
+            20,
+            23
+          ],
+          "actual_text": [
+            "Close playback controls   button  ",
+            "Playback speed multiplier   edit   selected 1.00  "
+          ]
+        },
+        {
+          "name": "pitch",
+          "required_text": [
+            "Playback pitch"
+          ],
+          "sequences": [
+            31,
+            34
+          ],
+          "actual_text": [
+            "Playback speed multiplier   edit   selected 1.25  ",
+            "Playback pitch in semitones   edit   selected 0.00  "
+          ]
+        },
+        {
+          "name": "volume",
+          "required_text": [
+            "Playback volume"
+          ],
+          "sequences": [
+            42,
+            45
+          ],
+          "actual_text": [
+            "Playback pitch in semitones   edit   selected 3.00  ",
+            "Playback volume; zero mutes   edit   selected 1.00  "
+          ]
+        },
+        {
+          "name": "pan",
+          "required_text": [
+            "Stereo balance"
+          ],
+          "sequences": [
+            53,
+            56
+          ],
+          "actual_text": [
+            "Playback volume; zero mutes   edit   selected 0.50  ",
+            "Stereo balance; minus one left, plus one right   edit   selected 0.00  "
+          ]
+        },
+        {
+          "name": "bytes",
+          "required_text": [
+            "Temporary PCM allowance"
+          ],
+          "sequences": [
+            64,
+            67
+          ],
+          "actual_text": [
+            "Stereo balance; minus one left, plus one right   edit   selected  minus 0.25  ",
+            "Temporary PCM allowance in Mi B   edit   selected 1024  "
+          ]
+        },
+        {
+          "name": "seconds",
+          "required_text": [
+            "Preparation and restore allowance"
+          ],
+          "sequences": [
+            75,
+            78
+          ],
+          "actual_text": [
+            "Temporary PCM allowance in Mi B   edit   selected 8  ",
+            "Preparation and restore allowance in seconds   edit   selected 3600.00  "
+          ]
+        },
+        {
+          "name": "prepare",
+          "required_text": [
+            "Prepare playback copy"
+          ],
+          "sequences": [
+            86,
+            89
+          ],
+          "actual_text": [
+            "Preparation and restore allowance in seconds   edit   selected 20.00  ",
+            "Prepare playback copy   button   Alt plus   p"
+          ]
+        },
+        {
+          "name": "prepared",
+          "required_text": [
+            "Prepared",
+            "Choose Play explicitly"
+          ],
+          "sequences": [
+            101,
+            104
+          ],
+          "actual_text": [
+            "Stop playback   button   Alt plus   s",
+            "Prepared playback status and source-time qualification   edit   read only   multi line   Prepared 0.8 seconds. Original duration: 1.0 seconds. Choose Play explicitly. Mapping: estimated after time stretch.  "
+          ]
+        },
+        {
+          "name": "position",
+          "required_text": [
+            "Original recording position"
+          ],
+          "sequences": [
+            107,
+            110,
+            113
+          ],
+          "actual_text": [
+            "Close playback controls   button  ",
+            "New playback settings   button   Alt plus   n",
+            "Original recording position in seconds   edit   selected 0  "
+          ]
+        },
+        {
+          "name": "pause",
+          "required_text": [
+            "Pause"
+          ],
+          "sequences": [
+            118,
+            121
+          ],
+          "actual_text": [
+            "Play prepared copy   button   Alt plus   p",
+            "Pause  slash  resume   button   Alt plus   r"
+          ]
+        },
+        {
+          "name": "seek",
+          "required_text": [
+            "Go to original position"
+          ],
+          "sequences": [
+            124
+          ],
+          "actual_text": [
+            "Go to original position   button   Alt plus   p"
+          ]
+        },
+        {
+          "name": "seek refusal",
+          "required_text": [
+            "Start the prepared recording before seeking."
+          ],
+          "sequences": [
+            130,
+            133
+          ],
+          "actual_text": [
+            "Stop playback   button   Alt plus   s",
+            "Prepared playback status and source-time qualification   edit   read only   multi line   Start the prepared recording before seeking.  "
+          ]
+        },
+        {
+          "name": "play",
+          "required_text": [
+            "Play prepared copy"
+          ],
+          "sequences": [
+            147
+          ],
+          "actual_text": [
+            "Play prepared copy   button   Alt plus   p"
+          ]
+        },
+        {
+          "name": "invalid position",
+          "required_text": [
+            "Original recording position must be a finite number between 0 and 1.0."
+          ],
+          "sequences": [
+            153,
+            156,
+            159,
+            162
+          ],
+          "actual_text": [
+            "Pause  slash  resume   button   Alt plus   r",
+            "Go to original position   button   Alt plus   p",
+            "Stop playback   button   Alt plus   s",
+            "Prepared playback status and source-time qualification   edit   read only   multi line   Original recording position must be a finite number between 0 and 1.0.  "
+          ]
+        },
+        {
+          "name": "stop",
+          "required_text": [
+            "Stop playback"
+          ],
+          "sequences": [
+            165,
+            168,
+            171,
+            174,
+            177,
+            180,
+            183
+          ],
+          "actual_text": [
+            "Close playback controls   button  ",
+            "New playback settings   button   Alt plus   n",
+            "Original recording position in seconds   edit   selected nan  ",
+            "Play prepared copy   button   Alt plus   p",
+            "Pause  slash  resume   button   Alt plus   r",
+            "Go to original position   button   Alt plus   p",
+            "Stop playback   button   Alt plus   s"
+          ]
+        },
+        {
+          "name": "stopped",
+          "required_text": [
+            "Prepared playback stopped; its checked copy remains available."
+          ],
+          "sequences": [
+            189
+          ],
+          "actual_text": [
+            "Prepared playback status and source-time qualification   edit   read only   multi line   Prepared playback stopped; its checked copy remains available.  "
+          ]
+        },
+        {
+          "name": "close",
+          "required_text": [
+            "Close playback controls"
+          ],
+          "sequences": [
+            192
+          ],
+          "actual_text": [
+            "Close playback controls   button  "
+          ]
+        },
+        {
+          "name": "return",
+          "required_text": [
+            "Open independent player"
+          ],
+          "sequences": [
+            194,
+            197,
+            199,
+            203
+          ],
+          "actual_text": [
+            "pressed  ",
+            "unavailable  ",
+            "Owned independent player acceptance  ",
+            "Open independent player   button  "
+          ]
+        }
+      ],
+      "product_pid": 7816,
+      "nvda": {
+        "pid": 1820,
+        "nvda_version": "2026.3.2",
+        "synth": "espeak",
+        "voice": "en",
+        "voice_language": "en-gb"
+      },
+      "actual_ffmpeg": "PASS",
+      "prepared_pcm": {
+        "frames": 6400,
+        "channels": 2,
+        "controls": [
+          1.25,
+          3.0,
+          0.5,
+          -0.25
+        ],
+        "sha256": "97e7f553ca26efda6cb4ca5942ef8c81f53d9df3847fb3926ff2809a4ba5732c"
+      },
+      "original_sha256_before": "af6d351ebb501dff7a6b053de2b357ef5f873c4962738d7a7fc5c4cd19b98bdc",
+      "original_sha256_after": "af6d351ebb501dff7a6b053de2b357ef5f873c4962738d7a7fc5c4cd19b98bdc",
+      "original_queue": [
+        "D:\\a\\_temp\\res08-owned-player-get1ws2s\\Україна {джерело}.wav"
+      ],
+      "restored_queue": [
+        "D:\\a\\_temp\\res08-owned-player-get1ws2s\\Україна {джерело}.wav"
+      ],
+      "restored_state": "stopped",
+      "native_focus_return": true,
+      "private_pcm_removed": true,
+      "workspace_closed": true,
+      "nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 1820,
+        "forced_termination": false,
+        "window_handle": 196988,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "loopback_render_audio": {
+        "status": "PASS",
+        "binding_status": "PASS",
+        "actual_native": "WASAPI_CAPTURED",
+        "signal_packets": 2221,
+        "nonzero_samples": 1950856,
+        "wav_sha256": "8335db7eea0e4a7a0432f99320fb5715d1ad1cc8e070e7e8218e150d6477bbdb",
+        "cleanup": "OWNED_RESOURCES_CLOSED",
+        "ended_by": "owner_stop",
+        "speaker_or_process_identity": "NOT_ESTABLISHED"
+      },
+      "signed_audio_preparation": "PASS",
+      "owned_audio_endpoint_cleanup": "PASS",
+      "source_contracts": {
+        "tests": 448,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "independent_verify_only": {
+        "native_workflow": "PASS",
+        "downloaded_artifact_against_exact_local_checkout": "PASS"
+      },
+      "primary_files_sha256": {
+        "player-en/result.json": "2a73feab33e424a8e4690fc6d9d23c44092229a7b2ed58bf90ba935ad1bc3d99",
+        "player-en/profile/resonance-speech.jsonl": "ba79218180984855545c2d14bc07ec51ba3ad14542a612711a3a9464aeebc631",
+        "player-en/synthetic-player-nvda-output.wav": "8335db7eea0e4a7a0432f99320fb5715d1ad1cc8e070e7e8218e150d6477bbdb",
+        "source-contracts.json": "998bf337feffb3125f7c91fdb06a9427ca5a7f49bed209fdd0ce68c44045c716",
+        "nvda-audio.json": "c697f6f71396d816e67564edfc95a5e505e8eac7a843bd0a97d1c62b04ddc2a6",
+        "outcomes.json": "33f233d3933a7e025117f2959b23d3342830add1046655e8381d7c6226d6d538"
+      }
+    },
+    {
+      "language": "uk",
+      "status": "PASS",
+      "job": 148329552962,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48311497205/job/148329552962",
+      "artifact_id": 16290932009,
+      "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48311497205/artifacts/16290932009",
+      "artifact_zip_sha256": "cd9588c92e0a2a7a7254f56401e1f4705642e6b499527f1c2d4faa3d9b32888e",
+      "artifact_digest_independently_verified": true,
+      "native_checks_count": 226,
+      "keyboard_event_count": 162,
+      "speech_assertions": [
+        {
+          "name": "open",
+          "required_text": [
+            "Незалежні параметри відтворення"
+          ],
+          "sequences": [
+            11,
+            15
+          ],
+          "actual_text": [
+            "pressed  ",
+            "Незалежні параметри відтворення   dialog   Запис: Україна  джерело  крапка wav Підготуйте приватну локальну копію PCM, потім натисніть  Відтворити . Швидкість і висота тону не залежать від налаштувань синтезу голосу. Оригінальний запис не змінюється. Зміна темпу дає приблизну позицію в оригіналі; можливості пристрою виведення залишаються незмінними. Множник швидкості відтворення Висота тону відтворення, півтони Гучність відтворення; нуль вимикає звук Баланс стерео; мінус один — ліворуч, плюс один — праворуч Ліміт тимчасового PCM, МіБ Ліміт часу підготовки й відновлення, секунди Позиція в оригінальному записі, секунди  "
+          ]
+        },
+        {
+          "name": "speed",
+          "required_text": [
+            "Множник швидкості відтворення"
+          ],
+          "sequences": [
+            20,
+            23
+          ],
+          "actual_text": [
+            "Закрити параметри відтворення (L)   button   Alt плюс   l",
+            "Множник швидкості відтворення   edit   selected 1.00  "
+          ]
+        },
+        {
+          "name": "pitch",
+          "required_text": [
+            "Висота тону відтворення"
+          ],
+          "sequences": [
+            31,
+            34
+          ],
+          "actual_text": [
+            "Множник швидкості відтворення   edit   selected 1.25  ",
+            "Висота тону відтворення, півтони   edit   selected 0.00  "
+          ]
+        },
+        {
+          "name": "volume",
+          "required_text": [
+            "Гучність відтворення"
+          ],
+          "sequences": [
+            42,
+            45
+          ],
+          "actual_text": [
+            "Висота тону відтворення, півтони   edit   selected 3.00  ",
+            "Гучність відтворення; нуль вимикає звук   edit   selected 1.00  "
+          ]
+        },
+        {
+          "name": "pan",
+          "required_text": [
+            "Баланс стерео"
+          ],
+          "sequences": [
+            53,
+            56
+          ],
+          "actual_text": [
+            "Гучність відтворення; нуль вимикає звук   edit   selected 0.50  ",
+            "Баланс стерео; мінус один — ліворуч, плюс один — праворуч   edit   selected 0.00  "
+          ]
+        },
+        {
+          "name": "bytes",
+          "required_text": [
+            "Ліміт тимчасового PCM"
+          ],
+          "sequences": [
+            64,
+            67
+          ],
+          "actual_text": [
+            "Баланс стерео; мінус один — ліворуч, плюс один — праворуч   edit   selected  мінус 0.25  ",
+            "Ліміт тимчасового PCM, МіБ   edit   selected 1024  "
+          ]
+        },
+        {
+          "name": "seconds",
+          "required_text": [
+            "Ліміт часу підготовки"
+          ],
+          "sequences": [
+            75,
+            78
+          ],
+          "actual_text": [
+            "Ліміт тимчасового PCM, МіБ   edit   selected 8  ",
+            "Ліміт часу підготовки й відновлення, секунди   edit   selected 3600.00  "
+          ]
+        },
+        {
+          "name": "prepare",
+          "required_text": [
+            "Підготувати копію для відтворення"
+          ],
+          "sequences": [
+            86,
+            89
+          ],
+          "actual_text": [
+            "Ліміт часу підготовки й відновлення, секунди   edit   selected 20.00  ",
+            "Підготувати копію для відтворення (R)   button   Alt плюс   r"
+          ]
+        },
+        {
+          "name": "prepared",
+          "required_text": [
+            "Підготовлено",
+            "Натисніть"
+          ],
+          "sequences": [
+            101,
+            104
+          ],
+          "actual_text": [
+            "Зупинити відтворення (S)   button   Alt плюс   s",
+            "Стан підготовленого відтворення й точність часу джерела   edit   read only   multi line   Підготовлено 0.8 с. Тривалість оригіналу: 1.0 с. Натисніть  Відтворити  явно. Прив’язка часу: оцінка після зміни  "
+          ]
+        },
+        {
+          "name": "position",
+          "required_text": [
+            "Позиція в оригінальному записі"
+          ],
+          "sequences": [
+            107,
+            110,
+            113
+          ],
+          "actual_text": [
+            "Закрити параметри відтворення (L)   button   Alt плюс   l",
+            "Нові параметри відтворення (N)   button   Alt плюс   n",
+            "Позиція в оригінальному записі, секунди   edit   selected 0  "
+          ]
+        },
+        {
+          "name": "pause",
+          "required_text": [
+            "Призупинити"
+          ],
+          "sequences": [
+            118,
+            121
+          ],
+          "actual_text": [
+            "Відтворити підготовлену копію (P)   button   Alt плюс   p",
+            "Призупинити  слеш  продовжити (A)   button   Alt плюс   a"
+          ]
+        },
+        {
+          "name": "seek",
+          "required_text": [
+            "Перейти до позиції в оригіналі"
+          ],
+          "sequences": [
+            124
+          ],
+          "actual_text": [
+            "Перейти до позиції в оригіналі (G)   button   Alt плюс   g"
+          ]
+        },
+        {
+          "name": "seek refusal",
+          "required_text": [
+            "Почніть відтворення підготовленого запису перед переходом до позиції."
+          ],
+          "sequences": [
+            130,
+            133
+          ],
+          "actual_text": [
+            "Зупинити відтворення (S)   button   Alt плюс   s",
+            "Стан підготовленого відтворення й точність часу джерела   edit   read only   multi line   Почніть відтворення підготовленого запису перед переходом до позиції.  "
+          ]
+        },
+        {
+          "name": "play",
+          "required_text": [
+            "Відтворити підготовлену копію"
+          ],
+          "sequences": [
+            147
+          ],
+          "actual_text": [
+            "Відтворити підготовлену копію (P)   button   Alt плюс   p"
+          ]
+        },
+        {
+          "name": "invalid position",
+          "required_text": [
+            "Введіть скінченне десяткове число."
+          ],
+          "sequences": [
+            153,
+            156,
+            159,
+            162
+          ],
+          "actual_text": [
+            "Призупинити  слеш  продовжити (A)   button   Alt плюс   a",
+            "Перейти до позиції в оригіналі (G)   button   Alt плюс   g",
+            "Зупинити відтворення (S)   button   Alt плюс   s",
+            "Стан підготовленого відтворення й точність часу джерела   edit   read only   multi line   Введіть скінченне десяткове число.  "
+          ]
+        },
+        {
+          "name": "stop",
+          "required_text": [
+            "Зупинити відтворення"
+          ],
+          "sequences": [
+            165,
+            168,
+            171,
+            174,
+            177,
+            180,
+            183
+          ],
+          "actual_text": [
+            "Закрити параметри відтворення (L)   button   Alt плюс   l",
+            "Нові параметри відтворення (N)   button   Alt плюс   n",
+            "Позиція в оригінальному записі, секунди   edit   selected nan  ",
+            "Відтворити підготовлену копію (P)   button   Alt плюс   p",
+            "Призупинити  слеш  продовжити (A)   button   Alt плюс   a",
+            "Перейти до позиції в оригіналі (G)   button   Alt плюс   g",
+            "Зупинити відтворення (S)   button   Alt плюс   s"
+          ]
+        },
+        {
+          "name": "stopped",
+          "required_text": [
+            "Підготовлене відтворення зупинено; перевірена копія залишається доступною."
+          ],
+          "sequences": [
+            189
+          ],
+          "actual_text": [
+            "Стан підготовленого відтворення й точність часу джерела   edit   read only   multi line   Підготовлене відтворення зупинено; перевірена копія залишається доступною.  "
+          ]
+        },
+        {
+          "name": "close",
+          "required_text": [
+            "Закрити параметри відтворення"
+          ],
+          "sequences": [
+            192
+          ],
+          "actual_text": [
+            "Закрити параметри відтворення (L)   button   Alt плюс   l"
+          ]
+        },
+        {
+          "name": "return",
+          "required_text": [
+            "Відкрити незалежний плеєр"
+          ],
+          "sequences": [
+            194,
+            198,
+            202
+          ],
+          "actual_text": [
+            "pressed  ",
+            "Owned independent player acceptance  ",
+            "Відкрити незалежний плеєр   button  "
+          ]
+        }
+      ],
+      "product_pid": 4104,
+      "nvda": {
+        "pid": 5720,
+        "nvda_version": "2026.3.2",
+        "synth": "espeak",
+        "voice": "uk",
+        "voice_language": "uk"
+      },
+      "actual_ffmpeg": "PASS",
+      "prepared_pcm": {
+        "frames": 6400,
+        "channels": 2,
+        "controls": [
+          1.25,
+          3.0,
+          0.5,
+          -0.25
+        ],
+        "sha256": "97e7f553ca26efda6cb4ca5942ef8c81f53d9df3847fb3926ff2809a4ba5732c"
+      },
+      "original_sha256_before": "af6d351ebb501dff7a6b053de2b357ef5f873c4962738d7a7fc5c4cd19b98bdc",
+      "original_sha256_after": "af6d351ebb501dff7a6b053de2b357ef5f873c4962738d7a7fc5c4cd19b98bdc",
+      "original_queue": [
+        "D:\\a\\_temp\\res08-owned-player-2zx4jjdf\\Україна {джерело}.wav"
+      ],
+      "restored_queue": [
+        "D:\\a\\_temp\\res08-owned-player-2zx4jjdf\\Україна {джерело}.wav"
+      ],
+      "restored_state": "stopped",
+      "native_focus_return": true,
+      "private_pcm_removed": true,
+      "workspace_closed": true,
+      "nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 5720,
+        "forced_termination": false,
+        "window_handle": 393268,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "loopback_render_audio": {
+        "status": "PASS",
+        "binding_status": "PASS",
+        "actual_native": "WASAPI_CAPTURED",
+        "signal_packets": 2233,
+        "nonzero_samples": 1959886,
+        "wav_sha256": "19761a42da5a36e3383e8c99aa51e6ad192548eba5634d91278ac9c81dcdf920",
+        "cleanup": "OWNED_RESOURCES_CLOSED",
+        "ended_by": "owner_stop",
+        "speaker_or_process_identity": "NOT_ESTABLISHED"
+      },
+      "signed_audio_preparation": "PASS",
+      "owned_audio_endpoint_cleanup": "PASS",
+      "source_contracts": {
+        "tests": 448,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "independent_verify_only": {
+        "native_workflow": "PASS",
+        "downloaded_artifact_against_exact_local_checkout": "PASS"
+      },
+      "primary_files_sha256": {
+        "player-uk/result.json": "6adc6063b3b3d6148bf1f2858b09130d36f5d3d61067042d15615aaa1f7ec3cf",
+        "player-uk/profile/resonance-speech.jsonl": "f4407b27e73b2dc33dda95f187f36613d3e467a244db8fd2c81826c5342b51a3",
+        "player-uk/synthetic-player-nvda-output.wav": "19761a42da5a36e3383e8c99aa51e6ad192548eba5634d91278ac9c81dcdf920",
+        "source-contracts.json": "998bf337feffb3125f7c91fdb06a9427ca5a7f49bed209fdd0ce68c44045c716",
+        "nvda-audio.json": "c697f6f71396d816e67564edfc95a5e505e8eac7a843bd0a97d1c62b04ddc2a6",
+        "outcomes.json": "3e0883da9c8400e7fc3a82f8141cb1f29f8f5f1c95b407bdf5e35fe942c5062e"
+      }
+    }
+  ],
+  "original_failure": {
+    "status": "FAIL",
+    "candidate_sha": "688712822141be91f512e47cc3a1977dad572d87",
+    "run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48309417960",
+    "cause": "Native focused EDIT child of each double spin input had no accessible name; the opening dialog speech did not satisfy the per-focus name gate.",
+    "receipts": [
+      {
+        "language": "en",
+        "artifact_id": 16288840718,
+        "artifact_zip_sha256": "7e56aa33896a8b7d31adcbe2064f7b9440402fd1ac7885583d75e90495bfabc9",
+        "primary_result_sha256": "ef4ae73e0579c7913d707b2c98e6eb91dc98aea2c7996143821c114af73cf6d5",
+        "primary_transcript_sha256": "c5962754dc87d7194648eade35e1cb6aa4ce390c337295b76bdf13fc952c207c",
+        "status": "FAIL",
+        "failure": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_playback_smoke.py\", line 436, in step\n    raise TimeoutError(label)\nTimeoutError: actual NVDA: speed\n",
+        "actual_ffmpeg": "NOT_RUN",
+        "native_speech_event": {
+          "sequence": 24,
+          "kind": "synth_speech",
+          "pid": 1724,
+          "monotonic": 252.7562874,
+          "perf_counter_ns": 252756287500,
+          "text": "edit   selected 1.00  ",
+          "commands": [
+            "LangChangeCommand",
+            "IndexCommand"
+          ],
+          "synth": "espeak",
+          "focus": {
+            "name": null,
+            "role": "EDITABLETEXT",
+            "states": [
+              "FOCUSABLE",
+              "FOCUSED"
+            ],
+            "process_id": 2920,
+            "window_handle": 66228,
+            "app_name": "python"
+          }
+        }
+      },
+      {
+        "language": "uk",
+        "artifact_id": 16289025706,
+        "artifact_zip_sha256": "a18674d83ebd6d9a387f6bbff79da9044cac53055e9ae4f937e7db48db6da2a7",
+        "primary_result_sha256": "286c1c4677f1283d8c812fa2272d6fbcd3eee246c2e127a6e2a232825e4a46d2",
+        "primary_transcript_sha256": "057343225edf6b1f69a77b60051ad9ea9efdab92587d84bee582f765b037aed1",
+        "status": "FAIL",
+        "failure": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_playback_smoke.py\", line 436, in step\n    raise TimeoutError(label)\nTimeoutError: actual NVDA: speed\n",
+        "actual_ffmpeg": "NOT_RUN",
+        "native_speech_event": {
+          "sequence": 24,
+          "kind": "synth_speech",
+          "pid": 4756,
+          "monotonic": 1711.1885982,
+          "perf_counter_ns": 1711188598500,
+          "text": "edit   selected 1.00  ",
+          "commands": [
+            "LangChangeCommand",
+            "IndexCommand"
+          ],
+          "synth": "espeak",
+          "focus": {
+            "name": null,
+            "role": "EDITABLETEXT",
+            "states": [
+              "FOCUSABLE",
+              "FOCUSED"
+            ],
+            "process_id": 6700,
+            "window_handle": 66210,
+            "app_name": "python"
+          }
+        }
+      }
+    ]
+  },
+  "independent_source_review": {
+    "status": "PASS",
+    "candidate_sha": "aea56c1f3a88acc9605e3d431160cf4b4d5713de",
+    "tests_passed": 52,
+    "subtests_passed": 2,
+    "failed": 0,
+    "skipped": 0
+  },
+  "compatibility": {
+    "status": "REVIEWED_COMPATIBLE_SCOPE",
+    "tested_branch_parent": "27abb23a768aa4c03cc4b100cb4668fe7a89bed3",
+    "receiver_parent": "2c9e5140d5c421027d0516c273dbcfcdcb2580d4",
+    "receiver_delta_paths": 34,
+    "reviewed_import_overlaps": {
+      "carr-library/tests/ui/native_nvda_research_smoke.py": "Only restored-search fixture and main continuation changed; owned_source_support/start_nvda used by player unchanged.",
+      "carr-library/src/carr_library/native_file_metadata.py": "Existing stream ChangeTime query extracted unchanged into _handle_change_time; new path_change_time is outside this player path."
+    },
+    "qualification": "No new whole receiver execution or common-candidate election claimed."
+  },
+  "boundaries": {
+    "content_playback": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "manual_listening": "NOT_RUN",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "new_ceu_done": 0,
+    "whole_plan_acceptance": "NOT_CLAIMED"
+  },
+  "tested_product_module_sha256": {
+    "bootstrap": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930",
+    "carr_library.offline_policy": "d185c588089aa04d102cc1e7e416723f1bc0defb3e3e21ea2b1d6f3c10162e3a",
+    "carr_library": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25",
+    "carr_library.audio": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f",
+    "carr_library.native_file_metadata": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e",
+    "carr_library.audio.paths": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308",
+    "carr_library.audio.jobs": "68867fcc835d0390ea6130269bd796689066041a4f6ebaf5e7c11d86d741c45d",
+    "carr_library.audio.loudness_measurement": "16543fe732e79e14131da48235fb4cbe0e4fc703713214e42ba685dd1f3422c6",
+    "carr_library.audio.models": "0f76b820e480eb7a5802670230becd08fde133ae8f5280cd0f0f240cc5321888",
+    "carr_library.audio.mp3_gapless": "5e9b6854826e8fad2218aed21b748cd335f1119af1abbe0d37aacf1fa826dfe3",
+    "carr_library.audio.pcm_peak": "793aa334d5a7c53a8755312564388123afb269eb2c8f4894960d1debca079b63",
+    "carr_library.audio.capture_types": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb",
+    "carr_library.audio.capture_process": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d",
+    "carr_library.audio.ffmpeg": "fecd5e1f385927a6190da27b6bbc58c84e8ed919854243c36a09c0e1b89a57bd",
+    "carr_library.audio.model_manifest": "df9fbdaf07da5b7265555b894404318e4938e7a928a5b4f1f985b3932dd1d9d4",
+    "carr_library.audio.playback": "5bbe15c39c0aadf1d43db38f4bc45a06f0cc9352e7632ae3002ba540f6cd1b23",
+    "carr_library.audio.player": "add71d0aa3340cba13255ff6c5c02f92b11b6b96b788ac20dea3c22a35ee96e6",
+    "carr_library.audio.runtime": "f9febdfd4d2850ca62507b5b58ee1a6c66e5064b01da3b99d067478793eb565b",
+    "carr_library.ui": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "carr_library.audio.cleanup": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e",
+    "carr_library.operations.models": "35fe34c16dbcfb3b5764c0f537c6152d3bb145ad0304b53917e8e8a75a2198e6",
+    "carr_library.operations._state": "1646abc27c420bcff9d6e1c2d94a6baabd1317aebd602dd5c0835e93b51d2157",
+    "carr_library.operations._locks": "019b85d516446f1ffab0e3f743d8dfb78ccaec825ff18262d908e9d6ee8a9e7a",
+    "carr_library.operations.broker": "d794c68b115d185e04ca40490c24c63cfdd7bda8cabf8aad5539835ccec615ab",
+    "carr_library.operations.facade": "72c0af4ce17ad0f723a400ce2943ba1ee81157953eb11d19849ca04d13feebcd",
+    "carr_library.operations": "ebdea3c82f21127155b3be7f6823ff75292644e9abd93857cff7660543c80bf7",
+    "carr_library.audio.playback_processing": "e45f49ca1b4a609cdad1dd30ec0e214afe85876516a76a7fa027848d0a113f5c",
+    "carr_library.ui.accessible_edit_name": "e3762fd5e529f86a29cc2e3ca776d849e0aadf55e88983bb181192deb9f1eda6",
+    "carr_library.ui.progress_labels": "2732134baac8c288c90cce5912595e5a49e44a7d896bd2ab61ad987f2a4ccd05",
+    "carr_library.ui.publication_labels": "4f2176cb7d33aa6a49f3b53fa0b3b64876aff19b5ff7aa78edf9ca461ce26eb1",
+    "carr_library.ui.playback_labels": "1254540b59a3a05dfa68835d0c70a2331aba0862313bf3153098575955326c2e",
+    "carr_library.ui.playback_controls": "0d00dd820a864013f6cc0e6ea898a61510aca0798e0e18123fa063a7e273a4bf",
+    "carr_library.audio.windows_job": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+  },
+  "probe_sha256": "9420d73967ba14d624080d5f41b804a8c197c8e35c4d930f5d0f2871d087c8aa",
+  "integrated_blobs": {
+    ".github/workflows/res08-owned-player-nvda.yml": "416ccf430c272c8e726fc5df74f6a3871adfb2ee",
+    "carr-library/src/carr_library/ui/playback_controls.py": "989ed69c4adda719b68ecb9a447a3260dbad3d18",
+    "carr-library/tests/ui/native_nvda_playback_smoke.py": "1f07f2155b2658d7932b87463299b35ac307a25a",
+    "carr-library/tests/ui/test_nvda_playback_receipts.py": "d539d13c608977756316f0e8a0b0377b57f93ded"
+  },
+  "merge_parent_and_four_exact_qualified_blobs_independently_read_back": true
+}
