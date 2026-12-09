@@ -57,7 +57,75 @@ def make_stereo_fixture(root):
     return original, expected
 
 
-def run_native(source=None, output_format='flac', video=False, stereo=False):
+def run_native(source=None, output_format='flac', video=False, stereo=False, ui_language='en'):
+    if ui_language not in ('en', 'uk'):
+        raise ValueError('Unsupported native smoke interface language.')
+    # Independent expected captions: do not derive expected UK values from
+    # the production translation dictionary under test.
+    if ui_language == 'uk':
+        dialog_title = 'Перетворення аудіо й відео'
+        dialog_name = 'Робоче середовище підготовленого перетворення медіа'
+        field_names = ('Вихідний аудіоформат', 'Частота дискретизації виходу, Гц',
+                       'Вихідні канали', 'Розрядність PCM без втрат',
+                       'Бітрейт стиснення, кбіт/с', 'Мітка назви вихідного файла',
+                       'Мітка виконавця вихідного файла', 'Мітка альбому вихідного файла')
+        status_name = 'Стан перетворення медіа й перебіг обробки файлів'
+        prepared_status = 'Підготовлені оригінали й параметри зафіксовано.'
+        verified_status = 'Перевірено 1/1 результатів'
+        close_name = 'Закрити'
+    else:
+        dialog_title = 'Audio and video conversion'
+        dialog_name = 'Prepared media conversion workspace'
+        field_names = ('Output audio format', 'Output sample rate, Hz',
+                       'Output channels', 'Lossless PCM bit depth',
+                       'Compressed bitrate, kbit/s', 'Output title tag',
+                       'Output artist tag', 'Output album tag')
+        status_name = 'Media conversion status and file progress'
+        prepared_status = 'Prepared originals and settings are frozen.'
+        verified_status = 'Verified 1/1 outputs'
+        close_name = 'Close'
+    # Each expectation is keyed by the semantic control, not an unordered
+    # set. A swapped caption or mnemonic must fail even if all names survive.
+    field_keys = ('format', 'sample_rate', 'channels', 'pcm_bits',
+                  'bitrate_kbps', 'title', 'artist', 'album')
+    expected_fields = dict(zip(field_keys, field_names))
+    button_contract = (
+        ("files", "Add files", "Додати файли", "f"),
+        ("folder", "Add folder", "Додати папку", ""),
+        ("remove", "Remove input", "Видалити вхідний файл", ""),
+        ("runtime", "Choose installed FFmpeg", "Вибрати встановлений FFmpeg", ""),
+        ("inspect", "Inspect streams", "Перевірити потоки", "i"),
+        ("apply", "Apply to selected input", "Застосувати до вибраного файла", "a"),
+        ("all_single", "Apply to all single-track inputs", "Застосувати до всіх файлів з одним аудіопотоком", ""),
+        ("preset_load", "Use saved preset", "Використати збережений профіль", ""),
+        ("preset_save", "Save named preset", "Зберегти іменований профіль", ""),
+        ("new", "New job", "Нове завдання", "n"),
+        ("refresh", "Refresh saved jobs", "Оновити збережені завдання", "j"),
+        ("load", "Review saved job", "Переглянути збережене завдання", ""),
+        ("prepare", "Prepare retained originals", "Підготувати збережені оригінали", "p"),
+        ("start", "Start or resume", "Запустити або продовжити", "s"),
+        ("pause", "Pause", "Призупинити", "u"),
+        ("stop", "Stop", "Зупинити", "t"),
+        ("verify", "Verify outputs", "Перевірити вихідні файли", "v"),
+        ("export", "Export new folder", "Експортувати в нову папку", "e"),
+        ("close", "Close", "Закрити", "c"),
+    )
+    other_contract = (
+        ("title", "Job title", "Назва завдання"),
+        ("runtime", "Selected installed FFmpeg; empty uses the current local runtime", "Вибраний установлений FFmpeg; порожнє поле означає поточний локальний рушій"),
+        ("identity", "Prepared processor identity; Resume requires the same bytes", "Ідентичність підготовленого рушія; продовження потребує тих самих байтів"),
+        ("frozen_allowance", "Exact prepared resource allowance", "Точні підготовлені ліміти ресурсів"),
+        ("source_list", "Selected media inputs and explicit stream choices", "Вибрані медіафайли й явно визначені потоки"),
+        ("stream", "Explicit audio stream; video streams cannot be selected", "Явно вибраний аудіопотік; відеопотоки вибирати не можна"),
+        ("preset_list", "Saved named media conversion presets", "Збережені іменовані профілі перетворення медіа"),
+        ("disk", "Job disk allowance, MiB", "Ліміт диска для завдання, МіБ"),
+        ("timeout", "Per-item encode and verification time, seconds", "Час кодування й перевірки одного файла, секунди"),
+        ("threads", "FFmpeg worker threads", "Робочі потоки FFmpeg"),
+        ("jobs_list", "Saved prepared media conversion jobs", "Збережені підготовлені завдання перетворення медіа"),
+        ("outputs", "Verified converted audio output files", "Перевірені вихідні аудіофайли"),
+        ("status", "Media conversion status and file progress", "Стан перетворення медіа й перебіг обробки файлів"),
+    )
+    language_index = 2 if ui_language == 'uk' else 1
     if output_format not in NATIVE_FORMATS:
         raise ValueError('Unsupported native smoke format.')
     if video and output_format != 'flac':
@@ -146,6 +214,7 @@ def run_native(source=None, output_format='flac', video=False, stereo=False):
         service = MediaConversionService(library.root, ffmpeg=ffmpeg, broker=broker)
         frame = wx.Frame(None, title='Synthetic native media workflow')
         frame.library, frame.cancel_event = library, Event()
+        frame.ui_language = ui_language
         frame.working = frame._closing = False
         executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='native-media')
         release, waiting, acknowledged = Event(), Event(), Event()
@@ -219,17 +288,35 @@ def run_native(source=None, output_format='flac', video=False, stereo=False):
                 if state['phase'] == 0:
                     check('owned real media modal',
                           view.dialog.GetParent() is frame and view.dialog.IsModal()
-                          and view.dialog.GetName() == 'Prepared media conversion workspace')
-                    check('all eight output settings have distinct accessible names',
+                          and view.dialog.GetName() == dialog_name
+                          and view.dialog.GetTitle() == dialog_title)
+                    # Preserve the existing CI receipt contract as a real check;
+                    # exact identity is additionally required below.
+                    check('all eight output settings have distinct localized accessible names',
                           len(view.fields) == 8 and
-                          {control.GetName() for control in view.fields.values()} == set(ui._LABELS.values()))
+                          {control.GetName() for control in view.fields.values()} == set(field_names))
+                    check('all eight output settings have exact localized names by field identity',
+                          {name: control.GetName() for name, control in view.fields.items()}
+                          == expected_fields)
+                    check('all nineteen native media buttons have exact localized names by action',
+                          {name: control.GetName() for name, control in view.buttons.items()}
+                          == {row[0]: row[language_index] for row in button_contract})
+                    check('all thirteen other controls have exact localized names by identity',
+                          all(getattr(view, row[0]).GetName() == row[language_index]
+                              for row in other_contract))
+                    check('localized status and close controls retain accessible names',
+                          view.status.GetName() == status_name
+                          and view.buttons['close'].GetName() == close_name)
                     check('actual typed audio choices and bitrate spin',
                           all(isinstance(view.fields[name], wx.Choice) for name in ui._CHOICES)
                           and isinstance(view.fields['bitrate_kbps'], wx.SpinCtrl)
                           and isinstance(view.timeout, wx.SpinCtrlDouble))
-                    keys = [button.GetLabel().split('&', 1)[1][0].casefold()
-                            for button in view.buttons.values() if '&' in button.GetLabel()]
-                    check('distinct native media action mnemonics', len(keys) == len(set(keys)))
+                    keys = {name: button.GetLabel().split('&', 1)[1][0].casefold()
+                            if '&' in button.GetLabel() else ''
+                            for name, button in view.buttons.items()}
+                    check('distinct native media action mnemonics',
+                          keys == {row[0]: row[3] for row in button_contract}
+                          and len(set(key for key in keys.values() if key)) == 12)
                     view.add_paths((original,))
                     view.title.ChangeValue('Конвертація Україна Ω')
                     view.disk.SetValue(32)
@@ -282,6 +369,8 @@ def run_native(source=None, output_format='flac', video=False, stereo=False):
                           view.current_job is not None and service.jobs()[0]['status'] == 'prepared'
                           and all(not control.IsEnabled() for control in view.fields.values())
                           and not view.buttons['prepare'].IsEnabled() and view.buttons['start'].IsEnabled())
+                    check('prepared status is in the selected interface language',
+                          view.status.GetValue().startswith(prepared_status))
                     check('prepared title and source preserve exact Unicode',
                           view.title.GetValue() == 'Конвертація Україна Ω'
                           and original.name in view.source_list.GetString(0))
@@ -318,6 +407,32 @@ def run_native(source=None, output_format='flac', video=False, stereo=False):
                           and view.outputs.GetCount() == 1
                           and original.read_bytes() == original_bytes
                           and not broker.snapshot()['leases'])
+                    check('verified status is in the selected interface language',
+                          view.status.GetValue().startswith(verified_status))
+                    # Inject a refusal at the existing native dispatch boundary,
+                    # not a failure of FFmpeg or a second media implementation.
+                    previous = view.summary
+                    previous_label = view.outputs.GetString(0)
+                    native_dispatch = frame.run_job
+                    refused = []
+                    def refuse(title, operation, **options):
+                        refused.append(title)
+                        return False
+                    frame.run_job = refuse
+                    try:
+                        for action in ('start', 'verify'):
+                            press(view, action)
+                            check('refused native ' + action + ' retains last verified output',
+                                  view.summary is previous
+                                  and view.outputs.GetCount() == 1
+                                  and view.outputs.GetString(0) == previous_label
+                                  and view.buttons['export'].IsEnabled()
+                                  and not view.session.busy and not frame.working)
+                        check('both native dispatch refusals leave receipt and source unchanged',
+                              len(refused) == 2 and service.verify(view.current_job)['outputs']
+                              == [state['output']] and original.read_bytes() == original_bytes)
+                    finally:
+                        frame.run_job = native_dispatch
                     identity = view.current_job
                     if video:
                         exported = service.export(identity, root / 'Витяг Ω')
@@ -371,7 +486,8 @@ def run_native(source=None, output_format='flac', video=False, stereo=False):
             loop.ProcessIdle()
             settled.set()
     return dict(status='PASS', checks=checks, actual_ffmpeg='PASS', physical_audio='NOT_RUN',
-                nvda='NOT_RUN', physical_keyboard='NOT_RUN',
+                nvda='NOT_RUN', physical_keyboard='NOT_RUN', uia_msaa='NOT_RUN',
+                ui_language=ui_language,
                 execution_mode='installed' if source is None else 'source',
                 output_format=output_format, output=state['output'],
                 input_kind=('two-audio-track-video' if video else
@@ -387,6 +503,8 @@ def main():
     parser = ArgumentParser()
     parser.add_argument('--native', action='store_true')
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--ui-language', choices=('en', 'uk'), default='en',
+                        help='Isolated frame interface language; no saved preference is changed.')
     parser.add_argument('--format', choices=NATIVE_FORMATS, default='flac',
                         help='Existing output profile for this isolated native round trip.')
     parser.add_argument('--video', action='store_true',
@@ -406,14 +524,17 @@ def main():
             parser.error('--source must name the carr-library checkout.')
         sys.path.insert(0, str(source))
     try:
-        result = run_native(source, options.format, options.video, options.stereo)
+        result = run_native(source, options.format, options.video, options.stereo,
+                            options.ui_language)
     except Exception:
         result = {'status': 'FAIL', 'error': traceback.format_exc(),
-                  'physical_audio': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN', 'nvda': 'NOT_RUN'}
+                  'physical_audio': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN', 'nvda': 'NOT_RUN',
+                  'uia_msaa': 'NOT_RUN', 'ui_language': options.ui_language}
     if options.output is not None:
         options.output.parent.mkdir(parents=True, exist_ok=True)
         options.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(json.dumps(result, ensure_ascii=False), flush=True)
+    # Keep JSON lossless on legacy Windows pipes even under Python -I.
+    print(json.dumps(result, ensure_ascii=True), flush=True)
     return 0 if result['status'] == 'PASS' else 1
 
 
