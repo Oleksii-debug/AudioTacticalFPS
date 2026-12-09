@@ -3,6 +3,8 @@ from copy import deepcopy
 import importlib.util
 from pathlib import Path
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 PATH = Path(__file__).with_name("native_nvda_playback_smoke.py")
 SPEC = importlib.util.spec_from_file_location("player_nvda_receipt_contract", PATH)
@@ -91,6 +93,49 @@ class SpeechReceiptTests(unittest.TestCase):
         report["ui_language"] = "uk"
         with self.assertRaises(AssertionError):
             probe.verify_assertions(report, rows)
+
+
+class PlaybackEditNameTests(unittest.TestCase):
+    def test_composite_spin_names_the_actual_owned_edit_in_both_locales(self):
+        from carr_library.ui import playback_controls
+
+        class Edit:
+            pass
+
+        edit = Edit()
+        control = Mock()
+        control.GetChildren.return_value = [object(), edit]
+        wx = SimpleNamespace(Platform="__WXMSW__", TextCtrl=Edit)
+        with patch.object(playback_controls, "set_accessible_edit_name") as native_name:
+            for label in ("Playback speed multiplier", "Множник швидкості відтворення"):
+                playback_controls._name_playback_spin(wx, control, label)
+                control.SetName.assert_called_with(label)
+                native_name.assert_called_with(edit, label)
+            self.assertEqual(native_name.call_count, 2)
+
+    def test_unexpected_composite_structure_cannot_silently_pass(self):
+        from carr_library.ui import playback_controls
+
+        class Edit:
+            pass
+
+        control = Mock()
+        wx = SimpleNamespace(Platform="__WXMSW__", TextCtrl=Edit)
+        with patch.object(playback_controls, "set_accessible_edit_name") as native_name:
+            for children in ([], [Edit(), Edit()]):
+                control.GetChildren.return_value = children
+                with self.assertRaises(RuntimeError):
+                    playback_controls._name_playback_spin(wx, control, "Speed")
+            native_name.assert_not_called()
+
+    def test_other_wx_ports_keep_normal_control_name(self):
+        from carr_library.ui import playback_controls
+        control = Mock()
+        with patch.object(playback_controls, "set_accessible_edit_name") as native_name:
+            playback_controls._name_playback_spin(SimpleNamespace(Platform="__WXGTK__"), control, "Speed")
+        control.SetName.assert_called_once_with("Speed")
+        control.GetChildren.assert_not_called()
+        native_name.assert_not_called()
 
 
 if __name__ == "__main__":
