@@ -1,0 +1,465 @@
+{
+  "schema_version": 1,
+  "reviewed_at_utc": "2026-12-09T21:50:47.996261+00:00",
+  "status": "PASS_SCOPED_INTEGRATION_ON_REVIEWED_RECEIVER",
+  "reviewer": "independent subagent locate_saved_plans, no changes to candidate",
+  "pr": 3734,
+  "run_id": 48406877667,
+  "base_sha": "4c343a11c6f58a41ec6dd8eda68230e550b5abba",
+  "tested_sha": "a6ec7181780cc489ab84cf5c359cc2e269e43ab7",
+  "tested_source_tree": "ed38a0adfc4f7570f567f91f5f9aad2c148b3abe",
+  "tested_test_tree": "82c4292d09c59169a8fdf38525590223fb1fb0b8",
+  "reviewed_receiver_sha": "c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a",
+  "remote_compare": {
+    "status": "ahead",
+    "ahead_by": 28,
+    "behind_by": 0,
+    "merge_base_sha": "4c343a11c6f58a41ec6dd8eda68230e550b5abba",
+    "changed_paths": [
+      ".github/workflows/res02-receiver-appearance-picker.yml",
+      ".github/workflows/res07-receiver-reviewed-completion.yml",
+      "carr-library/packaging/hymt3-setup/context-v1/resonance_hymt3_bridge.py",
+      "carr-library/packaging/hymt3-setup/context-v1/resonance_hymt3_protocol.py",
+      "carr-library/packaging/setup_local_translation.py",
+      "carr-library/src/carr_library/assistant/translation.py",
+      "carr-library/src/carr_library/assistant/translation_state.py",
+      "carr-library/src/carr_library/providers.py",
+      "carr-library/src/carr_library/transcription_exports.py",
+      "carr-library/src/carr_library/transcription_service.py",
+      "carr-library/src/carr_library/transcription_subtitles.py",
+      "carr-library/src/carr_library/translation_cli.py",
+      "carr-library/src/carr_library/ui/reader_appearance.py",
+      "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "carr-library/src/carr_library/ui/translation_dialog.py",
+      "carr-library/src/carr_library/ui/translation_labels.py",
+      "carr-library/src/carr_library/ui/translation_terminology.py",
+      "carr-library/tests/loopback/test_res09_context_gateway.py",
+      "carr-library/tests/packaging/test_local_translation_setup.py",
+      "carr-library/tests/test_transcription_exports.py",
+      "carr-library/tests/ui/test_reader_appearance.py",
+      "carr-library/tests/ui/test_transcription_dialog.py",
+      "carr-library/tests/ui/test_translation_advanced.py",
+      "carr-library/tests/ui/test_translation_structure.py"
+    ],
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/4c343a11c6f58a41ec6dd8eda68230e550b5abba...c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a"
+  },
+  "candidate_changed_paths": [
+    {
+      "path": ".github/workflows/res04-receiver-book-modal-authority.yml",
+      "candidate_blob": "6ce085f2b9d08e3994403e83273589608056d905",
+      "proposed_merge_blob": "6ce085f2b9d08e3994403e83273589608056d905"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_plan.py",
+      "candidate_blob": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+      "proposed_merge_blob": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+      "exact_handoff_donor_blob": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_store.py",
+      "candidate_blob": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+      "proposed_merge_blob": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+      "exact_handoff_donor_blob": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_markers.py",
+      "candidate_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+      "proposed_merge_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+      "exact_handoff_donor_blob": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_publication.py",
+      "candidate_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+      "proposed_merge_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+      "exact_handoff_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_book_split_linear.py",
+      "candidate_blob": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20",
+      "proposed_merge_blob": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20",
+      "exact_handoff_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_book_store_cancel.py",
+      "candidate_blob": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70",
+      "proposed_merge_blob": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70",
+      "exact_handoff_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/test_res13_publication_dialog.py",
+      "candidate_blob": "17914cd052f88e25ceba26436f296be042979d48",
+      "proposed_merge_blob": "17914cd052f88e25ceba26436f296be042979d48",
+      "exact_handoff_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_marker_publication.py",
+      "candidate_blob": "fb82b995357181913267f62e4d96193f4c2d19d1",
+      "proposed_merge_blob": "fb82b995357181913267f62e4d96193f4c2d19d1",
+      "exact_handoff_donor_blob": true
+    }
+  ],
+  "candidate_receiver_changed_path_overlap": [],
+  "reviewed_unchanged_dependencies": [
+    {
+      "path": "carr-library/src/carr_library/reader/book_source.py",
+      "identical_tested_to_receiver": true,
+      "blob": "0dab4ad952ecf2ffcad767404887b479db613ce3"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/ebook_contents.py",
+      "identical_tested_to_receiver": true,
+      "blob": "5e30bf0d225265b4e248c2413e35cf3dad0680de"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "identical_tested_to_receiver": true,
+      "blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_files.py",
+      "identical_tested_to_receiver": true,
+      "blob": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "identical_tested_to_receiver": true,
+      "blob": "8c8d6526b53d8a7461c3f868c733de49944206b6"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/legacy_reading.py",
+      "identical_tested_to_receiver": true,
+      "blob": "149f49cc5620ccd265d14a8380618ce3f9217c3e"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration_text.py",
+      "identical_tested_to_receiver": true,
+      "blob": "78318e3ab5bb2c8eac730fd524b9eaa460ec4c34"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_batch.py",
+      "identical_tested_to_receiver": true,
+      "blob": "5dd2fd31cc214f1928cc4317d8bb9af13415726e"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "identical_tested_to_receiver": true,
+      "blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+      "identical_tested_to_receiver": true,
+      "blob": "9471ef2375f4fe29f0f92492c98153b1d5830109"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/daisy.py",
+      "identical_tested_to_receiver": true,
+      "blob": "90fb6c7cddf5dbb0ef0b1e9296db9cd61aa7dbda"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "identical_tested_to_receiver": true,
+      "blob": "786e06e53691df416ef757449b14524c6bb026e8"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "identical_tested_to_receiver": true,
+      "blob": "7b8f12be3ed49c539052a77381d7f2772fbfcf35"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/runtime.py",
+      "identical_tested_to_receiver": true,
+      "blob": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "identical_tested_to_receiver": true,
+      "blob": "d58f16e9831863a553cf3bebe7f0e4d35349190c"
+    },
+    {
+      "path": "carr-library/pyproject.toml",
+      "identical_tested_to_receiver": true,
+      "blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0"
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "identical_tested_to_receiver": true,
+      "blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b"
+    },
+    {
+      "path": "carr-library/packaging/windows-sync-test-cp311.lock",
+      "identical_tested_to_receiver": true,
+      "blob": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a"
+    },
+    {
+      "path": "carr-library/packaging/prepare_ffmpeg_runtime.py",
+      "identical_tested_to_receiver": true,
+      "blob": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8"
+    },
+    {
+      "path": "carr-library/tests/audio/test_book_plans.py",
+      "identical_tested_to_receiver": true,
+      "blob": "9dd9d4b64197a7969b746552ba73a70b8a8a2680"
+    },
+    {
+      "path": "carr-library/tests/audio/test_book_batch.py",
+      "identical_tested_to_receiver": true,
+      "blob": "f6b349b9b8f198b7c2694cd1410892e90569c5eb"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_publication.py",
+      "identical_tested_to_receiver": true,
+      "blob": "ae838c6c6cef5df132f274fe4803ee200a717264"
+    }
+  ],
+  "deterministic_merge_tree": "7ecf743f1412a8114485185f628e8fb523c5e5e5",
+  "deterministic_merge_clean": true,
+  "all_candidate_postimage_blobs_preserved": true,
+  "primary_runs": [
+    {
+      "os": "windows",
+      "job_id": 148671457774,
+      "conclusion": "success",
+      "artifact_id": 16337140307,
+      "zip_bytes": 13376,
+      "zip_sha256": "97b41a802c6ae82c5e390c2f862226b1e5442d5be4c233db9644e59b566d9aa0",
+      "zip_crc": "PASS",
+      "receipt_count": 7,
+      "passed": 277,
+      "failed": 0,
+      "skipped": 0,
+      "raw_pytest_pass_lines": 277,
+      "modules": [
+        {
+          "module": "tests/audio/test_res03_book_split_linear.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.64
+        },
+        {
+          "module": "tests/audio/test_res03_book_store_cancel.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.5
+        },
+        {
+          "module": "tests/audio/test_book_plans.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.64
+        },
+        {
+          "module": "tests/ui/test_res13_marker_publication.py",
+          "passed": 141,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.69
+        },
+        {
+          "module": "tests/test_res13_publication_dialog.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.94
+        },
+        {
+          "module": "tests/ui/test_audio_publication.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.52
+        },
+        {
+          "module": "tests/audio/test_book_batch.py",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 483.66
+        }
+      ],
+      "runtime": {
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "sqlite": "3.45.1",
+        "scope": "Literal book geometry, review cancellation, and Studio marker/publication modal settlement source contracts",
+        "application_installation": "NOT_RUN",
+        "nvda_speech": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "physical_power_cut": "NOT_RUN"
+      },
+      "decoder_identities": {
+        "ffmpeg": {
+          "path": "D:\\a\\_temp\\res04-book-modal-authority-audio\\audio-runtime\\ffmpeg.exe",
+          "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"
+        },
+        "ffprobe": {
+          "path": "D:\\a\\_temp\\res04-book-modal-authority-audio\\audio-runtime\\ffprobe.exe",
+          "sha256": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"
+        }
+      },
+      "ffmpeg_version": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+      "ffprobe_version": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers",
+      "primary_file_sha256": {
+        "decoder-identities.json": "72ac784493485796e17324c72c04c15ae1806f72478f04f85d27610ec21797ac",
+        "dependencies.json": "4eda4d1dd6fdd51e702fa46ebc266cbad65aad1f79804bfc87f1c07995477d53",
+        "test-tree.txt": "39a206c7e7726498eff8e0244a47db858adc5e1f2468d9d7a81d49bb435384b0",
+        "tested-commit.txt": "a1b585e11c840ffa2e6267ecdd2fc75c0ee1cda23ab4460ff157fd609a6ddb88",
+        "ffmpeg-runtime.json": "2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661",
+        "runtime.json": "d5e03dc35c3b5922ade1739d351646c5bc3ce6e0b403167f91f2db751a034dee",
+        "ffprobe-version.txt": "1f7ed1e074f37d1e962e7262ef8e9b34cad4b1f996ab95cff00ffa4888ab6602",
+        "source-tree.txt": "9f56976e8a40b1085f354d814a3332ade59de45f1343c9073af292678718bc9c",
+        "ffmpeg-version.txt": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64",
+        "source-tests.txt": "357ffcefa5bf54b14895a33d09ec424344a229875c535a398318d5e44cfa58de"
+      }
+    },
+    {
+      "os": "linux",
+      "job_id": 148671458477,
+      "conclusion": "success",
+      "artifact_id": 16336548631,
+      "zip_bytes": 9304,
+      "zip_sha256": "1cbf270cd8d63b6e1fdda353ecda87cd7157a65471cfe9a2803c1d7544bb35ea",
+      "zip_crc": "PASS",
+      "receipt_count": 7,
+      "passed": 277,
+      "failed": 0,
+      "skipped": 0,
+      "raw_pytest_pass_lines": 277,
+      "modules": [
+        {
+          "module": "tests/audio/test_res03_book_split_linear.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.95
+        },
+        {
+          "module": "tests/audio/test_res03_book_store_cancel.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.98
+        },
+        {
+          "module": "tests/audio/test_book_plans.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.39
+        },
+        {
+          "module": "tests/ui/test_res13_marker_publication.py",
+          "passed": 141,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.55
+        },
+        {
+          "module": "tests/test_res13_publication_dialog.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.38
+        },
+        {
+          "module": "tests/ui/test_audio_publication.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.65
+        },
+        {
+          "module": "tests/audio/test_book_batch.py",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 46.9
+        }
+      ],
+      "runtime": {
+        "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+        "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "sqlite": "3.45.1",
+        "scope": "Literal book geometry, review cancellation, and Studio marker/publication modal settlement source contracts",
+        "application_installation": "NOT_RUN",
+        "nvda_speech": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "physical_power_cut": "NOT_RUN"
+      },
+      "decoder_identities": {
+        "ffmpeg": {
+          "path": "/usr/bin/ffmpeg",
+          "sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41"
+        },
+        "ffprobe": {
+          "path": "/usr/bin/ffprobe",
+          "sha256": "272f6ebc634a63d9c8b4ca68e964119d980f25154e5aa2c35e5487da48e9a58f"
+        }
+      },
+      "ffmpeg_version": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "ffprobe_version": "ffprobe version 6.1.1-3ubuntu5 Copyright (c) 2007-2023 the FFmpeg developers",
+      "primary_file_sha256": {
+        "decoder-identities.json": "36cd35debf58a491cd9f3176fea935935f1c8c4eb5e5bf2090ec74e8a01cb72e",
+        "dependencies.json": "1ee678e0b423b309e022c22413e90785e0f70abeb68460bbd3cd200b7e041223",
+        "test-tree.txt": "39a206c7e7726498eff8e0244a47db858adc5e1f2468d9d7a81d49bb435384b0",
+        "tested-commit.txt": "a1b585e11c840ffa2e6267ecdd2fc75c0ee1cda23ab4460ff157fd609a6ddb88",
+        "runtime.json": "ecaa8663c636860f0cd825d394b1394f6095713c6f09b8096a82f684ee2bbc33",
+        "ffprobe-version.txt": "1b6410f756d8b5ef5308d712b51d2543bf8c8e6bc5796b7ede9570d099131e0b",
+        "source-tree.txt": "9f56976e8a40b1085f354d814a3332ade59de45f1343c9073af292678718bc9c",
+        "ffmpeg-version.txt": "5b320c97f515e79171f10a2147d875ffb6b14bd2b25681047b73c46fe0a527ee",
+        "source-tests.txt": "71cff3e944fe721ec3feed3d9cf7519a4eaa89006fc1a5d108fe0a4992563187"
+      }
+    }
+  ],
+  "code_review": {
+    "book_plan": "Atomic CRLF/CR/LF newline recognition; nonempty source partitions preserve original bytes, whitespace only scanned once, original source cursor kept. Python 3.11 atomic regex valid for project/runtime.",
+    "book_store": "Cancellation before/after retained inventory and every stat; stop and guard rechecked after sync retry, no false durable acknowledgement; original budget/no-replace publication retained.",
+    "markers": "Hidden MSW modal cannot process stale callbacks, read/mutate selection or settle twice; checks retained across current guard calls.",
+    "publication": "Same visible unsettled modal gate before and after metadata extraction and before focus update; try/finally now covers owned control setup failures.",
+    "test_preservation": "All pre-existing top-level tests preserved. Existing book-store tests byte/AST unchanged; marker Widget gains failure-model hooks; publication synthetic wx fixture now models MSW hidden-before-modal-unwind rather than immediate nonmodal; added assertions cover duplicate/late callbacks, invalid/valid metadata and both locales.",
+    "donor_identity": "All eight non-workflow paths equal current handoff bbfd5c2c889d81347121333b834bb786b64bbda4."
+  },
+  "historical_failure": {
+    "tested_sha": "42f1e2bcdafa9913d8b27ccf953d4f5d5d7d266b",
+    "run_id": 48395745400,
+    "each_os_passed": 264,
+    "each_os_failed": 13,
+    "each_os_skipped": 0,
+    "cause": "strict real FFmpeg admission at /missing-ffmpeg; workflow-only successor installs/admit actual FFmpeg; prior result retained",
+    "source_changes_in_replacement": false,
+    "test_changes_in_replacement": false
+  },
+  "limits": [
+    "Scope source/contract and actual FFmpeg batch checks; synthetic wx peer tests are not actual native Windows UI or NVDA proof.",
+    "JUnit XML files were not in original uploaded artifacts; counts independently parsed from strict-runner per-suite JUnit summaries and all 277 raw pytest PASS lines per OS.",
+    "No duplicate CI was launched and no new final application build/installation or remote mutation performed.",
+    "No physical microphone/output/monitoring, human listening or full native recording/NVDA/mixer acceptance.",
+    "No new CEU or whole-plan DONE follows from this component merge.",
+    "Receiver could advance after this review; preserve all nine postimages and recheck intervening scope/dependencies before merge."
+  ],
+  "plan2_state": {
+    "D03-A": "DONE",
+    "D03-B": "DONE",
+    "D03-C": "DONE",
+    "D04-A": "DONE",
+    "D04-B": "BLOCKED_PHYSICAL_WINDOWS_MICROPHONE_OUTPUT_MONITORING_OPERATOR",
+    "D04-C": "BLOCKED_COMMON_CANDIDATE_PHYSICAL_KEYBOARD_NVDA_RECORDING_MIXING_AND_LISTENING",
+    "whole_plan2": "NOT_DONE"
+  }
+}

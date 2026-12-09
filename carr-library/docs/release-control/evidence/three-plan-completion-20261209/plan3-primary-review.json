@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "reviewer": "/root/plan3_closure",
+  "review_type": "independent read-only primary-log and patch review",
+  "reviewed_utc": "2026-12-09T21:48:30.009108+00:00",
+  "receiver_at_review": "c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a",
+  "pr3740": {
+    "verdict": "ACCEPT_SCOPED_FOR_INTEGRATION",
+    "head": "8f8d66c5b76fad96dc0e73e3d73b762746f72b05",
+    "base": "2af4e71fdc5fbf05d9beb4ee5a6a9c69f4cf47e2",
+    "changed_blobs": [
+      {
+        "path": ".github/workflows/res05-receiver-cue-scenes.yml",
+        "sha": "7c8cfb6b1dd6e3eac9185d71b2e6963cd9bbfa90",
+        "status": "added"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res05_generated_cue_scene.py",
+        "sha": "268c52261fcf34de2e2315db77dd17d7bd3528fc",
+        "status": "added"
+      }
+    ],
+    "run": 48408272333,
+    "windows": {
+      "job": 148676465030,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 213.56,
+      "artifact_id": 16337445151,
+      "artifact_digest_from_primary_log": "c9674ea2db5e111af9eceb8b161ab1efbd8b004272f342d61ed87f4559d523d6"
+    },
+    "linux": {
+      "job": 148676465940,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 23.57,
+      "artifact_id": 16335533692,
+      "artifact_digest_from_primary_log": "47d683bba743bf0873fbcf05e6a9c5e0517281f51e519826ebddd1c1d85e938a"
+    },
+    "verified_scope": "Read complete primary logs and entire 219-line exact retained test. Eight door/click/chime/noise cue scenes at 24000/48000 Hz with exact chapters/stems, unchanged source/receipt and no repeated speech synthesis. Four PCM measured pan points (-1,-0.5,0,0.5) give right-energy fractions 0,0.14644677878721707,0.5,0.853553221212783 on both platforms. Two same-size/same-mtime replacements preserve previous output and reuse the unchanged voice exactly once. Strict actual XML 14 no fail/error/skip; pinned Windows FFmpeg and recorded Linux FFmpeg. Source identity equals head in both actual checkouts.",
+    "receiver_compatibility": "2af4e71->c7b0b9 is one commit, three paths: reader_appearance.py, its source test and scoped appearance workflow. No music/production/FFmpeg/test dependency overlap. All two added PR paths remain absent on current receiver.",
+    "limits": [
+      "No new production code in this PR",
+      "No long neural model or human musical quality proof",
+      "No physical keyboard or human NVDA claim",
+      "Artifact digests observed in upload logs, not independently downloaded archive byte verification",
+      "No whole D05-C or Plan3 promotion"
+    ]
+  },
+  "pr3741": {
+    "verdict": "ACCEPT_SCOPED_FOR_INTEGRATION",
+    "head": "cd6963c5f26923b6273a8d1849c017cfb17a4829",
+    "base": "c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a",
+    "changed_blobs": [
+      {
+        "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+        "sha": "93b053c2bf92cea17e5d4d73e0d5f088598d1afb",
+        "status": "modified"
+      },
+      {
+        "path": "carr-library/tests/assistant/test_res06_proposal_modal_ownership.py",
+        "sha": "210311461fa724020fb3efe376efecfb90f7adee",
+        "status": "modified"
+      }
+    ],
+    "source_run": 48408534376,
+    "source_windows": {
+      "job": 148677412132,
+      "complete_modules": 34,
+      "passed": 1215,
+      "failed": 0,
+      "skipped": 0,
+      "modal_ownership_cases": 37,
+      "artifact_id": 16338390002,
+      "artifact_digest_from_primary_log": "73d4061cfff0782e9dd89de4c6884011dbbba4c696889b6060c9767ff62acb0f"
+    },
+    "source_linux": {
+      "job": 148677411295,
+      "complete_modules": 34,
+      "passed": 1215,
+      "failed": 0,
+      "skipped": 0,
+      "modal_ownership_cases": 37,
+      "artifact_id": 16335039884,
+      "artifact_digest_from_primary_log": "87b4e929ea96e09260de73bb8a41f325e91ccbee025b6758e23b56e6fe6b559f"
+    },
+    "source_population_note": "33 strict suites 1196 PASS plus one separately allowlisted numeric-loopback proposal suite 19 PASS; totals within source lane only. Native preparatory source checks overlap and are not added.",
+    "native_run": 48408534356,
+    "native_en": {
+      "job": 148677410388,
+      "checks": 318,
+      "failures": [],
+      "artifact_id": 16337051211,
+      "artifact_digest_from_primary_log": "b09fcfb975631e2162fbf64dc202f537095418db0f55eeda3db03f0c04af268c"
+    },
+    "native_uk": {
+      "job": 148677411243,
+      "checks": 318,
+      "failures": [],
+      "artifact_id": 16337521057,
+      "artifact_digest_from_primary_log": "63a16cd84b5c18a6e98fbd0a3d947f64df5b2ef9ab7479ab52a12364bafbea10"
+    },
+    "verified_scope": "Read complete four primary logs, exact source checkouts and patch. Draft settings now locks native modal reentry and binds revision/plan/job/results; stale completion cannot replace newer review or focus, owned failure invalidates runnable review, explicit cancel/no change preserves existing review. Twenty additional synthetic closure cases (37 module total) execute the actual closure body. Existing actual EN/UK native director gates remain unmodified; each318 checks and final exact-source/fresh-eSpeak/native-input/detached-Studio/WASAPI render/owned cleanup verifier PASS. Existing handled COM disconnect warnings retained, not reclassified or suppressed.",
+    "receiver_compatibility": "PR base exactly equals locally read receiver c7b0b9. Existing preimages assistant_dialog49ce984b4e88366fa268af5ea277740a712e1dd0 and modal test63bb65d9e114775ba07d83a93851a3af9698bfd9 confirmed. Two changed files only, no workflow or requirement change.",
+    "limits": [
+      "No expensive model inference rerun or acoustic/human evaluation",
+      "No final installed-release proof",
+      "Native general journey does not claim each synthetic reentrant race was physically induced by human",
+      "Artifact digests observed in upload logs, not independently downloaded archive byte verification",
+      "No whole D06-C or Plan3 promotion"
+    ]
+  },
+  "plan3": {
+    "states": {
+      "D05-A": "DONE",
+      "D05-B": "BLOCKED",
+      "D05-C": "BLOCKED",
+      "D06-A": "DONE",
+      "D06-B": "DONE",
+      "D06-C": "BLOCKED"
+    },
+    "mandatory_remaining": [
+      "D05-B actual 720-1440 sequential 10-second neural windows on authorized durable pinned local runtime (current CPU estimate ~60 compute hours for 2h audio)",
+      "D05-C human musical continuity/listening, physical keyboard/NVDA where mandated, exact sample/model/output/redistribution rights",
+      "D06-C independent professional acoustic evaluation and physical keyboard operator plus common candidate compatibility"
+    ],
+    "conclusion": "These accepted patches close their exact component scopes; they cannot truthfully close the whole existing Plan3."
+  }
+}
