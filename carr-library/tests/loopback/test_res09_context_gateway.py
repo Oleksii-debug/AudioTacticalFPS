@@ -1,0 +1,411 @@
+"""Explicit Hy-MT3 background gateway; real local HTTP, synthetic model replies."""
+from dataclasses import asdict, replace
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import json
+import socket
+from unittest.mock import patch
+from pathlib import Path
+import tempfile
+from threading import Event, Thread
+import unittest
+
+from carr_library.providers import (
+    BudgetLedger, DirectTransport, JobApproval, LocalContextTranslationRequest,
+    LocalTranslationRequest, ProviderError, ProviderGateway, ProviderProfile,
+    HYMT_CONTEXT_MODEL, _digest, _local_translation_wire,
+    decode_translation_response, translation_request,
+)
+
+
+def profile(port=55123, **kwargs):
+    values = dict(id='local-translator', name='Local Hy-MT3',
+                  provider='libretranslate-local', endpoint=f'http://127.0.0.1:{port}',
+                  model=HYMT_CONTEXT_MODEL, capabilities=('translation',), local=True)
+    values.update(kwargs)
+    return ProviderProfile(**values)
+
+
+SENTENCE_CASE = "On 24 November 2026, Olena and Mykola inspected a mechanical spring that had fractured during the spring inspection. The team recorded 17 observations at the workshop, but only three samples passed the verification. The measured length was 1.25 metres, not 12.5 metres. Two cranes stood beside the building site, and the engineer asked whether their load limit had been exceeded. Although the instruments were functioning, the report does not prove that resonance caused the failure. The original records must remain immutable even if a later technical interpretation is corrected."
+
+
+class ContextGatewayTest(unittest.TestCase):
+    def test_versioned_sentence_inventory(self):
+        from carr_library.assistant.translation_state import (
+            HYMT_CONTEXT_SCHEMA, HYMT_NEW_CONTEXT_SCHEMA, profile_splitter)
+        p = profile()
+        old = profile_splitter(p.provider, schema=HYMT_CONTEXT_SCHEMA)(SENTENCE_CASE)
+        new = profile_splitter(p.provider, schema=HYMT_NEW_CONTEXT_SCHEMA)(SENTENCE_CASE)
+        self.assertEqual(tuple(len(part.encode('utf-8')) for part in old), (509, 1, 71))
+        self.assertEqual(tuple(len(part.encode('utf-8')) for part in new), (483, 1, 97))
+        self.assertEqual(''.join(old), SENTENCE_CASE)
+        self.assertEqual(''.join(new), SENTENCE_CASE)
+        self.assertTrue(new[0].endswith('failure.'))
+        self.assertTrue(new[2].startswith('The original records must remain'))
+        with self.assertRaises(ValueError):
+            profile_splitter('google-translation-v2', schema=HYMT_NEW_CONTEXT_SCHEMA)
+
+    def test_legacy_checkpoint_policy_remains_source_only(self):
+        from carr_library.assistant.translation_state import (
+            HYMT_SCHEMA, HYMT_LEGACY_SCHEMA, HYMT_CONTEXT_SCHEMA, HYMT_NEW_CONTEXT_SCHEMA,
+            job_splitter, profile_splitter)
+        p = profile()
+        historical = profile_splitter(p.provider, p.model)(SENTENCE_CASE)
+        self.assertEqual(tuple(len(part.encode('utf-8')) for part in historical), (509, 1, 71))
+        for schema in (HYMT_LEGACY_SCHEMA, HYMT_SCHEMA, HYMT_CONTEXT_SCHEMA):
+            checkpoint = {'schema': schema, 'profile': asdict(p)}
+            self.assertEqual(job_splitter(checkpoint)(SENTENCE_CASE), historical)
+        current = job_splitter({'schema': HYMT_NEW_CONTEXT_SCHEMA, 'profile': asdict(p)})
+        self.assertNotEqual(current(SENTENCE_CASE), historical)
+        for schema in (HYMT_CONTEXT_SCHEMA, HYMT_NEW_CONTEXT_SCHEMA):
+            with self.assertRaises(ValueError):
+                job_splitter({'schema': schema, 'profile': asdict(replace(p, model='other'))})
+        # The same version /6 was also used by Qwen; provider/model must
+        # continue to distinguish it from the historical Hy-MT3 policy.
+        from carr_library.assistant.translation_qwen import split_text
+        from carr_library.providers import QWEN_TRANSLATION_PROVIDER
+        qwen = {'schema': HYMT_LEGACY_SCHEMA, 'profile': {'provider': QWEN_TRANSLATION_PROVIDER}}
+        self.assertIs(job_splitter(qwen), split_text)
+
+    def test_source_only_checkpoint_approval_is_immutable(self):
+        from copy import deepcopy
+        from carr_library.assistant.translation import translation_approval
+        from carr_library.assistant.translation_structure import capture_text
+        from carr_library.assistant.translation_state import (
+            HYMT_SCHEMA, HYMT_LEGACY_SCHEMA, HYMT_CONTEXT_SCHEMA,
+            job_parts, allocations, text_hash, validate_translation_job)
+        p = profile()
+        with tempfile.TemporaryDirectory() as tmp:
+            for source, target, original in (
+                ('en', 'uk', SENTENCE_CASE),
+                ('uk', 'en', 'Механічна пружина 17. ' * 60),
+            ):
+                structure = capture_text(original)
+                permit = translation_approval(p, original, source, target, 0, structure=structure)
+                common = dict(
+                    id=permit.job_id, library_root=str(Path(tmp).resolve()), ledger_identity=[0, 0],
+                    created='2026-12-09T00:00:00+00:00', updated='2026-12-09T00:00:00+00:00',
+                    status='queued', profile=json.loads(json.dumps(asdict(p))), title='Synthetic legacy job',
+                    source_text=original, source_sha256=text_hash(original),
+                    source_language=source, target_language=target, language_catalog_sha256='a'*64,
+                    approval=json.loads(json.dumps(asdict(permit))), receipts=[], pending=None,
+                    glossary='', structure=json.loads(json.dumps(structure)),
+                )
+                for schema in (HYMT_LEGACY_SCHEMA, HYMT_SCHEMA):
+                    saved = dict(deepcopy(common), schema=schema)
+                    parts, mask = job_parts(saved)
+                    saved['allocations'] = allocations(parts, 0, mask=mask)
+                    self.assertTrue(mask[0])
+                    expected = translation_request(p, parts[0], source, target)
+                    self.assertEqual(expected.fingerprint(p), permit.request_hashes[0])
+                    saved['receipts'] = [dict(index=0, source_sha256=text_hash(parts[0]),
+                        text='Synthetic', translation_sha256=text_hash('Synthetic'),
+                        detected_source=None, operation_id=permit.job_id + '_0',
+                        request_hash=expected.fingerprint(p), response_sha256='b'*64)]
+                    saved['status'] = 'paused'
+                    untouched = deepcopy(saved)
+                    self.assertEqual(validate_translation_job(saved), untouched)
+                    self.assertEqual(saved, untouched)
+                    for bad in (dict(saved, background='Unapproved background'),
+                                dict(saved, schema=HYMT_CONTEXT_SCHEMA, background='Unapproved background')):
+                        with self.assertRaises(ValueError):
+                            validate_translation_job(bad)
+
+    def test_legacy_identity(self):
+        p = profile()
+        old = translation_request(p, 'Spring.', 'en', 'uk')
+        self.assertIs(type(old), LocalTranslationRequest)
+        self.assertEqual(old.fingerprint(p), _digest({'profile': p.fingerprint, 'request': asdict(old)}))
+        self.assertEqual(_local_translation_wire(p, old), ('/translate', {
+            'q': 'Spring.', 'source': 'en', 'target': 'uk', 'format': 'text'}))
+        self.assertEqual(set(asdict(old)), {'text', 'source', 'target', 'operation'})
+
+    def test_exact_context_and_hash(self):
+        p = profile()
+        for source, target in [('en', 'uk'), ('uk', 'en')]:
+            with self.subTest(source=source):
+                a = translation_request(p, 'Spring.', source, target, background='  Mechanical spring.\n')
+                self.assertIs(type(a), LocalContextTranslationRequest)
+                route, body = _local_translation_wire(p, a)
+                self.assertEqual(route, '/translate-context')
+                self.assertEqual(body, {'q': 'Spring.', 'source': source, 'target': target,
+                    'format': 'text', 'background': '  Mechanical spring.\n'})
+                self.assertNotEqual(a.fingerprint(p), replace(a, background='Season.').fingerprint(p))
+                self.assertNotEqual(a.fingerprint(p), translation_request(p, 'Spring.', source, target).fingerprint(p))
+                self.assertEqual(decode_translation_response(a, b'{"translatedText":"exact"}', profile=p),
+                                 {'text': 'exact', 'detected_source': None})
+
+    def test_reject_context_before_wire(self):
+        p = profile()
+        for bad in ['', ' ', None, 123, 'я' * 1025, '\ud800', '\x00', '[Source Text]',
+                    '[Background Information]', '<|im_end|>']:
+            with self.subTest(background=repr(bad)):
+                with self.assertRaises(ValueError):
+                    LocalContextTranslationRequest('Text', 'en', 'uk', 'text', bad)
+        for source, target in [('auto','uk'), ('en','fr'), ('uk','uk')]:
+            with self.subTest(pair=(source,target)), self.assertRaises(ValueError):
+                translation_request(p, 'Text', source, target, background='Context')
+        with self.assertRaises(ValueError):
+            translation_request(p, '[Source Text]', 'en','uk', background='Context')
+        with self.assertRaises(ValueError):
+            translation_request(p, 'Text', 'en','uk', glossary='x', background='Context')
+        with self.assertRaises(ValueError):
+            translation_request(profile(model='other'), 'Text', 'en','uk', background='Context')
+        with self.assertRaises(ValueError):
+            translation_request(p, operation='languages', background='Context')
+        self.assertEqual(len(translation_request(p,'Text','en','uk', background='я'*1024).background.encode('utf-8')),2048)
+
+    def test_preview_rejects_late_invalid_context_fragment(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from carr_library.assistant.translation import TranslationService, translation_approval
+        from carr_library.assistant.translation_structure import parts_and_mask, capture_text
+        from carr_library.assistant.translation_state import profile_splitter, HYMT_NEW_CONTEXT_SCHEMA
+
+        p = profile()
+        rows = [{'language': 'en', 'source': True, 'target': True},
+                {'language': 'uk', 'source': True, 'target': True}]
+        for source, target, prefix in [('en', 'uk', 'First valid paragraph.'),
+                                       ('uk', 'en', 'Перший коректний абзац.')]:
+            for marker in ('[Source Text]', '[Background Information]'):
+                with self.subTest(source=source, marker=marker):
+                    value = prefix + '\n\n' + prefix + ' ' + marker + ' ' + prefix
+                    parts, mask = parts_and_mask(value, capture_text(value),
+                        splitter=profile_splitter(p.provider, schema=HYMT_NEW_CONTEXT_SCHEMA))
+                    requested = [part for part, remote in zip(parts, mask) if remote]
+                    self.assertGreaterEqual(len(requested), 2)
+                    self.assertNotIn(marker, requested[0])
+                    self.assertTrue(any(marker in part for part in requested[1:]))
+                    svc = SimpleNamespace(_current_profile=Mock(), languages=Mock(return_value=rows))
+                    with self.assertRaisesRegex(ProviderError, 'bounded Hy-MT3'):
+                        translation_approval(p, value, source, target, 0, background='Exact context.')
+                    with self.assertRaisesRegex(ProviderError, 'bounded Hy-MT3'):
+                        TranslationService.preview(svc, p, value, source, target, background='Exact context.')
+                    svc.languages.assert_not_called()
+
+    def test_actual_gateway(self):
+        calls = []
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args): pass
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                calls.append((self.path, body, dict(self.headers)))
+                raw = b'{"translatedText":"synthetic"}'
+                self.send_response(200)
+                self.send_header('Content-Type','application/json')
+                self.send_header('Content-Length',str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+        server = HTTPServer(('127.0.0.1',0), Handler)
+        thread = Thread(target=server.serve_forever, kwargs={'poll_interval':.01}, daemon=True)
+        thread.start()
+        resolve = socket.getaddrinfo
+        def exact_loopback(host, port, *args, **kwargs):
+            if host != '127.0.0.1' or port != server.server_port:
+                raise AssertionError('No unapproved destination in the context test.')
+            return resolve(host, port, *args, **kwargs)
+        try:
+            with patch('socket.getaddrinfo', side_effect=exact_loopback), tempfile.TemporaryDirectory() as tmp:
+                p=profile(server.server_port)
+                req=translation_request(p,'Source 17','en','uk',background='Context 42')
+                permit=JobApproval('a'*32,p.fingerprint,(req.fingerprint(p),),allow_loopback=True)
+                gateway=ProviderGateway(BudgetLedger(Path(tmp)/'ledger.sqlite'))
+                def execute(r=req, a=permit, selected=p, **kw):
+                    return gateway.perform(selected,r,approval=a,operation_id='b'*32,
+                                           estimated_micros=0,**kw)
+                for r,a,selected in [
+                    (replace(req,background='Changed'),permit,p),
+                    (req,replace(permit,allow_loopback=False),p),
+                    (req,replace(permit,budget_micros=1),p),
+                    (req,replace(permit,mode='APPROVED_REMOTE'),p),
+                    (req,permit,replace(p,model='other'))]:
+                    with self.subTest(r=r,a=a,model=selected.model),self.assertRaises(ValueError):
+                        execute(r,a,selected)
+                with self.assertRaises(ValueError):
+                    execute(cancelled=lambda:True)
+                self.assertEqual(calls,[])
+                self.assertEqual(execute(), b'{"translatedText":"synthetic"}')
+                self.assertEqual(len(calls),1)
+                self.assertEqual(calls[0][:2], _local_translation_wire(p,req))
+                self.assertFalse({'authorization','x-goog-api-key','xi-api-key'} & {k.lower() for k in calls[0][2]})
+                receipts = gateway.ledger.report(permit.job_id)
+                self.assertEqual(len(receipts),1)
+                self.assertEqual(receipts[0]['estimate_micros'],0)
+                self.assertEqual(receipts[0]['request_hash'],req.fingerprint(p))
+                with self.assertRaises(ValueError):
+                    execute()
+                self.assertEqual(len(calls),1)
+                with self.assertRaises(ValueError):
+                    DirectTransport().post(replace(p,model='other'),'/translate-context',b'{}',{})
+                self.assertEqual(len(calls),1)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(3)
+
+
+    def test_context_job_pause_resume_and_export(self):
+        self._exercise_context_job(backup=False)
+
+    def test_context_job_backup_retains_history_not_authority(self):
+        self._exercise_context_job(backup=True)
+
+    def test_historical_context_job_backup_retains_history_not_authority(self):
+        from carr_library.assistant.translation_state import HYMT_CONTEXT_SCHEMA
+        self._exercise_context_job(backup=True, schema=HYMT_CONTEXT_SCHEMA)
+
+    def _exercise_context_job(self, *, backup, schema=None):
+        from copy import deepcopy
+        from hashlib import sha256
+        from carr_library.library_backup import create_backup, restore_backup, verify_backup
+        from carr_library.application import LibraryApp
+        from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
+        from carr_library.assistant.translation_state import (
+            HYMT_CONTEXT_SCHEMA, HYMT_NEW_CONTEXT_SCHEMA, job_parts, validate_translation_job, text_hash)
+        schema = schema or HYMT_NEW_CONTEXT_SCHEMA
+        from carr_library.providers import ProfileStore
+        calls = []
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args): pass
+            def emit(self, value):
+                raw = json.dumps(value, ensure_ascii=False).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type','application/json')
+                self.send_header('Content-Length',str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+            def do_GET(self):
+                calls.append((self.path, None))
+                self.emit([{'code':'en','name':'English','targets':['uk']},
+                           {'code':'uk','name':'Ukrainian','targets':['en']}])
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                calls.append((self.path,body))
+                self.emit({'translatedText':'DERIVED '+body['q']})
+        server=HTTPServer(('127.0.0.1',0),Handler)
+        thread=Thread(target=server.serve_forever, kwargs={'poll_interval':.01}, daemon=True)
+        thread.start()
+        resolve=socket.getaddrinfo
+        def exact_loopback(host,port,*args,**kwargs):
+            if host!='127.0.0.1' or port!=server.server_port:
+                raise AssertionError('No unapproved destination in the job test.')
+            return resolve(host,port,*args,**kwargs)
+        class NoVault:
+            def get(self,*args): raise AssertionError('No local credential lookup.')
+            def put(self,*args): raise AssertionError('No local credential write.')
+            def delete(self,*args): raise AssertionError('No local credential delete.')
+        try:
+            with patch('socket.getaddrinfo',side_effect=exact_loopback), tempfile.TemporaryDirectory() as tmp:
+                app=LibraryApp(Path(tmp)/'library')
+                profiles=ProfileStore(app.root/'api-connections.json',NoVault())
+                p=profiles.save(profile(server.server_port))
+                gateway=ProviderGateway(BudgetLedger(app.root/'api-operations.sqlite'),vault=NoVault())
+                service=TranslationService(app.root,profiles=profiles,gateway=gateway)
+                service.refresh_languages(p,approval=language_approval(p))
+                for source,target in [('en','uk'),('uk','en')]:
+                    text=(SENTENCE_CASE+'\n\n'+'Mechanical spring. '*80 if source=='en' else
+                          'Пружина 17.\n\n'+'Механічна пружина. '*80)
+                    background='Exact background 42'
+                    # Create a historical checkpoint with its original policy, then
+                    # reopen it under the current unpatched production defaults.
+                    with patch('carr_library.assistant.translation.HYMT_NEW_CONTEXT_SCHEMA', schema):
+                        preview=service.preview(p,text,source,target,background=background)
+                        self.assertEqual(preview['background'],background)
+                        permit=translation_approval(p,text,source,target,0,background=background)
+                        with self.assertRaises(ValueError):
+                            service.submit(p,text,source,target,approval=permit,background='Changed')
+                        jobid=service.submit(p,text,source,target,approval=permit,background=background)
+                    initial=service.jobs.load(jobid)
+                    self.assertEqual(initial['schema'],schema)
+                    alternate=deepcopy(initial)
+                    alternate['schema']=(HYMT_CONTEXT_SCHEMA if schema==HYMT_NEW_CONTEXT_SCHEMA else HYMT_NEW_CONTEXT_SCHEMA)
+                    if job_parts(alternate)!=job_parts(initial):
+                        with self.assertRaises(ValueError):
+                            validate_translation_job(alternate)
+                    self.assertEqual(initial['source_text'],text)
+                    for key,value in [('background',None),('background','Changed'),('schema','carr-translation-job/4')]:
+                        bad=deepcopy(initial);bad[key]=value
+                        with self.assertRaises(ValueError):
+                            validate_translation_job(bad)
+                    before=len(calls)
+                    stop = Event()
+                    def accepted(*args):
+                        if len(calls)>before:
+                            stop.set()
+                    self.assertEqual(service.resume(jobid,cancelled=stop.is_set,progress=accepted)['status'],'paused')
+                    self.assertEqual(len(calls),before+1)
+                    paused=service.jobs.load(jobid)
+                    self.assertEqual(paused['background'],background)
+                    self.assertGreater(len(paused['receipts']),0)
+                    if backup:
+                        snapshot = Path(tmp) / ('paused-backup-' + source)
+                        root = Path(tmp) / ('paused-restored-' + source)
+                        raw = service.jobs.path(jobid).read_bytes()
+                        receipt = create_backup(app, snapshot)
+                        verify_backup(snapshot, receipt)
+                        restore_backup(snapshot, root, receipt)
+                        self.assertFalse((root / 'api-connections.json').exists())
+                        self.assertFalse((root / 'api-operations.sqlite').exists())
+                        restored = TranslationService(root)
+                        self.assertEqual(restored.jobs.path(jobid).read_bytes(), raw)
+                        self.assertEqual(restored.jobs.load(jobid), paused)
+                        self.assertEqual(restored.gateway.ledger.report(jobid), [])
+                        with self.assertRaisesRegex(PermissionError, 'moved/restored'):
+                            restored.resume(jobid)
+                        self.assertEqual(restored.jobs.path(jobid).read_bytes(), raw)
+                        self.assertEqual(len(calls), before+1)
+                    reopened=TranslationService(app.root,profiles=profiles,gateway=gateway)
+                    self.assertEqual(reopened.resume(jobid)['status'],'complete')
+                    self.assertEqual(len(calls)-before,permit.max_calls)
+                    finished=reopened.jobs.load(jobid)
+                    self.assertEqual(finished['receipts'][:len(paused['receipts'])],paused['receipts'])
+                    for route,body in calls[before:]:
+                        self.assertEqual(route,'/translate-context')
+                        self.assertEqual(body['background'],background)
+                        self.assertEqual((body['source'],body['target']),(source,target))
+                        self.assertLessEqual(len(body['q'].encode('utf-8')),512)
+                    out=Path(tmp)/('export-'+source)
+                    reopened.export(jobid,out)
+                    self.assertEqual((out/'original.txt').read_bytes(),text.encode('utf-8'))
+                    manifest=json.loads((out/'translation-provenance.json').read_text(encoding='utf-8'))
+                    self.assertEqual(manifest['schema'],'carr-translation-export/5')
+                    self.assertEqual(manifest['background_sha256'],text_hash(background))
+                    self.assertNotIn('background',manifest)
+                    self.assertEqual(reopened.resume(jobid)['status'],'complete')
+                    self.assertEqual(len(calls)-before,permit.max_calls)
+                    self.assertTrue(all(row['estimate_micros']==0 for row in gateway.ledger.report(jobid)))
+                    if backup:
+                        snapshot = Path(tmp) / ('complete-backup-' + source)
+                        root = Path(tmp) / ('complete-restored-' + source)
+                        raw = reopened.jobs.path(jobid).read_bytes()
+                        receipt = create_backup(app, snapshot)
+                        verify_backup(snapshot, receipt)
+                        restore_backup(snapshot, root, receipt)
+                        self.assertFalse((root / 'api-connections.json').exists())
+                        self.assertFalse((root / 'api-operations.sqlite').exists())
+                        restored = TranslationService(root)
+                        self.assertEqual(restored.jobs.path(jobid).read_bytes(), raw)
+                        self.assertEqual(restored.jobs.load(jobid), finished)
+                        self.assertEqual(restored.gateway.ledger.report(jobid), [])
+                        recovered_out = Path(tmp) / ('recovered-export-' + source)
+                        restored.export(jobid, recovered_out)
+                        recovered_manifest = json.loads((recovered_out /
+                            'translation-provenance.json').read_text(encoding='utf-8'))
+                        self.assertEqual(recovered_manifest['background_sha256'], text_hash(background))
+                        self.assertNotIn('background', recovered_manifest)
+                        self.assertFalse(recovered_manifest['quotation_authority'])
+                        self.assertEqual(recovered_manifest['files'], manifest['files'])
+                        for name, digest in manifest['files'].items():
+                            payload = (recovered_out / name).read_bytes()
+                            self.assertEqual(payload, (out / name).read_bytes())
+                            self.assertEqual(sha256(payload).hexdigest(), digest)
+                        self.assertEqual(restored.resume(jobid)['status'], 'complete')
+                        second = Path(tmp) / ('restored-rebackup-' + source)
+                        verify_backup(second, create_backup(LibraryApp(root), second))
+                        self.assertEqual(len(calls)-before, permit.max_calls)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(3)
+
+if __name__ == '__main__':
+    unittest.main()
