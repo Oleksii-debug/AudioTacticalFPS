@@ -1,0 +1,81 @@
+name: RES-04 saved recording cancellation qualification
+
+on:
+  push:
+    branches: ['verification/res04-recording-cancel-7e304-20261209']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recording-cancel-7e304-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      APP_SOURCE_SHA: 4a8fc6d6f9bf4728f43dc667292e0a72e5498405
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+      - name: Prepare source test dependency only
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0
+          python -m pip check
+      - name: Bind exact unchanged product and regression source
+        run: |
+          set -euo pipefail
+          mkdir -p recording-cancel-results
+          git diff --exit-code "$APP_SOURCE_SHA" -- src tests scripts/ci_check.py
+          python - <<'PY'
+          import hashlib, json, os, platform, subprocess, sys
+          from pathlib import Path
+          files = ['src/carr_library/ui/recording_dialog.py',
+                   'tests/ui/test_recording_dialog.py', 'scripts/ci_check.py']
+          result = {
+              'diagnostic_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+              'product_commit': os.environ['APP_SOURCE_SHA'],
+              'source_tree': subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/src'], text=True).strip(),
+              'python': sys.version, 'platform': platform.platform(),
+              'files': {name: hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in files},
+              'application_build': 'NOT_RUN', 'application_installation': 'NOT_RUN',
+              'native_gui': 'NOT_RUN', 'physical_audio': 'NOT_RUN', 'nvda': 'NOT_RUN',
+          }
+          Path('recording-cancel-results/source.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(result, indent=2))
+          PY
+      - name: Require complete saved recording dialog module
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py tests/ui/test_recording_dialog.py 2>&1 | tee recording-cancel-results/source-tests.txt
+          git diff --exit-code "$APP_SOURCE_SHA" -- src tests scripts/ci_check.py
+      - name: Retain original source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: recording-cancel-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/recording-cancel-results/*
+          if-no-files-found: error
+          retention-days: 7
