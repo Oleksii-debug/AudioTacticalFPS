@@ -18,6 +18,7 @@ reference and verifies actual installed origins without adding source paths.
 """
 from argparse import ArgumentParser
 from contextlib import ExitStack
+from dataclasses import replace
 import ctypes
 from hashlib import sha256
 import importlib.util
@@ -323,23 +324,6 @@ def main():
                                        and (support is None or mode == "source") else None),
                       source_reference=str(args.source) if args.source is not None else None,
                       origins=origins)
-        process, events_path, identity = start_nvda(args.nvda_root.resolve(), output / "profile",
-                                                  output / "nvda.log", requested_synth,
-                                                  event_reader=event_reader,
-                                                   output_device=endpoint['endpoint_id'] if endpoint else None,
-                                                   ui_language=args.ui_language)
-        report["nvda"] = identity
-        report.setdefault("audio_session_diagnostics", {})["after_ready"] = (
-            owned_source_support().observe_owned_audio(endpoint['endpoint_id'] if endpoint else None, process))
-        report["nvda_profile_sha256"] = sha256((output / "profile" / "nvda.ini").read_bytes()).hexdigest()
-        report["observer_sha256"] = sha256(Path(identity["observer_path"]).read_bytes()).hexdigest()
-        if support is not None:
-            capture = support.create_render_capture(receipt, output / "synthetic-research-output.wav")
-            capture.__enter__()
-            capture_started = True
-            support.record_capture_boundary(report, 'start')
-            sampler = support.start_audio_sampler(process, endpoint["endpoint_id"] if endpoint else None,
-                                                  private, output, report)
         failures = report["failures"]
         timers = []
         marks = {}
@@ -496,6 +480,13 @@ def main():
                 # notebook exports. Here the actual native search must use a
                 # restored catalog above the old 500-edition literal ceiling.
                 from carr_library.library_backup import restore_backup, verify_backup
+                before_context = library.context(workspace, hit.ref, hit.revision)
+                before_copy = library.copy(workspace, hit.ref, hit.revision)
+                if (before_context.page(0).raw_text != RAW_SOURCE
+                        or before_context.page(0).quote != hit.quote
+                        or hit.quote not in QUOTE
+                        or before_copy != hit.quote + '\n\nCitation: ' + hit.citation):
+                    raise AssertionError("Original context or copy does not match the independent source.")
                 originals = {imported["asset"]: sha256(before_source).hexdigest()}
                 for index in range(519):
                     other = library.add_text(
@@ -530,16 +521,39 @@ def main():
                         or archive_inventory() != before_archive):
                     raise AssertionError("Restored source, edition, evidence or archive identity differs.")
                 restored_hit, = library.search(workspace, "Railway")
-                if restored_hit != hit:
-                    raise AssertionError("The exact restored source result differs.")
+                if restored_hit.ref == hit.ref or replace(restored_hit, ref=hit.ref) != hit:
+                    raise AssertionError("Restored stable result differs or reused an ephemeral handle.")
+                if (library.context(workspace, restored_hit.ref, restored_hit.revision) != before_context
+                        or library.copy(workspace, restored_hit.ref, restored_hit.revision) != before_copy):
+                    raise AssertionError("Restored original context or exact citation copy differs.")
                 report["restored_library"] = {
                     "status": "PASS", "editions": count, "originals": len(originals),
                     "original_root_removed": True, "source_hashes_equal": True,
                     "archive_unchanged": True, "evidence_equal": True,
-                    "result_equal": True, "manifest_sha256": manifest_sha,
+                    "result_equal": True, "distinct_ephemeral_refs": True,
+                    "context_equal": True, "copy_equal": True, "manifest_sha256": manifest_sha,
                     "sqlite_integrity": integrity,
                     "corpus": "520 distinct synthetic TXT originals",
                 }
+            # Bulk fixture preparation is not part of the bounded audio journey.
+            # Start the owned NVDA and capture only after the actual restore checks.
+            process, events_path, identity = start_nvda(args.nvda_root.resolve(), output / "profile",
+                                                      output / "nvda.log", requested_synth,
+                                                      event_reader=event_reader,
+                                                       output_device=endpoint['endpoint_id'] if endpoint else None,
+                                                       ui_language=args.ui_language)
+            report["nvda"] = identity
+            report.setdefault("audio_session_diagnostics", {})["after_ready"] = (
+                owned_source_support().observe_owned_audio(endpoint['endpoint_id'] if endpoint else None, process))
+            report["nvda_profile_sha256"] = sha256((output / "profile" / "nvda.ini").read_bytes()).hexdigest()
+            report["observer_sha256"] = sha256(Path(identity["observer_path"]).read_bytes()).hexdigest()
+            if support is not None:
+                capture = support.create_render_capture(receipt, output / "synthetic-research-output.wav")
+                capture.__enter__()
+                capture_started = True
+                support.record_capture_boundary(report, 'start')
+                sampler = support.start_audio_sampler(process, endpoint["endpoint_id"] if endpoint else None,
+                                                      private, output, report)
             frame = DesktopFrame(library, ui_language=args.ui_language)
             frame._open_workspace(workspace, topic)
             frame.SetSize((1180, 980))
