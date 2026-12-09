@@ -220,14 +220,14 @@ jobs:
         if: ${{ always() && steps.source_setup.outcome == 'success' && steps.save_source.outcome == 'success' }}
         timeout-minutes: 3
         run: |
-          python -I -B -X utf8 tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit $env:GITHUB_SHA --language en --output res02-plan4-dialog-results/save-en.json 2>&1 | Tee-Object res02-plan4-dialog-results/save-en.txt
+          python -B -X utf8 tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit $env:GITHUB_SHA --language en --output res02-plan4-dialog-results/save-en.json 2>&1 | Tee-Object res02-plan4-dialog-results/save-en.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Existing Ukrainian native File Save All Ctrl+S and deferred close
         id: save_native_uk
         if: ${{ always() && steps.source_setup.outcome == 'success' && steps.save_source.outcome == 'success' }}
         timeout-minutes: 3
         run: |
-          python -I -B -X utf8 tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit $env:GITHUB_SHA --language uk --output res02-plan4-dialog-results/save-uk.json 2>&1 | Tee-Object res02-plan4-dialog-results/save-uk.txt
+          python -B -X utf8 tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit $env:GITHUB_SHA --language uk --output res02-plan4-dialog-results/save-uk.json 2>&1 | Tee-Object res02-plan4-dialog-results/save-uk.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Independently validate all exact source and native receipts
         if: ${{ always() && steps.source_setup.outcome == 'success' }}
