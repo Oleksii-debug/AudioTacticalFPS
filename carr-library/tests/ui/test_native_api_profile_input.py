@@ -302,3 +302,75 @@ def test_read_only_helper_releases_output_even_when_its_own_cleanup_fails():
     helper.process.kill.assert_called_once_with()
     helper.output.close.assert_called_once_with()
     helper.error.close.assert_called_once_with()
+
+
+@pytest.mark.parametrize('foreign', [False, True])
+def test_parent_permission_is_returned_only_from_the_real_owned_foreground(monkeypatch, foreign):
+    grant = Mock(return_value=True)
+    monkeypatch.setattr(probe, '_allow_foreground_to', grant)
+    monkeypatch.setattr(probe.os, 'getppid', lambda: 47)
+    desktop = SimpleNamespace(snapshot=lambda: dict(
+        foreground=999 if foreign else 42, pid=-1 if foreign else os.getpid()))
+    assert probe._return_foreground_permission(desktop, 42) is (not foreign)
+    if foreign:
+        grant.assert_not_called()
+    else:
+        grant.assert_called_once_with(47)
+
+
+@pytest.mark.parametrize('pid', [0, -1, 0xFFFFFFFF, True, '42', os.getpid()])
+def test_foreground_permission_never_grants_all_processes_or_invalid_identity(pid):
+    with pytest.raises(AssertionError):
+        probe._allow_foreground_to(pid)
+
+
+@pytest.mark.parametrize('allowed', [True, False])
+def test_exact_started_child_receives_permission_before_communication(monkeypatch, allowed):
+    calls = []
+    child = Mock(pid=73, returncode=0)
+    child.communicate.side_effect = lambda **kwargs: (calls.append(('communicate', kwargs['timeout'])) or ('out', 'err'))
+    start = Mock(return_value=child)
+    monkeypatch.setattr(probe.subprocess, 'Popen', start)
+    monkeypatch.setattr(probe, '_allow_foreground_to', lambda pid: (calls.append(('grant', pid)) or allowed))
+    monkeypatch.setattr(probe, 'monotonic', Mock(side_effect=[10.0, 10.1]))
+    result = probe._run_owned_child(['owned-child'], environment={'A': 'B'}, timeout=40)
+    assert calls == [('grant', 73), ('communicate', 39.9)]
+    assert result.returncode == 0 and result.stdout == 'out'
+    assert json.loads(result.stderr.splitlines()[0])['allowed'] is allowed
+    assert result.stderr.endswith('\nerr')
+    child.kill.assert_not_called()
+    child.stdout.close.assert_called_once_with()
+    child.stderr.close.assert_called_once_with()
+    assert start.call_args.kwargs['env'] == {'A': 'B'}
+
+
+def test_owned_child_timeout_kills_only_that_child_and_retains_original_failure(monkeypatch):
+    failure = probe.subprocess.TimeoutExpired('owned-child', 40)
+    child = Mock(pid=73)
+    child.communicate.side_effect = failure
+    child.poll.return_value = None
+    monkeypatch.setattr(probe.subprocess, 'Popen', Mock(return_value=child))
+    monkeypatch.setattr(probe, '_allow_foreground_to', Mock(return_value=False))
+    with pytest.raises(probe.subprocess.TimeoutExpired) as caught:
+        probe._run_owned_child(['owned-child'], environment={}, timeout=40)
+    assert caught.value is failure
+    child.kill.assert_called_once_with()
+    child.wait.assert_called_once_with(timeout=1)
+    child.stdout.close.assert_called_once_with()
+    child.stderr.close.assert_called_once_with()
+
+
+def test_owned_cleanup_error_cannot_hide_the_original_native_timeout(monkeypatch):
+    failure = probe.subprocess.TimeoutExpired('owned-child', 40)
+    child = Mock(pid=73)
+    child.communicate.side_effect = failure
+    child.poll.return_value = None
+    child.wait.side_effect = TimeoutError('Owned process cleanup exceeded one second')
+    monkeypatch.setattr(probe.subprocess, 'Popen', Mock(return_value=child))
+    monkeypatch.setattr(probe, '_allow_foreground_to', Mock(return_value=True))
+    with pytest.raises(probe.subprocess.TimeoutExpired) as caught:
+        probe._run_owned_child(['owned-child'], environment={}, timeout=40)
+    assert caught.value is failure
+    assert 'Owned process cleanup exceeded one second' in caught.value.__notes__[0]
+    child.stdout.close.assert_called_once_with()
+    child.stderr.close.assert_called_once_with()

@@ -25,6 +25,54 @@ from tests.ui.native_res14_connections_smoke import consent_button
 from tests.ui.native_dialog_text import AccessibleDialogText
 
 
+def _allow_foreground_to(pid):
+    """Transfer existing OS permission only to an exact owned-family PID.
+
+This never changes foreground/focus, injects a key or alters Windows' lock.
+Windows may decline it; every later input still requires the exact real target.
+"""
+    from ctypes import wintypes
+    assert type(pid) is int and 0 < pid < 0xFFFFFFFF and pid != os.getpid()
+    api = ctypes.WinDLL('user32', use_last_error=True)
+    api.AllowSetForegroundWindow.argtypes = [wintypes.DWORD]
+    api.AllowSetForegroundWindow.restype = wintypes.BOOL
+    return bool(api.AllowSetForegroundWindow(pid))
+
+
+def _run_owned_child(command, *, environment, timeout):
+    """Start one probe and pass the launcher's existing foreground permission."""
+    started = monotonic()
+    child = subprocess.Popen(command, env=environment, stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE, text=True, encoding='utf-8', errors='replace')
+    try:
+        allowed = _allow_foreground_to(child.pid)
+        output, error = child.communicate(timeout=max(.001, timeout - (monotonic() - started)))
+    except BaseException as primary:
+        try:
+            if child.poll() is None:
+                child.kill()
+                child.wait(timeout=1)
+        except BaseException as cleanup_error:
+            primary.add_note('Owned child cleanup failed: ' + type(cleanup_error).__name__
+                             + ': ' + str(cleanup_error))
+        raise
+    finally:
+        for stream in (child.stdout, child.stderr):
+            if stream is not None:
+                stream.close()
+    transfer = json.dumps(dict(event='launcher-foreground-permission',
+        launcher_pid=os.getpid(), child_pid=child.pid, allowed=allowed))
+    return subprocess.CompletedProcess(command, child.returncode, output, transfer + '\n' + error)
+
+
+def _return_foreground_permission(desktop, host_handle):
+    """Before retiring its window, the child grants only its real parent PID."""
+    target = desktop.snapshot()
+    if target['foreground'] != host_handle or target['pid'] != os.getpid():
+        return False
+    return _allow_foreground_to(os.getppid())
+
+
 def _require_owned(state, handle, *, owner=None, title=None, control=None, focus=None):
     assert state['foreground'] == handle, 'The probe does not own the foreground window.'
     assert state['pid'] == os.getpid(), 'The foreground belongs to another process.'
@@ -347,14 +395,15 @@ def test_native_profile_import_keeps_separate_task_approval(tmp_path, source_chi
     # A native modal loop must not hold the entire pytest worker after a broken
     # cleanup path. Only this owned child process can be terminated at 40 seconds.
     try:
-        result = subprocess.run([sys.executable, str(Path(__file__).resolve()),
-            str(tmp_path), language, decision], env={**source_child_env, 'PYTHONIOENCODING': 'utf-8'},
-            capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=40)
+        result = _run_owned_child([sys.executable, str(Path(__file__).resolve()),
+            str(tmp_path), language, decision],
+            environment={**source_child_env, 'PYTHONIOENCODING': 'utf-8'}, timeout=40)
     except subprocess.TimeoutExpired as error:
         progress = tmp_path / 'native-profile-restore-progress.jsonl'
         details = progress.read_text(encoding='utf-8') if progress.exists() else 'No child progress was written.'
         raise AssertionError('Owned native child exceeded 40 seconds. Bounded progress:\n'
                              + details[-24000:]) from error
+    (tmp_path / 'owned-child-output.txt').write_text(result.stdout + '\n' + result.stderr, encoding='utf-8')
     assert result.returncode == 0, result.stdout + '\n' + result.stderr
     receipt = json.loads((tmp_path / 'native-profile-restore-receipt.json').read_text(encoding='utf-8'))
     assert receipt == {'status': 'PASS', 'language': language, 'decision': decision,
@@ -658,6 +707,11 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
             if state['review_reader'] is not None:
                 state['review_reader'].close()
         finally:
+            # A sequence of separately spawned GUI probes must return its
+            # foreground permission to their common launcher before retiring.
+            # Granting all processes or activating any foreign HWND is forbidden.
+            journal('parent-foreground-permission', parent_pid=os.getppid(),
+                allowed=_return_foreground_permission(desktop, host.GetHandle()))
             host.Destroy()
             app.ProcessPendingEvents()
             watcher.join(timeout=1)
