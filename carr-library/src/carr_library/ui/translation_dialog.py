@@ -7,7 +7,8 @@ from uuid import uuid4
 
 from ..assistant.translation import (
     TranslationService, language_approval, translation_approval)
-from ..assistant.translation_state import MAX_SOURCE_CHARACTERS, rendered_translation
+from ..assistant.translation_state import MAX_SOURCE_CHARACTERS, rendered_translation, text_hash
+from ..assistant.models import canonical
 from ..providers import (HYMT_CONTEXT_MODEL, LOCAL_TRANSLATION_PROVIDER,
                          LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,
                          ProviderProfile)
@@ -49,16 +50,17 @@ class TranslationController:
 
     @staticmethod
     def selection(profile, value, source, target, budget, title, rate, glossary='', structure=None,
-                  background=None):
+                  background=None, terminology=None):
         return (profile.fingerprint, value, source, target, parse_budget(budget), title, rate, glossary,
-                None if structure is None else structure_hash(structure), background)
+                None if structure is None else structure_hash(structure), background,
+                None if terminology is None else canonical(terminology))
 
     def preview(self, profile, value, source, target, budget, *, title='Translation', rate='', glossary='',
-                structure=None, background=None):
+                structure=None, background=None, terminology=None):
         self.reviewed = None
         self._reviewed_catalog = None
         self.check_policy(profile)
-        chosen = self.selection(profile, value, source, target, budget, title, rate, glossary, structure, background)
+        chosen = self.selection(profile, value, source, target, budget, title, rate, glossary, structure, background, terminology)
         options = {'glossary': glossary} if glossary or profile.provider == 'google-translation-v3' else {}
         if structure is not None:
             options['structure'] = structure
@@ -66,9 +68,16 @@ class TranslationController:
             if not supports_background(profile):
                 raise ValueError('Explicit background is available only for the selected local Hy-MT3 translator.')
             options['background'] = background
+        if terminology is not None:
+            if not supports_background(profile) or chosen[4] != 0 or background is not None:
+                raise ValueError('Terminology requires the selected local Hy-MT3, zero budget and no background.')
+            options['terminology'] = json.loads(chosen[10])
         result = self.service.preview(profile, value, source, target, rate_per_million=rate or None, **options)
         if background is not None and result.get('background') != background:
             raise ValueError('The preview did not preserve the exact translation background.')
+        if terminology is not None and (canonical(result.get('terminology')) != chosen[10]
+                or result.get('terminology_sha256') != text_hash(chosen[10])):
+            raise ValueError('The preview did not preserve the exact terminology inventory.')
         if result['estimated_cost'] is not None and Decimal(result['estimated_cost']) * 1000000 > chosen[4]:
             raise ValueError('The entered price estimate exceeds the chosen reservation budget.')
         self._reviewed_catalog = result['language_catalog_sha256']
@@ -80,14 +89,18 @@ class TranslationController:
                 'provider_name': profile.name, 'endpoint': profile.endpoint, 'model': profile.model}
 
     def submit(self, profile, value, source, target, budget, *, approved=False, title='Translation', rate='',
-               glossary='', structure=None, cancelled=None, background=None):
-        chosen = self.selection(profile, value, source, target, budget, title, rate, glossary, structure, background)
+               glossary='', structure=None, cancelled=None, background=None, terminology=None):
+        chosen = self.selection(profile, value, source, target, budget, title, rate, glossary, structure, background, terminology)
         if approved is not True or chosen != self.reviewed or self._reviewed_catalog is None:
             raise PermissionError('Preview and explicitly approve this exact account, text, pair and budget.')
         self.check_policy(profile)
         context = {} if background is None else {'background': background}
         if background is not None and not supports_background(profile):
             raise ValueError('Explicit background is available only for the selected local Hy-MT3 translator.')
+        if terminology is not None:
+            if not supports_background(profile) or chosen[4] != 0 or background is not None:
+                raise ValueError('Terminology requires the selected local Hy-MT3, zero budget and no background.')
+            context['terminology'] = json.loads(chosen[10])
         approval = translation_approval(profile, value, source, target, chosen[4], glossary=glossary,
                                         structure=structure, **context)
         options = {'glossary': glossary} if glossary or profile.provider == 'google-translation-v3' else {}
