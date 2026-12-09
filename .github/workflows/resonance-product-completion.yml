@@ -50,7 +50,7 @@ env:
 jobs:
   source-and-installed:
     if: startsWith(github.ref, 'refs/heads/resonance/product-completion-')
-    name: ${{ matrix.os }} / source and installed wheel
+    name: ${{ matrix.os }} / ${{ (github.event_name == 'push' && github.ref == 'refs/heads/resonance/product-completion-current-20261204') && 'source only (installed NOT_RUN)' || 'source and installed wheel' }}
     strategy:
       fail-fast: false
       matrix:
@@ -142,7 +142,10 @@ jobs:
               'source_commit': head, 'source_tree': subprocess.check_output(
                   ['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip(),
               'python': runtime_identity['version'], 'bootstrap_python': sys.version, 'platform': sys.platform,
-              'scope': 'source and fresh installed wheel recovery and desktop lifecycle; no final product acceptance',
+              'scope': ('source only; installed wheel NOT_RUN (authorization required)'
+                        if os.environ.get('GITHUB_EVENT_NAME') == 'push' and
+                           os.environ.get('GITHUB_REF') == 'refs/heads/resonance/product-completion-current-20261204'
+                        else 'source and fresh installed wheel recovery and desktop lifecycle; no final product acceptance'),
           }, indent=2) + '\n', encoding='utf-8')
           with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
               output.write('CARR_PYTHON=' + str(python) + '\n')
@@ -212,7 +215,7 @@ jobs:
 
       - name: Build, verify against the exact Git tree, and install the new wheel
         id: install
-        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' && (github.event_name != 'push' || github.ref != 'refs/heads/resonance/product-completion-current-20261204') }}
         timeout-minutes: 4
         run: |
           import hashlib, json, os, subprocess
@@ -284,6 +287,19 @@ jobs:
               'nvda_speech': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN',
           }, indent=2) + '\n', encoding='utf-8')
           assert len(outcomes) == 2 and all(item['exit_code'] == 0 for item in outcomes), 'Every native locale must pass; exit 77 is not acceptance'
+
+      - name: Record installed qualification NOT_RUN for source-only convergence
+        if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/resonance/product-completion-current-20261204' }}
+        run: |
+          import json, os
+          from pathlib import Path
+          evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
+          evidence.mkdir(parents=True, exist_ok=True)
+          (evidence / 'installed-admission.json').write_text(json.dumps({
+              'source_commit': os.environ['PRODUCT_SOURCE_SHA'],
+              'installed_status': 'NOT_RUN',
+              'reason': 'Automatic source convergence is not installation authorization.',
+          }, indent=2) + '\n', encoding='utf-8')
 
       - name: Require unchanged committed source after qualification
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
