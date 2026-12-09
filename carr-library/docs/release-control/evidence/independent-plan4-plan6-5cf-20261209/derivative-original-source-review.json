@@ -1,0 +1,103 @@
+{
+  "schema": "independent-plan4-derivative-review/1",
+  "reviewed_utc": "2026-12-09T21:54:35.163944+00:00",
+  "status": "SOURCE_CORRECTION_REVIEW_PASS_NATIVE_SUCCESS_NOT_YET_OBSERVED",
+  "original_source": "830b5764bf420c02529e2f2ecec374eef0b27d16",
+  "reviewed_source": "3e5efaa87edbb655d2b2039de2b2dd25c9d623ef",
+  "primary_runs": {
+    "original": 48408906941,
+    "original_en_job": 148678759888,
+    "original_uk_job": 148678761117
+  },
+  "primary_original_log_report_independently_retrieved_and_matches_local_zip_report": true,
+  "original_status": "FAIL_RETAINED",
+  "original_checks_per_locale": 124,
+  "original_failure": "The open capture counters remain zero until __exit__ publishes result; the wait predicate thus cannot pass. Original actual speech does occur.",
+  "original_event_replay": {
+    "last_input_sequence": 217,
+    "generated_sequences": [
+      210,
+      213,
+      215,
+      216
+    ],
+    "synthesized_sequences": [
+      211,
+      214
+    ],
+    "completion_sequences": [
+      217
+    ]
+  },
+  "original_wave_independent_measurement": {
+    "bytes": 8048720,
+    "sha256": "19e44e9536b6c9b20fc99f9ae51a950c9dd3c7b455cd618c2747aca9563a5d3a",
+    "format": "WAVEFORMATEXTENSIBLE IEEE float32 stereo",
+    "sample_rate": 48000,
+    "frames": 1006080,
+    "seconds": 20.96,
+    "samples": 2012160,
+    "nonzero_samples": 162544,
+    "nonfinite_samples": 0,
+    "sample_peak": 0.7912712097167969,
+    "sample_rms": 0.023388325853943986,
+    "packet_receipt": "NOT_RETAINED_BY_FAILED_ORIGINAL_PROBE",
+    "acoustic_content_alignment": "NOT_RUN"
+  },
+  "source_review": {
+    "changed_paths": [
+      ".github/workflows/res13-derivative-audio.yml",
+      "carr-library/tests/ui/native_res13_derivative_audio_smoke.py",
+      "carr-library/tests/ui/test_res13_derivative_audio_receipt.py"
+    ],
+    "source_identities": {
+      ".github/workflows/res13-derivative-audio.yml": {
+        "git_blob": "9c789587d353f7acf98c4272381b7245e2a33cf6",
+        "sha256": "f34ce6d88399a84dcb3bd1ef167a0732c8edc8a4464a973a754f9214b8dd8b10"
+      },
+      "carr-library/tests/ui/native_res13_derivative_audio_smoke.py": {
+        "git_blob": "5a0aaafb4179085805218319b77d46c242b867b0",
+        "sha256": "450bea2a08196ad5173b3f9e6bc5c503099442f3af83d69708cb8872ff32dc9d"
+      },
+      "carr-library/tests/ui/test_res13_derivative_audio_receipt.py": {
+        "git_blob": "fb7464d4eb5bb8f31adfee697f8dccb3999f3ab8",
+        "sha256": "2cd4625cbf0850d7d30fca01b0441cfb47d8ab516b9b6bbffc1b62b74c61d477"
+      }
+    },
+    "production_paths_changed": false,
+    "original_qualifiers_preserved": true,
+    "capture_count_gates_relocated_after_close": true,
+    "fresh_owned_generated_synth_done_required": true,
+    "independent_wav_format_frames_packet_hash_and_non_silence_verification_added": true,
+    "full_previous_source_module_set_retained": true,
+    "required_suite_count_479_not_reduced": true,
+    "original_fail_not_relabelled": true
+  },
+  "validation": {
+    "type": "Read-only exact original speech replay plus independent original WAV decoding and source inspection",
+    "actual_new_windows_nvda_execution": "NOT_RUN_BY_THIS_REVIEW",
+    "source_regression_result_from_other_worker": {
+      "tests": 479,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "independent_repeat": "NOT_RUN_ALREADY_EXECUTED"
+    }
+  },
+  "limitations": [
+    "Original first attempt remains FAIL.",
+    "Replaying original events through the new parser does not accept a new native run.",
+    "Full actual selected provider, live/restored derivative and each separate audio window still require successful successor.",
+    "Manual/physical keyboard, hearing, pronunciation and whole Plan4 remain unaccepted."
+  ],
+  "next_action": "Publish exact reviewed three-path successor through existing #3743; accept both actual native locale jobs only after full speech, two separate endpoint-bound packet receipts, restore invariants and owned cleanup pass. Keep #3743 diagnostic-only; do not merge its workflow into product.",
+  "original_artifact": {
+    "id": 16337091420,
+    "bytes": 1281892,
+    "sha256": "94eacef3a70d054fc2328d899bcc3cb9618e434c2d1747c5db630d60d108b041",
+    "github_digest_independently_retrieved": true,
+    "all_members_crc_valid": true,
+    "members": 36,
+    "all_extracted_members_equal_original": true
+  }
+}

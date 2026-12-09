@@ -1,0 +1,379 @@
+{
+  "schema": "independent-plan6-abstention-contract-review/1",
+  "verdict": "PASS_SCOPED_SOURCE_REVIEW",
+  "source_snapshot": {
+    "schema": "independent-plan6-source-snapshot/1",
+    "original_commit": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+    "original_production_commit": "0008533919067a984fab93e3b64283f90f40ca77",
+    "source_path": "/workspace/scratch/04e260502900/resonance-plan6-schema/carr-library/src/carr_library/research/local_answers.py",
+    "before_sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+    "after_sha256": "7e4f35f25d1ec18e906837881851e83b5ad7acb88529855bda782fb3dba346a1",
+    "after_git_blob": "da14200a1e2fb898cabac8b673ecede46dfadbe9",
+    "after_status": "Uncommitted observed owner patch; immutable review copy, not edited by reviewer."
+  },
+  "changed_function_or_class_nodes": [
+    "research_prompt",
+    "research_schema"
+  ],
+  "original_parser_and_save_functions_ast_identical": true,
+  "source_root": "/workspace/scratch/412d60ddc6ad/plan6-answer-schema/carr-library/src",
+  "review_controls": "Synthetic facts only; exhaustive sufficiency boolean patterns for lengths 1..8, both statuses, EN/UK and answer/summary.",
+  "counts": {
+    "before": {
+      "cases": 4080,
+      "schema_accepts": 2072,
+      "parser_accepts": 2040,
+      "schema_accepts_parser_rejects": 32
+    },
+    "after": {
+      "cases": 4080,
+      "schema_accepts": 64,
+      "parser_accepts": 2040,
+      "schema_accepts_parser_rejects": 0
+    }
+  },
+  "preserved_historical_mixed_abstentions": 1976,
+  "previous_protocol_counterexamples": [
+    {
+      "language": "en",
+      "mode": "answer",
+      "assessment_length": 1,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "d77b5ac4bb4d6dff88928d0c79789cd77ee901389dc3cdfa626c82a0702ab857"
+    },
+    {
+      "language": "en",
+      "mode": "answer",
+      "assessment_length": 2,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "2378f8d7b30e0e0668131d6837c3664e53523cb928867126268aea1c0c60d8fe"
+    },
+    {
+      "language": "en",
+      "mode": "answer",
+      "assessment_length": 3,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "b61f3ff7482d3b2880c78ff294765ea18b12c251ced1bbc7a8f3835c879f7a52"
+    },
+    {
+      "language": "en",
+      "mode": "answer",
+      "assessment_length": 4,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "c614115f55cec79d408b2108251cc6e3254e99a5b8ee0ea0411d41dec621fd19"
+    },
+    {
+      "language": "en",
+      "mode": "answer",
+      "assessment_length": 5,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "ebc072d32f13944ee28e6dc9b853a727add9775b3b94ccf00d521f792edf3d0f"
+    },
+    {
+      "language": "en",
+      "mode": "answer",
+      "assessment_length": 6,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "ac6713a73e1f384b3fb333cb994c39f5ee363abf54f19294d3d43d81446c26a4"
+    },
+    {
+      "language": "en",
+      "mode": "answer",
+      "assessment_length": 7,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "aabeff9830157de30593b841c38ca0333b5ea2f10a293de60f3e665b079f6726"
+    },
+    {
+      "language": "en",
+      "mode": "answer",
+      "assessment_length": 8,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "7babf448c00c3f023535ab6117b999459e81e9bf07e212876209583ac1db9ce3"
+    },
+    {
+      "language": "en",
+      "mode": "summary",
+      "assessment_length": 1,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "d77b5ac4bb4d6dff88928d0c79789cd77ee901389dc3cdfa626c82a0702ab857"
+    },
+    {
+      "language": "en",
+      "mode": "summary",
+      "assessment_length": 2,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "2378f8d7b30e0e0668131d6837c3664e53523cb928867126268aea1c0c60d8fe"
+    },
+    {
+      "language": "en",
+      "mode": "summary",
+      "assessment_length": 3,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "b61f3ff7482d3b2880c78ff294765ea18b12c251ced1bbc7a8f3835c879f7a52"
+    },
+    {
+      "language": "en",
+      "mode": "summary",
+      "assessment_length": 4,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "c614115f55cec79d408b2108251cc6e3254e99a5b8ee0ea0411d41dec621fd19"
+    },
+    {
+      "language": "en",
+      "mode": "summary",
+      "assessment_length": 5,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "ebc072d32f13944ee28e6dc9b853a727add9775b3b94ccf00d521f792edf3d0f"
+    },
+    {
+      "language": "en",
+      "mode": "summary",
+      "assessment_length": 6,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "ac6713a73e1f384b3fb333cb994c39f5ee363abf54f19294d3d43d81446c26a4"
+    },
+    {
+      "language": "en",
+      "mode": "summary",
+      "assessment_length": 7,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "aabeff9830157de30593b841c38ca0333b5ea2f10a293de60f3e665b079f6726"
+    },
+    {
+      "language": "en",
+      "mode": "summary",
+      "assessment_length": 8,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "7babf448c00c3f023535ab6117b999459e81e9bf07e212876209583ac1db9ce3"
+    },
+    {
+      "language": "uk",
+      "mode": "answer",
+      "assessment_length": 1,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "c67b800270a76c2c34b51536bdba42a6c1169c964efccba09dd354e1e8c40121"
+    },
+    {
+      "language": "uk",
+      "mode": "answer",
+      "assessment_length": 2,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "02eb1b3904abd27f8f5db9faf5a4db10a4d22dd56614d9be472ca67ed80909ba"
+    },
+    {
+      "language": "uk",
+      "mode": "answer",
+      "assessment_length": 3,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "d0bb01d9d9defb3edab1de58f501871ad6569c5ddc174c652393a26502062048"
+    },
+    {
+      "language": "uk",
+      "mode": "answer",
+      "assessment_length": 4,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "71c8ca7ca97c3a94da14488cee4b33b7f699c56011c0db5125535a4e31ffe3d4"
+    },
+    {
+      "language": "uk",
+      "mode": "answer",
+      "assessment_length": 5,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "3e1500b6710a6e5b1b7a1bc7b7460c17c94323c32c2507cef168b88d729348bb"
+    },
+    {
+      "language": "uk",
+      "mode": "answer",
+      "assessment_length": 6,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "b04c61fd83c81e03025ce566818e0c0d8776dd131f264b2f5200703770e6623f"
+    },
+    {
+      "language": "uk",
+      "mode": "answer",
+      "assessment_length": 7,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "32f6d39b6de9f1c24598ba83c5362be11e78eb5616282d4d5730f2499771f1f5"
+    },
+    {
+      "language": "uk",
+      "mode": "answer",
+      "assessment_length": 8,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "4a491de9a3cc07aebfa2f999c211c95d283887e7e2a5e6f99d0c29ae5984e28d"
+    },
+    {
+      "language": "uk",
+      "mode": "summary",
+      "assessment_length": 1,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "c67b800270a76c2c34b51536bdba42a6c1169c964efccba09dd354e1e8c40121"
+    },
+    {
+      "language": "uk",
+      "mode": "summary",
+      "assessment_length": 2,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "02eb1b3904abd27f8f5db9faf5a4db10a4d22dd56614d9be472ca67ed80909ba"
+    },
+    {
+      "language": "uk",
+      "mode": "summary",
+      "assessment_length": 3,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "d0bb01d9d9defb3edab1de58f501871ad6569c5ddc174c652393a26502062048"
+    },
+    {
+      "language": "uk",
+      "mode": "summary",
+      "assessment_length": 4,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "71c8ca7ca97c3a94da14488cee4b33b7f699c56011c0db5125535a4e31ffe3d4"
+    },
+    {
+      "language": "uk",
+      "mode": "summary",
+      "assessment_length": 5,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "3e1500b6710a6e5b1b7a1bc7b7460c17c94323c32c2507cef168b88d729348bb"
+    },
+    {
+      "language": "uk",
+      "mode": "summary",
+      "assessment_length": 6,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "b04c61fd83c81e03025ce566818e0c0d8776dd131f264b2f5200703770e6623f"
+    },
+    {
+      "language": "uk",
+      "mode": "summary",
+      "assessment_length": 7,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "32f6d39b6de9f1c24598ba83c5362be11e78eb5616282d4d5730f2499771f1f5"
+    },
+    {
+      "language": "uk",
+      "mode": "summary",
+      "assessment_length": 8,
+      "parser_error": "The research status disagrees with its factual sufficiency assessment.",
+      "document_sha256": "4a491de9a3cc07aebfa2f999c211c95d283887e7e2a5e6f99d0c29ae5984e28d"
+    }
+  ],
+  "existing_first70_review": {
+    "path": "/workspace/scratch/04e260502900/resonance-control/carr-library/docs/release-control/evidence/plan6-first-0aab-20261209/independent-acceptance.json",
+    "sha256": "1c7773127f502bc7a0d41ce7d3a88e516558034637f6c8fa36a1e60647aee51e",
+    "counts": {
+      "planned": 70,
+      "requests": 70,
+      "responses": 70,
+      "saved_reopened": 68,
+      "restores": 7,
+      "not_run": 0,
+      "automatic_passes": 58,
+      "independent_accepted": 51,
+      "product_protocol_failures": 2,
+      "additional_semantic_failures_after_automatic_pass": 7
+    },
+    "original_protocol_rejections": [
+      {
+        "cohort": "regression-v1",
+        "id": "related-uk-pump-pressure",
+        "request_sha256": "d176d3521ec257c89243d8683f191ece6996c12e8b31054287e59ca51ccf510e",
+        "response_sha256": "b4e7db8d8e8f204cec551430322f7a06d59205504553dfef4c7a56ade6df2eab",
+        "reason": "The correct answerless abstention text was rejected by the product: assessment marked all parts sufficient=true with status=abstain. Preserve the original strict-protocol failure; stop finish reason, no truncation."
+      },
+      {
+        "cohort": "regression-v3",
+        "id": "related-en-ribbon-width",
+        "request_sha256": "b3bcca0543b51820df73ab559c7ea8a27ec4ad7678a177f93bfc76d9fc054198",
+        "response_sha256": "6483c77106cb60c5fccb61f2391a3c2a416f5df9b36d23c89975d1e4adf25e15",
+        "reason": "The correct width-abstention text was rejected: all assessment items sufficient=true with status=abstain. It also invents an unasked checklist question about ribbon length. Preserve original rejection, no output repair."
+      }
+    ]
+  },
+  "original_archives": [
+    {
+      "name": "campaign.zip",
+      "bytes": 17472,
+      "sha256": "58e4b8988a52590b28ac1c3b380260c6d4da6c75fbf62376a2514e7db89bfa59",
+      "members": 2,
+      "crc": "PASS"
+    },
+    {
+      "name": "native.zip",
+      "bytes": 24333,
+      "sha256": "9f7655e4bccd58136557d4e2f3e3eceb21b1a16bf7a2cae2bda959d8ce69bb6f",
+      "members": 8,
+      "crc": "PASS"
+    },
+    {
+      "name": "regression-v1.zip",
+      "bytes": 318729,
+      "sha256": "61c224f690314ca4d9cdd271bb8b53b02d078ad2e54f5eb486f58456074dfc3b",
+      "members": 150,
+      "crc": "PASS"
+    },
+    {
+      "name": "regression-v2.zip",
+      "bytes": 320422,
+      "sha256": "ccc485d444d994bd73d82798307c66ecfcca5db84a1e56027b6caa45eaa33507",
+      "members": 152,
+      "crc": "PASS"
+    },
+    {
+      "name": "regression-v3.zip",
+      "bytes": 323567,
+      "sha256": "038de95ca5a5d8a5661b297d53e758612acb40f2b446b4b873b2a31612a5f4ad",
+      "members": 150,
+      "crc": "PASS"
+    },
+    {
+      "name": "regression-v4.zip",
+      "bytes": 314898,
+      "sha256": "eb28cbd4bffb9d55d19331030f3c1ef529f86148df6313ff9f25ccec04625828",
+      "members": 144,
+      "crc": "PASS"
+    },
+    {
+      "name": "regression-v5.zip",
+      "bytes": 322122,
+      "sha256": "4fce67173afeaf5a1bf21e2a2d7d4f796beb3e4aa4c5f6969544e95fa3e8fa0b",
+      "members": 144,
+      "crc": "PASS"
+    },
+    {
+      "name": "regression-v6.zip",
+      "bytes": 413499,
+      "sha256": "c8670dac573874db3f9a7a4946bb24369725471b794eafecd248f3798f34a29f",
+      "members": 176,
+      "crc": "PASS"
+    },
+    {
+      "name": "source.zip",
+      "bytes": 201220,
+      "sha256": "0abf380c65ab3d303bfea76f28b7a86008bf5e63819a99888c76bae852da878d",
+      "members": 11,
+      "crc": "PASS"
+    },
+    {
+      "name": "untouched-v7.zip",
+      "bytes": 368116,
+      "sha256": "3cbee8c3a61979ca94efb080a25dda1a2553c4480ec10398e50ce452b4382b4d",
+      "members": 176,
+      "crc": "PASS"
+    }
+  ],
+  "reviewer_model_calls": 0,
+  "reviewer_network_calls_from_script": 0,
+  "original_corpus_or_output_changes": 0,
+  "original_checkout_changes_by_reviewer": 0,
+  "elapsed_seconds": 6.292621,
+  "limits": [
+    "JSON Schema validation used the independent Python jsonschema implementation; no pinned llama.cpp b6000 grammar executable was invoked.",
+    "The patch removes the demonstrated contradictory constrained-decoding branch. It does not repair relation reasoning, completeness against the user question, or model semantic quality.",
+    "Historical mixed sufficiency arrays remain accepted by the independent application parser. The new decoder emits a blockers-only abstention form; actual model behavior still requires the existing owner campaign.",
+    "The all-claim 51/70 review is a preserved prior assessment, not represented as a new independent seventy-answer review by this agent.",
+    "Multi-source relations are still represented through one source_id per assessment item. No source contract or scope extension was made.",
+    "No Plan 6 or acceptance-unit promotion; no new model execution, Windows/NVDA, hardware or installation claim."
+  ]
+}

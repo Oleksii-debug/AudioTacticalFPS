@@ -1,0 +1,28 @@
+--- a/carr-library/src/carr_library/research/local_answers.py
++++ b/carr-library/src/carr_library/research/local_answers.py
+@@ -143,6 +143,10 @@
+         'Write claim text and assessment requirement in English (en).')
+     return ((SYSTEM if mode == 'answer' else SUMMARY_SYSTEM) + language_rule +
+             '\nExact abstention reason: ' + json.dumps(_abstention(language), ensure_ascii=False) +
++            '\nCheck every requested part against all supplied excerpts before choosing status. '
++            'For abstention, retain only the insufficient requested parts in assessment. '
++            'Do not relabel a supported part insufficient. '
++            'For an answer, retain and cover every requested part.\n' +
+             '\nUse the response schema. Assessment precedes generated claims; do not add commentary.\n')
+ 
+ 
+@@ -176,8 +180,12 @@
+     branches = []
+     for status in ('answer', 'abstain'):
+         branch_assessment = json.loads(canonical(assessment))
+-        if status == 'answer':
+-            branch_assessment['items']['properties']['sufficient'] = dict(type='boolean', const=True)
++        # A new abstention retains only genuinely missing requested parts. The
++        # nonempty array therefore cannot decode the contradictory all-true
++        # abstention previously rejected by _parse. Historical mixed checklists
++        # still pass the independent parser; no supported part is relabelled.
++        branch_assessment['items']['properties']['sufficient'] = dict(
++            type='boolean', const=status == 'answer')
+         claims = (dict(type='array', minItems=1, maxItems=MAX_CLAIMS, items=claim)
+                   if status == 'answer' else dict(const=[]))
+         branches.append(dict(type='object', additionalProperties=False,

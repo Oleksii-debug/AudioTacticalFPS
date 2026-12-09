@@ -1,0 +1,132 @@
+{
+  "schema": "independent-plan4-derivative-native-review/1",
+  "reviewed_utc": "2026-12-09T21:57:59.481800+00:00",
+  "status": "DONE_SCOPED_NATIVE_COMPONENT",
+  "plan4_status": "BLOCKED_MANUAL_PHYSICAL_AND_PRONUNCIATION_REQUIREMENTS",
+  "source_commit": "40e22b3b05b0c052b76d247ad00a6c00f8808cd5",
+  "source_tree": "3f8d33b7a7c4ef27a99f1a4334f0616c24797dde",
+  "product_source_tree": "bb79ef933da984ed15c9b50c17980bb9a0c8c345",
+  "reviewed_local_equal_source": "3e5efaa87edbb655d2b2039de2b2dd25c9d623ef",
+  "three_changed_blobs_exact_public_readback": true,
+  "run_id": 48413918015,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48413918015",
+  "prior_failed_run_retained": 48408906941,
+  "verdict": "Both exact Windows native UI locales passed actual original/restored derivative eSpeak, independent packet-bound non-silent PCM, explicit local consent, inert historical authority, export equality and owned cleanup. This accepts the named source/native component only.",
+  "locales": [
+    {
+      "locale": "en",
+      "job_id": 148696674798,
+      "artifact_id": 16338732542,
+      "artifact_bytes": 1596670,
+      "artifact_sha256": "a2c7e423cbed78daad8ce03da83f0de7d5bd7a28a93f6095dd1f3ab23f523a02",
+      "zip_members": 36,
+      "crc": "PASS",
+      "primary_log_report_matches_original_zip": true,
+      "source_contracts": 479,
+      "source_failures_errors_skips": 0,
+      "native_checks": 237,
+      "native_failures": 0,
+      "owned_nvda_and_endpoint_cleanup": "PASS",
+      "immutable_official_nvda_1878_files": "PASS",
+      "actual_live_and_restored_phases": [
+        {
+          "name": "accepted-derivative.wav",
+          "frames": 102720,
+          "seconds": 2.14,
+          "packets": 214,
+          "nonzero_packets": 186,
+          "wav_sha256": "a2106efccf7a66098f1fd5464bc1e974b6b43c4e2e580b3a05c7b6fe2fba105a",
+          "independent_50ms_windows": 42,
+          "nonzero_50ms_windows": 39,
+          "independent_all_packet_sha256": "PASS",
+          "original_event_sequence_membership": "PASS",
+          "fresh_exact_owned_focus_speech_completion": "PASS",
+          "endpoint_binding": "PASS",
+          "acoustic_content_alignment": "NOT_RUN"
+        },
+        {
+          "name": "restored-derivative.wav",
+          "frames": 98400,
+          "seconds": 2.05,
+          "packets": 205,
+          "nonzero_packets": 179,
+          "wav_sha256": "dd3ef6aed5f10262d3bc0e001929edf60d6a4627eae1aa7d8885e21ea99169f6",
+          "independent_50ms_windows": 41,
+          "nonzero_50ms_windows": 38,
+          "independent_all_packet_sha256": "PASS",
+          "original_event_sequence_membership": "PASS",
+          "fresh_exact_owned_focus_speech_completion": "PASS",
+          "endpoint_binding": "PASS",
+          "acoustic_content_alignment": "NOT_RUN"
+        }
+      ],
+      "restore_payloads_and_no_automatic_authority": "PASS",
+      "http_calls": {
+        "unused_profile": 0,
+        "selected_profile": 2,
+        "remote_or_paid": 0
+      }
+    },
+    {
+      "locale": "uk",
+      "job_id": 148696675204,
+      "artifact_id": 16337163800,
+      "artifact_bytes": 1606726,
+      "artifact_sha256": "d87e739da49fc3824a1e90d5c570ef70fda3f6ec597fe13d99846e24cfaf9e7b",
+      "zip_members": 36,
+      "crc": "PASS",
+      "primary_log_report_matches_original_zip": true,
+      "source_contracts": 479,
+      "source_failures_errors_skips": 0,
+      "native_checks": 237,
+      "native_failures": 0,
+      "owned_nvda_and_endpoint_cleanup": "PASS",
+      "immutable_official_nvda_1878_files": "PASS",
+      "actual_live_and_restored_phases": [
+        {
+          "name": "accepted-derivative.wav",
+          "frames": 102240,
+          "seconds": 2.13,
+          "packets": 213,
+          "nonzero_packets": 185,
+          "wav_sha256": "0fe917daadaee6453cf261dc5f2305340d393b513119e049125438d2b53e4d0c",
+          "independent_50ms_windows": 42,
+          "nonzero_50ms_windows": 39,
+          "independent_all_packet_sha256": "PASS",
+          "original_event_sequence_membership": "PASS",
+          "fresh_exact_owned_focus_speech_completion": "PASS",
+          "endpoint_binding": "PASS",
+          "acoustic_content_alignment": "NOT_RUN"
+        },
+        {
+          "name": "restored-derivative.wav",
+          "frames": 97920,
+          "seconds": 2.04,
+          "packets": 204,
+          "nonzero_packets": 181,
+          "wav_sha256": "d76df32556eac58f9adcf2ca9377a18d72fd5ba8f963ba411fab314762053f87",
+          "independent_50ms_windows": 40,
+          "nonzero_50ms_windows": 37,
+          "independent_all_packet_sha256": "PASS",
+          "original_event_sequence_membership": "PASS",
+          "fresh_exact_owned_focus_speech_completion": "PASS",
+          "endpoint_binding": "PASS",
+          "acoustic_content_alignment": "NOT_RUN"
+        }
+      ],
+      "restore_payloads_and_no_automatic_authority": "PASS",
+      "http_calls": {
+        "unused_profile": 0,
+        "selected_profile": 2,
+        "remote_or_paid": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Controlled local HTTP responses, no translation/model quality measured.",
+    "Physical hearing/manual keyboard and NVDA, acoustic word alignment and independent pronunciation are NOT_RUN.",
+    "CI-only #3743 diagnostic, must not be merged as a production workflow.",
+    "No automatic carry to a later common candidate; evaluate material source dependencies."
+  ],
+  "next_action": "Record exact scoped successful component under existing D16-B/D18-B evidence while keeping their original remaining requirements open. Reuse these originals without rerunning unchanged native checks."
+}
