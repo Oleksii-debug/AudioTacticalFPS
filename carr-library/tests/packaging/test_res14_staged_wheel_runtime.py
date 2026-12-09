@@ -19,7 +19,7 @@ def layout(tmp_path, monkeypatch):
     here = tmp_path / 'fixture' / 'packaging'
     docs = here.parent / 'docs'
     for folder in (here / 'wheel-notices', here / 'runtime-notices', here / 'audio-runtime',
-                   here / 'native-runtime', here / 'qwen-setup', here / 'hymt3-setup',
+                   here / 'native-runtime', here / 'qwen-setup', here / 'hymt3-setup/context-v1',
                    here / 'omnivoice-cpu-setup', here.parent / 'scripts', docs):
         folder.mkdir(parents=True, exist_ok=True)
     (here / 'wheel-notices/SOURCES.json').write_text('[]', encoding='utf-8')
@@ -43,6 +43,8 @@ def layout(tmp_path, monkeypatch):
     for name in ('source-lock.json', 'resonance_hymt3_protocol.py',
                  'resonance_hymt3_bridge.py', 'NOTICES.txt'):
         (here / 'hymt3-setup' / name).write_bytes(b'synthetic placeholder\n')
+    for name in ('resonance_hymt3_protocol.py', 'resonance_hymt3_bridge.py'):
+        (here / 'hymt3-setup/context-v1' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('omnivoice-cpu-runtime.json', 'README_UK.txt'):
         (here / 'omnivoice-cpu-setup' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('LOCAL_AUDIO_SETUP.md', 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt',
@@ -286,6 +288,10 @@ _SETUP_FILES = (
     ('packaging/hymt3-setup/resonance_hymt3_protocol.py', 'tools/hymt3-setup/resonance_hymt3_protocol.py'),
     ('packaging/hymt3-setup/resonance_hymt3_bridge.py', 'tools/hymt3-setup/resonance_hymt3_bridge.py'),
     ('packaging/hymt3-setup/NOTICES.txt', 'tools/hymt3-setup/NOTICES.txt'),
+    ('packaging/hymt3-setup/context-v1/resonance_hymt3_protocol.py',
+     'tools/hymt3-setup/context-v1/resonance_hymt3_protocol.py'),
+    ('packaging/hymt3-setup/context-v1/resonance_hymt3_bridge.py',
+     'tools/hymt3-setup/context-v1/resonance_hymt3_bridge.py'),
     ('docs/LOCAL_TRANSLATOR_SETUP_UK.txt', 'LOCAL_TRANSLATOR_SETUP_UK.txt'),
     ('docs/LOCAL_TRANSLATOR_SETUP_EN.txt', 'LOCAL_TRANSLATOR_SETUP_EN.txt'),
     ('packaging/SetupCpuVoice.cmd', 'SetupCpuVoice.cmd'),
