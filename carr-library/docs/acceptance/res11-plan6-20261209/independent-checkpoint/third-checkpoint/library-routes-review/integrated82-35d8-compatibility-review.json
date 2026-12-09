@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "verdict": "MERGED_PR3640_SCOPED_COMPATIBILITY_ACCEPTED",
+  "pr": 3640,
+  "head": "82d1152057278d415594fc4aa48992e95859f357",
+  "head_tree": "6265c78c3da880be9dd0de39e970c6c5540146f3",
+  "head_parents": [
+    "928c953ff5dc0547807423381952cc70c276b66d",
+    "1dc36873ecc8d3f612ef766e68e084461a3c273a"
+  ],
+  "merge_commit": "35d8a239855318d75fc55069e481ab687f731bcb",
+  "merge_tree": "9bbc034a3adbee58d3c9f3ebebf075fc11a130a9",
+  "merge_parents": [
+    "99c895e454ed81dff8cc57db4132f83822c63f68",
+    "82d1152057278d415594fc4aa48992e95859f357"
+  ],
+  "merged_at": "2026-12-09T15:14:17Z",
+  "full_merge_union": {
+    "pr_changed_paths": 32,
+    "receiver_delta_paths": 14,
+    "overlapping_changes": 0,
+    "all_receiver_and_pr_contents_preserved": true
+  },
+  "exact_owner_native_paths": {
+    ".github/workflows/res15-plan6-query-topic-receiver.yml": {
+      "blob": "ae72cc43d23f259c534e1cc01ee364c21e591012",
+      "sha256": "2cc71f6c0c96115b46679118c13075e23271ae92ba42e1b21deeba7699a58d18",
+      "bytes": 10747
+    },
+    "carr-library/tests/ui/native_dialog_text.py": {
+      "blob": "7012dbf2350327ea2fca1401ec71560b3e2c466c",
+      "sha256": "963090057a6164b5c5e80443281c07f96d1de33209ac6f167a41d736c79e0d39",
+      "bytes": 8498
+    },
+    "carr-library/tests/ui/probe_native_api_profile_restore.py": {
+      "blob": "7bbd8e3d2ac85f8a7ebf84e17feb4650d3b67e64",
+      "sha256": "c412172625b8e11ccc434cdf8eabbf0bbdbfcaebf168447ed11ae54525c9ad41",
+      "bytes": 36177
+    },
+    "carr-library/tests/ui/test_native_api_profile_input.py": {
+      "blob": "0aa58225e07b38fe9faaffaa25e0d54a5d3dc4d1",
+      "sha256": "80654960f4314197ce56648f21ff6fa7720e4cddb3a2518a9ccea41a15abba02",
+      "bytes": 17704
+    },
+    "carr-library/tests/ui/probe_native_query_locale.py": {
+      "blob": "ade91270c29dc6bcba66eade8b5b9483937d13ce",
+      "sha256": "9ea57343cafabb14cc877de11e2c62b3b3132f15a369909bbf4b53bc3d384c4e",
+      "bytes": 8903
+    },
+    "carr-library/tests/ui/probe_native_topic_reordering.py": {
+      "blob": "df76202c1b56b3854ba7cf1f7006b80d2e9c3b06",
+      "sha256": "1f157b77537f3113f2f832a6f32ff04027a18365a72d7ead43d2a79918a9b420",
+      "bytes": 7357
+    }
+  },
+  "exact_owner_core_paths": {
+    "carr-library/src/carr_library/extract/document_formats.py": {
+      "blob": "471694070b7ad3a9b9ac0abbe9e0247bc202c298",
+      "sha256": "ef8b90ba1a56f124cd859c1994b6db5415dc01e06d7d4281d944b396c1375b9c",
+      "bytes": 26566
+    },
+    "carr-library/src/carr_library/extract/document_formats_text.py": {
+      "blob": "b54b65e380b113be809da43b4ac5c147482aa551",
+      "sha256": "bdedb799670fd48608c40e1bbcc5543fb277ddf32fe0f86586053d701c6eed68",
+      "bytes": 38849
+    },
+    "carr-library/src/carr_library/extract/docx_ordered.py": {
+      "blob": "513535bc7e4ac60cfd7f2ca0e97dcdcbb2c35c41",
+      "sha256": "75d93716c59cf7164bd8ffe10a847e74cdeac69e8fd8bed9e75abe457fb99c88",
+      "bytes": 10996
+    },
+    "carr-library/src/carr_library/ui/advanced_search.py": {
+      "blob": "5f894b2d80da4a520fed49cf944643a373f99f52",
+      "sha256": "9384dccbe9805783c1b122f560845a01b80bbdec999fb71d907c429f70c82610",
+      "bytes": 21044
+    },
+    "carr-library/src/carr_library/ui/topic_panel.py": {
+      "blob": "95739b846ee857685fdd6a2c5a261bd488a15498",
+      "sha256": "ff2d8a739a8dc969bb3d856ec9eeef60dc859fa18adc0bb4b63cb06bec833ed3",
+      "bytes": 15093
+    },
+    "carr-library/src/carr_library/ui/progress_labels.py": {
+      "blob": "1be23bdffa48f8041582e5cf89723a556556a2dd",
+      "sha256": "2732134baac8c288c90cce5912595e5a49e44a7d896bd2ab61ad987f2a4ccd05",
+      "bytes": 24024
+    },
+    "carr-library/src/carr_library/ui/search_result_notices.py": {
+      "blob": "edeb27abc2eca28e9e20a3516f529e8795c79fcc",
+      "sha256": "2863cb5a30012cc4df92698aabaace04046055048b4d297bc8b4cd8008d62019",
+      "bytes": 6422
+    }
+  },
+  "import_implementation_ast_equivalence": [
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "symbol": "ProfileStore",
+      "normalized_ast_sha256": "a86e06af6ab21e932c21956a0907c8543d901056048f5a16ebcda6ae529c5813"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "symbol": "show_api_connections.Dialog.import_profiles",
+      "normalized_ast_sha256": "f13ddbea974e7e1e11a3ec9021987fa883a37c2638a64a0044b5458bc3e40813"
+    }
+  ],
+  "all_original_uk_labels_preserved": 88,
+  "shared_language_helper": "accessible_caption exact; dialog_language extraction reconstructs the exact prior translator body.",
+  "ranking": {
+    "pagination_blob": "e0aaf0ba409a3bec93c121f46ef3fd4f751655eb",
+    "complete_search_package_and_application_exact_local2bff": true,
+    "previous_meaningful_cases": 86,
+    "proof": "392-source-native-and-composition-review.json"
+  },
+  "accepted_cli_native75": {
+    ".github/workflows/res10-ocr-restored-native.yml": {
+      "blob": "e07474c2a0f2451f5e7fbaff9522fc292cccc1eb",
+      "sha256": "2b8ae629dd66cff5f9f24ef1d685294beec67f952f4a08a1f454820a917996c4",
+      "bytes": 27638
+    },
+    ".github/workflows/res15-receiver-metadata-publisher.yml": {
+      "blob": "b7124f7f6f5173bf555e76869e5a8ddfe47d7bde",
+      "sha256": "03d685fc7d85a0f8119395f4d49d3e72c9b71baf62affb309a31c3c3ca49df21",
+      "bytes": 6546
+    },
+    ".github/workflows/res15-restored-native-nvda.yml": {
+      "blob": "b5070d70b1a97d7d156493a6dc3be880a5b945cf",
+      "sha256": "aa3a5139df0d07eb3291cc7eefb7ff28e2d253683daa5ac415998ccc1c12f5a2",
+      "bytes": 25482
+    },
+    "carr-library/src/carr_library/streamed_import_cli.py": {
+      "blob": "906d734ccf4fdb97c2b7f59c55a0545bc270d2a4",
+      "sha256": "069804ba87a57e13ae29a350c4db05e78d027c050170cae534a46fe1f777d71a",
+      "bytes": 4020
+    },
+    "carr-library/tests/e2e/test_streamed_import_cli.py": {
+      "blob": "76285a5374021bed1c9cc5783c6198eac90427b8",
+      "sha256": "7ab6275d6595a2a88bc6cce375b371a48f93962b6dada75d8c406bd95afd9f9e",
+      "bytes": 6501
+    },
+    "carr-library/tests/ui/native_nvda_research_smoke.py": {
+      "blob": "8a0ed0b1a8f5abd1dcaaa4a0a8420a843c543c9d",
+      "sha256": "db3d3ece19d791a81cf94a1156e08e9e5422631c8e80bb1d6a7933a0f38fcc74",
+      "bytes": 92903
+    },
+    "carr-library/tests/ui/test_nvda_owned_research.py": {
+      "blob": "8c442a8d07be11e7bf9a9626bf595801b1d4086e",
+      "sha256": "3a892a308a607ac48d1255ee9e989a27ec15d2b33729ea67e84257be996d6ec3",
+      "bytes": 63202
+    }
+  },
+  "assistant": {
+    "integrated_blob": {
+      "blob": "d1f069d279db7ac8def45eaa4cb16cd2321fd4a9",
+      "sha256": "31b06d881a0148eca9217f2b84d126d333df2fc708415079d1ea6c3188b374ef",
+      "bytes": 8752
+    },
+    "complete_module_ast_identical_to_local21_pass": true,
+    "expected_ordering": "Source windows in edition/segment order; relevance is local to each window. Work diversity first.",
+    "proof": "assistant-ranking-composition-review.json",
+    "workflow_source_modules": 48,
+    "added49th_selector": "LOCAL_PRECAUTION_NOT_REQUIRED; no new publication or rerun requested"
+  },
+  "owner_composition_source": {
+    "cases": 376,
+    "passing_subtests": 50,
+    "evidence": "carr-library/docs/acceptance/res14-profile-import-928c953-20261209.json",
+    "status": "Owner-reported composed source proof retained; not relabeled as an independent local execution.",
+    "receiver_fixture_test_functions_preserved": true,
+    "exact_caption_assertion_extension": "Require seven distinct accelerators after adding the actual Import profiles button; all other receiver test AST is exact.",
+    "file_open_and_destroy_flags_preserved": true
+  },
+  "primary_acceptance": {
+    "receipt": "owner928-source-native-review.json",
+    "run": 48331101456,
+    "source_per_os": 2060,
+    "subtests_per_os": 56,
+    "windows_native": 30,
+    "original_artifact_hashes_and_all_case_file_hashes_verified": true,
+    "current_alias_excluded_and_verified_exact": true
+  },
+  "separate_automatic_composition_run": {
+    "id": 48333590300,
+    "source": "82d1152057278d415594fc4aa48992e95859f357",
+    "status": "QUEUED_AT_REVIEW; no result substituted for owner928 primary proof"
+  },
+  "historical_failures": [
+    "392/run48323061219/native26PASS4FAIL",
+    "170/run48327838838/native27PASS3FAIL"
+  ],
+  "causal_limit": "All six launcher grants FALSE and return grants TRUE are retained; actual focus checks pass, but causality and historical foreign PID6980 identity are not established.",
+  "not_claimed": [
+    "whole Plan6 DONE",
+    "native NVDA by this profile workflow",
+    "physical keyboard",
+    "typed file-picker path",
+    "paid provider execution",
+    "final app build or installation"
+  ],
+  "remote_actions_by_this_reviewer": false,
+  "local2bff_status": "SUPERSEDED; adopt existing merged owner composition, do not publish."
+}

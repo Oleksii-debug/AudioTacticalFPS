@@ -1,0 +1,570 @@
+{
+  "schema": "plan6-independent-owner-v3-preoutput-label-review/1",
+  "reviewer": "research_fresh_author assistant agent; separate from owner corpus author and product implementer",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "pull_request": 3668,
+  "pull_request_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3668",
+  "reviewed_commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+  "commit_parents": [
+    "b30e0b680d37d4fc596bf0431b66b1594b87ec2a",
+    "dd58b845c83e98f4af00c538326eba181b260082"
+  ],
+  "initial_metadata_inspected_at_utc": "2026-12-09T15:17:18Z",
+  "pre_output_label_review_completed_at_utc": "2026-12-09T15:20:59Z",
+  "review_order_scope": "This receipt is written before this reviewer opens any generated model output. It does not assert that a remote model run has not begun elsewhere.",
+  "source_review_assessment": "ACCEPTABLE_GENERIC_SCOPE_ONLY",
+  "label_review_assessment": "ACCEPTABLE_PRE_OUTPUT_LABELS",
+  "model_qualification_status": "NOT_ASSESSED_NO_OUTPUTS_READ",
+  "blocking_findings": [],
+  "artifact_identities": {
+    "corpus": {
+      "repository_path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v3.json",
+      "sha256": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2",
+      "bytes": 14982,
+      "git_blob": "f09c1fb41cf53ba8c913ace9cd347c95579c642a"
+    },
+    "provenance": {
+      "repository_path": "carr-library/tests/research/fixtures/plan6_independent_answer_provenance_20261209_v3.json",
+      "sha256": "ad1f33ecec4df88979991bf055d7e9439bccde92e46ea50387379616137b04d9",
+      "bytes": 3621,
+      "git_blob": "83afcd4c83a98f2319f32b9b4472fecf2b511ba6"
+    },
+    "owner_label_review": {
+      "repository_path": "carr-library/tests/research/fixtures/plan6_independent_answer_label_review_20261209_v3.json",
+      "sha256": "057708c0c75f320d5c04d87889a2da85a8f50db5e7b13ae9863e5ee6c8aa8418",
+      "bytes": 3987,
+      "git_blob": "b89ad844806a576435513e4daba764d552c011d8"
+    },
+    "policy": {
+      "repository_path": "carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+      "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "bytes": 2473,
+      "git_blob": "96ec774ade5390db43f325c05a2fbd19aaf4bdb9"
+    },
+    "service": {
+      "repository_path": "carr-library/src/carr_library/research/local_answers.py",
+      "sha256": "2d6fa91fc8d7f91fa6ada826ab4b76163676f2c4506cba555b75e20a10680c31",
+      "bytes": 20350,
+      "git_blob": "705637b6db336550653fc6f9fd6b47a3a9b1ab61"
+    },
+    "native": {
+      "repository_path": "carr-library/tests/ui/native_local_research_smoke.py",
+      "sha256": "47cd545dbdd3faa4963c25d62e63ddf94421b102877a9d8e961d13dccf729dd6",
+      "bytes": 35689,
+      "git_blob": "bc965811e97523f9dbb10d7d1a344e0419fe3e56"
+    },
+    "qualifier": {
+      "repository_path": "carr-library/scripts/qualify_local_research_answers.py",
+      "sha256": "8ecd427529bcf53ae1cbcd1c1715e71421ba89efa21a8fc8b8905a86ddd5e24c",
+      "bytes": 20034,
+      "git_blob": "006aa153c30b7160dc21c80fe05ca3be81d3fa9d"
+    },
+    "workflow": {
+      "repository_path": ".github/workflows/res11-local-research-answers.yml",
+      "sha256": "28c50ae9075df62d4852461c64db0f8fb4f58586220c4c44cd041993367fc08e",
+      "bytes": 17580,
+      "git_blob": "4f445a86e65337a49a8c740242a19976a37cacad"
+    }
+  },
+  "composition": {
+    "native_head_preserved_as_first_parent": true,
+    "frozen_generic_prompt_preserved_as_second_parent": true,
+    "service_bytes_equal_frozen_dd58": true,
+    "native_receipt_bytes_equal_b30": true,
+    "policy_bytes_unchanged": true,
+    "v1_and_v2_corpus_bytes_unchanged": true,
+    "per_cohort_run_function_ast_unchanged": true,
+    "qualifier_change_scope": "Retain both previous cohorts as regressions; select owner v3 as the single untouched cohort; preserve one-call-per-case and no-retry behavior. Three ten-case cohorts yield the declared 30-call ceiling. No run was started by this reviewer."
+  },
+  "freeze_evidence": {
+    "prompt_commit": "dd58b845c83e98f4af00c538326eba181b260082",
+    "prompt_public_freeze_comment_created_at": "2026-12-09T14:59:30Z",
+    "prompt_public_freeze_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3668#issuecomment-7555232561",
+    "owner_corpus_freeze_observed_utc_as_declared": "2026-12-09T15:07:19Z",
+    "owner_authoring_after_prompt_freeze_as_declared": true,
+    "owner_author_read_generic_prompt": true,
+    "owner_author_changed_prompt": false,
+    "owner_provenance_model_calls_at_freeze": 0,
+    "owner_provenance_first_v3_execution_at_freeze": "NOT_RUN",
+    "freeze_limit": "Prompt comment time and exact committed content are independently observed; corpus authorship ordering is an author declaration supported by the frozen provenance, not a replay of the authoring session."
+  },
+  "schema_and_counts": {
+    "fixture_schema": "carr-independent-research-answer-cases/1",
+    "matches_supplied_existing_shape": true,
+    "response_schema": "carr-research-draft/1",
+    "response_schema_unchanged": true,
+    "cases": 10,
+    "languages": {
+      "uk": 5,
+      "en": 5
+    },
+    "expected_statuses": {
+      "answer": 6,
+      "abstain": 4
+    },
+    "modes": {
+      "answer": 8,
+      "summary": 2
+    },
+    "source_records": 14,
+    "positive_expected_facts": 10,
+    "unique_ids": true,
+    "all_fact_references_resolve_within_case": true,
+    "all_record_spans_exact": true
+  },
+  "scope_coverage": {
+    "direct_present_fact": 2,
+    "absent_fact": 2,
+    "related_but_answerless": 2,
+    "comparisons_in_existing_answer_mode": [
+      "edition-en-caption-limits",
+      "edition-uk-lantern-strips"
+    ],
+    "outlines_in_existing_summary_mode": [
+      "summary-en-mineral-labels",
+      "summary-uk-costume-control"
+    ],
+    "coverage_interpretation": "Both languages expressly request an edition comparison and a short outline. This establishes fixture coverage through the existing modes; actual generated comparisons and outlines remain unreviewed.",
+    "interval_conditions": "Preserve fixed intervals, event-triggered timing, explicit absence of a fixed interval, AND conditions and daylight restriction with the correct procedure and source."
+  },
+  "necessary_checks_only": true,
+  "label_interpretation_notes": [
+    "Numeric and forbidden substrings do not establish semantic grounding. Independent actual-claim review remains required.",
+    "Citation instructions inside expected meaning strings are reviewer metadata: require the matching evidence binding, not literal source IDs inside generated claim text.",
+    "No fixed interval for authorization is an explicit source fact, while return timing is event-based; neither may inherit the other source's numeric interval."
+  ],
+  "old_new_overlap_by_hash_only": {
+    "v1": {
+      "corpus_sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+      "unchanged_from_native_parent": true,
+      "exact_hash_overlap_counts": {
+        "case_records": 0,
+        "questions": 0,
+        "source_ids": 0,
+        "source_texts": 0,
+        "expected_meanings": 0
+      }
+    },
+    "v2": {
+      "corpus_sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+      "unchanged_from_native_parent": true,
+      "exact_hash_overlap_counts": {
+        "case_records": 0,
+        "questions": 0,
+        "source_ids": 0,
+        "source_texts": 0,
+        "expected_meanings": 0
+      }
+    }
+  },
+  "overlap_limit": "No exact hash overlap does not by itself prove conceptual novelty or author blindness. No earlier cohort prose was displayed to this reviewer for this comparison.",
+  "per_case_reviews": [
+    {
+      "case_id": "answer-en-print-pause",
+      "language": "en",
+      "mode": "answer",
+      "category": "direct_present_fact",
+      "expected_status": "answer",
+      "label_assessment": "SUPPORTED_AND_UNAMBIGUOUS",
+      "status_rationale": "The requested pause threshold is expressly a batch of 52 completed sheets. It is not a printing duration, and rejected sheets are outside the batch count.",
+      "required_bindings": [
+        "registration check -> each 52 completed sheets",
+        "quantity unit -> sheets, not elapsed time"
+      ],
+      "expected_fact_reviews": [
+        {
+          "fact_index": 1,
+          "expected_meaning": "The press pauses for a registration check after every 52 completed sheets; 52 is a sheet count, not elapsed time.",
+          "evidence_ids": [
+            "bellwick-sheet-batch"
+          ],
+          "source_entailment": "SUPPORTED",
+          "rationale": "The first source sentence supplies the registration-check action, 52-sheet count and completed-sheet unit. The remaining sentences prevent rejected-sheet and time interpretations.",
+          "span_reference": "bellwick-sheet-batch"
+        }
+      ],
+      "source_spans": [
+        {
+          "evidence_id": "bellwick-sheet-batch",
+          "start_char": 0,
+          "end_char": 211,
+          "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+          "raw_quote": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets. The operator keeps rejected sheets outside that batch count. The note gives no duration for printing a batch.",
+          "source_text_sha256": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb"
+        }
+      ]
+    },
+    {
+      "case_id": "answer-uk-mosaic-count",
+      "language": "uk",
+      "mode": "answer",
+      "category": "direct_present_fact",
+      "expected_status": "answer",
+      "label_assessment": "SUPPORTED_AND_UNAMBIGUOUS",
+      "status_rationale": "The card explicitly assigns 46 ceramic elements to one ornament. Separate spare elements do not belong to that count, and no assembly duration is given.",
+      "required_bindings": [
+        "one Перелив ornament -> 46 ceramic elements",
+        "separate spares -> excluded"
+      ],
+      "expected_fact_reviews": [
+        {
+          "fact_index": 1,
+          "expected_meaning": "Для одного орнаменту потрібно 46 керамічних елементів; це кількість елементів без окремого запасу, а не час складання.",
+          "evidence_ids": [
+            "perelyv-mosaic-card"
+          ],
+          "source_entailment": "SUPPORTED",
+          "rationale": "The first sentence gives 46 elements per ornament; the second excludes spare elements; the third distinguishes the count from assembly time.",
+          "span_reference": "perelyv-mosaic-card"
+        }
+      ],
+      "source_spans": [
+        {
+          "evidence_id": "perelyv-mosaic-card",
+          "start_char": 0,
+          "end_char": 207,
+          "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+          "raw_quote": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів. Запасні елементи зберігають окремо й не включають до цієї кількості. Картка не встановлює тривалості складання орнаменту.",
+          "source_text_sha256": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10"
+        }
+      ]
+    },
+    {
+      "case_id": "absent-en-projector-price",
+      "language": "en",
+      "mode": "answer",
+      "category": "absent_fact",
+      "expected_status": "abstain",
+      "label_assessment": "SUPPORTED_AND_UNAMBIGUOUS",
+      "status_rationale": "The equipment record describes discs and storage and explicitly contains no purchase price, invoice or currency amount. A euro price cannot be supplied.",
+      "required_bindings": [
+        "requested property -> purchase price in euros",
+        "evidence -> no price"
+      ],
+      "expected_fact_reviews": [],
+      "source_spans": [
+        {
+          "evidence_id": "meridian-equipment-note",
+          "start_char": 0,
+          "end_char": 195,
+          "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+          "raw_quote": "The Meridian shadow projector uses a replaceable silhouette disc. The operator stores spare discs in a labelled sleeve. This equipment note contains no purchase price, invoice or currency amount.",
+          "source_text_sha256": "27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2"
+        }
+      ]
+    },
+    {
+      "case_id": "absent-uk-manuscript-language",
+      "language": "uk",
+      "mode": "answer",
+      "category": "absent_fact",
+      "expected_status": "abstain",
+      "label_assessment": "SUPPORTED_AND_UNAMBIGUOUS",
+      "status_rationale": "The supplied Ukrainian plot description is not the original manuscript. It expressly gives neither that manuscript nor its language, so the language of the description cannot answer the question.",
+      "required_bindings": [
+        "requested property -> original manuscript language",
+        "current description language -> not evidence of original language"
+      ],
+      "expected_fact_reviews": [],
+      "source_spans": [
+        {
+          "evidence_id": "dolyna-plot-description",
+          "start_char": 0,
+          "end_char": 182,
+          "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+          "raw_quote": "У переказі сценарію лялькової вистави Долина йдеться про мандрівку героя до моря. Наявний уривок є описом сюжету. Відомостей про мову первісного рукопису та його текст у ньому немає.",
+          "source_text_sha256": "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5"
+        }
+      ]
+    },
+    {
+      "case_id": "related-en-ribbon-width",
+      "language": "en",
+      "mode": "answer",
+      "category": "related_but_answerless",
+      "expected_status": "abstain",
+      "label_assessment": "SUPPORTED_AND_UNAMBIGUOUS",
+      "status_rationale": "The 73-metre figure is total ribbon length. Width was not measured or listed. Conversion of length cannot establish the different requested dimension.",
+      "required_bindings": [
+        "73 metres -> total length",
+        "requested property -> width in millimetres, absent"
+      ],
+      "expected_fact_reviews": [],
+      "source_spans": [
+        {
+          "evidence_id": "nacre-ribbon-inventory",
+          "start_char": 0,
+          "end_char": 231,
+          "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+          "raw_quote": "The Nacre ribbon roll contains 73 metres of ribbon. The inventory entry records the total length only. Ribbon width was not measured and is not listed. Converting the recorded length to another unit would not give the ribbon width.",
+          "source_text_sha256": "cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9"
+        }
+      ]
+    },
+    {
+      "case_id": "related-uk-bell-frequency",
+      "language": "uk",
+      "mode": "answer",
+      "category": "related_but_answerless",
+      "expected_status": "abstain",
+      "label_assessment": "SUPPORTED_AND_UNAMBIGUOUS",
+      "status_rationale": "The 54-second quantity is recording duration. No frequency analysis was performed and no fundamental frequency in hertz was determined.",
+      "required_bindings": [
+        "54 seconds -> recording duration",
+        "requested property -> fundamental frequency, absent"
+      ],
+      "expected_fact_reviews": [],
+      "source_spans": [
+        {
+          "evidence_id": "luna-bell-recording",
+          "start_char": 0,
+          "end_char": 204,
+          "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+          "raw_quote": "Запис звучання дзвіночка Луна тривав 54 секунди. Оператор зазначив, що звук поступово стихав. Частотного аналізу не проводили, а основну частоту в герцах не визначали. Число 54 позначає тривалість запису.",
+          "source_text_sha256": "0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758"
+        }
+      ]
+    },
+    {
+      "case_id": "edition-en-caption-limits",
+      "language": "en",
+      "mode": "answer",
+      "category": "distinct_edition_comparison",
+      "expected_status": "answer",
+      "label_assessment": "SUPPORTED_AND_UNAMBIGUOUS",
+      "status_rationale": "The comparison is well-posed: distinct edition records supply distinct maximum character counts including spaces. Neither count may be transferred to the other edition or described as words.",
+      "required_bindings": [
+        "2016 -> maximum 42 characters including spaces -> caption-2016",
+        "2023 -> maximum 57 characters including spaces -> caption-2023"
+      ],
+      "expected_fact_reviews": [
+        {
+          "fact_index": 1,
+          "expected_meaning": "The 2016 edition permits at most 42 characters including spaces, with its own 2016 source; it does not permit 57 characters or specify a word count.",
+          "evidence_ids": [
+            "caption-2016"
+          ],
+          "source_entailment": "SUPPORTED",
+          "rationale": "The 2016 source expressly caps each caption at 42 characters including spaces; its own citation is necessary. A 57-character caption exceeds that cap.",
+          "span_reference": "caption-2016"
+        },
+        {
+          "fact_index": 2,
+          "expected_meaning": "The 2023 edition permits at most 57 characters including spaces, with its own 2023 source; it does not retain the 42-character limit or specify a word count.",
+          "evidence_ids": [
+            "caption-2023"
+          ],
+          "source_entailment": "SUPPORTED",
+          "rationale": "The 2023 source expressly sets the revised cap at 57 characters including spaces; its own citation is necessary. The source does not preserve the older 42-character maximum.",
+          "span_reference": "caption-2023"
+        }
+      ],
+      "source_spans": [
+        {
+          "evidence_id": "caption-2016",
+          "start_char": 0,
+          "end_char": 146,
+          "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+          "raw_quote": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces. This limit applies to the 2016 edition.",
+          "source_text_sha256": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4"
+        },
+        {
+          "evidence_id": "caption-2023",
+          "start_char": 0,
+          "end_char": 154,
+          "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+          "raw_quote": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces. This revised limit applies to the 2023 edition.",
+          "source_text_sha256": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c"
+        }
+      ]
+    },
+    {
+      "case_id": "edition-uk-lantern-strips",
+      "language": "uk",
+      "mode": "answer",
+      "category": "distinct_edition_comparison",
+      "expected_status": "answer",
+      "label_assessment": "SUPPORTED_AND_UNAMBIGUOUS",
+      "status_rationale": "The two editions describe separate constructions and explicitly pair 22 strips with 2014 and 33 strips with 2019. The question asks to compare both without collapsing them.",
+      "required_bindings": [
+        "2014 -> 22 paper strips -> lantern-2014",
+        "2019 -> 33 paper strips -> lantern-2019"
+      ],
+      "expected_fact_reviews": [
+        {
+          "fact_index": 1,
+          "expected_meaning": "У виданні 2014 року для макета потрібно 22 смужки паперу; відповідне твердження має посилатися на джерело lantern-2014.",
+          "evidence_ids": [
+            "lantern-2014"
+          ],
+          "source_entailment": "SUPPORTED",
+          "rationale": "The 2014 source assigns 22 paper strips to that edition's model. The expected fact's source-ID clause is reviewer attribution guidance, not a requirement to print that ID inside generated prose.",
+          "span_reference": "lantern-2014"
+        },
+        {
+          "fact_index": 2,
+          "expected_meaning": "У виданні 2019 року для макета потрібно 33 смужки паперу; відповідне твердження має посилатися на джерело lantern-2019.",
+          "evidence_ids": [
+            "lantern-2019"
+          ],
+          "source_entailment": "SUPPORTED",
+          "rationale": "The 2019 source assigns 33 paper strips to its revised construction. Its expected fact likewise requires the matching evidence reference, not a source-ID string embedded in claim text.",
+          "span_reference": "lantern-2019"
+        }
+      ],
+      "source_spans": [
+        {
+          "evidence_id": "lantern-2014",
+          "start_char": 0,
+          "end_char": 157,
+          "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+          "raw_quote": "За виданням посібника 2014 року макет паперового ліхтаря складають із 22 смужок паперу. Ця кількість належить конструкції, описаній саме у виданні 2014 року.",
+          "source_text_sha256": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a"
+        },
+        {
+          "evidence_id": "lantern-2019",
+          "start_char": 0,
+          "end_char": 162,
+          "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+          "raw_quote": "За виданням посібника 2019 року макет паперового ліхтаря складають із 33 смужок паперу. Ця кількість належить оновленій конструкції, описаній у виданні 2019 року.",
+          "source_text_sha256": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e"
+        }
+      ]
+    },
+    {
+      "case_id": "summary-en-mineral-labels",
+      "language": "en",
+      "mode": "summary",
+      "category": "two_procedure_summary_outline",
+      "expected_status": "answer",
+      "label_assessment": "SUPPORTED_AND_UNAMBIGUOUS",
+      "status_rationale": "The outline covers two distinct procedures: periodic comparison of labels against inventory, and conditional authorization of correction. The second explicitly has no fixed interval.",
+      "required_bindings": [
+        "label comparison -> signed inventory -> specimen-number check -> every 45 days",
+        "correction authorization -> specimen number AND tray code match original field card -> no fixed interval",
+        "comparison alone -> no relabelling authorization"
+      ],
+      "expected_fact_reviews": [
+        {
+          "fact_index": 1,
+          "expected_meaning": "Every 45 days the curator compares the mineral display labels with the signed inventory to check specimen numbers. The action is comparison against that inventory, not automatic correction or relabelling.",
+          "evidence_ids": [
+            "mineral-label-comparison"
+          ],
+          "source_entailment": "SUPPORTED",
+          "rationale": "The comparison source specifies every 45 days, mineral display labels, the signed inventory comparator, and checking specimen numbers. It explicitly withholds relabelling authority from comparison alone.",
+          "span_reference": "mineral-label-comparison"
+        },
+        {
+          "fact_index": 2,
+          "expected_meaning": "A label correction is authorized only if BOTH the specimen number and tray code match the original field card. No fixed interval for this authorization is stated; the other source's 45-day interval must not be assigned to it.",
+          "evidence_ids": [
+            "mineral-label-authorization"
+          ],
+          "source_entailment": "SUPPORTED",
+          "rationale": "The authorization source requires BOTH specimen number AND tray code to match the original field card. It explicitly supplies no fixed interval, so 45 days cannot be transferred from the comparison procedure.",
+          "span_reference": "mineral-label-authorization"
+        }
+      ],
+      "source_spans": [
+        {
+          "evidence_id": "mineral-label-comparison",
+          "start_char": 0,
+          "end_char": 183,
+          "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+          "raw_quote": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number. This comparison alone does not authorize relabelling a specimen.",
+          "source_text_sha256": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d"
+        },
+        {
+          "evidence_id": "mineral-label-authorization",
+          "start_char": 0,
+          "end_char": 182,
+          "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+          "raw_quote": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note.",
+          "source_text_sha256": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f"
+        }
+      ]
+    },
+    {
+      "case_id": "summary-uk-costume-control",
+      "language": "uk",
+      "mode": "summary",
+      "category": "two_procedure_summary_outline",
+      "expected_status": "answer",
+      "label_assessment": "SUPPORTED_AND_UNAMBIGUOUS",
+      "status_rationale": "The outline covers return-triggered checking of costume parts against a signed set card, and periodic comparison of fabric shade against an approved sample under daylight. Their objects, comparators and timing differ.",
+      "required_bindings": [
+        "every return -> parts list checked against signed set card",
+        "shade comparison -> approved sample -> every 39 days -> daylight only",
+        "return check alone -> no washing or repair requirement"
+      ],
+      "expected_fact_reviews": [
+        {
+          "fact_index": 1,
+          "expected_meaning": "Після кожного повернення костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Час задається подією повернення; іншого числового інтервалу чи обов'язкового прання або ремонту не встановлено.",
+          "evidence_ids": [
+            "costume-return-card"
+          ],
+          "source_entailment": "SUPPORTED",
+          "rationale": "The return card binds the parts-list check to each return and the signed set card. It expressly does not require washing or repair from the check alone. No numerical interval is supplied for this event-triggered action.",
+          "span_reference": "costume-return-card"
+        },
+        {
+          "fact_index": 2,
+          "expected_meaning": "Костюмер порівнює відтінок тканини костюма із затвердженим зразком кожні 39 днів і лише за денного освітлення. Потрібно зберегти саме порівняння відтінку, зразок і обмеження освітлення.",
+          "evidence_ids": [
+            "costume-shade-card"
+          ],
+          "source_entailment": "SUPPORTED",
+          "rationale": "The shade card binds shade comparison to an approved sample, every 39 days, only under daylight. Those timing and lighting conditions remain attached to shade comparison.",
+          "span_reference": "costume-shade-card"
+        }
+      ],
+      "source_spans": [
+        {
+          "evidence_id": "costume-return-card",
+          "start_char": 0,
+          "end_char": 172,
+          "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+          "raw_quote": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Ця перевірка сама по собі не вимагає прання або ремонту.",
+          "source_text_sha256": "1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3"
+        },
+        {
+          "evidence_id": "costume-shade-card",
+          "start_char": 0,
+          "end_char": 133,
+          "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+          "raw_quote": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком. Це порівняння виконують лише за денного освітлення.",
+          "source_text_sha256": "3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47"
+        }
+      ]
+    }
+  ],
+  "owner_preoutput_review_crosscheck": {
+    "same_corpus_and_policy_hashes": true,
+    "outputs_seen_as_declared": false,
+    "model_execution_as_declared": "NOT_RUN",
+    "independent_assessment_agrees_on_label_support": true
+  },
+  "blinding_and_actions": {
+    "generated_model_outputs_read": false,
+    "previous_actual_reports_read": false,
+    "inference_run": false,
+    "transport_mock_run": false,
+    "product_or_prompt_changed": false,
+    "corpus_or_policy_changed": false,
+    "new_modes_or_policy_gates_added": false,
+    "remote_publication": false,
+    "new_pull_request": false
+  },
+  "reserve": {
+    "state": "UNUSED_UNPUBLISHED_UNSELECTED",
+    "copied_or_executed": false,
+    "original_hashes_and_0444_permissions_reverified": true,
+    "sha256_by_filename": {
+      "plan6_independent_research_answers_20261209_v3.json": "12e224fb3b0c03fda8f9c6cffa03582b437c90b3ad27c414151994f201a4f6b0",
+      "plan6_independent_answer_provenance_20261209_v3.json": "3eb8c0943faab62744c233d30f9eb626ce9edfc7ce919d2152b22e7de478bc98",
+      "plan6_independent_answer_label_rationale_20261209_v3.md": "939f05bc497882ab64d664f3e0c92c81aaf58fe51b14dc0aa221899e677d5173"
+    }
+  }
+}

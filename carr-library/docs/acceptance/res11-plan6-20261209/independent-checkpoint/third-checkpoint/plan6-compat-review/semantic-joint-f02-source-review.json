@@ -1,0 +1,139 @@
+{
+  "schema": "res11-joint-query-calibration-independent-source-review/1",
+  "reviewer": "/root/integration_audit",
+  "reviewed_at_utc": "2026-12-09T15:07:17.273739+00:00",
+  "source_commit": "f02e23c8958d6eddcda833c671252ad091bc14e2",
+  "parent": "8acfb8beadc6b282b1bffbea987479d95619915f",
+  "decision": "SCOPED_ACCEPT_DIAGNOSTIC_COLLECTION_AND_FROZEN_SELECTOR",
+  "blocking_source_defects": [],
+  "changed_files": [
+    {
+      "path": ".github/workflows/res11-query-cascade-diagnostic.yml",
+      "bytes": 17267,
+      "sha256": "567b522687cf695f472467db5c12f2f46712862ba6d5af488572a1c73a1ee7cf",
+      "git_blob": "d3b70b062a4059269ab3ef409201c75933efdba8"
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-relevance-cascade-20261209/joint-query-calibration/PROTOCOL.md",
+      "bytes": 5566,
+      "sha256": "12d032dd9446db9b277425b778d716ce2035ae3db4ed8f52f5c894ffb58b0b40",
+      "git_blob": "bd4a4840746084d92b12c6a83d1b87a9d3c7db3d"
+    },
+    {
+      "path": "carr-library/scripts/calibrate_joint_query_admission.py",
+      "bytes": 21579,
+      "sha256": "0f7de285575900657601b0fb8b45833d7d8cdcb428ad621c5f144040a99ee7eb",
+      "git_blob": "f3c9e07b9c1797d2e88f2e5822f3cab609a814ac"
+    },
+    {
+      "path": "carr-library/tests/search/test_joint_query_admission_calibration.py",
+      "bytes": 7319,
+      "sha256": "ccfa07d19b33ee19c2e1b8d9b5ff01c7c5b7df5666db556957edcf796590a30f",
+      "git_blob": "57315695a7a52fe3882e78eb4bc0f8e0908d4be7"
+    }
+  ],
+  "frozen_dependencies": {
+    "carr-library/src/carr_library/semantic.py": "10e42f2f2a41e7365d0109f830a130225178b4b6fae60b7fdeb51200f1c6967a",
+    "carr-library/scripts/evaluate_retrieval.py": "8efea9f5e9eab85b9cc46f16fada2296c1fe476f9c2a2f85632c347f3d19c2f3",
+    "carr-library/scripts/evaluate_retrieval_cascade.py": "5751e08ba53845b43cd403dfed072f32b7c3ab545f3683aa418884ff12e1527e"
+  },
+  "fixture": {
+    "path": "carr-library/tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json",
+    "sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+    "scope": "Existing24-query development input only; no fixture text or labels copied into this review"
+  },
+  "checks": [
+    {
+      "topic": "Actual MiniLM cosine observation",
+      "decision": "PASS_SOURCE_REVIEW",
+      "symbols": [
+        "ObservedMath.fsum",
+        "DevelopmentCollector.rank",
+        "OfflineSemanticRanker.rank",
+        "_unit"
+      ],
+      "evidence": "Only semantic.math is replaced by a delegate. It calls and returns original math.fsum without rounding, recomputation or transformed values. The pinned original module has one fsum call site per candidate; _unit uses delegated math.hypot/isfinite. Exactly one recorded score per original candidate is required."
+    },
+    {
+      "topic": "Original .25 eligibility and order",
+      "decision": "PASS_SOURCE_REVIEW",
+      "symbols": [
+        "DevelopmentCollector.rank"
+      ],
+      "evidence": "Calls saved original MINILM_CLASS.rank on the exact candidate tuple. Before BGE, reconstructs all cosine>=.25 keys using descending actual score and original key tie-break and requires exact equality. minimum_similarity must be .25 and minimum_prominence absent. No .40 query floor or .30 concept prefilter exists in the pinned original ranker path."
+    },
+    {
+      "topic": "Exact query/source binding",
+      "decision": "PASS_EXECUTED_COLLECTOR_SOURCE_REVIEW",
+      "symbols": [
+        "search_snapshot",
+        "search_windowed",
+        "DevelopmentCollector.rank",
+        "features"
+      ],
+      "evidence": "The ordinary source-verifying evaluator imports exact source bytes and deterministic edition identities, validates raw source hashes/current scope, and supplies exact window slices. Collector passes unchanged query and source[key] to BGE and records query hash, window key, exact source-text hash, actual cosine and logit. Features checks query identity, edition scope, unique keys, window format, order/count and all frozen execution identities."
+    },
+    {
+      "topic": "Complete BGE query maxima",
+      "decision": "PASS_SOURCE_REVIEW",
+      "symbols": [
+        "DevelopmentCollector.rank",
+        "features"
+      ],
+      "evidence": "Loops every original eligible key without early exit, verifies full pair token coverage, requests batch_size=1, and requires exactly one finite nonboolean score. All pairs remain in original MiniLM order. features requires exact one-to-one pair coverage and computes max over the complete pair list. No BGE threshold or filtered per-pair subset is used during collection."
+    },
+    {
+      "topic": "Frozen exhaustive selector",
+      "decision": "PASS_SOURCE_REVIEW",
+      "symbols": [
+        "select",
+        "admits",
+        "validate_rows"
+      ],
+      "evidence": "Cartesian product of every distinct finite observed BGE query maximum plus disabled, and only .45/.50/.55/.60/.65 plus disabled. Rule is eligible_nonempty AND ((B>=t) OR (M>=u)); equality admitted, null disables a channel. Exactly24 unique queries,8 and4 positives per UK/EN/SK; every positive must remain admitted overall and per language. Minimize negative count, then highest MiniLM floor, then highest BGE floor; disabled sorts highest. Internal infinity is never serialized."
+    },
+    {
+      "topic": "Calibration input isolation",
+      "decision": "PASS_SOURCE_REVIEW",
+      "symbols": [
+        "fixed_fixture",
+        "collect",
+        "main"
+      ],
+      "evidence": "Both CLI commands reject any bytes outside the exact original24-query calibration SHA before model/version access. Only the development fixture enters workflow score/select. No historical qualification, prospective/untouched cohort or80-pair BGE input is executed. Labels/language stay outside native model query/source arguments."
+    },
+    {
+      "topic": "Baseline retention and false-admission interpretation",
+      "decision": "PASS_SOURCE_REVIEW",
+      "symbols": [
+        "features"
+      ],
+      "evidence": "The unchanged original evaluator supplies both thematic and semantic baseline. Every positive requires recall1 and MRR1. Every negative must have no ordinary thematic results, otherwise selection fails instead of treating gate rejection as removal of lexical false positives. Accepted queries retain the entire original list, so no selected window/rank/source is selectively filtered."
+    },
+    {
+      "topic": "Workflow and receipt boundary",
+      "decision": "PASS_SOURCE_REVIEW",
+      "symbols": [
+        "source_identity",
+        "collect",
+        "main",
+        ".github/workflows/res11-query-cascade-diagnostic.yml"
+      ],
+      "evidence": "Four-file diagnostic-only change. Exact checkout/source hashes, pinned bundles/versions, before/after model verification, process-scoped native outbound rules and owned cleanup remain enforced. Score once, write complete scores before post-collection audit, select without inference, hash-bind selection to score bytes, and replay deterministically. qualification remains NOT_DECIDED; independent_cohort NOT_RUN; production_activation false."
+    }
+  ],
+  "actual_execution_review": "NOT_REVIEWED_BY_THIS_TASK",
+  "selected_pair": null,
+  "required_before_freezing_selected_pair": [
+    "Read the first complete primary actual score/selection artifacts from this exact source and verify source/protocol/model/runtime/firewall/cleanup identities.",
+    "Recompute selection without inference from all24 original rows and full eligible pair lists; keep every candidate/count and unrounded score.",
+    "Freeze the selected numeric pair and production implementation before any final quality/untouched qualification. Keep all previous FAIL results and final acceptance limits unchanged."
+  ],
+  "limits": [
+    "A selected development pair is not D12-B or wholePlan6 acceptance.",
+    "This change does not activate BGE in production or alter the approved MiniLM policy.",
+    "features() validates source-hash/key structure but does not independently reconstruct every window-text hash from the fixture. Exact source binding relies on the preserved executed collector/production verifier and authenticated primary artifact, not an arbitrary standalone feature JSON.",
+    "No new implementation, test suite, CI or native/model inference was run by this review.",
+    "No historical/prospective/untouched quality inputs or outputs were read for threshold selection."
+  ]
+}

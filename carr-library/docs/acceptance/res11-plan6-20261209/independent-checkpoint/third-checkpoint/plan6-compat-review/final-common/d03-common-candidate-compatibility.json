@@ -1,0 +1,490 @@
+{
+  "schema": "plan6-d03-common-candidate-compatibility/1",
+  "reviewer": "/root/integration_audit",
+  "delegated_primary_reader": "/root/integration_audit/piper_final_compat",
+  "recorded_at_utc": "2026-12-09T15:01:06.449378+00:00",
+  "decision": "SCOPED_D03_FUNCTIONAL_CARRY_SUPPORTED_BY_NEWER_ACTUAL_EPISODE",
+  "tested_source": "96d45c6e75b0c1b06911ab2b99a919b89a757e1d",
+  "target_receiver": "20806286ced6fd29c33dee02f41f9e323917f06d",
+  "previous_compatible_source": "03de044bc54a322474a51effc408603d089c7d8c",
+  "run_id": 48310267248,
+  "actual_job_id": 148325250014,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48310267248",
+  "primary_source_authority": "Checkout ref and EXPECTED_SOURCE96d45c6e in the primary execution log. Artifact label fe1bf0 is not the executed source.",
+  "historical_receipt": {
+    "path": "/workspace/scratch/1bc30265d702/plan6-compat-review/d03-piper-compatibility.json",
+    "bytes": 46100,
+    "sha256": "640b1b83b8c17555c4b5c3a7b81bc20215c78a7c550eb9a09570990c7971e2ab"
+  },
+  "material_change": {
+    "path": "carr-library/src/carr_library/audio/production.py",
+    "prior_blob": "27341cfa7d97989cdc44fa68b8bfea1851500713",
+    "tested_blob": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+    "target_blob": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+    "changed_function_asts": [
+      "_inspect_verified_output",
+      "_lease_content_query",
+      "_lease_content_query.stopped",
+      "_publish_verified_output",
+      "_publish_verified_output.publication_guard",
+      "_read_json",
+      "_render_locked",
+      "_render_locked.verify_assets",
+      "_verified_output",
+      "_verify_output_snapshots",
+      "_verify_render_assets",
+      "_verify_render_assets.recheck",
+      "render_project"
+    ],
+    "assessment": "Completed-output/replay/resume/final-publication content snapshots and bounded rehash checks changed after03de. Old unchanged-production receipt alone was insufficient; the newer actual full episode exercises this exact new production blob."
+  },
+  "exact_module_identities": [
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "tested_blob": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+      "target_blob": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "tested_blob": "1d60af5e4356ea07b5fa776b935362ea5a528d21",
+      "target_blob": "1d60af5e4356ea07b5fa776b935362ea5a528d21",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/backup.py",
+      "tested_blob": "c3f370d9c75e180e1dd5f9eb33c9c3c7bdf0ac6b",
+      "target_blob": "c3f370d9c75e180e1dd5f9eb33c9c3c7bdf0ac6b",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "tested_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+      "target_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "tested_blob": "221439f27eff8f0f334ed467331630ea1153df31",
+      "target_blob": "221439f27eff8f0f334ed467331630ea1153df31",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/piper_module_worker.py",
+      "tested_blob": "f21ad28624d8fd105d0916b43fbdf44be3b713ed",
+      "target_blob": "f21ad28624d8fd105d0916b43fbdf44be3b713ed",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "tested_blob": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+      "target_blob": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/runtime.py",
+      "tested_blob": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+      "target_blob": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "tested_blob": "14f92c6984b8e8c980f9b29db0d009b09ba50e87",
+      "target_blob": "14f92c6984b8e8c980f9b29db0d009b09ba50e87",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/studio_document.py",
+      "tested_blob": "792a5f7606d44e4550dd84d4be2aa6bacc9bbd4b",
+      "target_blob": "792a5f7606d44e4550dd84d4be2aa6bacc9bbd4b",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/managed.py",
+      "tested_blob": "737c922e9759bb19c192871d5c416683899e38f9",
+      "target_blob": "737c922e9759bb19c192871d5c416683899e38f9",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration_text.py",
+      "tested_blob": "78318e3ab5bb2c8eac730fd524b9eaa460ec4c34",
+      "target_blob": "78318e3ab5bb2c8eac730fd524b9eaa460ec4c34",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/operations",
+      "tested_blob": "2e9ed0ed867c296160129a99aa87bcadf08643fa",
+      "target_blob": "2e9ed0ed867c296160129a99aa87bcadf08643fa",
+      "identical": true
+    },
+    {
+      "path": "carr-library/scripts/prepare_piper_studio_runtime.py",
+      "tested_blob": "f1bb1c27c77ad9a74883d77462a43b6fda9d60c1",
+      "target_blob": "f1bb1c27c77ad9a74883d77462a43b6fda9d60c1",
+      "identical": true
+    },
+    {
+      "path": "carr-library/scripts/qualify_piper_studio.py",
+      "tested_blob": "0da02a58a39276a8f4f8c388b79c23cee009c8f0",
+      "target_blob": "0da02a58a39276a8f4f8c388b79c23cee009c8f0",
+      "identical": true
+    },
+    {
+      "path": "carr-library/scripts/res03_import_probe.py",
+      "tested_blob": "89be2d37cf26da546a13938c1ff866ef2e08de59",
+      "target_blob": "89be2d37cf26da546a13938c1ff866ef2e08de59",
+      "identical": true
+    },
+    {
+      "path": "carr-library/scripts/res03_clone_inputs.py",
+      "tested_blob": "8086db6b282dab8b148214aa730cb21bac1c2aef",
+      "target_blob": "8086db6b282dab8b148214aa730cb21bac1c2aef",
+      "identical": true
+    },
+    {
+      "path": "carr-library/scripts/res03_mp3_receipt.py",
+      "tested_blob": "1a1682ffc6f4031c738a3f08c6d27849ef1add40",
+      "target_blob": "1a1682ffc6f4031c738a3f08c6d27849ef1add40",
+      "identical": true
+    },
+    {
+      "path": "carr-library/scripts/res03_stem_receipt.py",
+      "tested_blob": "f0c40c348c64f12bb296df9cebca5582c0ac44d3",
+      "target_blob": "f0c40c348c64f12bb296df9cebca5582c0ac44d3",
+      "identical": true
+    },
+    {
+      "path": "carr-library/docs/reference/kx47/studio-fixture/verify_selective_render.py",
+      "tested_blob": "bcdfa48f3569c61f648a1190e75231cec34c0ec1",
+      "target_blob": "bcdfa48f3569c61f648a1190e75231cec34c0ec1",
+      "identical": true
+    },
+    {
+      "path": "carr-library/pyproject.toml",
+      "tested_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "target_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "identical": true
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "tested_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "target_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "identical": true
+    },
+    {
+      "path": "carr-library/packaging/windows-sync-test-cp311.lock",
+      "tested_blob": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a",
+      "target_blob": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "tested_blob": "a7280f8b0975c99d7ed6e8beccdda5451c187f65",
+      "target_blob": "a7280f8b0975c99d7ed6e8beccdda5451c187f65",
+      "identical": true
+    }
+  ],
+  "exact_ast_identities": [
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "object": "StudioController",
+      "ast_sha256": "be814a57f8eb0328145d4e91f8e2d675a46715ec290efdda36c3700229a07d56",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "object": "AudioStudioDialog.import_text",
+      "ast_sha256": "6c9d242f024a085d97e58301cce50d04881bf45e1b777e4298da33faa8ff104c",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "object": "EngineProfileStore.register",
+      "ast_sha256": "e09851e1d98dd59121f6fe523405339b04226d651a1f322dfcff3269526f9fdd",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "object": "_ProfileSpeechEngine",
+      "ast_sha256": "a446418069373c3eddc72f5633fb2d9ec5b5eba187883ac1c14c8033c85ca486",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "object": "configured_voice_registry",
+      "ast_sha256": "1126002faff910b935650f02ccb09ca278379def7c34478c345784f2c25a0a92",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "object": "_managed_reference_registry",
+      "ast_sha256": "f1bb891930a3f0c5b8ea0f8f5508e304b7260690153aa142158b269fde4abb26",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/playback_controls.py",
+      "object": "PlaybackWorkspace",
+      "ast_sha256": "316aaf518bcb7179ae6d6dd0e626a006f66e7ca44258b3bab19b91ba1b62192d",
+      "identical": true
+    }
+  ],
+  "actual_phase_receipts": [
+    {
+      "name": "real_public_clip_and_alternate_takes",
+      "result": {
+        "calls": 3,
+        "asset_sha256": {
+          "reaction.wav": "8b87b4e692b836d4e796f11d003d535436326ad9b923086ae0faa03f17d2bae5",
+          "take-a.wav": "a8a7def913634b43b0f6b4edea18e4d573dab875a167372de2c8980e59368738",
+          "take-b.wav": "5ff214b3b141020d5b25185c1e82ef9be14e36e05caaae4ce43dab1a266e011b"
+        }
+      }
+    },
+    {
+      "name": "existing_file_import_handler",
+      "result": {
+        "cases": [
+          {
+            "case": "utf-8",
+            "status": "PASS",
+            "bytes_sha256": "0497547f00559f4b371ae83537602f095a1999bf97844a6b064b9d9b0e5730eb"
+          },
+          {
+            "case": "utf-8-edit-save-reopen-protect",
+            "status": "PASS"
+          },
+          {
+            "case": "utf-8-sig",
+            "status": "PASS",
+            "bytes_sha256": "4158fb3eb3d51ef660c21f1eaffcea8f889207b35f5a31d03ad2298528cf390d"
+          },
+          {
+            "case": "utf-8-sig-edit-save-reopen-protect",
+            "status": "PASS"
+          },
+          {
+            "case": "utf-16-le",
+            "status": "PASS",
+            "bytes_sha256": "51fc1fb4c83ba23f25eacb42bc26a0e3094bd729c5da7737d9ab89ebbeedeb4b"
+          },
+          {
+            "case": "utf-16-le-edit-save-reopen-protect",
+            "status": "PASS"
+          },
+          {
+            "case": "utf-16-be",
+            "status": "PASS",
+            "bytes_sha256": "4ea26782462b6d4d4358615bc368cd4ac82b8cd4944f79fce731e5f87c224c1b"
+          },
+          {
+            "case": "utf-16-be-edit-save-reopen-protect",
+            "status": "PASS"
+          },
+          {
+            "case": "utf-32-le",
+            "status": "PASS",
+            "bytes_sha256": "3d7a7dc59213903350e6d3167c75e92121b8a61a70532bc27d05268ea7f395eb"
+          },
+          {
+            "case": "utf-32-le-edit-save-reopen-protect",
+            "status": "PASS"
+          },
+          {
+            "case": "utf-32-be",
+            "status": "PASS",
+            "bytes_sha256": "991bed1252b2ec4a3b55a644ab00f28092a5fc841f44494f257f49f3d0a79e28"
+          },
+          {
+            "case": "utf-32-be-edit-save-reopen-protect",
+            "status": "PASS"
+          },
+          {
+            "case": "busy",
+            "status": "PASS"
+          },
+          {
+            "case": "unsaved-refused",
+            "status": "PASS"
+          },
+          {
+            "case": "file-selection-cancelled",
+            "status": "PASS"
+          },
+          {
+            "case": "playback-stop-refused",
+            "status": "PASS"
+          },
+          {
+            "case": "invalid-encoding",
+            "status": "PASS"
+          },
+          {
+            "case": "invalid-utf32",
+            "status": "PASS"
+          },
+          {
+            "case": "embedded-nul-utf32",
+            "status": "PASS"
+          },
+          {
+            "case": "missing-file",
+            "status": "PASS"
+          },
+          {
+            "case": "loading-budget",
+            "status": "PASS"
+          },
+          {
+            "case": "actual-episode-file-import",
+            "status": "PASS"
+          }
+        ],
+        "native_dialog": "NOT_RUN",
+        "native_keyboard": "NOT_RUN",
+        "NVDA": "NOT_RUN"
+      }
+    },
+    {
+      "name": "actual_qwen_selected_source_manual_parity",
+      "result": {}
+    },
+    {
+      "name": "original_and_stress_copy_save_reopen",
+      "result": {
+        "original_sha256": "61dfb14a921c67a266af9a5a76ce9675b5b8d74638a0f0c700c696c7bc0b135b",
+        "lines": 48
+      }
+    },
+    {
+      "name": "actual_speech_cancel_after_two_chapters",
+      "result": {
+        "synthesis_calls": 12
+      }
+    },
+    {
+      "name": "resume_real_episode",
+      "result": {
+        "new_synthesis_calls": 36,
+        "avoided_calls": 12,
+        "frames": 5711199,
+        "seconds": 237.966625
+      }
+    },
+    {
+      "name": "one_text_edit",
+      "result": {
+        "new_synthesis_calls": 1,
+        "unchanged_lines": 47
+      }
+    },
+    {
+      "name": "select_and_replace_real_take",
+      "result": {
+        "new_synthesis_calls": 0,
+        "unchanged_lines": 47
+      }
+    },
+    {
+      "name": "exact_replay_and_dialogue_excerpt",
+      "result": {
+        "new_synthesis_calls": 0,
+        "excerpt_frames": 90504
+      }
+    },
+    {
+      "name": "director_proposal_and_manual_original_unchanged_after_restore",
+      "result": {}
+    },
+    {
+      "name": "independent_restore_without_resynthesis",
+      "result": {
+        "new_synthesis_calls": 0,
+        "files": 531,
+        "bytes": 973614661
+      }
+    }
+  ],
+  "actual_primary_log": {
+    "path": "/workspace/scratch/1bc30265d702/plan6-compat-review/final-common/d03-96-full-episode-job-148325250014.log",
+    "bytes": 170011,
+    "sha256": "02958e8acfce9220b4f81de22d50282d5bb419f4688d66c15a462ae3f022deae"
+  },
+  "newer_windows_and_linux_content_guards": [
+    {
+      "platform": "windows",
+      "job_id": 148325252287,
+      "run_id": 48310267492,
+      "selected_suites": [
+        {
+          "suite": "tests/audio/test_res03_snapshot_content_authority.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/audio/test_res03_retained_asset_review.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "primary": {
+        "path": "/workspace/scratch/1bc30265d702/plan6-compat-review/final-common/d03-96-source-windows-job-148325252287.log",
+        "bytes": 289226,
+        "sha256": "dc9908e21bd9a497c68147e810624100fb7a74f68e6db51d43f33633fc792732"
+      },
+      "overall_run": "FAIL_PRESERVED; not promoted to whole-source PASS"
+    },
+    {
+      "platform": "linux",
+      "job_id": 148325251468,
+      "run_id": 48310267492,
+      "selected_suites": [
+        {
+          "suite": "tests/audio/test_res03_snapshot_content_authority.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/audio/test_res03_retained_asset_review.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "primary": {
+        "path": "/workspace/scratch/1bc30265d702/plan6-compat-review/final-common/d03-96-source-linux-job-148325251468.log",
+        "bytes": 285027,
+        "sha256": "28a1c2eba6903633bfd67137937743e2d718ea961f31d79dffe8944812020c1d"
+      },
+      "overall_run": "FAIL_PRESERVED; not promoted to whole-source PASS"
+    }
+  ],
+  "original_artifact_metadata": {
+    "artifact_id": 16290670245,
+    "name": "res06-full-directed-episode-fe1bf0ab8a24f0fbf0f040ef2b80d54f2530b325",
+    "size_in_bytes": 40925095,
+    "github_digest": "sha256:3bd62a501549e591882eee85bee247a62d873c12ca544559d60eb38998c9a2b3",
+    "downloaded_here": false,
+    "primary_log_and_metadata_preserved": true
+  },
+  "metadata_file": {
+    "path": "/workspace/scratch/1bc30265d702/plan6-compat-review/final-common/d03-96-primary-metadata.json",
+    "bytes": 3516,
+    "sha256": "b4f426249fbc284b6aea6ec02f4c98cffa741f08e938ed36da54f4a8f7f584ed"
+  },
+  "decision_detail": "No new Piper synthesis is required for the scoped48-line functional episode. Historical Windows execution remains historical; the newer Linux full episode plus exact core/Piper/inputs and both-OS33content-guard cases cover the material production delta.",
+  "not_claimed": [
+    "A new Windows full-episode execution on208",
+    "New latency/RSS on208",
+    "Physical keyboard or NVDA from this job",
+    "Source run48310267492 overallPASS",
+    "Grounded-answer or semantic-admission acceptance",
+    "WholePlan6DONE"
+  ],
+  "rerun_rule": "Only a later material change in this exact production/Piper/cache/input/import/backup closure can invalidate this transfer. Unrelated receiver commits do not trigger inference.",
+  "new_model_run": false,
+  "new_ci": false,
+  "git_worktree_mutated": false
+}

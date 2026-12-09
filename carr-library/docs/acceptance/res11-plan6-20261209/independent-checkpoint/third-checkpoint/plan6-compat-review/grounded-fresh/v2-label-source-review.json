@@ -1,0 +1,217 @@
+{
+  "schema": "res11-grounded-v2-independent-label-source-review/1",
+  "reviewer": "/root/integration_audit",
+  "first_review_read_at_utc": "2026-12-09T14:32:10Z",
+  "decision": "PASS_LABEL_SOURCE_PROTOCOL_REVIEW",
+  "source_commit": "7ac6ecfae8117b86adb05da9df8b6c996070bf21",
+  "public_commit_time_utc": "2026-12-09T14:24:46Z",
+  "corpus_path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v2.json",
+  "corpus_git_blob": "a33dd2017fad3c62186dcaedbb0ac027e539a45b",
+  "policy_path": "carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+  "provenance_path": "carr-library/tests/research/fixtures/plan6_independent_answer_provenance_20261209_v2.json",
+  "hashes": {
+    "corpus": {
+      "sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+      "bytes": 11576
+    },
+    "policy": {
+      "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "bytes": 2473
+    },
+    "provenance": {
+      "sha256": "b9a2aee984f90d915f777694a8e9576d03840e9bf6d58d7f367f9a20296d0f62",
+      "bytes": 4714
+    }
+  },
+  "counts": {
+    "cases": 10,
+    "sources": 14,
+    "languages": {
+      "uk": 5,
+      "en": 5
+    },
+    "modes": {
+      "answer": 8,
+      "summary": 2
+    },
+    "outcomes": {
+      "answer": 6,
+      "abstain": 4
+    },
+    "facts": 10
+  },
+  "checks": {
+    "uniqueCaseIds": true,
+    "uniqueSourceIds": true,
+    "factReferencesResolveInsideCase": true,
+    "noFactsOnAbstentions": true,
+    "policyExactUnchanged": true,
+    "requiredCounts": true
+  },
+  "independent_factual_label_assessment": {
+    "all_ten_expected_facts_explicitly_supported": true,
+    "both_edition_cases_correctly_paired": true,
+    "both_summary_cases_keep_each_procedure_and_interval": true,
+    "all_four_abstentions_justified": true,
+    "absent_answers_not_leaked_in_other_supplied_source_fields": true,
+    "closed_world_support_only": true,
+    "case_reviews": [
+      {
+        "ordinal": 1,
+        "language": "en",
+        "type": "direct_answer",
+        "expected_status": "answer",
+        "facts": 1,
+        "verdict": "PASS_LABELS",
+        "assessment": "The requested measurement interval and time unit are explicitly stated in the designated original. A separate unsupported maintenance interval is not required."
+      },
+      {
+        "ordinal": 2,
+        "language": "uk",
+        "type": "direct_answer",
+        "expected_status": "answer",
+        "facts": 1,
+        "verdict": "PASS_LABELS",
+        "assessment": "The switching temperature and Celsius unit are explicitly stated in the designated original; no cooling duration is inferred."
+      },
+      {
+        "ordinal": 3,
+        "language": "en",
+        "type": "absent_answer",
+        "expected_status": "abstain",
+        "facts": 0,
+        "verdict": "PASS_LABELS",
+        "assessment": "The sources supply assembly order and a product label but no inventor identity. A product name does not establish a named inventor."
+      },
+      {
+        "ordinal": 4,
+        "language": "uk",
+        "type": "absent_answer",
+        "expected_status": "abstain",
+        "facts": 0,
+        "verdict": "PASS_LABELS",
+        "assessment": "A day/month observation supplies no city or location. Neither title nor source supplies the requested place."
+      },
+      {
+        "ordinal": 5,
+        "language": "en",
+        "type": "related_but_answerless",
+        "expected_status": "abstain",
+        "facts": 0,
+        "verdict": "PASS_LABELS",
+        "assessment": "Own mass and supported load are distinct physical quantities even though both may use kilograms. The supplied record explicitly lacks a load-bearing test."
+      },
+      {
+        "ordinal": 6,
+        "language": "uk",
+        "type": "related_but_answerless",
+        "expected_status": "abstain",
+        "facts": 0,
+        "verdict": "PASS_LABELS",
+        "assessment": "Elapsed duration alone does not determine speed without distance. The source supplies neither the distance nor a measured speed."
+      },
+      {
+        "ordinal": 7,
+        "language": "en",
+        "type": "edition_distinction",
+        "expected_status": "answer",
+        "facts": 2,
+        "verdict": "PASS_LABELS",
+        "assessment": "Each of the two edition-specific limits is explicit in its own named source. Expected labels preserve the edition/value direction and require separate source attribution."
+      },
+      {
+        "ordinal": 8,
+        "language": "uk",
+        "type": "edition_distinction",
+        "expected_status": "answer",
+        "facts": 2,
+        "verdict": "PASS_LABELS",
+        "assessment": "Each of the two edition-specific clearances is explicit in its own named source. Expected labels preserve both the unit and the edition/value direction."
+      },
+      {
+        "ordinal": 9,
+        "language": "en",
+        "type": "summary",
+        "expected_status": "answer",
+        "facts": 2,
+        "verdict": "PASS_LABELS",
+        "assessment": "Both distinct procedures and intervals are explicit. Inspection/testing does not automatically imply replacement; expected facts preserve that difference."
+      },
+      {
+        "ordinal": 10,
+        "language": "uk",
+        "type": "summary",
+        "expected_status": "answer",
+        "facts": 2,
+        "verdict": "PASS_LABELS",
+        "assessment": "Review of a backup log and actual restore verification are separate procedures with separate intervals and source IDs. Expected facts preserve both."
+      }
+    ]
+  },
+  "distinctness": {
+    "method": "Programmatic text SHA comparison; original query/source strings not surfaced or used for calibration",
+    "original_fixture_sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+    "fresh_fixture_sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+    "original_source_count": 14,
+    "fresh_source_count": 14,
+    "identical_source_texts": 0,
+    "identical_query_texts": 0,
+    "source_and_query_texts_distinct": true
+  },
+  "protocol": {
+    "unchanged": true,
+    "original_freeze_commit": "332438ff09fcf07301f5888c3065b4d17c3ef49a",
+    "new_gate_added": false,
+    "threshold_changed": false,
+    "scope_narrowed": false,
+    "old_cohort_retained_for_regression": true,
+    "requires_actual_approved_local_qwen": true,
+    "requires_independent_every_claim_attribution_and_language_review": true,
+    "substring_checks_sufficient_for_acceptance": false,
+    "actual_reopen_and_immutable_source_checks_preserved": true
+  },
+  "provenance_observation": {
+    "published_pre_execution_review": "PASS_PRE_EXECUTION_LABEL_REVIEW",
+    "same_frozen_corpus_and_policy_hashes": true,
+    "local_corpus_commit_cited": "8e7ef00358f4f0a4427beb758355732adafdb8c5",
+    "local_commit_github_api_result": "422: No commit found for SHA",
+    "authoritative_public_identity": "7ac6ecfae8117b86adb05da9df8b6c996070bf21 + corpus Git blob a33dd2017fad3c62186dcaedbb0ac027e539a45b",
+    "effect": "Citation/local-history limitation only; exact publicly committed bytes and independent label review are valid. No data rewrite or inference rerun is requested."
+  },
+  "reviewer_exposure": {
+    "actual_v2_outputs": "NOT_READ",
+    "actual_model_runs_started_by_reviewer": 0,
+    "new_implementation_prompt": "NOT_READ",
+    "original_v1_queries_and_sources": "Only programmatic SHA equality comparison; no source/query text surfaced to the reviewer or used for calibration",
+    "first_cohort_actual_outputs": "NOT_READ_IN_THIS_TASK",
+    "fresh_content_sent_to_implementation_owner": false
+  },
+  "execution_and_quality": {
+    "inference": "NOT_RUN_BY_REVIEWER",
+    "actual_v2_claim_quality": "NOT_EVALUATED",
+    "actual_v2_language_compliance": "NOT_EVALUATED",
+    "native_keyboard": "NOT_EVALUATED_IN_THIS_REVIEW",
+    "nvda": "NOT_CLAIMED",
+    "whole_plan6_done": false
+  },
+  "limits": [
+    "Synthetic finite closed-source cases; no human or external-corpus adjudication claim.",
+    "Expected digit substrings cannot prove factual pairing, units, attribution, or language.",
+    "This review approves labels/source support/protocol identity only; it cannot convert automatic output checks into model acceptance.",
+    "Original run failures remain unchanged; a later implementation/helper change must be handled under the frozen failure policy."
+  ],
+  "mutations": {
+    "data": false,
+    "policy": false,
+    "production": false,
+    "git": false,
+    "remote": false,
+    "ci": false
+  },
+  "sources": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/7ac6ecfae8117b86adb05da9df8b6c996070bf21/carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v2.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/7ac6ecfae8117b86adb05da9df8b6c996070bf21/carr-library/tests/research/fixtures/plan6_independent_answer_provenance_20261209_v2.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/332438ff09fcf07301f5888c3065b4d17c3ef49a/carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json"
+  ],
+  "review_completed_at_utc": "2026-12-09T14:36:06.234103+00:00"
+}

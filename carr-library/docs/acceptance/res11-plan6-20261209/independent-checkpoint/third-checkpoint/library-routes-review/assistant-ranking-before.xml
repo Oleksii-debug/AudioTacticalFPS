@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="21" time="4.747" timestamp="2026-12-09T15:05:53.437914+00:00" hostname="49f529dd4d3c"><testcase classname="tests.assistant.test_library_search_pages" name="test_assistant_reaches_all_501_editions_with_exact_scope_and_durable_pages" time="3.463" /><testcase classname="tests.assistant.test_library_search_pages" name="test_empty_first_page_remains_resumable_after_reopen" time="0.264" /><testcase classname="tests.assistant.test_library_search_pages" name="test_continuation_rejects_changed_authority_or_source_scope[workspace]" time="0.073" /><testcase classname="tests.assistant.test_library_search_pages" name="test_continuation_rejects_changed_authority_or_source_scope[query]" time="0.070" /><testcase classname="tests.assistant.test_library_search_pages" name="test_continuation_rejects_changed_authority_or_source_scope[mode]" time="0.069" /><testcase classname="tests.assistant.test_library_search_pages" name="test_continuation_rejects_changed_authority_or_source_scope[title]" time="0.069" /><testcase classname="tests.assistant.test_library_search_pages" name="test_continuation_rejects_changed_authority_or_source_scope[catalog]" time="0.075" /><testcase classname="tests.assistant.test_library_search_pages" name="test_search_cancellation_publishes_neither_page_nor_new_selections[cancel]" time="0.056" /><testcase classname="tests.assistant.test_library_search_pages" name="test_search_cancellation_publishes_neither_page_nor_new_selections[external_pause]" time="0.051" /><testcase classname="tests.assistant.test_library_search_pages" name="test_genuine_search_deadline_is_not_mislabeled_as_user_cancellation" time="0.040" /><testcase classname="tests.assistant.test_library_search_pages" name="test_historical_completed_search_result_is_retained_without_reexecution" time="0.053" /><testcase classname="tests.assistant.test_library_search_pages" name="test_cursor_is_bounded_structural_metadata_before_approval[none]" time="0.000" /><testcase classname="tests.assistant.test_library_search_pages" name="test_cursor_is_bounded_structural_metadata_before_approval[empty]" time="0.000" /><testcase classname="tests.assistant.test_library_search_pages" name="test_cursor_is_bounded_structural_metadata_before_approval[boolean]" time="0.000" /><testcase classname="tests.assistant.test_library_search_pages" name="test_cursor_is_bounded_structural_metadata_before_approval[integer]" time="0.000" /><testcase classname="tests.assistant.test_library_search_pages" name="test_cursor_is_bounded_structural_metadata_before_approval[mapping]" time="0.000" /><testcase classname="tests.assistant.test_library_search_pages" name="test_cursor_is_bounded_structural_metadata_before_approval[sequence]" time="0.000" /><testcase classname="tests.assistant.test_library_search_pages" name="test_cursor_is_bounded_structural_metadata_before_approval[malformed]" time="0.000" /><testcase classname="tests.assistant.test_library_search_pages" name="test_cursor_is_bounded_structural_metadata_before_approval[oversized]" time="0.000" /><testcase classname="tests.assistant.test_library_search_pages" name="test_ranked_search_reports_local_window_order_without_global_claim[thematic]" time="0.046"><failure message="AssertionError: assert 'Source windo...ersity first.' == 'Source windo... each window.'&#10;  &#10;  Skipping 64 identical leading characters in diff, use -v to show&#10;  - ach window.&#10;  + ach window. Work diversity first.">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-96/test_ranked_search_reports_loc0')
+mode = 'thematic'
+
+    @pytest.mark.parametrize('mode', ['thematic', 'semantic'])
+    def test_ranked_search_reports_local_window_order_without_global_claim(tmp_path, mode):
+        app = LibraryApp(tmp_path / 'library')
+        workspace = app.create_workspace('Selected')
+        seed(app, workspace, 2)
+        _, _, report = run_search(app, workspace, mode=mode, limit=1)
+        assert report.status == 'complete', report.message
+        result, = report.results
+        assert result['next_cursor'] and not result['complete']
+&gt;       assert result['ordering'] == (
+            'Source windows in edition/segment order; relevance is local to each window.')
+E       AssertionError: assert 'Source windo...ersity first.' == 'Source windo... each window.'
+E         
+E         Skipping 64 identical leading characters in diff, use -v to show
+E         - ach window.
+E         + ach window. Work diversity first.
+
+tests/assistant/test_library_search_pages.py:193: AssertionError</failure></testcase><testcase classname="tests.assistant.test_library_search_pages" name="test_ranked_search_reports_local_window_order_without_global_claim[semantic]" time="0.044"><failure message="AssertionError: assert 'Source windo...ersity first.' == 'Source windo... each window.'&#10;  &#10;  Skipping 64 identical leading characters in diff, use -v to show&#10;  - ach window.&#10;  + ach window. Work diversity first.">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-96/test_ranked_search_reports_loc1')
+mode = 'semantic'
+
+    @pytest.mark.parametrize('mode', ['thematic', 'semantic'])
+    def test_ranked_search_reports_local_window_order_without_global_claim(tmp_path, mode):
+        app = LibraryApp(tmp_path / 'library')
+        workspace = app.create_workspace('Selected')
+        seed(app, workspace, 2)
+        _, _, report = run_search(app, workspace, mode=mode, limit=1)
+        assert report.status == 'complete', report.message
+        result, = report.results
+        assert result['next_cursor'] and not result['complete']
+&gt;       assert result['ordering'] == (
+            'Source windows in edition/segment order; relevance is local to each window.')
+E       AssertionError: assert 'Source windo...ersity first.' == 'Source windo... each window.'
+E         
+E         Skipping 64 identical leading characters in diff, use -v to show
+E         - ach window.
+E         + ach window. Work diversity first.
+
+tests/assistant/test_library_search_pages.py:193: AssertionError</failure></testcase></testsuite></testsuites>

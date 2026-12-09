@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "verdict": "COMPOSITION_SOURCE_READY_WITH_EXACT_ASSISTANT_RANKING_RECEIPT",
+  "candidate": "2bff4c2815a1224592a0a5d2622d4481567f04cc",
+  "tree": "2109eb688e97c609e3ea2094bda1848fd4da41fd",
+  "parent": "b97a3fd672d20f512e47d18df178faf6b0e8cbe1",
+  "composed_ancestors": [
+    "928c953ff5dc0547807423381952cc70c276b66d",
+    "a3fe2c1e6be6d34602990112d7851108b3e37a6b"
+  ],
+  "previous_source_review": "handoff928-a3-composition-review.json",
+  "production_tree": "c9af06d305916943fa476907695bf1133b34259d",
+  "production_change": false,
+  "native_probe_change": false,
+  "deadline_change": false,
+  "exact_changed_paths": {
+    ".github/workflows/res15-plan6-query-topic-receiver.yml": {
+      "blob": "1594a7c3aa72690afdbe8605e98871d617f8a26e",
+      "sha256": "bd7b03fd2bc1c0c60338d65c1f10fae3ec89f14233a533d019928d8606adba28",
+      "bytes": 10809
+    },
+    "carr-library/tests/assistant/test_library_search_pages.py": {
+      "blob": "a74a96448c1aa26553b48c98fc610c51d5365d9d",
+      "sha256": "7f282d8a1ef0f7aadc428768587452cfe72e6ccc89f662dca1cf454147cc08c0",
+      "bytes": 8752
+    }
+  },
+  "root_cause": "Two parametrized cases in one fixture retained the old diagnostic before the accepted af69 explicit-ranking suffix.",
+  "expected_ordering": "Source windows in edition/segment order; relevance is local to each window. Work diversity first.",
+  "assertion_kind": "Exact full-string equality retained; all other source bytes and assertions unchanged.",
+  "workflow": {
+    "original_modules": 48,
+    "preserved_original_modules": [
+      "tests/ui/test_res13_query_locale.py",
+      "tests/ui/test_topic_reordering.py",
+      "tests/ui/probe_advanced_query_builder.py",
+      "tests/ui/probe_topic_panel.py",
+      "tests/ui/probe_workspace_shell.py",
+      "tests/search/test_advanced_search.py",
+      "tests/e2e/test_streamed_import_cli.py",
+      "tests/e2e/test_res14_profile_restore.py",
+      "tests/e2e/test_res14_provider_composition.py",
+      "tests/e2e/test_provider_gateway.py",
+      "tests/ui/test_api_connections.py",
+      "tests/ui/test_api_connections_locale.py",
+      "tests/ui/test_native_api_profile_input.py",
+      "tests/e2e/test_semantic_fallback_status.py",
+      "tests/search/test_source_pagination.py",
+      "tests/search/test_federated_pagination.py",
+      "tests/ui/test_search_panel_accessibility.py",
+      "tests/ui/test_federated_search.py",
+      "tests/ui/test_federated_labels.py",
+      "tests/search/test_thematic_semantic_windows.py",
+      "tests/extract/test_docx_ordered.py",
+      "tests/extract/test_docx_hidden_styles.py",
+      "tests/extract/test_docx_dynamic_content.py",
+      "tests/extract/test_docx_omitted_content.py",
+      "tests/extract/test_res10_docx_grid.py",
+      "tests/extract/test_res10_docx_root_coverage.py",
+      "tests/extract/test_res10_docx_cell_revisions.py",
+      "tests/extract/test_res10_docx_text_paths.py",
+      "tests/extract/test_document_formats_text.py",
+      "tests/extract/test_html_text_boundaries.py",
+      "tests/extract/test_res10_docx_control_paths.py",
+      "tests/extract/test_res10_docx_property_revisions.py",
+      "tests/extract/test_res10_docx_structural_data.py",
+      "tests/extract/test_res10_docx_text_leaves.py",
+      "tests/extract/test_res10_html_admission.py",
+      "tests/extract/test_res10_mime_admission.py",
+      "tests/extract/test_res10_named_reference_fidelity.py",
+      "tests/extract/test_res10_text_context.py",
+      "tests/extract/test_res10_docx_cell_shape.py",
+      "tests/extract/test_res10_eml_effective_charset.py",
+      "tests/extract/test_res10_document_locator_uniqueness.py",
+      "tests/extract/test_res10_preview_boundaries.py",
+      "tests/extract/test_res10_direct_parser_deadline.py",
+      "tests/extract/test_document_formats_xml.py",
+      "tests/ingest/test_res10_extended_preflight_matrix.py",
+      "tests/ingest/test_application_atomic_docx_gate.py",
+      "tests/e2e/test_extended_document_workflows.py",
+      "tests/ui/test_desktop_handlers.py"
+    ],
+    "added_complete_module": "tests/assistant/test_library_search_pages.py",
+    "total_modules": 49,
+    "original_workflow_executed_assistant_module": false,
+    "source_seconds": 600,
+    "native_step_seconds": 480,
+    "scenario_seconds": 25,
+    "owned_child_seconds": 40,
+    "all_native_selectors_and_artifact_retention_unchanged": true
+  },
+  "independent_local_source": [
+    {
+      "path": "assistant-ranking-before.xml",
+      "sha256": "4f9ea45996c6a44b8ad821d3378756f230e16b6ba5a050c580218e4d913a4af8",
+      "passed": 19,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 4.75,
+      "failed_cases": [
+        "test_ranked_search_reports_local_window_order_without_global_claim[thematic]",
+        "test_ranked_search_reports_local_window_order_without_global_claim[semantic]"
+      ]
+    },
+    {
+      "path": "assistant-ranking-after.xml",
+      "sha256": "1fcad434c29a26cb8c3c0ae0a1576d60bbff68d00c6a95bedec27e20a3506d15",
+      "passed": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 5.34,
+      "failed_cases": []
+    }
+  ],
+  "validation": {
+    "complete_module_after": "21 PASS",
+    "strict_phase_gate": "PASS",
+    "independent_junit_gate": "PASS"
+  },
+  "actual_native": "No additional run; owner928 run48331101456 is separate and pending at this source review.",
+  "actions": {
+    "push": false,
+    "ref_update": false,
+    "ci_dispatch": false,
+    "whole_plan6_done": false
+  }
+}

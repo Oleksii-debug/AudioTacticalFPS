@@ -1,0 +1,425 @@
+{
+  "schema": "res11-independent-joint-calibration-review/1",
+  "reviewed_at_utc": "2026-12-09T15:21:50.217390+00:00",
+  "reviewer": "independent integration audit; read-only source and primary-artifact review",
+  "verdict": "ACCEPTED_FIRST_DEVELOPMENT_CALIBRATION_ONLY",
+  "scope": "First complete 24-query development calibration and deterministic selection; no claim of quality qualification, ordinary application execution, or production adoption.",
+  "source": {
+    "commit": "f02e23c8958d6eddcda833c671252ad091bc14e2",
+    "parent": "8acfb8beadc6b282b1bffbea987479d95619915f",
+    "tree": "ac9c6b3072ca2591e3cbc09b27ab8b0991b17467",
+    "branch": "res11/semantic-admission-20261209",
+    "workflow": ".github/workflows/res11-query-cascade-diagnostic.yml",
+    "sha256": {
+      "packaging/windows-semantic-cp311.lock": "85d04bb4ae6ffbb7f34e2fc0ae9c96467a11ed78a07c9a2cd9a9797903e680d7",
+      "protocol": "12d032dd9446db9b277425b778d716ce2035ae3db4ed8f52f5c894ffb58b0b40",
+      "scripts/calibrate_joint_query_admission.py": "0f7de285575900657601b0fb8b45833d7d8cdcb428ad621c5f144040a99ee7eb",
+      "scripts/evaluate_retrieval.py": "8efea9f5e9eab85b9cc46f16fada2296c1fe476f9c2a2f85632c347f3d19c2f3",
+      "scripts/evaluate_retrieval_cascade.py": "5751e08ba53845b43cd403dfed072f32b7c3ab545f3683aa418884ff12e1527e",
+      "scripts/verify_retrieval_receipt.py": "1e728a2a939454fec71b89e472e88b72d3cd886b86aac466a1a2af11f145a8b3",
+      "src/carr_library/semantic.py": "10e42f2f2a41e7365d0109f830a130225178b4b6fae60b7fdeb51200f1c6967a"
+    },
+    "source_byte_bindings": "ALL_MATCH_EXACT_COMMIT"
+  },
+  "primary": {
+    "run_id": 48329388292,
+    "run_attempt": 1,
+    "job_id": 148393316739,
+    "conclusion": "success",
+    "created_at": "2026-12-09T14:53:23Z",
+    "completed_at": "2026-12-09T14:55:28Z",
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48329388292",
+    "artifact_id": 16297832912,
+    "archive": "joint-f02-first-48329388292.zip",
+    "archive_bytes": 33124,
+    "archive_sha256": "f8e7c83334879c8fc6fcfa01db0ee28a8b4c2c3bbf127e52d5e0a5d5682cbe21",
+    "github_digest_match": true,
+    "original_files": [
+      {
+        "path": "dependencies.json",
+        "bytes": 2636,
+        "sha256": "db21f5b19a09607e31fb14f1892ef1284b08f15f591ef5e7cab7c79072ae68bb"
+      },
+      {
+        "path": "evaluation-run-receipt.json",
+        "bytes": 473,
+        "sha256": "0454ac08e385c9bac0f1a842238c21070a73b10b7f312bd587acf67f4064c370"
+      },
+      {
+        "path": "firewall-after.json",
+        "bytes": 442,
+        "sha256": "cb108bc9659d5ad532b9d1a3a0da9b5d7e06f153d0b1994060105887fd3b0444"
+      },
+      {
+        "path": "firewall-before.json",
+        "bytes": 442,
+        "sha256": "cc9215f9a0ca2fd94b08b63fd7c51e204ac6bb0cdcf8abd9be9ff1265f7e69ce"
+      },
+      {
+        "path": "firewall-cleanup.json",
+        "bytes": 26,
+        "sha256": "7c1f8ac39d2a23ac445d861b29a255a29096df7649cf5e2dcc37384e2badf5dd"
+      },
+      {
+        "path": "firewall-owned.json",
+        "bytes": 135,
+        "sha256": "567027992dd0789a346b9e1d440ee9926a77a1326612ae30c2967bf93de69edd"
+      },
+      {
+        "path": "firewall-profiles-before.json",
+        "bytes": 162,
+        "sha256": "419851b69d8da41829d3efa4068062b4cb37a4686933b52d386d9735b849ea8e"
+      },
+      {
+        "path": "firewall-programs.json",
+        "bytes": 139,
+        "sha256": "a7a974673b377e786adc6150ecd180dc9cf8aaf66a56bbd608ff08df88a0154d"
+      },
+      {
+        "path": "joint-calibration-collection.json",
+        "bytes": 297,
+        "sha256": "1cc93ab57750b0b65d3c046c7981d5a20299eeb01f3c9de7a7ceab0c93263838"
+      },
+      {
+        "path": "joint-calibration-protocol.md",
+        "bytes": 5566,
+        "sha256": "12d032dd9446db9b277425b778d716ce2035ae3db4ed8f52f5c894ffb58b0b40"
+      },
+      {
+        "path": "joint-calibration-scores.json",
+        "bytes": 185721,
+        "sha256": "4dfdf9824144d69ca3b93e8f19428e79a3b6374ca57db2d4e0e2614e8aee9b43"
+      },
+      {
+        "path": "joint-calibration-selection-log.json",
+        "bytes": 766,
+        "sha256": "067bc8569d1e3cf3a00c7dcea7096a74cb0fc6ae88596141d97015dd04a1b6c6"
+      },
+      {
+        "path": "joint-calibration-selection.json",
+        "bytes": 65293,
+        "sha256": "b32dacd506c31fa338d31a1a0258b24552ed12463c2faed25c42fb1be59f5ef0"
+      },
+      {
+        "path": "joint-calibration-stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "model-acquisition.json",
+        "bytes": 3655,
+        "sha256": "454c4911f3ad5fc116a432301070ae38e680e147ab91700808aa89024ee68a31"
+      },
+      {
+        "path": "model-local-verification.txt",
+        "bytes": 76,
+        "sha256": "bb7bcedf8d331fe8fd19d1096e53426e31b306a9864c98843fc7b90b9977f476"
+      },
+      {
+        "path": "report-identity-audit.json",
+        "bytes": 818,
+        "sha256": "e8b9f6ad9b6f6bb14cc9fc5e426b111535af34c6a3f084439433d36349083fc3"
+      },
+      {
+        "path": "source-path.txt",
+        "bytes": 50,
+        "sha256": "15e98d88960ef48a1c3c528032585a0edcbccc2a68ed1ef0a67df66bcd5d2482"
+      },
+      {
+        "path": "strict-source.txt",
+        "bytes": 40864,
+        "sha256": "6c9e2f5b37578cf0e61b504f2cdac1730719ef71ef75dccf822dbe9cf8d84eeb"
+      },
+      {
+        "path": "tested-commit.txt",
+        "bytes": 42,
+        "sha256": "e2ab81ffd79ec4a05aebb09d10ada3d148fb46103f80688d6b2b776812fc8576"
+      }
+    ]
+  },
+  "development_fixture": {
+    "path": "tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json",
+    "sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+    "documents": 16,
+    "queries": 24,
+    "languages": [
+      "uk",
+      "en",
+      "sk"
+    ],
+    "per_language_queries": 8,
+    "per_language_positives": 4,
+    "per_language_negatives": 4,
+    "other_or_untouched_corpus_read": false
+  },
+  "profile": {
+    "batch_size": 1,
+    "bge_candidates": "distinct observed finite query maxima plus disabled",
+    "collection": "all eligible pairs exactly once; no early stop",
+    "decision": "eligible_nonempty AND (max eligible BGE >= t OR max eligible MiniLM >= u)",
+    "disabled_channel": null,
+    "id": "minilm-bge-whole-query-or-calibration-v1",
+    "maximum_pair_tokens": 512,
+    "minilm_fallback_candidates": [
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      null
+    ],
+    "minimum_positive_retention": 1.0,
+    "minimum_similarity": 0.25,
+    "objective": "minimum negative query count; highest u; highest t; disabled sorts highest",
+    "production_activation": false,
+    "provider": "CPUExecutionProvider",
+    "ranking": "preserve the complete original MiniLM .25 order",
+    "retention_scope": [
+      "overall",
+      "uk",
+      "en",
+      "sk"
+    ],
+    "threads": 2
+  },
+  "selected": {
+    "bge_floor": -5.68773078918457,
+    "minilm_floor": null,
+    "feasible": true,
+    "counts": {
+      "overall": {
+        "positives": 12,
+        "retained_positives": 12,
+        "negatives": 12,
+        "admitted_negatives": 1
+      },
+      "uk": {
+        "positives": 4,
+        "retained_positives": 4,
+        "negatives": 4,
+        "admitted_negatives": 1
+      },
+      "en": {
+        "positives": 4,
+        "retained_positives": 4,
+        "negatives": 4,
+        "admitted_negatives": 0
+      },
+      "sk": {
+        "positives": 4,
+        "retained_positives": 4,
+        "negatives": 4,
+        "admitted_negatives": 0
+      }
+    }
+  },
+  "deterministic_review": {
+    "committed_features_and_selector": "EXACT_MATCH",
+    "separate_exhaustive_arithmetic": "EXACT_MATCH_ALL_138_GRID_CELLS",
+    "grid_cells": 138,
+    "feasible_cells": 60,
+    "all_positive_queries_retained": true,
+    "per_language_positive_retention": {
+      "uk": "4/4",
+      "en": "4/4",
+      "sk": "4/4"
+    },
+    "selected_negative_admissions": {
+      "overall": "1/12",
+      "uk": "1/4",
+      "en": "0/4",
+      "sk": "0/4"
+    },
+    "tie_break": "minimum admitted negatives; highest MiniLM fallback; highest BGE floor; disabled channel sorts highest",
+    "original_floor": 0.25,
+    "original_order": "complete original MiniLM ordering; no .30/.40 prefilter, re-ranking, clipping, rounded comparison or score substitution"
+  },
+  "independent_source_binding": {
+    "query_text_hashes": "24/24 MATCH frozen fixture",
+    "minilm_observations": 384,
+    "fixture_documents_per_query": "16/16 unique immutable fixture editions",
+    "full_source_text_sha256_matches": 384,
+    "window_v1_locators_reconstructed": 384,
+    "window_locator_mismatches": [],
+    "distinct_windows": 16,
+    "workspace_count": 1,
+    "revision_consistency": "one stable revision per edition across all rows",
+    "window_formula": "window-v1:sha256(repr((workspace, sha256(UTF8(\"res11-gold-edition\\0\"+fixture_doc_id))[:32], observed_revision, str(import_ordinal), sha256(exact_source_UTF8), 0, len(exact_source_text))))",
+    "eligible_bge_pairs": 95,
+    "bge_pair_coverage": "Every original .25 eligible pair exactly once, same order, finite score, no early stop; all complete maxima independently recomputed",
+    "binding_scope_limit": "Locator reconstruction is proved for this 16-document full-window fixture; no claim of general arbitrary-window reconstruction by the committed verifier."
+  },
+  "models": {
+    "minilm": {
+      "hashes": {
+        ".gitattributes": "f7dedb2d755f02ca56e95bd4eaa8bc5588742f97d8537dc5294aa995bade538f",
+        "README.md": "c96c17d91a9e83ec840da5a517277f5164315bd765e21da4216a568008c4f74e",
+        "config.json": "c8ec081fdad2df991bf5abbf18418fec7a5cdaa421f60ffb060a30040b8c376f",
+        "model_optimized.onnx": "634d0f66c29dc934c8fa72b8a4fe91dd4d420a22f1d82a241058d4316e659a99",
+        "ort_config.json": "99881c45e073696289224931dd48694398bc6bcd1fe7cb7018bca1e0cc00e1fc",
+        "special_tokens_map.json": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+        "tokenizer.json": "fa685fc160bbdbab64058d4fc91b60e62d207e8dc60b9af5c002c5ab946ded00",
+        "tokenizer_config.json": "0666eebf692422757e1dddf3c9fb1ded73ba3dc726c5828671fc89e45bf3609f",
+        "unigram.json": "da145b5e7700ae40f16691ec32a0b1fdc1ee3298db22a31ea55f57a966c4a65d"
+      },
+      "license": "Apache-2.0",
+      "repo": "Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+      "revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0"
+    },
+    "minilm_model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+    "bge": {
+      "base_model_card_sha256": "c887aa6dd2598f908bf0582ca7068cc816585c7a1b6a07df305b631ede0cb174",
+      "base_repo": "BAAI/bge-reranker-v2-m3",
+      "base_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "hashes": {
+        "README.md": "8540f1da639aec1141c936552f63b6860ba8a30fb99f27878ef80d46ed07e81e",
+        "config.json": "122e922dcfed6503c8721e6fe1daf090340c3d95ca7f3aa3a72730b321a51cfd",
+        "onnx/model_int8.onnx": "912fc1215c2dbff6499700534bd8d31253af01573861abbfc43afd1fab6cce5d",
+        "special_tokens_map.json": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+        "tokenizer.json": "8bf8afbfd11306bd872018c53bfdf2e160a56f8edbcf49933324404791c148d3",
+        "tokenizer_config.json": "b87c8703482b0300d3da30e201519aa641f6a450f5eb5bf1e624afbf70c74d80"
+      },
+      "license_declaration": "Apache-2.0",
+      "model": "BAAI/bge-reranker-v2-m3-int8",
+      "repo": "onnx-community/bge-reranker-v2-m3-ONNX",
+      "revision": "6f5ff65298512715a1e669753bc754d2bc8f367b"
+    },
+    "acquisition_bindings": "model acquisition receipt, native baseline, source-approved manifests and all file digests agree; available publisher LFS digests equal file SHA256",
+    "acquisition_script_sha256": "bf3f76ce4009346127001a1a1a47665841af52876f1fe39f3760eb67c7340208",
+    "model_download_or_inference_by_reviewer": false
+  },
+  "runtime": {
+    "versions": {
+      "fastembed": "0.9.1",
+      "numpy": "2.3.5",
+      "onnxruntime": "1.32.0",
+      "tokenizers": "0.23.3"
+    },
+    "installed_dependency_receipt": "ALL_FOUR_RUNTIME_VERSIONS_MATCH",
+    "provider": "CPUExecutionProvider",
+    "threads": 2,
+    "python": "3.11.9",
+    "resources": {
+      "elapsed_seconds": 21.89767230000001,
+      "peak_rss_method": "GetProcessMemoryInfo(PROCESS_MEMORY_COUNTERS).PeakWorkingSetSize; bytes",
+      "process_peak_rss_bytes": 2069606400
+    },
+    "wrapper_elapsed_seconds": 23.3880252,
+    "native_egress_attempt_measurement": "NOT_MEASURED",
+    "python_socket_policy": "BLOCKED"
+  },
+  "firewall": {
+    "before": {
+      "status": "PASS",
+      "programs": [
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+        "D:\\a\\_temp\\res11-query-cascade-venv\\Scripts\\python.exe"
+      ],
+      "attempt_measurement": "NOT_MEASURED",
+      "rules": [
+        "RES11-query-cascade-job-4d0afdff95c145b8a3922937b8954b1a-0",
+        "RES11-query-cascade-job-4d0afdff95c145b8a3922937b8954b1a-1"
+      ],
+      "scope": "actual interpreter processes; ONNX in-process"
+    },
+    "after": {
+      "status": "PASS",
+      "rules": [
+        "RES11-query-cascade-job-4d0afdff95c145b8a3922937b8954b1a-0",
+        "RES11-query-cascade-job-4d0afdff95c145b8a3922937b8954b1a-1"
+      ],
+      "attempt_measurement": "NOT_MEASURED",
+      "scope": "actual interpreter processes; ONNX in-process",
+      "programs": [
+        "D:\\a\\_temp\\res11-query-cascade-venv\\Scripts\\python.exe",
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe"
+      ]
+    },
+    "owned_rules": [
+      "RES11-query-cascade-job-4d0afdff95c145b8a3922937b8954b1a-0",
+      "RES11-query-cascade-job-4d0afdff95c145b8a3922937b8954b1a-1"
+    ],
+    "actual_executable_paths": [
+      "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+      "D:\\a\\_temp\\res11-query-cascade-venv\\Scripts\\python.exe"
+    ],
+    "profiles_before": [
+      {
+        "Name": "Domain",
+        "Enabled": 1
+      },
+      {
+        "Name": "Private",
+        "Enabled": 1
+      },
+      {
+        "Name": "Public",
+        "Enabled": 1
+      }
+    ],
+    "cleanup": {
+      "status": "PASS"
+    },
+    "source_and_log_verification": "Both owned rules applied to actual interpreter binaries; exact program/rule sets match before and after inference. Workflow cleanup removes only owned rules, verifies absence and original profile equality. All native boundary and cleanup steps SUCCESS. No claim that connection attempts were counted."
+  },
+  "source_tests_in_primary_job": {
+    "suite_counts": {
+      "test_query_cascade_qualification.py": 6,
+      "test_joint_query_admission_calibration.py": 29,
+      "test_query_relevance_cascade_diagnostic.py": 9,
+      "test_retrieval_cascade_diagnostic.py": 13,
+      "test_thematic_semantic_windows.py": 24,
+      "test_retrieval_evaluation.py": 43
+    },
+    "passed": 124,
+    "failed": 0,
+    "skipped": 0,
+    "reviewer_reran_tests": false
+  },
+  "independent_review_actions": {
+    "new_model_inference": false,
+    "new_ci_runs": false,
+    "production_edits": false,
+    "threshold_changes": false,
+    "new_cohort": false,
+    "untouched_labels_or_outputs_read": false,
+    "offline_replay_only": true
+  },
+  "limitations_and_next_step": {
+    "D12_B": "HOLD; this receipt closes development-calibration identity and selection only",
+    "legacy_five_axis_quality": "NOT_ESTABLISHED_BY_THIS_F02_RUN",
+    "independent_fresh_quality": "NOT_RUN",
+    "ordinary_LibraryApp_search": "NOT_RUN_WITH_SELECTED_RULE",
+    "production_activation": false,
+    "already_frozen_continuation": "493798eefef9182501838093a2992b711931b24b; selected profile SHA256 5d89e968474d5476e5d78cf99e41278bacb994082c92b2e18c77d68645000857; separate original-five-axis application diagnostic",
+    "separate_80_pair_lineage": "364a57ff3c99a4821ac87832e14866ea8298a6fb -> f28ea640cab904bbaec4e8f659109cff27137539; never combine threshold, calibration counts or quality results with this 24-query lineage"
+  },
+  "supporting_files": [
+    {
+      "path": "deterministic-replay.json",
+      "bytes": 1083,
+      "sha256": "edd6e1a2c56d6c6cf73f023a74746172d1cd721521e3b5c164e6c39e921bc5c7"
+    },
+    {
+      "path": "verified-features.json",
+      "bytes": 4072,
+      "sha256": "ecfa0c383397fc94de0d32a47e7920c8fee18acfbff3fcc658fcfa7ce60a2fb7"
+    },
+    {
+      "path": "primary-inventory.json",
+      "bytes": 2973,
+      "sha256": "1f63d9c88dc3e16a6d70e1618ce48a99e86118bf6a507536bbb1087a30610522"
+    },
+    {
+      "path": "primary-run-metadata.json",
+      "bytes": 36095,
+      "sha256": "724178223acf417e652d07df102a56a8af456c7a3c9bdb31292eedb768f9c61d"
+    },
+    {
+      "path": "primary-job-148393316739.log",
+      "bytes": 143890,
+      "sha256": "0e6ca2f6f26fd28aed2a6b79076e3f387800620c2f8181ae2dd8132d7d06eb39"
+    }
+  ],
+  "prior_source_review": "../semantic-joint-f02-source-review.json"
+}

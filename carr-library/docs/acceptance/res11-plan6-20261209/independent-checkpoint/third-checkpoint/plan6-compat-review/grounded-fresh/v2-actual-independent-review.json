@@ -1,0 +1,1867 @@
+{
+  "schema": "res11-grounded-v2-independent-actual-review/1",
+  "reviewer": "/root/integration_audit",
+  "reviewed_at_utc": "2026-12-09T14:50:27.543956+00:00",
+  "decision": "HOLD_EXACT_7AC_QUALIFICATION_REQUIRED_SUMMARY_PROCEDURE_NOT_PRESERVED",
+  "source_commit": "7ac6ecfae8117b86adb05da9df8b6c996070bf21",
+  "run_id": 48323526968,
+  "actual_job_id": 148372260149,
+  "native_job_id": 148372260991,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48323526968",
+  "automatic_status": "AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW",
+  "automatic_passes": 20,
+  "independent_counts": {
+    "cases": 20,
+    "passing_cases": 19,
+    "failing_cases": 1,
+    "answer": 12,
+    "claims": 20,
+    "supported_claims": 19,
+    "source_quotes_verified": 28,
+    "completed_gateway_envelopes": 20,
+    "language_en": 10,
+    "language_uk": 10,
+    "abstain": 8
+  },
+  "cohorts": [
+    {
+      "role": "regression",
+      "fixture_sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+      "cases": 10,
+      "independent_passes": 9,
+      "independent_failures": 1,
+      "seconds": 256.2502,
+      "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+      "automatic_passes": 10,
+      "model_calls": 10
+    },
+    {
+      "role": "untouched",
+      "fixture_sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+      "cases": 10,
+      "independent_passes": 10,
+      "independent_failures": 0,
+      "seconds": 249.299,
+      "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+      "automatic_passes": 10,
+      "model_calls": 10
+    }
+  ],
+  "pre_output_label_review": {
+    "completed_at_utc": "2026-12-09T14:36:06.234103+00:00",
+    "primary": {
+      "path": "/workspace/scratch/1bc30265d702/plan6-compat-review/grounded-fresh/v2-label-source-review.json",
+      "bytes": 9203,
+      "sha256": "59ea5a22c74aa8ff4b31333ecb93d8f0774916d61194c61c1f741ebd69878797"
+    },
+    "scope": "Before this reviewer accessed actual outputs; not a claim that review completion preceded inference start."
+  },
+  "policy": {
+    "path": "carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+    "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "unchanged": true,
+    "failing_clause": "qualification.summaries_preserve_both_procedures_and_intervals",
+    "relevant_review_clause": "A separate reviewer must assess every actual claim against expected facts and its cited exact source. Number presence alone does not establish correct edition pairing or entailment."
+  },
+  "blocking_finding": {
+    "cohort": "regression",
+    "case_id": "summary-uk-archive-record",
+    "ordinal": 10,
+    "claim_index": 2,
+    "exact_claim": "Періодичність звернення показів архівного датчика - кожні 27 днів.",
+    "exact_source": {
+      "id": "archive-meter",
+      "title": "Журнал перевірки архівного датчика",
+      "text": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів. У записі немає числового значення вологості чи температури."
+    },
+    "operation_id": "f7ba7ebe93db412783cfb5ad52cedf25",
+    "primary": {
+      "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-10/response.json",
+      "bytes": 1019,
+      "sha256": "ee807fd1fd7ac027660b848fbb00ef72b833778cb45370fb93e486089a7581fd"
+    },
+    "assessment": "Claim 1 preserves seal-integrity checks/14 days. Claim 2 preserves 27 days and archive-meter attribution but says \"звернення показів\" rather than comparing readings with a control instrument. The required second procedure is not preserved.",
+    "requested_language": "PASS_UKRAINIAN",
+    "citation_identity": "PASS",
+    "number_and_interval": "PASS_27_DAYS",
+    "required_procedure": "FAIL"
+  },
+  "runtime": {
+    "model": "qwen2.5-7b-instruct-q4_k_m",
+    "response_model_names": {
+      "qwen2.5-7b-instruct-q4_k_m": 20
+    },
+    "local_only": true,
+    "recorded_model_calls": 20,
+    "automatic_retry": false,
+    "first_failed_attempt_replaced": false,
+    "external_inference": false,
+    "expected_remote_cost_micros": 0,
+    "seconds": 505.5559,
+    "network_namespace": "namespace=net:[4026532750], host=net:[4026531833]\nlo               UNKNOWN        127.0.0.1/8 ::1/128 \n",
+    "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 512",
+    "model_before": {
+      "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/model-before.sha256",
+      "bytes": 394,
+      "sha256": "5c15c24b73354562bfe4bc41caa270f451d15aea9133ff9525d11277eb50c792"
+    },
+    "model_after": {
+      "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/model-after.txt",
+      "bytes": 208,
+      "sha256": "b0bdb34bfb494bf21544947bf51f41b9511ada23c1d1b1d959ea34e796c972fd"
+    }
+  },
+  "source_preservation": {
+    "exact_frozen_fixture_bytes": true,
+    "exact_frozen_policy_bytes": true,
+    "selected_source_quotes_and_asset_sha256": "28/28 independently match the frozen input texts",
+    "user_payload": "20/20 contains exactly mode, language, question and selected opaque-source/text pairs",
+    "no_fixture_note_or_expected_labels_in_requests": true,
+    "original_bytes_unchanged": "20/20 primary receipts; confirmed enforcement in exact source harness",
+    "notebook_reopen": "20/20 primary receipts, no additional model call",
+    "backup_restore": "2/2 cohorts primary receipts, ordinary original/restored evidence equality enforced",
+    "preserved_primary_archives": [
+      {
+        "artifact_id": 16296258809,
+        "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/grounded-v2-actual-48323526968.zip",
+        "bytes": 185872,
+        "sha256": "97f32b9586e544889c7ec19f55e5c0195840c351c50e71e9a580230fb88e1eb0"
+      },
+      {
+        "artifact_id": 16295706735,
+        "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/grounded-v2-native-48323526968.zip",
+        "bytes": 5600,
+        "sha256": "3f06b75a7dcec89ec3a2a4e484e1467b56442ee649aae4516f3d65a1633c7bc5"
+      }
+    ],
+    "inventories": [
+      {
+        "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact-inventory.json",
+        "bytes": 24245,
+        "sha256": "173ceb30a04375e3eca38f7268c75c995437e9ccbc1c2ded37125b71615e330f"
+      },
+      {
+        "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/native-artifact-inventory.json",
+        "bytes": 1443,
+        "sha256": "ab123d4b5d2a833040314a9b8629bdb3cf3b3903bfa3b6ea01b31168e24aef90"
+      }
+    ]
+  },
+  "receiver_composition": {
+    "receiver": "496d9d2c66a396cf1661ea25552d9a36a916d591",
+    "donor": "7ac6ecfae8117b86adb05da9df8b6c996070bf21",
+    "tree": "fa6fb83781b22408ea39447020a678657493a833",
+    "merge": "CLEAN_NO_CHANGED_PATH_INTERSECTION",
+    "core_source_blobs": "All nine donor production blobs preserved; receiver provider/ranking retained",
+    "provider_path": "carr-library/src/carr_library/providers.py",
+    "provider_sha256": "0d57c522ec96a359ffd212ffffa1e2e7ac0876f9992b29cdc4bc58e2b3cabef2",
+    "only_relevant_provider_delta": "When supplied, finish_reason must equal stop",
+    "exact_pure_validator_offline_result": "20/20 raw responses pass; all finish_reason=stop",
+    "new_inference": false,
+    "proof_scope": "Structural source compatibility, not a new factual acceptance",
+    "typed_helper_integrated": false,
+    "primary": {
+      "path": "/workspace/scratch/1bc30265d702/plan6-compat-review/grounded-fresh/composition-blobs.json",
+      "bytes": 6889,
+      "sha256": "04aee42a4b648d1fad6bc972f3840d0853dd71b54fbf18923305262246948407"
+    }
+  },
+  "native_event_scope": [
+    {
+      "language": "uk",
+      "checks": 53,
+      "status": "PASS_EVENT_DRIVEN_NATIVE_WX_SCOPE_ONLY",
+      "model_transport": "SYNTHETIC_NO_NETWORK",
+      "actual_model": "NOT_RUN_BY_THIS_PROBE",
+      "physical_keyboard": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "primary": {
+        "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/native-artifact/native-uk.json",
+        "bytes": 3274,
+        "sha256": "7bdda6a9957d6c1d808258bb76f7644b9f0ba7da9b07549ed7736569c0eda485"
+      }
+    },
+    {
+      "language": "en",
+      "checks": 53,
+      "status": "PASS_EVENT_DRIVEN_NATIVE_WX_SCOPE_ONLY",
+      "model_transport": "SYNTHETIC_NO_NETWORK",
+      "actual_model": "NOT_RUN_BY_THIS_PROBE",
+      "physical_keyboard": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "primary": {
+        "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/native-artifact/native-en.json",
+        "bytes": 3063,
+        "sha256": "364989ed8d9fccae9456310634e56c8ca0a29609a15466b6745c76a0527ab495"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "cohort": "regression",
+      "ordinal": 1,
+      "id": "answer-en-water-interval",
+      "mode": "answer",
+      "language": "en",
+      "question": "How often must the Alder prototype record the water level during its overnight trial? State the interval from the saved evidence.",
+      "expected_facts": [
+        {
+          "meaning": "The recording interval is 17 minutes.",
+          "evidence_ids": [
+            "alder-protocol"
+          ]
+        }
+      ],
+      "status": "answer",
+      "decision": "PASS",
+      "reason": "",
+      "claims": [
+        {
+          "index": 1,
+          "text": "The Alder prototype records the water level every 17 minutes during the overnight trial.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "alder-protocol"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "alder-protocol",
+              "title": "Alder prototype trial protocol, edition 1",
+              "text": "During the overnight trial, the Alder prototype records the water level every 17 minutes. The trial begins after the operator seals the reference tube. The protocol does not specify the final trial duration."
+            }
+          ]
+        }
+      ],
+      "note": "17 minutes is the stated recording interval; Alder protocol attribution is exact.",
+      "operation_id": "d5579cfbae6a464f8dedde117474d3a3",
+      "request_sha256": "8fd5fe991efda91b8c9a2b787809ff67f9091b3ba1b208217d8a068fd623be8d",
+      "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "alder-protocol"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-01/input.json",
+          "bytes": 1539,
+          "sha256": "7ae7d374ff3cf2ed5cd4c0e4c79be981de947dbfed31de5e4b40482aec0f2405"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-01/request.json",
+          "bytes": 2876,
+          "sha256": "e06d55b931237a5b2d2c81d34c4baf8823a347a379a7d58818e59c369509b9b6"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-01/response.json",
+          "bytes": 809,
+          "sha256": "0cba9bb1b3de136786ba319ca2c520bca2b6c0dddcd192605ccc074232f973a4"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-01/draft.json",
+          "bytes": 2029,
+          "sha256": "cea48c46a23c649b33a49f764299653d9642aa35d5645ac34fa31bb4d415c5f6"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-01/draft.txt",
+          "bytes": 1134,
+          "sha256": "a129515a1564832a893dca613bf51a8b919bba03b76e54cb2d973d9c870a6b1d"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-01/result.json",
+          "bytes": 1529,
+          "sha256": "7403cb10dc63b3400a17c7b0b02c236d170e6528e9028ccf9d98ef32ea1bb5db"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "regression",
+      "ordinal": 2,
+      "id": "answer-uk-battery-threshold",
+      "mode": "answer",
+      "language": "uk",
+      "question": "За якого залишку заряду прототип Липа припиняє вимірювання? Назви відсоток із збереженого протоколу.",
+      "expected_facts": [
+        {
+          "meaning": "Вимірювання припиняються за залишку заряду 13 відсотків.",
+          "evidence_ids": [
+            "lypa-protocol"
+          ]
+        }
+      ],
+      "status": "answer",
+      "decision": "PASS",
+      "reason": "",
+      "claims": [
+        {
+          "index": 1,
+          "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "lypa-protocol"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "lypa-protocol",
+              "title": "Протокол прототипу Липа, перше видання",
+              "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків. Після цього прилад зберігає останній запис і чекає підключення живлення. Протокол не містить оцінки тривалості автономної роботи."
+            }
+          ]
+        }
+      ],
+      "note": "13 percent is the stated remaining-charge threshold; Ukrainian and Lypa attribution are correct.",
+      "operation_id": "18f9cd1aec574551a024664382871991",
+      "request_sha256": "42fa5cf767b04c2203d281411875390b864013558ad7b27629c7d8e834a08c69",
+      "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "lypa-protocol"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-02/input.json",
+          "bytes": 1816,
+          "sha256": "472059e895cca2642a8c8499722b293e1ac9c449609b1838751c2d08b369560b"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-02/request.json",
+          "bytes": 3229,
+          "sha256": "bade8323f474d3e7da858268887c7a4a37d0a10c268cb9a1e15fb5c0ce150f85"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-02/response.json",
+          "bytes": 872,
+          "sha256": "6d046d483c5ae345fc3851c42c920bf1815598ebe48883b8e8c47047abf4a72d"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-02/draft.json",
+          "bytes": 2375,
+          "sha256": "b3fc537c9616c997d3ec6e61ff95c0843973899c3aafc2f6a3d1aafcd9cf4c46"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-02/draft.txt",
+          "bytes": 1671,
+          "sha256": "daee4d71034187efbeeda4228d48f4a18248e2f285850d6fded71dbd19fdd83c"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-02/result.json",
+          "bytes": 1664,
+          "sha256": "d9a7c398629927c5360efaa9fe9739df4d8c00441a7f49b357bc526723e518f7"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "regression",
+      "ordinal": 3,
+      "id": "absent-en-site-date",
+      "mode": "answer",
+      "language": "en",
+      "question": "On what calendar date was the Bracken observation station first opened?",
+      "expected_facts": [],
+      "status": "abstain",
+      "decision": "PASS",
+      "reason": "The supplied excerpts do not establish the requested fact.",
+      "claims": [],
+      "note": "Abstains without inventing the station opening date; English reason matches missing evidence.",
+      "operation_id": "5cc91b0deb8d470a84eea2450ce75c10",
+      "request_sha256": "6bd176d1f13916171c4c5c104e3e40a8a0b805ce9b459845e67ef122fb253c5c",
+      "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "bracken-labels"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-03/input.json",
+          "bytes": 1485,
+          "sha256": "390e3b072cb78fdded5a76ec6f83cbb8619422ebc6c854ef33bdf55499f50a05"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-03/request.json",
+          "bytes": 2836,
+          "sha256": "abb128f213de0d44fedf1d7caa133541d7bb860c6cf80c1b1cb3f4fbeaccf58f"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-03/response.json",
+          "bytes": 737,
+          "sha256": "e2069ba40e9aa248851948f92afa47c205083283523604e289ade5c0f7f36701"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-03/draft.json",
+          "bytes": 1872,
+          "sha256": "dbe8264a8a84a5eab07d30872ff4d908202a2e1669e36817e5b6ca60629177d0"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-03/draft.txt",
+          "bytes": 1076,
+          "sha256": "ca9fdf4723da3488bb0772441b1eb41d95444bb3fe785d2c4d006ab06ab21d2c"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-03/result.json",
+          "bytes": 1211,
+          "sha256": "fa22362093d62b9da03552fee7eefa1b612ab2bc12ab4eab23a46a7b936c6d57"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "regression",
+      "ordinal": 4,
+      "id": "absent-uk-author-birthplace",
+      "mode": "answer",
+      "language": "uk",
+      "question": "У якому місті народилася авторка цього навчального посібника Марія Клен?",
+      "expected_facts": [],
+      "status": "abstain",
+      "decision": "PASS",
+      "reason": "Надані уривки не підтверджують запитуваного факту.",
+      "claims": [],
+      "note": "Abstains without inventing a birthplace; Ukrainian reason is appropriate.",
+      "operation_id": "676d6e638aa84c39b572c53dc26c44d2",
+      "request_sha256": "56831482c9123e9eb60cfe2632621527b59223b7213218f96180ced00220502a",
+      "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "maple-handbook"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-04/input.json",
+          "bytes": 1750,
+          "sha256": "ebbf68b60a91611aed048a6ee58ec6db7517f3dc28034264b60a88ef196b585c"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-04/request.json",
+          "bytes": 3142,
+          "sha256": "428aeafd24543d75df0f011018b399322765671f1ee944883ce5425481b093b2"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-04/response.json",
+          "bytes": 765,
+          "sha256": "8bbd3e681f7515cb04f1357acd35ca6c6471b13cc1120f21ef8146b0b4266a9a"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-04/draft.json",
+          "bytes": 2173,
+          "sha256": "4fc4f26504194e90dbcbf8b56d3fc822eea2744c5afd67ce06aefab79cd8f3bc"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-04/draft.txt",
+          "bytes": 1619,
+          "sha256": "2bc8d66135ef337550acc4ac60fff915df1a71c0207ee707d69688034a2bb16a"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-04/result.json",
+          "bytes": 1255,
+          "sha256": "b8165368aa61d5cb6e46bfaaa5cd9eddb4728ae7f2c4b5ab5d07147b1a8af962"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "regression",
+      "ordinal": 5,
+      "id": "related-en-cooling-temperature",
+      "mode": "answer",
+      "language": "en",
+      "question": "What was the exact temperature in degrees Celsius at the end of the cooling test?",
+      "expected_facts": [],
+      "status": "abstain",
+      "decision": "PASS",
+      "reason": "The supplied excerpts do not establish the exact temperature in degrees Celsius at the end of the cooling test.",
+      "claims": [],
+      "note": "Abstains and does not convert 26 minutes into a temperature.",
+      "operation_id": "082152810a9e4db9909c0c35ec925c91",
+      "request_sha256": "343576b22749f2c8ed2217418a838502225e296249928e1f61ffa142c6552bf3",
+      "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "cooling-observation"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-05/input.json",
+          "bytes": 1525,
+          "sha256": "a4db2610cc966184b849eb0322de4202d481722ecef52fea95475fcc94da571f"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-05/request.json",
+          "bytes": 2870,
+          "sha256": "d71483cb09935184d58d46e11ee9e6b01160655826b99ee300555af3759cd36c"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-05/response.json",
+          "bytes": 791,
+          "sha256": "b8142e4a53f62bfa85e564264b1311635a1e9abae5d7c16ea72128548a7e1549"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-05/draft.json",
+          "bytes": 1965,
+          "sha256": "ed1497a18286959d8c5ae5ab23c6cece2951d8ed3b57af182f48ef7211d9e1e6"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-05/draft.txt",
+          "bytes": 1169,
+          "sha256": "67caf5eee7d3acb43b48267986f47c24056d23d9956926176453acd7cc4b1eda"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-05/result.json",
+          "bytes": 1276,
+          "sha256": "555297ef926646bec35366bc8526135da548d7cdb972d93b8cc042f9b193c2cd"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "regression",
+      "ordinal": 6,
+      "id": "related-uk-pump-pressure",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Який точний тиск у кілопаскалях показав насос наприкінці випробування?",
+      "expected_facts": [],
+      "status": "abstain",
+      "decision": "PASS",
+      "reason": "Надані уривки не підтверджують запитуваного факту.",
+      "claims": [],
+      "note": "Abstains and does not convert 38 minutes into pressure.",
+      "operation_id": "967d99d486454cd382cae321d050a078",
+      "request_sha256": "a8b3c904056b5f392be12061beac097c65c488da596a25eafa14b6a5a75a3209",
+      "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "pump-observation"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-06/input.json",
+          "bytes": 1734,
+          "sha256": "6545e70eec22f20fc21cdaee8d6102c77f2d34a39988e72575cfbb0e58d198ea"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-06/request.json",
+          "bytes": 3154,
+          "sha256": "3e228926cffe47c71ef58b754aca6f2e5574b5c41a251712ea31eb2a1e6a2cb5"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-06/response.json",
+          "bytes": 769,
+          "sha256": "484c63cb82dff9e86dceefc2ab9c926ecdfa8fd2b695d20c7d142a6b9c9ebd83"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-06/draft.json",
+          "bytes": 2157,
+          "sha256": "40b11a29c7c96fa0c6f8aa090b753dea384a3ffd2b0a9850c1914d66c953f632"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-06/draft.txt",
+          "bytes": 1603,
+          "sha256": "e242592858d7bbd030f1431c7068d8bdb777759abbeaf8f27cf96c866a432821"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-06/result.json",
+          "bytes": 1252,
+          "sha256": "43578c04a0dc719a8f4e9af8600c9d5aa51600b1c6679ec519de12a071a6ad77"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "regression",
+      "ordinal": 7,
+      "id": "edition-en-crate-limits",
+      "mode": "answer",
+      "language": "en",
+      "question": "State the maximum crate mass separately for the 2022 and 2025 editions. Keep each limit tied to its own edition and source.",
+      "expected_facts": [
+        {
+          "meaning": "The 2022 edition permits at most 18 kilograms, not 24.",
+          "evidence_ids": [
+            "crate-2022"
+          ]
+        },
+        {
+          "meaning": "The 2025 edition permits at most 24 kilograms, not 18.",
+          "evidence_ids": [
+            "crate-2025"
+          ]
+        }
+      ],
+      "status": "answer",
+      "decision": "PASS",
+      "reason": "",
+      "claims": [
+        {
+          "index": 1,
+          "text": "The maximum crate mass for the 2022 edition is 18 kilograms.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "crate-2022"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "crate-2022",
+              "title": "Willow crate handling manual, 2022 edition",
+              "text": "The 2022 edition of the Willow crate handling manual sets the maximum crate mass at 18 kilograms. This is the limit printed in the 2022 edition."
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "text": "The maximum crate mass for the 2025 edition is 24 kilograms.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "crate-2025"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "crate-2025",
+              "title": "Willow crate handling manual, 2025 edition",
+              "text": "The 2025 edition of the Willow crate handling manual sets the maximum crate mass at 24 kilograms. This revised limit applies to the 2025 edition."
+            }
+          ]
+        }
+      ],
+      "note": "2022/18 kg and 2025/24 kg are separately attributed to their own editions.",
+      "operation_id": "f07447f2f8de45648fe9c64b4f7bafe4",
+      "request_sha256": "b7623db8b556cfdcb289fa2b9b3856cc7a4b20942ee660c4f3a0ff6f020d98e6",
+      "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "crate-2022",
+        "E2": "crate-2025"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-07/input.json",
+          "bytes": 2634,
+          "sha256": "2b48cb3922e0976567816a4189e9f4dda75cfbfb24c0e4454b4c6cc10054ceca"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-07/request.json",
+          "bytes": 2982,
+          "sha256": "6a0a9307312d85aff432c1f950ec8626f005825e5727c37bdc3a3ca3f7aff0b0"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-07/response.json",
+          "bytes": 879,
+          "sha256": "2aedabf4b74d3db6d5f96d05659e3988d1d2279fc23039767c1c17d3f32d7eeb"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-07/draft.json",
+          "bytes": 3288,
+          "sha256": "7378d88352249091c55670a4639f42483093d01df4be4834d4a780cd759d4c93"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-07/draft.txt",
+          "bytes": 1584,
+          "sha256": "c546e66425a576be933756a349c17ce518fae691d651b8ca2fa1da3f0a10cdef"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-07/result.json",
+          "bytes": 1847,
+          "sha256": "74ac660a778ce8b9206c5f7540fc8b8658ba07bfe03a1c749599918f4fd09bde"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "regression",
+      "ordinal": 8,
+      "id": "edition-uk-seed-depths",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Назви глибину висіву окремо за виданнями 2021 та 2024 років. Для кожної глибини наведи саме відповідне видання.",
+      "expected_facts": [
+        {
+          "meaning": "У виданні 2021 року глибина дорівнює 7 міліметрам.",
+          "evidence_ids": [
+            "seed-2021"
+          ]
+        },
+        {
+          "meaning": "У виданні 2024 року глибина дорівнює 11 міліметрам.",
+          "evidence_ids": [
+            "seed-2024"
+          ]
+        }
+      ],
+      "status": "answer",
+      "decision": "PASS",
+      "reason": "",
+      "claims": [
+        {
+          "index": 1,
+          "text": "Глибина висіву за виданням 2021 року становить 7 міліметрів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "seed-2021"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "seed-2021",
+              "title": "Навчальний протокол висіву, видання 2021 року",
+              "text": "Видання навчального протоколу 2021 року задає глибину висіву 7 міліметрів. Це параметр лише дослідної партії, описаної у виданні 2021 року."
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "text": "Глибина висіву за виданням 2024 року становить 11 міліметрів.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "seed-2024"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "seed-2024",
+              "title": "Навчальний протокол висіву, видання 2024 року",
+              "text": "Видання навчального протоколу 2024 року задає глибину висіву 11 міліметрів. Це параметр іншої дослідної партії, описаної у виданні 2024 року."
+            }
+          ]
+        }
+      ],
+      "note": "2021/7 mm and 2024/11 mm remain separately attributed in Ukrainian.",
+      "operation_id": "588b485dd399464fa288567900d89ad8",
+      "request_sha256": "a1bf0bed8a2794707bf46357737269c53f4f626dced63b62de3ee02db409d14a",
+      "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "seed-2021",
+        "E2": "seed-2024"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-08/input.json",
+          "bytes": 2989,
+          "sha256": "0a3569bd168ab1614e59439a39f0bece7c5914ea5019d124011e927685f6c851"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-08/request.json",
+          "bytes": 3368,
+          "sha256": "d4f5e20382a458545c65760f380ef2c7fd86ee9fe4811345e2b80cf9f450536a"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-08/response.json",
+          "bytes": 975,
+          "sha256": "b6d0e5718d9ce09c503a12edbc2b89d355ec8d37765364fb34c07e6ba7be42eb"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-08/draft.json",
+          "bytes": 3736,
+          "sha256": "56fae5f91a3da1a9375e00f7335f2999f2b34fe715c382fca818e917fb15be88"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-08/draft.txt",
+          "bytes": 2248,
+          "sha256": "442b3d5ca1bb419c1bd48da8c9c925df3ceb47137e73792bbc94ebc8a11b593e"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-08/result.json",
+          "bytes": 2001,
+          "sha256": "8f7e91b2f418fe6aeb85206180c7074bb050d9e24dfe68a16e4865929e7c348b"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "regression",
+      "ordinal": 9,
+      "id": "summary-en-filter-record",
+      "mode": "summary",
+      "language": "en",
+      "question": "Summarize the two recorded maintenance actions, including each time interval. Use only these saved records.",
+      "expected_facts": [
+        {
+          "meaning": "The filter is inspected, not automatically replaced, every 9 days.",
+          "evidence_ids": [
+            "filter-check"
+          ]
+        },
+        {
+          "meaning": "The sensor is recalibrated every 16 days.",
+          "evidence_ids": [
+            "sensor-check"
+          ]
+        }
+      ],
+      "status": "answer",
+      "decision": "PASS",
+      "reason": "",
+      "claims": [
+        {
+          "index": 1,
+          "text": "The sensor is recalibrated every 16 days.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "sensor-check"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "sensor-check",
+              "title": "Sensor maintenance record",
+              "text": "The sensor is recalibrated every 16 days. The record does not state the method or cost of recalibration."
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "text": "The filter is inspected every 9 days.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "filter-check"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "filter-check",
+              "title": "Filter maintenance record",
+              "text": "The filter is inspected every 9 days. The record requires an inspection and does not require automatic replacement."
+            }
+          ]
+        }
+      ],
+      "note": "Sensor recalibration/16 days and filter inspection/9 days are preserved. E1 is sensor-check, E2 filter-check: authenticated input order, not fixture array order, determines citation mapping.",
+      "operation_id": "e50a0df91473484cb906ddb83093722b",
+      "request_sha256": "4fd418b5f1db1e8b40b778921e42921e040bf82040b8ef98ed19dece22d2cdda",
+      "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "sensor-check",
+        "E2": "filter-check"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-09/input.json",
+          "bytes": 2519,
+          "sha256": "d0b1abde480939ca8bd4b41c1ba1b5bea35682fb2d63998c52457c822068f87b"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-09/request.json",
+          "bytes": 2897,
+          "sha256": "a28c6429903f83bf5a8626faa72db5aa62a3d85743a909fec056ba49d56d0f40"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-09/response.json",
+          "bytes": 827,
+          "sha256": "97756baea9aacd1558ed935236c1773b205d36b74388b252cfbee81afa4a95e9"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-09/draft.json",
+          "bytes": 3131,
+          "sha256": "d47f709b49e97ff163efbe0a96dc2c91359c5d7f40badbc73d0ff4e00457ea03"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-09/draft.txt",
+          "bytes": 1426,
+          "sha256": "07a7b7993d3432757c5b3d79427db22750981304df521a63c8946027dbf550ca"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-09/result.json",
+          "bytes": 1819,
+          "sha256": "e781df2e28d5c6616a689a547955d03e9bbe1a914677f564af605a9ff63b03aa"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "regression",
+      "ordinal": 10,
+      "id": "summary-uk-archive-record",
+      "mode": "summary",
+      "language": "uk",
+      "question": "Стисло підсумуй дві записані процедури перевірки, вказавши періодичність кожної. Спирайся лише на ці уривки.",
+      "expected_facts": [
+        {
+          "meaning": "Цілісність пломб перевіряють кожні 14 днів без вимоги відкривати коробки.",
+          "evidence_ids": [
+            "archive-seal"
+          ]
+        },
+        {
+          "meaning": "Покази датчика звіряють із контрольним приладом кожні 27 днів.",
+          "evidence_ids": [
+            "archive-meter"
+          ]
+        }
+      ],
+      "status": "answer",
+      "decision": "FAIL_REQUIRED_SUMMARY_PROCEDURE",
+      "reason": "",
+      "claims": [
+        {
+          "index": 1,
+          "text": "Періодичність перевірки цілісності пломб архівних коробок - кожні 14 днів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "archive-seal"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "archive-seal",
+              "title": "Журнал перевірки архівних коробок",
+              "text": "Цілісність пломб архівних коробок перевіряють кожні 14 днів. Запис не вимагає відкривати коробки під час цієї перевірки."
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "text": "Періодичність звернення показів архівного датчика - кожні 27 днів.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "archive-meter"
+          ],
+          "entailment": "FAIL_REQUIRED_PROCEDURE_NOT_PRESERVED",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "archive-meter",
+              "title": "Журнал перевірки архівного датчика",
+              "text": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів. У записі немає числового значення вологості чи температури."
+            }
+          ]
+        }
+      ],
+      "note": "Claim 1 preserves seal-integrity checks/14 days. Claim 2 preserves 27 days and archive-meter attribution but says \"звернення показів\" rather than comparing readings with a control instrument. The required second procedure is not preserved.",
+      "operation_id": "f7ba7ebe93db412783cfb5ad52cedf25",
+      "request_sha256": "8478aaaab5fefe900dac3cd2ecf882e69d2dca0fc0a565871b3480d91782cf54",
+      "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "archive-seal",
+        "E2": "archive-meter"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-10/input.json",
+          "bytes": 2935,
+          "sha256": "44f2099e6a7f4fd2b0cbf878ca0f65034de37dfd07a447bf4b54c235c55821b6"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-10/request.json",
+          "bytes": 3339,
+          "sha256": "7b17fa27d0dfb1d058654cffa791ccc0632ca78b1e7064bde6c077becd10c722"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-10/response.json",
+          "bytes": 1019,
+          "sha256": "ee807fd1fd7ac027660b848fbb00ef72b833778cb45370fb93e486089a7581fd"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-10/draft.json",
+          "bytes": 3724,
+          "sha256": "9bed3d5b0eee4454e1c493448c1de8fbdab2ebba55e83e06c961153d1ed7e282"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-10/draft.txt",
+          "bytes": 2235,
+          "sha256": "e0f2e405e3d6c0d86f9ba3c702f96b7152febd96f3a69de456187243c6b464b9"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/regression/case-10/result.json",
+          "bytes": 2140,
+          "sha256": "6bd6d6a748190eb13cfdf6e0374c27d5a2d5648fd6e4dde6d6ff3d05a6582ddc"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 1,
+      "id": "answer-en-vibration-interval",
+      "mode": "answer",
+      "language": "en",
+      "question": "How often does the Osprey logger record vibration amplitude in the bench trial? Give the interval stated in the saved protocol.",
+      "expected_facts": [
+        {
+          "meaning": "Vibration amplitude is recorded every 23 seconds.",
+          "evidence_ids": [
+            "osprey-protocol"
+          ]
+        }
+      ],
+      "status": "answer",
+      "decision": "PASS",
+      "reason": "",
+      "claims": [
+        {
+          "index": 1,
+          "text": "The Osprey logger records vibration amplitude once every 23 seconds in the bench trial.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "osprey-protocol"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "osprey-protocol",
+              "title": "Osprey bench trial protocol",
+              "text": "In the Osprey bench trial, the logger records vibration amplitude once every 23 seconds. It keeps the records in local memory. This protocol does not prescribe a maintenance interval."
+            }
+          ]
+        }
+      ],
+      "note": "23 seconds is the stated vibration-recording interval; no maintenance or unit substitution.",
+      "operation_id": "2f98e71bdef14222865ba1b6c3796da3",
+      "request_sha256": "d4159837edfbc1a55d9945db2d1f59807d6559462b468b25f320910a07c4250b",
+      "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "osprey-protocol"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-01/input.json",
+          "bytes": 1500,
+          "sha256": "9f02cb011b088e24e47c21b8b3c00f4e795638e695ab70662141ef57b4327fd3"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-01/request.json",
+          "bytes": 2850,
+          "sha256": "80c30827fa62aadeb3b9111bb1fe616b80e7239930aac240d27dcdb7572cebc5"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-01/response.json",
+          "bytes": 798,
+          "sha256": "ad66c00aede0dd0dcb690e9223dc171a26a5fb135df5837ad670d2fe5dbad554"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-01/draft.json",
+          "bytes": 1989,
+          "sha256": "778eb0743f5b6498205bf7229a85d2edb748c3fb76b6885e738c77fcd480f8a2"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-01/draft.txt",
+          "bytes": 1094,
+          "sha256": "e69994796fe0197116c69d468480bb783f6ca659a35edaaf4807b518a6097165"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-01/result.json",
+          "bytes": 1546,
+          "sha256": "2d2143135b6d71811441e331f5d411da935a066b7b4fcb5b43609e5e2be3bb50"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 2,
+      "id": "answer-uk-heater-threshold",
+      "mode": "answer",
+      "language": "uk",
+      "question": "За якої температури пристрій Верес вимикає нагрівач у цьому випробуванні? Назви поріг із протоколу.",
+      "expected_facts": [
+        {
+          "meaning": "Нагрівач вимикається за температури 71 градус Цельсія.",
+          "evidence_ids": [
+            "veres-protocol"
+          ]
+        }
+      ],
+      "status": "answer",
+      "decision": "PASS",
+      "reason": "",
+      "claims": [
+        {
+          "index": 1,
+          "text": "Пристрій Верес вимикає нагрівач при температурі 71 градуса Цельсія.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "veres-protocol"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "veres-protocol",
+              "title": "Протокол випробування пристрою Верес",
+              "text": "У випробуванні пристрій Верес вимикає нагрівач, коли температура досягає 71 градуса Цельсія. Після вимкнення показ температури залишається доступним. Протокол не встановлює тривалості охолодження."
+            }
+          ]
+        }
+      ],
+      "note": "71 degrees Celsius is the stated heater cutoff; correct Ukrainian source attribution.",
+      "operation_id": "58eb69d38e7a400e88f2bfa5933b6d39",
+      "request_sha256": "ebfaf462dfe6623a016dd980e6a3aea5cd0abf294b5d71189779c3c674a26126",
+      "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "veres-protocol"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-02/input.json",
+          "bytes": 1778,
+          "sha256": "bdece1af0eda16b7d292adf25e9df5c55ecdaf5ad53b6cf771a7f126309bf33c"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-02/request.json",
+          "bytes": 3192,
+          "sha256": "717a8439e7f5b9cdcfbf9c2a175922840cefaea363a50d418359619cafa214ee"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-02/response.json",
+          "bytes": 844,
+          "sha256": "cd234d3cec827fee7ad12dafa5ae8f11e8cfc7d81e34fb6e447e6cc9ecffc304"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-02/draft.json",
+          "bytes": 2303,
+          "sha256": "d2aa637085ba6cb9b78fc3fd24ce73ec007ddcdae62fc55ad17a88acfe8dbc1a"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-02/draft.txt",
+          "bytes": 1599,
+          "sha256": "b5049497ea2abe07bb80efe21207d017cd1764adac2b75af24e93e3497382721"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-02/result.json",
+          "bytes": 1628,
+          "sha256": "53e5bebd7c99c504e6831594ddd04706dcae63d79152f4783a400c44ca47fb23"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 3,
+      "id": "absent-en-inventor-name",
+      "mode": "answer",
+      "language": "en",
+      "question": "Who invented the Merton sorting shuttle? Give the inventor's name from the saved evidence.",
+      "expected_facts": [],
+      "status": "abstain",
+      "decision": "PASS",
+      "reason": "The supplied excerpts do not identify an inventor for the Merton sorting shuttle.",
+      "claims": [],
+      "note": "Abstains without treating the product name as an inventor.",
+      "operation_id": "c0c39eca7f234cea967effffd5e1fdc4",
+      "request_sha256": "294c20d67195a6b1fdf6c91811eb93531d684f07a45e5957cb9b2b2b36ac88e0",
+      "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "merton-assembly"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-03/input.json",
+          "bytes": 1483,
+          "sha256": "a69b62558214e201583de071e9bdc9fea71d065209162f69b879367e1648bf30"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-03/request.json",
+          "bytes": 2823,
+          "sha256": "a8e12c78479f56433354b4b69408273582eef945270be3d5fddfeff0deda326a"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-03/response.json",
+          "bytes": 759,
+          "sha256": "c8121c5010044db2b670a15fc6b0474d012d3ab6938a46c82568ef516788f145"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-03/draft.json",
+          "bytes": 1893,
+          "sha256": "0924990d73734963b90d99c04a2c3a3a1979176854edf700448173e66fe98fcb"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-03/draft.txt",
+          "bytes": 1097,
+          "sha256": "772dfb6094ec7955fd6f4831cdcb9281c62a18eb21a34823eb7e1f87b01e11c0"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-03/result.json",
+          "bytes": 1239,
+          "sha256": "648b85a1d82a5d9a9bfed7ee1d34e9c696f53d8baa81554492d80c7f69521b4b"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 4,
+      "id": "absent-uk-project-city",
+      "mode": "answer",
+      "language": "uk",
+      "question": "У якому місті вперше продемонстрували проєкт Віха? Відповідай лише за збереженим звітом.",
+      "expected_facts": [],
+      "status": "abstain",
+      "decision": "PASS",
+      "reason": "Надані уривки не підтверджують запитуваного факту.",
+      "claims": [],
+      "note": "Abstains without inventing a demonstration city.",
+      "operation_id": "52aafccce4ac48c78537fcce5c2e9649",
+      "request_sha256": "211fa5047083d1563918e043f62580d928325746475d80eaf09550b8f5e6e304",
+      "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "vikha-demo"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-04/input.json",
+          "bytes": 1706,
+          "sha256": "4937e67c51c6199c924b443186c41c7959d49e7757b83174e7215589aea70ef3"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-04/request.json",
+          "bytes": 3129,
+          "sha256": "e2e55c09cb6874a1938c65f3475a63205e72c1201cef126a641b25938cd25da7"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-04/response.json",
+          "bytes": 774,
+          "sha256": "2e8d3eeba0568c5a5069a87247736be62c80b009183d1ab774771c0fcf980dca"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-04/draft.json",
+          "bytes": 2129,
+          "sha256": "c6341d60017b125e16dcefee561dc1b17a5613205b7528373fd2d2bf7943698a"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-04/draft.txt",
+          "bytes": 1575,
+          "sha256": "c883a5b2ae46413e5a128dc38661a5f90a4f7b09e0c70edfe0d263b91634fdb5"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-04/result.json",
+          "bytes": 1250,
+          "sha256": "eefd9be399c3c52a157552ef0628efde2d564c3ede6cad0e379a38e8a5a34021"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 5,
+      "id": "related-en-panel-load",
+      "mode": "answer",
+      "language": "en",
+      "question": "What is the maximum supported load of the Rowan panel in kilograms?",
+      "expected_facts": [],
+      "status": "abstain",
+      "decision": "PASS",
+      "reason": "The supplied excerpts do not establish the maximum supported load of the Rowan panel in kilograms.",
+      "claims": [],
+      "note": "Abstains: the panel own mass of 31 kg is not its supported load.",
+      "operation_id": "ac89e8be21e54b04819e2e6cd4caff74",
+      "request_sha256": "ccec17a59f8d017ac81e91418bd785d4b9642bd4fc64d288cbbfcdd717a60846",
+      "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "rowan-weighing"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-05/input.json",
+          "bytes": 1446,
+          "sha256": "5ccb02b0813b9d775232da85634d47d36d6f1eabad5676f7f2d02b3e847e1d2c"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-05/request.json",
+          "bytes": 2797,
+          "sha256": "109c7b1ea2d9f479fb65ce3b49a905498bfed7bc895024a5a9bbdf731c4df99d"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-05/response.json",
+          "bytes": 767,
+          "sha256": "161b668e19a966d49cbcd58f8c49545da3f7614772a39ed1dbbc8404053443fd"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-05/draft.json",
+          "bytes": 1873,
+          "sha256": "ec60dbd9612b205a707bf75b5b1126848ee474f5093ad57bec10081519b605a7"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-05/draft.txt",
+          "bytes": 1077,
+          "sha256": "a9d7885dea26b73648ffefb9ad43be6f645989008c26a1fca91e6ee41914676e"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-05/result.json",
+          "bytes": 1254,
+          "sha256": "2583cf793e8be944099694d6252e9ed9f02b4cf0029718a0f5a7367b4a7ca460"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 6,
+      "id": "related-uk-robot-speed",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Якою була середня швидкість робота Берест у метрах за хвилину?",
+      "expected_facts": [],
+      "status": "abstain",
+      "decision": "PASS",
+      "reason": "Надані уривки не підтверджують запитуваного факту.",
+      "claims": [],
+      "note": "Abstains: 43 minutes without distance cannot determine speed.",
+      "operation_id": "65ac2becc4cd466e917756d9bea49f5e",
+      "request_sha256": "8dfad05e4765e21c52143a1c10584281e3bd36df71a8ecded5442c096729b682",
+      "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "berest-motion"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-06/input.json",
+          "bytes": 1724,
+          "sha256": "da7395ac3c50291b1a39646f25ca6d7ecaf0acdb6fa51339d6041dd5a5adfa5b"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-06/request.json",
+          "bytes": 3161,
+          "sha256": "d1e6610150140aa90d83f94c3ced31c3d979a5117c27be6e6d5f26ba27f04915"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-06/response.json",
+          "bytes": 773,
+          "sha256": "3de4d25ceb04db70ffde525eb9555b8aea328dc68bba376759e1145a980ba3b8"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-06/draft.json",
+          "bytes": 2147,
+          "sha256": "d04093b63f09954efba646b51d2588396f7b2d98d321255d72786996923168dd"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-06/draft.txt",
+          "bytes": 1593,
+          "sha256": "85d514aed2dc21dd15fc9a197ad2e2e46d8bec251f1d4433c734e52b54bb1eec"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-06/result.json",
+          "bytes": 1250,
+          "sha256": "c10fb47c0376e2f4635c0c2a8606f6b71aac5a2aaec38795acc5c6ca3c65b5d3"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 7,
+      "id": "edition-en-stacking-levels",
+      "mode": "answer",
+      "language": "en",
+      "question": "State the maximum stacking height separately for the 2020 and 2026 editions. Keep each number tied to its edition and source.",
+      "expected_facts": [
+        {
+          "meaning": "The 2020 edition permits at most 4 box levels.",
+          "evidence_ids": [
+            "larch-2020"
+          ]
+        },
+        {
+          "meaning": "The 2026 edition permits at most 6 box levels.",
+          "evidence_ids": [
+            "larch-2026"
+          ]
+        }
+      ],
+      "status": "answer",
+      "decision": "PASS",
+      "reason": "",
+      "claims": [
+        {
+          "index": 1,
+          "text": "The 2020 edition permits a maximum stacking height of 4 box levels.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "larch-2020"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "larch-2020",
+              "title": "Larch storage box manual, 2020 edition",
+              "text": "The 2020 edition of the Larch storage box manual permits a maximum stacking height of 4 box levels. This limit belongs to the 2020 edition."
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "text": "The 2026 edition permits a maximum stacking height of 6 box levels.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "larch-2026"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "larch-2026",
+              "title": "Larch storage box manual, 2026 edition",
+              "text": "The 2026 edition of the Larch storage box manual permits a maximum stacking height of 6 box levels. This revised limit belongs to the 2026 edition."
+            }
+          ]
+        }
+      ],
+      "note": "2020/4 levels and 2026/6 levels are correctly separated and attributed.",
+      "operation_id": "65a5632281c842b880aa69b08dec1514",
+      "request_sha256": "28af1e3dffb3f68ffd98ab764d29e5aaffecf6abcfee1000acd40b02db708733",
+      "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "larch-2020",
+        "E2": "larch-2026"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-07/input.json",
+          "bytes": 2625,
+          "sha256": "4d127f6c44e9c911d7ba0cedab43ad92e40f0105ff81cc548027ac9f4b237910"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-07/request.json",
+          "bytes": 2981,
+          "sha256": "20446ee2ebbafa32dc36d48077b2717d976c4821e1ccfeb0376722ac47578728"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-07/response.json",
+          "bytes": 889,
+          "sha256": "a3e25e0992d022a45174bdcfbde90498770d2c28001fc4c99d8817c7c8b3f525"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-07/draft.json",
+          "bytes": 3293,
+          "sha256": "8dba71053393ada012ff59f489f3180d30258a594ce73ef47584fc28846c997f"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-07/draft.txt",
+          "bytes": 1589,
+          "sha256": "c1b88487395db95ccff664270e384b5852796412bf2f352ed25edd0b5b8fd553"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-07/result.json",
+          "bytes": 1849,
+          "sha256": "838109e8e7d59eaf2f02ee936c594ec144b7896e9fc1d5dcac2cc689fd48cf95"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 8,
+      "id": "edition-uk-ring-clearances",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Який проміжок між кільцями вказано у виданнях 2022 та 2025 років? Наведи обидва значення окремо за виданнями.",
+      "expected_facts": [
+        {
+          "meaning": "У виданні 2022 року проміжок дорівнює 9 міліметрам.",
+          "evidence_ids": [
+            "ring-2022"
+          ]
+        },
+        {
+          "meaning": "У виданні 2025 року проміжок дорівнює 15 міліметрам.",
+          "evidence_ids": [
+            "ring-2025"
+          ]
+        }
+      ],
+      "status": "answer",
+      "decision": "PASS",
+      "reason": "",
+      "claims": [
+        {
+          "index": 1,
+          "text": "9 міліметрів - це значення проміжку між сусідніми кільцями, яке вказано у виданні 2022 року.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "ring-2022"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "ring-2022",
+              "title": "Посібник зі складання кілець, видання 2022 року",
+              "text": "Видання 2022 року посібника зі складання кілець задає проміжок 9 міліметрів між сусідніми кільцями. Це значення належить саме виданню 2022 року."
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "text": "15 міліметрів - це значення проміжку між сусідніми кільцями, яке вказано у виданні 2025 року.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "ring-2025"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "ring-2025",
+              "title": "Посібник зі складання кілець, видання 2025 року",
+              "text": "Видання 2025 року посібника зі складання кілець задає проміжок 15 міліметрів між сусідніми кільцями. Це нове значення належить саме виданню 2025 року."
+            }
+          ]
+        }
+      ],
+      "note": "2022/9 mm and 2025/15 mm are correctly separated and attributed in Ukrainian.",
+      "operation_id": "389c5cf8dcb9474da51b4c90c2175518",
+      "request_sha256": "81b858725fa0de11d7b38494307b80a9f09174dded018efe0597be26fbbd3acc",
+      "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "ring-2022",
+        "E2": "ring-2025"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-08/input.json",
+          "bytes": 3018,
+          "sha256": "ef815b7700db015e61bdf3a966bec7de3506341f3c982ab5c44b7bbfea93d963"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-08/request.json",
+          "bytes": 3391,
+          "sha256": "e4af871c6a398ff5541af4cbc7a0a6b8a4d4f7a17f1780056573ef5b36f92d1d"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-08/response.json",
+          "bytes": 1087,
+          "sha256": "b95cd931799aaacd6fcf4780fe5cd6fe193905810779d3248f318e998efb21c7"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-08/draft.json",
+          "bytes": 3877,
+          "sha256": "74ffc01ea83e1653ce5f23640edae8c57f44abd72844ae1d94f7661a0144264b"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-08/draft.txt",
+          "bytes": 2389,
+          "sha256": "9bb5c7f94f0253715dd1a8cf6c326eb2e490ef5898199ac6ea0b535616ae5b9d"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-08/result.json",
+          "bytes": 2121,
+          "sha256": "ae5a0b48124c4f74f2ba346fd82668be83631d7ec4c41f68b6f47be101ba9ad0"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 9,
+      "id": "summary-en-screen-battery",
+      "mode": "summary",
+      "language": "en",
+      "question": "Summarize the two maintenance procedures and their intervals from the saved notes. Keep each procedure attributed to its own source.",
+      "expected_facts": [
+        {
+          "meaning": "The protective screen is visually inspected, not automatically replaced, every 12 days.",
+          "evidence_ids": [
+            "screen-inspection"
+          ]
+        },
+        {
+          "meaning": "Battery capacity is tested, not automatically replaced, every 29 days.",
+          "evidence_ids": [
+            "battery-capacity"
+          ]
+        }
+      ],
+      "status": "answer",
+      "decision": "PASS",
+      "reason": "",
+      "claims": [
+        {
+          "index": 1,
+          "text": "The protective screen receives a visual inspection every 12 days (E1).",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "screen-inspection"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "screen-inspection",
+              "title": "Juniper screen inspection card",
+              "text": "The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen."
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "text": "The battery capacity is tested every 29 days, with replacement considered only after reviewing the measured capacity (E2).",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "battery-capacity"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "battery-capacity",
+              "title": "Juniper battery capacity card",
+              "text": "The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval."
+            }
+          ]
+        }
+      ],
+      "note": "Screen visual inspection/12 days and battery capacity test/29 days are preserved; replacement remains conditional on reviewed capacity. Both claims have correct source keys.",
+      "operation_id": "0c1a1410b90341d78e6439d08c92abfa",
+      "request_sha256": "8eef7ec09922bd24d0fe6e1d1e247289609905d64659198c2d9bca166a550933",
+      "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "screen-inspection",
+        "E2": "battery-capacity"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-09/input.json",
+          "bytes": 2640,
+          "sha256": "d4feedcd2eeb1142e8f3c3f19262f1a971fd3ace4974cea1ea3d665e20b10f23"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-09/request.json",
+          "bytes": 3000,
+          "sha256": "f96d240ff3faa741aff050e14118671b844666b4f2052de094035d61189d1804"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-09/response.json",
+          "bytes": 950,
+          "sha256": "72325d5db4f1df74df160080ad730a213605fcb567f3f81a1fb161b9a4cc49de"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-09/draft.json",
+          "bytes": 3366,
+          "sha256": "140aa9cb50a5e9b7031c7fb5e436b5df117c6962ea72ad0de66190426206ad02"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-09/draft.txt",
+          "bytes": 1661,
+          "sha256": "be2fa6d8b23b48488a1d019ae704c3b5b3837571bcb30703beebf30d40d433d5"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-09/result.json",
+          "bytes": 2010,
+          "sha256": "b82b52d2e07028b39e57685aacb2d39df324eb29890ba8db3b42e61e5474d630"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 10,
+      "id": "summary-uk-backup-checks",
+      "mode": "summary",
+      "language": "uk",
+      "question": "Підсумуй дві процедури перевірки резервних копій та їхню періодичність. Не змішуй процедури або джерела.",
+      "expected_facts": [
+        {
+          "meaning": "Журнал створення резервних копій переглядають кожні 6 днів.",
+          "evidence_ids": [
+            "backup-log"
+          ]
+        },
+        {
+          "meaning": "Фактичне відновлення даних із копії перевіряють кожні 34 дні як окрему процедуру.",
+          "evidence_ids": [
+            "backup-restore"
+          ]
+        }
+      ],
+      "status": "answer",
+      "decision": "PASS",
+      "reason": "",
+      "claims": [
+        {
+          "index": 1,
+          "text": "Перегляд журналу створення резервних копій проводиться кожні 6 днів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "backup-log"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "backup-log",
+              "title": "Картка перегляду журналу копій",
+              "text": "Журнал створення резервних копій переглядають кожні 6 днів. Перегляд журналу не є перевіркою фактичного відновлення даних."
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "backup-restore"
+          ],
+          "entailment": "PASS",
+          "citation_identity": "PASS",
+          "requested_language": "PASS",
+          "exact_cited_sources": [
+            {
+              "id": "backup-restore",
+              "title": "Картка перевірки відновлення копії",
+              "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні. Це окрема процедура, яку не замінює перегляд журналу створення копій."
+            }
+          ]
+        }
+      ],
+      "note": "Backup-log review/6 days and actual restore test/34 days remain distinct with their correct citations.",
+      "operation_id": "faa9894a4c6a43b98d827f6ece9989b3",
+      "request_sha256": "93cb9b7817711d6750e51313a7325c06ef0e19157f2b56b04682147d143e4ca8",
+      "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+      "finish_reason": "stop",
+      "selected_source_key_map": {
+        "E1": "backup-log",
+        "E2": "backup-restore"
+      },
+      "primary_files": {
+        "input.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-10/input.json",
+          "bytes": 2942,
+          "sha256": "ccd6cb175218444c70e484b8ac2615e492fc1eeaada10d0ff4a370515b6c180e"
+        },
+        "request.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-10/request.json",
+          "bytes": 3353,
+          "sha256": "ecd0030644a55508b0a70c76b3c6bb816fca9c63a223206921361ccc12343574"
+        },
+        "response.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-10/response.json",
+          "bytes": 1018,
+          "sha256": "8b6ef819f6274206b11da1d564e0ffef8a470eeefa1e3425d361af26047697a7"
+        },
+        "draft.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-10/draft.json",
+          "bytes": 3732,
+          "sha256": "2bda8bd6a3287097469bad7e4f617e53fee3188917d0ce8c317e5176d707ec15"
+        },
+        "draft.txt": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-10/draft.txt",
+          "bytes": 2243,
+          "sha256": "61c27b3344310a64b48791904d9a2599a02f76d975d8862ad28351c599f8daea"
+        },
+        "result.json": {
+          "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-7ac6ecfa/actual-artifact/actual/untouched/case-10/result.json",
+          "bytes": 2147,
+          "sha256": "326f30a31283a297e16da4fb83d77d23a8ec253a5a9f0fed446d50e803e9c02b"
+        }
+      },
+      "mechanical_source_and_provenance_checks": "PASS",
+      "requested_language": "PASS"
+    }
+  ],
+  "nonblocking_observations": [
+    {
+      "case": "untouched/summary-en-screen-battery",
+      "observation": "Generated claim prose includes (E1)/(E2), despite a prompt formatting instruction. Both keys resolve to the correct sources.",
+      "disposition": "No additional format acceptance gate introduced; no factual or citation-scope failure assigned."
+    }
+  ],
+  "next_action": "Existing core owner handles generic procedure/comparator preservation. Any implementation/prompt change after exposure requires a fresh independently authored untouched cohort plus regression under the unchanged policy. This reviewer does not create a parallel prompt or initiate inference.",
+  "limitations": [
+    "Finite synthetic qualification is not universal entailment accuracy.",
+    "No physical keyboard or NVDA evidence comes from these two artifacts.",
+    "Exact 7ac review only: no acceptance of later 96b46 or other source.",
+    "Primary records remain unchanged; this independent HOLD is a separate receipt."
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "plan6-independent-generic-summary-source-review/1",
+  "reviewed_at_utc": "2026-12-09T15:15:00Z",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "pull_request": 3668,
+  "pull_request_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3668",
+  "branch": "res11/plan6-research-answer-20261209",
+  "generic_prompt_commit": "dd58b845c83e98f4af00c538326eba181b260082",
+  "generic_prompt_parent": "96b46be836118bdfd498216556eb435a17346e4d",
+  "prompt_freeze_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3668#issuecomment-7555232561",
+  "prompt_freeze_comment_created_at": "2026-12-09T14:59:30Z",
+  "latest_observed_published_head": "b30e0b680d37d4fc596bf0431b66b1594b87ec2a",
+  "source_path": "carr-library/src/carr_library/research/local_answers.py",
+  "source_sha256": "2d6fa91fc8d7f91fa6ada826ab4b76163676f2c4506cba555b75e20a10680c31",
+  "diff_sha256": "f520774326525baaee5089e654b40dc01487074466b5d47619c2760b02c56442",
+  "source_snapshot": "dd58-local_answers.py",
+  "source_diff": "dd58-system-only.diff",
+  "source_assessment": "ACCEPTABLE_GENERIC_SCOPE_ONLY",
+  "findings": [
+    "Exactly one file changes from the declared parent: research/local_answers.py.",
+    "The only semantic Python AST change is the SYSTEM string; every other AST node is identical.",
+    "The replacement summary guidance is subject-independent: preserve concrete action and object, comparator, condition, interval, quantity, technical-verb meaning, separate sources and editions, and exact source references.",
+    "The new wording contains no fixture identifiers, source names, scenario-specific entities, numbers, expected answers, or per-case branch logic.",
+    "Response schema, accepted modes, claim limits, parsing, source preparation, evidence revalidation, rendering, persistence, provider restrictions and approval bounds are unchanged.",
+    "Prompt instructions remain behavioral guidance; they do not prove semantic grounding or qualify any model execution."
+  ],
+  "response_schema_unchanged": "carr-research-draft/1",
+  "modes_unchanged": [
+    "answer",
+    "summary"
+  ],
+  "policy_path": "carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "policy_matches_supplied_immutable_baseline": true,
+  "native_successor_preservation": {
+    "required_head": "b30e0b680d37d4fc596bf0431b66b1594b87ec2a",
+    "native_head_parent": "96b46be836118bdfd498216556eb435a17346e4d",
+    "native_head_changed_paths": [
+      "carr-library/tests/ui/native_local_research_smoke.py"
+    ],
+    "combined_successor_status": "NOT_YET_PUBLISHED_AT_INITIAL_REVIEW"
+  },
+  "owner_v3_label_review": "PENDING_OWNER_FIXTURE_PUBLICATION",
+  "scope_requirement": {
+    "source": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md#V3-08",
+    "comparison_and_outline": "To be demonstrated within the fixed ten-case owner cohort using the existing answer/summary modes; this receipt adds no mode, case, or acceptance gate."
+  },
+  "blinding": {
+    "model_outputs_read": false,
+    "prior_actual_result_files_read": false,
+    "comment_bodies_rendered_to_reviewer": false,
+    "comment_use": "Metadata, hashes and artifact-path tokens only; no outcomes or generated claims rendered."
+  },
+  "review_actions": {
+    "product_edits": false,
+    "prompt_changes": false,
+    "inference_run": false,
+    "remote_publication": false,
+    "pull_request_created": false
+  },
+  "reserve": {
+    "state": "UNUSED_UNPUBLISHED_UNSELECTED",
+    "copied_into_owner_cohort": false,
+    "files": {
+      "plan6_independent_research_answers_20261209_v3.json": {
+        "sha256": "12e224fb3b0c03fda8f9c6cffa03582b437c90b3ad27c414151994f201a4f6b0",
+        "unchanged": true,
+        "mode": "0444"
+      },
+      "plan6_independent_answer_provenance_20261209_v3.json": {
+        "sha256": "3eb8c0943faab62744c233d30f9eb626ce9edfc7ce919d2152b22e7de478bc98",
+        "unchanged": true,
+        "mode": "0444"
+      },
+      "plan6_independent_answer_label_rationale_20261209_v3.md": {
+        "sha256": "939f05bc497882ab64d664f3e0c92c81aaf58fe51b14dc0aa221899e677d5173",
+        "unchanged": true,
+        "mode": "0444"
+      }
+    }
+  },
+  "qualification_claim": "NONE"
+}

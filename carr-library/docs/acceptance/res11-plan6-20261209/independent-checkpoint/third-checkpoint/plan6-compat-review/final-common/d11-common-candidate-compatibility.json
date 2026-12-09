@@ -1,0 +1,1056 @@
+{
+  "schema": "plan6-d11-final-common-dependency-review/1",
+  "reviewer": "/root/integration_audit",
+  "recorded_at_utc": "2026-12-09T15:01:28.109223+00:00",
+  "target_receiver": "20806286ced6fd29c33dee02f41f9e323917f06d",
+  "target_runtime_tree": "a2e2864190ed0755e84e4f1a389e39a46f84813e",
+  "initial_receiver": "a3fe2c1e6be6d34602990112d7851108b3e37a6b",
+  "snapshot_rule": "Review one fixed receiver; future checks compare only the called-function/route watchset. Unrelated commits do not trigger new benchmarks.",
+  "decision": "D11_EXISTING_SCOPES_TRANSFER_TO_208; FINAL_POST_GROUNDED_MIXED_COMPOSITION_STILL_PENDING",
+  "prior_reviews": [
+    {
+      "path": "/workspace/scratch/1bc30265d702/plan6-compat-review/retained-capacity-current-review.json",
+      "bytes": 61150,
+      "sha256": "1cbd0c3ea08f6c55a35bd4109c6f4f11a677288f9dbe5b28c89bc1f913f5401a"
+    },
+    {
+      "path": "/workspace/scratch/1bc30265d702/plan6-compat-review/plan6-source-compatibility.json",
+      "bytes": 12302,
+      "sha256": "3afa6a1977df9fc1c21d43ea1f597ec2c982b9c4a443468df0e0ddb4828bd126"
+    }
+  ],
+  "execution_provenance": {
+    "scale_run": 47649091744,
+    "scale_tested_source": "2dce22bb4428ac0a837503a45967532296d5cd2c",
+    "mixed_run": 48300912489,
+    "mixed_tested_source": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+    "mixed_control": "a4be296f8840b54e2ec233b26d9b243cc75d41fb",
+    "new_application_execution": false,
+    "new_model_inference": false,
+    "new_ci": false
+  },
+  "scale_scope": {
+    "profiles": [
+      1000,
+      10000,
+      50000
+    ],
+    "construction": "Existing retained/catalog/revision writers; not public bulk-import throughput",
+    "public_import_samples_per_profile": 12,
+    "full_result_traversal": true,
+    "public_worker_cancel_resume_reopen": true,
+    "complete_backup_restore": "Already passed in original2dce profiles",
+    "original_latency_and_rss": "Remain historical2dce Linux observations; no new208 performance claim",
+    "post_restore_limit": "Full manifest/catalog plus12 source samples and3 fresh startups; separate520 mixed route proves full restored search",
+    "new_50k_run": "NOT_NEEDED",
+    "unchanged_called_methods": 29,
+    "compared_called_methods": 31,
+    "function_identities": [
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.__init__",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "8965c6e48574ba6f7498117ae77c3a3400db8786febf8419d9c0ed890611a4cc",
+        "target_ast_sha256": "8965c6e48574ba6f7498117ae77c3a3400db8786febf8419d9c0ed890611a4cc",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.read",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "a2a26f842efa6fb63afb510ea61ffdb908d3fc91b210697735b7072efdff2001",
+        "target_ast_sha256": "a2a26f842efa6fb63afb510ea61ffdb908d3fc91b210697735b7072efdff2001",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.create_workspace",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "bcb80e0caaec194f9e32677edcb476fd452713bbd699101236cc91b1fc05767b",
+        "target_ast_sha256": "bcb80e0caaec194f9e32677edcb476fd452713bbd699101236cc91b1fc05767b",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.create_collection",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "f8eb7e370c2dd74de27272c662079c7df26a72cc2097df380c9142b7033c8a64",
+        "target_ast_sha256": "f8eb7e370c2dd74de27272c662079c7df26a72cc2097df380c9142b7033c8a64",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.add_text",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "a75a4d49e9322be66e86f4609eb798b18e54bbbfbef3784e470f0a9b3a9fad03",
+        "target_ast_sha256": "a75a4d49e9322be66e86f4609eb798b18e54bbbfbef3784e470f0a9b3a9fad03",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.import_file",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "fd910f0be0d00c1fdb8a1931267fdfcb984c5588aa9d2a2ae6183fb602f777ad",
+        "target_ast_sha256": "fd910f0be0d00c1fdb8a1931267fdfcb984c5588aa9d2a2ae6183fb602f777ad",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.resume_import",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "46dd3466d793693cb351fcc31952d50dbc262c5da34ab5818ba41b0bee381d9c",
+        "target_ast_sha256": "46dd3466d793693cb351fcc31952d50dbc262c5da34ab5818ba41b0bee381d9c",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.browse",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "fcbb183006c27f66defbb7f8a7a6d9ac3b24ebd08b921ec4466b8a0070dd9fb6",
+        "target_ast_sha256": "fcbb183006c27f66defbb7f8a7a6d9ac3b24ebd08b921ec4466b8a0070dd9fb6",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.search_page",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "9daf5ca968e59e65c6916b86be1252662de97e3b17298728263eb0ff0c45c69c",
+        "target_ast_sha256": "fb4d4d33a7910aa1bdec44f3966699727a3f5c18acb5c9c49e2bb25826703d28",
+        "ast_identical": false
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.copy",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "459725bc9861b6061c8065e21419185607957373acd37bd18ea7a7b3848a3467",
+        "target_ast_sha256": "459725bc9861b6061c8065e21419185607957373acd37bd18ea7a7b3848a3467",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp._search_read",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "53b02e68bd478b7d38e526764c188c0ac6424a545ba219943e43538a7579c719",
+        "target_ast_sha256": "53b02e68bd478b7d38e526764c188c0ac6424a545ba219943e43538a7579c719",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.prepare_edition_file",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "f26107c7a4bc077a2e3917273b43f64e7e1d0cf6da898efb47d3baf6d07a8cf5",
+        "target_ast_sha256": "f26107c7a4bc077a2e3917273b43f64e7e1d0cf6da898efb47d3baf6d07a8cf5",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.backup",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "d61f5628d249d7c8bf07a6c4de36dcf4f1e60744adc039945a21f413b0e453c7",
+        "target_ast_sha256": "d61f5628d249d7c8bf07a6c4de36dcf4f1e60744adc039945a21f413b0e453c7",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/revisions.py",
+        "function": "Storage.__init__",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "3906c78eddc7b8a15fe6bd3a4108653eb2b77174501ec807e4df6713b19f783a",
+        "target_ast_sha256": "3906c78eddc7b8a15fe6bd3a4108653eb2b77174501ec807e4df6713b19f783a",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/revisions.py",
+        "function": "Storage.transaction",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "d00161de39a1ae2a3b579973fa993f19d43d27d7cb22b088477988ea0df26a9e",
+        "target_ast_sha256": "d00161de39a1ae2a3b579973fa993f19d43d27d7cb22b088477988ea0df26a9e",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/revisions.py",
+        "function": "Storage.stage_revision",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "0fc2cc2f1dd972d805e317fbccd44e1d96825c00abc93209891f712fe3bd9ff2",
+        "target_ast_sha256": "0fc2cc2f1dd972d805e317fbccd44e1d96825c00abc93209891f712fe3bd9ff2",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/revisions.py",
+        "function": "Storage.publish_revision",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "123c4dbeb299b6b43c95a6966265bf812afc715c1627524e25d48dc8663904f7",
+        "target_ast_sha256": "123c4dbeb299b6b43c95a6966265bf812afc715c1627524e25d48dc8663904f7",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/revisions.py",
+        "function": "Storage.check",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "2316a419c66b6e1122d5ecfef55fd01ea34cfdf33e04d48e14467cf5b7d59610",
+        "target_ast_sha256": "2316a419c66b6e1122d5ecfef55fd01ea34cfdf33e04d48e14467cf5b7d59610",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/revisions.py",
+        "function": "Storage._check_schema",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "8d3233565231f413c4784f62e2764b07addac2fe60bcfe23c8ae954c8bc1aa2f",
+        "target_ast_sha256": "8d3233565231f413c4784f62e2764b07addac2fe60bcfe23c8ae954c8bc1aa2f",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/search/pagination.py",
+        "function": "candidates",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "35c3a830f4325d85895bc23486d85263dca5cdeffb13f7fe9a0aaacffde6d5ea",
+        "target_ast_sha256": "f308b3dce9b28c387fbf345b06b7b4c5e5c2c6613993f3fb597648918d241505",
+        "ast_identical": false
+      },
+      {
+        "path": "carr-library/src/carr_library/search/pagination.py",
+        "function": "_scope_snapshot",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "a079de5127ebb8668aada0c59e399bc2bc1f8dc35fb18318d2d4edf8be4d32a2",
+        "target_ast_sha256": "a079de5127ebb8668aada0c59e399bc2bc1f8dc35fb18318d2d4edf8be4d32a2",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/search/pagination.py",
+        "function": "_metadata_rows",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "7feb4647e19bb870652c806869375e523093d61c2debee2127cb4e78a08f5a62",
+        "target_ast_sha256": "7feb4647e19bb870652c806869375e523093d61c2debee2127cb4e78a08f5a62",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "function": "_close_stage_resource",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "8ab4663c7bbebab17016bc0177c53b13d9158906539ea33f8dba4cc18563d210",
+        "target_ast_sha256": "8ab4663c7bbebab17016bc0177c53b13d9158906539ea33f8dba4cc18563d210",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "function": "verified_reader",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "dca940943bd3d37ee16c8544858e45a213e48c29b47c9bc3347ec9e18da462e6",
+        "target_ast_sha256": "dca940943bd3d37ee16c8544858e45a213e48c29b47c9bc3347ec9e18da462e6",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "function": "file_identity",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "6cd546268b72b9fe42c28eab65b9b01d3fbf5af83f5cd9316992e2a815e49aeb",
+        "target_ast_sha256": "6cd546268b72b9fe42c28eab65b9b01d3fbf5af83f5cd9316992e2a815e49aeb",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "function": "_replacement_identity",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "462d3aaa3f633f0ef4aba00ba2fe14f87f033ab9674a4f0fc849cede34032702",
+        "target_ast_sha256": "462d3aaa3f633f0ef4aba00ba2fe14f87f033ab9674a4f0fc849cede34032702",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "function": "publish_noreplace",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "f818acc34b4e3a8c184146b62627828cfb86f50f8d58a45fcc1b94e70333180d",
+        "target_ast_sha256": "f818acc34b4e3a8c184146b62627828cfb86f50f8d58a45fcc1b94e70333180d",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "function": "_sync_directory",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "c965c6eb4d14fa787501654c3a7aebaf7890ad5a06c89c1b176220bb1cc2bbf3",
+        "target_ast_sha256": "c965c6eb4d14fa787501654c3a7aebaf7890ad5a06c89c1b176220bb1cc2bbf3",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "function": "sha256_file",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "796c843ee54b09732e055edbd19647a2d01f3321917185180ceb8131da3dadbf",
+        "target_ast_sha256": "796c843ee54b09732e055edbd19647a2d01f3321917185180ceb8131da3dadbf",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "function": "checked_directory",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "91a38150d3f696dc7161575936bb0ddae4a6588aa88b269d18dde81dcd843e44",
+        "target_ast_sha256": "91a38150d3f696dc7161575936bb0ddae4a6588aa88b269d18dde81dcd843e44",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/admission.py",
+        "function": "document_request",
+        "baseline": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+        "baseline_ast_sha256": "f7f22c616cd445a179bb7049d28441ab44b3d175ef9a48c8213669a73eef8a75",
+        "target_ast_sha256": "f7f22c616cd445a179bb7049d28441ab44b3d175ef9a48c8213669a73eef8a75",
+        "ast_identical": true
+      }
+    ]
+  },
+  "mixed_scope": {
+    "originals": 520,
+    "formats": [
+      "txt",
+      "pdf",
+      "docx",
+      "epub"
+    ],
+    "separate_scope_results": 4,
+    "saved_immutable_evidence": 3,
+    "exact_export_files": 5,
+    "full_restored_collection_and_library_search": true,
+    "unchanged_direct_libraryapp_methods": 17,
+    "compared_direct_libraryapp_methods": 19,
+    "function_identities": [
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.__init__",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "8965c6e48574ba6f7498117ae77c3a3400db8786febf8419d9c0ed890611a4cc",
+        "target_ast_sha256": "8965c6e48574ba6f7498117ae77c3a3400db8786febf8419d9c0ed890611a4cc",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.read",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "a2a26f842efa6fb63afb510ea61ffdb908d3fc91b210697735b7072efdff2001",
+        "target_ast_sha256": "a2a26f842efa6fb63afb510ea61ffdb908d3fc91b210697735b7072efdff2001",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.create_workspace",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "bcb80e0caaec194f9e32677edcb476fd452713bbd699101236cc91b1fc05767b",
+        "target_ast_sha256": "bcb80e0caaec194f9e32677edcb476fd452713bbd699101236cc91b1fc05767b",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.create_collection",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "f8eb7e370c2dd74de27272c662079c7df26a72cc2097df380c9142b7033c8a64",
+        "target_ast_sha256": "f8eb7e370c2dd74de27272c662079c7df26a72cc2097df380c9142b7033c8a64",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.create_topic",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "7241591b0c890e6df17b94cb9808d2e43515c891343321c7935d46bc95f1645d",
+        "target_ast_sha256": "7241591b0c890e6df17b94cb9808d2e43515c891343321c7935d46bc95f1645d",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.import_file",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "fd910f0be0d00c1fdb8a1931267fdfcb984c5588aa9d2a2ae6183fb602f777ad",
+        "target_ast_sha256": "fd910f0be0d00c1fdb8a1931267fdfcb984c5588aa9d2a2ae6183fb602f777ad",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.search",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "fed96c01d4c36e11cdcbf7785b052c34fdacc9b6ac43cdb6399b9420bae5a12d",
+        "target_ast_sha256": "19ede8837b152a00c71f3c3c938132981284be38eb9ecfc084baa49a1cf7f7e8",
+        "ast_identical": false
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.search_page",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "9daf5ca968e59e65c6916b86be1252662de97e3b17298728263eb0ff0c45c69c",
+        "target_ast_sha256": "fb4d4d33a7910aa1bdec44f3966699727a3f5c18acb5c9c49e2bb25826703d28",
+        "ast_identical": false
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.preview",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "3b4a1e990acfebd9578480729f33739a714e54149c3f43c5baed6e4f1c05b905",
+        "target_ast_sha256": "3b4a1e990acfebd9578480729f33739a714e54149c3f43c5baed6e4f1c05b905",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.copy",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "459725bc9861b6061c8065e21419185607957373acd37bd18ea7a7b3848a3467",
+        "target_ast_sha256": "459725bc9861b6061c8065e21419185607957373acd37bd18ea7a7b3848a3467",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.save_hit",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "a6bd4681c6e40184128e1d27fc2ecfc6ca42bf217ec2ddb2961d1e22ae855266",
+        "target_ast_sha256": "a6bd4681c6e40184128e1d27fc2ecfc6ca42bf217ec2ddb2961d1e22ae855266",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.set_evidence_tags",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "6380637af5934b7510af1fbf2a8e39798c638a8f168d825215aa0e97f30e5f54",
+        "target_ast_sha256": "6380637af5934b7510af1fbf2a8e39798c638a8f168d825215aa0e97f30e5f54",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.evidence",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "d151299ebaedcae026642e601d6690e5e35be9e9baa1747ac1d4ee8d3d07682f",
+        "target_ast_sha256": "d151299ebaedcae026642e601d6690e5e35be9e9baa1747ac1d4ee8d3d07682f",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.save_query",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "567181e4929da10dfd178dc2a255ede3e6b5391f97897ffe609284080055fd0a",
+        "target_ast_sha256": "567181e4929da10dfd178dc2a255ede3e6b5391f97897ffe609284080055fd0a",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.run_query",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "8dc850103d3493cc84a8f600080700984fda7bdde29d00c5cb511f63642d0372",
+        "target_ast_sha256": "8dc850103d3493cc84a8f600080700984fda7bdde29d00c5cb511f63642d0372",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.search_notebook",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "5cde00b9f1260d24040bb7d85c12eefd3f5e565bbaf131b89a55ede4edce2ffd",
+        "target_ast_sha256": "5cde00b9f1260d24040bb7d85c12eefd3f5e565bbaf131b89a55ede4edce2ffd",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.get_notebook_hit",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "085b1a61c0369aa877ccb7f4a62c2546f9971f05984bc11d595176eaed2baf5e",
+        "target_ast_sha256": "085b1a61c0369aa877ccb7f4a62c2546f9971f05984bc11d595176eaed2baf5e",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.export_topic",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "61051ac3c04fb5d93bb241e85864d8f19de23b9abe9f0ba8c47f4d168a8eedad",
+        "target_ast_sha256": "61051ac3c04fb5d93bb241e85864d8f19de23b9abe9f0ba8c47f4d168a8eedad",
+        "ast_identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "function": "LibraryApp.backup",
+        "baseline": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+        "baseline_ast_sha256": "d61f5628d249d7c8bf07a6c4de36dcf4f1e60744adc039945a21f413b0e453c7",
+        "target_ast_sha256": "d61f5628d249d7c8bf07a6c4de36dcf4f1e60744adc039945a21f413b0e453c7",
+        "ast_identical": true
+      }
+    ]
+  },
+  "ranking_delta": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "function": "LibraryApp.search",
+      "reviewed_default_literal_path_ast_identical_after_removing_ranking_wiring": true,
+      "baseline_ast_sha256": "fed96c01d4c36e11cdcbf7785b052c34fdacc9b6ac43cdb6399b9420bae5a12d",
+      "normalized_target_ast_sha256": "fed96c01d4c36e11cdcbf7785b052c34fdacc9b6ac43cdb6399b9420bae5a12d",
+      "changes": "New ranking=diverse default, pure validation, forwarding; alternative ranking cursor binding and ranked-only label. Literal body, SQL, source order and existing default cursor fields unchanged."
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "function": "LibraryApp.search_page",
+      "reviewed_default_literal_path_ast_identical_after_removing_ranking_wiring": true,
+      "baseline_ast_sha256": "9daf5ca968e59e65c6916b86be1252662de97e3b17298728263eb0ff0c45c69c",
+      "normalized_target_ast_sha256": "9daf5ca968e59e65c6916b86be1252662de97e3b17298728263eb0ff0c45c69c",
+      "changes": "New ranking=diverse default, pure validation, forwarding; alternative ranking cursor binding and ranked-only label. Literal body, SQL, source order and existing default cursor fields unchanged."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "function": "candidates",
+      "reviewed_default_literal_path_ast_identical_after_removing_ranking_wiring": true,
+      "baseline_ast_sha256": "35c3a830f4325d85895bc23486d85263dca5cdeffb13f7fe9a0aaacffde6d5ea",
+      "normalized_target_ast_sha256": "35c3a830f4325d85895bc23486d85263dca5cdeffb13f7fe9a0aaacffde6d5ea",
+      "changes": "New ranking=diverse default, pure validation, forwarding; alternative ranking cursor binding and ranked-only label. Literal body, SQL, source order and existing default cursor fields unchanged."
+    }
+  ],
+  "modules": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "a78a592396383f2109cba9173dd68c7b46dd85ae",
+      "target_blob": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "identical": false,
+      "baseline_sha256": "19d235d67d4e1b670bddfcfa2e589952a6760fe17b268fec8a194a5f47a41c13",
+      "target_sha256": "767f3cf1e1671346287f1c2ab87240f4fde4f1b591a21b3bd5550ef66713a26b",
+      "changed_function_asts": [
+        "LibraryApp.search",
+        "LibraryApp.search_page"
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "332d13e5354a696b934700e941b883b31caed3d5",
+      "target_blob": "332d13e5354a696b934700e941b883b31caed3d5",
+      "identical": true,
+      "baseline_sha256": "3bd86fd33c4c351f392b6bb3408723a62dc012168519c48fe44d0fa1ac07f9e0",
+      "target_sha256": "3bd86fd33c4c351f392b6bb3408723a62dc012168519c48fe44d0fa1ac07f9e0",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/pipeline.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+      "target_blob": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+      "identical": true,
+      "baseline_sha256": "92baefff808a6f155bf6ba7cdd2affa11539b60bdf7cf7151f1a4d0a5710c0e9",
+      "target_sha256": "92baefff808a6f155bf6ba7cdd2affa11539b60bdf7cf7151f1a4d0a5710c0e9",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/retained_assets.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+      "target_blob": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+      "identical": true,
+      "baseline_sha256": "a9e4ee824114981326021579d8874ea739b2f616b3e2caec1fa35aa202ea9bc7",
+      "target_sha256": "a9e4ee824114981326021579d8874ea739b2f616b3e2caec1fa35aa202ea9bc7",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "9355ea11c48a4110e80739562275188376f69f44",
+      "target_blob": "ae318b14b58869eddb2d5283061ae1fdc4224de2",
+      "identical": false,
+      "baseline_sha256": "3cea091b055ff8b2e16a9e5af3375ea3e8b77b822e9914cbd36e205d53af888d",
+      "target_sha256": "57f6e88451d9dbb9694be1f60a18227a19995f4394905a65cb07a8210fdc7db6",
+      "changed_function_asts": [
+        "_rank",
+        "_rank.lexical",
+        "candidates"
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/read_views.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "ea78c56db8ad5ace49167e55789419e227b53943",
+      "target_blob": "ea78c56db8ad5ace49167e55789419e227b53943",
+      "identical": true,
+      "baseline_sha256": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746",
+      "target_sha256": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_desk.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "446d27c52deccc72700cba1d836ec9ac5c9f69ff",
+      "target_blob": "446d27c52deccc72700cba1d836ec9ac5c9f69ff",
+      "identical": true,
+      "baseline_sha256": "43f96cce389a371cb2d7af694ad4c46525e2847335e0a79208391bb7e85ae15b",
+      "target_sha256": "43f96cce389a371cb2d7af694ad4c46525e2847335e0a79208391bb7e85ae15b",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/source_file.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "a2b964dd9323e830fe4d2f9f73b18ba808864c0c",
+      "target_blob": "a2b964dd9323e830fe4d2f9f73b18ba808864c0c",
+      "identical": true,
+      "baseline_sha256": "38854d62307c58be91c97a346f31a0247194444ba99d1025bcd1fb6ad654188c",
+      "target_sha256": "38854d62307c58be91c97a346f31a0247194444ba99d1025bcd1fb6ad654188c",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/membership.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "72f73d21babfe281240b88768f3b46a8677d1a80",
+      "target_blob": "72f73d21babfe281240b88768f3b46a8677d1a80",
+      "identical": true,
+      "baseline_sha256": "ba7794fded1d551c9c2fbaada7910ef122cde23d58f8acab9cbeec06dd051bc0",
+      "target_sha256": "ba7794fded1d551c9c2fbaada7910ef122cde23d58f8acab9cbeec06dd051bc0",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/registration.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+      "target_blob": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+      "identical": true,
+      "baseline_sha256": "d51ace5a5feba65b426ea9a2820e0f3ea852acb256b7dead1b5dabc983eb27a1",
+      "target_sha256": "d51ace5a5feba65b426ea9a2820e0f3ea852acb256b7dead1b5dabc983eb27a1",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/text_attestation.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "4fa99c4dd6864af70c0631408639877a9473f1a4",
+      "target_blob": "4fa99c4dd6864af70c0631408639877a9473f1a4",
+      "identical": true,
+      "baseline_sha256": "875c9adba171156ebd8c6c8ef6a06425c3f75febac420c3ae51998d9aa1d2192",
+      "target_sha256": "875c9adba171156ebd8c6c8ef6a06425c3f75febac420c3ae51998d9aa1d2192",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "target_blob": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "identical": true,
+      "baseline_sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692",
+      "target_sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/streamed_text.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "bd3cacd5de9e3c213f5b6e692419352e72c4e352",
+      "target_blob": "bd3cacd5de9e3c213f5b6e692419352e72c4e352",
+      "identical": true,
+      "baseline_sha256": "3addaf5a07747285e0f3be60785c7b2ae01462b76f0ef0cbf94e2d11cdaf8f84",
+      "target_sha256": "3addaf5a07747285e0f3be60785c7b2ae01462b76f0ef0cbf94e2d11cdaf8f84",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+      "target_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+      "identical": true,
+      "baseline_sha256": "497cdaef3f00ec11c488e97a9c2c92a864abf28fb1d5f1fd651612ec02a397fa",
+      "target_sha256": "497cdaef3f00ec11c488e97a9c2c92a864abf28fb1d5f1fd651612ec02a397fa",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+      "target_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+      "identical": true,
+      "baseline_sha256": "68867fcc835d0390ea6130269bd796689066041a4f6ebaf5e7c11d86d741c45d",
+      "target_sha256": "68867fcc835d0390ea6130269bd796689066041a4f6ebaf5e7c11d86d741c45d",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "6282d4e60485bf6cded42b7fb50a0d9a6cee8516",
+      "target_blob": "6282d4e60485bf6cded42b7fb50a0d9a6cee8516",
+      "identical": true,
+      "baseline_sha256": "5fb2df66f9631b79f68ded66eb53124d282f07311af7a6e665dd0479751559b7",
+      "target_sha256": "5fb2df66f9631b79f68ded66eb53124d282f07311af7a6e665dd0479751559b7",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "40d6657a6d95ed1b02e89c858ccb9f98838f23b6",
+      "target_blob": "40d6657a6d95ed1b02e89c858ccb9f98838f23b6",
+      "identical": true,
+      "baseline_sha256": "5bf28e43a4c88da7e6ee991b10e5f2251d5d93a3a3fd228bf1530c79fdab428c",
+      "target_sha256": "5bf28e43a4c88da7e6ee991b10e5f2251d5d93a3a3fd228bf1530c79fdab428c",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_capacity.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "target_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "identical": true,
+      "baseline_sha256": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5",
+      "target_sha256": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/anchors.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+      "target_blob": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+      "identical": true,
+      "baseline_sha256": "0b006fcfaa1e0d70b5ba61f2a31a1dcf68e6597b306e0c80bd15d0362ce00535",
+      "target_sha256": "0b006fcfaa1e0d70b5ba61f2a31a1dcf68e6597b306e0c80bd15d0362ce00535",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/historical.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "151990630a7a7e5a383d44d80f2054d37293def8",
+      "target_blob": "151990630a7a7e5a383d44d80f2054d37293def8",
+      "identical": true,
+      "baseline_sha256": "8c07b12a41a4189519dc786aa8f007e06ba5da6fcf11b54ccc4dbc11cb753b90",
+      "target_sha256": "8c07b12a41a4189519dc786aa8f007e06ba5da6fcf11b54ccc4dbc11cb753b90",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/printed_label_attestation.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "79b1ecb4afa19d753c7195d370cca3ce62d30ed0",
+      "target_blob": "79b1ecb4afa19d753c7195d370cca3ce62d30ed0",
+      "identical": true,
+      "baseline_sha256": "1b110ae47e19137045556285f2e9925696913abeb04b1e2817005fd1925bea7c",
+      "target_sha256": "1b110ae47e19137045556285f2e9925696913abeb04b1e2817005fd1925bea7c",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "a08cc421ca6fdd3ee2224d35edfdcc00c022b2ce",
+      "target_blob": "965079180d80e4356d80c8acecd4d596c275fea2",
+      "identical": false,
+      "baseline_sha256": "cdd492915d504b2a717800f186e049efb392ccfc9afb07ee9173e860dbebbbf4",
+      "target_sha256": "abac52e71cec86caf74850a02d9505c7eedc495a3401ecee978e8b0aea2e1416",
+      "changed_function_asts": [
+        "validate_configuration"
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "148a20112a70b0543d14782061c83a9426246a18",
+      "target_blob": "a7280f8b0975c99d7ed6e8beccdda5451c187f65",
+      "identical": false,
+      "baseline_sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e",
+      "target_sha256": "72fe4a63c0f45ae6917d1fd278f22b896fd5f2fcfc70934195802f18419d386b",
+      "changed_function_asts": [
+        "_handle_change_time",
+        "path_change_time",
+        "stream_change_time"
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/research/saved_evidence.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "906025aef360cdab4eb14dba29f0bd54120d7776",
+      "target_blob": "906025aef360cdab4eb14dba29f0bd54120d7776",
+      "identical": true,
+      "baseline_sha256": "5e3c6788d36b1d531c644dda7caff202ac828f8ed4c115a1c0878a925fbc360b",
+      "target_sha256": "5e3c6788d36b1d531c644dda7caff202ac828f8ed4c115a1c0878a925fbc360b",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/research/span_snapshot.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "60bdf5d61a5d83e7763960a584293f3d11c199db",
+      "target_blob": "60bdf5d61a5d83e7763960a584293f3d11c199db",
+      "identical": true,
+      "baseline_sha256": "cbd3063b2677b4b47b922b2ba0204b808942fa9aa0691c72ce3fb25e9ebed224",
+      "target_sha256": "cbd3063b2677b4b47b922b2ba0204b808942fa9aa0691c72ce3fb25e9ebed224",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/research/export_file.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+      "target_blob": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+      "identical": true,
+      "baseline_sha256": "090a8dbf754abfd8d1e572fbc19990449dcfedfc9e972cf0e9ee9def9d0929d3",
+      "target_sha256": "090a8dbf754abfd8d1e572fbc19990449dcfedfc9e972cf0e9ee9def9d0929d3",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/research/anchored_export.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "c2cc2d3e91aa97e787a470e99ab3d176f4d37e97",
+      "target_blob": "c2cc2d3e91aa97e787a470e99ab3d176f4d37e97",
+      "identical": true,
+      "baseline_sha256": "f0ce576d445353d5e8bed658ff956da8d3d11435f3e7ee4852e40fe38e7832cf",
+      "target_sha256": "f0ce576d445353d5e8bed658ff956da8d3d11435f3e7ee4852e40fe38e7832cf",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/research/saved_topic_query.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "313646b3e1174938c5c8918932084d4b0d487021",
+      "target_blob": "313646b3e1174938c5c8918932084d4b0d487021",
+      "identical": true,
+      "baseline_sha256": "7dab20027b312c8d9413c76b92816f83737cb616e780f56dab09fa12c032dd9e",
+      "target_sha256": "7dab20027b312c8d9413c76b92816f83737cb616e780f56dab09fa12c032dd9e",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/research/topic_tree.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "fbebc227871512e9eae6a216eb8f320c6651b6db",
+      "target_blob": "fbebc227871512e9eae6a216eb8f320c6651b6db",
+      "identical": true,
+      "baseline_sha256": "9a34f4c1369011c19db7f272361b5c7f840011331e0b0dc97fc1043d7f7748a7",
+      "target_sha256": "9a34f4c1369011c19db7f272361b5c7f840011331e0b0dc97fc1043d7f7748a7",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/insights.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "07d8337b85e82d4bd3dd81223243e76fa31e70c5",
+      "target_blob": "07d8337b85e82d4bd3dd81223243e76fa31e70c5",
+      "identical": true,
+      "baseline_sha256": "4a26b578baeb862312e7618c904338767df7c4bdaf02ae059b30592fee087ecc",
+      "target_sha256": "4a26b578baeb862312e7618c904338767df7c4bdaf02ae059b30592fee087ecc",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/docx_ordered.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "1e46205f425522367d527c916c3a3704d55c0434",
+      "target_blob": "1e46205f425522367d527c916c3a3704d55c0434",
+      "identical": true,
+      "baseline_sha256": "b52b40e2c43cd9ecffe1b733cd5221e4ec84b08e23db1627ec1e36ea69f2ca75",
+      "target_sha256": "b52b40e2c43cd9ecffe1b733cd5221e4ec84b08e23db1627ec1e36ea69f2ca75",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/epub_ordered.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "caad93aa285d10ad7edc801cacf27f2258224099",
+      "target_blob": "caad93aa285d10ad7edc801cacf27f2258224099",
+      "identical": true,
+      "baseline_sha256": "61d1e23bf795b93e1c0e81db69c0a706f9d7543f0b0edcda1e4872385019208b",
+      "target_sha256": "61d1e23bf795b93e1c0e81db69c0a706f9d7543f0b0edcda1e4872385019208b",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/file_pdf.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "fe75615e59b72130b22d2072ad6ccfec2816dba2",
+      "target_blob": "fe75615e59b72130b22d2072ad6ccfec2816dba2",
+      "identical": true,
+      "baseline_sha256": "49c498d973524576437b00c9834c825a751fcc227c215cfbf219aa81d5a933dd",
+      "target_sha256": "49c498d973524576437b00c9834c825a751fcc227c215cfbf219aa81d5a933dd",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "37b81a1ab1f3e1a72ca259185217de06014df16a",
+      "target_blob": "37b81a1ab1f3e1a72ca259185217de06014df16a",
+      "identical": true,
+      "baseline_sha256": "e70be329bad5c3009fcb7b413240a3e4c0cb906170f9f047a8d24d7b47a14366",
+      "target_sha256": "e70be329bad5c3009fcb7b413240a3e4c0cb906170f9f047a8d24d7b47a14366",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "d15eaecb3e16ec637b8d82015741e0953d073814",
+      "target_blob": "0104931f6825731415cc0ac55643ae7fac0d76e8",
+      "identical": false,
+      "baseline_sha256": "5c147f0bd1744fb0ed25ebd872d079e4887893eb35a5ff31fee9581472da68b9",
+      "target_sha256": "462d19b77c270524dae9839d4c5bac3dbe9892f310d801eeb893b80e0adc15f3",
+      "changed_function_asts": [
+        "format_help_translations"
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_text.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "bceafaae881857d637f8dce7e0f9b9d6592d04e3",
+      "target_blob": "725e594d11edb440d003db82b50151b36d28122b",
+      "identical": false,
+      "baseline_sha256": "b98956ef7b4c2eacb77750892c23c3abf32b5796008db222d3622b11a4266c52",
+      "target_sha256": "5b6181a301ea331d1d0d7172932e6ed0a7acd40e86657db81501e27a395139e3",
+      "changed_function_asts": [
+        "_HTMLPreview.__init__",
+        "_HTMLPreview.handle_charref",
+        "_HTMLPreview.handle_startendtag",
+        "_decode",
+        "_html",
+        "_mail",
+        "_mail_parts",
+        "extract_text_document"
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_xml.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "0626a0f8b72a5b251eb6940788467b00c39c1630",
+      "target_blob": "0626a0f8b72a5b251eb6940788467b00c39c1630",
+      "identical": true,
+      "baseline_sha256": "b649458025d373eb09b9416508a738b5c51c4f032217ca6d9ab4fc2327f4dc30",
+      "target_sha256": "b649458025d373eb09b9416508a738b5c51c4f032217ca6d9ab4fc2327f4dc30",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/csl.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "24e3b8fdf6cd5bb3f7f388f699b4cc008cd3ea3d",
+      "target_blob": "596aa2e4a23739366bde2d08a5aa0345209e4d11",
+      "identical": false,
+      "baseline_sha256": "03407f5f78fbc2b4ff37aed4d21cd19c12336c7130a3ee571f1497276af26fcb",
+      "target_sha256": "daa1e3f88db3a61b1617fe20f81268f7e3c01a20850255d9e34c8531ba190199",
+      "changed_function_asts": [
+        "_date",
+        "_date_part_integer"
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/search/literal.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "348351f41b5fb5f157486234ef6592f87a427a5e",
+      "target_blob": "348351f41b5fb5f157486234ef6592f87a427a5e",
+      "identical": true,
+      "baseline_sha256": "1d02402483b66ea619998ccb1fccf5a69967a2e123e97f21811d6e1e811c2fbf",
+      "target_sha256": "1d02402483b66ea619998ccb1fccf5a69967a2e123e97f21811d6e1e811c2fbf",
+      "changed_function_asts": []
+    },
+    {
+      "path": "carr-library/src/carr_library/search/federated.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "60f62375baa72f29b1288b471bdd49ac4e7cab4d",
+      "target_blob": "2f8eb62f86b00a178d15293e4fa5ec66d9dfe55c",
+      "identical": false,
+      "baseline_sha256": "302056cff36df42f58dddcef0ee89c66e17194ff0dc48f0a9f39041fe188af9d",
+      "target_sha256": "59948cc8c14588613b9bb8adf2a53bdc90477f7587fd73340e40bfc10fcda38b",
+      "changed_function_asts": [
+        "FederatedSearch.search"
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/search/federated_pages.py",
+      "baseline": "03de044bc54a322474a51effc408603d089c7d8c",
+      "baseline_blob": "2d5927085daf746d3ca3e038988adc9a8a2292f6",
+      "target_blob": "319a1d475e4d0ebc7bb6a473487216908bbcc551",
+      "identical": false,
+      "baseline_sha256": "928d149eaa9d7c75a360e55bae70169795e37a057186514ba5a820479fe49003",
+      "target_sha256": "4ae22621f841830b930bc615b4217258e497ce251fed3fb491573e3e3b9086a0",
+      "changed_function_asts": [
+        "search_page"
+      ]
+    }
+  ],
+  "additional_changed_dependencies": [
+    {
+      "path": "native_file_metadata.py",
+      "functions": [
+        "stream_change_time",
+        "_handle_change_time",
+        "path_change_time"
+      ],
+      "assessment": "stream_change_time delegates its unchanged Windows API/validation body to a pure helper; Linux returns None as before. New path_change_time is outside this document import/backup route. The exact newer helper has independent actual D03 and Windows guard evidence; no new corpus-scaled allocation."
+    },
+    {
+      "path": "ingest/publication_identity.py",
+      "functions": [
+        "validate_configuration"
+      ],
+      "assessment": "Only explicit OCR automatic-language/rotation shapes added. The mixed fixture uses native PDF text, TXT, DOCX and EPUB; no OCR rotation. Existing configuration validation/results unchanged for the selected shapes."
+    },
+    {
+      "path": "extract/document_formats_text.py",
+      "functions": [
+        "_decode",
+        "_HTMLPreview",
+        "_html",
+        "_mail",
+        "_mail_parts",
+        "extract_text_document"
+      ],
+      "assessment": "HTML/XHTML/EML parser guards and provenance revision changes. The accepted mixed corpus contains none of those extended formats. Core docx_ordered, epub_ordered and file_pdf blobs are unchanged in208."
+    },
+    {
+      "path": "extract/document_formats.py",
+      "functions": [
+        "format_help_translations"
+      ],
+      "assessment": "New helper returns a copied caption map; extractor dispatch and all old functions unchanged."
+    },
+    {
+      "path": "citations/csl.py",
+      "functions": [
+        "_date_part_integer",
+        "_date"
+      ],
+      "assessment": "Admits bounded numeric-string date parts while preserving original values; original integer-date behavior unchanged. The five mixed notebook exports do not import external CSL dates. Actual Zotero scope remains separately owned."
+    }
+  ],
+  "future_material_watchset": [
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "observed_pending_source": "7ac6ecfae8117b86adb05da9df8b6c996070bf21",
+      "changed_functions": [
+        "Storage._check_research"
+      ],
+      "classification": "REACHED_BY_ORDINARY_NOTEBOOK_REOPEN_OR_RESTORE",
+      "acceptance": "NOT_ACCEPTED_BY_THIS_REVIEW; exact7ac semantic qualification remains HOLD"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/saved_evidence.py",
+      "observed_pending_source": "7ac6ecfae8117b86adb05da9df8b6c996070bf21",
+      "changed_functions": [
+        "SavedEvidenceStore._reference_membership",
+        "SavedEvidenceStore.get_saved",
+        "SavedEvidenceStore.iter_saved",
+        "SavedEvidenceStore.save"
+      ],
+      "classification": "REACHED_BY_ORDINARY_NOTEBOOK_REOPEN_OR_RESTORE",
+      "acceptance": "NOT_ACCEPTED_BY_THIS_REVIEW; exact7ac semantic qualification remains HOLD"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/span_snapshot.py",
+      "observed_pending_source": "7ac6ecfae8117b86adb05da9df8b6c996070bf21",
+      "changed_functions": [
+        "EvidenceReference.__post_init__",
+        "_encode_referenced",
+        "_verify_referenced",
+        "decode_evidence_snapshot",
+        "restore_anchors",
+        "restore_span",
+        "seal_referenced_span"
+      ],
+      "classification": "REACHED_BY_ORDINARY_NOTEBOOK_REOPEN_OR_RESTORE",
+      "acceptance": "NOT_ACCEPTED_BY_THIS_REVIEW; exact7ac semantic qualification remains HOLD"
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/insights.py",
+      "observed_pending_source": "7ac6ecfae8117b86adb05da9df8b6c996070bf21",
+      "changed_functions": [
+        "_evidence_links"
+      ],
+      "classification": "REACHED_BY_ORDINARY_NOTEBOOK_REOPEN_OR_RESTORE",
+      "acceptance": "NOT_ACCEPTED_BY_THIS_REVIEW; exact7ac semantic qualification remains HOLD"
+    }
+  ],
+  "existing_new_proofs": {
+    "ranking": "Mergedaf69 proof: actual MiniLM48309111103 and native48318080086; ranking already separately accepted, no D12 admission promotion.",
+    "pagination_composition": "Existing d007 five full suites:86PASS; approved e0aaf0ba blob adds per-hit fallback notice while retaining receiver ranking. Exact392 source jobs2022PASS+56subtests perOS. This is source proof, not successful whole native392.",
+    "native_before_ranking": "75d16 actual48321914949: perlocale452source/53native/13speechPASS.",
+    "native_latest": "170 actual48327838838: both OS source2048PASS+56subtests; Windows job148387723384 has27nativePASS/3FAIL, Linux148387724098SUCCESS. UK decline and EN/UK confirm fail in launch/foreground before Alt+I. Overall native170 is not accepted. Existing owner handles the narrow lifecycle/foreground fix; do not duplicate that run.",
+    "source_composed_candidate": "ee67dd10fb336c97d8529a3501334916c6f1594f = owner1702301b84061fad6a124681abe50d9b57419e17 + receivera3fe2c1e6be6d34602990112d7851108b3e37a6b. Search package/suites exact d007; federated_pages exact receiver."
+  },
+  "final_bounded_action": {
+    "trigger": "Once accepted grounded codec and library-route/ranking changes are composed at a stable final source, run the existing520 mixed restoration harness once to resolve changed ordinary evidence decode/reopen/restore integration.",
+    "harness": "carr-library/scripts/qualify_res15_receiver_restored_notebook.py from controla4be296f8840b54e2ec233b26d9b243cc75d41fb",
+    "preserve": "Keep all520 originals, three immutable evidence rows, full restored collection/library traversal, five exports, removal of original roots, and current strict source identity/zero-skip checks.",
+    "native": "Let the existing native owner finish its narrow foreground/lifecycle correction and accept its next primary proof only if PASS. Reuse the accepted proof when its called route survives final composition. Only add one final bilingual native/restored-search run if the final composition changes that tested UI/controller closure; do not duplicate the active owner run.",
+    "excluded": [
+      "New50k benchmark",
+      "New model calibration/inference",
+      "New50k backup requirement",
+      "Repeated CI for unrelated commits",
+      "Full app build/install"
+    ],
+    "current_execution": "NOT_RUN; root controls final stable-source publication"
+  },
+  "not_accepted": [
+    "D12-B semantic qualification",
+    "Grounded7ac19/20 HOLD",
+    "Later unseen prompt/source",
+    "WholePlan6DONE"
+  ]
+}
