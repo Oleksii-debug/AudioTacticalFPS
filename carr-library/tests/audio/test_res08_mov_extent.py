@@ -1,0 +1,128 @@
+"""Declared ISO BMFF extents, independent of codec/presentation duration."""
+import io
+import json
+import shutil
+import struct
+import subprocess
+from types import SimpleNamespace
+
+import pytest
+from carr_library.audio import media_worker as worker
+from carr_library.audio.capture_types import AudioError
+
+
+def box(kind, data=b'', mode='normal'):
+    if mode == 'extended':
+        return struct.pack('>I4sQ', 1, kind, 16 + len(data)) + data
+    if mode == 'eof':
+        return struct.pack('>I4s', 0, kind) + data
+    return struct.pack('>I4s', 8 + len(data), kind) + data
+
+
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 32000, 44100, 48000, 96000])
+@pytest.mark.parametrize('channels', [1, 2])
+@pytest.mark.parametrize('layout', ['faststart', 'fragmented'])
+@pytest.mark.parametrize('codec', ['aac', 'alac'])
+def test_real_mov_extents(tmp_path, rate, channels, layout, codec):
+    binary, probe = shutil.which('ffmpeg'), shutil.which('ffprobe')
+    if not binary or not probe:
+        pytest.skip('local FFmpeg unavailable')
+    source = tmp_path / 'джерело.m4a'
+    flags = '+faststart' if layout == 'faststart' else '+frag_keyframe+empty_moov'
+    subprocess.run([binary, '-v', 'error', '-f', 'lavfi', '-i',
+        f'sine=sample_rate={rate}:duration=2', '-ac', str(channels), '-c:a', codec,
+        '-movflags', flags, str(source)], check=True, capture_output=True, timeout=30)
+    original = source.read_bytes()
+    with source.open('rb') as stream:
+        stream.seek(3)
+        worker.check_mov_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 3
+    packets = json.loads(subprocess.check_output([probe, '-v', 'error', '-select_streams', 'a:0',
+        '-show_packets', '-show_entries', 'packet=pos,size', '-of', 'json', str(source)], timeout=30))['packets']
+    for index in ((len(packets)-1)//4, (len(packets)-1)//2, 3*(len(packets)-1)//4):
+        packet = packets[index]
+        end = int(packet['pos']) + int(packet['size'])
+        assert end < len(original)
+        damaged = tmp_path / 'обрізано.m4a'
+        damaged.write_bytes(original[:end])
+        with damaged.open('rb') as stream:
+            stream.seek(2)
+            with pytest.raises(AudioError, match='declared MOV box'):
+                worker.check_mov_extent(stream, cancelled=lambda: False)
+            assert stream.tell() == 2
+    assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize('data', [
+    box(b'ftyp', b'isom') + box(b'mdat', b'x'*8),
+    box(b'free', b'x', 'extended') + box(b'mdat', b'x'*15, 'eof'),
+    box(b'wide') + box(b'uuid', b'x'*16),
+    box(b'uuid', b'x'*16, 'extended'),
+    box(b'uuid', b'x'*16, 'eof'),
+    box(b'free'),
+    box(b'mdat', b'', 'eof'),
+    box(b'free') + box(b'unknown'[:4], b'\x00'*7),
+])
+def test_valid_structural_box(tmp_path, data):
+    p = tmp_path / 'box'; p.write_bytes(data)
+    with p.open('rb') as stream:
+        worker.check_mov_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 0
+
+
+@pytest.mark.parametrize('data', [
+    b'x'*n for n in range(1,8)
+] + [
+    struct.pack('>I4s', n, b'free') for n in range(2,8)
+] + [
+    struct.pack('>I4s', 1, b'free') + b'x'*n for n in range(8)
+] + [
+    struct.pack('>I4sQ', 1, b'free', n) for n in range(16)
+] + [
+    box(b'uuid', b'x'*n, mode) for n in range(16) for mode in ('normal','extended','eof')
+] + [
+    box(b'mdat', b'x'*20, mode)[:-1] for mode in ('normal','extended')
+] + [
+    box(b'free') + struct.pack('>I4sQ', 1, b'mdat', 2**64-1),
+])
+def test_invalid_structural_box(tmp_path, data):
+    p = tmp_path / 'box'; p.write_bytes(data)
+    with p.open('rb') as stream:
+        stream.seek(1)
+        with pytest.raises(AudioError, match='declared MOV box'):
+            worker.check_mov_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 1
+
+
+@pytest.mark.parametrize('stop_at', [1,2,3,4,5,6,7,8,9,10])
+def test_cancellation_restores_position(tmp_path, stop_at):
+    p = tmp_path / 'box'; p.write_bytes(box(b'free')*8)
+    calls = 0
+    def cancelled():
+        nonlocal calls
+        calls += 1
+        return calls >= stop_at
+    with p.open('rb') as stream:
+        stream.seek(3)
+        with pytest.raises(InterruptedError):
+            worker.check_mov_extent(stream, cancelled=cancelled)
+        assert stream.tell() == 3
+        assert calls == stop_at
+
+
+@pytest.mark.parametrize('size', [2**32+16, 2**33+16, 2**36+16])
+@pytest.mark.parametrize('short', [False, True])
+def test_large_extended_box_geometry(monkeypatch, size, short):
+    # Model the file geometry without allocating a multi-GiB file on Windows.
+    class Header(io.BytesIO):
+        def fileno(self):
+            return 1
+    monkeypatch.setattr(worker, 'os', SimpleNamespace(
+        fstat=lambda _: SimpleNamespace(st_size=size - int(short))))
+    with Header(struct.pack('>I4sQ', 1, b'mdat', size)) as stream:
+        if short:
+            with pytest.raises(AudioError, match='declared MOV box'):
+                worker.check_mov_extent(stream, cancelled=lambda: False)
+        else:
+            worker.check_mov_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 0

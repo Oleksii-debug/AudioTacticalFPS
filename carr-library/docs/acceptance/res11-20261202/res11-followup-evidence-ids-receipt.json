@@ -1,0 +1,47 @@
+{
+  "schema": "res11-followup-evidence-test-qualification-v1",
+  "base_production_commit": "f19b972746878af79184a3242572f88f0bf88fe3",
+  "working_tree_head": "7ab01aac652c767e236032b3d463b6fa08798ab5",
+  "production_and_harness_match_f19": true,
+  "test_path": "carr-library/tests/research/test_saved_evidence_read_bounds.py",
+  "test_sha256": "a034e242debfbbd9c2ea7b6b7d1abcd6f51de26c21f9e9a2b3096697152c3ee2",
+  "test_git_blob": "5d4bed04d534de785a46ce9c5376ff5dd5521610",
+  "patch": "diff --git a/carr-library/tests/research/test_saved_evidence_read_bounds.py b/carr-library/tests/research/test_saved_evidence_read_bounds.py\nindex 8f22a44..5d4bed0 100644\n--- a/carr-library/tests/research/test_saved_evidence_read_bounds.py\n+++ b/carr-library/tests/research/test_saved_evidence_read_bounds.py\n@@ -31,6 +31,9 @@ def db():\n     (b'valid', 'a' * 64, ''),\n     ('valid', b'a' * 64, ''),\n     ('valid', 'a' * 64, b'note'),\n+], ids=[\n+    'oversized_ascii_payload', 'oversized_utf8_payload', 'oversized_note',\n+    'nul_checksum', 'blob_payload', 'blob_checksum', 'blob_note',\n ])\n def test_both_read_paths_reject_invalid_rows_before_restoration(db, monkeypatch, payload, checksum, note):\n     db.execute('INSERT INTO research_evidence VALUES(?,?,?,?,?,?)',",
+  "cwd_relative_to_repository": "carr-library",
+  "command": [
+    "python",
+    "scripts/ci_check.py",
+    "--jobs",
+    "1",
+    "tests/research/test_saved_evidence_read_bounds.py"
+  ],
+  "started_utc": "2026-12-02T00:28:43Z",
+  "publication_status": "PUBLISHED_BLOB_IDENTITY_VERIFIED",
+  "exit_code": 0,
+  "elapsed_seconds": 0.58,
+  "ended_utc": "2026-12-02T00:28:43Z",
+  "log": {
+    "name": "res11-followup-evidence-ids.log",
+    "sha256": "ef7116b673c62230ad6982f7c7f2fa258c299edf2109e669c70c6c31729ccbd5"
+  },
+  "status": "PASS",
+  "passed_cases": 8,
+  "failed_cases": 0,
+  "skipped_cases": 0,
+  "tracked_changes_from_f19": [
+    "carr-library/tests/ingest/test_publication_config_compatibility.py",
+    "carr-library/tests/ingest/test_retained_assets_recovery.py",
+    "carr-library/tests/research/test_saved_evidence_read_bounds.py",
+    "carr-library/tests/storage/test_crash_backup.py"
+  ],
+  "untracked_product_paths": [],
+  "runner_sha256": "d9bf04b2e0edb4fcbd02af86c29292162d877537cbe384cb6f7e399acc9bf895",
+  "sanitized_log": {
+    "name": "res11-followup-evidence-ids-public.log",
+    "sha256": "0c88612a274002afcec57bf595150ee345d9dc21a227e6bf8def79730dd38522"
+  },
+  "published_commit": "29086d8dfe843700c9d7585d6036e5cc68370179",
+  "published_tree": "439bb1104b7742c77eda634d51e85fd975ad3e6b",
+  "publication_verified_utc": "2026-12-02T00:30:10Z",
+  "binding": "The exact tested working-tree file SHA256 and Git blob equal the file in this published commit; all production/harness paths remain byte-identical to f19. The test command was not rerun after publication."
+}

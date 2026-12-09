@@ -1,0 +1,990 @@
+{
+  "schema": "resonance-res08-remote-qualification/1",
+  "reviewer": "/root/release_state",
+  "status": "DONE_SOURCE_AND_AUTOMATED_NATIVE",
+  "run": {
+    "id": 47425528897,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47425528897",
+    "name": "RES-08 integrated player and converter source qualification",
+    "head_sha": "a3fc6961b2b841526e69f31154e5954aa9e9cbd9",
+    "head_branch": "resonance/res08-qualification-container-extents-20261204",
+    "tree": "e8f059cfcb0d06ac5470beefc1e3a25ebd17d9a0",
+    "path": ".github/workflows/res08-source-qualification.yml",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "created_at": "2026-12-04T21:07:54Z",
+    "updated_at": "2026-12-04T21:32:18Z"
+  },
+  "reviewed_source_blobs": {
+    "carr-library/src/carr_library/audio/media_worker.py": "5b7d7093421d82705b98439aaa43768ee4805862",
+    "carr-library/tests/audio/test_res08_matroska_extent.py": "86278134ced7bc7ae7d449ee3d68949fef2a17b9",
+    "carr-library/tests/audio/test_res08_avi_extent.py": "ce012cdd7eec62ef2a05fc3de7a8e7c1d5d8c612",
+    ".github/workflows/res08-source-qualification.yml": "84c977d25801d8641ffad35f2149e7c1448c910f"
+  },
+  "local_source_receipt_scope": {
+    "implementation_source": "0cd83e6f88edbb44137cf3960137ab1883211538",
+    "implementation_tree": "21cbe5bcd1830f5e4f36c399eec997c281b171f2",
+    "local_execution_commit": "c00b628e946541b52959cd1f98718be9f2cc300d",
+    "distinct_cases": 981,
+    "verified_separately": "All six original log modules, unique IDs and source/test checksums independently verified; not added to platform totals"
+  },
+  "platform_results": [
+    {
+      "platform": "windows",
+      "job_id": 145364913119,
+      "completed_suites": 81,
+      "distinct_passed_cases": 4749,
+      "failures": 0,
+      "skips": 0,
+      "suites": [
+        {
+          "module": "tests/audio/test_res08_cleanup_timeout.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_close_admission.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_cancel_boundaries.py",
+          "passed": 193,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_command_admission.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_stop_admission.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_thread_start_failure.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/test_res08_play_admission.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_terminal_commands.py",
+          "passed": 68,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_starting_observer.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_bounded_seek.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_playback.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_player.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_repeat_arming.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/test_res08_worker_frames.py",
+          "passed": 160,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_player_state_commit.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_playback_configuration.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_configuration_validation.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_frame_navigation.py",
+          "passed": 56,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_windows_payload_authority.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_playback_processing.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_queue_replace_guard.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_managed_playback_queue.py",
+          "passed": 56,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_managed_playback_queue.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_export_stop.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_res08_deferred_resume.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_res08_studio_deferred_resume.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_res08_selected_command.py",
+          "passed": 108,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_playback_controls.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_audio_playback_controls.py",
+          "passed": 75,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_queue_process_crash.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_res08_overlay_intent.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_media_overlay.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_res08_live_intent.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_reader_playback_controls.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_live_reading.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_lossless_source_frames.py",
+          "passed": 229,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_stereo_stream_identity.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_short_lossless_resampling.py",
+          "passed": 250,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_aiff_short_extent.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_aiff_metadata.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_converter_owner_roundtrip.py",
+          "passed": 55,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_media_conversion.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_declared_extent.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_matroska_extent.py",
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_avi_extent.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_mp3_extent.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_ogg_extent.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_flac_crc.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/test_res08_ogg_continuation.py",
+          "passed": 210,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_mov_conversion_boundary.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_mov_extent.py",
+          "passed": 168,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_mov_video_extent.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_adts_extent.py",
+          "passed": 108,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_adts_conversion_boundary.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_asf_conversion_boundary.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_asf_extent.py",
+          "passed": 672,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/test_res08_mp3_frame_count.py",
+          "passed": 512,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_vorbis_pages.py",
+          "passed": 42,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/test_res08_mp3_count_conversion.py",
+          "passed": 112,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_playback_device_termination.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_counter_epochs.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_playback_devices.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_stream_evidence.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_vorbis_preflight.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/test_res08_read_cancellation.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_mp3_preset.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_queue_admission.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_mp3_preset_entrypoints.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_legacy_pcm_and_pin.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_aac_timescale.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_duration_disclosure.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_playback_source.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/test_res08_playlist_snapshot.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/test_res08_portable_media_names.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_res08_queue_activation.py",
+          "passed": 74,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_aac_cache_upgrade.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_aac_mov_timescale.py",
+          "passed": 200,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_media_conversion.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/reader/test_live_playback_controls.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/reader/test_recorded_playback_controls.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/storage/test_media_conversion_backup.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "log": {
+        "path": "windows-job-145364913119-decoded.log",
+        "utf8_bytes": 1003089,
+        "sha256": "90f6897a12f7178c772c9623ddd0ffe0a4aca45761e2518461533a077df5398a",
+        "scope": "Exact decoded log text returned by GitHub connector, encoded as UTF-8; not original ZIP bytes"
+      }
+    },
+    {
+      "platform": "linux",
+      "job_id": 145364912513,
+      "completed_suites": 35,
+      "distinct_passed_cases": 1293,
+      "failures": 0,
+      "skips": 0,
+      "suites": [
+        {
+          "module": "tests/audio/test_res08_declared_extent.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_avi_extent.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_matroska_extent.py",
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_real_disk_full.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_queue_process_crash.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_queue_replace_guard.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_managed_playback_queue.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_export_stop.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_pcm_playback_integrity.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_starting_observer.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/test_res08_worker_frames.py",
+          "passed": 160,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_bounded_seek.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_repeat_arming.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_frame_navigation.py",
+          "passed": 56,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_player_state_commit.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_configuration_validation.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_res08_selected_command.py",
+          "passed": 108,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_aiff_metadata.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_counter_epochs.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_playback_device_termination.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_playback_devices.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_stream_evidence.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_vorbis_preflight.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/test_res08_read_cancellation.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_queue_admission.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_queue_files.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_mp3_preset.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_mp3_preset_entrypoints.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_legacy_pcm_and_pin.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_aac_timescale.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_duration_disclosure.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/test_res08_playlist_snapshot.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/test_res08_portable_media_names.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_res08_queue_activation.py",
+          "passed": 74,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/audio/test_res08_playback_source.py",
+          "passed": 208,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "log": {
+        "path": "linux-job-145364912513-decoded.log",
+        "utf8_bytes": 371508,
+        "sha256": "bc929772d0a27d36ed5f9af27ca1bd2b12215a2870bad2de1a6e23d38f54bc18",
+        "scope": "Exact decoded log text returned by GitHub connector, encoded as UTF-8; not original ZIP bytes"
+      }
+    }
+  ],
+  "native_player": {
+    "status": "PASS",
+    "checks": 369,
+    "scope": "Actual native controls/focus with synthetic device; source execution"
+  },
+  "native_converters": [
+    {
+      "status": "PASS",
+      "output_format": "flac",
+      "input_kind": "single-track-wav",
+      "checks": 36,
+      "execution_mode": "source",
+      "decoded_frames": 6000,
+      "physical_audio": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN"
+    },
+    {
+      "status": "PASS",
+      "output_format": "wav",
+      "input_kind": "single-track-wav",
+      "checks": 36,
+      "execution_mode": "source",
+      "decoded_frames": 6000,
+      "physical_audio": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN"
+    },
+    {
+      "status": "PASS",
+      "output_format": "mp3",
+      "input_kind": "single-track-wav",
+      "checks": 36,
+      "execution_mode": "source",
+      "decoded_frames": 6000,
+      "physical_audio": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN"
+    },
+    {
+      "status": "PASS",
+      "output_format": "opus",
+      "input_kind": "single-track-wav",
+      "checks": 36,
+      "execution_mode": "source",
+      "decoded_frames": 12000,
+      "physical_audio": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN"
+    },
+    {
+      "status": "PASS",
+      "output_format": "m4a",
+      "input_kind": "single-track-wav",
+      "checks": 36,
+      "execution_mode": "source",
+      "decoded_frames": 6000,
+      "physical_audio": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN"
+    },
+    {
+      "status": "PASS",
+      "output_format": "flac",
+      "input_kind": "two-audio-track-video",
+      "checks": 46,
+      "execution_mode": "source",
+      "decoded_frames": 6000,
+      "physical_audio": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN"
+    },
+    {
+      "status": "PASS",
+      "output_format": "flac",
+      "input_kind": "stereo-wav",
+      "checks": 38,
+      "execution_mode": "source",
+      "decoded_frames": 6000,
+      "physical_audio": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN"
+    },
+    {
+      "status": "PASS",
+      "output_format": "wav",
+      "input_kind": "stereo-wav",
+      "checks": 38,
+      "execution_mode": "source",
+      "decoded_frames": 6000,
+      "physical_audio": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN"
+    }
+  ],
+  "scope": {
+    "counts": "Distinct only within each platform; overlapping Windows/Linux/local runs are not summed as a unique union",
+    "source": "Finite Matroska/WebM document extents and first finite RIFF AVI extent; permitted unknown-size streams remain decoder responsibility",
+    "installed_final_product": "NOT_RUN_BY_THIS_QUALIFICATION",
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "physical_listening": "NOT_RUN"
+  },
+  "earlier_implementation_run": {
+    "run_id": 47425135651,
+    "source": "0cd83e6f88edbb44137cf3960137ab1883211538",
+    "windows_job": 145363506712,
+    "linux_job": 145363506234,
+    "status": "SUCCESS",
+    "scope": "Independently read logs report same platform/native counts; not counted again"
+  },
+  "artifact_readback": "Metadata and upload-log values verified; original ZIP bytes not downloaded as part of this record"
+}

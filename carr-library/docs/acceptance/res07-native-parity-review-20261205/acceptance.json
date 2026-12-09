@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "status": "ACCEPT",
+  "reviewer": "/root/publication_gate",
+  "pull_request": 2199,
+  "head": "a3a68eb38f245eca6740d7b2aab3e4ab04cfbb91",
+  "tree": "d0869569483902f3ca6710f07b7e8d2d93db260f",
+  "reviewed_base": "41c03bfdc9db488078abfc6799e6b269683f3885",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/res07/compare_native_product.py",
+      "head_blob": "8097b5df544405377e1c0a9be6af957f2021503f",
+      "base_blob": "32f31a6610a1bc9e5c159eeb6f16b42e4a7cac60",
+      "sha256": "e6271bff88b89fc9e0c310fb037775e5aa924f05f99333f32ab4c3e4efebf14b",
+      "bytes": 5077
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/test_product_diarization_probe.py",
+      "head_blob": "06fa9ba5b74c0a85ee027080308f29ec14c3bb0e",
+      "base_blob": "3a58ac6b33d15bb4a4ef2bdd261fd3d0951f630f",
+      "sha256": "9d8f7e97a14119c93e9aed719c9ec45c8a1c7d276e01e16b60f23539b1953099",
+      "bytes": 27455
+    }
+  ],
+  "existing_test_methods_retained_unchanged": 26,
+  "new_test_methods": 4,
+  "full_project_module": {
+    "mode": "source",
+    "cwd": "/workspace/scratch/72bb2e44fd80/res07-parity2199-review/carr-library",
+    "argv": [
+      "/workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python",
+      "-B",
+      "-m",
+      "pytest",
+      "-q",
+      "-rs",
+      "--junitxml=/workspace/scratch/72bb2e44fd80/res07-parity2199-full.xml",
+      "scripts/qualification/res07/test_product_diarization_probe.py"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+      "PYTHONPATH": "src:scripts/qualification/res07"
+    },
+    "passing_parent_cases": 30,
+    "subreports_not_added_to_parent_total": 39,
+    "junit_tests_attribute_includes_subreports": 69,
+    "failed_errors_skipped": 0,
+    "exit_code": 0,
+    "elapsed_seconds": 0.4,
+    "log": "/workspace/scratch/72bb2e44fd80/res07-parity2199-full.log",
+    "log_sha256": "cbcef0d66fa4e0a84a7f94c6c1aec24af7548f040271bf8836ac17e413877555",
+    "xml": "/workspace/scratch/72bb2e44fd80/res07-parity2199-full.xml",
+    "xml_sha256": "c9f7ba5e2fc92ef46913fde9b3029fae56c70d963f17212d50e2d718c7f70252"
+  },
+  "review_findings": [],
+  "review_checks": [
+    "Strict integer child exit and positive exact-integer durations reject bool/float equality aliases.",
+    "DER requires all15 current scorer core fields and finite type-sensitive JSON equality, preserving optional diagnostic comparison without claiming independent validation of those diagnostics.",
+    "Nonnegative integer times,12-speaker bounds, overlap/time/component identities and one-to-one mapping match actual transcription_timing.review_speaker_timing contract.",
+    "Reference-silence DER None and DER greater than1 remain admitted; no metric threshold or scoring algorithm changed.",
+    "All26 existing test methods remain AST-identical; only the old deliberately incomplete positive fixture becomes a complete valid scorer result, plus four new methods.",
+    "Only two qualification source/test paths changed; no application/model/owner workflow change."
+  ],
+  "receiving_drift": {
+    "compared_head": "3c3ffaf0fa45ad034b9dcb534d6ef4c0c982bf78",
+    "ahead_of_reviewed_base": 4,
+    "behind": 0,
+    "changed_paths": 5,
+    "overlap_with_candidate": false,
+    "scope": "Only two public_asr_quality_matrix helper/test files and three evidence files; no touched diarization helper or direct dependency. No repeat requested."
+  },
+  "ci_at_review": [
+    {
+      "run": 47447283763,
+      "name": "RES-07 public native Windows diarization",
+      "status": "queued"
+    },
+    {
+      "run": 47447283771,
+      "name": "RES-07 source qualification",
+      "status": "queued"
+    }
+  ],
+  "clean_before_after": true,
+  "not_claimed": [
+    "new native model execution",
+    "recovery of missed fourth speaker",
+    "Windows or installed acceptance",
+    "model quality acceptance"
+  ],
+  "preserved_quality_failure": {
+    "historical_run": 47419011128,
+    "actual_source": "78c3ab209c67707643d9fa3f5546f9c01b7e2a0d",
+    "DER": 0.23731471535982815,
+    "speakers_detected": 3,
+    "reference_speakers": 4,
+    "FEO072_recall": 0
+  }
+}

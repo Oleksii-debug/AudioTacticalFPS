@@ -1,0 +1,29 @@
+{
+  "schema": "resonance-ui-windows-attempt/1",
+  "run": 46784517411,
+  "job": 143130929935,
+  "attempt": 1,
+  "workflow_commit": "7e6cbdf7f24f3bc1d51f891d8e624a263f60603f",
+  "source_commit": "3152272f3807c322695f36ca61f24bdd40e5284a",
+  "source_tree": "8c01c9c1efc2959444a86ef5f05c805aa70fd6ad",
+  "artifact_id": 15559400387,
+  "zip_sha256": "ffc17aa8c3609b2f96011698f46d08823f33550574f303768735f611c74b23d9",
+  "zip_bytes": 16628,
+  "source": "444PASS1FAIL0SKIP;13of14suitesPASS",
+  "failure": {
+    "test": "tests/ui/test_federated_search.py::test_pdf_preview_has_no_verified_actions",
+    "cause": "ModuleNotFoundError: No module named 'reportlab'",
+    "kind": "Missing synthetic-PDF test dependency in diagnostic environment",
+    "source_line": 216
+  },
+  "native": "NOT_RUN; prior source step failed",
+  "verification": {
+    "artifact_digest": "PASS",
+    "evidence_manifest_hashes": "PASS",
+    "source_selected_files_against_local_identical_tree": "PASS",
+    "source_checkout_clean_before_after": true,
+    "application_installed": false
+  },
+  "preserved_evidence_directory": "ui-locale-windows-46784517411",
+  "correction": "Parent published diagnostic-only495794ea with reportlab==4.4.9; application/source315 unchanged. No rerun of the failed attempt."
+}

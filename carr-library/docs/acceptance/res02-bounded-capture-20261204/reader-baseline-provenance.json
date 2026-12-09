@@ -1,0 +1,13 @@
+{
+  "source_commit": "4a5975d260822cd61f4b4c7bf8acd5c6a68ec698",
+  "platform": "Linux",
+  "python": "3.12.16",
+  "sqlite": "3.53.1",
+  "baseline_reader_files_modified": false,
+  "capture_timeout_seconds": 60,
+  "source": "Real LibraryApp.add_text; synthetic UTF-8 fields separated by form feeds; 500 repetitions of 'sample text ' per page.",
+  "instrumentation": "Count retained-original sha256_file calls and file sizes, then call unchanged original sha256_file.",
+  "original_output": "reader-baseline-original.stdout.log",
+  "preservation_note": "Exact observed stdout lines from the preceding real baseline executions, copied without reconstructing additional output. These were separate runs; counts and runtimes are not pooled.",
+  "reproduction_script": "reader-capture-benchmark.py"
+}

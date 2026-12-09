@@ -1,0 +1,245 @@
+{
+  "schema": "res09-source-ci-union/1",
+  "source_commit": "dca419dceb934add1163c4c3bf43f7caf85af32c",
+  "description": "Derived union of two completed strict-source workflow stages per operating system; this is not a new test run.",
+  "inputs": [
+    {
+      "workflow": "receiver",
+      "run_id": 47567487143,
+      "jobs": {
+        "linux": 145822453326,
+        "windows": 145822453547
+      },
+      "source_modules": 30,
+      "source_passed": 1684
+    },
+    {
+      "workflow": "quality-review source qualification",
+      "run_id": 47567487101,
+      "jobs": {
+        "linux": 145822453220,
+        "windows": 145822453485
+      },
+      "source_modules": 20,
+      "source_passed": 1393
+    }
+  ],
+  "derivation": {
+    "overlapping_modules": [
+      {
+        "suite": "tests/assistant/test_res09_runtime_probe.py",
+        "passed": 61
+      },
+      {
+        "suite": "tests/assistant/test_res09_probe_export_binding.py",
+        "passed": 22
+      },
+      {
+        "suite": "tests/assistant/test_res09_literal_reconciliation.py",
+        "passed": 129
+      },
+      {
+        "suite": "tests/assistant/test_res09_section_receipts.py",
+        "passed": 28
+      },
+      {
+        "suite": "tests/ui/test_res09_dialog_admission.py",
+        "passed": 46
+      },
+      {
+        "suite": "tests/assistant/test_translation_structure.py",
+        "passed": 99
+      }
+    ],
+    "overlap_passes_counted_once": 385,
+    "unique_modules_each_os": 44,
+    "passed_each_os": 2692,
+    "failed_each_os": 0,
+    "skipped_each_os": 0,
+    "operating_system_inventories_equal": true
+  },
+  "module_inventory_each_os": [
+    {
+      "suite": "tests/assistant/test_res09_archive_pair_cli.py",
+      "passed": 54
+    },
+    {
+      "suite": "tests/assistant/test_res09_archive_pair_content.py",
+      "passed": 12
+    },
+    {
+      "suite": "tests/assistant/test_res09_archive_pair_freshness.py",
+      "passed": 12
+    },
+    {
+      "suite": "tests/assistant/test_res09_autolink_literals.py",
+      "passed": 662
+    },
+    {
+      "suite": "tests/assistant/test_res09_chunk_separators.py",
+      "passed": 36
+    },
+    {
+      "suite": "tests/assistant/test_res09_cli_boundaries.py",
+      "passed": 22
+    },
+    {
+      "suite": "tests/assistant/test_res09_escaped_backticks.py",
+      "passed": 48
+    },
+    {
+      "suite": "tests/assistant/test_res09_escaped_shared_index.py",
+      "passed": 52
+    },
+    {
+      "suite": "tests/assistant/test_res09_export_folder_binding.py",
+      "passed": 20
+    },
+    {
+      "suite": "tests/assistant/test_res09_export_payload_integrity.py",
+      "passed": 32
+    },
+    {
+      "suite": "tests/assistant/test_res09_identifier_punctuation_boundary.py",
+      "passed": 48
+    },
+    {
+      "suite": "tests/assistant/test_res09_inline_literals.py",
+      "passed": 30
+    },
+    {
+      "suite": "tests/assistant/test_res09_installed_ci.py",
+      "passed": 25
+    },
+    {
+      "suite": "tests/assistant/test_res09_inventory_case_boundaries.py",
+      "passed": 26
+    },
+    {
+      "suite": "tests/assistant/test_res09_join_consumers.py",
+      "passed": 32
+    },
+    {
+      "suite": "tests/assistant/test_res09_literal_cancellation.py",
+      "passed": 29
+    },
+    {
+      "suite": "tests/assistant/test_res09_literal_reconciliation.py",
+      "passed": 129
+    },
+    {
+      "suite": "tests/assistant/test_res09_local_detection_receipts.py",
+      "passed": 21
+    },
+    {
+      "suite": "tests/assistant/test_res09_local_header_budget.py",
+      "passed": 24
+    },
+    {
+      "suite": "tests/assistant/test_res09_observer_schema.py",
+      "passed": 224
+    },
+    {
+      "suite": "tests/assistant/test_res09_plain_identifiers.py",
+      "passed": 20
+    },
+    {
+      "suite": "tests/assistant/test_res09_probe_current_export.py",
+      "passed": 38
+    },
+    {
+      "suite": "tests/assistant/test_res09_probe_export_binding.py",
+      "passed": 22
+    },
+    {
+      "suite": "tests/assistant/test_res09_quality_capture.py",
+      "passed": 15
+    },
+    {
+      "suite": "tests/assistant/test_res09_quality_cases.py",
+      "passed": 385
+    },
+    {
+      "suite": "tests/assistant/test_res09_quality_literal_slices.py",
+      "passed": 32
+    },
+    {
+      "suite": "tests/assistant/test_res09_resume_admission.py",
+      "passed": 49
+    },
+    {
+      "suite": "tests/assistant/test_res09_runtime_probe.py",
+      "passed": 61
+    },
+    {
+      "suite": "tests/assistant/test_res09_section_receipts.py",
+      "passed": 28
+    },
+    {
+      "suite": "tests/assistant/test_res09_structure_job_compatibility.py",
+      "passed": 6
+    },
+    {
+      "suite": "tests/assistant/test_res09_structured_export_cancellation.py",
+      "passed": 21
+    },
+    {
+      "suite": "tests/assistant/test_res09_wire_response_binding.py",
+      "passed": 48
+    },
+    {
+      "suite": "tests/assistant/test_translation_advanced.py",
+      "passed": 17
+    },
+    {
+      "suite": "tests/assistant/test_translation_local_wire.py",
+      "passed": 34
+    },
+    {
+      "suite": "tests/assistant/test_translation_markdown_boundaries.py",
+      "passed": 49
+    },
+    {
+      "suite": "tests/assistant/test_translation_multiline_paragraphs.py",
+      "passed": 69
+    },
+    {
+      "suite": "tests/assistant/test_translation_retained_page_fences.py",
+      "passed": 19
+    },
+    {
+      "suite": "tests/assistant/test_translation_structure.py",
+      "passed": 99
+    },
+    {
+      "suite": "tests/assistant/test_translation.py",
+      "passed": 46
+    },
+    {
+      "suite": "tests/ui/test_res09_dialog_admission.py",
+      "passed": 46
+    },
+    {
+      "suite": "tests/ui/test_res15_translation_lifecycle.py",
+      "passed": 16
+    },
+    {
+      "suite": "tests/ui/test_translation_advanced.py",
+      "passed": 10
+    },
+    {
+      "suite": "tests/ui/test_translation_dialog.py",
+      "passed": 16
+    },
+    {
+      "suite": "tests/ui/test_translation_locale.py",
+      "passed": 8
+    }
+  ],
+  "separate_scopes": [
+    "The one-module 27-case HTTP workflow is separate.",
+    "The two-module 94-case local/Qwen adapter loopback stage is separate.",
+    "The Argos evidence-validator inventory is separate: Linux460PASS; Windows416PASS plus44platform exclusions,460collected.",
+    "RES07 workflow results and final installed-product/NVDA/archive acceptance are not included."
+  ]
+}

@@ -1,0 +1,129 @@
+"""Regression: all dossier formats share source admission and safe locators."""
+from dataclasses import replace
+import json
+from io import BytesIO
+from zipfile import ZipFile
+from types import SimpleNamespace
+from xml.etree import ElementTree as ET
+from html.parser import HTMLParser
+
+import pytest
+from carr_library.citations.anchors import Identity, Locator, Metadata, make_anchor, digest
+from carr_library.research.anchored_export import SavedEvidence, export_saved
+from carr_library.research.evidence_export import Evidence, export_topic
+
+FORMATS = ('text', 'markdown', 'csv', 'ris', 'bibtex', 'docx', 'html')
+
+
+def fixture():
+    identity = Identity('a', 'edition-a', 'a' * 64, 'revision-1')
+    other = replace(identity, edition_id='edition-b', revision='revision-2')
+    first = 'prefix: =І\u0308жак\r\nexact ``` passage'
+    second = 'cita\u0301cia textu; suffix'
+    pages = {}
+    rows = []
+    for i, source in enumerate((identity, other), 1):
+        metadata = Metadata('Автор', 'Research source', edition=None if i == 1 else '2')
+        loc1, loc2 = Locator('physical_page', 1, 'iv', True), Locator('physical_page', 2, '99', False)
+        pages[source, loc1], pages[source, loc2] = first, second
+        anchors = (make_anchor(source, loc1, first, 8, len(first), metadata, text_verified=True),
+                   make_anchor(source, loc2, second, 0, second.index(';'), metadata, text_verified=True))
+        rows.append(SavedEvidence('topic', f'evidence-{i}', anchors[0], 'PRIVATE-NOTE', anchors))
+    def load(identity, locator):
+        return identity, locator, pages[identity, locator], True
+    return tuple(rows), pages, load
+
+
+
+def row():
+    raw = 'Ґрунт та cita\u0301cia'
+    return Evidence('library', 'topic', 'id', 'edition', 'r1', 'a'*64,
+                    digest(raw), 'physical_page', 1, None, 'iv', True,
+                    raw, 0, len(raw), raw, 'Title', 'Автор', '', True, 'note')
+
+
+@pytest.mark.parametrize('format', FORMATS)
+@pytest.mark.parametrize('field,value', [('note', 0), ('title', None), ('author', False),
+                                        ('edition', 12), ('volume', []), ('note', '\ud800')])
+def test_shared_admission_rejects_malformed_text(format, field, value):
+    with pytest.raises(ValueError):
+        export_topic('library', 'topic', [replace(row(), **{field:value})], format=format)
+
+
+@pytest.mark.parametrize('format', FORMATS)
+def test_shared_admission_requires_record_type(format):
+    with pytest.raises(ValueError):
+        export_topic('library', 'topic', [SimpleNamespace(**vars(row()))], format=format)
+
+
+@pytest.mark.parametrize('format', FORMATS)
+@pytest.mark.parametrize('field,value', [('author', 0), ('edition', False), ('volume', []), ('title', None)])
+def test_saved_export_rejects_invalid_metadata_before_loading(format, field, value):
+    identity = Identity('library', 'edition', 'a'*64, 'r1')
+    locator = Locator('physical_page', 1, 'iv', True)
+    metadata = replace(Metadata('Автор', 'Title'), **{field:value})
+    anchor = make_anchor(identity, locator, 'text', 0, 4, metadata, text_verified=True)
+    calls=[]
+    def load(*args):
+        calls.append(args)
+        return identity, locator, 'text', True
+    with pytest.raises(ValueError):
+        export_saved('library','topic',[SavedEvidence('topic','id',anchor)],load,format=format)
+    assert not calls
+
+
+@pytest.mark.parametrize('format', ('docx','html'))
+@pytest.mark.parametrize('label', ('iv\ufffe', 'x\uffff', '2\u200d'))
+def test_document_locator_uses_reversible_encoding(format,label):
+    data = export_topic('library','topic',[replace(row(),printed_label=label)],format=format)
+    expected = 'PDF page 1; printed page ' + label
+    if format == 'docx':
+        from docx import Document
+        texts = [p.text for p in Document(BytesIO(data)).paragraphs]
+    else:
+        class Parser(HTMLParser):
+            def __init__(self): super().__init__(); self.parts=[]
+            def handle_data(self,data): self.parts.append(data)
+        parser=Parser();parser.feed(data);texts=parser.parts
+    matches=[text for text in texts if '(JSON string)' in text and 'PDF page 1; printed page' in text]
+    assert len(matches)==2
+    for text in matches:
+        value=text[text.index('"PDF page'):text.index(' (JSON string)')]
+        assert json.loads(value)==expected
+
+
+@pytest.mark.parametrize('format', ('docx','html'))
+def test_real_document_roundtrip_historical_evidence(format,tmp_path):
+    rows,pages,load=fixture()
+    snapshot=pages.copy()
+    data=export_saved('a','topic',rows,load,format=format,title='Дослідження <script>')
+    path=tmp_path / ('цитати.'+format)
+    path.write_bytes(data if isinstance(data,bytes) else data.encode('utf-8'))
+    quotes=[a.quote for row in rows for a in row.anchors]
+    if format=='docx':
+        from docx import Document
+        doc=Document(path)
+        actual=[json.loads(p.text) if p.style.name.endswith('JSON') else p.text for p in doc.paragraphs if p.style.name.startswith('Dossier Quotation')]
+        text='\n'.join(p.text for p in doc.paragraphs)
+        assert sum(p.style.name=='Dossier Note' for p in doc.paragraphs)==2
+        with ZipFile(path) as archive:
+            assert archive.testzip() is None
+            for name in archive.namelist():
+                if name.endswith('.rels'):
+                    root=ET.fromstring(archive.read(name))
+                    # No source-derived external relationships; template relationships are internal.
+                    assert not any(e.get('TargetMode')=='External' for e in root)
+            assert b'w:fldSimple' not in archive.read('word/document.xml')
+    else:
+        from lxml import html
+        doc=html.fromstring(path.read_bytes().decode('utf-8'))
+        actual=[json.loads(e.text_content()) if e.get('data-encoding')=='json-string' else e.text_content() for e in doc.xpath('//blockquote')]
+        text=doc.text_content()
+        assert len(doc.xpath('//pre[@class="note"]'))==2
+        assert not doc.xpath('//script|//iframe|//a[@href]|//img[@src]')
+    assert actual==quotes
+    assert 'revision-1' in text and 'revision-2' in text
+    assert 'printed page unknown' in text and 'printed page 99' not in text
+    assert 'Edition unknown' in text and 'Edition 2' in text
+    assert 'Дослідження <script>' in text
+    assert pages==snapshot

@@ -1,0 +1,33 @@
+{
+  "schema": "res02-windows-test-bootstrap/1",
+  "previous_workflow_head": "9d81fa7ca4202032a2ecc6781ba9e5da4a369cc9",
+  "problem": "The newly required reading_desk suite generates PDF fixtures with reportlab, which is not included in the base Windows application lock. The local qualified environment already had the declared test dependency.",
+  "correction": "Install the existing pyproject test pin reportlab==4.4.9 alongside pytest==9.0.2, assert the installed version, and include it in the source-identity receipt.",
+  "product_or_test_source_changes": false,
+  "reviewed_source_sha256": {
+    "carr-library/src/carr_library/citations/text_attestation.py": {
+      "sha256": "875c9adba171156ebd8c6c8ef6a06425c3f75febac420c3ae51998d9aa1d2192",
+      "bytes": 3125
+    },
+    "carr-library/src/carr_library/reader/_capture_original.py": {
+      "sha256": "28ed744d71ff8fe4eaa9a2e12a6056ceda16364c78603c5ff232244192dc1d19",
+      "bytes": 7612
+    },
+    "carr-library/src/carr_library/reader/book_source.py": {
+      "sha256": "6002b7dd6bd188ca0e858e7f6e08ccad74c4bf0f9860ae0f80ebe654435c7c1b",
+      "bytes": 19087
+    },
+    "carr-library/src/carr_library/reader/reading_desk.py": {
+      "sha256": "43f96cce389a371cb2d7af694ad4c46525e2847335e0a79208391bb7e85ae15b",
+      "bytes": 13369
+    },
+    "carr-library/tests/reader/test_res02_capture_original.py": {
+      "sha256": "f0a5b22ec39c5059587744c74f80aaa1d0c661b9ca8928935c8a9be20967437c",
+      "bytes": 14899
+    }
+  },
+  "workflow_sha256": "f85b89b530171658f8271820c79198f1e99462871cc959f3d41c4e913f6a0dc9",
+  "workflow_yaml": "PASS",
+  "native_windows_status": "PENDING new exact-head run",
+  "earlier_runs": "Their actual outcomes remain separate; no success inferred from the local source qualification."
+}

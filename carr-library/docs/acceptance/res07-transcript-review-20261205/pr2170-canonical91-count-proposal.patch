@@ -1,0 +1,24 @@
+--- a/carr-library/scripts/installed_bulk_qualification.py
++++ b/carr-library/scripts/installed_bulk_qualification.py
+@@ -27,8 +27,8 @@
+ ROOT = Path(__file__).resolve().parents[1]
+ CLEANUP_RESERVE_SECONDS = 60
+ EXPECTED_PYTHON_FILES = 482
+-EXPECTED_CASES = {'A': 6665, 'B': 118}
+-EXPECTED_TOTAL = 6783
++EXPECTED_CASES = {'A': 6668, 'B': 118}
++EXPECTED_TOTAL = 6786
+ MAX_TEXT_BYTES = 16 * 1024 * 1024
+ WORKER_B = (
+     'tests/audio/test_media_conversion.py',
+--- a/.github/workflows/resonance-installed-bulk-controller-windows.yml
++++ b/.github/workflows/resonance-installed-bulk-controller-windows.yml
+@@ -60,7 +60,7 @@
+           $tree = (git rev-parse 'HEAD^{tree}').Trim()
+           if ($LASTEXITCODE -ne 0 -or $tree -notmatch '^[0-9a-f]{40}$') { throw 'The source tree identity is absent.' }
+           $pins = [ordered]@{
+-            'carr-library/scripts/installed_bulk_qualification.py' = 'cf739339ed884ccd10b24a7ba634e826b6fc2298'
++            'carr-library/scripts/installed_bulk_qualification.py' = '3d5a4e84c49d1b9883895804a819f5db88bd77e4'
+             'carr-library/tests/packaging/test_installed_bulk_qualification.py' = '7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7'
+             'carr-library/scripts/ci_check.py' = 'daae210d5b34f516da18a874d323db65fcafeb25'
+             'carr-library/src/carr_library/audio/capture_process.py' = 'ab51ef39e38ef55577d4c631ef22f66b0cff67f8'

@@ -1,0 +1,39 @@
+{
+  "schema": "res11-supplemental-tests/1",
+  "production_source": "f19b972746878af79184a3242572f88f0bf88fe3",
+  "published_test_commit": "7ab01aac652c767e236032b3d463b6fa08798ab5",
+  "published_tree": "50db5c503bb0fe19a86829d92068c2669a74a884",
+  "executed_local_tree": "50db5c503bb0fe19a86829d92068c2669a74a884",
+  "production_files_changed": false,
+  "commands": [
+    "PYTHONPATH=src python -B -m pytest -o addopts= -q tests/storage/test_crash_backup.py tests/ingest/test_publication_config_compatibility.py",
+    "PYTHONPATH=src python -B -m pytest -o addopts= -q tests/ingest/test_retained_assets_recovery.py"
+  ],
+  "cwd": "carr-library",
+  "native_thread_environment": {
+    "OMP_NUM_THREADS": 1,
+    "MKL_NUM_THREADS": 1,
+    "OPENBLAS_NUM_THREADS": 1,
+    "NUMEXPR_NUM_THREADS": 1
+  },
+  "runs": [
+    {
+      "junit": "backup-config-current-origin.xml",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 4.172
+    },
+    {
+      "junit": "retained-assets-current.xml",
+      "tests": 54,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 3.091
+    }
+  ],
+  "test_total": 73,
+  "independent_review": "ACCEPT: exact production publication seam, source-bound child, preserved legacy read-only hardlink assertions; no runtime edits"
+}

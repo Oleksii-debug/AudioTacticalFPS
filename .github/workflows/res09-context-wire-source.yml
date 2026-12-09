@@ -1,0 +1,51 @@
+name: RES-09 explicit context wire source qualification
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/res09-context-wire-source.yml'
+      - 'carr-library/docs/acceptance/res09-context-wire-20261207/**'
+permissions:
+  contents: read
+jobs:
+  source-contract:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: c03bda07538abcb40fefd5f7d52c33bffacfab98
+          path: canonical
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Apply exact source patch to disposable canonical checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          patch="$GITHUB_WORKSPACE/control/carr-library/docs/acceptance/res09-context-wire-20261207/explicit-context-wire.patch"
+          cd "$GITHUB_WORKSPACE/canonical"
+          test "$(git rev-parse HEAD)" = c03bda07538abcb40fefd5f7d52c33bffacfab98
+          test "$(git rev-parse HEAD:carr-library/packaging/hymt3-setup/resonance_hymt3_protocol.py)" = 8e887a131e31d5dbad5132fcbb347581dff99cf2
+          test "$(git rev-parse HEAD:carr-library/packaging/hymt3-setup/resonance_hymt3_bridge.py)" = 4e96c1818275c7ad42d127f2b9cc6b63f106b9cc
+          git apply --check "$patch"
+          git apply "$patch"
+          git diff --check
+      - name: Test actual source-only request parser and HTTP handler
+        shell: bash
+        env:
+          RES09_CANONICAL: ${{ github.workspace }}/canonical
+          PYTHONUTF8: '1'
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/control/carr-library/docs/acceptance/res09-context-wire-20261207"
+          python -B -m unittest -v test_context_wire

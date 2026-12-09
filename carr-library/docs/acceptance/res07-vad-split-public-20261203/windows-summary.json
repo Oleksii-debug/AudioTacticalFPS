@@ -1,0 +1,351 @@
+{
+  "status": "PASS",
+  "source_commit": "a1dc557938f62f56fd106fd3e65673c7dcceb3ee",
+  "supplied_worker_execution": "NOT_RUN",
+  "full_quality_acceptance": "NOT_CLAIMED",
+  "vad_filter": false,
+  "multilingual_auto": false,
+  "vad_split_auto": true,
+  "vad_split_options": {
+    "min_silence_duration_ms": 300,
+    "speech_pad_ms": 100
+  },
+  "network_policy": "Python audit and offline environment; native egress NOT_RUN",
+  "split_comparison": [
+    {
+      "case": "uk-clean",
+      "selected_language": "auto",
+      "audio_sha256": "6b352ff52e275f22be9d6d198daff33fe653889c53a754fc809ebfe8fc3c7709",
+      "reference_words": 14,
+      "baseline_errors": 1,
+      "split_errors": 1,
+      "delta_errors": 0,
+      "baseline_wer": 0.07142857142857142,
+      "split_wer": 0.07142857142857142,
+      "baseline_boundary": "PASS",
+      "split_boundary": "PASS",
+      "decoder_calls": 1,
+      "chunk_boundary_check": "FAIL",
+      "chunk_languages": [
+        "uk"
+      ]
+    },
+    {
+      "case": "uk-quiet",
+      "selected_language": "auto",
+      "audio_sha256": "898dc8e8441cb9a355f869f6c27e77877c57c5035247bf282e9ad8c1184913eb",
+      "reference_words": 14,
+      "baseline_errors": 1,
+      "split_errors": 0,
+      "delta_errors": -1,
+      "baseline_wer": 0.07142857142857142,
+      "split_wer": 0,
+      "baseline_boundary": "PASS",
+      "split_boundary": "PASS",
+      "decoder_calls": 1,
+      "chunk_boundary_check": "FAIL",
+      "chunk_languages": [
+        "uk"
+      ]
+    },
+    {
+      "case": "uk-noisy",
+      "selected_language": "auto",
+      "audio_sha256": "8fe7fec9dc2adc2bbd7489085616ce9fcc00ae102db83660561418ed81b2d354",
+      "reference_words": 14,
+      "baseline_errors": 2,
+      "split_errors": 4,
+      "delta_errors": 2,
+      "baseline_wer": 0.14285714285714285,
+      "split_wer": 0.2857142857142857,
+      "baseline_boundary": "PASS",
+      "split_boundary": "PASS",
+      "decoder_calls": 1,
+      "chunk_boundary_check": "PASS",
+      "chunk_languages": [
+        "uk"
+      ]
+    },
+    {
+      "case": "en-clean",
+      "selected_language": "auto",
+      "audio_sha256": "46647f5076d63c0dfafa1c448f473511b2cd9d4919427b156fd4dbe0393ab4f2",
+      "reference_words": 17,
+      "baseline_errors": 0,
+      "split_errors": 0,
+      "delta_errors": 0,
+      "baseline_wer": 0,
+      "split_wer": 0,
+      "baseline_boundary": "PASS",
+      "split_boundary": "PASS",
+      "decoder_calls": 2,
+      "chunk_boundary_check": "PASS",
+      "chunk_languages": [
+        "en",
+        "en"
+      ]
+    },
+    {
+      "case": "uk-en",
+      "selected_language": "auto",
+      "audio_sha256": "9c905fd4765569a06cbce37b7a91378f1331ce305dfe3215a67ce407c5097b8a",
+      "reference_words": 31,
+      "baseline_errors": 17,
+      "split_errors": 1,
+      "delta_errors": -16,
+      "baseline_wer": 0.5483870967741935,
+      "split_wer": 0.03225806451612903,
+      "baseline_boundary": "PASS",
+      "split_boundary": "PASS",
+      "decoder_calls": 3,
+      "chunk_boundary_check": "FAIL",
+      "chunk_languages": [
+        "uk",
+        "en",
+        "en"
+      ]
+    },
+    {
+      "case": "uk-en",
+      "selected_language": "uk",
+      "audio_sha256": "9c905fd4765569a06cbce37b7a91378f1331ce305dfe3215a67ce407c5097b8a",
+      "reference_words": 31,
+      "baseline_errors": 17,
+      "split_errors": 17,
+      "delta_errors": 0,
+      "baseline_wer": 0.5483870967741935,
+      "split_wer": 0.5483870967741935,
+      "baseline_boundary": "PASS",
+      "split_boundary": "PASS",
+      "decoder_calls": 1,
+      "chunk_boundary_check": null,
+      "chunk_languages": []
+    },
+    {
+      "case": "uk-en",
+      "selected_language": "en",
+      "audio_sha256": "9c905fd4765569a06cbce37b7a91378f1331ce305dfe3215a67ce407c5097b8a",
+      "reference_words": 31,
+      "baseline_errors": 30,
+      "split_errors": 30,
+      "delta_errors": 0,
+      "baseline_wer": 0.967741935483871,
+      "split_wer": 0.967741935483871,
+      "baseline_boundary": "PASS",
+      "split_boundary": "PASS",
+      "decoder_calls": 1,
+      "chunk_boundary_check": null,
+      "chunk_languages": []
+    },
+    {
+      "case": "en-uk",
+      "selected_language": "auto",
+      "audio_sha256": "10529794569d2ea13081c28dbf8b8e5f56ca37a6db08fbfc433f73ed35d5bcd5",
+      "reference_words": 31,
+      "baseline_errors": 31,
+      "split_errors": 1,
+      "delta_errors": -30,
+      "baseline_wer": 1,
+      "split_wer": 0.03225806451612903,
+      "baseline_boundary": "PASS",
+      "split_boundary": "PASS",
+      "decoder_calls": 3,
+      "chunk_boundary_check": "FAIL",
+      "chunk_languages": [
+        "en",
+        "en",
+        "uk"
+      ]
+    },
+    {
+      "case": "silence",
+      "selected_language": "auto",
+      "audio_sha256": "20eaebffe1816e0ffa6f7f854f5ef4ea80d5349faaf0ce1fec1b713e7fde58fa",
+      "reference_words": 0,
+      "baseline_errors": 1,
+      "split_errors": 0,
+      "delta_errors": -1,
+      "baseline_wer": null,
+      "split_wer": null,
+      "baseline_boundary": "PASS",
+      "split_boundary": "PASS",
+      "decoder_calls": 0,
+      "chunk_boundary_check": "PASS",
+      "chunk_languages": []
+    }
+  ],
+  "input_count": 7,
+  "observation_count": 9,
+  "inference_count": 13,
+  "model_revision": "536b0662742c02347bc0e980a01041f333bce120",
+  "runtime_unchanged": "PASS",
+  "native_supplement_unchanged": "PASS",
+  "boundary_failures": 0,
+  "chunk_boundary_failures": 4,
+  "scorer_sha256": "66bba45a5c754a67f490ce9eca960958d38f0bab951c4e0836fe93e925ee8884",
+  "script_sha256": "ff0da85f34098a37ae46c90fbb120bbfdfa537e46a3d50442e4496c2b8e85678",
+  "split_helper_sha256": "3c91ff305c87aacc480ea32d6dec74133a24cbc1df5b93c648019ac933d047d0",
+  "scores": [
+    {
+      "case": "uk-clean",
+      "selected_language": "auto",
+      "detected_language": "uk",
+      "word_errors": 1,
+      "reference_words": 14,
+      "word_error_rate": 0.07142857142857142,
+      "boundary_check": "PASS",
+      "max_boundary_overrun_seconds": 0,
+      "elapsed_seconds": 6,
+      "decoder_calls": 1,
+      "chunk_boundary_check": "FAIL",
+      "chunk_languages": [
+        "uk"
+      ]
+    },
+    {
+      "case": "uk-quiet",
+      "selected_language": "auto",
+      "detected_language": "uk",
+      "word_errors": 0,
+      "reference_words": 14,
+      "word_error_rate": 0,
+      "boundary_check": "PASS",
+      "max_boundary_overrun_seconds": 0,
+      "elapsed_seconds": 5.906000000000176,
+      "decoder_calls": 1,
+      "chunk_boundary_check": "FAIL",
+      "chunk_languages": [
+        "uk"
+      ]
+    },
+    {
+      "case": "uk-noisy",
+      "selected_language": "auto",
+      "detected_language": "uk",
+      "word_errors": 4,
+      "reference_words": 14,
+      "word_error_rate": 0.2857142857142857,
+      "boundary_check": "PASS",
+      "max_boundary_overrun_seconds": 0,
+      "elapsed_seconds": 5.843999999999824,
+      "decoder_calls": 1,
+      "chunk_boundary_check": "PASS",
+      "chunk_languages": [
+        "uk"
+      ]
+    },
+    {
+      "case": "en-clean",
+      "selected_language": "auto",
+      "detected_language": "en",
+      "word_errors": 0,
+      "reference_words": 17,
+      "word_error_rate": 0,
+      "boundary_check": "PASS",
+      "max_boundary_overrun_seconds": 0,
+      "elapsed_seconds": 10.266000000000076,
+      "decoder_calls": 2,
+      "chunk_boundary_check": "PASS",
+      "chunk_languages": [
+        "en",
+        "en"
+      ]
+    },
+    {
+      "case": "uk-en",
+      "selected_language": "auto",
+      "detected_language": "mul",
+      "word_errors": 1,
+      "reference_words": 31,
+      "word_error_rate": 0.03225806451612903,
+      "boundary_check": "PASS",
+      "max_boundary_overrun_seconds": 0,
+      "elapsed_seconds": 16.67100000000005,
+      "decoder_calls": 3,
+      "chunk_boundary_check": "FAIL",
+      "chunk_languages": [
+        "uk",
+        "en",
+        "en"
+      ]
+    },
+    {
+      "case": "uk-en",
+      "selected_language": "uk",
+      "detected_language": "uk",
+      "word_errors": 17,
+      "reference_words": 31,
+      "word_error_rate": 0.5483870967741935,
+      "boundary_check": "PASS",
+      "max_boundary_overrun_seconds": 0,
+      "elapsed_seconds": 3.390999999999849,
+      "decoder_calls": 1,
+      "chunk_boundary_check": null,
+      "chunk_languages": []
+    },
+    {
+      "case": "uk-en",
+      "selected_language": "en",
+      "detected_language": "en",
+      "word_errors": 30,
+      "reference_words": 31,
+      "word_error_rate": 0.967741935483871,
+      "boundary_check": "PASS",
+      "max_boundary_overrun_seconds": 0,
+      "elapsed_seconds": 2.8910000000000764,
+      "decoder_calls": 1,
+      "chunk_boundary_check": null,
+      "chunk_languages": []
+    },
+    {
+      "case": "en-uk",
+      "selected_language": "auto",
+      "detected_language": "mul",
+      "word_errors": 1,
+      "reference_words": 31,
+      "word_error_rate": 0.03225806451612903,
+      "boundary_check": "PASS",
+      "max_boundary_overrun_seconds": 0,
+      "elapsed_seconds": 16.422000000000025,
+      "decoder_calls": 3,
+      "chunk_boundary_check": "FAIL",
+      "chunk_languages": [
+        "en",
+        "en",
+        "uk"
+      ]
+    },
+    {
+      "case": "silence",
+      "selected_language": "auto",
+      "detected_language": "und",
+      "word_errors": 0,
+      "reference_words": 0,
+      "word_error_rate": null,
+      "boundary_check": "PASS",
+      "max_boundary_overrun_seconds": 0,
+      "elapsed_seconds": 0.03099999999994907,
+      "decoder_calls": 0,
+      "chunk_boundary_check": "PASS",
+      "chunk_languages": []
+    }
+  ],
+  "interpretation": {
+    "execution": "PASS",
+    "timing_qualification": "FAIL",
+    "production_promotion": "NOT_ACCEPTED",
+    "aggregate_errors": {
+      "baseline": 100,
+      "candidate": 54,
+      "reference_words": 183
+    },
+    "limitations": [
+      "Seven controlled inputs; concatenated bilingual audio, not natural code switching.",
+      "Public faster-whisper only; supplied worker, native egress, Windows NVDA NOT_RUN.",
+      "Four speech-span boundary failures; no clipping or promotion of candidate.",
+      "Noise worsened; no claim of general acoustic quality."
+    ]
+  },
+  "primary_job": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47197144084/job/144578293560",
+  "source_ci": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47197158264"
+}

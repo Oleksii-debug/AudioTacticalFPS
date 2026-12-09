@@ -1,0 +1,64 @@
+{
+  "schema": "resonance-native-desktop-paged-independent-review/1",
+  "verdict": "ACCEPT_FOR_NATIVE_EXECUTION",
+  "source_commit": "d196b6ec4be8ebccf511a6913e7a298a8e28b423",
+  "source_base": "70e10a2ac3719b994c6a8a2507c10c30b22d7b5c",
+  "source_tree": "ce31d15f4f726a46cbad128c1dcc33f4bf17ea10",
+  "changed_paths": [
+    "carr-library/scripts/windows_dialog_locale_smoke.py"
+  ],
+  "script_sha256": "2907a1650eab32e6d5e978971b1e334f7773ef46ce48c54d3d0eaa102f79d7f0",
+  "script_bytes": 78525,
+  "script_blob": "c3c96a335f86745d16ed5e5633f186961ef4b5ec",
+  "unchanged_prior_function_asts": [
+    "_clipboard",
+    "_command",
+    "_native_engine_checks",
+    "_native_federated_checks",
+    "_native_focus_within",
+    "_native_modal",
+    "_native_page_context_checks",
+    "_native_search_grid_checks",
+    "_native_voice_checks",
+    "main"
+  ],
+  "reviewed_behavior": [
+    "Uses production DesktopSearchPanel and PagedSearchPanel with real LibraryApp retained TXT sources and production DesktopFrame._bind scoped callbacks. HostedPagedPanel adds only the frame/parent/service constructor wiring.",
+    "Desktop checks real ThreadPoolExecutor jobs, native command delivery, 100+1 distinct scoped hits, forward/back pagination, grid/status focus, source-exact clipboard, literal collections and metadata, and unchanged English filter keys/retrieval tokens.",
+    "Queued search is actually delayed at the worker entry. Native query edit withdraws results and context epoch, then the real operation completes; the stale result callback must not repopulate the row, details or continuation.",
+    "Paged checks invalid-selection status, real retained-source context/citation, nested actual modal creation and destruction, normal focus restoration, and a workspace change during the modal that cannot restore the old row.",
+    "The modal lifecycle retains existing error recording and bounded watchdogs. Desktop alive flag blocks late callbacks after destruction; cancellation and any held worker gate are released before bounded future collection, then executor and host attributes are cleaned up.",
+    "Real model/provider/voice operations and file export are not requested. Fixtures are synthetic local sources; retained bytes are hashed before and after.",
+    "Existing all-PASS and unique-check-ID rejection remains unchanged. Prior native helpers, main and shared modal/focus/clipboard helpers have identical AST; only run registration/imported source proofs extend for the two new scenarios."
+  ],
+  "planned_checkpoint_inventory": {
+    "file": "res13-native-desktop-paged-required-checks.json",
+    "sha256": "80aafc297c2a36e07337461b0e4dc825a52b24e4089cbe1f8549f3de42b59625",
+    "required_distinct_ids": 100,
+    "per_locale": {
+      "desktop_search": 33,
+      "paged_search": 17
+    },
+    "native_execution": "NOT_RUN_BY_REVIEWER"
+  },
+  "prior_author_fixture_sanity": {
+    "file": "res13-native-desktop-fixture-sanity.json",
+    "sha256": "996ebc84daea9fa69399c8a39972317241d12569f3b6d8c4e49df17383bdd2fe",
+    "real_domain_page_sizes": [
+      100,
+      1
+    ],
+    "foreign_scope_excluded": true,
+    "no_overlap": true,
+    "verified_context_equals_raw": true,
+    "wx": "NOT_RUN",
+    "meaning": "Existing no-wx domain fixture sanity; not native execution or a repeated source suite."
+  },
+  "limitations": [
+    "No new tests, native windows, build or install executed by this review.",
+    "Actual Windows execution on the final composed source is still required.",
+    "Programmatic native events/focus do not certify physical keyboard or NVDA.",
+    "The native workspace fixture does not expand coverage to every topic authorization, advanced/semantic mode, manual source review, model quality or installed application."
+  ],
+  "concrete_defects": []
+}

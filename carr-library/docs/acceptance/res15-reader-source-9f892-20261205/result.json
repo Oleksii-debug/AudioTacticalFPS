@@ -1,0 +1,122 @@
+{
+  "status": "PASS_SOURCE_SCOPE",
+  "source_commit": "e46da378f9859bae668fbad4548b7186e72dab68",
+  "source_tree": "586a51e70fa180c37ee19d90fc9d2cabf92d99b6",
+  "source_clean_after": true,
+  "python": "CPython 3.12.16",
+  "pytest": "9.0.2",
+  "platform": "Linux x86_64 glibc2.41",
+  "command": [
+    "python",
+    "-B",
+    "scripts/ci_check.py",
+    "--jobs",
+    "3",
+    "tests/reader/test_pronunciation_worker_contract.py",
+    "tests/reader/test_res02_spelling_protocol.py",
+    "tests/reader/test_speech_normalization.py",
+    "tests/reader/test_ukrainian_stress_integrity.py",
+    "tests/reader/test_utterance_boundaries.py",
+    "tests/reader/test_res02_fragment_admission.py",
+    "tests/ui/test_res08_overlay_intent.py",
+    "tests/reader/test_res02_braille_logical_lines.py",
+    "tests/reader/test_res02_braille_admission.py",
+    "tests/reader/test_res13_braille_abi.py"
+  ],
+  "process_exit": 0,
+  "modules": [
+    {
+      "module": "tests/reader/test_res02_spelling_protocol.py",
+      "passed": 55,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.43
+    },
+    {
+      "module": "tests/reader/test_speech_normalization.py",
+      "passed": 302,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.93
+    },
+    {
+      "module": "tests/reader/test_ukrainian_stress_integrity.py",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.62
+    },
+    {
+      "module": "tests/reader/test_res02_fragment_admission.py",
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.33
+    },
+    {
+      "module": "tests/reader/test_utterance_boundaries.py",
+      "passed": 128,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.51
+    },
+    {
+      "module": "tests/reader/test_res02_braille_logical_lines.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.3
+    },
+    {
+      "module": "tests/ui/test_res08_overlay_intent.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.44
+    },
+    {
+      "module": "tests/reader/test_pronunciation_worker_contract.py",
+      "passed": 65,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.06
+    },
+    {
+      "module": "tests/reader/test_res13_braille_abi.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.26
+    },
+    {
+      "module": "tests/reader/test_res02_braille_admission.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.35
+    }
+  ],
+  "total_passed": 749,
+  "total_failed": 0,
+  "total_skipped": 0,
+  "log_sha256": "5c2e75215e50e4b73987690fdee4b948d420c46710d7286e379003e9a18ce1d1",
+  "scope": "Independent exact-source execution of ten complete reader and synchronized playback regression modules from PR 2428.",
+  "not_run": [
+    "Windows in this local execution",
+    "actual Liblouis native library",
+    "actual speech/model inference",
+    "NVDA listening",
+    "physical keyboard or Braille hardware",
+    "installed release qualification"
+  ]
+}

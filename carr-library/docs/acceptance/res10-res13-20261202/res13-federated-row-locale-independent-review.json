@@ -1,0 +1,68 @@
+{
+  "schema": "resonance-federated-row-locale-independent-review/1",
+  "verdict": "ACCEPT",
+  "source_commit": "063f22e2090904efcb03f99afec126553a1ed646",
+  "source_tree": "f20c3ed724157817c6e0ad25c63c60b961d18b32",
+  "parent_commit": "6a400ab3c7742ca0dba66327ba36ed8be16e1172",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "git_blob": "3f4f9dac72f8908c548cba51d4dd6d0df3149526",
+      "sha256": "231b2880ed054808642173e1d8d03d3418b07694c43da3cbd92c551b5162440a"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/search_labels.py",
+      "git_blob": "677c28882e3599022ad643e7c34fb5b14046287c",
+      "sha256": "dea0987ec9c4d6ee9a2b2912dbe2e3250a5438050c81714bda031c07af300586"
+    },
+    {
+      "path": "carr-library/tests/ui/test_federated_search.py",
+      "git_blob": "654985ef42b2297dd2ac47759c63048f7defaf4d",
+      "sha256": "f4f6ae8e3fce13d8c32edbe61ea29cc957838002c44a539beb4ad95337a1ebc8"
+    }
+  ],
+  "review_mode": "Read-only exact diff, edition-display helper, controller completion and existing canonical log; no tests rerun.",
+  "findings": [
+    "Legacy result_label(hit,library_label=None) remains English-compatible; optional language affects only fixed verification status and missing-edition fallback.",
+    "Title/author/library/page/nonempty edition remain literal input values, including values equal to translation keys. Existing one-line whitespace normalization is unchanged.",
+    "row.verified is True remains the predicate. Labels do not change verified actions, source identities or stored data.",
+    "SearchCenter.search reads language only in accepted result projection on the UI callback; original epoch/current-scope job and cancellation logic is retained.",
+    "result_details and every other existing class/module function AST are unchanged. Existing accepted detail headings and grid code remain untouched.",
+    "Ordinal uniqueness is retained for both EN/UK. New12 raw metadata/status/missing-edition cases assert exact display components and unmodified input mapping; the existing ordinal case gains a UK parameter.",
+    "Actual source/controller suites retain full normal and adversarial cases; no assertion/skip weakening identified."
+  ],
+  "definition_delta": [
+    "result_label",
+    "SearchCenter.search"
+  ],
+  "unchanged_definitions": 49,
+  "existing_test_evidence": {
+    "log": "search-list-locale-current.log",
+    "sha256": "6d4fcfe2e1edc4d2ec6bc6bb7890e9103349b65d9a86f835dbfde61b0e72321a",
+    "bytes": 24500,
+    "suites": [
+      {
+        "path": "tests/ui/test_federated_labels.py",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_federated_search.py",
+        "passed": 126,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "passed": 166,
+    "failed": 0,
+    "skipped": 0
+  },
+  "limits": [
+    "The166 cases include previously executed federated cases; do not add166 to earlier445 as disjoint cases.",
+    "Only row-presentation source scope; no full dialog/app localization, native Windows, physical keyboard or NVDA claim."
+  ],
+  "blocking_findings": []
+}

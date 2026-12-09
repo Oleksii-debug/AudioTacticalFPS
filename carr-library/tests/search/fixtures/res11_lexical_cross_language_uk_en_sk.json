@@ -1,0 +1,37 @@
+{
+  "schema": "carr-retrieval-intents/1",
+  "documents": [
+    {"id":"ceramic-ed1-uk","text":"Перший лабораторний звіт: маса зразка кераміки становила 12 грамів. Температура печі невідома."},
+    {"id":"ceramic-ed2-uk","text":"Виправлене видання: маса зразка кераміки становила 15 грамів. Температура печі не вимірювалася."},
+    {"id":"ceramic-context-en","text":"A laboratory handbook describes weighing ceramic samples and kiln operation without reporting measured mass or temperature."},
+    {"id":"ceramic-context-sk","text":"Katalóg opisuje hmotnosť vzorky keramiky ako evidenčné pole, ale neuvádza žiadnu nameranú hodnotu; teplota pece je neznáma."},
+    {"id":"clock-ed1-en","text":"The first report states that the clock delay was nine seconds. The spring material was not recorded."},
+    {"id":"clock-ed2-en","text":"The corrected edition states that the clock delay was eleven seconds. The spring material remains unknown."},
+    {"id":"clock-context-uk","text":"Каталог містить поле «затримка годинника», але не наводить тривалості. Тип пружини не встановлено."},
+    {"id":"clock-context-sk","text":"Príručka opisuje meranie oneskorenia hodín a výmenu pružín, ale neuvádza výsledky merania ani materiál pružiny."},
+    {"id":"orchard-ed1-sk","text":"Prvá správa uvádza prežitie sadeníc v sade: 28 z 40. Slanosť pôdy nebola meraná."},
+    {"id":"orchard-ed2-sk","text":"Opravené vydanie uvádza prežitie sadeníc v sade: 24 zo 40. Slanosť pôdy zostáva neznáma."},
+    {"id":"orchard-context-en","text":"The orchard survival register explains how to count seedlings but gives no counts. Soil salinity is an empty field."},
+    {"id":"orchard-context-uk","text":"Посібник описує облік виживання саджанців і властивості ґрунту без числових результатів або вимірювань солоності."}
+  ],
+  "queries": [
+    {"language":"uk","text":"маса зразка","topic":["ceramic-ed1-uk","ceramic-ed2-uk","ceramic-context-en","ceramic-context-sk"],"answer":["ceramic-ed1-uk","ceramic-ed2-uk"]},
+    {"language":"uk","text":"затримка годинника","topic":["clock-ed1-en","clock-ed2-en","clock-context-uk","clock-context-sk"],"answer":["clock-ed1-en","clock-ed2-en"]},
+    {"language":"uk","text":"температура печі","topic":["ceramic-ed1-uk","ceramic-ed2-uk","ceramic-context-en","ceramic-context-sk"],"answer":[]},
+    {"language":"uk","text":"тип пружини","topic":["clock-ed1-en","clock-ed2-en","clock-context-uk","clock-context-sk"],"answer":[]},
+    {"language":"uk","text":"орбіта комети","topic":[],"answer":[]},
+    {"language":"uk","text":"симфонічний хор","topic":[],"answer":[]},
+    {"language":"en","text":"clock delay","topic":["clock-ed1-en","clock-ed2-en","clock-context-uk","clock-context-sk"],"answer":["clock-ed1-en","clock-ed2-en"]},
+    {"language":"en","text":"orchard survival","topic":["orchard-ed1-sk","orchard-ed2-sk","orchard-context-en","orchard-context-uk"],"answer":["orchard-ed1-sk","orchard-ed2-sk"]},
+    {"language":"en","text":"spring material","topic":["clock-ed1-en","clock-ed2-en","clock-context-uk","clock-context-sk"],"answer":[]},
+    {"language":"en","text":"soil salinity","topic":["orchard-ed1-sk","orchard-ed2-sk","orchard-context-en","orchard-context-uk"],"answer":[]},
+    {"language":"en","text":"volcanic eruption","topic":[],"answer":[]},
+    {"language":"en","text":"parliamentary election","topic":[],"answer":[]},
+    {"language":"sk","text":"prežitie sadeníc","topic":["orchard-ed1-sk","orchard-ed2-sk","orchard-context-en","orchard-context-uk"],"answer":["orchard-ed1-sk","orchard-ed2-sk"]},
+    {"language":"sk","text":"hmotnosť vzorky","topic":["ceramic-ed1-uk","ceramic-ed2-uk","ceramic-context-en","ceramic-context-sk"],"answer":["ceramic-ed1-uk","ceramic-ed2-uk"]},
+    {"language":"sk","text":"slanosť pôdy","topic":["orchard-ed1-sk","orchard-ed2-sk","orchard-context-en","orchard-context-uk"],"answer":[]},
+    {"language":"sk","text":"teplota pece","topic":["ceramic-ed1-uk","ceramic-ed2-uk","ceramic-context-en","ceramic-context-sk"],"answer":[]},
+    {"language":"sk","text":"morský príliv","topic":[],"answer":[]},
+    {"language":"sk","text":"dinosaurie fosílie","topic":[],"answer":[]}
+  ]
+}

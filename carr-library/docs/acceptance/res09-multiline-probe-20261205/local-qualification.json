@@ -1,0 +1,2415 @@
+{
+  "schema": "res09-multiline-local-qualification/1",
+  "base_commit": "97ccbc2b8aeac862bb2e81aa0a94d4719dacd247",
+  "published_commit": "dca419dceb934add1163c4c3bf43f7caf85af32c",
+  "root_tree": "096da7ae23498ec9ef5f6126c74f9b69dac0aacb",
+  "local_source": {
+    "commit": "56f818998fd2681ea007f9fa6124555382f076b6",
+    "python": "3.12.16",
+    "platform": "Linux",
+    "command": [
+      "python",
+      "scripts/ci_check.py",
+      "--jobs",
+      "2",
+      "tests/assistant/test_res09_chunk_separators.py",
+      "tests/assistant/test_res09_join_consumers.py",
+      "tests/assistant/test_res09_runtime_probe.py",
+      "tests/assistant/test_res09_probe_export_binding.py",
+      "tests/assistant/test_res09_cli_boundaries.py",
+      "tests/assistant/test_res09_export_payload_integrity.py",
+      "tests/assistant/test_res09_export_folder_binding.py",
+      "tests/assistant/test_res09_structured_export_cancellation.py",
+      "tests/assistant/test_res09_inventory_case_boundaries.py",
+      "tests/assistant/test_res09_literal_reconciliation.py",
+      "tests/assistant/test_res09_plain_identifiers.py",
+      "tests/assistant/test_res09_local_detection_receipts.py",
+      "tests/assistant/test_res09_inline_literals.py",
+      "tests/assistant/test_res09_autolink_literals.py",
+      "tests/assistant/test_translation_markdown_boundaries.py",
+      "tests/assistant/test_res09_section_receipts.py",
+      "tests/assistant/test_translation_local_wire.py",
+      "tests/assistant/test_translation.py",
+      "tests/assistant/test_translation_advanced.py",
+      "tests/assistant/test_translation_structure.py",
+      "tests/assistant/test_translation_multiline_paragraphs.py",
+      "tests/assistant/test_translation_retained_page_fences.py",
+      "tests/assistant/test_res09_probe_current_export.py",
+      "tests/assistant/test_res09_structure_job_compatibility.py",
+      "tests/assistant/test_res09_resume_admission.py",
+      "tests/ui/test_translation_locale.py",
+      "tests/ui/test_res15_translation_lifecycle.py",
+      "tests/ui/test_res09_dialog_admission.py",
+      "tests/ui/test_translation_dialog.py",
+      "tests/ui/test_translation_advanced.py",
+      "tests/assistant/test_res09_quality_cases.py",
+      "tests/assistant/test_res09_quality_capture.py",
+      "tests/assistant/test_res09_quality_literal_slices.py",
+      "tests/assistant/test_res09_local_header_budget.py",
+      "tests/assistant/test_res09_observer_schema.py",
+      "tests/assistant/test_res09_wire_response_binding.py",
+      "tests/assistant/test_res09_archive_pair_cli.py",
+      "tests/assistant/test_res09_archive_pair_freshness.py",
+      "tests/assistant/test_res09_archive_pair_content.py",
+      "tests/assistant/test_res09_installed_ci.py",
+      "tests/assistant/test_res09_identifier_punctuation_boundary.py",
+      "tests/assistant/test_res09_literal_cancellation.py",
+      "tests/assistant/test_res09_escaped_backticks.py",
+      "tests/assistant/test_res09_escaped_shared_index.py"
+    ],
+    "module_count": 44,
+    "passed": 2692,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed_seconds": 19.995,
+    "files_unchanged": true,
+    "files_sha256": {
+      "src/carr_library/assistant/translation_structure.py": "137daafb32e9532c5f926793df54c03c44b734e43d501124d54f064373e69f4c",
+      "scripts/res09_local_runtime_probe.py": "be9f03b9d69376f845b71d3386412db9107477073de36cc066feedf06061056f",
+      "tests/assistant/test_res09_chunk_separators.py": "2b614931a3cce757b51472f5198f35179652b59b0d06ce5c9bc487c1c94fc22f",
+      "tests/assistant/test_res09_join_consumers.py": "48ced769d8f62f6f0fa2fd11e84c6411beb665200aa4f61d71bc43a801eb66d0",
+      "tests/assistant/test_res09_runtime_probe.py": "2ddf7979c1fde59fbed864b24bb92ba816981127e987f9c3b20423228aece9be",
+      "tests/assistant/test_res09_probe_export_binding.py": "ecc25ebf75d8c7e7631257ac3dbc352d23167609e6d4bb353f6976e49520c153",
+      "tests/assistant/test_res09_cli_boundaries.py": "bf2fe9072a1b00ae2e1c81311de998ac7dcc8ba562e5fa38f8f63d3ad84135ab",
+      "tests/assistant/test_res09_export_payload_integrity.py": "4a6c8249a5607eb6e39e2fc586122c6b6e3a956391113c148f3b5ae471e47aa6",
+      "tests/assistant/test_res09_export_folder_binding.py": "6f83220af7ab99962f83a8f0d18e563d3f1842e796c54e6e6cf026d3aa44248d",
+      "tests/assistant/test_res09_structured_export_cancellation.py": "6d131afbb36024cd1019598ccab1b8d2767e37a93bed3fbd5332e66378928264",
+      "tests/assistant/test_res09_inventory_case_boundaries.py": "8d807a7d94a20771df57de466e1a88714842a9142b196af5416061d23116dbf6",
+      "tests/assistant/test_res09_literal_reconciliation.py": "7100b03b2c1ada923638645ea2dfbb547e081c972f415cdc343a8089353d2630",
+      "tests/assistant/test_res09_plain_identifiers.py": "8ab41caadb3f241f58d7dd55aafa9d37f8e5eaf25b12fe0d886c17c395c3678e",
+      "tests/assistant/test_res09_local_detection_receipts.py": "7f52363a41bf951b32810fbc9b27c65cde7779003b533781bae99e1d8d9f7513",
+      "tests/assistant/test_res09_inline_literals.py": "562c3d83f4e207f2a5150455da868284c95c45f34a51a35c46514127cbb037da",
+      "tests/assistant/test_res09_autolink_literals.py": "2cc2eebe6e8a2413fe77e697879a0ec6f15655cd28a3134e0b617f9309f35cd4",
+      "tests/assistant/test_translation_markdown_boundaries.py": "972f263bb4fb7d31d539895d2cdbc247930d61836e1220d0380bc6e76a03f7d8",
+      "tests/assistant/test_res09_section_receipts.py": "8124a5354597e1b8b47d43a4c7b69c8407b6ea8927afc19c8e9ecd079e6bd354",
+      "tests/assistant/test_translation_local_wire.py": "2ac2bbb95b320f91d2c23b3da6e56aa4589ada8036ab99f8667627aeca81e97c",
+      "tests/assistant/test_translation.py": "c5678d03d359773bff0e290b956ef5c3cfe2d5fed195a5f5ee0876496a732827",
+      "tests/assistant/test_translation_advanced.py": "feacf3382a4c09b56a0e39fca74058fb66676c46f25a12ebb6ea0c8ea980bc2b",
+      "tests/assistant/test_translation_structure.py": "7b0b0d0a09660a14a48c388e49d3346241a42d21d3557edc13101b86c5bf5dac",
+      "tests/assistant/test_translation_multiline_paragraphs.py": "1b21ff1abce880c82b23fdfea1fb874d660247ff6fe47b9197b26c34e204f3e7",
+      "tests/assistant/test_translation_retained_page_fences.py": "04fd9e6042876aee7a76f1eaa77f4ca837975e5077763b1a48023d7b380d57ba",
+      "tests/assistant/test_res09_probe_current_export.py": "19474734f93e2c4e85771fb54ecc08c4bdea41fe0dd0ce90f22020916d79b96e",
+      "tests/assistant/test_res09_structure_job_compatibility.py": "f5e2c849828f9cb7bc8ccc92f0fb6150a28afb6cb719c72e2b7728b183baeb21",
+      "tests/assistant/test_res09_resume_admission.py": "5ae2bbc564e37e1cd21ee7c5afa8d25d191d627df89a79a22ee308a68cc18794",
+      "tests/ui/test_translation_locale.py": "d9ef2512ed0db86a7ec28102dd91cab89a1dd3c12abc43405991b3611a6920e8",
+      "tests/ui/test_res15_translation_lifecycle.py": "86d69ac7a12e9d797ce8c326ce020e0f6e3250eaabb65bbc3598943e1984dcba",
+      "tests/ui/test_res09_dialog_admission.py": "88b6ec6b5cb69c2141656c2cf7d7b221bc2d356354f3dbd885313e086984d84d",
+      "tests/ui/test_translation_dialog.py": "647036ea56a1569e5230ba6720d1624f295eac3cfd891b49d30bea4a13a76f29",
+      "tests/ui/test_translation_advanced.py": "cc53ead9437698e2c4e098aab55fb1ff4dd9667d08059ccc080e977988e21ec9",
+      "tests/assistant/test_res09_quality_cases.py": "06d70e8a2d4387893c4710eb1d94499a685f03ac8c977c94cf7e1e2a1c4fabae",
+      "tests/assistant/test_res09_quality_capture.py": "49b85d487a9722e83e5596c8426f14115249e2fb232e03ed7b6d023eb9285f55",
+      "tests/assistant/test_res09_quality_literal_slices.py": "4aea69f06bbb7be8657b521a2b8c1f5fa6a870d7532b7c2cdbb7ac42f3eea789",
+      "tests/assistant/test_res09_local_header_budget.py": "75446dba420e82ec687799e1e21c55d3d36662f2b0c5369ec884ceedc1160fc0",
+      "tests/assistant/test_res09_observer_schema.py": "5e69736097522aff08e6694036ace2615144e7426951470207bf098fb3a4b2e8",
+      "tests/assistant/test_res09_wire_response_binding.py": "3f4b4e42a7464971a96792a88d0952290a146d05ad6ee7cb1614a4329aecdfc0",
+      "tests/assistant/test_res09_archive_pair_cli.py": "e906a3970070273dbf1cdcf29f30938fefcb3bd3043178f4686a9a62fe1ea4f8",
+      "tests/assistant/test_res09_archive_pair_freshness.py": "bbc76568ee5180b5f0c4c35c6986f02c97ee2d9c12c40cd1d2a50e1b62fb91fc",
+      "tests/assistant/test_res09_archive_pair_content.py": "d500ab62c91ab5d4e66750faed38ce39bb6f90d341cf01394eaa04388bd5c043",
+      "tests/assistant/test_res09_installed_ci.py": "9e0177d4ed29af13cd0ad1c13fd70753124def92f71824fbef6bd7ebf0c58ba4",
+      "tests/assistant/test_res09_identifier_punctuation_boundary.py": "ff321e1d25f7625755bcd997be90e201c63d012b75f0449532479e1757afb58f",
+      "tests/assistant/test_res09_literal_cancellation.py": "41f1815c9183dd2de04b025b1a7d18d0da43660ed1d92954628ae6c4eb2d523d",
+      "tests/assistant/test_res09_escaped_backticks.py": "52dd209da54f38fb718e2fa4a8665addfecd1aed3b56cbe972f117e3d964c7df",
+      "tests/assistant/test_res09_escaped_shared_index.py": "159f456f08867f9e4fe4df8c007ab153b5505e8e000ce2dbe1df9c5fd5d1bb1e"
+    },
+    "results": [
+      {
+        "module": "tests/assistant/test_res09_join_consumers.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_runtime_probe.py",
+        "passed": 61,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_probe_export_binding.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_cli_boundaries.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_chunk_separators.py",
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_export_folder_binding.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_structured_export_cancellation.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_inventory_case_boundaries.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_export_payload_integrity.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_literal_reconciliation.py",
+        "passed": 129,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_plain_identifiers.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_local_detection_receipts.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_inline_literals.py",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_translation_markdown_boundaries.py",
+        "passed": 49,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_section_receipts.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_translation_local_wire.py",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_autolink_literals.py",
+        "passed": 662,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_translation.py",
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_translation_advanced.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_translation_structure.py",
+        "passed": 99,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_translation_retained_page_fences.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_translation_multiline_paragraphs.py",
+        "passed": 69,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_structure_job_compatibility.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_resume_admission.py",
+        "passed": 49,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/ui/test_translation_locale.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/ui/test_res15_translation_lifecycle.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_probe_current_export.py",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/ui/test_res09_dialog_admission.py",
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/ui/test_translation_dialog.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/ui/test_translation_advanced.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_quality_capture.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_quality_cases.py",
+        "passed": 385,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_quality_literal_slices.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_local_header_budget.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_observer_schema.py",
+        "passed": 224,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_wire_response_binding.py",
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_archive_pair_freshness.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_archive_pair_cli.py",
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_archive_pair_content.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_identifier_punctuation_boundary.py",
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_literal_cancellation.py",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_escaped_backticks.py",
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_escaped_shared_index.py",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_installed_ci.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "loopback_before_canonical_intake": {
+    "total_passed": 121,
+    "results": [
+      {
+        "module": "tests/assistant/test_res09_gateway_loopback.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/loopback/test_translation_local_adapter.py",
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/loopback/test_translation_qwen_adapter.py",
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "model": "synthetic responses only",
+    "network": "numeric loopback only"
+  },
+  "original_logs": {
+    "final-source-result.json": {
+      "bytes": 18355,
+      "sha256": "640be6ec0f9a3930c03df4c6e543b5752b21f381a10ff19fe5d07857bd44cf00"
+    },
+    "final-source-union.log": {
+      "bytes": 464783,
+      "sha256": "c14a191da17f4aa4bda3fbbf6be8c6937e06d29f7dd901ace561fc6d04ba8d1a"
+    },
+    "loopback-union.log": {
+      "bytes": 81486,
+      "sha256": "4926e0ad6bf9e46970e353e1421dbfde95adc8199c3a170e8e9f4942d14d4c9e"
+    },
+    "loopback-baseline.log": {
+      "bytes": 72605,
+      "sha256": "929b67049442d4ac427b7540ba88401900efab17da82b2522e61d825461fc3f3"
+    }
+  },
+  "current_windows_linux_ci": "ALL_FOUR_WORKFLOWS_ELEVEN_JOBS_SUCCESS",
+  "real_model_inference": "NOT_RUN",
+  "linguistic_quality": "NOT_RUN",
+  "installed_product": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "observed_ci_jobs": [
+    {
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "pull_request": 2449,
+      "source_commit": "dca419dceb934add1163c4c3bf43f7caf85af32c",
+      "root_tree": "096da7ae23498ec9ef5f6126c74f9b69dac0aacb",
+      "run_id": 47567487186,
+      "job_id": 145822453421,
+      "job_conclusion": "success",
+      "artifact_id": 15953441370,
+      "artifact_name": "res09-heading-loopback-ubuntu-24.04-dca419dceb934add1163c4c3bf43f7caf85af32c",
+      "artifact_size_in_bytes": 2530,
+      "artifact_sha256": "73614beccf41872d5d3e51a2c356b3942970349ab8ae8099871fd7c89e4d8196",
+      "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487186/artifacts/15953441370",
+      "result": "27 PASS / 0 FAIL / 0 SKIP; one whole module; six new multiline HTTP cases included",
+      "files": [
+        {
+          "path": "numeric-loopback.txt",
+          "size_in_bytes": 5239,
+          "sha256": "5a8c2d1f5805e24248775b1984fdfc41a0aa4d1cb84cf3b0a067f02d2f4b66b0"
+        },
+        {
+          "path": "tested-commit.txt",
+          "size_in_bytes": 41,
+          "sha256": "1db5b72dcf4e270618a3f14a360062e5ad6679079f48e3f4875172c1fd9898a0"
+        },
+        {
+          "path": "source-tree.txt",
+          "size_in_bytes": 41,
+          "sha256": "38c50a8e02baf7363d1276871bde167e1341d9fc5a37d85fb0a0daf443d9238e"
+        },
+        {
+          "path": "module-blobs.txt",
+          "size_in_bytes": 205,
+          "sha256": "2506be39041436fa9fa821a236e567aedb59bc5f5517c7fe563a9e695fc50df1"
+        }
+      ]
+    },
+    {
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "pull_request": 2449,
+      "source_commit": "dca419dceb934add1163c4c3bf43f7caf85af32c",
+      "root_tree": "096da7ae23498ec9ef5f6126c74f9b69dac0aacb",
+      "run_id": 47567487143,
+      "job_id": 145822453326,
+      "job_conclusion": "success",
+      "artifact_id": 15953890467,
+      "artifact_name": "res09-receiver-ubuntu-24.04-dca419dceb934add1163c4c3bf43f7caf85af32c",
+      "artifact_size_in_bytes": 30242,
+      "artifact_sha256": "c37b460d48e8b1f315956ec65b767977a38a5ef09b37737f1b2cf8123e4e2ec8",
+      "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487143/artifacts/15953890467",
+      "results": {
+        "source": {
+          "modules": 30,
+          "passed": 1684,
+          "failed": 0,
+          "skipped": 0
+        },
+        "loopback": {
+          "modules": 2,
+          "passed": 94,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "strict_modules": [
+        {
+          "suite": "tests/assistant/test_res09_join_consumers.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_runtime_probe.py",
+          "passed": 61,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_probe_export_binding.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_cli_boundaries.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_chunk_separators.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_export_folder_binding.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_structured_export_cancellation.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_inventory_case_boundaries.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_literal_reconciliation.py",
+          "passed": 129,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_plain_identifiers.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_export_payload_integrity.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_inline_literals.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_local_detection_receipts.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_translation_markdown_boundaries.py",
+          "passed": 49,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_section_receipts.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_translation_local_wire.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_autolink_literals.py",
+          "passed": 662,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_translation.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_translation_advanced.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_translation_structure.py",
+          "passed": 99,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_translation_retained_page_fences.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_translation_multiline_paragraphs.py",
+          "passed": 69,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_structure_job_compatibility.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_resume_admission.py",
+          "passed": 49,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/ui/test_translation_locale.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/ui/test_res15_translation_lifecycle.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/ui/test_res09_dialog_admission.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/ui/test_translation_dialog.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/ui/test_translation_advanced.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_probe_current_export.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/loopback/test_translation_local_adapter.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/loopback/test_translation_qwen_adapter.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "files": [
+        {
+          "path": "strict-source.txt",
+          "size_in_bytes": 323733,
+          "sha256": "cad2a22f0c16594975b0ddab67d321a55a89a78afbe29703c7f92a0e8f85354f"
+        },
+        {
+          "path": "local-adapter-loopback.txt",
+          "size_in_bytes": 76382,
+          "sha256": "f301539d5e2cedf2b6190daa690dfec36fd73b6345cc6d0a3ecceb5c36665875"
+        },
+        {
+          "path": "tested-commit.txt",
+          "size_in_bytes": 41,
+          "sha256": "1db5b72dcf4e270618a3f14a360062e5ad6679079f48e3f4875172c1fd9898a0"
+        },
+        {
+          "path": "source-tree.txt",
+          "size_in_bytes": 41,
+          "sha256": "38c50a8e02baf7363d1276871bde167e1341d9fc5a37d85fb0a0daf443d9238e"
+        },
+        {
+          "path": "module-blobs.txt",
+          "size_in_bytes": 780,
+          "sha256": "75d96a0b7e051cc881291efe622819005ccce41bed660fde833bdee036840d92"
+        }
+      ]
+    },
+    {
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "pull_request": 2449,
+      "source_commit": "dca419dceb934add1163c4c3bf43f7caf85af32c",
+      "root_tree": "096da7ae23498ec9ef5f6126c74f9b69dac0aacb",
+      "run_id": 47567487143,
+      "job_id": 145822453547,
+      "job_conclusion": "success",
+      "python": "3.11.9",
+      "artifact_id": 15953473704,
+      "artifact_name": "res09-receiver-windows-2022-dca419dceb934add1163c4c3bf43f7caf85af32c",
+      "artifact_size_in_bytes": 30781,
+      "artifact_sha256": "02b81d821b2d716cf5be0a8827ae5c9236b4c0fb6de02939d89fc1808350bccb",
+      "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487143/artifacts/15953473704",
+      "results": {
+        "source": {
+          "modules": 30,
+          "passed": 1684,
+          "failed": 0,
+          "skipped": 0
+        },
+        "loopback": {
+          "modules": 2,
+          "passed": 94,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "strict_modules": [
+        {
+          "suite": "tests/assistant/test_res09_join_consumers.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_runtime_probe.py",
+          "passed": 61,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_probe_export_binding.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_cli_boundaries.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_chunk_separators.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_export_folder_binding.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_structured_export_cancellation.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_inventory_case_boundaries.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_literal_reconciliation.py",
+          "passed": 129,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_plain_identifiers.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_local_detection_receipts.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_inline_literals.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_autolink_literals.py",
+          "passed": 662,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_translation_markdown_boundaries.py",
+          "passed": 49,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_section_receipts.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_translation_local_wire.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_export_payload_integrity.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_translation_advanced.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_translation.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_translation_multiline_paragraphs.py",
+          "passed": 69,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_translation_structure.py",
+          "passed": 99,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_translation_retained_page_fences.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_structure_job_compatibility.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_resume_admission.py",
+          "passed": 49,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/ui/test_translation_locale.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/ui/test_res15_translation_lifecycle.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/ui/test_res09_dialog_admission.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/ui/test_translation_dialog.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/ui/test_translation_advanced.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_probe_current_export.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/loopback/test_translation_local_adapter.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/loopback/test_translation_qwen_adapter.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "files": [
+        {
+          "path": "strict-source.txt",
+          "size_in_bytes": 351396,
+          "sha256": "823cb1ff381a1c21bd759711d34a2d731a610e2f0b9a400ac7789ffc46442fa7"
+        },
+        {
+          "path": "local-adapter-loopback.txt",
+          "size_in_bytes": 76399,
+          "sha256": "991327de8536bad582b1c68808492422ad49c7a57580216f6b859e74f8c0132b"
+        },
+        {
+          "path": "tested-commit.txt",
+          "size_in_bytes": 41,
+          "sha256": "1db5b72dcf4e270618a3f14a360062e5ad6679079f48e3f4875172c1fd9898a0"
+        },
+        {
+          "path": "source-tree.txt",
+          "size_in_bytes": 41,
+          "sha256": "38c50a8e02baf7363d1276871bde167e1341d9fc5a37d85fb0a0daf443d9238e"
+        },
+        {
+          "path": "module-blobs.txt",
+          "size_in_bytes": 780,
+          "sha256": "75d96a0b7e051cc881291efe622819005ccce41bed660fde833bdee036840d92"
+        }
+      ]
+    },
+    {
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "pull_request": 2449,
+      "source_commit": "dca419dceb934add1163c4c3bf43f7caf85af32c",
+      "root_tree": "096da7ae23498ec9ef5f6126c74f9b69dac0aacb",
+      "run_id": 47567487186,
+      "job_id": 145822453753,
+      "job_conclusion": "success",
+      "python": "3.11.9",
+      "artifact_id": 15953986716,
+      "artifact_name": "res09-heading-loopback-windows-2022-dca419dceb934add1163c4c3bf43f7caf85af32c",
+      "artifact_size_in_bytes": 2579,
+      "artifact_sha256": "ed89c1c30df5e98cd28a31a5e121d7579be5bdd3d9b4f125555c4bc838bca759",
+      "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487186/artifacts/15953986716",
+      "results": {
+        "modules": 1,
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "new_multiline_cases": 6
+      },
+      "strict_modules": [
+        {
+          "suite": "tests/assistant/test_res09_gateway_loopback.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "scope": "Actual numeric-loopback HTTP with synthetic replies; no real-model or linguistic-quality acceptance.",
+      "files": [
+        {
+          "path": "numeric-loopback.txt",
+          "size_in_bytes": 5268,
+          "sha256": "a88e0e5e25d8e7aa1dba7d707658ec42857977b72b9b50f1bc8171c1059358f8"
+        },
+        {
+          "path": "tested-commit.txt",
+          "size_in_bytes": 41,
+          "sha256": "1db5b72dcf4e270618a3f14a360062e5ad6679079f48e3f4875172c1fd9898a0"
+        },
+        {
+          "path": "source-tree.txt",
+          "size_in_bytes": 41,
+          "sha256": "38c50a8e02baf7363d1276871bde167e1341d9fc5a37d85fb0a0daf443d9238e"
+        },
+        {
+          "path": "module-blobs.txt",
+          "size_in_bytes": 205,
+          "sha256": "2506be39041436fa9fa821a236e567aedb59bc5f5517c7fe563a9e695fc50df1"
+        }
+      ]
+    },
+    {
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "pull_request": 2449,
+      "source_commit": "dca419dceb934add1163c4c3bf43f7caf85af32c",
+      "root_tree": "096da7ae23498ec9ef5f6126c74f9b69dac0aacb",
+      "run_id": 47567487101,
+      "job_id": 145822453220,
+      "job_conclusion": "success",
+      "python": "3.11.18",
+      "artifact_id": 15953607545,
+      "artifact_name": "res09-quality-ubuntu-24.04-dca419dceb934add1163c4c3bf43f7caf85af32c",
+      "artifact_size_in_bytes": 24235,
+      "artifact_sha256": "bb8a39a976d275d73662a7e226727c66a7a13e934500e0b6024effe749b10ad6",
+      "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487101/artifacts/15953607545",
+      "results": {
+        "source": {
+          "modules": 20,
+          "passed": 1393,
+          "failed": 0,
+          "skipped": 0
+        },
+        "argos_evidence_validator": {
+          "collected": 460,
+          "passed": 460,
+          "platform_exclusions": 0,
+          "failed": 0
+        }
+      },
+      "strict_modules": [
+        {
+          "suite": "tests/assistant/test_res09_quality_capture.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_quality_cases.py",
+          "passed": 385,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_quality_literal_slices.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_runtime_probe.py",
+          "passed": 61,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_local_header_budget.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_observer_schema.py",
+          "passed": 224,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_wire_response_binding.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_archive_pair_freshness.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_archive_pair_cli.py",
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_archive_pair_content.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_probe_export_binding.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_literal_reconciliation.py",
+          "passed": 129,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_identifier_punctuation_boundary.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_literal_cancellation.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_escaped_backticks.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_installed_ci.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_escaped_shared_index.py",
+          "passed": 52,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_section_receipts.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/ui/test_res09_dialog_admission.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_translation_structure.py",
+          "passed": 99,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "scope": "Source and evidence-validator qualification. No actual model inference, linguistic quality, final installed product or NVDA acceptance.",
+      "files": [
+        {
+          "path": "strict-source.txt",
+          "size_in_bytes": 200137,
+          "sha256": "94033ca496d6c332397812a305c80fab623e5fe0da12997ee8f5721a810002e1"
+        },
+        {
+          "path": "installed-platform.txt",
+          "size_in_bytes": 61434,
+          "sha256": "8272699481119627dcbe8c5073f2f69e233c481afaf99f04e70d99eec24bac71"
+        },
+        {
+          "path": "installed-platform.xml",
+          "size_in_bytes": 73044,
+          "sha256": "51a47e423ab4d7883da6208092d42d1b9649f27352ed0d191c4e7e1c8f57f71a"
+        },
+        {
+          "path": "tested-commit.txt",
+          "size_in_bytes": 41,
+          "sha256": "1db5b72dcf4e270618a3f14a360062e5ad6679079f48e3f4875172c1fd9898a0"
+        },
+        {
+          "path": "source-tree.txt",
+          "size_in_bytes": 41,
+          "sha256": "38c50a8e02baf7363d1276871bde167e1341d9fc5a37d85fb0a0daf443d9238e"
+        },
+        {
+          "path": "module-blobs.txt",
+          "size_in_bytes": 842,
+          "sha256": "83b04af4e90941bca3790a5e2668b40854fe5aff3cb94647f25b7fa0fa35db10"
+        }
+      ]
+    },
+    {
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "pull_request": 2449,
+      "source_commit": "dca419dceb934add1163c4c3bf43f7caf85af32c",
+      "root_tree": "096da7ae23498ec9ef5f6126c74f9b69dac0aacb",
+      "run_id": 47567487101,
+      "job_id": 145822453485,
+      "job_conclusion": "success",
+      "python": "3.11.9",
+      "preserved_format": "Contiguous original GitHub job log excerpts, with original timestamps and line endings; no dependency-install or environment dump.",
+      "retrieved_job_log_sha256": "68cdd2ac6e1c48e326cf348907c8658c1add68ff732169a9b77c4a5b9c5ad9eb",
+      "artifact_id": 15953603052,
+      "artifact_name": "res09-quality-windows-2022-dca419dceb934add1163c4c3bf43f7caf85af32c",
+      "artifact_size_in_bytes": 26245,
+      "artifact_sha256_reported": "637fcad061f53d84fa1c9deff74d4ae2af4a5f7f9bbf6a2f6db995cd47bab777",
+      "artifact_digest_check": "GitHub API digest matches the terminal upload receipt; archive was downloaded through the connector but not decoded in the offline executor.",
+      "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487101/artifacts/15953603052",
+      "results": {
+        "source": {
+          "modules": 20,
+          "passed": 1393,
+          "failed": 0,
+          "skipped": 0
+        },
+        "argos_evidence_validator": {
+          "collected": 460,
+          "passed": 416,
+          "platform_exclusions": 44,
+          "failed": 0
+        }
+      },
+      "platform_exclusions": [
+        {
+          "name": "test_archive_changes_before_combined_report[False-chmod-first_archive-0]",
+          "reason": "Filesystem does not expose the requested mode change."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[False-chmod-first_archive-1]",
+          "reason": "Filesystem does not expose the requested mode change."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[False-chmod-first_tree-0]",
+          "reason": "Filesystem does not expose the requested mode change."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[False-chmod-first_tree-1]",
+          "reason": "Filesystem does not expose the requested mode change."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[False-chmod-second_archive-0]",
+          "reason": "Filesystem does not expose the requested mode change."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[False-chmod-second_archive-1]",
+          "reason": "Filesystem does not expose the requested mode change."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[False-chmod-second_tree-0]",
+          "reason": "Filesystem does not expose the requested mode change."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[False-chmod-second_tree-1]",
+          "reason": "Filesystem does not expose the requested mode change."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[False-fifo-first_archive-0]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[False-fifo-first_archive-1]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[False-fifo-first_tree-0]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[False-fifo-first_tree-1]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[False-fifo-second_archive-0]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[False-fifo-second_archive-1]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[False-fifo-second_tree-0]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[False-fifo-second_tree-1]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[True-chmod-first_archive-0]",
+          "reason": "Filesystem does not expose the requested mode change."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[True-chmod-first_archive-1]",
+          "reason": "Filesystem does not expose the requested mode change."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[True-chmod-first_tree-0]",
+          "reason": "Filesystem does not expose the requested mode change."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[True-chmod-first_tree-1]",
+          "reason": "Filesystem does not expose the requested mode change."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[True-chmod-second_archive-0]",
+          "reason": "Filesystem does not expose the requested mode change."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[True-chmod-second_archive-1]",
+          "reason": "Filesystem does not expose the requested mode change."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[True-chmod-second_tree-0]",
+          "reason": "Filesystem does not expose the requested mode change."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[True-chmod-second_tree-1]",
+          "reason": "Filesystem does not expose the requested mode change."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[True-fifo-first_archive-0]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[True-fifo-first_archive-1]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[True-fifo-first_tree-0]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[True-fifo-first_tree-1]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[True-fifo-second_archive-0]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[True-fifo-second_archive-1]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[True-fifo-second_tree-0]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_archive_changes_before_combined_report[True-fifo-second_tree-1]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_directory_case_alias[en-uk]",
+          "reason": "Case-insensitive filesystem."
+        },
+        {
+          "name": "test_directory_case_alias[uk-en]",
+          "reason": "Case-insensitive filesystem."
+        },
+        {
+          "name": "test_extra_file[README.MD-en-uk]",
+          "reason": "Filesystem aliases this name."
+        },
+        {
+          "name": "test_extra_file[README.MD-uk-en]",
+          "reason": "Filesystem aliases this name."
+        },
+        {
+          "name": "test_extra_file[model/CON.txt-en-uk]",
+          "reason": "Filesystem aliases this name."
+        },
+        {
+          "name": "test_extra_file[model/CON.txt-uk-en]",
+          "reason": "Filesystem aliases this name."
+        },
+        {
+          "name": "test_extra_file[model/LPT\\xb9-en-uk]",
+          "reason": "Filesystem rejects this name."
+        },
+        {
+          "name": "test_extra_file[model/LPT\\xb9-uk-en]",
+          "reason": "Filesystem rejects this name."
+        },
+        {
+          "name": "test_fifo[en-uk]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_fifo[uk-en]",
+          "reason": "FIFO not available on this platform."
+        },
+        {
+          "name": "test_invalid_unicode_directory[en-uk]",
+          "reason": "POSIX byte-name test."
+        },
+        {
+          "name": "test_invalid_unicode_directory[uk-en]",
+          "reason": "POSIX byte-name test."
+        }
+      ],
+      "strict_modules": [
+        {
+          "suite": "tests/assistant/test_res09_quality_capture.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_quality_cases.py",
+          "passed": 385,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_quality_literal_slices.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_local_header_budget.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_runtime_probe.py",
+          "passed": 61,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_wire_response_binding.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_observer_schema.py",
+          "passed": 224,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_archive_pair_freshness.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_archive_pair_cli.py",
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_archive_pair_content.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_probe_export_binding.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_literal_reconciliation.py",
+          "passed": 129,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_identifier_punctuation_boundary.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_literal_cancellation.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_installed_ci.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_escaped_backticks.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_escaped_shared_index.py",
+          "passed": 52,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_res09_section_receipts.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/ui/test_res09_dialog_admission.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "suite": "tests/assistant/test_translation_structure.py",
+          "passed": 99,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "files": [
+        {
+          "path": "strict-source-job-excerpt.log",
+          "size_in_bytes": 252810,
+          "sha256": "1d6f56cb6e2f8f543d997b03239c937821b99445f249eb4feb7b6197860617aa",
+          "retrieved_log_character_start": 44361,
+          "retrieved_log_character_end": 297171
+        },
+        {
+          "path": "installed-platform-job-excerpt.log",
+          "size_in_bytes": 83234,
+          "sha256": "e6944e59563cd4036ad772950f36fddc3352b95c3cef1dae7940dd7c58f0a470",
+          "retrieved_log_character_start": 298738,
+          "retrieved_log_character_end": 381972
+        }
+      ],
+      "scope": "Source/evidence-validator qualification only; platform exclusions are not passes. No actual model inference, linguistic-quality, final installed product or NVDA acceptance."
+    }
+  ],
+  "original_logs_directory": "originals",
+  "ci_observed_at_utc": "2026-12-05 22:02:25 UTC",
+  "remaining_jobs": [],
+  "integrations": {
+    "cloud": {
+      "pr": 2449,
+      "merge": "888c23219e43bedf06c78bfc276b35619e5d61a8",
+      "postimages": "seven exact donor files; workflow additionally preserves current UI selector"
+    },
+    "final_owner": {
+      "pr": 2476,
+      "merge": "12293574091fe14989a9d3983ca8b82b1b924b8a",
+      "donor": "b6287b773be97545ee71fc6b850d064d184771c1",
+      "postimages": "all nine exact donor blobs",
+      "proof": "../res09-final-owner-multiline-20261205/README_UK.md"
+    }
+  },
+  "native_source_union": {
+    "scope": "Derived disjoint source union of two actual workflows per OS; no additional execution.",
+    "outcomes": [
+      {
+        "platform": "linux",
+        "source_commit": "dca419dceb934add1163c4c3bf43f7caf85af32c",
+        "source_runs": [
+          47567487143,
+          47567487101
+        ],
+        "source_jobs": [
+          145822453326,
+          145822453220
+        ],
+        "cohorts": [
+          {
+            "modules": 30,
+            "passed": 1684
+          },
+          {
+            "modules": 20,
+            "passed": 1393
+          }
+        ],
+        "overlap": {
+          "modules": 6,
+          "passed": 385
+        },
+        "union": {
+          "modules": 44,
+          "passed": 2692,
+          "failed": 0,
+          "skipped": 0
+        },
+        "module_counts": {
+          "tests/assistant/test_res09_archive_pair_cli.py": 54,
+          "tests/assistant/test_res09_archive_pair_content.py": 12,
+          "tests/assistant/test_res09_archive_pair_freshness.py": 12,
+          "tests/assistant/test_res09_autolink_literals.py": 662,
+          "tests/assistant/test_res09_chunk_separators.py": 36,
+          "tests/assistant/test_res09_cli_boundaries.py": 22,
+          "tests/assistant/test_res09_escaped_backticks.py": 48,
+          "tests/assistant/test_res09_escaped_shared_index.py": 52,
+          "tests/assistant/test_res09_export_folder_binding.py": 20,
+          "tests/assistant/test_res09_export_payload_integrity.py": 32,
+          "tests/assistant/test_res09_identifier_punctuation_boundary.py": 48,
+          "tests/assistant/test_res09_inline_literals.py": 30,
+          "tests/assistant/test_res09_installed_ci.py": 25,
+          "tests/assistant/test_res09_inventory_case_boundaries.py": 26,
+          "tests/assistant/test_res09_join_consumers.py": 32,
+          "tests/assistant/test_res09_literal_cancellation.py": 29,
+          "tests/assistant/test_res09_literal_reconciliation.py": 129,
+          "tests/assistant/test_res09_local_detection_receipts.py": 21,
+          "tests/assistant/test_res09_local_header_budget.py": 24,
+          "tests/assistant/test_res09_observer_schema.py": 224,
+          "tests/assistant/test_res09_plain_identifiers.py": 20,
+          "tests/assistant/test_res09_probe_current_export.py": 38,
+          "tests/assistant/test_res09_probe_export_binding.py": 22,
+          "tests/assistant/test_res09_quality_capture.py": 15,
+          "tests/assistant/test_res09_quality_cases.py": 385,
+          "tests/assistant/test_res09_quality_literal_slices.py": 32,
+          "tests/assistant/test_res09_resume_admission.py": 49,
+          "tests/assistant/test_res09_runtime_probe.py": 61,
+          "tests/assistant/test_res09_section_receipts.py": 28,
+          "tests/assistant/test_res09_structure_job_compatibility.py": 6,
+          "tests/assistant/test_res09_structured_export_cancellation.py": 21,
+          "tests/assistant/test_res09_wire_response_binding.py": 48,
+          "tests/assistant/test_translation_advanced.py": 17,
+          "tests/assistant/test_translation_local_wire.py": 34,
+          "tests/assistant/test_translation_markdown_boundaries.py": 49,
+          "tests/assistant/test_translation_multiline_paragraphs.py": 69,
+          "tests/assistant/test_translation_retained_page_fences.py": 19,
+          "tests/assistant/test_translation_structure.py": 99,
+          "tests/assistant/test_translation.py": 46,
+          "tests/ui/test_res09_dialog_admission.py": 46,
+          "tests/ui/test_res15_translation_lifecycle.py": 16,
+          "tests/ui/test_translation_advanced.py": 10,
+          "tests/ui/test_translation_dialog.py": 16,
+          "tests/ui/test_translation_locale.py": 8
+        }
+      },
+      {
+        "platform": "windows",
+        "source_commit": "dca419dceb934add1163c4c3bf43f7caf85af32c",
+        "source_runs": [
+          47567487143,
+          47567487101
+        ],
+        "source_jobs": [
+          145822453547,
+          145822453485
+        ],
+        "cohorts": [
+          {
+            "modules": 30,
+            "passed": 1684
+          },
+          {
+            "modules": 20,
+            "passed": 1393
+          }
+        ],
+        "overlap": {
+          "modules": 6,
+          "passed": 385
+        },
+        "union": {
+          "modules": 44,
+          "passed": 2692,
+          "failed": 0,
+          "skipped": 0
+        },
+        "module_counts": {
+          "tests/assistant/test_res09_archive_pair_cli.py": 54,
+          "tests/assistant/test_res09_archive_pair_content.py": 12,
+          "tests/assistant/test_res09_archive_pair_freshness.py": 12,
+          "tests/assistant/test_res09_autolink_literals.py": 662,
+          "tests/assistant/test_res09_chunk_separators.py": 36,
+          "tests/assistant/test_res09_cli_boundaries.py": 22,
+          "tests/assistant/test_res09_escaped_backticks.py": 48,
+          "tests/assistant/test_res09_escaped_shared_index.py": 52,
+          "tests/assistant/test_res09_export_folder_binding.py": 20,
+          "tests/assistant/test_res09_export_payload_integrity.py": 32,
+          "tests/assistant/test_res09_identifier_punctuation_boundary.py": 48,
+          "tests/assistant/test_res09_inline_literals.py": 30,
+          "tests/assistant/test_res09_installed_ci.py": 25,
+          "tests/assistant/test_res09_inventory_case_boundaries.py": 26,
+          "tests/assistant/test_res09_join_consumers.py": 32,
+          "tests/assistant/test_res09_literal_cancellation.py": 29,
+          "tests/assistant/test_res09_literal_reconciliation.py": 129,
+          "tests/assistant/test_res09_local_detection_receipts.py": 21,
+          "tests/assistant/test_res09_local_header_budget.py": 24,
+          "tests/assistant/test_res09_observer_schema.py": 224,
+          "tests/assistant/test_res09_plain_identifiers.py": 20,
+          "tests/assistant/test_res09_probe_current_export.py": 38,
+          "tests/assistant/test_res09_probe_export_binding.py": 22,
+          "tests/assistant/test_res09_quality_capture.py": 15,
+          "tests/assistant/test_res09_quality_cases.py": 385,
+          "tests/assistant/test_res09_quality_literal_slices.py": 32,
+          "tests/assistant/test_res09_resume_admission.py": 49,
+          "tests/assistant/test_res09_runtime_probe.py": 61,
+          "tests/assistant/test_res09_section_receipts.py": 28,
+          "tests/assistant/test_res09_structure_job_compatibility.py": 6,
+          "tests/assistant/test_res09_structured_export_cancellation.py": 21,
+          "tests/assistant/test_res09_wire_response_binding.py": 48,
+          "tests/assistant/test_translation_advanced.py": 17,
+          "tests/assistant/test_translation_local_wire.py": 34,
+          "tests/assistant/test_translation_markdown_boundaries.py": 49,
+          "tests/assistant/test_translation_multiline_paragraphs.py": 69,
+          "tests/assistant/test_translation_retained_page_fences.py": 19,
+          "tests/assistant/test_translation_structure.py": 99,
+          "tests/assistant/test_translation.py": 46,
+          "tests/ui/test_res09_dialog_admission.py": 46,
+          "tests/ui/test_res15_translation_lifecycle.py": 16,
+          "tests/ui/test_translation_advanced.py": 10,
+          "tests/ui/test_translation_dialog.py": 16,
+          "tests/ui/test_translation_locale.py": 8
+        }
+      }
+    ],
+    "loopback_and_argos": "Recorded separately; not added to source union.",
+    "provenance": "ci/source-union.json"
+  },
+  "windows_quality_original_artifact": "ci/quality-windows/originals/provenance.json",
+  "adjacent_res07": {
+    "schema": "res07-adjacent-ci-receipt/1",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run_id": 47567487141,
+    "source_commit": "dca419dceb934add1163c4c3bf43f7caf85af32c",
+    "status": "COMPLETED_SUCCESS",
+    "scope": "Adjacent RES07 checks triggered by the shared source change; separate from RES09 source and loopback evidence. Stage result totals are not a cross-job unique-case count. The native job verifies a development wheel with synthetic operations. Final release delivery, model-inference and NVDA acceptance are not inferred.",
+    "jobs": [
+      {
+        "job_id": 145822453499,
+        "label": "process-linux",
+        "platform": "Ubuntu24.04",
+        "conclusion": "success",
+        "stages": [
+          {
+            "name": "Live process and metadata boundaries",
+            "passed": 20,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:17.4810762Z 20 passed in 0.32s"
+          },
+          {
+            "name": "Production bridge text and segment authority",
+            "passed": 357,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:18.7359828Z 357 passed in 1.09s"
+          },
+          {
+            "name": "Diarization snapshot, RTTM and audit boundary",
+            "passed": 187,
+            "skipped": 1,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:19.4845797Z 187 passed, 1 skipped in 0.59s"
+          },
+          {
+            "name": "Python audit network and write boundaries",
+            "passed": 19,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:20.6222660Z 19 passed in 0.98s"
+          },
+          {
+            "name": "Minimum-edit trace and pinned batch arithmetic",
+            "passed": 132,
+            "skipped": 0,
+            "deselected_in_this_stage": 1,
+            "original_summary": "2026-12-05T21:43:22.9070074Z 132 passed, 1 deselected in 2.13s"
+          },
+          {
+            "name": "Speaker repeatability contracts",
+            "passed": 37,
+            "skipped": 0,
+            "deselected_in_this_stage": 3,
+            "original_summary": "2026-12-05T21:43:23.2166953Z 37 passed, 3 deselected in 0.14s"
+          },
+          {
+            "name": "Fixture voice admission and transactional publication",
+            "passed": 37,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:23.4357277Z 37 passed in 0.04s"
+          },
+          {
+            "name": "Public ASR stress identity and speech-span decoding",
+            "passed": 195,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:23.7812477Z 195 passed in 0.19s"
+          },
+          {
+            "name": "Synthetic English fixture audio and video (Linux only)",
+            "passed": 15,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:44:14.0763421Z 15 passed in 0.64s"
+          },
+          {
+            "name": "Synthetic Ukrainian/bilingual fixture audio (Linux only)",
+            "passed": 9,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:44:14.7715473Z 9 passed in 0.53s"
+          },
+          {
+            "name": "Linux video decoding and export comparison",
+            "passed": 153,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:44:20.5500366Z 153 passed in 3.14s"
+          },
+          {
+            "name": "Selected real MOV/PCM batch case (Linux only)",
+            "passed": 1,
+            "skipped": 0,
+            "deselected_in_this_stage": 43,
+            "original_summary": "2026-12-05T21:44:20.8464099Z 1 passed, 43 deselected in 0.15s"
+          },
+          {
+            "name": "Selected real-video repeatability/corruption cases (Linux only)",
+            "passed": 3,
+            "skipped": 0,
+            "deselected_in_this_stage": 37,
+            "original_summary": "2026-12-05T21:44:21.4140094Z 3 passed, 37 deselected in 0.43s"
+          }
+        ],
+        "stage_result_pass_total": 1165,
+        "observed_skips": 1,
+        "reported_skip_lines": [],
+        "excerpt": {
+          "path": "process-linux-results.log",
+          "original_line_numbers": [
+            140,
+            234,
+            254,
+            255,
+            256,
+            278,
+            279,
+            280,
+            300,
+            301,
+            302,
+            320,
+            321,
+            322,
+            341,
+            342,
+            343,
+            361,
+            362,
+            363,
+            381,
+            382,
+            383,
+            403,
+            1037,
+            1056,
+            1064,
+            1088,
+            1121,
+            1125,
+            1129,
+            1130,
+            1131,
+            1173,
+            1175,
+            1177
+          ],
+          "description": "Selected verbatim original job-log lines with original line endings, omitting dependency-install and environment dumps.",
+          "size_in_bytes": 5855,
+          "sha256": "138b0f6d14db0915e899307d1fc04eee170249006552dca29b4038be05e86261"
+        },
+        "selection_context": "The initial batch/repeatability selectors deliberately deselect 1 and 3 media cases. Linux executes those disjoint complements later; Windows does not run the five Linux-only workflow steps. Do not add complementary deselection counts.",
+        "quiet_skip_context": "The diarization/RTTM stage reports one skip without -rs. Its source includes optional pyannote.core importorskip and a hard-link creation OSError skip; the actual skipped case/reason is not named in this log.",
+        "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487141/job/145822453499",
+        "failed": 0,
+        "conditional_workflow_steps_skipped": [],
+        "api_status": "completed"
+      },
+      {
+        "job_id": 145822453658,
+        "label": "process-windows",
+        "platform": "Windows2022",
+        "conclusion": "success",
+        "stages": [
+          {
+            "name": "Live process and metadata boundaries",
+            "passed": 20,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:48:25.8449722Z 20 passed in 0.52s"
+          },
+          {
+            "name": "Production bridge text and segment authority",
+            "passed": 357,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:48:36.2483178Z 357 passed in 10.06s"
+          },
+          {
+            "name": "Diarization snapshot, RTTM and audit boundary",
+            "passed": 187,
+            "skipped": 1,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:48:42.0723459Z 187 passed, 1 skipped in 5.50s"
+          },
+          {
+            "name": "Python audit network and write boundaries",
+            "passed": 19,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:48:44.5268552Z 19 passed in 2.14s"
+          },
+          {
+            "name": "Minimum-edit trace and pinned batch arithmetic",
+            "passed": 132,
+            "skipped": 0,
+            "deselected_in_this_stage": 1,
+            "original_summary": "2026-12-05T21:48:49.5613764Z 132 passed, 1 deselected in 4.72s"
+          },
+          {
+            "name": "Speaker repeatability contracts",
+            "passed": 37,
+            "skipped": 0,
+            "deselected_in_this_stage": 3,
+            "original_summary": "2026-12-05T21:48:50.4962550Z 37 passed, 3 deselected in 0.40s"
+          },
+          {
+            "name": "Fixture voice admission and transactional publication",
+            "passed": 37,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:48:52.0152803Z 37 passed in 0.98s"
+          },
+          {
+            "name": "Public ASR stress identity and speech-span decoding",
+            "passed": 195,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:48:52.9405758Z 195 passed in 0.43s"
+          }
+        ],
+        "stage_result_pass_total": 984,
+        "observed_skips": 1,
+        "reported_skip_lines": [],
+        "excerpt": {
+          "path": "process-windows-results.log",
+          "original_line_numbers": [
+            127,
+            223,
+            242,
+            243,
+            244,
+            265,
+            266,
+            267,
+            286,
+            287,
+            288,
+            305,
+            306,
+            307,
+            325,
+            326,
+            327,
+            344,
+            345,
+            346,
+            363,
+            364,
+            365,
+            384
+          ],
+          "description": "Selected verbatim original job-log lines with original line endings, omitting dependency-install and environment dumps.",
+          "size_in_bytes": 4254,
+          "sha256": "0f40d43d635821a8bff21efeb91994b454253692f25f994b6d03faf82c590211"
+        },
+        "selection_context": "The initial batch/repeatability selectors deliberately deselect 1 and 3 media cases. Linux executes those disjoint complements later; Windows does not run the five Linux-only workflow steps. Do not add complementary deselection counts.",
+        "quiet_skip_context": "The diarization/RTTM stage reports one skip without -rs. Its source includes optional pyannote.core importorskip and a hard-link creation OSError skip; the actual skipped case/reason is not named in this log.",
+        "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487141/job/145822453658",
+        "failed": 0,
+        "conditional_workflow_steps_skipped": [
+          "Prepare independent Linux test decoder and synthesizer (not the product runtime)",
+          "Generate and verify actual synthetic English fixture audio and video",
+          "Generate and verify actual Ukrainian and bilingual synthetic fixture audio",
+          "Retain the exact tested synthetic bilingual corpus and source evidence",
+          "Test actual Linux video decoding and export comparison"
+        ],
+        "api_status": "completed"
+      },
+      {
+        "job_id": 145822453667,
+        "label": "production-linux",
+        "platform": "Ubuntu24.04",
+        "conclusion": "success",
+        "stages": [
+          {
+            "name": "Service, input identity, receipts and exports",
+            "passed": 420,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:36.7902318Z 420 passed in 12.70s"
+          },
+          {
+            "name": "Preparer, historical schema and saved CLI regressions",
+            "passed": 318,
+            "skipped": 1,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:44.1525194Z 318 passed, 1 skipped in 7.17s"
+          },
+          {
+            "name": "Smoke fixture and prepared definition authority; no inference",
+            "passed": 133,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:46.3602558Z 133 passed in 2.02s"
+          },
+          {
+            "name": "Backup and assistant recovery",
+            "passed": 197,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:58.5169847Z 197 passed in 11.97s"
+          },
+          {
+            "name": "Accessible presentation lifecycle with synthetic service",
+            "passed": 162,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:59.5154306Z 162 passed in 0.69s"
+          },
+          {
+            "name": "Companion packaging boundaries with synthetic wheels",
+            "passed": 65,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:44:02.4667807Z 65 passed, 10 warnings in 1.02s"
+          }
+        ],
+        "stage_result_pass_total": 1295,
+        "observed_skips": 1,
+        "reported_skip_lines": [
+          "2026-12-05T21:43:44.1524787Z SKIPPED [1] tests/test_supplied_asr_v43_bridge.py:13: Windows open-destination replacement semantics"
+        ],
+        "excerpt": {
+          "path": "production-linux-results.log",
+          "original_line_numbers": [
+            141,
+            306,
+            307,
+            331,
+            332,
+            333,
+            357,
+            358,
+            359,
+            360,
+            380,
+            381,
+            382,
+            403,
+            404,
+            405,
+            426,
+            454,
+            455,
+            480,
+            514,
+            518
+          ],
+          "description": "Selected verbatim original job-log lines with original line endings, omitting dependency-install and environment dumps.",
+          "size_in_bytes": 5695,
+          "sha256": "42e816b47b412c261c866a02bf51b48766ad08be7f6864b7b09010e979172c8a"
+        },
+        "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487141/job/145822453667",
+        "failed": 0,
+        "conditional_workflow_steps_skipped": [],
+        "api_status": "completed"
+      },
+      {
+        "job_id": 145822453578,
+        "label": "production-windows",
+        "platform": "Windows2022",
+        "conclusion": "success",
+        "stages": [
+          {
+            "name": "Service, input identity, receipts and exports",
+            "passed": 415,
+            "skipped": 5,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:41:18.6321479Z 415 passed, 5 skipped in 116.80s (0:01:56)"
+          },
+          {
+            "name": "Preparer, historical schema and saved CLI regressions",
+            "passed": 309,
+            "skipped": 10,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:41:55.9023824Z 309 passed, 10 skipped in 36.91s"
+          },
+          {
+            "name": "Smoke fixture and prepared definition authority; no inference",
+            "passed": 133,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:42:28.0548445Z 133 passed in 31.82s"
+          },
+          {
+            "name": "Backup and assistant recovery",
+            "passed": 195,
+            "skipped": 2,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:44:27.5792822Z 195 passed, 2 skipped in 119.18s (0:01:59)"
+          },
+          {
+            "name": "Accessible presentation lifecycle with synthetic service",
+            "passed": 162,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:44:34.9725777Z 162 passed in 1.50s"
+          },
+          {
+            "name": "Companion packaging boundaries with synthetic wheels",
+            "passed": 65,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:44:45.3368903Z 65 passed, 10 warnings in 7.13s"
+          }
+        ],
+        "stage_result_pass_total": 1279,
+        "observed_skips": 17,
+        "reported_skip_lines": [
+          "2026-12-05T21:41:18.6319507Z SKIPPED [2] tests\\test_res07_input_selection.py:34: The native filesystem already aliases these directory spellings.",
+          "2026-12-05T21:41:18.6320930Z SKIPPED [3] tests\\test_res07_receipt_portability.py:43: Native filesystem cannot create the conflicting fixture.",
+          "2026-12-05T21:41:55.9019143Z SKIPPED [1] tests\\test_res07_preparer_admission.py:48: POSIX FIFO test",
+          "2026-12-05T21:41:55.9020160Z SKIPPED [4] tests\\test_res07_preparer_admission.py:143: POSIX mutation-during-open fixture; native Windows is separate.",
+          "2026-12-05T21:41:55.9021261Z SKIPPED [3] tests\\test_res07_preparer_publication.py:82: POSIX open-file rename semantics",
+          "2026-12-05T21:41:55.9022132Z SKIPPED [1] tests\\test_res07_preparer_publication.py:108: POSIX open-file rename semantics",
+          "2026-12-05T21:41:55.9023093Z SKIPPED [1] tests\\test_res07_preparer_publication.py:128: POSIX hard-link publication path",
+          "2026-12-05T21:44:27.5791200Z SKIPPED [2] tests\\storage\\test_res12_transcription_crash_links.py:52: POSIX hard-link publication crash window"
+        ],
+        "excerpt": {
+          "path": "production-windows-results.log",
+          "original_line_numbers": [
+            128,
+            293,
+            294,
+            318,
+            319,
+            320,
+            321,
+            322,
+            345,
+            346,
+            347,
+            348,
+            349,
+            350,
+            351,
+            352,
+            371,
+            372,
+            373,
+            394,
+            395,
+            396,
+            397,
+            417,
+            444,
+            445,
+            469,
+            502,
+            506
+          ],
+          "description": "Selected verbatim original job-log lines with original line endings, omitting dependency-install and environment dumps.",
+          "size_in_bytes": 6677,
+          "sha256": "f28d413db1db06d1bf90a00dc9b882abc4f19f5601cbe997bbb40abafa22a958"
+        },
+        "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487141/job/145822453578",
+        "failed": 0,
+        "conditional_workflow_steps_skipped": [],
+        "api_status": "completed"
+      },
+      {
+        "job_id": 145822453620,
+        "label": "native-installed-windows",
+        "platform": "Windows2022",
+        "python_version": "3.11.9",
+        "api_status": "completed",
+        "conclusion": "success",
+        "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487141/job/145822453620",
+        "native_status": "PASS",
+        "check_occurrences": 190,
+        "count_scope": "190 passing check occurrences across repeated native scenarios; this is not 190 unique pytest test cases.",
+        "ordered_check_labels_match_original_job_log": true,
+        "observed_fail_check_lines": 0,
+        "mode": "installed",
+        "inference": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "scope": "Actual English and Ukrainian Windows transcription, timed-subtitle and local-speaker controls and lifecycle with public synthetic fixtures.",
+        "verified_installed_python_files": 477,
+        "wheel_payload_files": 549,
+        "wheel_sha256": "e51d9dac3a90ec678976faa50ad40f87770fc0e957d088f50ee44128922aa7c7",
+        "conditional_workflow_steps_skipped": [],
+        "excerpt": {
+          "path": "native-build-results.log",
+          "original_line_numbers": [
+            119,
+            144,
+            147,
+            223,
+            224,
+            225,
+            465,
+            752,
+            756
+          ],
+          "description": "Selected verbatim original job-log identity, dependency-integrity completion and upload-result lines, preserving their original line endings.",
+          "size_in_bytes": 805,
+          "sha256": "b7188ff8cf3d0b961c072879a89fc39640c9826577f8feec3628c1bc28e75e9c"
+        },
+        "original_artifact": {
+          "artifact_id": 15955251913,
+          "name": "res07-native-installed-windows-dca419dceb934add1163c4c3bf43f7caf85af32c",
+          "size_in_bytes": 2770605,
+          "sha256": "e429958428b187a47f16bdf804cd94207b9ef28c3e0aa4b079a3130b0b9015b7",
+          "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487141/artifacts/15955251913",
+          "preservation": "Selected original ZIP members retained byte-for-byte, including CRLF; archive, wheel binary, dependency inventory and duplicate native text log are omitted from this documentation.",
+          "preserved_members": [
+            {
+              "path": "native/installed-source-proof.json",
+              "archive_member": "installed-source-proof.json",
+              "size_in_bytes": 249,
+              "sha256": "f4f4c36ad2188568d4401f3bc5efaec7b8a9de6f25e1bca2b239d39df035852d"
+            },
+            {
+              "path": "native/native-transcription.json",
+              "archive_member": "native-transcription.json",
+              "size_in_bytes": 12184,
+              "sha256": "84eda4b3d0e5cf802bc445c0c5cbe7cc3231c1a7df321435b0d13d00dd39a988"
+            },
+            {
+              "path": "native/product-tree-sha.txt",
+              "archive_member": "product-tree-sha.txt",
+              "size_in_bytes": 41,
+              "sha256": "4559f392d3a74715d07d232abffa71fe721245d10689f3006c954f6bf6da3ec6"
+            },
+            {
+              "path": "native/python-version.txt",
+              "archive_member": "python-version.txt",
+              "size_in_bytes": 15,
+              "sha256": "1f030e2374c48927a42b38f9777ffd50867049caefe9431e68eda591c97efa31"
+            },
+            {
+              "path": "native/source-sha.txt",
+              "archive_member": "source-sha.txt",
+              "size_in_bytes": 41,
+              "sha256": "1db5b72dcf4e270618a3f14a360062e5ad6679079f48e3f4875172c1fd9898a0"
+            },
+            {
+              "path": "native/wheel-source-proof.json",
+              "archive_member": "wheel-source-proof.json",
+              "size_in_bytes": 437,
+              "sha256": "e78460391a4c4457f7ffa2c74548287860fe8e5157ca7196bb4ce1105140717f"
+            }
+          ]
+        }
+      }
+    ],
+    "run_attempt": 1,
+    "workflow_conclusion": "success",
+    "workflow_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487141",
+    "event": "pull_request",
+    "created_at": "2026-12-05T20:47:50Z",
+    "completed_metadata_updated_at": "2026-12-05T21:56:57Z",
+    "reviewed_at": "2026-12-05T21:59:21Z",
+    "source_tree": "096da7ae23498ec9ef5f6126c74f9b69dac0aacb",
+    "product_tree": "03824e2d98bdd56bd87c021794246a1b83f783e0",
+    "workflow_file": {
+      "path": ".github/workflows/res07-source-qualification.yml",
+      "blob_sha": "64e762a2395cddab2fc547224988845c648ea7e7"
+    },
+    "no_reruns_or_extra_workflows": true
+  },
+  "adjacent_res07_provenance": "ci/res07-adjacent/receipt.json",
+  "git_tree_scopes": {
+    "root": "096da7ae23498ec9ef5f6126c74f9b69dac0aacb",
+    "product": {
+      "path": "carr-library",
+      "sha": "03824e2d98bdd56bd87c021794246a1b83f783e0"
+    },
+    "source": {
+      "path": "carr-library/src",
+      "sha": "e1ac74fba44daf4dcdc151504e4f4b33c5b0bd6f"
+    }
+  }
+}

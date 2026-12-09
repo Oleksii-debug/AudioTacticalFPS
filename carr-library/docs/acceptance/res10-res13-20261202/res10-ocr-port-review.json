@@ -1,0 +1,379 @@
+{
+  "adaptations": {
+    "carr-library/src/carr_library/extract/ocr_runtime.py": "Only exact PR772 two-line control-signal rethrow; resulting blob fe3b0bccea8f35ec332b4601e6fc954fa1855d48.",
+    "carr-library/src/carr_library/extract/page_ocr.py": "Only exact PR822 two-line whitespace-delimited token comparison; other donor guards not imported.",
+    "carr-library/tests/packaging/test_ocr_language_detector_inventory.py": "Use existing builder read_lock and JSON wire format because donor standalone SBOM loaders are absent. Retain all donor model/hash/license/pin/graph assertions, add explicit format and unique-reference assertions."
+  },
+  "base": "6a400ab3c7742ca0dba66327ba36ed8be16e1172",
+  "baseline": {
+    "donor_regression_files": [
+      "tests/test_res10_ocr_empty_candidates.py",
+      "tests/extract/test_res10_region_inventory.py"
+    ],
+    "failed": 865,
+    "passed": 234,
+    "result": "FAIL: omitted admitted paragraph words and empty candidate replacement reproduced",
+    "skipped": 0,
+    "source": "6a400ab3c7742ca0dba66327ba36ed8be16e1172"
+  },
+  "branch": "resonance/res10-ocr-completion-20261202",
+  "changed_path_hashes": {
+    "carr-library/packaging/windows-roots.in": {
+      "git_blob": "4624cc89fc3794f342a269c96608beaacec7718a",
+      "sha256": "05ac9d702fae6ee1e3e1b2eee495418708648ba3fce81edd56ff82883762a8b3"
+    },
+    "carr-library/packaging/windows-semantic-cp311.lock": {
+      "git_blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+      "sha256": "85d04bb4ae6ffbb7f34e2fc0ae9c96467a11ed78a07c9a2cd9a9797903e680d7"
+    },
+    "carr-library/packaging/windows-semantic-roots.in": {
+      "git_blob": "2337475f04779ef026792ca43f3d605ec4987455",
+      "sha256": "8540b10018fe2f43ba24301d8f0b57288883e8b7bda923d501dd074bda283b6a"
+    },
+    "carr-library/packaging/windows-semantic-sbom.cdx.json": {
+      "git_blob": "91ec568cb04d286b1490a9493293069a379345a8",
+      "sha256": "2fd201333adf0e6bb01a2f0b3e387ad99c555c66ea030b0c3833b84af2d5435a"
+    },
+    "carr-library/pyproject.toml": {
+      "git_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "sha256": "dd70d763391c6cb89e8d683d5d990a0409674a9c20029d99fc0f4a1ae5dc629c"
+    },
+    "carr-library/src/carr_library/extract/ocr_regions.py": {
+      "git_blob": "070bf272d67ab87ff7f8ce8c0c1a34c723f208c9",
+      "sha256": "1af7707779ace78b2cd113595c9e147bf6ebe5bc89ce9e969647ff063298826e"
+    },
+    "carr-library/src/carr_library/extract/ocr_runtime.py": {
+      "git_blob": "fe3b0bccea8f35ec332b4601e6fc954fa1855d48",
+      "sha256": "792b319978571c4e8dd705fe5ccd1966abf6f00ce4d201a4c0f8f0d8420af31f"
+    },
+    "carr-library/src/carr_library/extract/page_ocr.py": {
+      "git_blob": "e8654a598461f410ee272fa5e27cd9943dfb8d1f",
+      "sha256": "dae3c5ba6a6b3e63bee1e9e22584ccd22e286e51d2b711807552ff7e04ac04ab"
+    },
+    "carr-library/tests/e2e/test_import_worker_publication.py": {
+      "git_blob": "b66c75fb4ec87bc0cfc84e34bc9cd1ce72bd4c91",
+      "sha256": "c8934a2d41cf759fb67b2ed1da5b5a18281888e6560969962bda25ab9048b5eb"
+    },
+    "carr-library/tests/e2e/test_managed_ocr_import.py": {
+      "git_blob": "bb3a56bda94a7fec0fc03e293a41b59c48b23a84",
+      "sha256": "3f28de02e66ec78fcbe45af4179c9d85614f7fb9408658d5e255687b69f70400"
+    },
+    "carr-library/tests/extract/test_ocr_evidence_fidelity.py": {
+      "git_blob": "3b89638951e2acdc8932880baa950209b8d4abd9",
+      "sha256": "49fc4997dc09ddb7bf399c5cdb56be3084d4b39ff4d914809da55190d3ffe7ba"
+    },
+    "carr-library/tests/extract/test_ocr_language_regions.py": {
+      "git_blob": "6e8dff0ddd773e76847785a4f689f5005681b782",
+      "sha256": "93138d8c92f6a7afa0f981238ca248bc2abdcae8c250eceb27326b4ef83d8fe4"
+    },
+    "carr-library/tests/extract/test_ocr_runtime.py": {
+      "git_blob": "c85c48eea5b542b7d3499d326809f502ba8153d9",
+      "sha256": "40e63b80faa4db42741b0fa4200e03bf3b7b6448087d50858d54da8527e6b8f1"
+    },
+    "carr-library/tests/extract/test_page_ocr.py": {
+      "git_blob": "86f1b687c78f46e069662dd24c305d6c6fc76e88",
+      "sha256": "e8e843b0c43e0fd726252f96e327b3dcd53dbff97e7118bd4b678dddfee3dc9b"
+    },
+    "carr-library/tests/extract/test_res10_region_inventory.py": {
+      "git_blob": "b51a2ce3e90258936e6852ee6f3da973b1b97b8d",
+      "sha256": "976f22fa8d67f47ff9c58c82aaca7a7e1e296a977ce7b7a52e305abd0d377494"
+    },
+    "carr-library/tests/extract/test_runtime_identity.py": {
+      "git_blob": "00bdd5febe2c2b0a1fbf4d72574d2ec420c38b2c",
+      "sha256": "43f21ab12cbc8dbf1541f586b6d7cfbd00f25a148ffefb19b744b7013a075680"
+    },
+    "carr-library/tests/packaging/test_ocr_language_detector_inventory.py": {
+      "git_blob": "5fbabd6161fa49ee9574e2165d277b83ad268086",
+      "sha256": "82d9446a080ef7b2baa149b92f2519dad21b8d7c1cdabb15eb7ba28f46ce1ca4"
+    },
+    "carr-library/tests/packaging/test_ocr_packaged_resources.py": {
+      "git_blob": "46352023c6b62bbb4d8ce025ebe4db5472b9ad0a",
+      "sha256": "f0bbe67789f5a14785733e5576d2e46477ebe09b2841f3d09b59d69cedc38a3a"
+    },
+    "carr-library/tests/packaging/test_windows_bundle.py": {
+      "git_blob": "df96cf9922bb4ac93b169086dd10d710ff35cae9",
+      "sha256": "8dca9c591af925d47b2cbb0a6e9b6c44f55baf05141c64521eb6b72583ee41a0"
+    },
+    "carr-library/tests/test_res10_ocr_empty_candidates.py": {
+      "git_blob": "b52be6441d8f5920dbfd72168ba136e7a344caf0",
+      "sha256": "263a4795fd0e0889f3e989995fac166a340f9d6955c224c64edb1a1ea2504e5f"
+    }
+  },
+  "changed_paths": [
+    "carr-library/packaging/windows-roots.in",
+    "carr-library/packaging/windows-semantic-cp311.lock",
+    "carr-library/packaging/windows-semantic-roots.in",
+    "carr-library/packaging/windows-semantic-sbom.cdx.json",
+    "carr-library/pyproject.toml",
+    "carr-library/src/carr_library/extract/ocr_regions.py",
+    "carr-library/src/carr_library/extract/ocr_runtime.py",
+    "carr-library/src/carr_library/extract/page_ocr.py",
+    "carr-library/tests/e2e/test_import_worker_publication.py",
+    "carr-library/tests/e2e/test_managed_ocr_import.py",
+    "carr-library/tests/extract/test_ocr_evidence_fidelity.py",
+    "carr-library/tests/extract/test_ocr_language_regions.py",
+    "carr-library/tests/extract/test_ocr_runtime.py",
+    "carr-library/tests/extract/test_page_ocr.py",
+    "carr-library/tests/extract/test_res10_region_inventory.py",
+    "carr-library/tests/extract/test_runtime_identity.py",
+    "carr-library/tests/packaging/test_ocr_language_detector_inventory.py",
+    "carr-library/tests/packaging/test_ocr_packaged_resources.py",
+    "carr-library/tests/packaging/test_windows_bundle.py",
+    "carr-library/tests/test_res10_ocr_empty_candidates.py"
+  ],
+  "dependency_change": {
+    "added": {
+      "py3langid": "0.4.0"
+    },
+    "all54_original_lock_bytes_preserved": true,
+    "all54_original_sbom_component_objects_identical": true,
+    "core_numpy_unchanged": "2.4.6",
+    "detector_code_model_license_resources_already_present_in_base": true,
+    "full_numpy_unchanged": "2.3.5",
+    "new_full_count": 55,
+    "package_data_now_includes": [
+      "ocr-language-detector.json",
+      "PY3LANGID_LICENSE"
+    ],
+    "previous_full_count": 54,
+    "windows_roots_cryptography": "Adds existing cryptography50.0.2 declaration already in pinned runtime; no core-lock modification."
+  },
+  "donor": "eb8fe4c4e7467ef4abbc2c5fc1a7228edac001e9",
+  "exact_donor_paths": [
+    "carr-library/packaging/windows-roots.in",
+    "carr-library/packaging/windows-semantic-cp311.lock",
+    "carr-library/packaging/windows-semantic-roots.in",
+    "carr-library/packaging/windows-semantic-sbom.cdx.json",
+    "carr-library/pyproject.toml",
+    "carr-library/src/carr_library/extract/ocr_regions.py",
+    "carr-library/tests/e2e/test_import_worker_publication.py",
+    "carr-library/tests/e2e/test_managed_ocr_import.py",
+    "carr-library/tests/extract/test_ocr_evidence_fidelity.py",
+    "carr-library/tests/extract/test_ocr_language_regions.py",
+    "carr-library/tests/extract/test_ocr_runtime.py",
+    "carr-library/tests/extract/test_page_ocr.py",
+    "carr-library/tests/extract/test_res10_region_inventory.py",
+    "carr-library/tests/extract/test_runtime_identity.py",
+    "carr-library/tests/packaging/test_ocr_packaged_resources.py",
+    "carr-library/tests/packaging/test_windows_bundle.py",
+    "carr-library/tests/test_res10_ocr_empty_candidates.py"
+  ],
+  "final_local_replay": {
+    "completed_suite_count": 12,
+    "confirmed_failure_boundary": "Three managed-import cases rejected before heavy work; one explicitly names actual free disk reserve, two shared-resource admission.",
+    "controller_exit": 130,
+    "foreign_temporary_files_removed": false,
+    "not_completed_suites": [
+      "tests/e2e/test_import_worker_publication.py"
+    ],
+    "observed_completed_suites": [
+      {
+        "elapsed_seconds": 1.47,
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 222,
+        "skipped": 0,
+        "suite": "tests/test_res10_ocr_empty_candidates.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 2.45,
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 877,
+        "skipped": 0,
+        "suite": "tests/extract/test_res10_region_inventory.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 1.21,
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 14,
+        "skipped": 0,
+        "suite": "tests/extract/test_runtime_identity.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 1.86,
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 14,
+        "skipped": 0,
+        "suite": "tests/extract/test_ocr_language_regions.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 6.65,
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 28,
+        "skipped": 0,
+        "suite": "tests/extract/test_page_ocr.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 10.39,
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 46,
+        "skipped": 0,
+        "suite": "tests/extract/test_ocr_runtime.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 4.99,
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 40,
+        "skipped": 0,
+        "suite": "tests/extract/test_managed_ocr.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 7.36,
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 15,
+        "skipped": 0,
+        "suite": "tests/extract/test_ocr_evidence_fidelity.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 181.69,
+        "exit_code": 1,
+        "failed": 3,
+        "passed": 0,
+        "skipped": 0,
+        "suite": "tests/e2e/test_managed_ocr_import.py",
+        "verdict": "FAIL"
+      },
+      {
+        "elapsed_seconds": 0.53,
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 5,
+        "skipped": 0,
+        "suite": "tests/packaging/test_ocr_language_detector_inventory.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 1.47,
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 1,
+        "skipped": 0,
+        "suite": "tests/packaging/test_ocr_packaged_resources.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 0.81,
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 21,
+        "skipped": 0,
+        "suite": "tests/packaging/test_windows_bundle.py",
+        "verdict": "PASS"
+      }
+    ],
+    "observed_failed": 3,
+    "observed_passed": 1283,
+    "observed_skipped": 0,
+    "ocr_environment": "Existing four canonical models, exact hashes checked; TESSDATA_PREFIX selected explicitly with OMP_THREAD_LIMIT/OPENBLAS/MKL thread caps1.",
+    "ordinary_policy_or_time_limits_changed": false,
+    "rerun_on_insufficient_host": "NOT_PERFORMED",
+    "resource_observation": "res10-local-resource-observation.json",
+    "result": "NOT_PASSED_ENVIRONMENT_ADMISSION; remaining worker suite stopped after explicit admission failures",
+    "source": "9efc0e6f18fcff689d8bd9a8a041cb0875c90454",
+    "successful_suites": 11
+  },
+  "historical_installed_failure": {
+    "both_files_explicit_in_next_windows_selection": true,
+    "failures": 5,
+    "fix_and_both_regression_files_already_in_base": true,
+    "old_report_has_not_been_relabeled": true,
+    "run": 45909710159
+  },
+  "initial_diagnostic": {
+    "concrete_findings": [
+      "Japanese token-boundary disagreement was admitted.",
+      "Portable OCR timeout was sanitized into OcrRuntimeError.",
+      "Host default tessdata lacked exact ukr and slk; existing independent pinned4-model directory restored test prerequisite."
+    ],
+    "files": "res10-ocr-port-source.log",
+    "result": "13 files completed; 10PASS/3FAIL suites. This was diagnosis before final two runtime hunks, not frozen qualification."
+  },
+  "next_windows_recipe": "res10-source-ocr-preparation.yml",
+  "next_windows_selection": [
+    "tests/test_res10_ocr_empty_candidates.py",
+    "tests/extract/test_res10_region_inventory.py",
+    "tests/extract/test_runtime_identity.py",
+    "tests/extract/test_ocr_language_regions.py",
+    "tests/extract/test_ocr_runtime.py",
+    "tests/extract/test_page_ocr.py",
+    "tests/extract/test_ocr_evidence_fidelity.py",
+    "tests/extract/test_managed_ocr.py",
+    "tests/e2e/test_managed_ocr_import.py",
+    "tests/e2e/test_import_worker_publication.py",
+    "tests/packaging/test_ocr_language_detector_inventory.py",
+    "tests/packaging/test_ocr_packaged_resources.py",
+    "tests/packaging/test_windows_bundle.py"
+  ],
+  "not_included": [
+    "Donor entire assembled branch:233 differing production paths and15 merge conflicts.",
+    "Donor12 inherited reader/studio/acquisition/translation/backup paths.",
+    "Donor private package orchestrator and installed workflow; they require absent wider packaging helper APIs.",
+    "Any product install, final bundle, distribution or NVDA claim."
+  ],
+  "production_paths": [
+    "carr-library/src/carr_library/extract/ocr_regions.py",
+    "carr-library/src/carr_library/extract/ocr_runtime.py",
+    "carr-library/src/carr_library/extract/page_ocr.py"
+  ],
+  "provenance": {
+    "control_signals": "PR772 1ef6b8b65965f864a8396479b596f307fc1367de",
+    "regions": [
+      "PR849 99e833db38c11a0cace36aa6262ddf24ec234233",
+      "PR873 b31a4f9b567abe0406c46f676f5c58bc3cbc901f",
+      "qualified composition PR894 eb8fe4c4e7467ef4abbc2c5fc1a7228edac001e9"
+    ],
+    "word_boundaries": "PR822 b31d22dd03f7ea37087be81e7e520e0e348057ed"
+  },
+  "schema": "resonance-res10-cloud-port-review/1",
+  "separate_donor_evidence": "res10-donor-eb8-evidence-review.json",
+  "source_commit": "9efc0e6f18fcff689d8bd9a8a041cb0875c90454",
+  "source_frozen": true,
+  "source_tree": "4133143d77c95901f2910a72d4260b314eac5530",
+  "tracked_checkout_clean": true,
+  "verdict": "BOUNDED_SOURCE_PORT_READY_FOR_EXACT_WINDOWS_QUALIFICATION",
+  "verification_files": {
+    "res10-donor-eb8-evidence-review.json": {
+      "bytes": 9144,
+      "sha256": "cead3ca28197d586ae02538458e60da6ebb335bae618f31734018e01ddbff720"
+    },
+    "res10-local-resource-observation.json": {
+      "bytes": 2135,
+      "sha256": "da471ec2b50152cf6851b05edc3e99b5a3e304b01fb12493e5fecf48f7f5047e"
+    },
+    "res10-ocr-port-baseline.log": {
+      "bytes": 3650688,
+      "sha256": "2ee478ac8a82c7be7c967334be57c90a7576b29e65e3969397411068e41c078b"
+    },
+    "res10-ocr-port-final-source.log": {
+      "bytes": 180248,
+      "sha256": "7920a6baa3c02690b106555d8dcf22a3b8baf0ccc6a6c1ba44f0f404b03cdeba"
+    },
+    "res10-ocr-port-source.log": {
+      "bytes": 193884,
+      "sha256": "cc4e138259d95864d66519442a34967981b2adc9ac754d6d6ebc97102baaf845"
+    },
+    "res10-ocr-port-test-selection.txt": {
+      "bytes": 534,
+      "sha256": "5f15d000a5f0a51f8d746efd33be66a39dcd126f700219ad1823adf6bfb1ce11"
+    },
+    "res10-source-ocr-preparation.yml": {
+      "bytes": 4468,
+      "sha256": "6354ebd9d8f2870fd7bcb38dc5b0377f2850029f4b6f8a45a1cc896043fb35de"
+    }
+  }
+}

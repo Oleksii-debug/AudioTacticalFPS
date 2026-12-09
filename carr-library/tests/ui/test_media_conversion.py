@@ -1,0 +1,872 @@
+"""Native handler decisions with the actual shared operation session."""
+from collections import deque
+from pathlib import Path
+from threading import Event
+from types import SimpleNamespace
+from unittest.mock import Mock
+import os
+import sys
+
+import pytest
+
+from carr_library.audio.media_types import (AudioStream, ConversionPreset, MediaInspection)
+from carr_library.ui import media_conversion as ui
+
+
+class Control:
+    def __init__(self, value=''):
+        self.value, self.selection, self.items, self.enabled = value, -1, [], True
+    def GetValue(self):
+        return self.value
+    def SetValue(self, value):
+        self.value = value
+    ChangeValue = SetValue
+    def GetSelection(self):
+        return self.selection
+    def SetSelection(self, value):
+        self.selection = value
+    def GetStringSelection(self):
+        return self.items[self.selection] if 0 <= self.selection < len(self.items) else ''
+    def SetItems(self, values):
+        self.items, self.selection = list(values), -1
+    def Enable(self, enabled=True):
+        self.enabled = bool(enabled)
+    def SetInsertionPoint(self, position):
+        pass
+
+
+def fields():
+    controls = {name: Control() for name in ConversionPreset.__dataclass_fields__}
+    ui.apply_preset(controls, ConversionPreset())
+    return controls
+
+
+def inspected(root, *, tracks=1, name='Україна Ω.wav'):
+    return MediaInspection(str(root / name), 100, 'a' * 64, (1, 2, 100, 3, 4),
+        'matroska' if tracks > 1 else 'wav', tracks > 1,
+        tuple(AudioStream(index + 1, 'pcm_s16le', 24000, 1, 1, 'uk', 'Доріжка ' + str(index), 16)
+              for index in range(tracks)), ('b' * 64, 'c' * 64))
+
+
+class Frame:
+    def __init__(self, root):
+        self.library = SimpleNamespace(root=root)
+        self.cancel_event = Event()
+        self.working = self._closing = False
+        self.pending, self.calls = None, []
+        self.operation_progress = SimpleNamespace(request_cancel=Mock(), update=Mock())
+    def run_job(self, title, operation, *, done, failed, **options):
+        self.working = True
+        self.pending = operation, done, failed
+        self.calls.append((title, options))
+    def finish(self, *, deliver=True):
+        operation, done, failed = self.pending
+        try:
+            result = operation()
+        except Exception as error:
+            self.working = False
+            if deliver:
+                failed(error)
+        else:
+            self.working = False
+            if deliver:
+                done(result)
+
+
+class Service:
+    def __init__(self, root):
+        self.library_root, self.ffmpeg = root, None
+        self.calls, self.saved_rows, self.named = [], (), {}
+        self.prepared = None
+    def inspect(self, paths, *, cancelled, progress):
+        assert not cancelled()
+        self.calls.append(('inspect', tuple(paths)))
+        return tuple(inspected(Path(path).parent, name=Path(path).name) for path in paths)
+    def prepare(self, choices, *, allowance, title, cancelled, progress):
+        assert not cancelled()
+        self.calls.append(('prepare', tuple(choices), allowance))
+        self.prepared = dict(id='a' * 32, title=title,
+            processor=dict(ffmpeg_sha256='b' * 64, ffprobe_sha256='c' * 64),
+            allowance=allowance.to_dict(), inputs=[dict(name=Path(row.source.path).name,
+                stream_index=row.stream_index, preset=row.preset.to_dict(),
+                streams=[stream.to_dict() for stream in row.source.streams]) for row in choices])
+        return self.prepared['id']
+    def definition(self, identity):
+        assert identity == self.prepared['id']
+        return self.prepared
+    def run(self, identity, *, cancelled, content_cancelled, progress):
+        self.calls.append(('run', identity))
+        if cancelled() or content_cancelled():
+            raise InterruptedError('Synthetic acknowledged stop')
+        return dict(id=identity, status='complete', completed=1, total=1)
+    def verify(self, identity, *, cancelled, content_cancelled):
+        self.calls.append(('verify', identity))
+        assert not cancelled()
+        assert not content_cancelled()
+        return dict(id=identity, status='complete', completed=1, total=1,
+                    outputs=[dict(path='000001-Україна.flac', bytes=100, decoded_frames=24000)])
+    def jobs(self, *, cancelled):
+        assert not cancelled()
+        return self.saved_rows
+    def presets(self):
+        return dict(self.named)
+    def save_preset(self, name, preset):
+        self.named[name] = preset.to_dict()
+    def control(self, identity, action):
+        self.calls.append(('control', identity, action))
+
+
+def view_fixture(tmp_path, language='en'):
+    frame, queue = Frame(tmp_path), deque()
+    frame.ui_language = language
+    view = object.__new__(ui.MediaConversionDialog)
+    view.frame, view.root, view.service = frame, tmp_path, Service(tmp_path)
+    view.wx = SimpleNamespace(CallAfter=lambda callback, *args: queue.append((callback, args)))
+    view.setup, view.sources = ui.MediaSetup(), ()
+    view.current_job = view.definition = view.summary = None
+    view.rows, view.preset_names = (), ()
+    view.fields = fields()
+    for name in ('title', 'runtime', 'identity', 'frozen_allowance', 'source_list', 'stream',
+                 'jobs_list', 'outputs', 'status', 'preset_list'):
+        setattr(view, name, Control('Synthetic media title' if name == 'title' else ''))
+    view.disk, view.timeout, view.threads = Control(32), Control(60), Control(2)
+    names = ('files', 'folder', 'remove', 'runtime', 'inspect', 'apply', 'all_single',
+             'preset_load', 'preset_save', 'new', 'refresh', 'load', 'prepare', 'start',
+             'pause', 'stop', 'verify', 'export', 'close')
+    view.buttons = {name: Control() for name in names}
+    view.session = view._make_session(Mock())
+    def finish(*, deliver=True):
+        frame.finish(deliver=deliver)
+        while queue:
+            callback, args = queue.popleft()
+            callback(*args)
+    return view, finish
+
+
+def prepare_view(view, finish, path):
+    view.add_paths((path,))
+    view.inspect()
+    finish()
+    view.apply()
+    view.prepare()
+    finish()
+
+
+def test_native_output_fields_reuse_typed_profile_and_preserve_unicode_tags():
+    controls = fields()
+    controls['format'].SetSelection(ui._CHOICES['format'].index('flac'))
+    controls['pcm_bits'].SetSelection(1)
+    controls['title'].SetValue('Текст Ω')
+    controls['bitrate_kbps'].SetValue(256)
+    result = ui.preset_from_controls(controls)
+    assert result.format == 'flac' and result.pcm_bits == 24 and result.title == 'Текст Ω'
+    assert type(result.channels) is int and result.bitrate_kbps == 256
+
+
+@pytest.mark.parametrize('field,value', [('bitrate_kbps', True), ('title', 'unsafe\nfield')])
+def test_native_invalid_values_are_rejected_by_same_profile_contract(field, value):
+    controls = fields()
+    controls[field].SetValue(value)
+    with pytest.raises(ValueError):
+        ui.preset_from_controls(controls)
+
+
+def test_missing_native_selection_cannot_reuse_an_implicit_audio_format():
+    controls = fields()
+    controls['format'].SetSelection(-1)
+    with pytest.raises(ValueError, match='Choose'):
+        ui.preset_from_controls(controls)
+
+
+def test_multitrack_inputs_require_explicit_audio_index_and_single_track_batch_is_separate(tmp_path):
+    setup = ui.MediaSetup()
+    one, two = inspected(tmp_path), inspected(tmp_path, tracks=2, name='video.mkv')
+    setup.inspected((one, two))
+    assert setup.choices == {}
+    assert setup.single_streams(ConversionPreset()) == 1
+    assert set(setup.choices) == {0}
+    with pytest.raises(ValueError, match='every input'):
+        setup.frozen_choices()
+    with pytest.raises(ValueError, match='audio stream'):
+        setup.choose(1, 0, ConversionPreset())
+    setup.choose(1, two.streams[1].index, ConversionPreset(format='flac', pcm_bits=24))
+    assert [row.stream_index for row in setup.frozen_choices()] == [1, 2]
+
+
+def test_reinspection_drops_old_stream_choices_instead_of_reusing_changed_metadata(tmp_path):
+    setup = ui.MediaSetup()
+    setup.inspected((inspected(tmp_path),))
+    setup.single_streams(ConversionPreset())
+    setup.inspected((inspected(tmp_path, tracks=2),))
+    assert setup.choices == {}
+    with pytest.raises(ValueError):
+        setup.frozen_choices()
+
+
+def test_preparation_is_separate_from_start_and_freezes_source_and_output_settings(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    view.add_paths((tmp_path / 'Україна Ω.wav',))
+    view.inspect()
+    assert view.service.calls == []
+    finish()
+    view.fields['format'].SetSelection(ui._CHOICES['format'].index('flac'))
+    view.fields['pcm_bits'].SetSelection(1)
+    view.apply()
+    view.prepare()
+    assert [row[0] for row in view.service.calls] == ['inspect']
+    finish()
+    assert [row[0] for row in view.service.calls] == ['inspect', 'prepare']
+    assert view.current_job == 'a' * 32 and view.definition['inputs'][0]['preset']['pcm_bits'] == 24
+    assert all(not field.enabled for field in view.fields.values())
+    assert not view.buttons['prepare'].enabled and view.buttons['start'].enabled
+    assert '33554432 bytes' in view.frozen_allowance.value
+    with pytest.raises(ValueError, match='New job'):
+        view.add_paths((tmp_path / 'another.wav',))
+    view.start()
+    finish()
+    assert [row[0] for row in view.service.calls] == ['inspect', 'prepare', 'run', 'verify']
+    assert view.summary['completed'] == 1 and view.buttons['export'].enabled
+
+
+def test_new_job_reenables_controls_without_mutating_frozen_preparation(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    prepare_view(view, finish, tmp_path / 'selected.wav')
+    saved = view.service.prepared['inputs'][0]['preset'].copy()
+    view.new()
+    assert view.current_job is None and view.sources == () and view.setup.choices == {}
+    assert all(field.enabled for field in view.fields.values())
+    assert view.service.prepared['inputs'][0]['preset'] == saved
+    assert view.frozen_allowance.value == '' and ui.preset_from_controls(view.fields) == ConversionPreset()
+
+
+def test_ambiguous_native_stream_choice_is_empty_until_explicit_selection(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    view.setup.inspected((inspected(tmp_path, tracks=2),))
+    view._input_labels()
+    view.source_list.SetSelection(0)
+    view.show_input()
+    assert view.stream.GetSelection() == -1
+    view.apply()
+    assert view.setup.choices == {} and 'Explicitly' in view.status.value
+    view.stream.SetSelection(1)
+    view.apply()
+    assert view.setup.frozen_choices()[0].stream_index == 2
+
+
+def test_pause_and_stop_target_only_current_running_media_job(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    view.current_job = 'a' * 32
+    view.session.busy, view.session.kind = True, 'prepare'
+    view.pause()
+    assert view.service.calls == []
+    view.session.kind = 'run'
+    view.pause()
+    view.session.stop()
+    assert view.service.calls == [('control', 'a' * 32, 'pause'), ('control', 'a' * 32, 'cancel')]
+    assert view.session.cancel.is_set() and not view.buttons['stop'].enabled
+
+
+def test_modal_close_waits_for_settled_operation_and_discards_late_callbacks(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    prepare_view(view, finish, tmp_path / 'selected.wav')
+    view.start()
+    view.close()
+    assert view.session.busy and view.session.close_requested and not view.session.closed
+    view.session.close_dialog.assert_not_called()
+    finish()
+    assert view.session.closed
+    view.session.close_dialog.assert_called_once()
+    assert view.summary is None
+
+
+def test_changed_library_settlement_closes_even_when_shared_frame_suppresses_callback(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    view.refresh()
+    view.frame.library = SimpleNamespace(root=tmp_path / 'different')
+    finish(deliver=False)
+    assert view.session.closed
+    view.session.close_dialog.assert_called_once()
+
+
+def test_saved_job_refresh_preserves_exact_identity_or_clears_it_without_neighbor_control(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    first = dict(id='a' * 32, title='First', status='prepared', inputs=1, completed=0)
+    second = dict(id='b' * 32, title='Second', status='prepared', inputs=1, completed=0)
+    view.service.saved_rows = (first, second)
+    view.refresh(); finish()
+    assert view.jobs_list.GetSelection() == -1
+    view.jobs_list.SetSelection(1)
+    view.service.saved_rows = (second, first)
+    view.refresh(); finish()
+    assert view.jobs_list.GetSelection() == 0
+    view.service.saved_rows = (first,)
+    view.refresh(); finish()
+    assert view.jobs_list.GetSelection() == -1 and not view.buttons['load'].enabled
+
+
+def test_readonly_output_verification_never_requires_runtime_selection(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    view.current_job = 'a' * 32
+    view.verify()
+    finish()
+    assert view.service.ffmpeg is None and view.service.calls == [('verify', 'a' * 32)]
+    assert view.summary['outputs'][0]['path'] == '000001-Україна.flac'
+
+
+@pytest.mark.parametrize('operation', ['verify', 'run', 'export'])
+@pytest.mark.parametrize('signal', ['session-stop', 'frame-stop', 'library-change'])
+def test_native_handlers_keep_final_content_checks_cancellable(
+        tmp_path, monkeypatch, operation, signal):
+    from carr_library.audio import media_conversion as conversion
+    from tests.audio.test_res12_media_graph import fixture
+    from tests.audio.test_res12_media_recovery import Harness
+
+    root = tmp_path / 'library'
+    count = 2 if operation == 'run' else 3
+    job, definition = fixture(root, committed=count, acknowledged=count,
+                              status='paused' if operation == 'run' else 'complete')
+    view, finish = view_fixture(root)
+    view.service = Harness(job) if operation == 'run' else conversion.MediaConversionService(root)
+    view.current_job, view.definition = job.name, definition
+    destination = tmp_path / 'exported-audio'
+    if operation == 'export':
+        view.summary = dict(completed=3, total=3)
+        view.dialog = object()
+
+        class Choice:
+            def __init__(self, value):
+                self.value = value
+            def ShowModal(self):
+                return 1
+            def GetPath(self):
+                return self.value
+            def GetValue(self):
+                return self.value
+            def Destroy(self):
+                pass
+
+        view.wx.ID_OK = 1
+        view.wx.DD_DEFAULT_STYLE, view.wx.DD_DIR_MUST_EXIST = 0, 1
+        view.wx.DirDialog = lambda *a, **k: Choice(str(tmp_path))
+        view.wx.TextEntryDialog = lambda *a, **k: Choice(destination.name)
+
+    recheck, content_hash = conversion._recheck_results, conversion._content_hash
+    active, reached = Event(), []
+
+    def final_check(*args, **options):
+        active.set()
+        try:
+            return recheck(*args, **options)
+        finally:
+            active.clear()
+
+    def interrupted_content(*args, **options):
+        if active.is_set() and not reached:
+            reached.append(signal)
+            if signal == 'session-stop':
+                view.session.stop()
+            elif signal == 'frame-stop':
+                view.frame.cancel_event.set()
+            else:
+                view.frame.library = SimpleNamespace(root=tmp_path / 'different')
+        return content_hash(*args, **options)
+
+    monkeypatch.setattr(conversion, '_recheck_results', final_check)
+    monkeypatch.setattr(conversion, '_content_hash', interrupted_content)
+    monkeypatch.setattr(conversion.media_worker, 'convert_item',
+                        lambda *a, **k: pytest.fail('A stopped final check started conversion.'))
+    (view.start if operation == 'run' else getattr(view, operation))()
+    finish()
+    assert reached == [signal]
+    assert not destination.exists()
+    if operation != 'export':
+        assert view.summary is None
+    if signal == 'library-change':
+        assert view.session.closed
+    else:
+        assert 'Stopped' in view.status.value
+    assert not view.session.busy
+
+
+@pytest.mark.parametrize('signal', ['late-stop', 'library-change'])
+def test_finished_conversion_keeps_completion_but_still_guards_postcheck_session(
+        tmp_path, monkeypatch, signal):
+    from carr_library.audio import media_conversion as conversion
+    from tests.audio.test_res12_media_graph import fixture
+    from tests.audio.test_res12_media_recovery import Harness
+
+    root = tmp_path / 'library'
+    job, definition = fixture(root, committed=3, acknowledged=3, status='complete')
+    view, finish = view_fixture(root)
+    view.service = Harness(job)
+    view.current_job, view.definition = job.name, definition
+    native_recheck, native_hash = conversion._recheck_results, conversion._content_hash
+    native_verify = view.service.verify
+    postcheck, active, reached = Event(), Event(), []
+
+    def postcheck_verify(*args, **options):
+        postcheck.set()
+        try:
+            return native_verify(*args, **options)
+        finally:
+            postcheck.clear()
+
+    def recheck(*args, **options):
+        active.set()
+        try:
+            return native_recheck(*args, **options)
+        finally:
+            active.clear()
+
+    def content_hash(*args, **options):
+        if active.is_set() and postcheck.is_set() and not reached:
+            reached.append(signal)
+            if signal == 'late-stop':
+                view.session.stop()
+            else:
+                view.frame.library = SimpleNamespace(root=tmp_path / 'different')
+        return native_hash(*args, **options)
+
+    monkeypatch.setattr(view.service, 'verify', postcheck_verify)
+    monkeypatch.setattr(conversion, '_recheck_results', recheck)
+    monkeypatch.setattr(conversion, '_content_hash', content_hash)
+    view.start()
+    finish()
+    assert reached == [signal]
+    if signal == 'late-stop':
+        assert view.summary['status'] == 'complete' and view.summary['completed'] == 3
+        assert 'Verified 3/3' in view.status.value
+    else:
+        assert view.summary is None and view.session.closed
+    assert conversion.validate_job(conversion.read_json(job / 'job.json'), definition)['status'] == 'complete'
+
+
+def test_stale_progress_cannot_touch_settled_or_replaced_operation(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    view.status.value = 'Current'
+    view._progress(0, 1, 1, 'old')
+    assert view.status.value == 'Current'
+    view.session.busy, view.session.generation = True, 2
+    view._progress(1, 1, 1, 'previous')
+    assert view.status.value == 'Current'
+
+
+def test_folder_selection_is_direct_bounded_and_does_not_follow_playlist_references(tmp_path):
+    folder = tmp_path / 'media'
+    folder.mkdir()
+    source = folder / 'Україна.wav'
+    source.write_bytes(b'selection-only; decoder admission happens later')
+    (folder / 'playlist.m3u').write_text('../external.wav', encoding='utf-8')
+    child = folder / 'subfolder'
+    child.mkdir()
+    (child / 'not-selected.wav').write_bytes(b'not selected')
+    assert ui.folder_inputs(folder) == (str(source),)
+    with pytest.raises(InterruptedError):
+        ui.folder_inputs(folder, cancelled=lambda: True)
+
+
+def test_folder_selection_refuses_hardlinked_original(tmp_path):
+    source = tmp_path / 'source.wav'
+    source.write_bytes(b'selection')
+    os.link(source, tmp_path / 'alias.wav')
+    with pytest.raises(ValueError):
+        ui.folder_inputs(tmp_path)
+
+
+@pytest.mark.parametrize('installed', [False, True], ids=['before-keyboard', 'after-keyboard'])
+def test_installer_registers_one_shared_command_with_no_default_collision(monkeypatch, installed):
+    from carr_library.ui.command_registry import CommandRegistry, CommandSpec
+    registry = CommandRegistry((CommandSpec('library.existing', 'Existing', 'main', 'Ctrl+J'),))
+    overrides = {'library.existing': 'Ctrl+Shift+J'}
+    menu = SimpleNamespace(items=[])
+    def append(identifier, caption):
+        item = SimpleNamespace(identifier=100 + len(menu.items), caption=caption)
+        menu.items.append(item)
+        return item
+    menu.Append = append
+    frame = SimpleNamespace(menu_bar=SimpleNamespace(GetMenuCount=lambda: 1,
+        GetMenuLabel=lambda index: '&Tools', GetMenu=lambda index: menu), Bind=Mock())
+    registered = []
+    if installed:
+        def register(spec, item):
+            registry.register(spec)
+            registry.validate(overrides)
+            registered.append((spec, item))
+        frame.keyboard_commands = SimpleNamespace(register_menu_command=register)
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_ANY=-1, EVT_MENU=object()))
+    open_dialog = Mock()
+    monkeypatch.setattr(ui, 'show_media_conversion', open_dialog)
+    actions = ui.install_media_actions(frame)
+    assert ui.install_media_actions(frame) is actions
+    rows = registered if installed else frame._pending_keyboard_commands
+    assert len(rows) == len(menu.items) == 1
+    assert rows[0][0].command_id == 'conversion.audio' and rows[0][0].default_shortcut == ''
+    assert overrides == {'library.existing': 'Ctrl+Shift+J'}
+    open_dialog.assert_not_called()
+    actions.open()
+    open_dialog.assert_called_once_with(frame)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_media_dialog_native_caption_contract(monkeypatch, tmp_path, language):
+    """Actual constructor/build with controlled wx peers; not native speech."""
+    constants = ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
+                 'VSCROLL', 'ALL', 'EXPAND', 'TE_READONLY', 'TE_MULTILINE',
+                 'ID_CLOSE', 'ID_ANY', 'LB_SINGLE', 'ALIGN_CENTER_VERTICAL')
+    wx = SimpleNamespace(**{name: 1 << index for index, name in enumerate(constants)})
+    for name in ('Dialog', 'ScrolledWindow', 'BoxSizer', 'FlexGridSizer', 'WrapSizer',
+                 'StaticText', 'TextCtrl', 'Button', 'ListBox', 'Choice',
+                 'SpinCtrl', 'SpinCtrlDouble'):
+        setattr(wx, name, Mock(side_effect=lambda *args, **kwargs: Mock()))
+    wx.CallAfter = Mock()
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    monkeypatch.setattr(ui.MediaConversionDialog, '_bind', lambda self: None)
+    monkeypatch.setattr(ui.MediaConversionDialog, 'controls', lambda self: None)
+    frame = Frame(tmp_path)
+    frame.ui_language = language
+    view = ui.MediaConversionDialog(frame, service=Service(tmp_path))
+    try:
+        if language == 'uk':
+            assert wx.Dialog.call_args.kwargs['title'] == 'Перетворення аудіо й відео'
+            view.dialog.SetName.assert_called_once_with(
+                'Робоче середовище підготовленого перетворення медіа')
+            view.fields['format'].SetName.assert_called_once_with('Вихідний аудіоформат')
+            view.stream.SetName.assert_called_once_with(
+                'Явно вибраний аудіопотік; відеопотоки вибирати не можна')
+            view.buttons['files'].SetName.assert_called_once_with('Додати файли')
+            view.buttons['export'].SetName.assert_called_once_with('Експортувати в нову папку')
+            view.status.SetName.assert_called_once_with('Стан перетворення медіа й перебіг обробки файлів')
+        else:
+            assert wx.Dialog.call_args.kwargs['title'] == 'Audio and video conversion'
+            view.fields['format'].SetName.assert_called_once_with('Output audio format')
+            view.buttons['files'].SetName.assert_called_once_with('Add files')
+            view.buttons['export'].SetName.assert_called_once_with('Export new folder')
+        import re
+        labels = [call.kwargs['label'] for call in wx.Button.call_args_list]
+        keys = [key.upper() for label in labels for key in re.findall(r'&([A-Za-z])', label)]
+        assert sorted(keys) == sorted('FIANJPSUTVEC')
+        assert len(keys) == len(set(keys))
+        assert all('&' not in control.SetName.call_args.args[0]
+                   for control in view.buttons.values())
+        view.dialog.SetEscapeId.assert_called_once_with(wx.ID_CLOSE)
+        assert frame.ui_language == language
+    finally:
+        view.dialog.Destroy()
+
+
+@pytest.mark.parametrize('language,job,notice', [
+    ('en', 'Inspecting selected audio and video',
+     'Select an audio track and apply a preset for every input. Video is not copied into audio outputs.'),
+    ('uk', 'Перевірка вибраного аудіо й відео',
+     'Виберіть аудіопотік і застосуйте профіль до кожного файла. Відео не копіюється у вихідне аудіо.'),
+])
+def test_media_inspection_status_and_job_title_follow_interface_locale(tmp_path, language, job, notice):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    view.add_paths((tmp_path / 'Україна {literal}.wav',))
+    view.inspect()
+    assert view.frame.calls[-1][0] == job
+    finish()
+    assert view.status.value == notice
+    assert view.setup.inspections[0].path.endswith('Україна {literal}.wav')
+    assert view.setup.choices == {}
+
+
+@pytest.mark.parametrize('language,notice', [
+    ('en', 'Explicitly choose one audio track.'),
+    ('uk', 'Явно виберіть один аудіопотік.'),
+])
+def test_media_ambiguous_stream_locale_never_selects_on_behalf_of_user(tmp_path, language, notice):
+    view, _ = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    view.setup.inspected((inspected(tmp_path, tracks=2),))
+    view._input_labels()
+    view.source_list.SetSelection(0)
+    view.show_input()
+    view.apply()
+    assert view.status.value == notice
+    assert view.setup.choices == {}
+    assert view.stream.GetSelection() == -1
+
+
+@pytest.mark.parametrize('language,prefix', [('en', 'Loaded '), ('uk', 'Завантажено ')])
+def test_media_saved_preset_notice_preserves_literal_unicode_and_braces(tmp_path, language, prefix):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    name = 'Мій {preset} & Ω'
+    view.service.named[name] = ConversionPreset().to_dict()
+    view._presets(view.service.named)
+    view.preset_list.SetSelection(0)
+    view.load_preset()
+    finish()
+    assert view.status.value.startswith(prefix + name + '.')
+    assert view.service.named[name] == ConversionPreset().to_dict()
+    assert view.setup.choices == {}
+
+
+def test_media_unknown_diagnostic_remains_literal(tmp_path):
+    view, _ = view_fixture(tmp_path)
+    view.frame.ui_language = 'uk'
+    view.setup.inspected((inspected(tmp_path),))
+    view._input_labels()
+    view.source_list.SetSelection(0)
+    view.show_input()
+    raw = 'External Ω {diagnostic} & data'
+    view.setup.choose = Mock(side_effect=ValueError(raw))
+    view.apply()
+    assert view.status.value == raw
+
+
+@pytest.mark.parametrize('language,source,stream,prepared,verified,output', [
+    ('en', 'audio track(s)', 'Hz', '33554432 bytes', 'Verified 1/1', 'decoded frames'),
+    ('uk', 'кількість аудіопотоків', 'Гц', '33554432 байтів', 'Перевірено 1/1', 'декодованих кадрів'),
+])
+def test_dynamic_media_lifecycle_locale_preserves_identity(tmp_path, language, source, stream, prepared, verified, output):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    name = 'Україна {literal} & Ω.wav'
+    view.add_paths((tmp_path / name,))
+    view.inspect(); finish()
+    assert name in view.source_list.items[0] and source in view.source_list.items[0]
+    assert stream in view.stream.items[0] and 'pcm_s16le' in view.stream.items[0]
+    assert 'Доріжка 0' in view.stream.items[0]
+    view.apply(); view.prepare(); finish()
+    assert prepared in view.frozen_allowance.value
+    assert view.definition['inputs'][0]['name'] == name
+    assert name in view.source_list.items[0]
+    view.start(); finish()
+    assert verified in view.status.value and output in view.outputs.items[0]
+    assert '000001-Україна.flac' in view.outputs.items[0]
+    assert view.summary['completed'] == 1 and view.buttons['export'].enabled
+
+
+@pytest.mark.parametrize('state,caption', [
+    ('prepared', 'підготовлено'), ('running', 'виконується'),
+    ('paused', 'призупинено'), ('cancelled', 'скасовано'),
+    ('failed', 'помилка'), ('complete', 'завершено'),
+])
+def test_saved_job_state_localization_does_not_change_raw_state(tmp_path, state, caption):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = 'uk'
+    row = dict(id='a' * 32, title='Назва {raw}', status=state, inputs=1, completed=0)
+    view.service.saved_rows = (row,)
+    view.refresh(); finish()
+    assert view.jobs_list.items == ['Назва {raw} — ' + caption + ' — 0/1 — aaaaaaaa']
+    assert view.rows[0]['status'] == state
+
+
+@pytest.mark.parametrize('phase,caption', [
+    ('Inspected local audio streams', 'Перевірено локальні аудіопотоки'),
+    ('Retained the reviewed original', 'Збережено перевірений оригінал'),
+    ('Converting the selected audio stream', 'Перетворення вибраного аудіопотоку'),
+    ('Verified an audio result', 'Перевірено аудіорезультат'),
+    ('external {raw} Ω', 'external {raw} Ω'),
+])
+def test_progress_caption_localizes_only_current_generation(tmp_path, phase, caption):
+    view, _ = view_fixture(tmp_path)
+    view.frame.ui_language = 'uk'
+    view.session.busy, view.session.generation = True, 2
+    view._progress(2, 1, 3, phase)
+    assert view.status.value == '1/3: ' + caption
+    view._progress(1, 3, 3, 'stale')
+    assert view.status.value == '1/3: ' + caption
+
+
+def test_codec_duration_warning_keeps_limits_in_both_languages(tmp_path):
+    view, _ = view_fixture(tmp_path)
+    assert 'not qualified' in ui._duration_note(('wma', 'aac'), view._t)
+    view.frame.ui_language = 'uk'
+    note = ui._duration_note(('wma', 'aac'), view._t)
+    assert 'не підтверджено' in note and 'не підтверджує тривалість' in note
+    assert 'WAV' in note and 'FLAC' in note
+    assert ui._duration_note(('flac',), view._t) == ''
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('diagnostic,uk', [
+    ('Choose files explicitly from a folder with more than 4096 entries.',
+     'Явно виберіть файли з папки, що містить понад 4096 елементів.'),
+    ('Choose at most 1000 explicit media files per job.',
+     'Явно виберіть не більше 1000 медіафайлів на завдання.'),
+    ('The selected media folder changed; choose it again.',
+     'Вибрана папка медіа змінилася; виберіть її повторно.'),
+    ('No supported media filenames were found directly in that folder.',
+     'У цій папці не знайдено підтримуваних медіафайлів.'),
+    ("Choose one of the existing supported audio formats.",
+     "Виберіть один із наявних підтримуваних аудіоформатів."),
+    ("Choose a supported output sample rate.",
+     "Виберіть підтримувану частоту дискретизації виходу."),
+    ("Choose 16-bit or 24-bit integer PCM.",
+     "Виберіть 16-бітний або 24-бітний цілочисловий PCM."),
+    ("PCM bit depth applies only to WAV, AIFF or FLAC outputs.",
+     "Розрядність PCM застосовується лише до вихідних форматів WAV, AIFF або FLAC."),
+    ("The existing Opus and WMAv2 profiles require 48000 Hz; choose that rate explicitly.",
+     "Наявні профілі Opus і WMAv2 потребують 48000 Гц; явно виберіть цю частоту."),
+    ("Mono Opus supports at most 256 kbit/s; choose a lower bitrate or stereo.",
+     "Моно Opus підтримує не більше 256 кбіт/с; виберіть нижчий бітрейт або стерео."),
+    ("MP3 does not support 96000 Hz; choose a lower sample rate.",
+     "MP3 не підтримує 96000 Гц; виберіть нижчу частоту дискретизації."),
+    ("The selected media library has changed; reopen the tool.",
+     "Вибрана медіабібліотека змінилася; відкрийте інструмент повторно."),
+    ("Choose between one and 1000 explicit local media files.",
+     "Явно виберіть від одного до 1000 локальних медіафайлів."),
+    ("Inspect and explicitly select a stream for every media input.",
+     "Перевірте й явно виберіть потік для кожного вхідного медіафайла."),
+    ("Increase the job allowance to retain inputs and create verified outputs.",
+     "Збільште ліміт завдання, щоб зберегти вхідні файли й створити перевірені результати."),
+    ("Inspect all selected media with the same installed processor.",
+     "Перевірте всі вибрані медіафайли тим самим установленим рушієм."),
+    ("A retained media file has changed size.",
+     "Розмір збереженого медіафайла змінився."),
+    ("Retained media bytes differ from their verified checksum.",
+     "Байти збереженого медіафайла не відповідають перевіреній контрольній сумі."),
+    ("The copied media differs from the exact reviewed inspection.",
+     "Скопійований медіафайл не відповідає точним даним попередньої перевірки."),
+    ("A previously acknowledged media output is missing.",
+     "Раніше підтверджений вихідний медіафайл відсутній."),
+    ("The remaining job disk allowance cannot hold another verified result.",
+     "Залишку дискового ліміту завдання недостатньо для ще одного перевіреного результату."),
+    ("Choose a new output folder outside the private library.",
+     "Виберіть нову вихідну папку за межами приватної бібліотеки."),
+    ("Finish the media batch before exporting its complete results.",
+     "Завершіть пакет медіафайлів перед експортом усіх його результатів."),
+    ("The selected export parent changed; choose it again.",
+     "Вибрана батьківська папка експорту змінилася; виберіть її повторно."),
+    ('external {raw} Ω', 'external {raw} Ω'),
+    ('', 'Не вдалося завершити локальну медіаоперацію.'),
+])
+def test_async_media_failure_uses_owning_dialog_without_losing_diagnostic(
+        tmp_path, language, diagnostic, uk):
+    view, finish = view_fixture(tmp_path, language)
+
+    def fail():
+        raise ValueError(diagnostic)
+
+    complete = Mock()
+    assert view.session.submit('Synthetic folder inspection', fail, complete, kind='folder')
+    finish()
+    en = diagnostic or 'The local media operation could not complete.'
+    assert view.status.value == (uk if language == 'uk' else en)
+    complete.assert_not_called()
+    assert not view.session.busy and not view.session.closed
+    assert view.buttons['files'].enabled
+
+
+@pytest.mark.parametrize('language,expected', [
+    ('en', 'Stopping; waiting for the current worker and file checks to finish.'),
+    ('uk', 'Зупинення: очікування завершення поточного процесу та перевірок файлів.'),
+])
+def test_media_session_preserves_generic_stop_message_and_owned_settlement(
+        tmp_path, language, expected):
+    view, finish = view_fixture(tmp_path, language)
+    complete = Mock()
+    assert view.session.submit('Synthetic folder inspection', lambda: None, complete, kind='folder')
+    view.session.stop()
+    assert view.status.value == expected
+    assert view.session.busy and view.session.cancel.is_set()
+    finish()
+    complete.assert_not_called()
+    assert not view.session.busy and not view.session.closed
+    assert view.status.value == ('Зупинено. Підготовлені файли й завершені результати залишаються доступними для перегляду.'
+                                 if language == 'uk' else
+                                 'Stopped. Prepared inputs and completed files remain available for review.')
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('fmt,rate,channels,bits,bitrate,en,uk', [
+    ('mp3', 48000, 2, 24, 192,
+     'PCM bit depth applies only to WAV, AIFF or FLAC outputs.',
+     'Розрядність PCM застосовується лише до вихідних форматів WAV, AIFF або FLAC.'),
+    ('opus', 24000, 2, 16, 192,
+     'The existing Opus and WMAv2 profiles require 48000 Hz; choose that rate explicitly.',
+     'Наявні профілі Opus і WMAv2 потребують 48000 Гц; явно виберіть цю частоту.'),
+    ('opus', 48000, 1, 16, 320,
+     'Mono Opus supports at most 256 kbit/s; choose a lower bitrate or stereo.',
+     'Моно Opus підтримує не більше 256 кбіт/с; виберіть нижчий бітрейт або стерео.'),
+    ('mp3', 96000, 2, 16, 192,
+     'MP3 does not support 96000 Hz; choose a lower sample rate.',
+     'MP3 не підтримує 96000 Гц; виберіть нижчу частоту дискретизації.'),
+])
+def test_actual_encoder_rejection_is_localized_without_admitting_a_choice(
+        tmp_path, language, fmt, rate, channels, bits, bitrate, en, uk):
+    view, finish = view_fixture(tmp_path, language)
+    view.add_paths((tmp_path / 'Україна Ω.wav',))
+    view.inspect()
+    finish()
+    for field, value in (('format', fmt), ('sample_rate', rate),
+                         ('channels', channels), ('pcm_bits', bits)):
+        view.fields[field].SetSelection(ui._CHOICES[field].index(value))
+    view.fields['bitrate_kbps'].SetValue(bitrate)
+    view.apply_all_single()
+    assert view.status.value == (uk if language == 'uk' else en)
+    assert not view.setup.choices and not view.buttons['prepare'].enabled
+    assert view.current_job is None and not view.session.busy
+    assert [call[0] for call in view.service.calls] == ['inspect']
+
+
+@pytest.mark.parametrize('action', ['start', 'verify'])
+@pytest.mark.parametrize('refusal', ['busy', 'frame-working', 'declined', 'closed',
+                                    'stale-library', 'dispatch-error'])
+def test_res08_refused_output_operation_keeps_previous_verification(tmp_path, action, refusal):
+    view, finish = view_fixture(tmp_path)
+    prepare_view(view, finish, tmp_path / 'Україна Ω.wav')
+    view.verify()
+    finish()
+    previous = view.summary
+    labels = list(view.outputs.items)
+    calls = list(view.service.calls)
+    assert previous is not None and labels and view.buttons['export'].enabled
+
+    if refusal == 'busy':
+        view.session.busy = True
+    elif refusal == 'frame-working':
+        view.frame.working = True
+    elif refusal == 'declined':
+        view.frame.run_job = Mock(return_value=False)
+    elif refusal == 'closed':
+        view.session.closed = True
+    elif refusal == 'stale-library':
+        view.frame.library = SimpleNamespace(root=tmp_path / 'other')
+    elif refusal == 'dispatch-error':
+        view.frame.run_job = Mock(side_effect=RuntimeError('dispatch refused'))
+
+    getattr(view, action)()
+    assert view.summary is previous
+    assert view.outputs.items == labels
+    assert view.service.calls == calls
+
+
+@pytest.mark.parametrize('action', ['start', 'verify'])
+@pytest.mark.parametrize('failure', [False, True])
+@pytest.mark.parametrize('synchronous', [False, True])
+def test_res08_admitted_output_operation_replaces_or_invalidates_evidence(
+        tmp_path, action, failure, synchronous):
+    view, finish = view_fixture(tmp_path)
+    prepare_view(view, finish, tmp_path / 'Україна Ω.wav')
+    view.verify()
+    finish()
+    previous = view.summary
+    assert previous is not None and view.buttons['export'].enabled
+    if failure:
+        view.service.verify = Mock(side_effect=ValueError('bad bytes'))
+    if synchronous:
+        original = view.frame.run_job
+
+        def immediate(*args, **kwargs):
+            original(*args, **kwargs)
+            view.frame.finish()
+
+        view.frame.run_job = immediate
+
+    getattr(view, action)()
+    if not synchronous:
+        assert view.summary is None and not view.outputs.items
+        assert not view.buttons['export'].enabled
+        finish()
+    if failure:
+        assert view.summary is None and not view.outputs.items
+        assert not view.buttons['export'].enabled
+        assert 'bad bytes' in view.status.value
+    else:
+        assert view.summary is not previous and view.summary['completed'] == 1
+        assert view.outputs.items and view.buttons['export'].enabled

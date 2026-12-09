@@ -1,0 +1,99 @@
+{
+  "pin": "ca1e85fe9430179831e6bc6be790c332190a3866",
+  "source_blobs": {
+    "padding_utils": "7d95e4f2eb2593a8b3eecab4f52f7fb9b1ef925d",
+    "conditioning_masks": "7973c6a4285af2f072506d3673e0edff547d24ac"
+  },
+  "torch": "2.10.0+cpu",
+  "threads": 2,
+  "status": "PASS",
+  "raw_counterexample": {
+    "end_seconds": 10.04,
+    "actual_frames": 481919,
+    "expected_frames": 481920,
+    "actual_end_cell": 250,
+    "expected_end_cell": 251
+  },
+  "arithmetic_cases": 2751,
+  "naive_mismatches": 251,
+  "tensor_cases": [
+    {
+      "new_frames": 1,
+      "window_frames": 480000,
+      "masked_cells": 125,
+      "status": "PASS"
+    },
+    {
+      "new_frames": 1919,
+      "window_frames": 480000,
+      "masked_cells": 125,
+      "status": "PASS"
+    },
+    {
+      "new_frames": 1920,
+      "window_frames": 480000,
+      "masked_cells": 125,
+      "status": "PASS"
+    },
+    {
+      "new_frames": 1921,
+      "window_frames": 480000,
+      "masked_cells": 125,
+      "status": "PASS"
+    },
+    {
+      "new_frames": 240000,
+      "window_frames": 480000,
+      "masked_cells": 125,
+      "status": "PASS"
+    },
+    {
+      "new_frames": 240001,
+      "window_frames": 481920,
+      "masked_cells": 126,
+      "status": "PASS"
+    },
+    {
+      "new_frames": 241920,
+      "window_frames": 481920,
+      "masked_cells": 126,
+      "status": "PASS"
+    },
+    {
+      "new_frames": 480000,
+      "window_frames": 720000,
+      "masked_cells": 250,
+      "status": "PASS"
+    },
+    {
+      "new_frames": 1200000,
+      "window_frames": 1440000,
+      "masked_cells": 625,
+      "status": "PASS"
+    },
+    {
+      "new_frames": 1440000,
+      "window_frames": 1680000,
+      "masked_cells": 750,
+      "status": "PASS"
+    },
+    {
+      "new_frames": 2880000,
+      "window_frames": 3120000,
+      "masked_cells": 1500,
+      "status": "PASS"
+    },
+    {
+      "new_frames": 5520000,
+      "window_frames": 5760000,
+      "masked_cells": 2875,
+      "status": "PASS"
+    }
+  ],
+  "invalid_cases": 5,
+  "elapsed_s": 0.176,
+  "peak_rss_native_units": 379780,
+  "inference": "NOT_RUN",
+  "latents": "synthetic",
+  "listening": "NOT_RUN"
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "resonance-keyboard-independent-review/1",
+  "verdict": "ACCEPT_SOURCE_SCOPE_WINDOWS_PENDING",
+  "source": "345d30a83a2dee8173f5faf555317ed4c284c5f9",
+  "base": "27c522db51ccf1871a18947a90c2aac1ea04eeec",
+  "exact_donor": "5f12824f35f52ca13676eebbf559779d03333098",
+  "changed_functions": [
+    "KeyboardManager._top_index",
+    "KeyboardManager.invoke",
+    "KeyboardSettingsDialog._selected",
+    "KeyboardSettingsDialog.rebuild",
+    "KeyboardSettingsDialog.save",
+    "_selection_index",
+    "show_command_launcher"
+  ],
+  "checks": [
+    "Selection accepts only genuine int indices, excludes NOT_FOUND/bool/noninteger/out-of-range",
+    "Command registration rejects detached, duplicate or retired native menu items",
+    "Invocation retains the admitted binding and verifies it survived availability callback",
+    "Launcher retains actual selection across filtering and rechecks availability after modal close",
+    "Existing menu discovery, nesting, localization and refresh logic unchanged",
+    "All four source/test blobs match reviewed donor; meaningful185-failure baseline becomes467PASS, with the same one explicitly Windows-only skipped case"
+  ],
+  "linux_suites": 7,
+  "linux_passed": 467,
+  "linux_failed": 0,
+  "linux_windows_only_skipped": 1,
+  "native_windows": "NOT_RUN",
+  "nvda": "NOT_RUN"
+}

@@ -1,0 +1,451 @@
+{
+  "author_receipt_review": {
+    "all_19_source_blob_and_sha256_records_verified": true,
+    "all_22_latest_native_nodeids_match_original_xml": true,
+    "all_24_artifact_hashes_verified": true,
+    "commit": "5d60ebf450d93be82d7679696f1f3bd5f001189b",
+    "earlier_adverse_and_incomplete_attempts_retained": true,
+    "independent_probe_and_script_unchanged": true,
+    "manifest_complete_except_non_recursive_receipt_self_hash": true,
+    "path": "/workspace/scratch/9f892dd08f7e/ocr-review/carr-library/scripts/qualification/res10/manual_rotation_20261205/receipt.json",
+    "sha256": "3408cdd838a94f543ce9446498c7e6b478b2a35c16a4fe90d79bf10fb8ac6cd3",
+    "twenty_observations_match_original_evidence_json": true,
+    "two_supplemental_observations_explicitly_labelled_and_semantically_checked": true,
+    "verdict": "APPROVE"
+  },
+  "canonical_compatibility": {
+    "also_disjoint_paths": [
+      "carr-library/tests/conversion/test_automatic_ocr.py",
+      ".github/workflows/res10-exact-source.yml"
+    ],
+    "changed_paths": 111,
+    "commits_since_base": 44,
+    "head": "c04a86239cf8a7a7fe3eb59ff58b62c2b75466c1",
+    "note": "This is the observed receiver, not an assertion about later branch updates.",
+    "overlap_with_19_feature_paths": []
+  },
+  "ci_review": {
+    "bash_n_steps": [
+      "Identify exact source and prepare declared dependencies only",
+      "Require all integrated corrections and current-schema import replay",
+      "Require actual manual rotation, automatic review and restored requests",
+      "Require actual selected Pandoc and raster OCR conversions",
+      "Qualify actual mixed publication across the 500-edition boundary"
+    ],
+    "fifth_contract_selector": "tests/extract/test_ocr_languages.py",
+    "git_blob": "ea5d47fc5dd471b449cb418edd44172e859dc8b4",
+    "integrated_commit": "9374df40cc936a087a618e4c61df33f361bc60b9",
+    "native_case_count_expected": 28,
+    "native_ci_execution": "NOT_RUN_ON_REMOTE_GITHUB_RUNNER_BY_REVIEWER",
+    "native_module_selectors": [
+      "tests/conversion/test_automatic_ocr.py",
+      "tests/extract/test_manual_ocr_rotation_native.py",
+      "tests/conversion/test_manual_rotation_conversion.py",
+      "tests/storage/test_manual_ocr_rotation_replay.py"
+    ],
+    "only_change_since_first_review": "Added the fifth contract selector; all previously reviewed shell and embedded Python bytes remain unchanged.",
+    "previous_four_selector_sha256": "8673fab1e0e20b08a1292ca981685c581614f1852add56302c7c121519c44ac0",
+    "production_runtime_fallback_added": false,
+    "push_matches_qualification_branch": true,
+    "python_ast_blocks": 3,
+    "selected_local_execution": "PASS: 9 strict modules, 547 cases; actual network preparation portion of workflow was not rerun by reviewer.",
+    "selector_gap_resolved": true,
+    "sha256": "981e090605b53c8fe9d22d5f27870c93489d26cfa975a7c3978f10a48bab8679",
+    "status": "PASS_SOURCE_REVIEW",
+    "uses_actual_pinned_models": true,
+    "workflow_path": "/workspace/scratch/9f892dd08f7e/resonance/.github/workflows/res10-exact-source.yml",
+    "yaml_parsed": true
+  },
+  "fixture_correction": {
+    "all_five_test_function_asts_unchanged": true,
+    "blob": "cd02cb5247f5fe67c37aaa9f49c849cbbc479154",
+    "commit": "7a4da10e05c81f215da08de39bab30815913f1d5",
+    "path": "carr-library/tests/conversion/test_automatic_ocr.py",
+    "production_unchanged": true,
+    "result": "6 PASS, 0 failures/errors/skips"
+  },
+  "integrated_receiving": {
+    "commit": "9374df40cc936a087a618e4c61df33f361bc60b9",
+    "contract_count": 519,
+    "difference_from_author_contract": "Author selected one manual-serialization case from test_ocr_language_detection; this run selected the entire 35-case file, adding exactly 34. Other contract module counts are identical.",
+    "execution": {
+      "command": [
+        "/workspace/scratch/9f892dd08f7e/ocr-test-env/bin/python",
+        "-B",
+        "scripts/ci_check.py",
+        "--jobs",
+        "1",
+        "tests/extract/test_manual_ocr_rotation.py",
+        "tests/extract/test_ocr_language_detection.py",
+        "tests/extract/test_ocr_languages.py",
+        "tests/ui/test_ocr_language_dialog.py",
+        "tests/ui/test_res13_ocr_selector_locale.py",
+        "tests/conversion/test_automatic_ocr.py",
+        "tests/extract/test_manual_ocr_rotation_native.py",
+        "tests/conversion/test_manual_rotation_conversion.py",
+        "tests/storage/test_manual_ocr_rotation_replay.py"
+      ],
+      "commit": "9374df40cc936a087a618e4c61df33f361bc60b9",
+      "exit_code": 0,
+      "models": "/workspace/scratch/060ec3625a11/receiver-tessdata",
+      "seconds": 30.095,
+      "tmpdir": "/tmp"
+    },
+    "failed": 0,
+    "fixture_blob_preserved": "cd02cb5247f5fe67c37aaa9f49c849cbbc479154",
+    "module_counts": {
+      "tests/conversion/test_automatic_ocr.py": 6,
+      "tests/conversion/test_manual_rotation_conversion.py": 4,
+      "tests/extract/test_manual_ocr_rotation.py": 38,
+      "tests/extract/test_manual_ocr_rotation_native.py": 16,
+      "tests/extract/test_ocr_language_detection.py": 35,
+      "tests/extract/test_ocr_languages.py": 109,
+      "tests/storage/test_manual_ocr_rotation_replay.py": 2,
+      "tests/ui/test_ocr_language_dialog.py": 44,
+      "tests/ui/test_res13_ocr_selector_locale.py": 293
+    },
+    "native_count": 28,
+    "original_nineteen_feature_blobs_preserved": true,
+    "product_tree": "3bedd7fa304c9fce087ffaacfc7312f77e6dc043",
+    "skipped": 0,
+    "strict_log": {
+      "bytes": 94082,
+      "path": "/workspace/scratch/9f892dd08f7e/verification/manual-rotation/receiving/strict-source.log",
+      "sha256": "79aa1a66046d7a5d374178b01fedfcd85cc643e3edc3b80d4c83dd35ed815297"
+    },
+    "total_pass": 547
+  },
+  "limits": [
+    "Generated fixtures are not a representative OCR accuracy corpus.",
+    "This is Linux source/native qualification; Windows selector interaction, manual NVDA, installed package, final installer and whole-product completion are not claimed."
+  ],
+  "resolved_review_findings": [
+    "Automatic language-region and crop coordinates now explicitly identify the manually transformed raster.",
+    "PDF conversion receipt retains compact manual rotation provenance, coordinate frame, and path-free selected config.",
+    "Canonical manual serialization keeps the nine existing fields and omits zero rotation."
+  ],
+  "reviewed_invariants": [
+    "Only exact integer rotations 0/90/180/270 are admitted; persisted rotation is canonical nonzero intent.",
+    "Version-5 presets are emitted only when at least one nonzero choice exists; old default and preset serialization remain compatible.",
+    "Original source bytes, physical PDF rotation metadata and source raster identity are preserved separately from transformed coordinates.",
+    "Rotation uses bounded RGB hashing and existing timeout/pixel admission; partial transformed rasters are closed on interruption.",
+    "Automatic language selection and OSD retain their current confidence thresholds and cannot promote manual OCR to verified text.",
+    "Request identity, checkpoint, review, pending/full backup, restore and completed publication replay retain selected rotation.",
+    "Ukrainian/English dialog labels, keyboard choice, preset load, busy state and current selection preserve explicit intent."
+  ],
+  "reviewer": "privacy_merge_review",
+  "schema": "manual-ocr-independent-source-review/1",
+  "source": {
+    "base": "95e57b61d9202651b5b661fe6b970b5bb0bda816",
+    "exact_shared_tree": "a06ab0eaf8097c70f65b971ea332cbab99f124e0",
+    "local_commit": "8e088d4bc5a4656824a47ac843fe23cd70ef0718",
+    "paths": {
+      "carr-library/docs/OCR_MANUAL_ROTATION_UK.md": "0a845549bf5289dfdd0aaa6b17aac1395e6045e4",
+      "carr-library/src/carr_library/conversion/adapters.py": "273edc18c73fcf0f2729bba31d391787ef49ff8d",
+      "carr-library/src/carr_library/conversion/worker.py": "b6a0368d166cbed592cc498d3c75824b549764ad",
+      "carr-library/src/carr_library/extract/ocr_languages.py": "2611544bfb169c6a1fd04292ac491212bb82f970",
+      "carr-library/src/carr_library/extract/ocr_orientation_bridge.py": "0f9d9e33ffd98a7198f37baf6fe9d6b5c352ed66",
+      "carr-library/src/carr_library/extract/ocr_regions.py": "173a1c2d84c81337b5d5517673c7362e90e51c9b",
+      "carr-library/src/carr_library/extract/page_ocr.py": "2b17e88261849f6efe44bc07293b48e1cd31dc07",
+      "carr-library/src/carr_library/ingest/publication_identity.py": "965079180d80e4356d80c8acecd4d596c275fea2",
+      "carr-library/src/carr_library/ui/ocr_language_dialog.py": "dff751ea6a007858bf1ab3d1a2e03c05f534dcb7",
+      "carr-library/src/carr_library/ui/ocr_options.py": "d1053dad2567e2934b3c7af9995b56c7de8892ca",
+      "carr-library/src/carr_library/ui/ocr_selector_labels.py": "1d4d3dff0593ed7f95382df63069ff64142c1e18",
+      "carr-library/tests/conversion/test_manual_rotation_conversion.py": "9932cdc268843adbd90667ba369dae35dcc56947",
+      "carr-library/tests/extract/test_manual_ocr_rotation.py": "75ddca94751964ad990e9b3b9c4d6313e61179e6",
+      "carr-library/tests/extract/test_manual_ocr_rotation_native.py": "58003be86027f0af8c5ed27309336903ff444289",
+      "carr-library/tests/extract/test_ocr_language_detection.py": "69500b56d14a0160304d6ec186d057e498490a09",
+      "carr-library/tests/manual_ocr_corpus.py": "a376cfd163f1e309209353da866574f65e4902b6",
+      "carr-library/tests/storage/test_manual_ocr_rotation_replay.py": "cc7e1e958b6d746f08772eb20e5786bcf2d8d531",
+      "carr-library/tests/ui/test_ocr_language_dialog.py": "31ac72dd449bcf1bf8f1f6507e6bb53c6c66606d",
+      "carr-library/tests/ui/test_res13_ocr_selector_locale.py": "6906dd67180e9eb8c890ea6deaf43fd580b180b7"
+    },
+    "public_equivalent_commit": "aeefc7d2ed64e956b28c1a35f004ad77a9b21345"
+  },
+  "validation": {
+    "contract": "485 PASS, 0 failures/errors/skips",
+    "environment_correction": {
+      "corrected_test_interpreter": "/workspace/scratch/9f892dd08f7e/ocr-test-env/bin/python",
+      "correction": "Author created an owned venv with system site packages and a .pth containing the existing test dependency paths; product source and fixtures remained unchanged.",
+      "independently_checked": "Python -I sees py3langid version 0.4.0, spec origin equals distribution location, and the 4586720-byte model matches SHA256 f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963.",
+      "initial_raster_adverse_attempt": "The isolated conversion child uses Python -I and did not inherit dependency additions from parent PYTHONPATH.",
+      "runtime_asset_override_used": false,
+      "tessdata_prefix": "/workspace/scratch/060ec3625a11/receiver-tessdata"
+    },
+    "existing_regression_attempt": "330 PASS / 3 FAIL; the same three failures reproduced on base95e before the separate fixture-only correction.",
+    "independent_probe": {
+      "candidate_regions": 2,
+      "children_maxrss_kib": 181864,
+      "claim": "One generated scan; actual pinned detector and Tesseract; not an accuracy corpus.",
+      "elapsed_seconds": 2.337,
+      "head": "8e088d4bc5a4656824a47ac843fe23cd70ef0718",
+      "language_status": "single_language_page_candidate",
+      "maxrss_kib": 181864,
+      "original_sha256": "96cab5bd83e066a87edb4c49781b4804161bae00961d8e0710fefbbe81a53fe5",
+      "packages": {
+        "Pillow": "13.0.0",
+        "numpy": "2.3.5",
+        "py3langid": "0.4.0",
+        "pypdf": "7.1.1",
+        "pypdfium2": "5.13.0"
+      },
+      "source_unchanged": true,
+      "status": "PASS",
+      "thresholds": {
+        "minimum_confidence": 0.85,
+        "minimum_letters": 48,
+        "minimum_margin": 0.2
+      }
+    },
+    "independent_probe_osd": "Actual native OSD returned uncertain at confidence 10.5, below unchanged 15.0 threshold; manual intent and baseline text were retained.",
+    "independent_probe_sha256": "97ac5cce8c6030bd6fc82dfcfb94ad2d78e66bdb04f7087fbd12c4dc2a0f7059",
+    "logs": {
+      "automatic-final.log": {
+        "bytes": 1679,
+        "path": "/workspace/scratch/9f892dd08f7e/verification/manual-rotation/automatic-final.log",
+        "sha256": "3098f14fc410bfbce78d305eb4fffcfb8854a92f94a64303a2d1055b55d3cdc6"
+      },
+      "automatic-final.xml": {
+        "bytes": 1821,
+        "path": "/workspace/scratch/9f892dd08f7e/verification/manual-rotation/automatic-final.xml",
+        "sha256": "69428d53cd8921ce3946d428879ed40fa900cd723e23292cf1ac5b4cb955d6d9",
+        "suites": [
+          {
+            "errors": "0",
+            "failures": "1",
+            "hostname": "b362299f40f0",
+            "name": "pytest",
+            "skipped": "0",
+            "tests": "2",
+            "time": "2.942",
+            "timestamp": "2026-12-05T20:56:02.102757+00:00"
+          }
+        ]
+      },
+      "baseline95.log": {
+        "bytes": 8170,
+        "path": "/workspace/scratch/9f892dd08f7e/verification/manual-rotation/baseline95.log",
+        "sha256": "0c3b9e6ea8b42077eabc13840727df8cedaf070af96dc1ee2cdf70f65c5d5ac5"
+      },
+      "baseline95.xml": {
+        "bytes": 8683,
+        "path": "/workspace/scratch/9f892dd08f7e/verification/manual-rotation/baseline95.xml",
+        "sha256": "af776ef56f76225f6958e36a857c6ca9975f82bc750dc30ab1c00ffc81198761",
+        "suites": [
+          {
+            "errors": "0",
+            "failures": "3",
+            "hostname": "b362299f40f0",
+            "name": "pytest",
+            "skipped": "0",
+            "tests": "3",
+            "time": "3.637",
+            "timestamp": "2026-12-05T21:01:33.267791+00:00"
+          }
+        ]
+      },
+      "commit-8e088d4b.log": {
+        "bytes": 9256,
+        "path": "/workspace/scratch/9f892dd08f7e/verification/manual-rotation/commit-8e088d4b.log",
+        "sha256": "0c9d29d0173eaa8dc2738d4e50b1076a8906ded3becb5b17ffe46472e09a04db"
+      },
+      "commit-8e088d4b.xml": {
+        "bytes": 12546,
+        "path": "/workspace/scratch/9f892dd08f7e/verification/manual-rotation/commit-8e088d4b.xml",
+        "sha256": "4483dd90de23deca44051301f1616feb8d38a4b38d63fa0e9d2523a2b1e17149",
+        "suites": [
+          {
+            "errors": "0",
+            "failures": "2",
+            "hostname": "b362299f40f0",
+            "name": "pytest",
+            "skipped": "0",
+            "tests": "20",
+            "time": "130.899",
+            "timestamp": "2026-12-05T20:54:44.139885+00:00"
+          }
+        ]
+      },
+      "contract.log": {
+        "bytes": 580,
+        "path": "/workspace/scratch/9f892dd08f7e/verification/manual-rotation/contract.log",
+        "sha256": "8de69c46cb14185b6041512a0ca5e019a211d8293348773e7c873da5dc4fb961"
+      },
+      "contract.xml": {
+        "bytes": 85276,
+        "path": "/workspace/scratch/9f892dd08f7e/verification/manual-rotation/contract.xml",
+        "sha256": "814494f4e81a4eef0474eb7cb6e54eb093259b6c1cdabf0beeba02058a447044",
+        "suites": [
+          {
+            "errors": "0",
+            "failures": "0",
+            "hostname": "b362299f40f0",
+            "name": "pytest",
+            "skipped": "0",
+            "tests": "485",
+            "time": "1.325",
+            "timestamp": "2026-12-05T20:53:58.026002+00:00"
+          }
+        ]
+      },
+      "fixture-final.log": {
+        "bytes": 98,
+        "path": "/workspace/scratch/9f892dd08f7e/verification/manual-rotation/fixture-final.log",
+        "sha256": "e4c1a53f9df2142bf87f93ace781dc1f5d6b1601fed81732cdf2855408d4918f"
+      },
+      "fixture-final.xml": {
+        "bytes": 1218,
+        "path": "/workspace/scratch/9f892dd08f7e/verification/manual-rotation/fixture-final.xml",
+        "sha256": "3d620e0e994619b468c34068bbc975d693c47fcf28600a918598185a637abd9b",
+        "suites": [
+          {
+            "errors": "0",
+            "failures": "0",
+            "hostname": "b362299f40f0",
+            "name": "pytest",
+            "skipped": "0",
+            "tests": "6",
+            "time": "5.126",
+            "timestamp": "2026-12-05T21:03:51.577466+00:00"
+          }
+        ]
+      },
+      "recovery-final.log": {
+        "bytes": 98,
+        "path": "/workspace/scratch/9f892dd08f7e/verification/manual-rotation/recovery-final.log",
+        "sha256": "1993eab69b40b1f59a4c82fb6a2ebe15ebca74e53848b4f1d8be008c909b9288"
+      },
+      "recovery-final.xml": {
+        "bytes": 746,
+        "path": "/workspace/scratch/9f892dd08f7e/verification/manual-rotation/recovery-final.xml",
+        "sha256": "9288052c177aafcddd744ffe8992a2baf7bf7a8ba3e9101272e433183a90da66",
+        "suites": [
+          {
+            "errors": "0",
+            "failures": "0",
+            "hostname": "b362299f40f0",
+            "name": "pytest",
+            "skipped": "0",
+            "tests": "3",
+            "time": "6.076",
+            "timestamp": "2026-12-05T20:58:33.215447+00:00"
+          }
+        ]
+      },
+      "regressions.log": {
+        "bytes": 8509,
+        "path": "/workspace/scratch/9f892dd08f7e/verification/manual-rotation/regressions.log",
+        "sha256": "fb0778fff7e63cc6db10a3b8ecb09765e3f27f48bbb2e1fafdade47d18c61f4e"
+      },
+      "regressions.xml": {
+        "bytes": 58492,
+        "path": "/workspace/scratch/9f892dd08f7e/verification/manual-rotation/regressions.xml",
+        "sha256": "4967f6100ecbd1bc2ec370484ee3fb8559d060a4d5997211a8746f78a771bf3d",
+        "suites": [
+          {
+            "errors": "0",
+            "failures": "3",
+            "hostname": "b362299f40f0",
+            "name": "pytest",
+            "skipped": "0",
+            "tests": "333",
+            "time": "28.076",
+            "timestamp": "2026-12-05T20:59:43.508083+00:00"
+          }
+        ]
+      }
+    },
+    "native_aggregation_notice": "22 unique cases accepted over sequential runs; earlier failed/incomplete attempts remain retained and are not represented as one all-green run.",
+    "new_native_latest_by_nodeid": {
+      "tests.conversion.test_manual_rotation_conversion::test_actual_conversion_retains_explicit_transform_without_verifying_quotation[.pdf-1-90]": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.conversion.test_manual_rotation_conversion::test_actual_conversion_retains_explicit_transform_without_verifying_quotation[.png-1-180]": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.conversion.test_manual_rotation_conversion::test_actual_conversion_retains_explicit_transform_without_verifying_quotation[.tiff-2-270]": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.conversion.test_manual_rotation_conversion::test_rotated_raster_automatic_region_receipt_keeps_parent_frame": {
+        "outcome": "PASS",
+        "receipt": "recovery-final.xml"
+      },
+      "tests.extract.test_manual_ocr_rotation_native::test_actual_rotated_automatic_language_regions_use_the_transformed_frame": {
+        "outcome": "PASS",
+        "receipt": "automatic-final.xml"
+      },
+      "tests.extract.test_manual_ocr_rotation_native::test_actual_short_scan_uses_only_selected_clockwise_correction[180-eng]": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.extract.test_manual_ocr_rotation_native::test_actual_short_scan_uses_only_selected_clockwise_correction[180-ukr]": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.extract.test_manual_ocr_rotation_native::test_actual_short_scan_uses_only_selected_clockwise_correction[270-eng]": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.extract.test_manual_ocr_rotation_native::test_actual_short_scan_uses_only_selected_clockwise_correction[270-ukr]": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.extract.test_manual_ocr_rotation_native::test_actual_short_scan_uses_only_selected_clockwise_correction[90-eng]": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.extract.test_manual_ocr_rotation_native::test_actual_short_scan_uses_only_selected_clockwise_correction[90-ukr]": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.extract.test_manual_ocr_rotation_native::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[ambiguous-numbers]": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.extract.test_manual_ocr_rotation_native::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[blank]": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.extract.test_manual_ocr_rotation_native::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[mixed-0-180]": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.extract.test_manual_ocr_rotation_native::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[mixed-90-270]": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.extract.test_manual_ocr_rotation_native::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[nontext]": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.extract.test_manual_ocr_rotation_native::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[upright-en]": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.extract.test_manual_ocr_rotation_native::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[upright-uk]": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.extract.test_manual_ocr_rotation_native::test_rotation_does_not_bypass_the_existing_render_pixel_limit": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.extract.test_manual_ocr_rotation_native::test_selected_wrong_rotation_is_not_silently_overridden_by_osd": {
+        "outcome": "PASS",
+        "receipt": "commit-8e088d4b.xml"
+      },
+      "tests.storage.test_manual_ocr_rotation_replay::test_manual_rotation_request_review_and_publication_survive_two_restores[full]": {
+        "outcome": "PASS",
+        "receipt": "recovery-final.xml"
+      },
+      "tests.storage.test_manual_ocr_rotation_replay::test_manual_rotation_request_review_and_publication_survive_two_restores[pending]": {
+        "outcome": "PASS",
+        "receipt": "recovery-final.xml"
+      }
+    }
+  },
+  "verdict": "APPROVE_SCOPED_SOURCE_FIXTURE_AND_CI_CHANGE"
+}

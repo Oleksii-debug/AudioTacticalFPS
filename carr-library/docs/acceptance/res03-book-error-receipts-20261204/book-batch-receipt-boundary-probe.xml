@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.502" timestamp="2026-12-04T21:27:23.327633+00:00" hostname="f1a2af1ffb2d"><testcase classname="book_batch_receipt_boundary_probe" name="test_prior_receipt_not_reused_by_current_batch_stop_callback" time="1.800"><failure message="AssertionError: assert not True&#10; +  where True = hasattr(OSError('Repeated stop callback failure'), 'book_audio_receipts')">library = (&lt;carr_library.application.LibraryApp object at 0x7fee3d2ab380&gt;, 'c642f9c1ffe44139a2338716ba373fd6', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': 'e18961664c38423eb125710f2ddc4790', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-271/test_prior_receipt_not_reused_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fee3d5dc920&gt;
+
+    def test_prior_receipt_not_reused_by_current_batch_stop_callback(library, tmp_path, monkeypatch):
+        s = prepare(library, tmp_path)
+        plan = s.plans[0]
+        failure = OSError('Repeated stop callback failure')
+        _, _, audio = s.books.managed.paths(plan.job_id(1))
+        with monkeypatch.context() as first:
+            accepted = observe_exports(first)
+            fail_native_lock(first, audio / '.render.lock', failure, admitted=lambda: bool(accepted))
+            with pytest.raises(OSError) as caught:
+                s.books.run(plan.id, s.output, approval=s.ready.books[0].fingerprint)
+            assert caught.value is failure
+            assert_accepted(failure, [(plan.id, 1)])
+    
+        destination = tmp_path / 'new-batch-output'
+        destination.mkdir()
+        reviewed = s.batches.review(s.batch, (destination,), plans=tuple(s.plans))
+        native_open = jobs.os.open
+        native_lock_entered = []
+        lock = library[0].root / 'runtime' / 'book-batches' / s.batch.id / '.render.lock'
+        def open_file(path, *args, **kwargs):
+            descriptor = native_open(path, *args, **kwargs)
+            if Path(path) == lock:
+                native_lock_entered.append(True)
+            return descriptor
+        def cancelled():
+            if native_lock_entered:
+                raise failure
+            return False
+        monkeypatch.setattr(jobs.os, 'open', open_file)
+        before_calls = len(s.engine.calls)
+        with pytest.raises(OSError) as caught:
+            s.batches.run(s.batch.id, (destination,), approval=reviewed.fingerprint, cancelled=cancelled)
+        assert caught.value is failure
+        assert len(s.engine.calls) == before_calls
+        assert list(destination.iterdir()) == []
+&gt;       assert not hasattr(failure, 'book_audio_receipts')
+E       AssertionError: assert not True
+E        +  where True = hasattr(OSError('Repeated stop callback failure'), 'book_audio_receipts')
+
+../../book_batch_receipt_boundary_probe.py:47: AssertionError</failure></testcase></testsuite></testsuites>

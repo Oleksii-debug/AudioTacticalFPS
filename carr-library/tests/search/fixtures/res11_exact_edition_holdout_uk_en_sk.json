@@ -1,0 +1,40 @@
+{
+  "schema": "carr-retrieval-intents/1",
+  "documents": [
+    {"id":"clock-2014-uk","text":"У вигаданому бюлетені 2014 року похибка годинника станції Ліра становила 18 секунд за добу. Вологість не вимірювали."},
+    {"id":"clock-2019-en","text":"The fictional 2019 revised Lira station bulletin corrects the daily clock drift to 8 seconds, not 18. Humidity was not measured."},
+    {"id":"clock-2019-sk","text":"Vo fiktívnej revidovanej správe stanice Lira z roku 2019 je denná odchýlka hodín 8 sekúnd, nie 18. Vlhkosť nemerali."},
+    {"id":"clock-method","text":"A fictional station manual explains how to compare clocks against a reference, without reporting the Lira measurements."},
+    {"id":"bell-2016-sk","text":"Fiktívny inventár zvona Nera z roku 2016 uvádza hmotnosť 42 kilogramov. Zloženie zliatiny nebolo určené."},
+    {"id":"bell-2022-uk","text":"У вигаданому виправленому описі дзвона Нера 2022 року маса становить 36 кілограмів, а не 42. Склад сплаву невідомий."},
+    {"id":"bell-2022-en","text":"The fictional corrected Nera bell inventory of 2022 records a mass of 36 kilograms instead of 42. Alloy composition remains unknown."},
+    {"id":"bell-method","text":"У вигаданій методичці описано зважування дзвонів та облік музейних предметів без конкретних вимірювань Нери."},
+    {"id":"lamp-2015-en","text":"The fictional 2015 test of the Sova lamp records 70 minutes of illumination. Colour temperature was not recorded."},
+    {"id":"lamp-2020-sk","text":"Fiktívna oprava skúšky svietidla Sova z roku 2020 uvádza 95 minút svietenia namiesto 70. Teplota chromatickosti nie je známa."},
+    {"id":"lamp-2020-uk","text":"Вигаданий виправлений звіт 2020 року про лампу Сова фіксує 95 хвилин освітлення замість 70. Колірна температура невідома."},
+    {"id":"lamp-method","text":"Fiktívny návod opisuje postup merania výdrže svietidiel, ale neobsahuje výsledky pre model Sova."},
+    {"id":"decoy-clock","text":"A fictional kitchen timer rang after 8 seconds; this was a cooking experiment, unrelated to station clocks."},
+    {"id":"decoy-bell","text":"Вигадана експедиція зважила ящик мінералів: 36 кілограмів. Музейних дзвонів не досліджували."},
+    {"id":"decoy-lamp","text":"Fiktívny vlak meškal 95 minút. Meranie sa netýkalo osvetlenia."}
+  ],
+  "queries": [
+    {"language":"uk","text":"Яка виправлена добова похибка годинника станції Ліра у звіті 2019 року?","topic":["clock-2014-uk","clock-2019-en","clock-2019-sk","clock-method"],"answer":["clock-2019-en","clock-2019-sk"]},
+    {"language":"en","text":"What mass was reported for the Nera bell in the original 2016 inventory?","topic":["bell-2016-sk","bell-2022-uk","bell-2022-en","bell-method"],"answer":["bell-2016-sk"]},
+    {"language":"sk","text":"Koľko minút svietilo svietidlo Sova podľa pôvodnej skúšky z roku 2015?","topic":["lamp-2015-en","lamp-2020-sk","lamp-2020-uk","lamp-method"],"answer":["lamp-2015-en"]},
+    {"language":"uk","text":"Якою була маса дзвона Нера за виправленим описом 2022 року?","topic":["bell-2016-sk","bell-2022-uk","bell-2022-en","bell-method"],"answer":["bell-2022-uk","bell-2022-en"]},
+    {"language":"en","text":"How long did the Sova lamp illuminate according to the corrected 2020 report?","topic":["lamp-2015-en","lamp-2020-sk","lamp-2020-uk","lamp-method"],"answer":["lamp-2020-sk","lamp-2020-uk"]},
+    {"language":"sk","text":"Aká bola denná odchýlka hodín stanice Lira v pôvodnom bulletine z roku 2014?","topic":["clock-2014-uk","clock-2019-en","clock-2019-sk","clock-method"],"answer":["clock-2014-uk"]},
+    {"language":"uk","text":"Якою була вологість під час вимірювання годинника Ліра?","topic":["clock-2014-uk","clock-2019-en","clock-2019-sk","clock-method"],"answer":[]},
+    {"language":"en","text":"Which metals and proportions make up the Nera bell alloy?","topic":["bell-2016-sk","bell-2022-uk","bell-2022-en","bell-method"],"answer":[]},
+    {"language":"sk","text":"Aká bola teplota chromatickosti svietidla Sova v kelvinoch?","topic":["lamp-2015-en","lamp-2020-sk","lamp-2020-uk","lamp-method"],"answer":[]},
+    {"language":"uk","text":"Хто саме виготовив дзвін Нера?","topic":["bell-2016-sk","bell-2022-uk","bell-2022-en","bell-method"],"answer":[]},
+    {"language":"en","text":"What voltage powered the Sova lamp during its endurance test?","topic":["lamp-2015-en","lamp-2020-sk","lamp-2020-uk","lamp-method"],"answer":[]},
+    {"language":"sk","text":"Kto vyrobil mechanizmus hodín stanice Lira?","topic":["clock-2014-uk","clock-2019-en","clock-2019-sk","clock-method"],"answer":[]},
+    {"language":"uk","text":"Яка будова мітохондріальної ДНК?","topic":[],"answer":[]},
+    {"language":"en","text":"What is the legal procedure for adopting a municipal constitution?","topic":[],"answer":[]},
+    {"language":"sk","text":"Ako sa určuje vek fosílnych koralov?","topic":[],"answer":[]},
+    {"language":"uk","text":"Які гармонічні функції має домінантсептакорд?","topic":[],"answer":[]},
+    {"language":"en","text":"Which proteins transport oxygen in deep sea fish?","topic":[],"answer":[]},
+    {"language":"sk","text":"Ako sa skloňuje latinské podstatné meno?","topic":[],"answer":[]}
+  ]
+}

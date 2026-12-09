@@ -1,0 +1,620 @@
+......................................................... [  9%]
+.....................................F.............FF.......FFFFF....... [ 22%]
+........................................................................ [ 34%]
+........................................................................ [ 47%]
+........................................................................ [ 60%]
+........................................................................ [ 72%]
+........................................................................ [ 85%]
+........................................................................ [ 97%]
+..............                                                           [100%]
+=================================== FAILURES ===================================
+_ test_complete_companion_uses_real_windows_install_and_existing_runtime_review _
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'installer'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+>           return next(cls.discover(name=name))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           StopIteration
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:397: StopIteration
+
+During handling of the above exception, another exception occurred:
+
+assembly = namespace(module=<module 'supplied_companion_test' from '/workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-...ettings': {'model': 'small', 'languages': ['en', 'uk']}}, relock=<function assembly.<locals>.relock at 0x7f3980f77920>)
+tmp_path = PosixPath('/tmp/resonance-composed-893-tests/test_complete_companion_uses_r0')
+
+    def test_complete_companion_uses_real_windows_install_and_existing_runtime_review(assembly, tmp_path):
+>       receipt = assembly.module.build(**assembly.args)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/packaging/test_supplied_asr_companion.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packaging/build_supplied_asr_companion.py:361: in build
+    _install_wheels(selected, runtime)
+packaging/build_supplied_asr_companion.py:228: in _install_wheels
+    if importlib.metadata.version("installer") != INSTALLER_VERSION:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:889: in version
+    return distribution(distribution_name).version
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:862: in distribution
+    return Distribution.from_name(distribution_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'installer'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+            return next(cls.discover(name=name))
+        except StopIteration:
+>           raise PackageNotFoundError(name)
+E           importlib.metadata.PackageNotFoundError: No package metadata was found for installer
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:399: PackageNotFoundError
+___________________ test_competing_publication_is_preserved ____________________
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'installer'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+>           return next(cls.discover(name=name))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           StopIteration
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:397: StopIteration
+
+During handling of the above exception, another exception occurred:
+
+assembly = namespace(module=<module 'supplied_companion_test' from '/workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-...ettings': {'model': 'small', 'languages': ['en', 'uk']}}, relock=<function assembly.<locals>.relock at 0x7f3980c62fc0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f3981685f40>
+
+    def test_competing_publication_is_preserved(assembly, monkeypatch):
+        publish = assembly.module.BUNDLE.publish_bundle
+    
+        def competing(stage, output):
+            output.mkdir()
+            (output / "winner.txt").write_text("another complete publication")
+            return publish(stage, output)
+    
+        monkeypatch.setattr(assembly.module.BUNDLE, "publish_bundle", competing)
+        with pytest.raises(FileExistsError):
+>           assembly.module.build(**assembly.args)
+
+tests/packaging/test_supplied_asr_companion.py:293: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packaging/build_supplied_asr_companion.py:361: in build
+    _install_wheels(selected, runtime)
+packaging/build_supplied_asr_companion.py:228: in _install_wheels
+    if importlib.metadata.version("installer") != INSTALLER_VERSION:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:889: in version
+    return distribution(distribution_name).version
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:862: in distribution
+    return Distribution.from_name(distribution_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'installer'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+            return next(cls.discover(name=name))
+        except StopIteration:
+>           raise PackageNotFoundError(name)
+E           importlib.metadata.PackageNotFoundError: No package metadata was found for installer
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:399: PackageNotFoundError
+_____ test_complete_manifest_covers_provenance_and_rejects_later_addition ______
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'installer'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+>           return next(cls.discover(name=name))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           StopIteration
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:397: StopIteration
+
+During handling of the above exception, another exception occurred:
+
+assembly = namespace(module=<module 'supplied_companion_test' from '/workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-...ettings': {'model': 'small', 'languages': ['en', 'uk']}}, relock=<function assembly.<locals>.relock at 0x7f3980c77e20>)
+
+    def test_complete_manifest_covers_provenance_and_rejects_later_addition(assembly):
+>       assembly.module.build(**assembly.args)
+
+tests/packaging/test_supplied_asr_companion.py:298: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packaging/build_supplied_asr_companion.py:361: in build
+    _install_wheels(selected, runtime)
+packaging/build_supplied_asr_companion.py:228: in _install_wheels
+    if importlib.metadata.version("installer") != INSTALLER_VERSION:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:889: in version
+    return distribution(distribution_name).version
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:862: in distribution
+    return Distribution.from_name(distribution_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'installer'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+            return next(cls.discover(name=name))
+        except StopIteration:
+>           raise PackageNotFoundError(name)
+E           importlib.metadata.PackageNotFoundError: No package metadata was found for installer
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:399: PackageNotFoundError
+__________ test_native_app_local_collision_is_rejected[msvcp140.dll] ___________
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'installer'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+>           return next(cls.discover(name=name))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           StopIteration
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:397: StopIteration
+
+During handling of the above exception, another exception occurred:
+
+assembly = namespace(module=<module 'supplied_companion_test' from '/workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-...ettings': {'model': 'small', 'languages': ['en', 'uk']}}, relock=<function assembly.<locals>.relock at 0x7f3980cff880>)
+name = 'msvcp140.dll'
+
+    @pytest.mark.parametrize("name", ["msvcp140.dll", "MSVCP140.DLL"])
+    def test_native_app_local_collision_is_rejected(assembly, name):
+        wheel(assembly.wheels, "companion_windows_only", "1.0", extra={
+            "companion_windows_only-1.0.data/data/" + name: b"existing independent wheel data"})
+        assembly.relock()
+        with pytest.raises(ValueError, match="collides"):
+>           assembly.module.build(**assembly.args)
+
+tests/packaging/test_supplied_asr_companion.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packaging/build_supplied_asr_companion.py:361: in build
+    _install_wheels(selected, runtime)
+packaging/build_supplied_asr_companion.py:228: in _install_wheels
+    if importlib.metadata.version("installer") != INSTALLER_VERSION:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:889: in version
+    return distribution(distribution_name).version
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:862: in distribution
+    return Distribution.from_name(distribution_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'installer'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+            return next(cls.discover(name=name))
+        except StopIteration:
+>           raise PackageNotFoundError(name)
+E           importlib.metadata.PackageNotFoundError: No package metadata was found for installer
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:399: PackageNotFoundError
+__________ test_native_app_local_collision_is_rejected[MSVCP140.DLL] ___________
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'installer'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+>           return next(cls.discover(name=name))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           StopIteration
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:397: StopIteration
+
+During handling of the above exception, another exception occurred:
+
+assembly = namespace(module=<module 'supplied_companion_test' from '/workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-...ettings': {'model': 'small', 'languages': ['en', 'uk']}}, relock=<function assembly.<locals>.relock at 0x7f3980c77ec0>)
+name = 'MSVCP140.DLL'
+
+    @pytest.mark.parametrize("name", ["msvcp140.dll", "MSVCP140.DLL"])
+    def test_native_app_local_collision_is_rejected(assembly, name):
+        wheel(assembly.wheels, "companion_windows_only", "1.0", extra={
+            "companion_windows_only-1.0.data/data/" + name: b"existing independent wheel data"})
+        assembly.relock()
+        with pytest.raises(ValueError, match="collides"):
+>           assembly.module.build(**assembly.args)
+
+tests/packaging/test_supplied_asr_companion.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packaging/build_supplied_asr_companion.py:361: in build
+    _install_wheels(selected, runtime)
+packaging/build_supplied_asr_companion.py:228: in _install_wheels
+    if importlib.metadata.version("installer") != INSTALLER_VERSION:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:889: in version
+    return distribution(distribution_name).version
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:862: in distribution
+    return Distribution.from_name(distribution_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'installer'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+            return next(cls.discover(name=name))
+        except StopIteration:
+>           raise PackageNotFoundError(name)
+E           importlib.metadata.PackageNotFoundError: No package metadata was found for installer
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:399: PackageNotFoundError
+_________ test_changed_python_host_dll_is_rejected_without_replacement _________
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'installer'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+>           return next(cls.discover(name=name))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           StopIteration
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:397: StopIteration
+
+During handling of the above exception, another exception occurred:
+
+assembly = namespace(module=<module 'supplied_companion_test' from '/workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-...ettings': {'model': 'small', 'languages': ['en', 'uk']}}, relock=<function assembly.<locals>.relock at 0x7f3980f2b920>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f39816879e0>
+
+    def test_changed_python_host_dll_is_rejected_without_replacement(assembly, monkeypatch):
+        extract = assembly.module._extract_python
+        observed = {}
+    
+        def corrupt(archive, destination):
+            runtime = extract(archive, destination)
+            path = runtime / "vcruntime140.dll"
+            path.write_bytes(b"changed after admitted Python extraction")
+            observed["changed_hash"] = digest(path)
+            return runtime
+    
+        monkeypatch.setattr(assembly.module, "_extract_python", corrupt)
+        with pytest.raises(ValueError, match="host DLL changed"):
+>           assembly.module.build(**assembly.args)
+
+tests/packaging/test_supplied_asr_companion.py:384: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packaging/build_supplied_asr_companion.py:361: in build
+    _install_wheels(selected, runtime)
+packaging/build_supplied_asr_companion.py:228: in _install_wheels
+    if importlib.metadata.version("installer") != INSTALLER_VERSION:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:889: in version
+    return distribution(distribution_name).version
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:862: in distribution
+    return Distribution.from_name(distribution_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'installer'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+            return next(cls.discover(name=name))
+        except StopIteration:
+>           raise PackageNotFoundError(name)
+E           importlib.metadata.PackageNotFoundError: No package metadata was found for installer
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:399: PackageNotFoundError
+____________ test_complete_rebuild_survives_launcher_clock_changes _____________
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'installer'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+>           return next(cls.discover(name=name))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           StopIteration
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:397: StopIteration
+
+During handling of the above exception, another exception occurred:
+
+assembly = namespace(module=<module 'supplied_companion_test' from '/workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-...ettings': {'model': 'small', 'languages': ['en', 'uk']}}, relock=<function assembly.<locals>.relock at 0x7f3980cfd800>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f3981692210>
+tmp_path = PosixPath('/tmp/resonance-composed-893-tests/test_complete_rebuild_survives0')
+
+    def test_complete_rebuild_survives_launcher_clock_changes(assembly, monkeypatch, tmp_path):
+        import zipfile
+    
+        monkeypatch.setattr(zipfile.time, "localtime", lambda *args: (2020, 1, 1, 0, 0, 0, 2, 1, -1))
+>       first = assembly.module.build(**assembly.args)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/packaging/test_supplied_asr_companion.py:393: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packaging/build_supplied_asr_companion.py:361: in build
+    _install_wheels(selected, runtime)
+packaging/build_supplied_asr_companion.py:228: in _install_wheels
+    if importlib.metadata.version("installer") != INSTALLER_VERSION:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:889: in version
+    return distribution(distribution_name).version
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:862: in distribution
+    return Distribution.from_name(distribution_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'installer'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+            return next(cls.discover(name=name))
+        except StopIteration:
+>           raise PackageNotFoundError(name)
+E           importlib.metadata.PackageNotFoundError: No package metadata was found for installer
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:399: PackageNotFoundError
+_________ test_shared_packages_use_one_exact_inference_profile[2.3.5] __________
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'installer'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+>           return next(cls.discover(name=name))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           StopIteration
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:397: StopIteration
+
+During handling of the above exception, another exception occurred:
+
+assembly = namespace(module=<module 'supplied_companion_test' from '/workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-...ettings': {'model': 'small', 'languages': ['en', 'uk']}}, relock=<function assembly.<locals>.relock at 0x7f3980ce42c0>)
+version = '2.3.5'
+
+    @pytest.mark.parametrize("version", ["2.3.5", "2.4.6", "9.9.9"])
+    def test_shared_packages_use_one_exact_inference_profile(assembly, version):
+        inference = assembly.module.BUNDLE.read_lock(assembly.module.HERE / "windows-semantic-cp311.lock")
+        core = assembly.module.BUNDLE.read_lock(assembly.module.HERE / "windows-cp311.lock")
+        assert inference["numpy"][0] == "2.3.5"
+        assert core["numpy"][0] == "2.4.6"
+        wheel(assembly.wheels, "numpy", version, tag="cp311-cp311-win_amd64")
+        assembly.relock()
+        if version != inference["numpy"][0]:
+            with pytest.raises(ValueError, match="inference profile: numpy"):
+                assembly.module.build(**assembly.args)
+            assert not assembly.args["output"].exists()
+            return
+>       assembly.module.build(**assembly.args)
+
+tests/packaging/test_supplied_asr_companion.py:430: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packaging/build_supplied_asr_companion.py:361: in build
+    _install_wheels(selected, runtime)
+packaging/build_supplied_asr_companion.py:228: in _install_wheels
+    if importlib.metadata.version("installer") != INSTALLER_VERSION:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:889: in version
+    return distribution(distribution_name).version
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:862: in distribution
+    return Distribution.from_name(distribution_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'installer'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+            return next(cls.discover(name=name))
+        except StopIteration:
+>           raise PackageNotFoundError(name)
+E           importlib.metadata.PackageNotFoundError: No package metadata was found for installer
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:399: PackageNotFoundError
+=========================== short test summary info ============================
+FAILED tests/packaging/test_supplied_asr_companion.py::test_complete_companion_uses_real_windows_install_and_existing_runtime_review
+FAILED tests/packaging/test_supplied_asr_companion.py::test_competing_publication_is_preserved
+FAILED tests/packaging/test_supplied_asr_companion.py::test_complete_manifest_covers_provenance_and_rejects_later_addition
+FAILED tests/packaging/test_supplied_asr_companion.py::test_native_app_local_collision_is_rejected[msvcp140.dll]
+FAILED tests/packaging/test_supplied_asr_companion.py::test_native_app_local_collision_is_rejected[MSVCP140.DLL]
+FAILED tests/packaging/test_supplied_asr_companion.py::test_changed_python_host_dll_is_rejected_without_replacement
+FAILED tests/packaging/test_supplied_asr_companion.py::test_complete_rebuild_survives_launcher_clock_changes
+FAILED tests/packaging/test_supplied_asr_companion.py::test_shared_packages_use_one_exact_inference_profile[2.3.5]
+8 failed, 567 passed, 15 subtests passed in 43.90s

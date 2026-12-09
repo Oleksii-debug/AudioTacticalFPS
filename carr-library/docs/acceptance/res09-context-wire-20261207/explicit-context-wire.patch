@@ -1,0 +1,146 @@
+diff --git a/carr-library/packaging/hymt3-setup/resonance_hymt3_protocol.py b/carr-library/packaging/hymt3-setup/resonance_hymt3_protocol.py
+--- a/carr-library/packaging/hymt3-setup/resonance_hymt3_protocol.py
++++ b/carr-library/packaging/hymt3-setup/resonance_hymt3_protocol.py
+@@ -101,7 +101,44 @@
+     return prompt
+ 
+ 
+-def token_ids(value):
++# Explicit opt-in background is a different wire contract. The source-only
++# prompt, template and request identities remain byte-for-byte unchanged.
++CONTEXT_ROUTE = '/translate-context'
++MAX_BACKGROUND_BYTES = 2048
++_CONTEXT_MARKERS = ('[Background Information]', '[Source Text]')
++
++
++def context_user_prompt(source, direction, background):
++    user_prompt(source, direction)  # Keep the existing source/direction admission.
++    require(type(background) is str and bool(background.strip())
++            and 0 < len(background.encode('utf-8')) <= MAX_BACKGROUND_BYTES
++            and all(ord(c) >= 32 or c in '\t\r\n' for c in background)
++            and not any(marker in background for marker in _CONTEXT_MARKERS)
++            and '<|' not in background, 'Invalid explicit translation background.')
++    require(not any(marker in source for marker in _CONTEXT_MARKERS),
++            'Source contains a reserved contextual delimiter.')
++    target = 'Ukrainian' if direction == 'en-uk' else 'English'
++    return ('[Background Information]\n' + background
++            + '\nPlease translate the following text into ' + target
++            + ', taking the provided background information into consideration.\n'
++            + '[Source Text]\n' + source)
++
++
++def context_template_request(source, direction, background):
++    return {'messages': [{'role': 'user', 'content': context_user_prompt(source, direction, background)}],
++            'add_generation_prompt': True}
++
++
++def rendered_context_prompt(value, source, direction, background):
++    require(type(value) is dict and set(value) == {'prompt'}, 'Invalid template response.')
++    prompt = value['prompt']
++    message = context_user_prompt(source, direction, background)
++    require(type(prompt) is str and 0 < len(prompt.encode('utf-8')) <= MAX_TEXT
++            and prompt.count(message) == 1, 'The template did not retain the exact contextual message.')
++    return prompt
++
++
++def token_ids(value):
+     require(type(value) is dict and set(value) == {'tokens'}, 'Invalid tokenizer response.')
+     ids = value['tokens']
+     require(type(ids) is list and 0 < len(ids) <= CONTEXT - MAX_OUTPUT
+diff --git a/carr-library/packaging/hymt3-setup/resonance_hymt3_bridge.py b/carr-library/packaging/hymt3-setup/resonance_hymt3_bridge.py
+--- a/carr-library/packaging/hymt3-setup/resonance_hymt3_bridge.py
++++ b/carr-library/packaging/hymt3-setup/resonance_hymt3_bridge.py
+@@ -55,7 +55,24 @@
+         raise RequestError('The source text or explicit translation direction is invalid.') from error
+ 
+ 
+-class LocalServer(HTTPServer):
++def context_source_request(protocol, raw):
++    """Reject implicit/missing context; never reinterpret an old request."""
++    try:
++        value = protocol.strict_json(raw, MAX_BODY)
++        require(type(value) is dict and set(value) == {'q', 'source', 'target', 'format', 'background'},
++                'An explicit context request is required.')
++        require(all(type(value[key]) is str for key in value), 'Context fields must be strings.')
++        q, source, target, background = (value[key] for key in ('q', 'source', 'target', 'background'))
++        direction = source + '-' + target
++        require(value['format'] == 'text' and direction in ('en-uk', 'uk-en')
++                and bool(q.strip()) and len(q) <= MAX_SOURCE_CHARS, 'Invalid source or direction.')
++        protocol.context_user_prompt(q, direction, background)
++        return q, direction, background
++    except (ValueError, UnicodeError, TypeError) as error:
++        raise RequestError('The source, direction or explicit background is invalid.') from error
++
++
++class LocalServer(HTTPServer):
+     allow_reuse_address = False
+ 
+     def server_bind(self):
+@@ -383,11 +400,16 @@
+                 time.sleep(.1)
+         raise TimeoutError('The local model did not become ready.')
+ 
+-    def translate(self, source, direction, client):
+-        with self.operation(REQUEST_SECONDS, client) as deadline:
+-            template = self.request('/apply-template',
+-                                    self.protocol.template_request(source, direction), deadline)
+-            prompt = self.protocol.rendered_prompt(template, source, direction)
++    def translate(self, source, direction, client, *, background=None):
++        with self.operation(REQUEST_SECONDS, client) as deadline:
++            if background is None:
++                template = self.request('/apply-template',
++                                        self.protocol.template_request(source, direction), deadline)
++                prompt = self.protocol.rendered_prompt(template, source, direction)
++            else:
++                template = self.request('/apply-template',
++                    self.protocol.context_template_request(source, direction, background), deadline)
++                prompt = self.protocol.rendered_context_prompt(template, source, direction, background)
+             tokenized = self.request('/tokenize',
+                 {'content': prompt, 'add_special': True, 'parse_special': True, 'with_pieces': False}, deadline)
+             if (type(tokenized) is dict and set(tokenized) == {'tokens'}
+@@ -473,22 +495,29 @@
+         def do_POST(self):
+             try:
+                 self._headers()
+-                require(self.path == '/translate'
+-                        and self.headers.get('Content-Type', '').split(';', 1)[0].strip() == 'application/json',
+-                        'An explicit JSON translation request is required.')
+-                lengths = self.headers.get_all('Content-Length')
+-                require(lengths is not None and len(lengths) == 1 and lengths[0].isdecimal(),
+-                        'One complete request body is required.')
+-                count = int(lengths[0])
+-                require(0 < count <= MAX_BODY, 'The client request exceeds its byte allowance.')
+-                raw = self.rfile.read(count)
+-                require(len(raw) == count, 'The client request is incomplete.')
+-                source, direction = source_request(protocol, raw)
+-            except (ValueError, UnicodeError, OSError):
+-                self._json(400, {'error': 'The source text or explicit translation direction is invalid.'})
+-                return
+-            try:
+-                translated = self.server.native.translate(source, direction, self.connection)
++                require(self.path in ('/translate', protocol.CONTEXT_ROUTE)
++                        and self.headers.get('Content-Type', '').split(';', 1)[0].strip() == 'application/json',
++                        'An explicit JSON translation request is required.')
++                lengths = self.headers.get_all('Content-Length')
++                require(lengths is not None and len(lengths) == 1 and lengths[0].isdecimal(),
++                        'One complete request body is required.')
++                count = int(lengths[0])
++                require(0 < count <= MAX_BODY, 'The client request exceeds its byte allowance.')
++                raw = self.rfile.read(count)
++                require(len(raw) == count, 'The client request is incomplete.')
++                background = None
++                if self.path == protocol.CONTEXT_ROUTE:
++                    source, direction, background = context_source_request(protocol, raw)
++                else:
++                    source, direction = source_request(protocol, raw)
++            except (ValueError, UnicodeError, OSError):
++                self._json(400, {'error': 'The source text or explicit translation direction is invalid.'})
++                return
++            try:
++                if background is None:
++                    translated = self.server.native.translate(source, direction, self.connection)
++                else:
++                    translated = self.server.native.translate(source, direction, self.connection, background=background)
+             except RequestError:
+                 self._json(400, {'error': 'Reduce the source fragment to fit the complete model context.'})
+                 return

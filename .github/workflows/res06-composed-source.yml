@@ -1,0 +1,320 @@
+name: RES-06 composed director source qualification
+
+# Qualification only, not a release build or a model download.
+on:
+  push:
+    branches:
+      - 'res06/compose-2208-2254-098aabc'
+      - 'resonance/res06-source-qualification-*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res06-composed-source-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: ${{ matrix.os }} / exact director source
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Attest the source and prepare existing test dependencies
+        id: prepare
+        run: |
+          set -euo pipefail
+          mkdir -p res06-source-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > res06-source-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > res06-source-results/tested-tree.txt
+          if [ "$RUNNER_OS" = Windows ]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          else
+            python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          PY
+          fi
+          if [[ "$GITHUB_REF_NAME" == resonance/res06-source-qualification-library-pages-* ]]; then
+            python -m pip install --only-binary=:all: reportlab==4.4.9 charset-normalizer==3.5.3
+          fi
+          python -m pip check
+          python -m pip list --format=json > res06-source-results/dependencies.json
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import os
+          from pathlib import Path
+          import sys
+          root = Path.cwd()
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source qualification must not use an installed application.')
+          sys.path.insert(0, str(root / 'src'))
+          import carr_library
+          if not Path(carr_library.__file__).resolve().is_relative_to(root / 'src'):
+              raise SystemExit('Wrong source import.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(root / 'src'), str(root))) + '\n')
+          PY
+      - name: Require offline composed director contracts
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_res06_completion_marker.py \
+            tests/assistant/test_res06_local_path_prefix.py \
+            tests/assistant/test_res06_studio_snapshot_boundary.py \
+            tests/assistant/test_res06_submit_snapshot.py \
+            tests/assistant/test_res06_voice_result_budget.py \
+            tests/assistant/test_res06_result_budget.py \
+            tests/assistant/test_res06_workflow_batch_budget.py \
+            tests/assistant/test_typed_local_tools.py \
+            tests/assistant/test_library_search_pages.py \
+            tests/assistant/test_local_assistant.py \
+            tests/assistant/test_workflow_templates.py \
+            tests/assistant/test_canonical_backup.py \
+            tests/assistant/test_local_llm.py \
+            tests/search/test_source_pagination.py \
+            tests/test_res06_effect_handoff.py \
+            tests/test_res06_studio_result_callback.py \
+            tests/test_res06_studio_result_reopen.py \
+            tests/assistant/test_res06_local_step_schema.py \
+            tests/assistant/test_res06_proposal_review_source.py \
+            tests/assistant/test_res06_selected_script_binding.py \
+            tests/assistant/test_res06_goal_display_controls.py \
+            tests/assistant/test_res06_creative_handoff.py \
+            tests/assistant/test_res06_review_display_controls.py \
+            tests/assistant/test_res06_registered_engine_selection.py \
+            tests/assistant/test_res06_guided_editable.py \
+            tests/assistant/test_res06_audio_plan_studio_defaults.py \
+            tests/assistant/test_res06_guided_geometry.py \
+            tests/assistant/test_res06_guided_source.py \
+            tests/assistant/test_res06_direct_operation_receipt.py \
+            tests/assistant/test_res06_voice_availability.py \
+            tests/assistant/test_res06_modal_proposal_authority.py \
+            tests/assistant/test_res06_voice_review_metadata.py \
+            tests/assistant/test_res06_artifact_receipts.py \
+            tests/assistant/test_res06_cross_receipt.py \
+            tests/assistant/test_res06_checkpoint_admission.py \
+            tests/assistant/test_res06_plan_admission.py \
+            tests/assistant/test_res06_review_cancellation.py \
+            tests/assistant/test_res06_render_dispatch_cancel.py \
+            tests/assistant/test_res06_guided_admission.py \
+            tests/assistant/test_res06_saved_job_review.py \
+            tests/assistant/test_res06_audio_production_boundary.py \
+            tests/test_res06_studio_defaults.py \
+            tests/assistant/test_execution_deadline.py \
+            tests/assistant/test_resume_control_ownership.py \
+            tests/assistant/test_scheduling.py \
+            tests/assistant/test_scheduling_handlers.py \
+            tests/assistant/test_planning_handlers.py \
+            tests/audio/test_res12_cache_final_inventory.py \
+            tests/audio/test_res12_cache_native_stamps.py \
+            2>&1 | tee res06-source-results/offline.txt
+      - name: Provision reviewed native FFmpeg for synthetic qualification
+        id: ffmpeg
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Windows ]; then
+            python - <<'PY'
+          import os, pathlib, shutil, subprocess, zipfile
+          from carr_library.audio import runtime
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'res06-reviewed-ffmpeg'
+          root.mkdir()
+          archive = root / 'publisher.zip'
+          subprocess.check_call(['curl', '--fail', '--location', '--proto', '=https',
+              '--proto-redir', '=https', '--max-time', '300', '--max-filesize',
+              str(runtime.FFMPEG_ARCHIVE_BYTES), '--output', str(archive),
+              runtime.FFMPEG_ARCHIVE_URL])
+          assert archive.stat().st_size == runtime.FFMPEG_ARCHIVE_BYTES
+          assert runtime.file_sha256(archive) == runtime.FFMPEG_ARCHIVE_SHA256
+          # Exact named members only. No installation or archive-wide extraction.
+          with zipfile.ZipFile(archive) as source:
+              for name in ('ffmpeg.exe', 'ffprobe.exe', 'FFmpeg-LICENSE.txt'):
+                  member, size, digest = runtime.ARCHIVE_MEMBERS[name]
+                  info = source.getinfo(member)
+                  assert info.file_size == size
+                  target = root / name
+                  with source.open(info) as inp, target.open('xb') as out:
+                      shutil.copyfileobj(inp, out, length=1024 * 1024)
+                  assert target.stat().st_size == size
+                  assert runtime.file_sha256(target) == digest
+          archive.unlink()
+          with open(os.environ['GITHUB_PATH'], 'a', encoding='utf-8') as stream:
+              stream.write(str(root) + '\n')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('RES06_FFMPEG_ROOT=' + str(root) + '\n')
+          PY
+          else
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg=7:6.1.1-3ubuntu5
+            dpkg-query -W ffmpeg > res06-source-results/ffmpeg-package.txt
+          fi
+      - name: Require actual FFmpeg for the staged synthetic director handoff
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && steps.ffmpeg.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, os, pathlib, shutil
+          paths = {name: shutil.which(name) for name in ('ffmpeg', 'ffprobe')}
+          assert all(paths.values()), 'Required FFmpeg runtime is unavailable'
+          if os.environ.get('RUNNER_OS') == 'Windows':
+              root = pathlib.Path(os.environ['RES06_FFMPEG_ROOT']).resolve()
+              assert all(pathlib.Path(path).resolve().parent == root for path in paths.values())
+          with pathlib.Path('res06-source-results/ffmpeg-executables.sha256').open('w', encoding='utf-8') as out:
+              for name, path in paths.items():
+                  with open(path, 'rb') as binary:
+                      out.write(hashlib.file_digest(binary, 'sha256').hexdigest() + '  ' + name + '\n')
+          PY
+          ffmpeg -version > res06-source-results/ffmpeg-version.txt
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_res06_registered_profile_handoff.py \
+            tests/assistant/test_res06_staged_render.py \
+            tests/assistant/test_res06_manual_agent_pcm_parity.py \
+            2>&1 | tee res06-source-results/staged-synthetic.txt
+      - name: Preserve the complete platform-specific cache and file-read contracts
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Windows ]; then
+            python -B scripts/ci_check.py tests/audio/test_res12_cache_final_digest.py \
+              2>&1 | tee res06-source-results/cache-native.txt
+          else
+            python -B scripts/ci_check.py tests/audio/test_res12_audio_snapshot_reads.py \
+              2>&1 | tee res06-source-results/snapshot-posix.txt
+          fi
+      - name: Require the explicit numeric-loopback review and refusal fixture
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --allow-loopback \
+            tests/assistant/test_res06_durable_review_handoff.py \
+            tests/assistant/test_res06_real_loopback_review.py \
+            2>&1 | tee res06-source-results/loopback.txt
+      - name: Qualify real mixed publication and bounded continuation
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && startsWith(github.ref_name, 'resonance/res06-source-qualification-library-pages-') }}
+        timeout-minutes: 35
+        env:
+          RES11_MIXED_SEARCH_REPORT: res06-source-results/mixed-search
+        run: |
+          set -euo pipefail
+          # Windows exhausted 600s inside the real isolated import fixture
+          # (run 47865408850); Linux completed all five scenarios in 253s.
+          # Extend only this opt-in suite on Windows, not the normal runner.
+          python -B - --jobs 1 scripts/qualification/res11/test_large_mixed_search_pages.py <<'PY' 2>&1 | tee res06-source-results/mixed-search.txt
+          import os
+          import sys
+          from scripts import ci_check
+          assert sys.argv[1:] == ['--jobs', '1', 'scripts/qualification/res11/test_large_mixed_search_pages.py']
+          assert ci_check.SUITE_TIMEOUT_SECONDS == 600
+          platform = os.environ['RUNNER_OS']
+          assert platform in ('Windows', 'Linux')
+          budget, diagnostic = (1800, 1500) if platform == 'Windows' else (600, 540)
+          assert 0 < diagnostic < budget
+          ci_check.SUITE_TIMEOUT_SECONDS = budget
+          ci_check.PYTEST_CHILD = (
+              "import sys\n"
+              "_res11_old = 'faulthandler_timeout=120'\n"
+              "assert sys.argv.count(_res11_old) == 1, 'Expected one canonical diagnostic timeout'\n"
+              "_res11_index = sys.argv.index(_res11_old)\n"
+              "assert sys.argv[_res11_index - 1] == '-o' and _res11_index < sys.argv.index('--')\n"
+              f"sys.argv[_res11_index] = 'faulthandler_timeout={diagnostic}'\n"
+              "sys.argv.insert(sys.argv.index('--'), '-s')\n"
+          ) + ci_check.PYTEST_CHILD
+          print(f'Mixed qualifier: {platform}; diagnostic timeout={diagnostic}s; owned-process deadline={budget}s; strict collection and result checks retained.', flush=True)
+          raise SystemExit(ci_check.main())
+          PY
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import re
+          root = Path('res06-source-results')
+          log = (root / 'mixed-search.txt').read_text(encoding='utf-8')
+          rows = re.findall(r'^PASS: scripts/qualification/res11/test_large_mixed_search_pages[.]py: junit_passed=([0-9]+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+          assert rows == ['5'], 'All five complete mixed-source scenarios must pass.'
+          names = ('publication', 'complete-pages', 'sparse-reopen', 'cancellation', 'isolation', 'legacy-boundary')
+          receipts = {name: json.loads((root / 'mixed-search' / (name + '.json')).read_text(encoding='utf-8')) for name in names}
+          assert all(receipt['status'] == 'PASS' for receipt in receipts.values())
+          assert receipts['publication']['sources'] == 504
+          assert receipts['publication']['foreign_sources'] == 4
+          assert receipts['publication']['formats'] == dict.fromkeys(('txt', 'pdf', 'docx', 'epub'), 126)
+          assert receipts['complete-pages']['exact_editions'] == 504
+          print('PASS: 508 real imports and all five bounded continuation scenarios.')
+          PY
+      - name: Require actual native assistant controls and bilingual Studio dialogs
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && runner.os == 'Windows' }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -B -m pytest -vv -s tests/ui/probe_res06_native_assistant_handoff.py \
+            --junitxml=res06-source-results/native-assistant.xml \
+            2>&1 | tee res06-source-results/native-assistant.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suite = ET.parse('res06-source-results/native-assistant.xml').getroot()
+          cases = list(suite.iter('testcase'))
+          assert len(cases) == 8 and all(not any(c.find(x) is not None for x in ('failure', 'error', 'skipped')) for c in cases)
+          PY
+      - name: Qualify native OS-injected keyboard navigation (isolated desktop only)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && runner.os == 'Windows' && startsWith(github.ref_name, 'resonance/res06-source-qualification-keyboard-') }}
+        timeout-minutes: 8
+        env:
+          RES06_NATIVE_KEYBOARD: '1'
+        run: |
+          set -euo pipefail
+          python -B -m pytest -vv -s -k keyboard tests/ui/probe_res06_native_assistant_handoff.py \
+            --junitxml=res06-source-results/native-keyboard.xml \
+            2>&1 | tee res06-source-results/native-keyboard.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res06-source-results/native-keyboard.xml').getroot().iter('testcase'))
+          assert len(cases) == 2
+          assert all('keyboard-full-studio-' in c.attrib['name'] and not any(c.find(x) is not None for x in ('failure', 'error', 'skipped')) for c in cases)
+          PY
+      - name: Retain source receipts including failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-composed-source-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/res06-source-results/
+            carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 7

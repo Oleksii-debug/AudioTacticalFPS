@@ -1,0 +1,83 @@
+{
+  "actual_arguments": {
+    "fixture": {
+      "annotation_source": "Published AMI manual-word-derived only_words RTTM; not reannotated here",
+      "audio_license": "CC-BY-4.0",
+      "bits_per_sample": 16,
+      "crop_ms": [
+        0,
+        60000
+      ],
+      "duration_ms": 60000,
+      "original": "test_files/diar/ami_en2002d_2132.wav",
+      "original_bytes": 1920044,
+      "original_duration_ms": 60000,
+      "original_git_blob": "40397e464c4f51d8c71f8859d056ad99fb1ba6ff",
+      "original_reference_speakers": 4,
+      "pcm": "fixture/ami_en2002d_2132_full.wav",
+      "recording_id": "ami_en2002d_2132_full",
+      "reference": "fixture/ami_en2002d_2132_full.rttm",
+      "reference_bytes": 1472,
+      "reference_git_blob": "2c6230367a667712aa90e911b392d197d02872f0",
+      "reference_license": "Apache-2.0",
+      "reference_speakers": 4,
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "revision": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "sample_rate_hz": 16000
+    },
+    "inference_mode": "streaming",
+    "manifest_sha256": "d4b2e81f3ff9484070cef5fe24b7665259b9946d7724a6a16e8be780783624d2",
+    "source_commit": "78c3ab209c67707643d9fa3f5546f9c01b7e2a0d"
+  },
+  "actual_compare_result": {
+    "checks": {
+      "der_components": true,
+      "fixture_and_duration": true,
+      "mode_and_profile": true,
+      "model_identity": true,
+      "normalized_hypothesis_identity": true,
+      "pcm_identity": true,
+      "reference_identity": true,
+      "source_and_pack": true,
+      "standalone_execution": true
+    },
+    "scope": "Normalized observation parity only; not acoustic quality acceptance.",
+    "status": "PASS"
+  },
+  "candidate_head": "a3a68eb38f245eca6740d7b2aab3e4ab04cfbb91",
+  "der_component_check": true,
+  "downloaded_artifact_files": false,
+  "helper_blob": "8097b5df544405377e1c0a9be6af957f2021503f",
+  "historical_job": 145342301892,
+  "historical_run": 47419011128,
+  "historical_source": "78c3ab209c67707643d9fa3f5546f9c01b7e2a0d",
+  "input_provenance": "Complete original native and product JSON objects emitted in the decoded actual GitHub job stdout. JSON fields were not reconstructed. Timestamp prefixes removed; CRLF normalized to LF when retaining the original lines.",
+  "inputs": {
+    "logged-arguments.log": {
+      "bytes": 935,
+      "sha256": "5541e255476faebd275f67cf4ee7af75888e11d44137a1cc6ec00b86fd97327e"
+    },
+    "original-json-lines.log": {
+      "bytes": 15265,
+      "sha256": "6bdad95309e867db9649e62d541b222cdb4c9a34e3df14b04750baecc5544ecd"
+    },
+    "product-report.json": {
+      "bytes": 9297,
+      "sha256": "f370bcb57f4cf65f46060ba048d9cd7253cc5426e9b6ffa8fe6db77a6ef598b3"
+    },
+    "standalone-report.json": {
+      "bytes": 5910,
+      "sha256": "bb845622b277cbc4aa991bcb6ab3ff97b933f6bca23a2568d34f0ec3955a38d3"
+    }
+  },
+  "new_model_execution": false,
+  "new_native_job": false,
+  "preserved_quality_result": {
+    "FEO072_recall": 0,
+    "der": 0.23731471535982815,
+    "hypothesis_speakers": 3,
+    "reference_speakers": 4
+  },
+  "scope": "Compatibility of the stricter report helper with existing actual native/product evidence; no new acoustic acceptance.",
+  "status": "PASS"
+}

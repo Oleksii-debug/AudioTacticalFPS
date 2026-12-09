@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "source_commit": "b697538e1c38eabc72948c299e70a89e5bf03917",
+  "source_tree": "e132b94f0cdd63a82148495a7b598f3dc1501501",
+  "pull_request": 894,
+  "pr_api_reported_base": "7d2efc8872f3dfda54cb688110806a10ddb55610",
+  "merge_commit": "de11ce6651732ed6cea24f28270b072b2ef13faf",
+  "merge_tree": "b58decaed7afa2ac6646020cecab91d7e338fb04",
+  "merge_parents": [
+    "0ed6cd009e75582dc823b1ec5ecedabe7249d0af",
+    "b697538e1c38eabc72948c299e70a89e5bf03917"
+  ],
+  "diagnosis": "PR merge workflows include newer base tests and reader pull_request trigger, but explicitly check out the pull-request head. The b697 head does not contain those newer required suites.",
+  "source_commit_not_changed": true,
+  "workflows": {
+    "studio": {
+      "merge_workflow_sha256": "67e1ed2f2818c4bbc590a7d467674f4f9fe73c7cdd41550b1d304f5b2a4e484d",
+      "definition_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/de11ce6651732ed6cea24f28270b072b2ef13faf/.github/workflows/res04-studio-source.yml",
+      "trigger": [
+        "name: RES-04 integrated Studio source qualification",
+        "",
+        "on:",
+        "  pull_request:",
+        "    branches:",
+        "      - resonance/res15-topic-projection-36f7022",
+        "    paths:",
+        "      - carr-library/src/**",
+        "      - carr-library/tests/**",
+        "      - carr-library/scripts/windows_audio_effects_smoke.py",
+        "      - .github/workflows/res04-studio-source.yml",
+        "  workflow_dispatch:",
+        ""
+      ],
+      "checkout_ref_lines": [
+        "ref: ${{ github.event.pull_request.head.sha || github.sha }}"
+      ]
+    },
+    "reader": {
+      "merge_workflow_sha256": "ef4aef3efe4c98863311bdd26f37faff216f79775bbfba34fa8f039e0ddc74dd",
+      "definition_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/de11ce6651732ed6cea24f28270b072b2ef13faf/.github/workflows/res02-source-reading.yml",
+      "trigger": [
+        "name: RES-02 source-only Windows reading qualification",
+        "",
+        "# This diagnostic branch gate never builds or installs the application.",
+        "on:",
+        "  push:",
+        "    branches:",
+        "      - 'resonance/res02-source-*'",
+        "  pull_request:",
+        "    branches:",
+        "      - resonance/res15-topic-projection-36f7022",
+        "    paths:",
+        "      - carr-library/src/**",
+        "      - carr-library/tests/**",
+        "      - carr-library/scripts/windows_*reading*.py",
+        "      - carr-library/scripts/windows_reader_appearance_smoke.py",
+        "      - carr-library/scripts/windows_speech_preparation_smoke.py",
+        "      - .github/workflows/res02-source-reading.yml",
+        "  workflow_dispatch:",
+        ""
+      ],
+      "checkout_ref_lines": [
+        "ref: ${{ github.event.pull_request.head.sha || github.sha }}"
+      ]
+    }
+  }
+}

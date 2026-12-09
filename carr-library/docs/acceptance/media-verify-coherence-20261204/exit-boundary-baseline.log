@@ -1,0 +1,294 @@
+...........FFFFFF..................FF....                                [100%]
+=================================== FAILURES ===================================
+___ test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-input] ___
+
+completed = (<carr_library.audio.media_conversion.MediaConversionService object at 0x7ff53348a7b0>, PosixPath('/tmp/pytest-of-agen...rify_rechecks_files_aft0/library/media-conversion-jobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/results/000001/receipt.json')})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff53348b800>
+target = 'input', phase = 'lock-exit'
+
+    @pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
+    @pytest.mark.parametrize('phase', ['lock-exit', 'final-observer'])
+    def test_verify_rechecks_files_after_releasing_its_job_lock(completed, monkeypatch, target, phase):
+        service, job, _, _, paths = completed
+        native_lock = conversion.project_lock
+        released, changed = [], []
+    
+        def mutate():
+            path = paths[target]
+            original = path.read_bytes()
+            path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+            changed.append(path)
+    
+        @contextmanager
+        def observed_lock(*args, **kwargs):
+            with native_lock(*args, **kwargs):
+                yield
+            released.append(True)
+            if phase == 'lock-exit':
+                mutate()
+    
+        def cancelled():
+            if released and phase == 'final-observer' and not changed:
+                mutate()
+            return False
+    
+        monkeypatch.setattr(conversion, 'project_lock', observed_lock)
+>       with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (<class 'ValueError'>, <class 'RuntimeError'>)
+
+tests/audio/test_media_verification_coherence.py:129: Failed
+__ test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-output] ___
+
+completed = (<carr_library.audio.media_conversion.MediaConversionService object at 0x7ff5334c1eb0>, PosixPath('/tmp/pytest-of-agen...rify_rechecks_files_aft1/library/media-conversion-jobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/results/000001/receipt.json')})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff5334c1340>
+target = 'output', phase = 'lock-exit'
+
+    @pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
+    @pytest.mark.parametrize('phase', ['lock-exit', 'final-observer'])
+    def test_verify_rechecks_files_after_releasing_its_job_lock(completed, monkeypatch, target, phase):
+        service, job, _, _, paths = completed
+        native_lock = conversion.project_lock
+        released, changed = [], []
+    
+        def mutate():
+            path = paths[target]
+            original = path.read_bytes()
+            path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+            changed.append(path)
+    
+        @contextmanager
+        def observed_lock(*args, **kwargs):
+            with native_lock(*args, **kwargs):
+                yield
+            released.append(True)
+            if phase == 'lock-exit':
+                mutate()
+    
+        def cancelled():
+            if released and phase == 'final-observer' and not changed:
+                mutate()
+            return False
+    
+        monkeypatch.setattr(conversion, 'project_lock', observed_lock)
+>       with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (<class 'ValueError'>, <class 'RuntimeError'>)
+
+tests/audio/test_media_verification_coherence.py:129: Failed
+__ test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-receipt] __
+
+completed = (<carr_library.audio.media_conversion.MediaConversionService object at 0x7ff5334c33e0>, PosixPath('/tmp/pytest-of-agen...rify_rechecks_files_aft2/library/media-conversion-jobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/results/000001/receipt.json')})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff5334c23c0>
+target = 'receipt', phase = 'lock-exit'
+
+    @pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
+    @pytest.mark.parametrize('phase', ['lock-exit', 'final-observer'])
+    def test_verify_rechecks_files_after_releasing_its_job_lock(completed, monkeypatch, target, phase):
+        service, job, _, _, paths = completed
+        native_lock = conversion.project_lock
+        released, changed = [], []
+    
+        def mutate():
+            path = paths[target]
+            original = path.read_bytes()
+            path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+            changed.append(path)
+    
+        @contextmanager
+        def observed_lock(*args, **kwargs):
+            with native_lock(*args, **kwargs):
+                yield
+            released.append(True)
+            if phase == 'lock-exit':
+                mutate()
+    
+        def cancelled():
+            if released and phase == 'final-observer' and not changed:
+                mutate()
+            return False
+    
+        monkeypatch.setattr(conversion, 'project_lock', observed_lock)
+>       with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (<class 'ValueError'>, <class 'RuntimeError'>)
+
+tests/audio/test_media_verification_coherence.py:129: Failed
+_ test_verify_rechecks_files_after_releasing_its_job_lock[final-observer-input] _
+
+completed = (<carr_library.audio.media_conversion.MediaConversionService object at 0x7ff5334c21b0>, PosixPath('/tmp/pytest-of-agen...rify_rechecks_files_aft3/library/media-conversion-jobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/results/000001/receipt.json')})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff5334c3050>
+target = 'input', phase = 'final-observer'
+
+    @pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
+    @pytest.mark.parametrize('phase', ['lock-exit', 'final-observer'])
+    def test_verify_rechecks_files_after_releasing_its_job_lock(completed, monkeypatch, target, phase):
+        service, job, _, _, paths = completed
+        native_lock = conversion.project_lock
+        released, changed = [], []
+    
+        def mutate():
+            path = paths[target]
+            original = path.read_bytes()
+            path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+            changed.append(path)
+    
+        @contextmanager
+        def observed_lock(*args, **kwargs):
+            with native_lock(*args, **kwargs):
+                yield
+            released.append(True)
+            if phase == 'lock-exit':
+                mutate()
+    
+        def cancelled():
+            if released and phase == 'final-observer' and not changed:
+                mutate()
+            return False
+    
+        monkeypatch.setattr(conversion, 'project_lock', observed_lock)
+>       with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (<class 'ValueError'>, <class 'RuntimeError'>)
+
+tests/audio/test_media_verification_coherence.py:129: Failed
+_ test_verify_rechecks_files_after_releasing_its_job_lock[final-observer-output] _
+
+completed = (<carr_library.audio.media_conversion.MediaConversionService object at 0x7ff5334c2db0>, PosixPath('/tmp/pytest-of-agen...rify_rechecks_files_aft4/library/media-conversion-jobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/results/000001/receipt.json')})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff5334c3cb0>
+target = 'output', phase = 'final-observer'
+
+    @pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
+    @pytest.mark.parametrize('phase', ['lock-exit', 'final-observer'])
+    def test_verify_rechecks_files_after_releasing_its_job_lock(completed, monkeypatch, target, phase):
+        service, job, _, _, paths = completed
+        native_lock = conversion.project_lock
+        released, changed = [], []
+    
+        def mutate():
+            path = paths[target]
+            original = path.read_bytes()
+            path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+            changed.append(path)
+    
+        @contextmanager
+        def observed_lock(*args, **kwargs):
+            with native_lock(*args, **kwargs):
+                yield
+            released.append(True)
+            if phase == 'lock-exit':
+                mutate()
+    
+        def cancelled():
+            if released and phase == 'final-observer' and not changed:
+                mutate()
+            return False
+    
+        monkeypatch.setattr(conversion, 'project_lock', observed_lock)
+>       with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (<class 'ValueError'>, <class 'RuntimeError'>)
+
+tests/audio/test_media_verification_coherence.py:129: Failed
+_ test_verify_rechecks_files_after_releasing_its_job_lock[final-observer-receipt] _
+
+completed = (<carr_library.audio.media_conversion.MediaConversionService object at 0x7ff5334c0b30>, PosixPath('/tmp/pytest-of-agen...rify_rechecks_files_aft5/library/media-conversion-jobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/results/000001/receipt.json')})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff5334c2a80>
+target = 'receipt', phase = 'final-observer'
+
+    @pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
+    @pytest.mark.parametrize('phase', ['lock-exit', 'final-observer'])
+    def test_verify_rechecks_files_after_releasing_its_job_lock(completed, monkeypatch, target, phase):
+        service, job, _, _, paths = completed
+        native_lock = conversion.project_lock
+        released, changed = [], []
+    
+        def mutate():
+            path = paths[target]
+            original = path.read_bytes()
+            path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+            changed.append(path)
+    
+        @contextmanager
+        def observed_lock(*args, **kwargs):
+            with native_lock(*args, **kwargs):
+                yield
+            released.append(True)
+            if phase == 'lock-exit':
+                mutate()
+    
+        def cancelled():
+            if released and phase == 'final-observer' and not changed:
+                mutate()
+            return False
+    
+        monkeypatch.setattr(conversion, 'project_lock', observed_lock)
+>       with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (<class 'ValueError'>, <class 'RuntimeError'>)
+
+tests/audio/test_media_verification_coherence.py:129: Failed
+______________________ test_verify_late_cancel[inventory] ______________________
+
+setup = (<carr_library.audio.media_conversion.MediaConversionService object at 0x7ff5334b6ab0>, {'lock': 0, 'reads': 1, 'stale': False, 'stop': True}, <function setup.<locals>.<lambda> at 0x7ff533528360>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff5334c2390>
+phase = 'inventory'
+
+    @pytest.mark.parametrize('phase', ['enter', 'inventory', 'exit'])
+    def test_verify_late_cancel(setup, monkeypatch, phase):
+        s, state, stop = setup
+        @contextmanager
+        def lock(path):
+            if phase == 'enter':
+                state['stop'] = True
+            yield
+            if phase == 'exit':
+                state['stop'] = True
+        def inventory(*a, **k):
+            if phase == 'inventory':
+                state['stop'] = True
+            return ({'index': 0, 'output': {'path': 'a.wav'}},)
+        monkeypatch.setattr(m, 'project_lock', lock)
+        monkeypatch.setattr(m, 'verified_results', inventory)
+>       with pytest.raises(InterruptedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'InterruptedError'>
+
+tests/test_res08_read_cancellation.py:126: Failed
+________________________ test_verify_late_cancel[exit] _________________________
+
+setup = (<carr_library.audio.media_conversion.MediaConversionService object at 0x7ff5334b6a80>, {'lock': 0, 'reads': 1, 'stale': False, 'stop': True}, <function setup.<locals>.<lambda> at 0x7ff533528cc0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff5334b5e80>
+phase = 'exit'
+
+    @pytest.mark.parametrize('phase', ['enter', 'inventory', 'exit'])
+    def test_verify_late_cancel(setup, monkeypatch, phase):
+        s, state, stop = setup
+        @contextmanager
+        def lock(path):
+            if phase == 'enter':
+                state['stop'] = True
+            yield
+            if phase == 'exit':
+                state['stop'] = True
+        def inventory(*a, **k):
+            if phase == 'inventory':
+                state['stop'] = True
+            return ({'index': 0, 'output': {'path': 'a.wav'}},)
+        monkeypatch.setattr(m, 'project_lock', lock)
+        monkeypatch.setattr(m, 'verified_results', inventory)
+>       with pytest.raises(InterruptedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'InterruptedError'>
+
+tests/test_res08_read_cancellation.py:126: Failed
+=========================== short test summary info ============================
+FAILED tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-input]
+FAILED tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-output]
+FAILED tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-receipt]
+FAILED tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[final-observer-input]
+FAILED tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[final-observer-output]
+FAILED tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[final-observer-receipt]
+FAILED tests/test_res08_read_cancellation.py::test_verify_late_cancel[inventory]
+FAILED tests/test_res08_read_cancellation.py::test_verify_late_cancel[exit]
+8 failed, 33 passed in 0.69s

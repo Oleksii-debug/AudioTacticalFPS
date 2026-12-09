@@ -1,0 +1,197 @@
+{
+  "scope": "Book production acknowledged exports survive later failure without reporting invocation success",
+  "state": "AUTHOR_DONE_PEER_ACCEPTED_SOURCE_FROZEN",
+  "candidate_branch_requested": "resonance/res03-reconcile-book-lock-20261204",
+  "working_tree": "/workspace/scratch/72bb2e44fd80/book-review",
+  "local_base": "4a5975d260822cd61f4b4c7bf8acd5c6a68ec698",
+  "handoff_preimage_anchor": "5b0edf6c2469290cb2e286f8f5bc43ee2e1fbd6c",
+  "candidate_files": [
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "preimage_blob": "06792bab77958ae32ac1363d72900c25d0a8e374",
+      "candidate_blob": "71170d5d1f5926e2a4366e29c99b08d8f65a93ae",
+      "candidate_sha256": "e6b8c68058d03ecd1e9ac226ae1f8c6ac213da9162a5bd9d2081924791d1c97e"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_batch.py",
+      "preimage_blob": "0ac8e41af38559fd895001afb69aa858cb80ee0b",
+      "candidate_blob": "4b260cb7257a1c011215c83ca0102acdcfcc71ca",
+      "candidate_sha256": "c03afe86187ae5997fd4c8b5871cbc02924386d0c015104332edb4da41526035"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_cli.py",
+      "preimage_blob": "e2beaa12f9c069b2add6cbc85701de59f00167a5",
+      "candidate_blob": "699b6f415c3e28fb25db89fbfcf5588504a4bfce",
+      "candidate_sha256": "3ab7dcce9643f45e20f27d97c8fcd451724e29424cab45284b8bb70e8efffdc1"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+      "preimage_blob": "7b68b7d96fca8e9b2bbfa6d64b39b4cffc65198a",
+      "candidate_blob": "dccae679c5ebbfa6e59cdfd8c89ac29585f42163",
+      "candidate_sha256": "b8f685ee88cdd23f52de398a9eda014f745862110e412ac1476a72ffd9c173b4"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_book_error_receipts.py",
+      "preimage_blob": null,
+      "candidate_blob": "f1296ffb2507f5acadbe84c656e13b6b2f8fe67a",
+      "candidate_sha256": "32fcbafee386e66d96f68faba7b1efcab18e092396c99f515cefa9a4fb8ad24a"
+    },
+    {
+      "path": "carr-library/tests/audio/test_book_cli.py",
+      "preimage_blob": "4385a1357f6949958daa30e6dc03af41cc327862",
+      "candidate_blob": "8e0c787fc9975a7b5132ce1443ab35a83af83b01",
+      "candidate_sha256": "106761ea6eed553623b2adbeb0e809a31376ad75c7af0561d777fe6335e7f9cf"
+    },
+    {
+      "path": "carr-library/tests/ui/test_book_batch_dialog.py",
+      "preimage_blob": "9791f482a577760d3d368a7209c75357a4451403",
+      "candidate_blob": "bdbf6c0b4464ce316afc6633acfbd1016ae094a7",
+      "candidate_sha256": "a2357fe8faa160c7e49a70691cbb3820c3d9dcadb171e3bb641f1e5dbcf85ecd"
+    }
+  ],
+  "production_scope": [
+    "BookAudioService.run",
+    "BookBatchService.run",
+    "book_cli stderr failure JSON",
+    "BookBatchDialog failed settlement report"
+  ],
+  "unchanged_contracts": [
+    "Same original exception and control-signal identity propagates",
+    "No normal success/paused return for acknowledged cleanup failure",
+    "Batch does not advance after failed book",
+    "Only returned export_part receipts acknowledged",
+    "BookExportPublished remains published_durability_unconfirmed; current unconfirmed target excluded",
+    "Retained completion stays offline without new synthesis or engine discovery"
+  ],
+  "regression_baseline": {
+    "xml": "/workspace/scratch/72bb2e44fd80/book-lock-baseline-red.xml",
+    "tests": 1,
+    "failures": 1,
+    "reason": "Real successful export followed by native lock cleanup error had no acknowledgement",
+    "candidate_same_scenario_xml": "/workspace/scratch/72bb2e44fd80/book-lock-candidate-green.xml",
+    "candidate_tests": 1,
+    "candidate_failures": 0,
+    "counting": "Overlaps final native fresh OSError case; do not add to 151"
+  },
+  "verification": {
+    "command": "env PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=src:. CARR_FFMPEG=/usr/bin/ffmpeg /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python -B -m pytest -q -p no:cacheprovider tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py --junitxml=/workspace/scratch/72bb2e44fd80/book-error-acceptance-final.xml",
+    "cwd": "/workspace/scratch/72bb2e44fd80/book-review/carr-library",
+    "exit_code": 0,
+    "tests": 151,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "duration_seconds": 94.697,
+    "modules": {
+      "tests.audio.test_res03_book_error_receipts": 19,
+      "tests.audio.test_book_cli": 13,
+      "tests.ui.test_book_batch_dialog": 10,
+      "tests.audio.test_res03_batch_run": 35,
+      "tests.audio.test_res03_batch_stop": 35,
+      "tests.audio.test_book_batch": 11,
+      "tests.audio.test_res03_book_admission": 28
+    },
+    "xml": "/workspace/scratch/72bb2e44fd80/book-error-acceptance-final.xml",
+    "xml_sha256": "7138633987726d1e457917b2a665c19346e079ed8cc582edc9dbe564ee66077d",
+    "python": "Python 3.12.16",
+    "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "patch": {
+    "path": "/workspace/scratch/72bb2e44fd80/book-error-receipts.patch",
+    "sha256": "3bcc41b96c9b2ecf8f392f73cfac5ea54fec51de976bfc2a1ba9bed7b71777b7"
+  },
+  "limits": [
+    "Author verification is native Linux with real FFmpeg, not Windows/install/NVDA acceptance",
+    "Root owns exact handoff integration recheck and Windows workflow selectors",
+    "No GitHub writes or workflow edits by author agent",
+    "No broad product/release completion claim"
+  ],
+  "independent_review": {
+    "verdict": "ACCEPT",
+    "reviewer": "/root/publication_gate",
+    "finding": "Stale previous receipt on batch stopping callback was reproduced and corrected; partial now comes only from the current books.run call",
+    "baseline_xml": "/workspace/scratch/72bb2e44fd80/book-batch-receipt-boundary-probe.xml",
+    "baseline_tests": 1,
+    "baseline_failures": 1,
+    "candidate_xml": "/workspace/scratch/72bb2e44fd80/book-batch-receipt-boundary-green.xml",
+    "candidate_tests": 1,
+    "candidate_failures": 0,
+    "candidate_xml_sha256": "242e9a92a46e1a912493c0876852ab817f42fe0b00fdac08f8000ee5fcf3a6b4",
+    "counting": "Overlaps final reused-error batch-loop case; do not add to 151"
+  },
+  "composed_verification": {
+    "base_commit": "58d43359316ffeaef3e0cd4aa35cfbae18a4e89a",
+    "base_tree": "ead7727547cd236d8ec484761489777336b004c3",
+    "cwd": "/workspace/scratch/72bb2e44fd80/book-integration/carr-library",
+    "command": "env PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:. /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python -B -m pytest -q -p no:cacheprovider tests/audio/test_res03_book_error_receipts.py --junitxml=/workspace/scratch/72bb2e44fd80/book-final-composed.xml",
+    "tests": 19,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "duration_seconds": 32.8,
+    "exit_code": 0,
+    "counting": "The19 actual native receipt cases overlap the151 source acceptance; do not add them.",
+    "xml_sha256": "620d137be54b4c6dbdd4735bdde93e3996fe30b949d6ec26dd9f9239cd7f8c18",
+    "log_sha256": "89e6b6aa1b7d31b3cd8cf8f0962d7925adc0a7ca128ad81bf8043a7f207646b5"
+  },
+  "workflow_review": {
+    "verdict": "ACCEPT",
+    "reviewer": "/root/publication_gate",
+    "scope": "Additive existing source, real FFmpeg receiver, installed and portable selectors; original151-case lower bound, zero adverse results, native render-stop module and artifact path retained.",
+    "files": [
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "blob": "ab205824c6d9ccb329e0b365e2d41f588d698308",
+        "sha256": "1c96f4c7399e1ebca30a6ab3dc7c594d4e41451be6077a6527d61b5d7bdbfcd1"
+      },
+      {
+        "path": ".github/workflows/res03-source-audio.yml",
+        "blob": "b57943addec33a4758c974887c1c05b327a557cc",
+        "sha256": "474e39e283f3f33e2f42af5eb50ddefe58045e5a4159f4859971dbf394355ca1"
+      },
+      {
+        "path": ".github/workflows/res15-final-regressions-source.yml",
+        "blob": "2818c93429d3200073e2d0d436795ebda4654f83",
+        "sha256": "e5e21934d1813fb833acc4ebe49b73e7812a975b8e33fe28221d13c7c13a6889"
+      }
+    ]
+  },
+  "retained_artifacts": [
+    {
+      "path": "book-error-acceptance-final.xml",
+      "sha256": "7138633987726d1e457917b2a665c19346e079ed8cc582edc9dbe564ee66077d"
+    },
+    {
+      "path": "book-final-composed.xml",
+      "sha256": "620d137be54b4c6dbdd4735bdde93e3996fe30b949d6ec26dd9f9239cd7f8c18"
+    },
+    {
+      "path": "book-final-composed.log",
+      "sha256": "89e6b6aa1b7d31b3cd8cf8f0962d7925adc0a7ca128ad81bf8043a7f207646b5"
+    },
+    {
+      "path": "book-lock-baseline-red.xml",
+      "sha256": "a43d33bf4ecbcbd7aadae628eeeebc2e6d5e6abf9b8af9b348bf5df84d04f89c"
+    },
+    {
+      "path": "book-lock-candidate-green.xml",
+      "sha256": "b63f93db99e45adf7acb0a01dc2d4d359a2219b63e76b272cacaea7a4b86d175"
+    },
+    {
+      "path": "book-batch-receipt-boundary-probe.xml",
+      "sha256": "e3d32d7a122f09988097e7f72ef39116a0472263fcd119b6af79bf35e8837553"
+    },
+    {
+      "path": "book-batch-receipt-boundary-green.xml",
+      "sha256": "242e9a92a46e1a912493c0876852ab817f42fe0b00fdac08f8000ee5fcf3a6b4"
+    },
+    {
+      "path": "book_lock_receipt_regression.py",
+      "sha256": "79699c14b80d33e00b58ebb726d3ff6c9efc80ca2e4916c9264be066e6325588"
+    },
+    {
+      "path": "book_batch_receipt_boundary_probe.py",
+      "sha256": "1c2eb73b8b90dc2b4a9249da046cd0f82b2dcb996a0bfe625b19dbed8a2ae81b"
+    }
+  ]
+}

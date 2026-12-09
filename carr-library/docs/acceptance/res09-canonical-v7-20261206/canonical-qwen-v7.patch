@@ -1,0 +1,234 @@
+diff --git a/carr-library/src/carr_library/assistant/translation_state.py b/carr-library/src/carr_library/assistant/translation_state.py
+--- a/carr-library/src/carr_library/assistant/translation_state.py
++++ b/carr-library/src/carr_library/assistant/translation_state.py
+@@ -38,9 +38,9 @@
+ LOCAL_SCHEMA = 'carr-translation-job/4'
+ QWEN_LEGACY_SCHEMA = 'carr-translation-job/5'
+ HYMT_SCHEMA = 'carr-translation-job/6'
+-# Published writers assigned both /6 and /7 to different providers. Preserve
+-# their exact checkpoint formats through the bound provider/model. Both saved
+-# Qwen versions keep identifier-only boundaries; new URL-aware jobs use /8.
++# Published writers assigned both /6 and /7 to different providers. Preserve
++# their exact checkpoint formats through the bound provider/model. Qwen /6
++# is identifier-only; /7 resolves its exact approved partition; /8 is URL-aware.
+ QWEN_SHARED_SCHEMA = 'carr-translation-job/6'
+ QWEN_IDENTIFIER_SCHEMA = QWEN_SHARED_SCHEMA
+ QWEN_IDENTIFIER_SCHEMAS = (QWEN_IDENTIFIER_SCHEMA, 'carr-translation-job/7')
+@@ -212,22 +212,60 @@
+             and profile.get('model') == HYMT_MODEL)
+ 
+ 
+-def job_splitter(value):
+-    # The persisted version owns request boundaries. A historical schema4 Hy
+-    # label must never reinterpret approvals, accepted receipts or exports.
+-    profile = value.get('profile')
+-    provider = profile.get('provider') if type(profile) is dict else None
+-    if value.get('schema') in HYMT_SCHEMAS and provider != QWEN_TRANSLATION_PROVIDER:
+-        if provider != LOCAL_TRANSLATION_PROVIDER or profile.get('model') != HYMT_MODEL:
+-            raise ValueError('The selected Hy checkpoint must bind its exact local model.')
+-        return _hymt_split_text
+-    # Do not pass a historical local model to profile_splitter: a /4 Hy job
+-    # retains the original generic partition alongside the later Hy policies.
+-    return profile_splitter(provider, schema=value.get('schema'))
+-
+-
+-
+-
++def job_splitter(value):
++    # The persisted version owns request boundaries. A historical schema4 Hy
++    # label must never reinterpret approvals, accepted receipts or exports.
++    profile = value.get('profile')
++    provider = profile.get('provider') if type(profile) is dict else None
++    if provider == QWEN_TRANSLATION_PROVIDER and value.get('schema') == 'carr-translation-job/7':
++        return _shared_qwen_splitter(value)
++    if value.get('schema') in HYMT_SCHEMAS and provider != QWEN_TRANSLATION_PROVIDER:
++        if provider != LOCAL_TRANSLATION_PROVIDER or profile.get('model') != HYMT_MODEL:
++            raise ValueError('The selected Hy checkpoint must bind its exact local model.')
++        return _hymt_split_text
++    # Do not pass a historical local model to profile_splitter: a /4 Hy job
++    # retains the original generic partition alongside the later Hy policies.
++    return profile_splitter(provider, schema=value.get('schema'))
++
++
++def _shared_qwen_splitter(value):
++    # The canonical /7 writer used identifier-only boundaries, while the
++    # handoff /7 writer used URL-aware boundaries. The version and provider
++    # alone cannot tell them apart. Only the exact saved approval can.
++    from .translation_qwen import identifier_split_text, split_text as qwen_split_text
++    from .translation_structure import parts_and_mask
++    profile = ProviderProfile.from_dict(value['profile'])
++    approval = approval_from_dict(value['approval'])
++    if (approval.job_id != value['id'] or approval.profile_fingerprint != profile.fingerprint
++            or approval.mode != 'LOCAL_ONLY' or approval.allow_loopback is not True
++            or approval.budget_micros != 0):
++        raise ValueError('Historical Qwen checkpoint approval identity changed.')
++    matches = []
++    for splitter in (identifier_split_text, qwen_split_text):
++        try:
++            parts, mask = parts_and_mask(value['source_text'], value.get('structure'),
++                                         splitter=splitter)
++            fingerprints = tuple(translation_request(
++                profile, part, value['source_language'], value['target_language'],
++                glossary='').fingerprint(profile) for part, remote in zip(parts, mask) if remote)
++            reservations = allocations(parts, 0, mask=mask)
++        except ValueError:
++            continue
++        if (fingerprints != approval.request_hashes or len(fingerprints) != approval.max_calls
++                or reservations != value['allocations']):
++            continue
++        receipts = value['receipts']
++        if (type(receipts) is not list or len(receipts) > len(parts)
++                or any(type(row) is not dict or row.get('source_sha256') != text_hash(part)
++                       for row, part in zip(receipts, parts))):
++            continue
++        matches.append((splitter, parts, mask))
++    if not matches or any(row[1:] != matches[0][1:] for row in matches):
++        raise ValueError('Historical Qwen checkpoint has no unique approved boundary inventory.')
++    # Equivalent policies are safe only when *all* parts and masks agree.
++    return matches[-1][0]
++
++
+ def _hash(value):
+     if not isinstance(value, str) or not _HEX.fullmatch(value):
+         raise ValueError('Invalid translation content hash.')
+diff --git a/carr-library/tests/loopback/test_translation_schema_convergence.py b/carr-library/tests/loopback/test_translation_schema_convergence.py
+--- a/carr-library/tests/loopback/test_translation_schema_convergence.py
++++ b/carr-library/tests/loopback/test_translation_schema_convergence.py
+@@ -23,7 +23,11 @@
+ # Keep the historical oracle independent of either production splitter.
+ QWEN_SOURCE = '.' * 1525 + 'QX-17' + '.' * 100
+ QWEN_OLD_PARTS = (QWEN_SOURCE[:1527], QWEN_SOURCE[1527:])
+-QWEN_NEW_PARTS = (QWEN_SOURCE[:1525], QWEN_SOURCE[1525:])
++QWEN_NEW_PARTS = (QWEN_SOURCE[:1525], QWEN_SOURCE[1525:])
++# Independent oracle for the colliding /7 URL policies, same pinned budget.
++QWEN_URL_SOURCE = '!' * 1522 + 'https://example.test/path?item=QX-17#frag end'
++QWEN_URL_ID_PARTS = (QWEN_URL_SOURCE[:1527], QWEN_URL_SOURCE[1527:])
++QWEN_URL_WHOLE_PARTS = (QWEN_URL_SOURCE[:1522], QWEN_URL_SOURCE[1522:])
+ 
+ 
+ def historical_job(local, original, schema, parts, *, source='en', target='uk'):
+@@ -87,53 +91,77 @@
+     verify_backup(rebackup, create_backup(LibraryApp(restored_root), rebackup))
+ 
+ 
+-@pytest.mark.parametrize('schema,parts', [
+-    ('carr-translation-job/5', QWEN_OLD_PARTS),
+-    ('carr-translation-job/6', QWEN_NEW_PARTS),
+-    ('carr-translation-job/7', QWEN_NEW_PARTS),
+-], ids=['qwen-original-v5', 'qwen-shared-v6', 'qwen-shared-v7'])
+-@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+-def test_historical_qwen_partition_survives_resume_export_and_backup(
+-        qwen_local, tmp_path, schema, parts, source, target):
+-    local = qwen_local
+-    identity = historical_job(local, QWEN_SOURCE, schema, parts, source=source, target=target)
+-    before = local.service.jobs.path(identity).read_bytes()
+-    initial = local.service.jobs.load(identity)
+-    assert local.service.jobs.path(identity).read_bytes() == before
+-    assert initial['schema'] == schema and job_parts(initial) == (parts, (True, True))
+-    assert not qwen_posts(local)
+-    stopped = Event()
+-    assert local.service.resume(identity, cancelled=stopped.is_set,
+-        progress=lambda *args: stopped.set() if qwen_posts(local) else None)['status'] == 'paused'
+-    paused = local.service.jobs.load(identity)
+-    accepted = deepcopy(paused['receipts'])
+-    assert len(accepted) == 1 and qwen_posts(local) == list(parts[:1])
+-    paused_bytes = local.service.jobs.path(identity).read_bytes()
+-    reopened = TranslationService(local.app.root)
+-    assert reopened.jobs.load(identity) == paused
+-    assert reopened.jobs.path(identity).read_bytes() == paused_bytes
+-    assert reopened.resume(identity)['status'] == 'complete'
+-    complete = reopened.jobs.load(identity)
+-    assert complete['schema'] == schema
+-    assert complete['profile'] == initial['profile']
+-    assert complete['approval'] == initial['approval']
+-    assert complete['structure'] == initial['structure']
+-    assert complete['receipts'][:len(accepted)] == accepted
+-    assert [row['operation_id'] for row in complete['receipts']] == [identity + '_0', identity + '_1']
+-    assert qwen_posts(local) == list(parts)
+-    completed_bytes = reopened.jobs.path(identity).read_bytes()
+-    assert reopened.resume(identity)['status'] == 'complete'
+-    assert reopened.jobs.path(identity).read_bytes() == completed_bytes
+-    assert qwen_posts(local) == list(parts)
+-    output = tmp_path / 'historical-export'
+-    reopened.export(identity, output)
+-    assert (output / 'original.txt').read_bytes() == QWEN_SOURCE.encode()
+-    assert (output / 'translated.txt').read_bytes() == QWEN_SOURCE.encode()
+-    queued = historical_job(local, QWEN_SOURCE, schema, parts, source=source, target=target)
+-    restore_without_authority(local, identity, queued, tmp_path)
+-    assert qwen_posts(local) == list(parts)
+-
+-
++@pytest.mark.parametrize('schema,original,parts', [
++    ('carr-translation-job/5', QWEN_SOURCE, QWEN_OLD_PARTS),
++    ('carr-translation-job/6', QWEN_SOURCE, QWEN_NEW_PARTS),
++    ('carr-translation-job/7', QWEN_SOURCE, QWEN_NEW_PARTS),
++    ('carr-translation-job/6', QWEN_URL_SOURCE, QWEN_URL_ID_PARTS),
++    ('carr-translation-job/7', QWEN_URL_SOURCE, QWEN_URL_ID_PARTS),
++    ('carr-translation-job/7', QWEN_URL_SOURCE, QWEN_URL_WHOLE_PARTS),
++], ids=['qwen-original-v5', 'qwen-shared-v6', 'qwen-shared-v7',
++        'qwen-v6-url-id', 'qwen-v7-url-id', 'qwen-v7-url-aware'])
++@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
++def test_historical_qwen_partition_survives_resume_export_and_backup(
++        qwen_local, tmp_path, schema, original, parts, source, target):
++    local = qwen_local
++    identity = historical_job(local, original, schema, parts, source=source, target=target)
++    before = local.service.jobs.path(identity).read_bytes()
++    initial = local.service.jobs.load(identity)
++    assert local.service.jobs.path(identity).read_bytes() == before
++    assert initial['schema'] == schema and job_parts(initial) == (parts, (True, True))
++    assert not qwen_posts(local)
++    stopped = Event()
++    assert local.service.resume(identity, cancelled=stopped.is_set,
++        progress=lambda *args: stopped.set() if qwen_posts(local) else None)['status'] == 'paused'
++    paused = local.service.jobs.load(identity)
++    accepted = deepcopy(paused['receipts'])
++    assert len(accepted) == 1 and qwen_posts(local) == list(parts[:1])
++    paused_bytes = local.service.jobs.path(identity).read_bytes()
++    reopened = TranslationService(local.app.root)
++    assert reopened.jobs.load(identity) == paused
++    assert reopened.jobs.path(identity).read_bytes() == paused_bytes
++    assert reopened.resume(identity)['status'] == 'complete'
++    complete = reopened.jobs.load(identity)
++    assert complete['schema'] == schema
++    assert complete['profile'] == initial['profile']
++    assert complete['approval'] == initial['approval']
++    assert complete['structure'] == initial['structure']
++    assert complete['receipts'][:len(accepted)] == accepted
++    assert [row['operation_id'] for row in complete['receipts']] == [identity + '_0', identity + '_1']
++    assert qwen_posts(local) == list(parts)
++    completed_bytes = reopened.jobs.path(identity).read_bytes()
++    assert reopened.resume(identity)['status'] == 'complete'
++    assert reopened.jobs.path(identity).read_bytes() == completed_bytes
++    assert qwen_posts(local) == list(parts)
++    output = tmp_path / 'historical-export'
++    reopened.export(identity, output)
++    assert (output / 'original.txt').read_bytes() == original.encode()
++    assert (output / 'translated.txt').read_bytes() == original.encode()
++    queued = historical_job(local, original, schema, parts, source=source, target=target)
++    restore_without_authority(local, identity, queued, tmp_path)
++    assert qwen_posts(local) == list(parts)
++
++
++@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
++@pytest.mark.parametrize('damage', ['v6-label', 'approval-hash', 'reservation'])
++def test_url_aware_v7_refuses_relabelled_or_changed_inventory(qwen_local, source, target, damage):
++    local = qwen_local
++    identity = historical_job(local, QWEN_URL_SOURCE, 'carr-translation-job/7',
++                              QWEN_URL_WHOLE_PARTS, source=source, target=target)
++    before = local.service.jobs.path(identity).read_bytes()
++    job = local.service.jobs.load(identity)
++    if damage == 'v6-label':
++        job['schema'] = 'carr-translation-job/6'
++    elif damage == 'approval-hash':
++        job['approval']['request_hashes'][0] = '0' * 64
++    else:
++        job['allocations'][0] = 1
++    with pytest.raises(ValueError):
++        validate_translation_job(job)
++    assert local.service.jobs.path(identity).read_bytes() == before
++    assert not qwen_posts(local)
++
++
+ @pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+ def test_new_qwen_jobs_use_unshared_schema_and_intact_identifier(qwen_local, source, target):
+     local = qwen_local

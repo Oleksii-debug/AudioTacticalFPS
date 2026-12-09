@@ -1,0 +1,515 @@
+...........................................FFFFFFFFFFFFFFFFFFFFFFFF.     [100%]
+=================================== FAILURES ===================================
+_________________ test_matched_input_duration_cannot_change[1] _________________
+
+index = 1
+
+    @pytest.mark.parametrize('index', [1, 2, 3])
+    def test_matched_input_duration_cannot_change(index):
+        cases, rows = fixture()
+        rows[index]['duration'] = 2.001
+>       with pytest.raises(ValueError, match='duration'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:134: Failed
+_________________ test_matched_input_duration_cannot_change[2] _________________
+
+index = 2
+
+    @pytest.mark.parametrize('index', [1, 2, 3])
+    def test_matched_input_duration_cannot_change(index):
+        cases, rows = fixture()
+        rows[index]['duration'] = 2.001
+>       with pytest.raises(ValueError, match='duration'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:134: Failed
+_________________ test_matched_input_duration_cannot_change[3] _________________
+
+index = 3
+
+    @pytest.mark.parametrize('index', [1, 2, 3])
+    def test_matched_input_duration_cannot_change(index):
+        cases, rows = fixture()
+        rows[index]['duration'] = 2.001
+>       with pytest.raises(ValueError, match='duration'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:134: Failed
+______ test_aggregate_rejects_unvalidated_observation[elapsed_seconds--1] ______
+
+field = 'elapsed_seconds', value = -1
+
+    @pytest.mark.parametrize('field,value', [
+        ('elapsed_seconds', -1), ('elapsed_seconds', float('nan')),
+        ('elapsed_seconds', 10**400), ('detected_language', ''),
+        ('language_probability', 2), ('duration', 0), ('inference_completed', False),
+        ('vad_filter', True), ('beam_size', True), ('condition_on_previous_text', True),
+        ('transcript', None), ('transcript', 'different'),
+        ('segments', [{'start': 0, 'end': 3, 'text': 'one'}]),
+        ('id', 10.0),
+    ])
+    def test_aggregate_rejects_unvalidated_observation(field, value):
+        _, rows = fixture()
+        rows[0][field] = value
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:152: Failed
+_____ test_aggregate_rejects_unvalidated_observation[elapsed_seconds-nan] ______
+
+field = 'elapsed_seconds', value = nan
+
+    @pytest.mark.parametrize('field,value', [
+        ('elapsed_seconds', -1), ('elapsed_seconds', float('nan')),
+        ('elapsed_seconds', 10**400), ('detected_language', ''),
+        ('language_probability', 2), ('duration', 0), ('inference_completed', False),
+        ('vad_filter', True), ('beam_size', True), ('condition_on_previous_text', True),
+        ('transcript', None), ('transcript', 'different'),
+        ('segments', [{'start': 0, 'end': 3, 'text': 'one'}]),
+        ('id', 10.0),
+    ])
+    def test_aggregate_rejects_unvalidated_observation(field, value):
+        _, rows = fixture()
+        rows[0][field] = value
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:152: Failed
+_ test_aggregate_rejects_unvalidated_observation[elapsed_seconds-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] _
+
+field = 'elapsed_seconds', value = 100000000000000000...0000000000000000000
+
+    @pytest.mark.parametrize('field,value', [
+        ('elapsed_seconds', -1), ('elapsed_seconds', float('nan')),
+        ('elapsed_seconds', 10**400), ('detected_language', ''),
+        ('language_probability', 2), ('duration', 0), ('inference_completed', False),
+        ('vad_filter', True), ('beam_size', True), ('condition_on_previous_text', True),
+        ('transcript', None), ('transcript', 'different'),
+        ('segments', [{'start': 0, 'end': 3, 'text': 'one'}]),
+        ('id', 10.0),
+    ])
+    def test_aggregate_rejects_unvalidated_observation(field, value):
+        _, rows = fixture()
+        rows[0][field] = value
+        with pytest.raises(ValueError):
+>           aggregate(rows)
+
+test_public_asr_quality_matrix.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+scored = [{'audio_sha256': '0000000000000000000000000000000000000000000000000000000000000000', 'beam_size': 1, 'condition_on_pr...11111111111111111111111111', 'beam_size': 5, 'condition_on_previous_text': False, 'decode_profile': 'beam5', ...}, ...]
+
+    def aggregate(scored):
+        """Micro-average WER by profile and language; keep inference time separate."""
+        _validate_scores(scored)
+        result = {}
+        for profile in PROFILES:
+            result[profile] = {}
+            for language in LANGUAGES:
+                group = [row for row in scored if row['selected_language'] == language
+                         and row['decode_profile'] == profile]
+                metrics = {key: sum(row['word_review'][key] for row in group)
+                           for key in SCORE_FIELDS}
+                if len(group) != 3 or not metrics['reference_words']:
+                    raise ValueError('Cannot aggregate incomplete public ASR scores.')
+                metrics['word_error_rate'] = metrics['word_errors'] / metrics['reference_words']
+                metrics['all_detected_uk'] = all(row['detected_language'] == 'uk' for row in group)
+>               metrics['elapsed_seconds'] = sum(row['elapsed_seconds'] for row in group)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               OverflowError: int too large to convert to float
+
+public_asr_quality_matrix.py:119: OverflowError
+______ test_aggregate_rejects_unvalidated_observation[detected_language-] ______
+
+field = 'detected_language', value = ''
+
+    @pytest.mark.parametrize('field,value', [
+        ('elapsed_seconds', -1), ('elapsed_seconds', float('nan')),
+        ('elapsed_seconds', 10**400), ('detected_language', ''),
+        ('language_probability', 2), ('duration', 0), ('inference_completed', False),
+        ('vad_filter', True), ('beam_size', True), ('condition_on_previous_text', True),
+        ('transcript', None), ('transcript', 'different'),
+        ('segments', [{'start': 0, 'end': 3, 'text': 'one'}]),
+        ('id', 10.0),
+    ])
+    def test_aggregate_rejects_unvalidated_observation(field, value):
+        _, rows = fixture()
+        rows[0][field] = value
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:152: Failed
+____ test_aggregate_rejects_unvalidated_observation[language_probability-2] ____
+
+field = 'language_probability', value = 2
+
+    @pytest.mark.parametrize('field,value', [
+        ('elapsed_seconds', -1), ('elapsed_seconds', float('nan')),
+        ('elapsed_seconds', 10**400), ('detected_language', ''),
+        ('language_probability', 2), ('duration', 0), ('inference_completed', False),
+        ('vad_filter', True), ('beam_size', True), ('condition_on_previous_text', True),
+        ('transcript', None), ('transcript', 'different'),
+        ('segments', [{'start': 0, 'end': 3, 'text': 'one'}]),
+        ('id', 10.0),
+    ])
+    def test_aggregate_rejects_unvalidated_observation(field, value):
+        _, rows = fixture()
+        rows[0][field] = value
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:152: Failed
+__________ test_aggregate_rejects_unvalidated_observation[duration-0] __________
+
+field = 'duration', value = 0
+
+    @pytest.mark.parametrize('field,value', [
+        ('elapsed_seconds', -1), ('elapsed_seconds', float('nan')),
+        ('elapsed_seconds', 10**400), ('detected_language', ''),
+        ('language_probability', 2), ('duration', 0), ('inference_completed', False),
+        ('vad_filter', True), ('beam_size', True), ('condition_on_previous_text', True),
+        ('transcript', None), ('transcript', 'different'),
+        ('segments', [{'start': 0, 'end': 3, 'text': 'one'}]),
+        ('id', 10.0),
+    ])
+    def test_aggregate_rejects_unvalidated_observation(field, value):
+        _, rows = fixture()
+        rows[0][field] = value
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:152: Failed
+__ test_aggregate_rejects_unvalidated_observation[inference_completed-False] ___
+
+field = 'inference_completed', value = False
+
+    @pytest.mark.parametrize('field,value', [
+        ('elapsed_seconds', -1), ('elapsed_seconds', float('nan')),
+        ('elapsed_seconds', 10**400), ('detected_language', ''),
+        ('language_probability', 2), ('duration', 0), ('inference_completed', False),
+        ('vad_filter', True), ('beam_size', True), ('condition_on_previous_text', True),
+        ('transcript', None), ('transcript', 'different'),
+        ('segments', [{'start': 0, 'end': 3, 'text': 'one'}]),
+        ('id', 10.0),
+    ])
+    def test_aggregate_rejects_unvalidated_observation(field, value):
+        _, rows = fixture()
+        rows[0][field] = value
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:152: Failed
+_______ test_aggregate_rejects_unvalidated_observation[vad_filter-True] ________
+
+field = 'vad_filter', value = True
+
+    @pytest.mark.parametrize('field,value', [
+        ('elapsed_seconds', -1), ('elapsed_seconds', float('nan')),
+        ('elapsed_seconds', 10**400), ('detected_language', ''),
+        ('language_probability', 2), ('duration', 0), ('inference_completed', False),
+        ('vad_filter', True), ('beam_size', True), ('condition_on_previous_text', True),
+        ('transcript', None), ('transcript', 'different'),
+        ('segments', [{'start': 0, 'end': 3, 'text': 'one'}]),
+        ('id', 10.0),
+    ])
+    def test_aggregate_rejects_unvalidated_observation(field, value):
+        _, rows = fixture()
+        rows[0][field] = value
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:152: Failed
+________ test_aggregate_rejects_unvalidated_observation[beam_size-True] ________
+
+field = 'beam_size', value = True
+
+    @pytest.mark.parametrize('field,value', [
+        ('elapsed_seconds', -1), ('elapsed_seconds', float('nan')),
+        ('elapsed_seconds', 10**400), ('detected_language', ''),
+        ('language_probability', 2), ('duration', 0), ('inference_completed', False),
+        ('vad_filter', True), ('beam_size', True), ('condition_on_previous_text', True),
+        ('transcript', None), ('transcript', 'different'),
+        ('segments', [{'start': 0, 'end': 3, 'text': 'one'}]),
+        ('id', 10.0),
+    ])
+    def test_aggregate_rejects_unvalidated_observation(field, value):
+        _, rows = fixture()
+        rows[0][field] = value
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:152: Failed
+_ test_aggregate_rejects_unvalidated_observation[condition_on_previous_text-True] _
+
+field = 'condition_on_previous_text', value = True
+
+    @pytest.mark.parametrize('field,value', [
+        ('elapsed_seconds', -1), ('elapsed_seconds', float('nan')),
+        ('elapsed_seconds', 10**400), ('detected_language', ''),
+        ('language_probability', 2), ('duration', 0), ('inference_completed', False),
+        ('vad_filter', True), ('beam_size', True), ('condition_on_previous_text', True),
+        ('transcript', None), ('transcript', 'different'),
+        ('segments', [{'start': 0, 'end': 3, 'text': 'one'}]),
+        ('id', 10.0),
+    ])
+    def test_aggregate_rejects_unvalidated_observation(field, value):
+        _, rows = fixture()
+        rows[0][field] = value
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:152: Failed
+_______ test_aggregate_rejects_unvalidated_observation[transcript-None] ________
+
+field = 'transcript', value = None
+
+    @pytest.mark.parametrize('field,value', [
+        ('elapsed_seconds', -1), ('elapsed_seconds', float('nan')),
+        ('elapsed_seconds', 10**400), ('detected_language', ''),
+        ('language_probability', 2), ('duration', 0), ('inference_completed', False),
+        ('vad_filter', True), ('beam_size', True), ('condition_on_previous_text', True),
+        ('transcript', None), ('transcript', 'different'),
+        ('segments', [{'start': 0, 'end': 3, 'text': 'one'}]),
+        ('id', 10.0),
+    ])
+    def test_aggregate_rejects_unvalidated_observation(field, value):
+        _, rows = fixture()
+        rows[0][field] = value
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:152: Failed
+_____ test_aggregate_rejects_unvalidated_observation[transcript-different] _____
+
+field = 'transcript', value = 'different'
+
+    @pytest.mark.parametrize('field,value', [
+        ('elapsed_seconds', -1), ('elapsed_seconds', float('nan')),
+        ('elapsed_seconds', 10**400), ('detected_language', ''),
+        ('language_probability', 2), ('duration', 0), ('inference_completed', False),
+        ('vad_filter', True), ('beam_size', True), ('condition_on_previous_text', True),
+        ('transcript', None), ('transcript', 'different'),
+        ('segments', [{'start': 0, 'end': 3, 'text': 'one'}]),
+        ('id', 10.0),
+    ])
+    def test_aggregate_rejects_unvalidated_observation(field, value):
+        _, rows = fixture()
+        rows[0][field] = value
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:152: Failed
+_______ test_aggregate_rejects_unvalidated_observation[segments-value12] _______
+
+field = 'segments', value = [{'end': 3, 'start': 0, 'text': 'one'}]
+
+    @pytest.mark.parametrize('field,value', [
+        ('elapsed_seconds', -1), ('elapsed_seconds', float('nan')),
+        ('elapsed_seconds', 10**400), ('detected_language', ''),
+        ('language_probability', 2), ('duration', 0), ('inference_completed', False),
+        ('vad_filter', True), ('beam_size', True), ('condition_on_previous_text', True),
+        ('transcript', None), ('transcript', 'different'),
+        ('segments', [{'start': 0, 'end': 3, 'text': 'one'}]),
+        ('id', 10.0),
+    ])
+    def test_aggregate_rejects_unvalidated_observation(field, value):
+        _, rows = fixture()
+        rows[0][field] = value
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:152: Failed
+___________ test_aggregate_rejects_unvalidated_observation[id-10.0] ____________
+
+field = 'id', value = 10.0
+
+    @pytest.mark.parametrize('field,value', [
+        ('elapsed_seconds', -1), ('elapsed_seconds', float('nan')),
+        ('elapsed_seconds', 10**400), ('detected_language', ''),
+        ('language_probability', 2), ('duration', 0), ('inference_completed', False),
+        ('vad_filter', True), ('beam_size', True), ('condition_on_previous_text', True),
+        ('transcript', None), ('transcript', 'different'),
+        ('segments', [{'start': 0, 'end': 3, 'text': 'one'}]),
+        ('id', 10.0),
+    ])
+    def test_aggregate_rejects_unvalidated_observation(field, value):
+        _, rows = fixture()
+        rows[0][field] = value
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:152: Failed
+____________ test_aggregate_rejects_missing_field[elapsed_seconds] _____________
+
+field = 'elapsed_seconds'
+
+    @pytest.mark.parametrize('field', ['elapsed_seconds', 'detected_language', 'transcript', 'id', 'audio_sha256', 'reference'])
+    def test_aggregate_rejects_missing_field(field):
+        _, rows = fixture()
+        for row in rows:
+            del row[field]
+        with pytest.raises(ValueError):
+>           aggregate(rows)
+
+test_public_asr_quality_matrix.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+public_asr_quality_matrix.py:119: in aggregate
+    metrics['elapsed_seconds'] = sum(row['elapsed_seconds'] for row in group)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0x7f2ab5a9d180>
+
+>   metrics['elapsed_seconds'] = sum(row['elapsed_seconds'] for row in group)
+                                     ^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'elapsed_seconds'
+
+public_asr_quality_matrix.py:119: KeyError
+___________ test_aggregate_rejects_missing_field[detected_language] ____________
+
+field = 'detected_language'
+
+    @pytest.mark.parametrize('field', ['elapsed_seconds', 'detected_language', 'transcript', 'id', 'audio_sha256', 'reference'])
+    def test_aggregate_rejects_missing_field(field):
+        _, rows = fixture()
+        for row in rows:
+            del row[field]
+        with pytest.raises(ValueError):
+>           aggregate(rows)
+
+test_public_asr_quality_matrix.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+public_asr_quality_matrix.py:118: in aggregate
+    metrics['all_detected_uk'] = all(row['detected_language'] == 'uk' for row in group)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0x7f2ab5a9c1f0>
+
+>   metrics['all_detected_uk'] = all(row['detected_language'] == 'uk' for row in group)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'detected_language'
+
+public_asr_quality_matrix.py:118: KeyError
+_______________ test_aggregate_rejects_missing_field[transcript] _______________
+
+field = 'transcript'
+
+    @pytest.mark.parametrize('field', ['elapsed_seconds', 'detected_language', 'transcript', 'id', 'audio_sha256', 'reference'])
+    def test_aggregate_rejects_missing_field(field):
+        _, rows = fixture()
+        for row in rows:
+            del row[field]
+        with pytest.raises(ValueError):
+>           aggregate(rows)
+
+test_public_asr_quality_matrix.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+public_asr_quality_matrix.py:120: in aggregate
+    metrics['empty_transcripts'] = sum(not row['transcript'] for row in group)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0x7f2ab5a9c070>
+
+>   metrics['empty_transcripts'] = sum(not row['transcript'] for row in group)
+                                           ^^^^^^^^^^^^^^^^^
+E   KeyError: 'transcript'
+
+public_asr_quality_matrix.py:120: KeyError
+___________________ test_aggregate_rejects_missing_field[id] ___________________
+
+field = 'id'
+
+    @pytest.mark.parametrize('field', ['elapsed_seconds', 'detected_language', 'transcript', 'id', 'audio_sha256', 'reference'])
+    def test_aggregate_rejects_missing_field(field):
+        _, rows = fixture()
+        for row in rows:
+            del row[field]
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:161: Failed
+______________ test_aggregate_rejects_missing_field[audio_sha256] ______________
+
+field = 'audio_sha256'
+
+    @pytest.mark.parametrize('field', ['elapsed_seconds', 'detected_language', 'transcript', 'id', 'audio_sha256', 'reference'])
+    def test_aggregate_rejects_missing_field(field):
+        _, rows = fixture()
+        for row in rows:
+            del row[field]
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:161: Failed
+_______________ test_aggregate_rejects_missing_field[reference] ________________
+
+field = 'reference'
+
+    @pytest.mark.parametrize('field', ['elapsed_seconds', 'detected_language', 'transcript', 'id', 'audio_sha256', 'reference'])
+    def test_aggregate_rejects_missing_field(field):
+        _, rows = fixture()
+        for row in rows:
+            del row[field]
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:161: Failed
+____________ test_aggregate_rejects_infinite_total_elapsed_seconds _____________
+
+    def test_aggregate_rejects_infinite_total_elapsed_seconds():
+        _, rows = fixture()
+        for row in rows:
+            row['elapsed_seconds'] = 1e308
+>       with pytest.raises(ValueError, match='elapsed'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_public_asr_quality_matrix.py:169: Failed
+=========================== short test summary info ============================
+FAILED test_public_asr_quality_matrix.py::test_matched_input_duration_cannot_change[1]
+FAILED test_public_asr_quality_matrix.py::test_matched_input_duration_cannot_change[2]
+FAILED test_public_asr_quality_matrix.py::test_matched_input_duration_cannot_change[3]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_unvalidated_observation[elapsed_seconds--1]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_unvalidated_observation[elapsed_seconds-nan]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_unvalidated_observation[elapsed_seconds-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_unvalidated_observation[detected_language-]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_unvalidated_observation[language_probability-2]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_unvalidated_observation[duration-0]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_unvalidated_observation[inference_completed-False]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_unvalidated_observation[vad_filter-True]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_unvalidated_observation[beam_size-True]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_unvalidated_observation[condition_on_previous_text-True]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_unvalidated_observation[transcript-None]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_unvalidated_observation[transcript-different]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_unvalidated_observation[segments-value12]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_unvalidated_observation[id-10.0]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_missing_field[elapsed_seconds]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_missing_field[detected_language]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_missing_field[transcript]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_missing_field[id]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_missing_field[audio_sha256]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_missing_field[reference]
+FAILED test_public_asr_quality_matrix.py::test_aggregate_rejects_infinite_total_elapsed_seconds
+24 failed, 44 passed in 0.13s

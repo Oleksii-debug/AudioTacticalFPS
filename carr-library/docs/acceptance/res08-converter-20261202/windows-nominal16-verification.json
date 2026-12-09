@@ -1,0 +1,736 @@
+{
+  "scope": "Intermediate source qualification of the first narrow tiny-FLAC fix only",
+  "tested_commit": "5c3067140d9b418832dc23579052a7e90e0c311d",
+  "repository_tree": "5675f65d2c8f07d963751e88fd618c28c09e88a4",
+  "carr_library_tree": "219703a2d672afae802af2d4f3e2117176d7ccda",
+  "later_changes_qualified": false,
+  "excluded_later_changes": [
+    "Stop/recovery patch e1644e5 / cherry-pick a496b157",
+    "Expanded non-PCM16 tiny-FLAC inputs"
+  ],
+  "runtime": {
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.20348-SP0",
+    "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+    "ffmpeg_version": "9.1",
+    "ffmpeg_executable_sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf",
+    "ffmpeg_original_archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+    "pytest": "9.0.2",
+    "dependency_lock_sha256": "6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c"
+  },
+  "runs": {
+    "studio": {
+      "run_id": 46780715870,
+      "job_id": 143117880485,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46780715870",
+      "conclusion": "success",
+      "artifact_id": 15557151869,
+      "original_github_archive_sha256": "ec301be2b1fcb4867436d477b0cc7a7d5a1b67c4746d53138a937c40d6f509cf",
+      "downloaded_archive_sha256": "ec301be2b1fcb4867436d477b0cc7a7d5a1b67c4746d53138a937c40d6f509cf",
+      "downloaded_archive_bytes": 22093,
+      "downloaded_archive_matches_github_digest": true,
+      "repacked_archive_sha256": null,
+      "extracted_files_verified": 11,
+      "internal_manifest_verified": "No separate internal manifest supplied; original ZIP digest and extracted inventory verified.",
+      "strict": {
+        "strict-studio.txt": {
+          "suites": 7,
+          "passed": 145,
+          "failed": 0,
+          "skipped": 0,
+          "cases": [
+            {
+              "path": "tests/packaging/test_native_effects_probe_origin.py",
+              "passed": 27,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_res03_clip_scope.py",
+              "passed": 34,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_studio_clip_output_settings.py",
+              "passed": 17,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_recording_native_input.py",
+              "passed": 10,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_clips.py",
+              "passed": 43,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/ui/test_res04_managed_controller_roundtrip.py",
+              "passed": 5,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/ui/test_audio_clips.py",
+              "passed": 9,
+              "failed": 0,
+              "skipped": 0
+            }
+          ]
+        },
+        "strict-dsp.txt": {
+          "suites": 8,
+          "passed": 889,
+          "failed": 0,
+          "skipped": 0,
+          "cases": [
+            {
+              "path": "tests/audio/test_res04_limiter_file_native.py",
+              "passed": 6,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_res04_master_blend.py",
+              "passed": 224,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_res04_denoise_alignment.py",
+              "passed": 219,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_res04_master_delayed_blend.py",
+              "passed": 252,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_res04_short_voice_resample.py",
+              "passed": 172,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_master_cache_loudness.py",
+              "passed": 2,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_res04_dsp_cache_convergence.py",
+              "passed": 3,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_res04_scene_native.py",
+              "passed": 11,
+              "failed": 0,
+              "skipped": 0
+            }
+          ]
+        },
+        "strict-converter.txt": {
+          "suites": 3,
+          "passed": 489,
+          "failed": 0,
+          "skipped": 0,
+          "cases": [
+            {
+              "path": "tests/audio/test_res08_lossless_source_frames.py",
+              "passed": 228,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_res08_converter_owner_roundtrip.py",
+              "passed": 11,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_res08_short_lossless_resampling.py",
+              "passed": 250,
+              "failed": 0,
+              "skipped": 0
+            }
+          ]
+        }
+      },
+      "strict_total": {
+        "suites": 18,
+        "passed": 1523,
+        "failed": 0,
+        "skipped": 0
+      },
+      "job_log_sha256": "92f83a6ea36138f83ae86e72a11060e0d7b0af53fcb6dbbe5c3a00fcf3c540a9",
+      "github_metadata_sha256": "426f689e0ee7ab13cb95e95ba01eee0dfc9ff8808d65e83730eb7bb4357129db",
+      "extracted_inventory": {
+        "dependencies.json": {
+          "sha256": "11b792e89dadae78debafe16ff5227edcca026608026e56cd05045a552f2b77b",
+          "bytes": 1152
+        },
+        "ffmpeg-version.txt": {
+          "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64",
+          "bytes": 2400
+        },
+        "ffmpeg-runtime.json": {
+          "sha256": "2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661",
+          "bytes": 8718
+        },
+        "native-clips.txt": {
+          "sha256": "85d53354b3965a9c71d5c214895a29061b413a8a13cd42bd2e6127cf643b7155",
+          "bytes": 2256
+        },
+        "native-effects.txt": {
+          "sha256": "cece2be8edb8f56b7e91ddf2e324c5cd2240a38e96ffc4045160f57c5106a8ae",
+          "bytes": 7278
+        },
+        "selected-ffmpeg.txt": {
+          "sha256": "5cbd74701a35a17841c8603e3ca6b8c6fdb97a323e4da5bb8fd35d88ab483e1c",
+          "bytes": 128
+        },
+        "native-environment.json": {
+          "sha256": "b092214fbff145b5437755c6fe6a564d6d4dd9b09e9e38756d9737170bdd65c3",
+          "bytes": 182
+        },
+        "strict-converter.txt": {
+          "sha256": "53a18b9dba5a9914c34aaa9e8a123e2e2e46019c743a685b4a3b1112b06929ab",
+          "bytes": 62258
+        },
+        "strict-dsp.txt": {
+          "sha256": "06d71198798ead990422601890a462e3908945ff0ff9946fe3b800cf1f02d728",
+          "bytes": 118940
+        },
+        "strict-studio.txt": {
+          "sha256": "46942411ec9e2d9e9028c9a46865be7c9632fe6c286b22e1c218fcd8e54752b5",
+          "bytes": 26997
+        },
+        "tested-commit.txt": {
+          "sha256": "3505a8125d030c857443447f74a1ad615b1447007acbdc2df8cc9e517fd2e46a",
+          "bytes": 42
+        }
+      },
+      "native": {
+        "native-clips.txt": {
+          "checks": 29,
+          "result": {
+            "status": "PASS",
+            "checks": [
+              "edit: named controls in shown owned modal",
+              "invalid duration retains owned modal",
+              "numeric field retains native focus on the next event turn",
+              "native edit",
+              "move: named controls in shown owned modal",
+              "native move",
+              "duration: named controls in shown owned modal",
+              "native duration",
+              "remove: named controls in shown owned modal",
+              "native remove",
+              "preview: named controls in shown owned modal",
+              "native preview",
+              "copy: named controls in shown owned modal",
+              "native copy",
+              "cut: named controls in shown owned modal",
+              "native cut",
+              "paste: named controls in shown owned modal",
+              "native paste",
+              "split: named controls in shown owned modal",
+              "native split",
+              "join: named controls in shown owned modal",
+              "native join",
+              "consolidate: named controls in shown owned modal",
+              "native consolidate",
+              "crossfade: named controls in shown owned modal",
+              "invalid crossfade duration retains owned modal",
+              "native crossfade",
+              "cancel: named controls in shown owned modal",
+              "native cancel"
+            ],
+            "actual_pcm_processing": "SEPARATE_STRICT_SUITE",
+            "native_file_picker": "NOT_RUN",
+            "manual_nvda": "NOT_RUN",
+            "playback_device_acceptance": "NOT_RUN"
+          }
+        },
+        "native-effects.txt": {
+          "checks": 152,
+          "result": {
+            "cancellation": "PASS",
+            "checks": 152,
+            "implementation": "source",
+            "master_chain": "PASS",
+            "master_mix": "PASS",
+            "native_controls": "PASS",
+            "nvda": "NOT_RUN",
+            "preset_file_roundtrip": "PASS",
+            "preset_native_picker": "NOT_RUN",
+            "role_chain": "PASS",
+            "signal_rendering": "NOT_RUN",
+            "status": "PASS",
+            "typed_parameters": "PASS",
+            "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+          }
+        }
+      }
+    },
+    "reader": {
+      "run_id": 46780715851,
+      "job_id": 143117881350,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46780715851",
+      "conclusion": "success",
+      "artifact_id": 15557566037,
+      "original_github_archive_sha256": "b164edbb9dec925a4ff0883aa7de2546e39669f296c075c9ea52e4ddc2e0f6a7",
+      "downloaded_archive_sha256": "b164edbb9dec925a4ff0883aa7de2546e39669f296c075c9ea52e4ddc2e0f6a7",
+      "downloaded_archive_bytes": 50219,
+      "downloaded_archive_matches_github_digest": true,
+      "repacked_archive_sha256": null,
+      "extracted_files_verified": 21,
+      "internal_manifest_verified": 20,
+      "strict": {
+        "reader-contracts.txt": {
+          "suites": 19,
+          "passed": 571,
+          "failed": 0,
+          "skipped": 0,
+          "cases": [
+            {
+              "path": "tests/reader/test_res02_publication_commit_guard.py",
+              "passed": 14,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/reader/test_res02_speech_commit_guard.py",
+              "passed": 24,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/reader/test_res02_checkpoint_source_commit.py",
+              "passed": 7,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/reader/test_res02_unicode_units.py",
+              "passed": 31,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/reader/test_res02_navigation_admission.py",
+              "passed": 75,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/reader/test_res02_live_source_boundaries.py",
+              "passed": 20,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/reader/test_res02_native_newlines.py",
+              "passed": 16,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/ui/test_live_reading.py",
+              "passed": 27,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/reader/test_live_speech.py",
+              "passed": 50,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/ui/test_res02_completion_worker.py",
+              "passed": 6,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/reader/test_res02_live_transport.py",
+              "passed": 216,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/ui/test_res02_voice_status.py",
+              "passed": 14,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/reader/test_historical_reader_integration.py",
+              "passed": 9,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/e2e/test_epub_reading_desk.py",
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_res12_chunk_admission.py",
+              "passed": 18,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_res12_publication_json.py",
+              "passed": 16,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_res12_uncertain_receipt.py",
+              "passed": 5,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/storage/test_live_reading_backup.py",
+              "passed": 7,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/audio/test_chunk_cache_budget.py",
+              "passed": 15,
+              "failed": 0,
+              "skipped": 0
+            }
+          ]
+        },
+        "paced-contracts.txt": {
+          "suites": 10,
+          "passed": 748,
+          "failed": 0,
+          "skipped": 0,
+          "cases": [
+            {
+              "path": "tests/reader/test_pacing.py",
+              "passed": 31,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/reader/test_res02_pacing_matrix.py",
+              "passed": 204,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/ui/test_paced_reading.py",
+              "passed": 14,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/ui/test_paced_reader_hooks.py",
+              "passed": 6,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/ui/test_res02_paced_authority.py",
+              "passed": 295,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/reader/test_speech_normalization.py",
+              "passed": 85,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/ui/test_reader_appearance.py",
+              "passed": 27,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/ui/test_speech_preparation_hooks.py",
+              "passed": 13,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/reader/test_appearance.py",
+              "passed": 50,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/ui/test_speech_preparation.py",
+              "passed": 23,
+              "failed": 0,
+              "skipped": 0
+            }
+          ]
+        },
+        "playback-contracts.txt": {
+          "suites": 2,
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "cases": [
+            {
+              "path": "tests/ui/test_reader_playback_controls.py",
+              "passed": 5,
+              "failed": 0,
+              "skipped": 0
+            },
+            {
+              "path": "tests/reader/test_live_playback_controls.py",
+              "passed": 6,
+              "failed": 0,
+              "skipped": 0
+            }
+          ]
+        },
+        "flite-e2e.txt": {
+          "suites": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "cases": [
+            {
+              "path": "tests/e2e/test_reader_local_speech_resume.py",
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0
+            }
+          ]
+        }
+      },
+      "strict_total": {
+        "suites": 32,
+        "passed": 1331,
+        "failed": 0,
+        "skipped": 0
+      },
+      "job_log_sha256": "4dbfea190a25feaa4a426effd4a245ebded99a0ded7b3ea208ffb43e67205b3e",
+      "github_metadata_sha256": "4a798cba530a5b79e84f25811ec2ec887ce9610cabe4f0f09a9f8dc0a7a79d0e",
+      "extracted_inventory": {
+        "artifact-hashes.json": {
+          "sha256": "98daf8fecb1d85008df52089f41e46026248b061e665c1a6a3ff810dc7f1d714",
+          "bytes": 2613
+        },
+        "dependencies.json": {
+          "sha256": "9469554a5d237d8c95113fee3d21b80e67a29c67428d220b2c14f5ad0acaae55",
+          "bytes": 1112
+        },
+        "dependency-check.txt": {
+          "sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf",
+          "bytes": 31
+        },
+        "dependency-install.txt": {
+          "sha256": "1d90b55cad8cdd99f1da0f9b28c6097d4b3a168789974ac4f94e72ab0175ff01",
+          "bytes": 3536
+        },
+        "ffmpeg-filters.txt": {
+          "sha256": "fe24bacb3c8b6b91289391a401b62755aef7e946ecfce33f5a8fb338a5cccdc0",
+          "bytes": 42425
+        },
+        "ffmpeg-pin.json": {
+          "sha256": "ae6f634678379947fd295fb6ec35ef991dcd72f8c173724ddcb6595cead91c79",
+          "bytes": 194
+        },
+        "ffmpeg-preparation.txt": {
+          "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870",
+          "bytes": 7477
+        },
+        "ffmpeg-version.txt": {
+          "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64",
+          "bytes": 2400
+        },
+        "flite-e2e.txt": {
+          "sha256": "f2a6590bd3f8f362f8e490b8f852ba8c1bdb64efd1897a2b209e4f338c762f3e",
+          "bytes": 1371
+        },
+        "native-live-reading.txt": {
+          "sha256": "40a7641c1e19fa9c84376ccdbbd28d8a61daa8257cdb0c4d86a289a37dc67746",
+          "bytes": 3768
+        },
+        "native-reader-appearance.txt": {
+          "sha256": "383675d886e9289e66790ca775314ffc4660d2e3141f9dd78e9c7d4eda3c5b21",
+          "bytes": 3289
+        },
+        "native-speech-preparation.json": {
+          "sha256": "0a2cdbb5ba79bfed2b0ea19e33b546ff9a5e40c702f37f59df096509f5f9e84d",
+          "bytes": 524
+        },
+        "native-speech-preparation.txt": {
+          "sha256": "6ddb0db1dcfa9ec44aa6a6da04f5a6bbf209b0a59b2367c6f9200780ef5c5c48",
+          "bytes": 2604
+        },
+        "outcomes.json": {
+          "sha256": "45e4ed4e6d9edb4726dc19962395593e0319a550d0040ca2818f980a603c2eb4",
+          "bytes": 598
+        },
+        "paced-contracts.txt": {
+          "sha256": "0f9702c8489745e61404b89813a9579ccd8e25a0f3c749f817c23efbabb97ad9",
+          "bytes": 125923
+        },
+        "playback-contracts.txt": {
+          "sha256": "4026b55e72970e1083dfe5026e877ca1c40b9fcfe6530a3089569125fc7938fc",
+          "bytes": 4592
+        },
+        "reader-contracts.txt": {
+          "sha256": "42f35ee1609a3695d379bd02dc0e0665f12ddc15fa1213bf3b185028b2267a06",
+          "bytes": 142025
+        },
+        "source-identity.json": {
+          "sha256": "47c2e46cd58ffd6ae36a44ab4964e8a506ea99f6a4ef4bb49e55a5f639428cf8",
+          "bytes": 3036
+        },
+        "source-identity.txt": {
+          "sha256": "47c2e46cd58ffd6ae36a44ab4964e8a506ea99f6a4ef4bb49e55a5f639428cf8",
+          "bytes": 3036
+        },
+        "test-runner-install.txt": {
+          "sha256": "542f2144b798147238891eb5b3a67852044f50119b2e36a24636d85b23b21437",
+          "bytes": 1260
+        },
+        "tested-commit.txt": {
+          "sha256": "3505a8125d030c857443447f74a1ad615b1447007acbdc2df8cc9e517fd2e46a",
+          "bytes": 42
+        }
+      },
+      "native": {
+        "native-live-reading.txt": {
+          "checks": 31,
+          "result": {
+            "status": "PASS",
+            "checks": [
+              "named read-only native source control",
+              "required live reading actions are present and all buttons have native names",
+              "native emoji and newline selection identifies exact source",
+              "native Unicode cursor roundtrip 0",
+              "native Unicode cursor roundtrip 7",
+              "native Unicode cursor roundtrip 8",
+              "native Unicode cursor roundtrip 11",
+              "native Unicode cursor roundtrip 38",
+              "native Unicode cursor roundtrip 78",
+              "native reading range includes whole book",
+              "actual installed English SAPI voice enumerated",
+              "voice enumeration requires explicit selection",
+              "unsupported SAPI pitch control stays disabled",
+              "independent playback pitch remains available for SAPI",
+              "actual native keyboard focus reaches selected voice",
+              "actual SAPI utterance became prepared PCM",
+              "measured PCM and exact spoken source digest",
+              "prepared excerpt highlights exact native source range",
+              "preparing does not start a device or advance cursor",
+              "actual SAPI PCM receives independent FFmpeg playback controls",
+              "stretched reader labels original-time mapping as estimated",
+              "preparation retains controlled PCM and keeps exact original source",
+              "stop retains only the last completed text cursor",
+              "stop releases private utterance PCM",
+              "stop releases independent playback PCM",
+              "book resume is exact source-bound",
+              "speech resource reservation is released",
+              "restored cursor uses exact native character position",
+              "where-am-I is exposed through named native status",
+              "native modal exits only after reader owners settle",
+              "immutable source remains byte-identical after the native workflow"
+            ],
+            "actual_sapi_pcm": {
+              "frames": 59988,
+              "sample_rate": 24000,
+              "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+              "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+              "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+              "controlled_frames": 39992
+            },
+            "native_controls": "EXECUTED",
+            "physical_playback": "NOT_RUN",
+            "nvda": "NOT_RUN",
+            "word_alignment": "NOT_CLAIMED",
+            "language_quality": "NOT_CLAIMED"
+          }
+        },
+        "native-reader-appearance.txt": {
+          "checks": 64,
+          "result": {
+            "checks": 64,
+            "high_contrast": false,
+            "module_origins": {
+              "carr_library.reader.appearance": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\reader\\appearance.py",
+              "carr_library.ui.paced_reading": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\paced_reading.py",
+              "carr_library.ui.reader_appearance": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\reader_appearance.py"
+            },
+            "nvda": "NOT_RUN",
+            "os_picker_interaction": "NOT_RUN",
+            "package_mode": "source",
+            "speech_or_audio": "NOT_RUN",
+            "status": "PASS"
+          }
+        },
+        "native-speech-preparation.json": {
+          "checks": 48,
+          "result": {
+            "status": "PASS",
+            "checks": 48,
+            "native_profile": "uk-UA",
+            "package_mode": "source",
+            "module_origins": {
+              "carr_library.reader.speech_normalization": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\reader\\speech_normalization.py",
+              "carr_library.ui.speech_preparation": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\speech_preparation.py"
+            },
+            "speech_or_voice": "NOT_RUN",
+            "physical_keys": "NOT_RUN",
+            "nvda": "NOT_RUN"
+          }
+        }
+      },
+      "outcomes": {
+        "commit": "5c3067140d9b418832dc23579052a7e90e0c311d",
+        "dependencies": "success",
+        "pinned_ffmpeg": "success",
+        "source_reader_contracts": "success",
+        "source_paced_contracts": "success",
+        "source_playback_contracts": "success",
+        "optional_real_flite_e2e": "success",
+        "native_reader_and_sapi": "success",
+        "native_appearance": "success",
+        "native_preparation": "success",
+        "application_installation": "NOT_RUN",
+        "release_build": "NOT_RUN",
+        "physical_playback": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "neural_inference": "NOT_RUN"
+      }
+    }
+  },
+  "archive_policy": "Original GitHub ZIPs retained byte-for-byte; no repacked archive produced.",
+  "repacked_archive_sha256": null,
+  "not_run": [
+    "application_installation",
+    "release_build",
+    "physical_playback",
+    "physical_keyboard",
+    "nvda",
+    "neural_inference"
+  ]
+}

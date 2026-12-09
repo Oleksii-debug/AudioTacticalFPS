@@ -1,0 +1,53 @@
+name: RES-05 native Qwen tokenizer qualification
+on:
+  pull_request:
+    branches: ['resonance/cloud-handoff']
+    paths:
+      - '.github/workflows/res05-qwen-tokenizer-native.yml'
+      - 'carr-library/tests/audio/res05_native_qwen_tokenizer_probe.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tokenizer:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'res05/qwen-tokenizer-nfc-cdcb48e')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      RES05_TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare explicit tokenizer-only dependencies and pinned public files
+        run: |
+          set -euo pipefail
+          mkdir -p res05-tokenizer-results
+          git rev-parse HEAD > res05-tokenizer-results/tested-commit.txt
+          test "$(git rev-parse HEAD)" = "$RES05_TESTED_SHA"
+          python -m pip install --only-binary=:all: transformers==4.57.1 tokenizers==0.22.1
+          python -m pip check
+          python -m pip list --format=json > res05-tokenizer-results/dependencies.json
+          python -B carr-library/tests/audio/res05_native_qwen_tokenizer_probe.py prepare "$RUNNER_TEMP/res05-qwen-tokenizer" "$PWD/res05-tokenizer-results"
+      - name: Qualify native fast and slow tokenizers without a network
+        run: |
+          set -euo pipefail
+          parent_ns="$(readlink /proc/self/ns/net)"
+          sudo unshare --net -- runuser -u "$(id -un)" -- env PATH="$PATH" HOME="$HOME" PYTHONUTF8=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false RES05_PARENT_NETNS="$parent_ns" RES05_TESTED_SHA="$RES05_TESTED_SHA" "$(command -v python)" -B carr-library/tests/audio/res05_native_qwen_tokenizer_probe.py qualify "$RUNNER_TEMP/res05-qwen-tokenizer" "$PWD/res05-tokenizer-results" 2>&1 | tee res05-tokenizer-results/probe.log
+      - name: Preserve text evidence only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res05-qwen-tokenizer-${{ github.event.pull_request.head.sha || github.sha }}
+          path: res05-tokenizer-results/
+          if-no-files-found: warn
+          retention-days: 7

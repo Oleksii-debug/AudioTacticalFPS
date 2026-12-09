@@ -1,0 +1,226 @@
+{
+  "schema": "resonance-installer-binding-acceptance/1",
+  "date": "2026-12-04",
+  "source_revision": "commit containing this receipt",
+  "status": "DONE_SOURCE_IMPLEMENTATION_AND_LOCAL_VALIDATION",
+  "scope": "Bind the compiled installer receipt to the exact prepared source, payload, helpers, toolchain and observed output.",
+  "files": {
+    "carr-library/packaging/windows_installer/build_setup.py": {
+      "bytes": 12740,
+      "sha256": "fa5989b7a832a019188198a61e4262536edc7b532b0c18a03ce2592c321a3ca3"
+    },
+    "carr-library/tests/packaging/test_standard_installer_compile_binding.py": {
+      "bytes": 9292,
+      "sha256": "ffc523821151454fcd4dd70a0bff5b147634786612b03ff1a5780afca9adeac4"
+    }
+  },
+  "baseline": {
+    "production_base_commit": "4a5975d260822cd61f4b4c7bf8acd5c6a68ec698",
+    "selection": "Initial 23 cases in test_standard_installer_compile_binding.py; the two later output-mutation cases did not exist yet.",
+    "passed": 1,
+    "failed": 22,
+    "errors": 0,
+    "skipped": 0,
+    "meaning": "The original compiler path accepted altered preparation, mutations during compilation, stale output and empty output.",
+    "stdout": {
+      "filename": "baseline.log",
+      "bytes": 11941,
+      "sha256": "b98272752dcf6fa101718cf981d5137ca14819e51086f5559a6943efea2304de",
+      "provenance": "local validation session artifact; full file is not committed with this receipt"
+    },
+    "junit": {
+      "filename": "baseline.xml",
+      "bytes": 14066,
+      "sha256": "44a316b906c8f3c3da1fbfafd7da4827b0d671bab975f2a66abac08c901d439f",
+      "provenance": "local validation session artifact; full file is not committed with this receipt"
+    }
+  },
+  "output_mutation_reproduction": {
+    "candidate": "Intermediate correction that closed the output snapshot reader before validating postcompile inputs.",
+    "test": "test_output_changed_during_postcompile_source_checks_has_no_success_receipt",
+    "variants": [
+      "overwrite",
+      "replacement"
+    ],
+    "passed": 0,
+    "failed": 2,
+    "deselected": 23,
+    "provenance": "Observed local pytest tool output during implementation; no separate log or JUnit file was retained for this intermediate run.",
+    "correction": "Retain the output snapshot reader through postcompile preparation and toolchain validation, then verify its identity before writing the success receipt."
+  },
+  "final_local_validation": {
+    "platform": "Linux",
+    "python": "3.12.16",
+    "passed": 165,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "new_regression_cases": 25,
+    "complete_modules": [
+      "tests/packaging/test_standard_installer.py",
+      "tests/packaging/test_standard_installer_compile_binding.py",
+      "tests/packaging/test_res14_update_metadata_admission.py",
+      "tests/packaging/test_res14_update_target_admission.py",
+      "tests/packaging/test_managed_update_native_policy.py"
+    ],
+    "junit": {
+      "filename": "adjacent-final.xml",
+      "bytes": 26573,
+      "sha256": "b98a1bb9bf774013105a0f1a5324e2fd2b14ffb190bcd11c8791b580175f8e5e",
+      "provenance": "local validation session artifact; full file is not committed with this receipt"
+    }
+  },
+  "independent_review": {
+    "status": "PASS",
+    "blocking_findings": 0,
+    "reviewed_regression_cases": 25,
+    "strict_installer_cases": 165,
+    "counts_overlap": "The 25 regression cases are included in the 165 installer cases; repeated validation is not additional unique coverage.",
+    "working_base_commit": "5b0edf6c2469290cb2e286f8f5bc43ee2e1fbd6c",
+    "source_identity": "An integration working tree overlay; both installer files match the exact SHA256 values above.",
+    "source_unchanged": true,
+    "scope_of_log": "The primary strict log also contains eight ingestion modules; only the five installer modules are accepted by this receipt.",
+    "modules": [
+      {
+        "failed": 0,
+        "passed": 98,
+        "path": "tests/packaging/test_standard_installer.py",
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "failed": 0,
+        "passed": 25,
+        "path": "tests/packaging/test_standard_installer_compile_binding.py",
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "failed": 0,
+        "passed": 26,
+        "path": "tests/packaging/test_res14_update_metadata_admission.py",
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "failed": 0,
+        "passed": 9,
+        "path": "tests/packaging/test_res14_update_target_admission.py",
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "failed": 0,
+        "passed": 7,
+        "path": "tests/packaging/test_managed_update_native_policy.py",
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      }
+    ],
+    "stdout": {
+      "filename": "strict-boundaries.log",
+      "bytes": 61377,
+      "sha256": "d1e059559a916cfa2669f66878fa19057bbec7731328c5baa1e4aabd7fb7d921",
+      "provenance": "local validation session artifact; full file is not committed with this receipt"
+    },
+    "summary": {
+      "filename": "summary.json",
+      "bytes": 5275,
+      "sha256": "2a2f86ce0abf4ffadefbf65beec0013c231d4b25e84722a48924fe6d3ec4c7c3",
+      "provenance": "local validation session artifact; full file is not committed with this receipt"
+    },
+    "before_and_after_inventory_sha256": "5f75e1d9f05c02205569439c768b3dc0dde97e4d69a4fafef8d286fbdbc0b8be"
+  },
+  "maintained_ci": {
+    "workflow": ".github/workflows/resonance-installer-binding.yml",
+    "workflow_sha256": "03b7b1ccc7454b9ae45124c8951127e51ba745f635733c693f79d7c79fa81d26",
+    "platforms": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "python": "3.11",
+    "source": "Exact pull request head targeting resonance/cloud-handoff; separate installer-binding-probe-* push branches only.",
+    "runner": "scripts/ci_check.py --jobs 2",
+    "dependencies": "Declared pyproject base, test and trusted-client requirements; application distribution is not installed.",
+    "workflow_execution": "NOT_RUN_AT_RECEIPT_CREATION",
+    "definition_validation": "PASS: YAML structure, triggers, pinned actions, Bash syntax, all four Python ASTs and five complete distinct module paths."
+  },
+  "limits": {
+    "compiler": "A controlled compiler double writes labelled non-executable output on real temporary filesystems.",
+    "actual_inno_compilation": "NOT_RUN",
+    "windows_installer_execution": "NOT_RUN",
+    "application_installation": "NOT_RUN",
+    "authenticode": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "final_owner_package": "NOT_ACCEPTED_BY_THIS_SCOPE",
+    "privileged_filesystem_adversary": "No administrative or privileged filesystem attacker resistance is claimed."
+  },
+  "final_publication_composition": {
+    "working_base_commit": "d7fecbbf68d4857ca2956ec44414e25935139dd6",
+    "source_revision": "commit containing this receipt",
+    "source_identity": "Merged supplemental-notice implementation plus the two exact installer file changes listed in this receipt.",
+    "platform": "Linux",
+    "python": "3.12.16",
+    "status": "PASS",
+    "runner": "python -I -B scripts/ci_check.py --jobs 2 followed by all five complete installer module paths",
+    "passed": 165,
+    "failed": 0,
+    "skipped": 0,
+    "complete_modules": [
+      {
+        "path": "tests/packaging/test_standard_installer_compile_binding.py",
+        "status": "PASS",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/packaging/test_res14_update_metadata_admission.py",
+        "status": "PASS",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/packaging/test_res14_update_target_admission.py",
+        "status": "PASS",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/packaging/test_managed_update_native_policy.py",
+        "status": "PASS",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/packaging/test_standard_installer.py",
+        "status": "PASS",
+        "passed": 98,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "source_unchanged": true,
+    "scoped_input_files": 2545,
+    "before_and_after_inventory_sha256": "71e03c063c0eb832f3065de74c159c9fe1461fd7f445b364862bbd902be3b1d1",
+    "stdout": {
+      "filename": "strict-source.log",
+      "bytes": 29638,
+      "sha256": "5d912324defa646bc5900328bed4ea490b4ae73d8dac80780b84f2370302e364",
+      "provenance": "local final publication worktree validation; full log is not committed with this receipt"
+    }
+  }
+}

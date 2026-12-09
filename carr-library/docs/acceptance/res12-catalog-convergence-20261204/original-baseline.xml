@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="12" skipped="0" tests="30" time="4.890" timestamp="2026-12-04T20:58:16.033527+00:00" hostname="f1a2af1ffb2d"><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-io-storage-ordinary]" time="0.010" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-io-storage-streamed]" time="0.009" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-io-storage-file-pdf]" time="0.626" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-io-catalog-ordinary]" time="0.029" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-io-catalog-streamed]" time="0.017" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-io-catalog-file-pdf]" time="0.476" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-stop-storage-ordinary]" time="0.008" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-stop-storage-streamed]" time="0.011" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-stop-storage-file-pdf]" time="0.512" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-stop-catalog-ordinary]" time="0.013" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-stop-catalog-streamed]" time="0.014" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-stop-catalog-file-pdf]" time="0.602" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-io-storage-ordinary]" time="0.014"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:163: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-io-storage-streamed]" time="0.009"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:163: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-io-storage-file-pdf]" time="0.421"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:163: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-io-catalog-ordinary]" time="0.011"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:163: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-io-catalog-streamed]" time="0.011"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:163: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-io-catalog-file-pdf]" time="0.331"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:163: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-stop-storage-ordinary]" time="0.004"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:163: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-stop-storage-streamed]" time="0.006"><failure message="AssertionError: assert None is InterruptedError('injected catalog acknowledgement')">tests/ingest/test_res12_catalog_commit_ack.py:162: in test_catalog_commit_ack_preserves_durable_outcome
+    assert caught is primary
+E   AssertionError: assert None is InterruptedError('injected catalog acknowledgement')</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-stop-storage-file-pdf]" time="0.343"><failure message="AssertionError: assert None is InterruptedError('injected catalog acknowledgement')">tests/ingest/test_res12_catalog_commit_ack.py:162: in test_catalog_commit_ack_preserves_durable_outcome
+    assert caught is primary
+E   AssertionError: assert None is InterruptedError('injected catalog acknowledgement')</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-stop-catalog-ordinary]" time="0.012"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:163: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-stop-catalog-streamed]" time="0.013"><failure message="AssertionError: assert None is InterruptedError('injected catalog acknowledgement')">tests/ingest/test_res12_catalog_commit_ack.py:162: in test_catalog_commit_ack_preserves_durable_outcome
+    assert caught is primary
+E   AssertionError: assert None is InterruptedError('injected catalog acknowledgement')</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-stop-catalog-file-pdf]" time="0.345"><failure message="AssertionError: assert None is InterruptedError('injected catalog acknowledgement')">tests/ingest/test_res12_catalog_commit_ack.py:162: in test_catalog_commit_ack_preserves_durable_outcome
+    assert caught is primary
+E   AssertionError: assert None is InterruptedError('injected catalog acknowledgement')</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_cannot_accept_different_committed_source[io-ordinary]" time="0.007" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_cannot_accept_different_committed_source[io-streamed]" time="0.006" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_cannot_accept_different_committed_source[io-file-pdf]" time="0.374" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_cannot_accept_different_committed_source[stop-ordinary]" time="0.006" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_cannot_accept_different_committed_source[stop-streamed]" time="0.006" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_cannot_accept_different_committed_source[stop-file-pdf]" time="0.409" /></testsuite></testsuites>

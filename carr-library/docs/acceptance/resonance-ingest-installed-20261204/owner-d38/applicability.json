@@ -1,0 +1,132 @@
+{
+  "status": "CLEAN_APPLICABLE",
+  "target_commit": "d38aaf8d1e9f007eb3d5c98c07d6b221751d8097",
+  "target_branch": "resonance/owner-canonical-convergence-20261204",
+  "previous_reviewed_base": "7065e4ac474e0ba95703395b7d198b9d3f6fa30d",
+  "comparison": "All six existing full source files are byte-identical between 7065 and d38; settlement helper absent in both.",
+  "preimages": {
+    "carr-library/src/carr_library/application.py": {
+      "sha256": "18510856d57d1a50b7de07ac292885271a840a5304f7480377d2c4630524bac7",
+      "identical_to_7065": true,
+      "absent_in_both": false
+    },
+    "carr-library/src/carr_library/ingest/pipeline.py": {
+      "sha256": "46f36dc8601de8d9bd168004f986228c6d07c7d099172ea3431eb82fd3b4f865",
+      "identical_to_7065": true,
+      "absent_in_both": false
+    },
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": {
+      "sha256": "0cc7c91a2bf47a98833f731437ec3b589d1ed4ac40d0144848b9c31ef1125360",
+      "identical_to_7065": true,
+      "absent_in_both": false
+    },
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": {
+      "sha256": "192d6f034895d47d5d6864970103a947d3508e0bda59b7377a21b5896d114714",
+      "identical_to_7065": true,
+      "absent_in_both": false
+    },
+    "carr-library/src/carr_library/ingest/publication_settlement.py": {
+      "sha256": null,
+      "identical_to_7065": true,
+      "absent_in_both": true
+    },
+    "carr-library/src/carr_library/storage/revisions.py": {
+      "sha256": "81d868b08e017a0cb6187f1189c1ddcacbc5da3caa7829718c15a7374c29a452",
+      "identical_to_7065": true,
+      "absent_in_both": false
+    },
+    "carr-library/src/carr_library/audio/jobs.py": {
+      "sha256": "8c2f4a8b9a3130224674c6a8235f53765c2eba75f4599c2050ce3810727da39d",
+      "identical_to_7065": true,
+      "absent_in_both": false
+    }
+  },
+  "patch_checks": [
+    {
+      "patch": "owner-source.patch",
+      "sha256": "f5309c152a82a0da719a525fa7579d0d7f20957302f3142b4ea77fd2023d072b",
+      "check_exit": 0,
+      "check_stderr": ""
+    },
+    {
+      "patch": "owner-settlement-guard.patch",
+      "sha256": "d482d36dc249644f7532a6e59c42da9f6d7950ee4db8f48473ce6a0af98eeaf1",
+      "check_exit": 0,
+      "check_stderr": ""
+    }
+  ],
+  "expected_outputs": {
+    "carr-library/src/carr_library/application.py": {
+      "sha256": "619c3aeffc49d5dbbd0b783d8db1dce3e03b7d659f780a46242640df08d9eb21",
+      "git_blob": "4cd41a722e08783b0ff4e6f161f9935dcdd2f2c0",
+      "matches_reviewed_owner_projection": true
+    },
+    "carr-library/src/carr_library/ingest/pipeline.py": {
+      "sha256": "92baefff808a6f155bf6ba7cdd2affa11539b60bdf7cf7151f1a4d0a5710c0e9",
+      "git_blob": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+      "matches_reviewed_owner_projection": true
+    },
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": {
+      "sha256": "acf565e6a234c015a8cad0a4048ec76ad89b595e5242adc0e2cec4bd09110833",
+      "git_blob": "9bb1d4ec9e60b06ac4cf2e33eda91be55db5720e",
+      "matches_reviewed_owner_projection": true
+    },
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": {
+      "sha256": "37a4bf7461b975b1e9d01550f9b8fb93ab497654255ae0cf7c3637a753295e46",
+      "git_blob": "53fc899c9d8782b12f061ed867f31aea369ba1cc",
+      "matches_reviewed_owner_projection": true
+    },
+    "carr-library/src/carr_library/ingest/publication_settlement.py": {
+      "sha256": "46ee504fd24302997cfe73601f9bb74c3f74a19c522032e48ef805d8571b1618",
+      "git_blob": "8dd5ebb8189eeb42a355ade6db67dfcee9cc6cc2",
+      "matches_reviewed_owner_projection": true
+    },
+    "carr-library/src/carr_library/storage/revisions.py": {
+      "sha256": "48f16ab2ee8b4adee3053f3dbed8c9e1ea38d5acec6efa09f2e74548907fa497",
+      "git_blob": "9823b1f6c3934dc8da08d392281d525c7eee194c",
+      "matches_reviewed_owner_projection": true
+    },
+    "carr-library/src/carr_library/audio/jobs.py": {
+      "sha256": "11595ffc3ea7df5b90c14322c1500aa1b01153c9b4fda43e6ea586078be4e51c",
+      "git_blob": "6b89124903b4faa326fe66470243efdd3a9172d7",
+      "matches_reviewed_owner_projection": true
+    }
+  },
+  "expected_tree_after_source_patch_only": "20d835202b7e065f2f1620e08372045bb17e85bc",
+  "combined_patch": {
+    "file": "owner-d38-source.patch",
+    "sha256": "f3510d08c38a43a27bffef8615806157dc16514d8c7098551404ad152c18207d",
+    "bytes": 34727
+  },
+  "changed_paths": [
+    "carr-library/src/carr_library/application.py",
+    "carr-library/src/carr_library/audio/jobs.py",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+    "carr-library/src/carr_library/ingest/pipeline.py",
+    "carr-library/src/carr_library/ingest/publication_settlement.py",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py",
+    "carr-library/src/carr_library/storage/revisions.py"
+  ],
+  "preservation": "Temporary-index apply changed exactly seven named paths. All other d38 files, including owner Book/launcher/schema/UI/workflow/dependency extras, retain original Git blobs.",
+  "storage_scope": [
+    "Storage.transaction",
+    "Storage.stage_revision"
+  ],
+  "audio_scope": [
+    "audio.jobs._close_stage_resource optional close_errors contract"
+  ],
+  "live_worktree_or_branch_modified": false,
+  "new_build_started": false,
+  "target_d38_test_execution": "NOT_RUN; this is exact-preimage/applicability review. Historical 7065 source 52 and later guard 3 are not transferred to a d38 execution claim.",
+  "installed_file_count": "Regenerate from a newly built wheel; one application Python module is added. Do not copy the existing474 count without checking.",
+  "bounded_method_audit": {
+    "audio_changed_functions": [
+      "_close_stage_resource"
+    ],
+    "storage_changed_methods": [
+      "stage_revision",
+      "transaction"
+    ],
+    "all_other_top_level_functions_and_storage_methods_AST_identical": true
+  }
+}

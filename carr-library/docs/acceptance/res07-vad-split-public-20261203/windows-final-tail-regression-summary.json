@@ -1,0 +1,57 @@
+{
+  "source_commit": "91e49436f5d863d8752bf673be4df5fec6bbd2c4",
+  "run_id": 47227654591,
+  "job_id": 144686111381,
+  "artifact_id": 15785852124,
+  "artifact_sha256": "f65bba04cc17855e4745f393f3791fcb6ac9758250687313201d79f357175836",
+  "model_revision": "536b0662742c02347bc0e980a01041f333bce120",
+  "baseline_errors": 86,
+  "split_errors": 53,
+  "timing_qualification": "FAIL",
+  "chunk_boundary_failures": 1,
+  "source_recording_boundary_failures": 0,
+  "matched_rows": 9,
+  "automatic_rows": 7,
+  "failed_case": {
+    "case": "uk-en",
+    "selected_language": "auto",
+    "audio_sha256": "9c905fd4765569a06cbce37b7a91378f1331ce305dfe3215a67ce407c5097b8a",
+    "raw_vad_spans": [
+      {
+        "start": 9152,
+        "end": 104000
+      },
+      {
+        "start": 126400,
+        "end": 166464
+      },
+      {
+        "start": 178112,
+        "end": 230976
+      }
+    ],
+    "frames": 241920,
+    "old_final_span": {
+      "start": 178112,
+      "end": 232896
+    },
+    "new_final_span": {
+      "start": 178112,
+      "end": 236096
+    },
+    "observed_relative_end_seconds": 3.6,
+    "old_final_span_duration_seconds": 3.424,
+    "previous_overrun_seconds": 0.176,
+    "new_final_span_duration_seconds": 3.624
+  },
+  "geometry_replay_only": "PASS 7/7 automatic rows; unchanged single-span inputs; no new model execution",
+  "new_inference": "NOT_RUN",
+  "private_supplied_worker": "NOT_RUN",
+  "production_promotion": "NOT_ACCEPTED",
+  "source_tests": {
+    "before": 152,
+    "red_failed": 3,
+    "green": 158,
+    "scope": "seven verified repository source blobs and one local WER integration test"
+  }
+}
