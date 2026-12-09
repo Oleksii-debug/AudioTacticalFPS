@@ -6,6 +6,7 @@ ledger and assistant validator. A model response has no execution authority.
 from dataclasses import dataclass
 import json
 import math
+from hashlib import sha256
 
 from .models import Plan, Scope, Step, text
 from .service import AssistantService
@@ -234,13 +235,40 @@ def _apply_audio_draft_selection(plan, selection):
     return Plan(plan.scope, (Step(step.tool, arguments),), plan.summary, plan.schema)
 
 
-def local_plan_request(instruction, *, audio_selection=None):
+_SELECTED_SCRIPT_SYSTEM = """The caller has already selected an exact local Studio script.
+It is retained locally, not provided to you. You may propose opening it as an
+editable draft, or request clarification. Never reconstruct its text, choose
+voices or assets, change settings, render, or use another tool.
+For an editable draft return exactly this JSON structure (summary may change):
+{"schema":"carr-assistant-plan/1","summary":"Editable selected script","steps":[{"tool":"audio.plan","arguments":{"selected_source":"script"}}]}
+If clarification is needed return the same schema with empty steps and a
+specific question in summary. The selected_script_sha256 is an approval
+binding, not a value to return. No extra fields, Markdown or wrapper.
+The caller reviews the resolved draft separately; nothing is executed.
+USER INSTRUCTION JSON:
+"""
+
+
+def _selected_script_step(selected_script):
+    # Reuse the same text and per-step JSON budget as ordinary typed plans.
+    text(selected_script, 'selected Studio script', maximum=4 * 1024 * 1024)
+    return Step('audio.plan', {'text': selected_script, 'input_kind': 'script'})
+
+
+def local_plan_request(instruction, *, audio_selection=None, selected_script=None):
     text(instruction, 'local model instruction', maximum=64 * 1024)
     selected = _audio_selection_snapshot(audio_selection)
     document = {'instruction': instruction}
+    system = SYSTEM
+    if selected_script is not None:
+        _selected_script_step(selected_script)
+        if selected is not None and selected.narration_text is not None:
+            raise ValueError('Choose either exact Studio script or exact narration text, not both.')
+        document['selected_script_sha256'] = sha256(selected_script.encode('utf-8')).hexdigest()
+        system = _SELECTED_SCRIPT_SYSTEM
     if selected is not None:
         document['audio_selection'] = selected.to_dict()
-    return LocalPlanRequest('llm', SYSTEM + json.dumps(
+    return LocalPlanRequest('llm', system + json.dumps(
         document, ensure_ascii=False, allow_nan=False))
 
 
@@ -331,7 +359,7 @@ def _proposal_text(output, *, expected_model=None):
     return value
 
 
-def parse_local_proposal(value, scope):
+def parse_local_proposal(value, scope, *, selected_script=None):
     if not isinstance(scope, Scope):
         raise TypeError('A caller-selected assistant scope is required.')
     text(value, 'local model proposal', maximum=MAX_LOCAL_PROPOSAL_CHARS)
@@ -361,6 +389,17 @@ def parse_local_proposal(value, scope):
     # tools. Do not silently use the generic/manual plan parser's legacy default.
     # Let that parser enforce shape and count before iterating an oversized array.
     steps = document['steps']
+    if selected_script is not None:
+        # Only the caller can supply source bytes. The model may select exactly
+        # this one draft operation; no alternate arguments, render or extra step.
+        if steps != [{'tool': 'audio.plan', 'arguments': {'selected_source': 'script'}}]:
+            raise ValueError('Expected only the selected-source editable draft.')
+        document['steps'] = [_selected_script_step(selected_script).to_dict()]
+        return Plan.from_dict(document, scope=scope)
+    if (type(steps) is list and len(steps) <= scope.max_steps
+            and any(type(step) is dict and type(step.get('arguments')) is dict
+                    and 'selected_source' in step['arguments'] for step in steps)):
+        raise ValueError('No caller-selected Studio script is available.')
     if (type(steps) is list and len(steps) <= scope.max_steps
             and any(type(step) is dict and 'tool' in step and 'arguments' not in step
                     for step in steps)):
@@ -370,7 +409,7 @@ def parse_local_proposal(value, scope):
 
 def propose_local_plan(service, gateway, profile, instruction, scope, *,
                        approval, operation_id, cancelled=lambda: False, profile_store=None,
-                       audio_selection=None):
+                       audio_selection=None, selected_script=None):
     """Send only this instruction, validate its proposal, and leave it unapproved.
 
     The caller supplies the exact one-call approval after selecting the local
@@ -436,7 +475,8 @@ def propose_local_plan(service, gateway, profile, instruction, scope, *,
     else:
         current_profile = lambda: None
     selected = _audio_selection_snapshot(audio_selection)
-    request = local_plan_request(instruction, audio_selection=selected)
+    request = (local_plan_request(instruction, audio_selection=selected) if selected_script is None
+               else local_plan_request(instruction, audio_selection=selected, selected_script=selected_script))
     before_transmission()
     current_profile()
     before_transmission()
@@ -449,7 +489,8 @@ def propose_local_plan(service, gateway, profile, instruction, scope, *,
     before_review()
     value = _proposal_text(output, expected_model=profile.model)
     before_review()
-    plan = parse_local_proposal(value, scope)
+    plan = (parse_local_proposal(value, scope) if selected_script is None else
+            parse_local_proposal(value, scope, selected_script=selected_script))
     before_review()
     plan = _apply_audio_draft_selection(plan, selected)
     before_review()
