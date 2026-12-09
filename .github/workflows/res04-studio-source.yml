@@ -103,19 +103,19 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 20
         run: |
-          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_denoise_alignment.py tests/audio/test_res04_limiter_file_native.py tests/audio/test_res04_master_blend.py tests/audio/test_res04_master_delayed_blend.py tests/audio/test_res04_short_voice_resample.py tests/audio/test_res04_dsp_cache_convergence.py tests/audio/test_master_cache_loudness.py tests/audio/test_res04_scene_native.py tests/audio/test_res04_positioned_ducking_native.py tests/audio/test_res04_loudness_measurement.py tests/audio/test_res04_retained_lra.py 2>&1 | Tee-Object studio-source-results/strict-dsp.txt
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_denoise_alignment.py tests/audio/test_res04_limiter_file_native.py tests/audio/test_res04_master_blend.py tests/audio/test_res04_master_delayed_blend.py tests/audio/test_res04_short_voice_resample.py tests/audio/test_res04_dsp_cache_convergence.py tests/audio/test_res12_cache_native_stamps.py tests/audio/test_res12_cache_final_digest.py tests/audio/test_master_cache_loudness.py tests/audio/test_res04_scene_native.py tests/audio/test_res04_positioned_ducking_native.py tests/audio/test_res04_loudness_measurement.py tests/audio/test_res04_retained_lra.py tests/audio/test_res04_loudness_calibration.py 2>&1 | Tee-Object studio-source-results/strict-dsp.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require effect-chain edit, undo, preset and real signal contracts
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 10
         run: |
-          python scripts/ci_check.py --jobs 2 tests/audio/test_effect_editing.py tests/audio/test_master_effects.py tests/audio/test_extended_effects.py tests/audio/test_res04_effect_placement.py tests/audio/test_res04_dynamics_native.py tests/audio/test_res04_spatial_native.py tests/audio/test_res04_spatial_presets.py tests/audio/test_res04_builtin_presets.py tests/audio/test_res04_voice_distance_native.py tests/ui/test_res04_effect_draft_replay.py tests/ui/test_res04_effect_editor_admission.py 2>&1 | Tee-Object studio-source-results/strict-effect-lifecycle.txt
+          python scripts/ci_check.py --jobs 2 tests/audio/test_effect_editing.py tests/audio/test_master_effects.py tests/audio/test_extended_effects.py tests/audio/test_res04_effect_placement.py tests/audio/test_res04_dynamics_native.py tests/audio/test_res04_spatial_native.py tests/audio/test_res04_spatial_measured.py tests/audio/test_res04_spatial_presets.py tests/audio/test_res04_builtin_presets.py tests/audio/test_res04_voice_distance_native.py tests/ui/test_res04_effect_draft_replay.py tests/ui/test_res04_effect_editor_admission.py tests/ui/test_audio_effect_editing.py 2>&1 | Tee-Object studio-source-results/strict-effect-lifecycle.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require controlled recording pause, cancel and retained take contracts
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python scripts/ci_check.py --jobs 2 tests/audio/test_recording.py tests/audio/test_recording_controls.py tests/audio/test_recording_completion.py tests/audio/test_res04_recording_boundaries.py tests/audio/test_res04_recording_publication.py tests/audio/test_res04_recording_reopen.py tests/storage/test_res04_recording_snapshot_boundaries.py 2>&1 | Tee-Object studio-source-results/strict-recording-lifecycle.txt
+          python scripts/ci_check.py --jobs 2 tests/audio/test_recording.py tests/audio/test_recording_controls.py tests/audio/test_recording_completion.py tests/audio/test_res04_recording_boundaries.py tests/audio/test_res04_recording_publication.py tests/audio/test_res04_recording_reopen.py tests/storage/test_res04_recording_snapshot_boundaries.py tests/ui/test_recording_dialog.py 2>&1 | Tee-Object studio-source-results/strict-recording-lifecycle.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require master and stem export admission and shared player reopen
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -127,7 +127,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_consolidation_settlement.py tests/audio/test_clip_consolidation.py tests/audio/test_clip_render.py tests/audio/test_res04_silent_sidechain_master_matrix.py tests/audio/test_res04_clip_admission.py tests/audio/test_res04_clip_line_boundaries.py tests/audio/test_res04_crossfade_native.py tests/audio/test_res04_mix_admission.py tests/audio/test_res04_mix_cancellation.py tests/audio/test_res04_master_admission.py tests/audio/test_res04_pcm_partitions.py 2>&1 | Tee-Object studio-source-results/strict-clip-consolidation.txt
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_consolidation_inventory_stop.py tests/audio/test_res04_consolidation_settlement.py tests/audio/test_clip_consolidation.py tests/audio/test_res04_consolidation_receipt_bounds.py tests/audio/test_clip_render.py tests/audio/test_res04_silent_sidechain_master_matrix.py tests/audio/test_res04_clip_admission.py tests/audio/test_res04_clip_line_boundaries.py tests/audio/test_res04_crossfade_native.py tests/audio/test_clip_crossfade.py tests/audio/test_clip_crossfade_render.py tests/audio/test_res04_mix_admission.py tests/audio/test_res04_mix_cancellation.py tests/audio/test_res04_master_admission.py tests/audio/test_res04_pcm_partitions.py tests/test_res03_assembly_preflight.py 2>&1 | Tee-Object studio-source-results/strict-clip-consolidation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require final positioned PCM frames and portable export names
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -164,6 +164,18 @@ jobs:
         timeout-minutes: 12
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res08_aac_mov_timescale.py tests/audio/test_res08_aac_cache_upgrade.py tests/audio/test_res08_aac_timescale.py tests/audio/test_res04_mp3_gapless.py tests/audio/test_res04_mp3_boundary.py 2>&1 | Tee-Object studio-source-results/strict-aac-mp3.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require final capture, monitoring, voice and stem admission
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_capture_settlement_boundary.py tests/audio/test_res04_monitor_cancel.py tests/audio/test_res04_effect_admission.py tests/audio/test_res04_voice_admission.py tests/audio/test_res04_stem_publication_authority.py 2>&1 | Tee-Object studio-source-results/strict-final-admission.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require measured mixer, neutral timing and full role render replay
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 20
+        run: |
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_mixer_signal.py tests/audio/test_res04_neutral_timing.py tests/audio/test_res04_role_render_replay.py tests/audio/test_res04_role_replay_edit_grid.py tests/audio/test_res04_role_replay_wav_grid.py tests/audio/test_res04_role_replay_mp3_grid.py tests/audio/test_res04_short_fixed_effects.py 2>&1 | Tee-Object studio-source-results/strict-mixer-replay.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the exact public Piper runtime and three-speaker model
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
