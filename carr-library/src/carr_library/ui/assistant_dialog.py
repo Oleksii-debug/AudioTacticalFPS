@@ -1167,6 +1167,9 @@ def show_assistant(frame, *, production=None, on_ready=None):
                                'schedule': schedule_current, 'schedules': schedules, 'disarm': disarm,
                                'templates': templates, 'studio': open_studio_result}.items():
         buttons[identity].Bind(wx.EVT_BUTTON, callback)
+    # The custom Close button has no stock wx ID. Escape must dispatch its
+    # existing cancellation/late-callback guard instead of leaving this modal open.
+    dialog.SetEscapeId(buttons['close'].GetId())
     settings_button.Bind(wx.EVT_BUTTON, draft_settings)
     for control in (input_folder, output_folder, instruction, budget, file_budget, deadline):
         control.Bind(wx.EVT_TEXT, invalidate)
