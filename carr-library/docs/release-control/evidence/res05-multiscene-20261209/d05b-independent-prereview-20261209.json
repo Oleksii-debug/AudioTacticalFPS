@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "review_kind": "PRE_RESULT_D05_B_ACCEPTANCE_MAP",
+  "recorded_utc": "2026-12-09 22:42:45 UTC",
+  "reviewer": "independent repo_status peer",
+  "model_outputs_read": false,
+  "new_execution": false,
+  "status_changes": false,
+  "source": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "pull_request": 3777,
+    "execution_commit": "a0fd44c2b729c9ca0d0bd5d48b9187bc5001438f",
+    "authored_commit": "ba30e78d5bdebbc0bd948d27f3555d6eebc96fa2",
+    "tree": "0af1b4b5c66c1b58795746725685d2489832b866",
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48422305948",
+    "job": 148726560729,
+    "source_base": "cd0d379e506e41ad80d7e224f9262c9655ae1a45",
+    "reviewed_files": {
+      ".github/workflows/res05-acestep-turbo-outpaint.yml": "2284f15204b3aeb05da7ab708c96c0a3be5c844427d5198406d271da3de6805f",
+      "carr-library/scripts/acestep_turbo_outpaint_qualification.py": "af06c7f27d5332bc70436b2d295460ea59c01c0bb238d4043f286052e1db93d0",
+      "carr-library/scripts/acestep_multiscene_qualification.py": "703878b6dd7daff983a0350d17837ca696a787a54ebd8a2bdd7e940cb0854690",
+      "carr-library/scripts/test_acestep_multiscene_qualification.py": "c3fc4a24ec97ca1049b8408c7b39f01fba065f3f29f9491a45b75a4abc27b21f"
+    }
+  },
+  "original_sources": {
+    "gates": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f858a1aa48c2f814a76a2cdd3168e1e61b557399/carr-library/docs/release-control/GATES.json",
+    "v3_n": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92/carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+    "control_snapshot": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/fcc3dc9c59018885133fb620addc57ae0f77e1cb/carr-library/docs/release-control/state/D05.json"
+  },
+  "original_criterion": "Реальний дозволений локальний нейронний MusicGen або погоджений еквівалент: довга генерація, продовження, ресурсні межі, ідентичність моделі.",
+  "interpretation": {
+    "numeric_neural_hours_minimum": "Not stated in the reviewed original criterion/V3-N. No new duration minimum is introduced.",
+    "frozen_scenario": "Three distinct typed production scenes of 40 seconds, four actual ten-second windows per scene; 120 seconds total. This is the prereviewed finite extended multi-scene scenario, not a general duration threshold.",
+    "many_hour_output": "V3-N separately requires representative-generated 1/3/10-hour streaming/resume. Existing #3774 accepted scope is preserved; repeated output is not original neural hours.",
+    "continuity": "Require actual objective joins and exact timeline/PCM diagnostics. Do not invent a numeric perceptual threshold or promote neural_continuity/listening NOT_RUN to musical-quality PASS."
+  },
+  "acceptance_matrix": [
+    {
+      "requirement": "Exact real approved neural execution",
+      "pass_evidence": "Actual run uses the frozen source/tree, admitted ACE-Step source/model revisions, complete acquired asset/code hashes and exact 57-package Linux lock at every invocation. Real worker argv/cwd and twelve unique accepted window hashes agree. No synthetic-worker source rehearsal is counted as model inference.",
+      "scope": "D05-B"
+    },
+    {
+      "requirement": "Genuine extended multi-scene generation",
+      "pass_evidence": "Saved/reloaded typed plan contains all three distinct 40-second music cues with recorded direction/tempo/seed identities, three independent production job keys and four real accepted windows per scene. Complete master has 5760000 frames at 48000 Hz stereo PCM16 and three exact 1920000-frame chapters.",
+      "scope": "D05-B"
+    },
+    {
+      "requirement": "Continuation and process restart",
+      "pass_evidence": "Three four-window parent-context chains have nine verified continuation links; first-stop and second-stop retain exact accepted counts 2 and 6. Four separate controller invocations record new model calls 2/4/6/0 and accepted counts 2/6/12/12. Accepted prefixes survive unchanged, stopped stages publish no completed production, final reopen preserves run_key/output hashes without inference.",
+      "scope": "D05-B"
+    },
+    {
+      "requirement": "Resource bounds and refusal",
+      "pass_evidence": "Existing 4-thread CPU profile, 1800-second worker timeout, 110-minute job envelope and 512 MiB production disk budget stay fixed. Actual per-stage elapsed time and child peak RSS are retained. Changed seed/tempo, too-small output budget and modified model tensor are refused without changing accepted checkpoints; model bytes are restored. RSS is a measurement, not a newly invented hard RAM limit.",
+      "scope": "D05-B"
+    },
+    {
+      "requirement": "Objective continuity, timeline and real PCM",
+      "pass_evidence": "All nine within-scene cue joins and eleven final master boundaries are actually measured at their exact sample positions, including two scene transitions. Streaming checkpoint-to-cue PCM relation, chapter/master byte equality and published music-stem inventory/hash/geometry must pass. Preserve existing peak gate <= -1 dBFS, finite loudness/peak, no clipping and existing <=1 PCM16 quantization tolerances; do not introduce a new join-discontinuity threshold.",
+      "scope": "D05-B objective execution evidence; perceptual suitability remains separate"
+    },
+    {
+      "requirement": "Local-only and authorized test scope",
+      "pass_evidence": "Every controller validates a distinct Linux network namespace before and after generation, offline/safe-loading policy and unchanged admitted model/plan/FFmpeg/package identities. Acquisition is a distinct setup stage. Test-only authorization and pinned rights provenance remain exact.",
+      "scope": "D05-B; distribution and commercial/output rights are not granted"
+    },
+    {
+      "requirement": "Complete retained primary evidence",
+      "pass_evidence": "Original GitHub artifact passes archive/hash/member-index verification; exact tested-commit, all four stage JSON/logs, source contracts, dependency/model acquisition/preflight and complete/verify receipts are mutually consistent. All existing assertions execute successfully; failed/partial/missing stages remain FAIL/NOT_RUN. Text-only receipts substantiate runner measurements, not independent off-run WAV remeasurement.",
+      "scope": "D05-B acceptance review"
+    }
+  ],
+  "historical_scopes_to_preserve": [
+    "Actual ACE-Step Linux 120-second single-score/12-window run and Windows 20-second/two-window run at c635092d8354fb14d401a9b03976fd64cbfe48f8, with their exact tested platform identities and limits.",
+    "Actual MusicGen two-second sample at b8d8fade6ce8c1422e5ed1402246b4c590ed8ab3 is a distinct historical engine sample; the new ACE-Step run is not MusicGen.",
+    "D05-A actual MIDI/FluidSynth execution and technical measurements remain separate; no same-input perceptual comparison is inferred.",
+    "#3774 representative-generated 1/3/10-hour streaming/process-recovery accepted scope is separate and must retain its exact source/material-dependency carry."
+  ],
+  "separate_unaccepted_scopes": [
+    "D05-C full music/effects-to-scene end-to-end suitability and stability; this qualifier is explicitly music-only.",
+    "Manual musical listening/perceptual continuity, physical keyboard and Windows/NVDA completion; NOT_RUN fields remain unchanged.",
+    "Complete exact model/weights/sample/output/redistribution/commercial rights and final distribution clearance beyond this authorized test.",
+    "Current exact-source Windows multi-scene execution, full original neural hours, voice inference and finished director scenario are not established by this Linux music-only run.",
+    "Whole common-candidate integration, material-dependency carry, whole Plan 3 acceptance and final build/install/release."
+  ],
+  "prospective_decision": "If and only if all D05-B rows are supported by complete successful actual primary evidence at the frozen source, with historical prerequisite scopes preserved and any carry explicitly reviewed, D05-B can be marked DONE for that exact bounded real-execution scope. This does not mark D05-C, all V3-N dimensions, whole Plan 3, or a later receiver DONE. No status is changed by this prereview."
+}
