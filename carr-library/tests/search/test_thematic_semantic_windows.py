@@ -122,3 +122,43 @@ def test_overlong_query_before_ranking():
         pytest.fail('overlong query reached ranker')
     with pytest.raises(ValueError, match='query exceeds'):
         search_windowed('A', [p], 'a'*127, tokenizer=TokenizerDouble(), semantic_ranker=never)
+
+
+def test_question_corroboration_only_reranks_model_admitted_pages():
+    from dataclasses import replace
+    from carr_library.search.semantic_windows import search_windowed
+    query = 'What alloy was used for the bronze compass?'
+    unrelated = replace(_passage('A manual describes wooden cases.'), work_id='w1', edition_id='e1')
+    supported = replace(_passage('The bronze compass contains tin.'), work_id='w2', edition_id='e2')
+    excluded = replace(_passage('A bronze compass alloy was used.'), work_id='w3', edition_id='e3')
+
+    def rank(query, candidates):
+        return [key for key, text in candidates if key[1] in ('e1', 'e2')]
+
+    results = search_windowed('A', [unrelated, supported, excluded], query,
+                              tokenizer=TokenizerDouble(), semantic_ranker=rank)
+    assert [h['edition_id'] for h in results] == ['e2', 'e1']
+    assert results[0]['raw_quote'] == supported.raw_page
+    assert results[0]['page_sha256'] == supported.page_sha256
+    assert results[0]['parent_passage_id'] == supported.passage_id
+    assert results[0]['reason'] == 'hybrid RRF rank; not semantic verification'
+
+
+def test_partial_question_without_model_admission_does_not_expand_results():
+    from carr_library.search.semantic_windows import search_windowed
+    results = search_windowed('A', [_passage('The bronze compass contains tin.')],
+                              'What alloy was used for the bronze compass?',
+                              tokenizer=TokenizerDouble(), semantic_ranker=lambda *_: [])
+    assert results == []
+
+
+def test_question_corroboration_does_not_exclude_cross_language_results():
+    from dataclasses import replace
+    from carr_library.search.semantic_windows import search_windowed
+    p = replace(_passage('Бронзовий компас містить олово.'), edition_id='e1', work_id='w1')
+    q = replace(_passage('The bronze compass contains tin.'), edition_id='e2', work_id='w2')
+    hits = search_windowed('A', [p, q], 'What alloy was used for the bronze compass?',
+                           tokenizer=TokenizerDouble(),
+                           semantic_ranker=lambda _, candidates: [key for key, _ in candidates])
+    assert {h['edition_id'] for h in hits} == {'e1', 'e2'}
+    assert next(h for h in hits if h['edition_id'] == 'e1')['raw_quote'] == p.raw_page
