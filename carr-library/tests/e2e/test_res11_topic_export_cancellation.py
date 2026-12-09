@@ -1,10 +1,11 @@
 """Topic export must finish its real render before reporting completion.
 
-Use the full application, SQLite and real DOCX/HTML/text renderers. Only the
+Use the full application, SQLite and real DOCX/HTML/text/RIS renderers. Only the
 instant at which a user presses Stop is controlled; source authentication and
 the rendering itself are not replaced.
 """
 from io import BytesIO
+from hashlib import sha256
 from threading import Event
 
 from docx import Document
@@ -12,6 +13,8 @@ import pytest
 
 from carr_library import application
 from carr_library.application import LibraryApp
+from carr_library.catalog.reference_exchange import preview_references
+from carr_library.catalog.ris_preview import preview_ris
 
 
 @pytest.fixture
@@ -33,6 +36,48 @@ def visible_text(payload, format):
         return '\n'.join(p.text for p in Document(BytesIO(payload)).paragraphs)
     assert isinstance(payload, str)
     return payload
+
+
+@pytest.mark.parametrize('reference_count', [1, 2])
+def test_real_topic_ris_export_reopens_in_both_bibliography_previews(
+        research, tmp_path, reference_count):
+    app, workspace, topics, source = research
+    sources = [source]
+    expected = {'Synthetic retained source': (('Test author',), (), ())}
+    if reference_count == 2:
+        sources.append(app.add_text(workspace, 'Інше {джерело} & Ž',
+            'Distinct second quotation remains private.',
+            authors=('Другий автор Ω',), edition='2', volume='III'))
+        hit, = app.search(workspace, 'Distinct second quotation')
+        app.save_hit(workspace, topics[True], hit.ref, hit.revision,
+                     'Private second research note.')
+        expected['Інше {джерело} & Ž'] = (('Другий автор Ω',), ('2',), ('III',))
+    evidence = app.evidence(workspace, topics[True])
+    database = app.database.read_bytes()
+    originals = [app.assets.resolve(item['asset']).read_bytes() for item in sources]
+
+    payload = app.export_topic(workspace, topics[True], format='ris',
+                               cancelled=Event().is_set)
+    path = tmp_path / 'дослідження.ris'
+    path.write_bytes(payload.encode('utf-8'))
+    reopened = path.read_bytes()
+
+    assert reopened.decode('utf-8') == payload
+    for hints in (preview_ris(reopened), preview_references(reopened, format='ris')):
+        assert len(hints) == reference_count
+        assert [hint.record_number for hint in hints] == list(range(1, reference_count + 1))
+        assert {hint.titles[0]: (hint.authors, hint.editions, hint.volumes)
+                for hint in hints} == expected
+        assert all(len(hint.titles) == 1 and hint.reference_type == 'GEN'
+                   and hint.batch_sha256 == sha256(reopened).hexdigest()
+                   and hint.metadata_verified is False for hint in hints)
+    assert payload.count('Source locator: Segment 1 (unpaginated)') == reference_count
+    for private in ('The exact source quotation', 'Distinct second quotation',
+                    'Separate note.', 'Private second research note.'):
+        assert private not in payload
+    assert app.evidence(workspace, topics[True]) == evidence
+    assert app.database.read_bytes() == database
+    assert [app.assets.resolve(item['asset']).read_bytes() for item in sources] == originals
 
 
 @pytest.mark.parametrize('format', ['text', 'docx', 'html'])

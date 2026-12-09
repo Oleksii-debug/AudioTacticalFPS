@@ -77,7 +77,7 @@ jobs:
           print(json.dumps(data))
           '@ | python -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Twelve complete source suites and exact 477-case receipt
+      - name: Twelve complete source suites and exact 479-case receipt
         id: source
         if: ${{ always() && steps.setup.outcome == 'success' }}
         timeout-minutes: 7
@@ -103,15 +103,15 @@ jobs:
           expected = {'tests/ui/test_basic_desktop_dialog_locale.py':54,'tests/ui/test_desktop_handlers.py':104,
               'tests/ui/test_res13_saved_search_locale.py':54,'tests/ui/test_res13_desktop_status_locale.py':23,
               'tests/ui/test_res13_keyboard_refresh_guide.py':16,'tests/ui/test_res14_pdfium_credits.py':11,
-              'tests/ui/test_import_center.py':25,'tests/e2e/test_res11_topic_export_cancellation.py':14,
+              'tests/ui/test_import_center.py':25,'tests/e2e/test_res11_topic_export_cancellation.py':16,
               'tests/ui/test_audio_studio.py':66,'tests/ui/test_audio_studio_entry_locale.py':50,
               'tests/ui/test_progress_labels.py':37,'tests/ui/test_res13_studio_action_locale.py':23}
           log = pathlib.Path('res02-basic-desktop-results/source.txt').read_text(encoding='utf-8-sig')
           rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,',log,re.M)
           assert len(rows) == len(expected) == 12 and {path:int(count) for path,count in rows} == expected
-          assert sum(expected.values()) == 477
+          assert sum(expected.values()) == 479
           pathlib.Path('res02-basic-desktop-results/source-tests.json').write_text(json.dumps(
-              dict(status='PASS',suites=expected,passed=477,failed=0,skipped=0),indent=2),encoding='utf-8')
+              dict(status='PASS',suites=expected,passed=479,failed=0,skipped=0),indent=2),encoding='utf-8')
           '@ | python -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Sixteen actual English basic desktop cases
@@ -260,8 +260,8 @@ jobs:
           def source_tests():
               assert os.environ['SOURCE_OUTCOME'] == 'success'
               data = json.loads((output/'source-tests.json').read_text(encoding='utf-8'))
-              assert data['status'] == 'PASS' and data['passed'] == 477 and data['failed'] == data['skipped'] == 0
-              assert len(data['suites']) == 12 and sum(data['suites'].values()) == 477
+              assert data['status'] == 'PASS' and data['passed'] == 479 and data['failed'] == data['skipped'] == 0
+              assert len(data['suites']) == 12 and sum(data['suites'].values()) == 479
           def basic_routes(language):
               data = json.loads((output/('basic-'+language+'.json')).read_text(encoding='utf-8'))
               identity(data,'basic',language)
@@ -516,7 +516,7 @@ jobs:
               assert any(r['case'] == 'prepare_cancelled' and r['key'] == wx.WXK_SPACE and r['modifiers'] == 0 for r in events)
               for case in ('open_empty','prepare_selected'):
                   assert any(r['case'] == case and r['key'] == wx.WXK_ESCAPE for r in events)
-          verify('twelve complete source suites: 477',source_tests)
+          verify('twelve complete source suites: 479',source_tests)
           for language in ('en','uk'):
               verify('sixteen basic native routes: '+language,lambda language=language:basic_routes(language))
               verify('eight Audio Studio entry routes: '+language,lambda language=language:studio_routes(language))
