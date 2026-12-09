@@ -1,0 +1,33 @@
+{
+  "acceptance": {
+    "production_activation": false,
+    "quality_acceptance": "NOT_ASSESSED",
+    "whole_plan": "NOT_DECIDED"
+  },
+  "all_other_bytes_unchanged": true,
+  "diagnosis": {
+    "mechanism": "The real shared resource binder rejects the drive-less synthetic Windows path before the final-binding or final-checkpoint test phase advances its controlled clock. The earlier model-verification phase advances the clock before this binding, explaining the two affected parameterizations.",
+    "old_posix_path_is_absolute": true,
+    "old_windows_path_is_absolute": false
+  },
+  "exact_changed_lines": 3,
+  "first_failed_source": "61148c6be116102deed715b9dca3d3501d772614",
+  "fix": "Use pytest tmp_path / whole-query and tmp_path / joint-pair in the inert constructor, and add that fixture argument. Assertions, controlled clocks, production code, acceptance policy and model selection remain unchanged.",
+  "original_sha256": "39559feafb73d877ba73cb44003a0eba33d9884e334f3d48b7e16b8536db5547",
+  "patched_sha256": "f7cdd5d90fc6c03b292083ae8b5810acb5d9c6fb8f7ff9609523bffad5b3ce12",
+  "path": "carr-library/tests/search/test_plan6_p5_product_replay.py",
+  "prior_run_evidence": "Parent reported Windows2sourcefailures, Ubuntuallpass and actualmodeljobskipped. This note independently validates source logic and the exact patch; parent separately archives/verifies the original CI artifacts.",
+  "reviewer": "/root/p5_regression_review",
+  "schema": "res11-p5-first611-test-portability-review/1",
+  "status": "SOURCE_FIX_REVIEW_PASS",
+  "validation": {
+    "focused_inert_linux_parameterizations": {
+      "failed": 0,
+      "passed": 4,
+      "skipped": 0
+    },
+    "model_calls": 0,
+    "native_windows_confirmation": "PENDING_NEW_FIRST_SOURCE_CAMPAIGN",
+    "reconstruction_matches_previously_independently_reviewed_hash": true
+  }
+}

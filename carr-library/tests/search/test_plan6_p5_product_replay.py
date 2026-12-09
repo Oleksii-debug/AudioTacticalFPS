@@ -175,7 +175,7 @@ def test_incomplete_scope_never_becomes_a_synthetic_true_negative():
 @pytest.mark.parametrize('late_phase,first_error', [
     ('model-verification', False), ('final-binding', False), ('final-checkpoint', False),
     ('model-verification', True)])
-def test_first_failure_and_late_cleanup_never_become_match_or_trigger_retry(monkeypatch, late_phase, first_error):
+def test_first_failure_and_late_cleanup_never_become_match_or_trigger_retry(monkeypatch, tmp_path, late_phase, first_error):
     """Controlled app orchestration only; no real embedding or quality result."""
     raws = originals()
     projected, expected, policies, delta = replay.frozen_inputs(raws)
@@ -192,8 +192,8 @@ def test_first_failure_and_late_cleanup_never_become_match_or_trigger_retry(monk
     def initialize(self, directory, *, pair_model_dir):
         constructors.append(directory)
         self.minimum_similarity, self.minimum_query_similarity, self.minimum_concept_coverage = .25, .435, None
-        self.directory=Path('/inert/whole-query')
-        self.pair_scorer=SimpleNamespace(directory=Path('/inert/joint-pair'),graph_contract=semantic_p5_runtime.pair_graph_contract(),close=lambda:None)
+        self.directory=tmp_path / 'whole-query'
+        self.pair_scorer=SimpleNamespace(directory=tmp_path / 'joint-pair',graph_contract=semantic_p5_runtime.pair_graph_contract(),close=lambda:None)
 
     monkeypatch.setattr(semantic_p5_runtime.P5OfflineSemanticRanker, '__init__', initialize)
 

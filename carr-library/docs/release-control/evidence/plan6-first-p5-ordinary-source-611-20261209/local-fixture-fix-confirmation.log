@@ -1,0 +1,66 @@
+RUN: required suite: tests/search/test_plan6_p5_product_replay.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-6f8c-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/37269e3e0ee9/p5-runtime/carr-library
+configfile: pyproject.toml
+collecting ... collected 47 items
+
+tests/search/test_plan6_p5_product_replay.py::test_exact_original_selection_keeps_all384_bits_and_historical_differences PASSED [  2%]
+tests/search/test_plan6_p5_product_replay.py::test_each_frozen_original_is_verified_before_any_model[fixture] PASSED [  4%]
+tests/search/test_plan6_p5_product_replay.py::test_each_frozen_original_is_verified_before_any_model[p3_predictions] PASSED [  6%]
+tests/search/test_plan6_p5_product_replay.py::test_each_frozen_original_is_verified_before_any_model[p3_selection] PASSED [  8%]
+tests/search/test_plan6_p5_product_replay.py::test_each_frozen_original_is_verified_before_any_model[p3_protocol] PASSED [ 10%]
+tests/search/test_plan6_p5_product_replay.py::test_each_frozen_original_is_verified_before_any_model[p4_selection] PASSED [ 12%]
+tests/search/test_plan6_p5_product_replay.py::test_each_frozen_original_is_verified_before_any_model[p5_selection] PASSED [ 14%]
+tests/search/test_plan6_p5_product_replay.py::test_each_frozen_original_is_verified_before_any_model[p5_protocol] PASSED [ 17%]
+tests/search/test_plan6_p5_product_replay.py::test_changed_runtime_declaration_cannot_relabel_selected_predictions PASSED [ 19%]
+tests/search/test_plan6_p5_product_replay.py::test_complete_arithmetic_never_claims_independent_quality PASSED [ 21%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[missing] PASSED [ 23%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[duplicate] PASSED [ 25%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[incomplete] PASSED [ 27%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[foreign-result] PASSED [ 29%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[false-positive-bit] PASSED [ 31%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[fake-prediction] PASSED [ 34%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[old-p3-bit] PASSED [ 36%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[query-denominator] PASSED [ 38%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[profile] PASSED [ 40%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[candidate-class] PASSED [ 42%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[generation] PASSED [ 44%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[different-source] PASSED [ 46%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[source-after] PASSED [ 48%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[observer] PASSED [ 51%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[score-observer] PASSED [ 53%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[retry] PASSED [ 55%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[constructor-count] PASSED [ 57%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[boolean-count] PASSED [ 59%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[nan-time] PASSED [ 61%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[late] PASSED [ 63%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[prediction-hash] PASSED [ 65%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[selection-hash] PASSED [ 68%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[protocol] PASSED [ 70%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[p3-comparison] PASSED [ 72%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[versions] PASSED [ 74%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[quality-claim] PASSED [ 76%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[activation] PASSED [ 78%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[network-policy] PASSED [ 80%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[native-claim] PASSED [ 82%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[pair-released] PASSED [ 85%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[old-p4-bit] PASSED [ 87%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_scope_never_becomes_a_synthetic_true_negative PASSED [ 89%]
+tests/search/test_plan6_p5_product_replay.py::test_first_failure_and_late_cleanup_never_become_match_or_trigger_retry[model-verification-False] PASSED [ 91%]
+tests/search/test_plan6_p5_product_replay.py::test_first_failure_and_late_cleanup_never_become_match_or_trigger_retry[final-binding-False] PASSED [ 93%]
+tests/search/test_plan6_p5_product_replay.py::test_first_failure_and_late_cleanup_never_become_match_or_trigger_retry[final-checkpoint-False] PASSED [ 95%]
+tests/search/test_plan6_p5_product_replay.py::test_first_failure_and_late_cleanup_never_become_match_or_trigger_retry[model-verification-True] PASSED [ 97%]
+tests/search/test_plan6_p5_product_replay.py::test_partial_constructor_failure_records_unknown_resource_count_and_all384_unrun_slots PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-27m5qeb7/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.18s call     tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[false-positive-bit]
+0.13s call     tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[network-policy]
+0.12s call     tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[activation]
+0.11s call     tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[p3-comparison]
+0.10s call     tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[old-p3-bit]
+============================== 47 passed in 3.49s ==============================
+PASS: tests/search/test_plan6_p5_product_replay.py: junit_passed=47, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.79
+Required suites complete: 1; passed=1; failed=0
