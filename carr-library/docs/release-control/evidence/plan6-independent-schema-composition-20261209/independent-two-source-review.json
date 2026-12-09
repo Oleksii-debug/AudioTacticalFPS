@@ -1,0 +1,57 @@
+{
+  "schema": "res11-independent-missing-only-review/1",
+  "base_sha": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+  "production_module": "/workspace/scratch/04e260502900/resonance-plan6-schema/carr-library/src/carr_library/research/local_answers.py",
+  "production_source_sha256": "7e4f35f25d1ec18e906837881851e83b5ad7acb88529855bda782fb3dba346a1",
+  "baseline_source_sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+  "test_path": "/workspace/scratch/412d60ddc6ad/plan6-answer-schema/carr-library/tests/research/test_local_answers.py",
+  "test_sha256": "885bd207b497e9564a2a33aff23933c21a7d306fe5029ebf885413ca982f0314",
+  "patch_sha256": "792398c0a9adcbcf66a4075800d627c4cb1da0fa9169ddb22c3eea6ccbf21894",
+  "source_unchanged_during_test": true,
+  "protected_functions_ast_equal": [
+    "_parse",
+    "_parse_stored_draft",
+    "generate_research",
+    "prepare_research",
+    "research_spans",
+    "research_request",
+    "render_research",
+    "save_research",
+    "_revalidate"
+  ],
+  "pytest_exit": 0,
+  "cases": 4,
+  "languages": [
+    "en",
+    "uk"
+  ],
+  "modes": [
+    "answer",
+    "summary"
+  ],
+  "coverage": [
+    "supported duration and missing measured temperature in one question",
+    "missing-only assessment omits genuinely supported secondary original",
+    "both selected originals stay in the model request",
+    "both authenticated originals render in the abstention note",
+    "immutable saved references retain both source evidence records",
+    "omitted supported original is not the note primary anchor",
+    "deleting omitted secondary original makes reopening fail",
+    "exactly one synthetic transport call per case, including save/reopen"
+  ],
+  "actual_model_calls": 0,
+  "limitations": [
+    "Synthetic transport proves protocol and authentication, not semantic model quality.",
+    "No external write, production source edit, model inference, or Plan 6 acceptance."
+  ],
+  "reviewed_owner_commit": "c840f76beaaa95a290c632bd0f876661af0930f4",
+  "reviewed_source_equals_committed_source": true,
+  "baseline_same_authentication_contract": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "minimal_patch_applies_to_reviewed_owner_commit": true,
+  "owner_worktree_clean_after_review": true
+}

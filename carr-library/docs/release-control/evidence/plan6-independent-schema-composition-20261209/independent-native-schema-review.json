@@ -1,0 +1,158 @@
+{
+  "schema": "res11-independent-native-schema-review/1",
+  "verdict": "ACCEPT_SCOPED",
+  "reviewer_lane": "/root/plan2_acceptance",
+  "owner_attribution": "Correction and exhaustive native proof were produced by the separate existing owner workspace; this lane only reviewed and independently exercised them.",
+  "owner_checkout": "/workspace/scratch/04e260502900/resonance-plan6-schema",
+  "corrected_commit": "c840f76beaaa95a290c632bd0f876661af0930f4",
+  "base_commit": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+  "changed_paths": [
+    "carr-library/src/carr_library/research/local_answers.py",
+    "carr-library/tests/research/test_local_answers.py"
+  ],
+  "diff_stat": {
+    "files": 2,
+    "insertions": 93,
+    "deletions": 4
+  },
+  "corrected_source_sha256": "7e4f35f25d1ec18e906837881851e83b5ad7acb88529855bda782fb3dba346a1",
+  "baseline_source_sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+  "runtime_changed_definitions": [
+    "research_prompt",
+    "research_schema"
+  ],
+  "protected_functions_ast_equal": [
+    "_parse",
+    "_parse_stored_draft",
+    "generate_research",
+    "save_research",
+    "prepare_research",
+    "research_spans",
+    "render_research",
+    "research_request"
+  ],
+  "test_preservation": {
+    "prior_test_functions": 51,
+    "removed_prior_test_functions": 0,
+    "unchanged_prior_test_functions": 50,
+    "changed_prior_test_functions": [
+      "test_decode_schema_cannot_emit_an_answer_with_a_false_assessment"
+    ],
+    "prior_test_change": "Only the expected abstention schema sufficient property changes from generic boolean to const false.",
+    "new_test_functions": 4,
+    "new_parameterized_cases": 21
+  },
+  "review_findings": [
+    "Generated answer assessment remains nonempty and all true; generated abstention assessment is now nonempty and all false.",
+    "Shared prompt suffix for both modes and locales requires reviewing the whole question against all excerpts before choosing status, retaining only genuinely missing parts for abstention, and never relabeling supported parts false.",
+    "Unchanged parser still accepts historical mixed abstentions and independently enforces exact source/span membership and answer coverage.",
+    "Selected-source request authority, fingerprints, save/render behavior, one-call limits and bounded provider request remain unchanged.",
+    "This schema constrains internal structure; it does not prove semantic sufficiency or complete generated answers."
+  ],
+  "owner_source_evidence": {
+    "focused_passed": 174,
+    "focused_failures": 0,
+    "focused_skips": 0,
+    "complete_strict_suites": 22,
+    "complete_strict_suites_passed": 22,
+    "logs_reviewed": [
+      "/workspace/scratch/04e260502900/plan6-schema-source.log",
+      "/workspace/scratch/04e260502900/plan6-schema-source.xml",
+      "/workspace/scratch/04e260502900/plan6-schema-full-source.log"
+    ],
+    "independently_reran_full_suites": false
+  },
+  "owner_native_proof": {
+    "artifact": "owner-native-proof-c840f76.json",
+    "original_path": "/workspace/scratch/04e260502900/plan6-schema-native-proof.json",
+    "artifact_sha256": "3477dd524e9f5b98150f43269e5cea3eadcea58b8347b4609a6c3ced645d7cf9",
+    "schema_and_native_cases": 4080,
+    "parser_cases": 2040,
+    "upstream_tag": "b6000",
+    "upstream_commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+    "source_and_harness_and_binary_hashes_independently_verified": true,
+    "upstream_worktree_clean": true,
+    "independently_rebuilt": false
+  },
+  "independent_execution": {
+    "artifact": "independent-native26-tool-stdout.json",
+    "artifact_sha256": "51d80adb80d5435dc997a7afc76cf944a39eca22c3e2c58c47951f8bbc465dcb",
+    "artifact_bytes": 668,
+    "provenance": "Verbatim successful exec_command output field from tool result chunk ac2f05 (exit_code 0); copied from the retained primary tool result, not reconstructed from the later narrative summary. It is the independent checker aggregate stdout. Per-case native subprocess stdout was validated in memory but not retained.",
+    "cases": 26,
+    "languages": [
+      "en",
+      "uk"
+    ],
+    "cases_per_language": 13,
+    "native_accepted_per_language": 3,
+    "parser_accepted_per_language": 4,
+    "result": "PASS",
+    "used_owner_built_binary": true,
+    "model_calls": 0,
+    "case_groups": [
+      "eight-true answer",
+      "eight-false abstention",
+      "mixed historical abstention in both orders",
+      "all-true abstention",
+      "mixed and all-false answers",
+      "empty abstention",
+      "integer zero and string false scalar substitutes",
+      "foreign source ID",
+      "foreign span ID",
+      "answer missing assessed coverage"
+    ],
+    "key_distinction": "The grammar accepts the missing-coverage answer structurally; the unchanged parser rejects it. New grammar rejects mixed abstention, while the unchanged parser preserves legacy acceptance.",
+    "setup_diagnostic": "Initial launch lacked the project bootstrap directory on PYTHONPATH and stopped at import before any case. Adding that directory allowed the recorded successful run; no source changed."
+  },
+  "measured_limits": {
+    "independent_native_cases": [
+      {
+        "language": "en",
+        "cases": 13,
+        "native_accepted": 3,
+        "parser_accepted": 4,
+        "status": "PASS"
+      },
+      {
+        "language": "uk",
+        "cases": 13,
+        "native_accepted": 3,
+        "parser_accepted": 4,
+        "status": "PASS"
+      }
+    ],
+    "max_schema_bytes": 6386,
+    "max_schema_limit": 65536,
+    "prompt_utf8_bytes": {
+      "en/answer": 4126,
+      "en/summary": 3337,
+      "uk/answer": 4164,
+      "uk/summary": 3375
+    },
+    "system_limit": 65536,
+    "model_calls": 0,
+    "limitations": [
+      "Uses owner-built binary; no independent compile",
+      "Not model semantic quality or Windows acceptance"
+    ]
+  },
+  "last_remote_observation": {
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3668",
+    "state": "open",
+    "draft": true,
+    "head_ref": "res11/plan6-research-answer-20261209",
+    "head_sha": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+    "base_ref": "res14/receive-product-privacy-https-20261208",
+    "base_sha": "496d9d2c66a396cf1661ea25552d9a36a916d591",
+    "corrected_commit_on_this_ref": false,
+    "qualification": "This is the last read during review, not a claim about a later live state."
+  },
+  "limits": [
+    "No independent native rebuild.",
+    "No model weights loaded and no model inference or semantic acceptance.",
+    "No Windows/native UI or whole-plan acceptance.",
+    "Fresh frozen independent model qualification and exact final-candidate integration remain required.",
+    "No source edits, external workspace writes, remote writes or duplicate publication by this reviewer."
+  ]
+}

@@ -1,0 +1,57 @@
+diff --git a/carr-library/tests/research/test_local_answers.py b/carr-library/tests/research/test_local_answers.py
+index 60bdbaec7..ff44d2bdd 100644
+--- a/carr-library/tests/research/test_local_answers.py
++++ b/carr-library/tests/research/test_local_answers.py
+@@ -782,3 +782,52 @@ def test_late_stop_does_not_hide_an_already_committed_save_receipt(research):
+         research.workspace, research.topic))
+     assert frame.messages[-1].startswith('Research draft saved as a new note.')
+     assert len(frame.jobs) == 3 and len(research.calls) == 1
++
++
++@pytest.mark.parametrize('language', ['en', 'uk'])
++@pytest.mark.parametrize('mode', ['answer', 'summary'])
++def test_missing_only_abstention_keeps_supported_originals_authenticated(research, language, mode):
++    # The first requested part is supported, the second is absent. An abstention
++    # lists the missing part without falsely labelling the supported part false.
++    # Every selected original still crosses the authenticated request/save path.
++    raw = 'The synthetic log gives no temperature value.'
++    research.app.add_text(research.workspace, 'Instrument log', raw)
++    hit, = research.app.search(research.workspace, raw)
++    research.app.save_hit(research.workspace, research.topic, hit.ref, hit.revision)
++    question = ('Яка тривалість спостереження та яке значення температури?' if language == 'uk'
++                else 'What were the observation duration and the measured temperature value?')
++    selected = prepare_research(research.app, research.workspace, research.topic,
++        question, language=language, mode=mode)
++    supported = next(s for s in selected.sources if s.anchor.quote == research.raw)
++    related = next(s for s in selected.sources if s.anchor.quote == raw)
++    assert selected.sources == (related, supported)
++    reason = ('Надані уривки не підтверджують запитуваного факту.' if language == 'uk'
++              else 'The supplied excerpts do not establish the requested fact.')
++    research.document = response(status='abstain', claims=[], reason=reason,
++        assessment=[dict(requirement=('Яке значення температури?' if language == 'uk'
++                                     else 'What temperature value was measured?'),
++            source_id=related.key, span_ids=[related.key + '.1'], sufficient=False)])
++    draft = generate(research, selected=selected)
++    assert draft.status == 'abstain' and draft.claims == () and draft.reason == reason
++    assert draft.input.sources == selected.sources and len(selected.sources) == 2
++    wire = json.loads(research.calls[0]['messages'][1]['content'])
++    assert {row['id'] for row in wire['sources']} == {supported.key, related.key}
++    assert all(json.dumps(s.anchor.quote, ensure_ascii=False) in render_research(draft)
++               for s in selected.sources)
++    saved = save_research(research.app, draft)
++    ordinary = research.app.get_notebook_hit(research.workspace, research.topic, saved).evidence
++    assert ordinary.note == render_research(draft)
++    assert ordinary.anchor == related.anchor
++    from carr_library.research.span_snapshot import decode_evidence_snapshot
++    with research.app.read(research.workspace) as db:
++        payload, checksum = db.execute('SELECT payload,checksum FROM research_evidence '
++            'WHERE workspace=? AND topic=? AND id=?', (research.workspace, research.topic, saved)).fetchone()
++    _, references = decode_evidence_snapshot(payload, checksum)
++    assert {reference.evidence for reference in references} == {
++        source.evidence_id for source in selected.sources}
++    # Removing a source omitted from the missing-only checklist must still
++    # invalidate the saved draft; the schema does not narrow source authority.
++    research.app.assets.resolve(supported.anchor.identity.asset_sha256).unlink()
++    with pytest.raises((ValueError, OSError)):
++        research.app.get_notebook_hit(research.workspace, research.topic, saved)
++    assert len(research.calls) == 1

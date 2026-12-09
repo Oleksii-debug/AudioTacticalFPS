@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="7" time="1.156" timestamp="2026-12-09T21:54:37.741743+00:00" hostname="0c39c4e8e89d"><testcase classname="tests.research.test_local_answers" name="test_decode_schema_cannot_emit_an_answer_with_a_false_assessment" time="0.105"><failure message="AssertionError: assert {'type': 'boolean'} == {'const': Fal...e': 'boolean'}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Right contains 1 more item:&#10;  {'const': False}&#10;  Use -v to get more diff">research = namespace(app=&lt;carr_library.application.LibraryApp object at 0x7fa83050e330&gt;, workspace='bc1f41969a9e443baa3c9779aeed7... 'covers': [1]}], 'reason': ''}, after=None, gateway=&lt;carr_library.providers.ProviderGateway object at 0x7fa82fc591c0&gt;)
+
+    def test_decode_schema_cannot_emit_an_answer_with_a_false_assessment(research):
+        answer, abstain = research_schema(research.selected)['anyOf']
+        assert answer['properties']['assessment']['items']['properties']['sufficient'] == dict(type='boolean', const=True)
+&gt;       assert abstain['properties']['assessment']['items']['properties']['sufficient'] == dict(type='boolean', const=False)
+E       AssertionError: assert {'type': 'boolean'} == {'const': Fal...e': 'boolean'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'const': False}
+E         Use -v to get more diff
+
+tests/research/test_local_answers.py:145: AssertionError</failure></testcase><testcase classname="tests.research.test_local_answers" name="test_missing_only_abstention_keeps_supported_originals_authenticated[answer-en]" time="0.134"><failure message="AttributeError: 'SavedEvidence' object has no attribute 'references'">research = namespace(app=&lt;carr_library.application.LibraryApp object at 0x7fa8302b62a0&gt;, workspace='47dea734d2fe44b09faba8e15918e...establish the requested fact.'}, after=None, gateway=&lt;carr_library.providers.ProviderGateway object at 0x7fa8302b55b0&gt;)
+language = 'en', mode = 'answer'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('mode', ['answer', 'summary'])
+    def test_missing_only_abstention_keeps_supported_originals_authenticated(research, language, mode):
+        # The first requested part is supported, the second is absent. An abstention
+        # lists the missing part without falsely labelling the supported part false.
+        # Every selected original still crosses the authenticated request/save path.
+        raw = 'The synthetic instrument log identifies the reed instrument but gives no temperature value.'
+        research.app.add_text(research.workspace, 'Instrument log', raw)
+        hit, = research.app.search(research.workspace, raw)
+        research.app.save_hit(research.workspace, research.topic, hit.ref, hit.revision)
+        question = ('Яка тривалість спостереження та яке значення температури?' if language == 'uk'
+                    else 'What were the observation duration and the measured temperature value?')
+        selected = prepare_research(research.app, research.workspace, research.topic,
+            question, language=language, mode=mode)
+        supported = next(s for s in selected.sources if s.anchor.quote == research.raw)
+        related = next(s for s in selected.sources if s.anchor.quote == raw)
+        reason = ('Надані уривки не підтверджують запитуваного факту.' if language == 'uk'
+                  else 'The supplied excerpts do not establish the requested fact.')
+        research.document = response(status='abstain', claims=[], reason=reason,
+            assessment=[dict(requirement=('Яке значення температури?' if language == 'uk'
+                                         else 'What temperature value was measured?'),
+                source_id=related.key, span_ids=[related.key + '.1'], sufficient=False)])
+        draft = generate(research, selected=selected)
+        assert draft.status == 'abstain' and draft.claims == () and draft.reason == reason
+        assert draft.input.sources == selected.sources and len(selected.sources) == 2
+        wire = json.loads(research.calls[0]['messages'][1]['content'])
+        assert {row['id'] for row in wire['sources']} == {supported.key, related.key}
+        assert all(json.dumps(s.anchor.quote, ensure_ascii=False) in render_research(draft)
+                   for s in selected.sources)
+        saved = save_research(research.app, draft)
+        ordinary = research.app.get_notebook_hit(research.workspace, research.topic, saved).evidence
+        assert ordinary.note == render_research(draft)
+&gt;       assert {reference.evidence for reference in ordinary.references} == {
+                                                    ^^^^^^^^^^^^^^^^^^^
+            source.evidence_id for source in selected.sources}
+E       AttributeError: 'SavedEvidence' object has no attribute 'references'
+
+tests/research/test_local_answers.py:185: AttributeError</failure></testcase><testcase classname="tests.research.test_local_answers" name="test_missing_only_abstention_keeps_supported_originals_authenticated[answer-uk]" time="0.110"><failure message="AttributeError: 'SavedEvidence' object has no attribute 'references'">research = namespace(app=&lt;carr_library.application.LibraryApp object at 0x7fa8302b5730&gt;, workspace='c203edd5664d49d382034e7269a5c...верджують запитуваного факту.'}, after=None, gateway=&lt;carr_library.providers.ProviderGateway object at 0x7fa8302b33b0&gt;)
+language = 'uk', mode = 'answer'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('mode', ['answer', 'summary'])
+    def test_missing_only_abstention_keeps_supported_originals_authenticated(research, language, mode):
+        # The first requested part is supported, the second is absent. An abstention
+        # lists the missing part without falsely labelling the supported part false.
+        # Every selected original still crosses the authenticated request/save path.
+        raw = 'The synthetic instrument log identifies the reed instrument but gives no temperature value.'
+        research.app.add_text(research.workspace, 'Instrument log', raw)
+        hit, = research.app.search(research.workspace, raw)
+        research.app.save_hit(research.workspace, research.topic, hit.ref, hit.revision)
+        question = ('Яка тривалість спостереження та яке значення температури?' if language == 'uk'
+                    else 'What were the observation duration and the measured temperature value?')
+        selected = prepare_research(research.app, research.workspace, research.topic,
+            question, language=language, mode=mode)
+        supported = next(s for s in selected.sources if s.anchor.quote == research.raw)
+        related = next(s for s in selected.sources if s.anchor.quote == raw)
+        reason = ('Надані уривки не підтверджують запитуваного факту.' if language == 'uk'
+                  else 'The supplied excerpts do not establish the requested fact.')
+        research.document = response(status='abstain', claims=[], reason=reason,
+            assessment=[dict(requirement=('Яке значення температури?' if language == 'uk'
+                                         else 'What temperature value was measured?'),
+                source_id=related.key, span_ids=[related.key + '.1'], sufficient=False)])
+        draft = generate(research, selected=selected)
+        assert draft.status == 'abstain' and draft.claims == () and draft.reason == reason
+        assert draft.input.sources == selected.sources and len(selected.sources) == 2
+        wire = json.loads(research.calls[0]['messages'][1]['content'])
+        assert {row['id'] for row in wire['sources']} == {supported.key, related.key}
+        assert all(json.dumps(s.anchor.quote, ensure_ascii=False) in render_research(draft)
+                   for s in selected.sources)
+        saved = save_research(research.app, draft)
+        ordinary = research.app.get_notebook_hit(research.workspace, research.topic, saved).evidence
+        assert ordinary.note == render_research(draft)
+&gt;       assert {reference.evidence for reference in ordinary.references} == {
+                                                    ^^^^^^^^^^^^^^^^^^^
+            source.evidence_id for source in selected.sources}
+E       AttributeError: 'SavedEvidence' object has no attribute 'references'
+
+tests/research/test_local_answers.py:185: AttributeError</failure></testcase><testcase classname="tests.research.test_local_answers" name="test_missing_only_abstention_keeps_supported_originals_authenticated[summary-en]" time="0.080"><failure message="AttributeError: 'SavedEvidence' object has no attribute 'references'">research = namespace(app=&lt;carr_library.application.LibraryApp object at 0x7fa8302b2a50&gt;, workspace='3207e396474d45609511c28fc976f...establish the requested fact.'}, after=None, gateway=&lt;carr_library.providers.ProviderGateway object at 0x7fa8302b17f0&gt;)
+language = 'en', mode = 'summary'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('mode', ['answer', 'summary'])
+    def test_missing_only_abstention_keeps_supported_originals_authenticated(research, language, mode):
+        # The first requested part is supported, the second is absent. An abstention
+        # lists the missing part without falsely labelling the supported part false.
+        # Every selected original still crosses the authenticated request/save path.
+        raw = 'The synthetic instrument log identifies the reed instrument but gives no temperature value.'
+        research.app.add_text(research.workspace, 'Instrument log', raw)
+        hit, = research.app.search(research.workspace, raw)
+        research.app.save_hit(research.workspace, research.topic, hit.ref, hit.revision)
+        question = ('Яка тривалість спостереження та яке значення температури?' if language == 'uk'
+                    else 'What were the observation duration and the measured temperature value?')
+        selected = prepare_research(research.app, research.workspace, research.topic,
+            question, language=language, mode=mode)
+        supported = next(s for s in selected.sources if s.anchor.quote == research.raw)
+        related = next(s for s in selected.sources if s.anchor.quote == raw)
+        reason = ('Надані уривки не підтверджують запитуваного факту.' if language == 'uk'
+                  else 'The supplied excerpts do not establish the requested fact.')
+        research.document = response(status='abstain', claims=[], reason=reason,
+            assessment=[dict(requirement=('Яке значення температури?' if language == 'uk'
+                                         else 'What temperature value was measured?'),
+                source_id=related.key, span_ids=[related.key + '.1'], sufficient=False)])
+        draft = generate(research, selected=selected)
+        assert draft.status == 'abstain' and draft.claims == () and draft.reason == reason
+        assert draft.input.sources == selected.sources and len(selected.sources) == 2
+        wire = json.loads(research.calls[0]['messages'][1]['content'])
+        assert {row['id'] for row in wire['sources']} == {supported.key, related.key}
+        assert all(json.dumps(s.anchor.quote, ensure_ascii=False) in render_research(draft)
+                   for s in selected.sources)
+        saved = save_research(research.app, draft)
+        ordinary = research.app.get_notebook_hit(research.workspace, research.topic, saved).evidence
+        assert ordinary.note == render_research(draft)
+&gt;       assert {reference.evidence for reference in ordinary.references} == {
+                                                    ^^^^^^^^^^^^^^^^^^^
+            source.evidence_id for source in selected.sources}
+E       AttributeError: 'SavedEvidence' object has no attribute 'references'
+
+tests/research/test_local_answers.py:185: AttributeError</failure></testcase><testcase classname="tests.research.test_local_answers" name="test_missing_only_abstention_keeps_supported_originals_authenticated[summary-uk]" time="0.073"><failure message="AttributeError: 'SavedEvidence' object has no attribute 'references'">research = namespace(app=&lt;carr_library.application.LibraryApp object at 0x7fa8302a9b20&gt;, workspace='e86d858ebcd04cea963f7f1a52fe9...верджують запитуваного факту.'}, after=None, gateway=&lt;carr_library.providers.ProviderGateway object at 0x7fa8302a85f0&gt;)
+language = 'uk', mode = 'summary'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('mode', ['answer', 'summary'])
+    def test_missing_only_abstention_keeps_supported_originals_authenticated(research, language, mode):
+        # The first requested part is supported, the second is absent. An abstention
+        # lists the missing part without falsely labelling the supported part false.
+        # Every selected original still crosses the authenticated request/save path.
+        raw = 'The synthetic instrument log identifies the reed instrument but gives no temperature value.'
+        research.app.add_text(research.workspace, 'Instrument log', raw)
+        hit, = research.app.search(research.workspace, raw)
+        research.app.save_hit(research.workspace, research.topic, hit.ref, hit.revision)
+        question = ('Яка тривалість спостереження та яке значення температури?' if language == 'uk'
+                    else 'What were the observation duration and the measured temperature value?')
+        selected = prepare_research(research.app, research.workspace, research.topic,
+            question, language=language, mode=mode)
+        supported = next(s for s in selected.sources if s.anchor.quote == research.raw)
+        related = next(s for s in selected.sources if s.anchor.quote == raw)
+        reason = ('Надані уривки не підтверджують запитуваного факту.' if language == 'uk'
+                  else 'The supplied excerpts do not establish the requested fact.')
+        research.document = response(status='abstain', claims=[], reason=reason,
+            assessment=[dict(requirement=('Яке значення температури?' if language == 'uk'
+                                         else 'What temperature value was measured?'),
+                source_id=related.key, span_ids=[related.key + '.1'], sufficient=False)])
+        draft = generate(research, selected=selected)
+        assert draft.status == 'abstain' and draft.claims == () and draft.reason == reason
+        assert draft.input.sources == selected.sources and len(selected.sources) == 2
+        wire = json.loads(research.calls[0]['messages'][1]['content'])
+        assert {row['id'] for row in wire['sources']} == {supported.key, related.key}
+        assert all(json.dumps(s.anchor.quote, ensure_ascii=False) in render_research(draft)
+                   for s in selected.sources)
+        saved = save_research(research.app, draft)
+        ordinary = research.app.get_notebook_hit(research.workspace, research.topic, saved).evidence
+        assert ordinary.note == render_research(draft)
+&gt;       assert {reference.evidence for reference in ordinary.references} == {
+                                                    ^^^^^^^^^^^^^^^^^^^
+            source.evidence_id for source in selected.sources}
+E       AttributeError: 'SavedEvidence' object has no attribute 'references'
+
+tests/research/test_local_answers.py:185: AttributeError</failure></testcase><testcase classname="tests.research.test_local_answers" name="test_mixed_checklist_abstention_keeps_existing_parser_compatibility[False]" time="0.049" /><testcase classname="tests.research.test_local_answers" name="test_mixed_checklist_abstention_keeps_existing_parser_compatibility[True]" time="0.046" /></testsuite></testsuites>

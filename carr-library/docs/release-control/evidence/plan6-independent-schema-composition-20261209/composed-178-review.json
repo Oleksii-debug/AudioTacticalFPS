@@ -1,0 +1,64 @@
+{
+  "schema": "res11-composed-abstention-regression/1",
+  "base_sha": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+  "owner_sha": "c840f76beaaa95a290c632bd0f876661af0930f4",
+  "composed_sha": "14b9654f7dd6f0b312c868abe4b8540e50559ffb",
+  "source_sha256": "7e4f35f25d1ec18e906837881851e83b5ad7acb88529855bda782fb3dba346a1",
+  "composed_test_sha256": "37d4f1ed13ed4b988dff9191246d0bb10ec15d316f47aa192c3644070116daaf",
+  "owner_source_unchanged": true,
+  "owner_test_bytes_preserved_as_exact_prefix": true,
+  "provider_test_bytes_unchanged": true,
+  "prior_case_count": 174,
+  "prior_cases_all_preserved": true,
+  "added_cases": [
+    "test_missing_only_abstention_keeps_supported_originals_authenticated[answer-en]",
+    "test_missing_only_abstention_keeps_supported_originals_authenticated[answer-uk]",
+    "test_missing_only_abstention_keeps_supported_originals_authenticated[summary-en]",
+    "test_missing_only_abstention_keeps_supported_originals_authenticated[summary-uk]"
+  ],
+  "results": {
+    "tests.research.test_local_answers": 116,
+    "tests.e2e.test_provider_research_schema": 62
+  },
+  "passed": 178,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "pytest_exit": 0,
+  "pytest_reported_seconds": 8.17,
+  "command": "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 /workspace/scratch/b385f3b6c0c0/plan6-venv/bin/python -B -m pytest -q -p no:cacheprovider tests/research/test_local_answers.py tests/e2e/test_provider_research_schema.py --junitxml=/workspace/scratch/412d60ddc6ad/plan6-schema-evidence/composed-178-tests.xml",
+  "cwd": "/workspace/scratch/412d60ddc6ad/plan6-answer-composed/carr-library",
+  "test_commit_changes": {
+    "files": 1,
+    "insertions": 49,
+    "deletions": 0
+  },
+  "external_head_observed_after_test": "12af52f630e8c05365dc7478f672dee0c413e052",
+  "external_reviewed_source_and_tests_changed": false,
+  "external_status_observed_before_test": "?? carr-library/docs/evidence/res11-abstention-schema-20261209/",
+  "composed_worktree_clean": true,
+  "remote_writes": false,
+  "actual_model_calls": 0,
+  "limitations": [
+    "Synthetic transport/source integration only; no semantic model quality acceptance.",
+    "D12 and full Plan 6 remain open; historical actual-model failures are not altered."
+  ],
+  "artifacts": {
+    "composed-178-tests.log": {
+      "bytes": 260,
+      "sha256": "522412b563570c958a8b8410379c93a52cc7e5ca08222ae8d19e327d72a3c6b1"
+    },
+    "composed-178-tests.xml": {
+      "bytes": 44650,
+      "sha256": "28d2e863d4ff3909a78c39e3162d0d2eee5154a821a04d37279ed8e3fac91c8c"
+    },
+    "composed-unique-regression.patch": {
+      "bytes": 4117,
+      "sha256": "3d1ee5ebcd5a54ab8b55803cfc46b09affef06286487abbd9007c92fcee67828"
+    },
+    "composed-test-commit.patch": {
+      "bytes": 4458,
+      "sha256": "3c3c9f0b6325c274eb5862d9760f08dfc7635f9db895628992aabd4b2d80a563"
+    }
+  }
+}
