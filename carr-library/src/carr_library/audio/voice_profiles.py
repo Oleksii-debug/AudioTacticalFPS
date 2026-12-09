@@ -746,6 +746,7 @@ class ManagedVoiceEngine:
         normalized = _languages([language], output=True)[0]
         from .engines import _output, _wave_info, synthesize_with_resources
         from .jobs import _replacement_identity, publish_noreplace
+        from ..native_file_metadata import stream_change_time
         from tempfile import TemporaryDirectory
 
         _cancel(cancelled)
@@ -756,15 +757,27 @@ class ManagedVoiceEngine:
         try:
             ready = Path(stage.name) / 'speech.wav'
             output_identity = None
+            output_digest = None
+            output_change_time = None
+
+            def publication_cancelled():
+                # Native metadata alone cannot bind bytes once the read fence
+                # is closed for the shared publisher's writable flush.
+                _cancel(cancelled)
+                with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
+                    if (stream_change_time(stream) != output_change_time
+                            or sha256_file(ready, expected_identity=output_identity[:5]) != output_digest):
+                        raise ValueError('Managed voice output changed after validation.')
+                return False
 
             def publish():
                 # Publish only the exact stage admitted by the PCM check,
                 # not a replacement supplied during final voice review or Stop.
-                if output_identity is None:
+                if output_identity is None or output_digest is None:
                     raise RuntimeError('The managed voice output was not validated.')
                 if not os.path.samestat(parent, checked_directory(output.parent).stat()):
                     raise RuntimeError('The selected voice output directory changed during synthesis.')
-                publish_noreplace(ready, output, cancelled=cancelled,
+                publish_noreplace(ready, output, cancelled=publication_cancelled,
                     expected_stage_identity=output_identity,
                     expected_parent_identity=(parent.st_dev, parent.st_ino))
 
@@ -775,9 +788,12 @@ class ManagedVoiceEngine:
                 synthesize_with_resources(self.registry, text, ready, resource_lease=resource_lease,
                     voice=binding['voice_id'], language=language, cancelled=cancelled, **settings)
                 info = regular_file(ready)
-                with verified_reader(ready, expected_identity=file_identity(info)):
+                with verified_reader(ready, expected_identity=file_identity(info)) as stream:
+                    output_change_time = stream_change_time(stream)
                     _wave_info(ready, cancelled=cancelled)
                     output_identity = _replacement_identity(info)
+                    output_digest = sha256_file(ready, cancelled=cancelled,
+                                                expected_identity=output_identity[:5])
             return output
         except AudioCleanupPending as exc:
             retained = True
