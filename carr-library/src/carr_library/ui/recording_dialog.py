@@ -469,7 +469,10 @@ def show_recording(frame, *, on_selected=None):
                     return
 
                 def operation(report):
-                    player.close()
+                    # Confirm output silence without disposing the dialog's
+                    # reusable Windows player. Saved takes use it for preview;
+                    # permanent close belongs to the modal cleanup below.
+                    player.stop()
                     return service.capture(device_id, title=requested_title, options=options,
                         cancelled=operation_cancelled, stop_requested=stopped.is_set,
                         progress=report, pause_requested=paused.is_set,
