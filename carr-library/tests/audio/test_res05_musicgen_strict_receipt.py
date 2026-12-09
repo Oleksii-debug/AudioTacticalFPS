@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import wave
 import pytest
 from carr_library.audio import music
+from tests.audio.musicgen_float_fixture import float_wave
 
 GOOD = b'{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}'
 
@@ -38,7 +39,7 @@ def test_valid_receipt(monkeypatch,tmp_path,reply):
     out,calls=run_chunk(monkeypatch,tmp_path,reply)
     with wave.open(str(out),'rb') as wav:
         assert (wav.getnframes(),wav.getframerate(),wav.getnchannels())==(8000,8000,1)
-    assert len(calls)==2
+    assert len(calls)==3  # worker, native true-peak measurement, conversion
     assert (tmp_path/'out.neural.wav').read_bytes()==b'untouched sibling'
     assert not list(tmp_path.glob('.musicgen-*'))
 
@@ -57,6 +58,12 @@ def run_chunk(monkeypatch,tmp_path,reply,case=None):
     out=tmp_path/'out.wav';(tmp_path/'out.neural.wav').write_bytes(b'untouched sibling')
     profile=SimpleNamespace(root=root,files=(),settings={'source_revision':music.MUSICGEN_SOURCE,'python':'python.exe','device':'cpu'},asset=lambda name:root/name)
     (root/'python.exe').write_bytes(b'synthetic worker placeholder')
+    # A caller's cache selectors must not redirect the verified model worker.
+    aliases = ('HF_HOME', 'HF_HUB_CACHE', 'HUGGINGFACE_HUB_CACHE', 'TRANSFORMERS_CACHE',
+               'PYTORCH_TRANSFORMERS_CACHE', 'PYTORCH_PRETRAINED_BERT_CACHE',
+               'HF_MODULES_CACHE', 'HF_ASSETS_CACHE', 'HUGGINGFACE_ASSETS_CACHE', 'HF_XET_CACHE')
+    for key in aliases:
+        monkeypatch.setenv(key, str(tmp_path / 'outside-cache'))
     calls=[];stopped=False
     def run(command,**kwargs):
         nonlocal stopped
@@ -64,16 +71,25 @@ def run_chunk(monkeypatch,tmp_path,reply,case=None):
         if 'data' in kwargs:
             request=json.loads(kwargs['data']);raw=Path(request['output'])
             assert raw.parent!=tmp_path and request['previous'] is None
-            assert kwargs['env']['HF_HOME']==str(root/'hf-cache')
+            env = kwargs['env']
+            cache = root / 'hf-cache'
+            assert env['HF_HOME'] == str(cache)
+            for key in ('HF_HUB_CACHE', 'HUGGINGFACE_HUB_CACHE', 'TRANSFORMERS_CACHE',
+                        'PYTORCH_TRANSFORMERS_CACHE', 'PYTORCH_PRETRAINED_BERT_CACHE'):
+                assert env[key] == str(cache / 'hub')
+            for key, leaf in (('HF_MODULES_CACHE', 'modules'), ('HF_ASSETS_CACHE', 'assets'),
+                              ('HUGGINGFACE_ASSETS_CACHE', 'assets'), ('HF_XET_CACHE', 'xet')):
+                assert env[key] == str(cache / leaf)
+            assert all(env[key] != str(tmp_path / 'outside-cache') for key in aliases)
+            assert __import__('os').environ['HF_HUB_CACHE'] == str(tmp_path / 'outside-cache')
             assert request['duration']==1.0 and request['seed']==17
-            with wave.open(str(raw),'wb') as stream:
-                stream.setparams((1,2,8000,0,'NONE','not compressed'))
-                stream.writeframes(b'\x00\x10'*(100 if case=='too_short' else 8000))
+            float_wave(raw, [.125] * (100 if case=='too_short' else 8000), 1)
             if case=='truncated':raw.write_bytes(raw.read_bytes()[:-2])
             stopped=case=='cancel'
             return reply
         assert not stopped
-        return subprocess.run([str(x) for x in command],capture_output=True,check=True,timeout=10).stdout
+        result = subprocess.run([str(x) for x in command],capture_output=True,check=True,timeout=10)
+        return result.stderr if kwargs.get('return_stderr') else result.stdout
     monkeypatch.setattr(music,'_run',run)
     music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
     return out,calls
