@@ -362,16 +362,26 @@ def show_assistant(frame, *, production=None, on_ready=None):
             event.Skip()
 
     def draft_settings(event=None):
-        nonlocal audio_selection
-        if busy or not alive or not library_current():
+        nonlocal audio_selection, proposal_modal_active
+        if busy or not alive or not library_current() or proposal_modal_active:
             return
         captured_inputs, captured_revision = input_identity(), revision
+        opening_plan, opening_job, opening_results = plan, job_id, studio_results
+        proposal_modal_active = True
+        restore_focus = False
+
+        def original_state():
+            # A native modal pumps events. Its late completion must not
+            # replace another review or steal focus from its owner.
+            return (alive and not busy and captured_revision == revision
+                    and plan is opening_plan and job_id is opening_job
+                    and studio_results is opening_results)
+
         try:
             accepted, selected = _choose_audio_draft_settings(dialog, audio_selection, language=ui_language)
-            if not alive or busy:
+            if not original_state():
                 return
-            if (not library_current() or captured_revision != revision
-                    or captured_inputs != input_identity()):
+            if not library_current() or captured_inputs != input_identity():
                 raise ValueError(_audio_draft_text(ui_language,
                     'Assistant inputs changed while the settings dialog was open. Open Draft settings again.'))
             if accepted and selected != audio_selection:
@@ -380,11 +390,17 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 settings_summary.ChangeValue(_audio_selection_summary(audio_selection, ui_language))
                 report(_audio_draft_text(ui_language,
                     'Settings changed for the next model proposal. The existing draft was not changed. Request a new proposal to apply these choices; Preview uses the current editable plan.'))
+            restore_focus = True
         except (TypeError, ValueError, OSError) as error:
-            if alive:
+            if original_state():
+                # Do not leave an enabled Run button beside an error that
+                # replaced the actual approved review.
+                invalidate()
                 report(error)
+                restore_focus = True
         finally:
-            if alive and not busy and library_current():
+            proposal_modal_active = False
+            if restore_focus and alive and not busy and library_current():
                 settings_button.SetFocus()
 
     def change_busy(kind):
