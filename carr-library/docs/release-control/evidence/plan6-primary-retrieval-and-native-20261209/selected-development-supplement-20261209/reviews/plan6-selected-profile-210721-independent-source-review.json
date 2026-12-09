@@ -1,0 +1,128 @@
+{
+  "schema": "carr-selected-profile-source-independent-review/1",
+  "reviewer": "/root/plan_acceptance",
+  "verdict": "SOURCE_CONTRACT_APPROVED; ACTUAL_COMMON_QUALIFICATION_NOT_YET_ACCEPTED",
+  "source_commit": "210721c13510d7e34234205c855780e8a490a606",
+  "source_tree": "663b1135631dc24ee427cbdc344a37477c2fe1b7",
+  "reviewed_file_hashes": {
+    "carr-library/src/carr_library/semantic.py": {
+      "blob": "314149f9e223a862f5883e513869c8a27b27c824",
+      "sha256": "3a50ee5cc8760a1f97ba9749bdd0eb31f1972fba46df5633f5454d0d708eef92"
+    },
+    "carr-library/src/carr_library/application.py": {
+      "blob": "2800b90b79417e5d354b5fb56ebf28edcf32b3fd",
+      "sha256": "280023b74b82382747168b9b920c2a38f602f877eddab853353c841858bc9aaf"
+    },
+    "carr-library/src/carr_library/search/pagination.py": {
+      "blob": "58af8d6c6536d036339dbc3463b6913df132ebb3",
+      "sha256": "320ff87e577b1040e035af2a70f2ed32ea2ba9650b3f39a009a9d75e54b652bc"
+    },
+    "carr-library/scripts/evaluate_retrieval.py": {
+      "blob": "f1e7c809b4abe93e72b2394973a08bc9e200933d",
+      "sha256": "1ca69bebe44d6417415ac304268dff3e8842d4c23ea9b25d5e384a898d03f85a"
+    },
+    "carr-library/scripts/evaluate_selected_calibration.py": {
+      "blob": "569f49c2f6d21845b6b3f43ca66f4d898db95bb2",
+      "sha256": "ad974dfefdc0d1e55ee576f0e761f4880bccd99022b02cbcbadc50cbeb979385"
+    },
+    "carr-library/tests/search/test_res11_selected_admission.py": {
+      "blob": "131233e67953f937a0d8dbe397f5af46642e7c66",
+      "sha256": "be94dcf745fde510f8502f73361689c44ab9f0e5742b7d00d03aabc52d1f07d0"
+    }
+  },
+  "profile": {
+    "family": "independent_floors",
+    "selected_query": 0.325,
+    "selected_coverage": 0.205,
+    "global_query": 0.435,
+    "global_coverage": 0.3,
+    "hit": 0.25,
+    "protocol_sha256": "f1e19fd9e163be9def48c7dd66d0b3acc2631271b56e7d0715c6d7a45f5b35fd",
+    "selection_sha256": "4370d172dfee620586656c55d1acb078655536368c4e7f101e44e6ee30fb6b61",
+    "predictions_sha256": "d707275521d0cbee00e79d4ed1a9ce3b7d8ff8e588742c5a3eda595d03252f38"
+  },
+  "source_observations": [
+    "Both LibraryApp.search and search_page route only an explicit validated edition_id. A metadata filter yielding one edition does not activate the selected profile.",
+    "Selected floors are local variables for one rank call. Existing global floors and shared embedding cache identities remain unchanged. Candidate keys must bind one workspace and the selected edition before embeddings.",
+    "Existing bounded first4 cosine-ordered candidate windows and all-concepts-in-one-window coverage are preserved. No additional embedding channel, weights, work/edition heuristic or query-specific exception was introduced.",
+    "Pure verifier checks all384 ordered query/document decisions, exact source commit/file/module/harness identities, frozen predictions, original model identity, ordinary native session options and runtime profile. Equal aggregates cannot replace the pair decisions.",
+    "All36 positives and12 per language are required for calibration mapping; all348 negative pairs,192 absent-topic pairs,156 wrong-edition pairs and negative/positive-query-any denominators remain reported. These calibration quantities do not relabel the frozen acceptance thresholds.",
+    "Final origin guard checks actual loaded module/helper __file__ locations against the declared checkout, before an executing source receipt is admitted. Its focused controlled regression rejects a foreign semantic module.",
+    "Development arena/batch overrides are explicitly diagnostic and refused by ordinary-profile verification. Native egress remains NOT_MEASURED here; Windows isolation belongs to the existing common qualification workflow."
+  ],
+  "primary_source_logs_independently_read_and_hashed": [
+    {
+      "path": "/workspace/scratch/37269e3e0ee9/res11-local-qa/selected-source-gate.log",
+      "sha256": "8c07ffcf43d634c86ea3bdc9648d1cafb0b553f7d7820bccdc1ede4208407403",
+      "modules": 10,
+      "passed": 244,
+      "failed": 0,
+      "skipped": 0,
+      "nonzero_exits": 0,
+      "module_results": [
+        {
+          "path": "tests/search/test_res11_query_admission.py",
+          "passed": 28
+        },
+        {
+          "path": "tests/search/test_res11_selected_admission.py",
+          "passed": 24
+        },
+        {
+          "path": "tests/search/test_res11_concept_coverage.py",
+          "passed": 17
+        },
+        {
+          "path": "tests/search/test_res11_paged_source_admission.py",
+          "passed": 28
+        },
+        {
+          "path": "tests/search/test_res11_semantic_snapshot_bounds.py",
+          "passed": 32
+        },
+        {
+          "path": "tests/search/test_thematic_semantic_windows.py",
+          "passed": 24
+        },
+        {
+          "path": "tests/search/test_semantic_cache_boundary.py",
+          "passed": 29
+        },
+        {
+          "path": "tests/search/test_res11_semantic_admission.py",
+          "passed": 17
+        },
+        {
+          "path": "tests/search/test_res11_semantic_token_admission.py",
+          "passed": 22
+        },
+        {
+          "path": "tests/search/test_source_pagination.py",
+          "passed": 23
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/37269e3e0ee9/res11-local-qa/selected-final-source-gate-loaded-modules.log",
+      "sha256": "dc40a8b92dc65adca5eba898abb230d69c8467e675f7b2cae5329ea1e4a8db64",
+      "modules": 1,
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "nonzero_exits": 0,
+      "module_results": [
+        {
+          "path": "tests/search/test_res11_selected_admission.py",
+          "passed": 25
+        }
+      ]
+    }
+  ],
+  "new_tests_or_model_calls_by_reviewer": 0,
+  "scope_limits": [
+    "The10-module244PASS receipt and final25-case module receipt are separate source executions, not a claim that the entire final245-case union was rerun.",
+    "Actual384 LibraryApp decision confirmation and current common Windows execution remain separately pending.",
+    "No new untouched cohort facts or queries have been authored; await explicit root public common-source freeze GO.",
+    "Historical calibration1 NO_FEASIBLE and old independent selected21/24 FAIL remain intact. Whole D12/Plan6 remains OPEN."
+  ]
+}

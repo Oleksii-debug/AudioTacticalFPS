@@ -1,0 +1,44 @@
+RUN: required suite: tests/search/test_res11_selected_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/37269e3e0ee9/resonance-d12-selected/carr-library
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests/search/test_res11_selected_admission.py::test_selected_profile_is_request_local_and_does_not_change_one_source_global_search[0.4] PASSED [  4%]
+tests/search/test_res11_selected_admission.py::test_selected_profile_is_request_local_and_does_not_change_one_source_global_search[0.8] PASSED [  8%]
+tests/search/test_res11_selected_admission.py::test_selected_candidates_cannot_borrow_a_foreign_or_unbound_source[key0] PASSED [ 12%]
+tests/search/test_res11_selected_admission.py::test_selected_candidates_cannot_borrow_a_foreign_or_unbound_source[key1] PASSED [ 16%]
+tests/search/test_res11_selected_admission.py::test_selected_candidates_cannot_borrow_a_foreign_or_unbound_source[edition] PASSED [ 20%]
+tests/search/test_res11_selected_admission.py::test_selected_candidates_cannot_mix_workspaces PASSED [ 24%]
+tests/search/test_res11_selected_admission.py::test_invalid_selected_intent_is_rejected_before_embedding[] PASSED [ 28%]
+tests/search/test_res11_selected_admission.py::test_invalid_selected_intent_is_rejected_before_embedding[True] PASSED [ 32%]
+tests/search/test_res11_selected_admission.py::test_invalid_selected_intent_is_rejected_before_embedding[eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee] PASSED [ 36%]
+tests/search/test_res11_selected_admission.py::test_invalid_selected_intent_is_rejected_before_embedding[\x00] PASSED [ 40%]
+tests/search/test_res11_selected_admission.py::test_invalid_selected_intent_is_rejected_before_embedding[selected4] PASSED [ 44%]
+tests/search/test_res11_selected_admission.py::test_actual_catalog_route_passes_only_explicit_edition_intent[False] PASSED [ 48%]
+tests/search/test_res11_selected_admission.py::test_actual_catalog_route_passes_only_explicit_edition_intent[True] PASSED [ 52%]
+tests/search/test_res11_selected_admission.py::test_profile_is_frozen_and_a_caller_cannot_mutate_the_next_receipt PASSED [ 56%]
+tests/search/test_res11_selected_admission.py::test_source_receipt_binds_loaded_modules_not_only_files_in_a_checkout PASSED [ 60%]
+tests/search/test_res11_selected_admission.py::test_pure_verifier_recomputes_complete_frozen_decisions_without_model PASSED [ 64%]
+tests/search/test_res11_selected_admission.py::test_pure_verifier_rejects_receipt_identity_or_scope_drift[missing-case] PASSED [ 68%]
+tests/search/test_res11_selected_admission.py::test_pure_verifier_rejects_receipt_identity_or_scope_drift[foreign-edition] PASSED [ 72%]
+tests/search/test_res11_selected_admission.py::test_pure_verifier_rejects_receipt_identity_or_scope_drift[bool-ordinal] PASSED [ 76%]
+tests/search/test_res11_selected_admission.py::test_pure_verifier_rejects_receipt_identity_or_scope_drift[profile] PASSED [ 80%]
+tests/search/test_res11_selected_admission.py::test_pure_verifier_rejects_receipt_identity_or_scope_drift[development] PASSED [ 84%]
+tests/search/test_res11_selected_admission.py::test_pure_verifier_rejects_receipt_identity_or_scope_drift[source] PASSED [ 88%]
+tests/search/test_res11_selected_admission.py::test_pure_verifier_rejects_receipt_identity_or_scope_drift[pagination-hash] PASSED [ 92%]
+tests/search/test_res11_selected_admission.py::test_pure_verifier_rejects_receipt_identity_or_scope_drift[latency] PASSED [ 96%]
+tests/search/test_res11_selected_admission.py::test_equal_aggregate_counts_cannot_replace_the_frozen_pair_decisions PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-65nev4tn/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.11s call     tests/search/test_res11_selected_admission.py::test_actual_catalog_route_passes_only_explicit_edition_intent[False]
+0.08s call     tests/search/test_res11_selected_admission.py::test_selected_profile_is_request_local_and_does_not_change_one_source_global_search[0.4]
+0.05s call     tests/search/test_res11_selected_admission.py::test_actual_catalog_route_passes_only_explicit_edition_intent[True]
+0.01s setup    tests/search/test_res11_selected_admission.py::test_pure_verifier_rejects_receipt_identity_or_scope_drift[foreign-edition]
+0.01s call     tests/search/test_res11_selected_admission.py::test_selected_profile_is_request_local_and_does_not_change_one_source_global_search[0.8]
+============================== 25 passed in 0.63s ==============================
+PASS: tests/search/test_res11_selected_admission.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.00
+Required suites complete: 1; passed=1; failed=0

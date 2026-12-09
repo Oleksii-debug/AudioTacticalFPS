@@ -1,0 +1,102 @@
+{
+  "schema": "plan6-receiver-d03-carry/1",
+  "reviewed_utc": "2026-12-09T17:14:27.973958+00:00",
+  "status": "SCOPED_CARRY_SUPPORTED_NOT_NEW_EXECUTION",
+  "from_receiver": "545737529735e704381a39d55decd7d0b600b4b6",
+  "reviewed_receiver": "ca8e82a2c35629116151258cfc02b3a34f2d229f",
+  "prior_review_sha256": "d4d06d26b69917f32fc7bd0bc5aebaf27078d907b1e7849ea29e7b2a938b316f",
+  "dependencies": {
+    "carr-library/src/carr_library/audio/production.py": {
+      "blob": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+      "same_as_prior_review": true
+    },
+    "carr-library/src/carr_library/assistant/production.py": {
+      "blob": "e5e3454bb5d7c9c0657b130dab80f576c374fd82",
+      "same_as_prior_review": true
+    },
+    "carr-library/src/carr_library/assistant/service.py": {
+      "blob": "90c43aee8abbd33862e5f5f89384604ce8c2e94c",
+      "same_as_prior_review": true
+    },
+    "carr-library/src/carr_library/assistant/llm.py": {
+      "blob": "6d43f7ac76272bf0924d446e3918694f9b905e7e",
+      "same_as_prior_review": true
+    },
+    "carr-library/src/carr_library/assistant/studio_handoff.py": {
+      "blob": "dd68cf7675446384b5487188df390da75bfef02c",
+      "same_as_prior_review": true
+    },
+    "carr-library/src/carr_library/ui/audio_studio.py": {
+      "blob": "5e89efafa77d64100db19b446ab05b7e8f0db022",
+      "same_as_prior_review": true
+    },
+    "carr-library/src/carr_library/audio/jobs.py": {
+      "blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+      "same_as_prior_review": true
+    },
+    "carr-library/src/carr_library/audio/backup.py": {
+      "blob": "c3f370d9c75e180e1dd5f9eb33c9c3c7bdf0ac6b",
+      "same_as_prior_review": true
+    },
+    "carr-library/src/carr_library/audio/ffmpeg.py": {
+      "blob": "14f92c6984b8e8c980f9b29db0d009b09ba50e87",
+      "same_as_prior_review": true
+    },
+    "carr-library/src/carr_library/audio/models.py": {
+      "blob": "fa9e13ece4399c05fd8a65aa0f9ea96224b7e510",
+      "same_as_prior_review": true
+    },
+    "carr-library/src/carr_library/audio/model_manifest.py": {
+      "blob": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+      "same_as_prior_review": true
+    },
+    "carr-library/src/carr_library/runtime_settings.py": {
+      "blob": "bb13977501d3e621510cb55b60967396344ba688",
+      "same_as_prior_review": true
+    },
+    "carr-library/scripts/qualify_res03_full_episode.py": {
+      "blob": "d556663d940bc0f9ff2f697c15416bac75519acb",
+      "same_as_prior_review": true
+    },
+    "carr-library/scripts/qualify_local_director_piper.py": {
+      "blob": "394ac23a7d4af0075fae6e1ff87fa891e2c65593",
+      "same_as_prior_review": true
+    },
+    "carr-library/scripts/prepare_piper_studio_runtime.py": {
+      "blob": "f1bb1c27c77ad9a74883d77462a43b6fda9d60c1",
+      "same_as_prior_review": true
+    }
+  },
+  "changed_shared_modules": {
+    "carr-library/src/carr_library/audio/engines.py": {
+      "before": "221439f27eff8f0f334ed467331630ea1153df31",
+      "after": "b8be804f1654580fd434c90bee715fd452596519",
+      "finding": "Only DordiaiVoicesEngine streaming cleanup changed. Entire module AST excluding that class is equal; PiperEngine, shared synthesis helpers, module initialization and imports are unchanged."
+    },
+    "carr-library/src/carr_library/storage/revisions.py": {
+      "before": "332d13e5354a696b934700e941b883b31caed3d5",
+      "after": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+      "changed_methods": [
+        "_check_research"
+      ],
+      "finding": "Optional research-evidence validation now validates each v2 reference against its original source. The accepted authored episode uses audio project backup/restore and an empty research table for its fresh director library. No changed research references are entered by that route."
+    }
+  },
+  "unchanged_shared_paths": {
+    "carr-library/src/carr_library/application.py": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+    "carr-library/src/carr_library/providers.py": "1e25483926dd4f657c75cd40cbb64be3f8369506",
+    "carr-library/src/carr_library/library_backup.py": "d690d5f3750eebeb11712e432bb30365c058cdb2"
+  },
+  "limits": [
+    "All fifteen prior-review dependency blobs equal the reviewed545 successor; this does not relabel the expanded qualification harness as newly executed.",
+    "Retain the original2a5261 actual episode and historical two-platform evidence, not a new inference atca8.",
+    "No wholePlan2, newer book wrapper, voice-quality/manual listening or final installation claim.",
+    "Ultimate finalC must match these relevant identities or receive a narrow material-delta review."
+  ],
+  "primary_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/545737529735e704381a39d55decd7d0b600b4b6...ca8e82a2c35629116151258cfc02b3a34f2d229f",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48315231597/job/148342730198"
+  ],
+  "production_changed_by_review": false,
+  "new_tests_or_inference": false
+}

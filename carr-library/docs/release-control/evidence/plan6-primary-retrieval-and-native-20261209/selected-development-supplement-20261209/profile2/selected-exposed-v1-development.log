@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/37269e3e0ee9/res11-local-qa/run_exposed_selected_regression.py", line 38, in <module>
+    report = evaluate(raw, Path('/workspace/scratch/37269e3e0ee9/res11-local-model-20261209'),
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/37269e3e0ee9/resonance-d12-selected/carr-library/scripts/evaluate_retrieval.py", line 287, in evaluate
+    ranker = (semantic.OfflineSemanticRanker(model_dir) if minimum_similarity is None
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/37269e3e0ee9/resonance-d12-selected/carr-library/src/carr_library/semantic.py", line 159, in __init__
+    disable_native_telemetry()
+  File "/workspace/scratch/37269e3e0ee9/resonance-d12-selected/carr-library/src/carr_library/offline_policy.py", line 43, in disable_native_telemetry
+    raise RuntimeError('Restart the application: the model runtime was loaded before its offline policy.')
+RuntimeError: Restart the application: the model runtime was loaded before its offline policy.

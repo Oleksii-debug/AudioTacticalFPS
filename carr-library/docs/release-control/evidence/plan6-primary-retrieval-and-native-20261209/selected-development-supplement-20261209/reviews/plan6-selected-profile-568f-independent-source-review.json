@@ -1,0 +1,86 @@
+{
+  "schema": "carr-selected-profile-source-independent-review/2",
+  "reviewer": "/root/plan_acceptance",
+  "verdict": "P3_SOURCE_CONTRACT_APPROVED; COMMON_QUALITY_PENDING",
+  "source_commit": "568f3004d33513953c85de5d18cce81f0761e6ef",
+  "source_tree": "28b18e3f880234982140b3ca0efec3a6ca62b8dd",
+  "previous_reviewed_source": "210721c13510d7e34234205c855780e8a490a606",
+  "only_changed_production_path": "carr-library/src/carr_library/semantic.py",
+  "reviewed_file_hashes": {
+    "carr-library/src/carr_library/semantic.py": {
+      "blob": "1ef0470a65d5142a806d96c10c915db90d8d108c",
+      "sha256": "ab985ee87fd8f499422339519913ed9e5ecffad58b4b0d7ee1ddf4dc1125225d"
+    },
+    "carr-library/src/carr_library/application.py": {
+      "blob": "2800b90b79417e5d354b5fb56ebf28edcf32b3fd",
+      "sha256": "280023b74b82382747168b9b920c2a38f602f877eddab853353c841858bc9aaf"
+    },
+    "carr-library/src/carr_library/search/pagination.py": {
+      "blob": "58af8d6c6536d036339dbc3463b6913df132ebb3",
+      "sha256": "320ff87e577b1040e035af2a70f2ed32ea2ba9650b3f39a009a9d75e54b652bc"
+    },
+    "carr-library/scripts/evaluate_retrieval.py": {
+      "blob": "f1e7c809b4abe93e72b2394973a08bc9e200933d",
+      "sha256": "1ca69bebe44d6417415ac304268dff3e8842d4c23ea9b25d5e384a898d03f85a"
+    },
+    "carr-library/scripts/evaluate_selected_calibration.py": {
+      "blob": "268fdce9bd3165ac0c00bed912e6d1ff3ee94243",
+      "sha256": "93dffcf87e0fe5d799aee89da42f69a16ab6da02abcc694ebd216cac4b2fd32d"
+    },
+    "carr-library/tests/search/test_res11_selected_admission.py": {
+      "blob": "25e685d4efdf03f14f9e3df6a335462baac449c8",
+      "sha256": "d1b9c52501c6ef0a39c6afd9c106db90d818a2981310f1936ceddb4f94e459af"
+    }
+  },
+  "profile": {
+    "family": "selected_source_coverage",
+    "selected_query_gate": null,
+    "selected_coverage": 0.21,
+    "hit": 0.25,
+    "global_query": 0.435,
+    "global_coverage": 0.3,
+    "protocol_sha256": "fe0cda91ed4770dca10691ac2839adabb6c2fcb32cd50a0470ba8ab068a0eda2",
+    "selection_sha256": "ac72d67b4532d0af289e13c8d4df74f7ba04c1fef27f27bf381382bf979aae6b",
+    "predictions_sha256": "1bc92266df47ca5d301866ba9676f0570a4ee31401d7995908ee61a174260c5e"
+  },
+  "observations": [
+    "The explicit validated selected-edition request sets only local query_floor=None and coverage_floor=.21. Global defaults and routing remain exact210.",
+    "A selected-only early return checks whether any window passes the existing per-hit minimum_similarity. It neither introduces a fitted query parameter nor alters unscoped calls.",
+    "The unchanged anchor selector uses minimum_similarity when query_floor is None, so selected anchors obey hit.25, the same first4 cosine/key ordering and same-window all-concept rule.",
+    "Candidate scope validation, tokenizer/model/source verification, semantic cache keys, cancellation and existing result-level cutoff remain unchanged.",
+    "The calibration runner changes only the fixed predictions SHA/path, preserving loaded-module-origin, commit/module/profile identity, all384 pair decisions, all positive/perlanguage requirements and full negative denominators.",
+    "Two meaningful synthetic regressions check no phrase work below the unchanged hit cutoff and admission above hit.25 despite lower-than-prior-query-floor cosine. Existing global/profile/scope/pure-verifier tests remain."
+  ],
+  "source_gate": {
+    "path": "/workspace/scratch/37269e3e0ee9/res11-local-qa/selected-p3-source-gate.log",
+    "sha256": "db42e61b7da44d94e3170684dec0f160cb8583d420cf50943da46367f2d4e978",
+    "modules": 3,
+    "passed": 72,
+    "failed": 0,
+    "skipped": 0,
+    "nonzero_exits": 0,
+    "modules_results": [
+      {
+        "path": "tests/search/test_res11_query_admission.py",
+        "passed": 28
+      },
+      {
+        "path": "tests/search/test_res11_selected_admission.py",
+        "passed": 27
+      },
+      {
+        "path": "tests/search/test_res11_concept_coverage.py",
+        "passed": 17
+      }
+    ],
+    "independent_action": "Read/hash/count verification only; no duplicate test execution."
+  },
+  "qualification_limits": [
+    "The fixed old-calibration projection is36/36 positives with53/348 false-admitted pairs and9/12 absent-topic query-any admissions. These visible development quantities are not independent acceptance PASS.",
+    "Ordinary actual384 mapping, fixed-policy legacy/exposed regression and final untouched Windows evidence remain separate.",
+    "P1 NO_FEASIBLE and P2 globalized selected profile22/24 failure stay preserved; no thresholds or exposed labels changed.",
+    "No fresh retrieval facts or queries authored. Root explicit immutable-common-source GO is still required."
+  ],
+  "model_calls_by_reviewer": 0,
+  "whole_plan_done": false
+}

@@ -1,0 +1,97 @@
+{
+  "calibration": {
+    "cases": 384,
+    "exact_prediction_matches": 384,
+    "negative_pairs": 348,
+    "negative_pairs_admitted": 53,
+    "positive_pairs": 36,
+    "positive_pairs_admitted": 36,
+    "scope_violations": 0,
+    "true_negative_queries": 12,
+    "true_negative_queries_admitted": 9,
+    "true_negative_query_pairs": 192,
+    "true_negative_query_pairs_admitted": 29,
+    "verified_hits": 89,
+    "wrong_edition_pairs": 156,
+    "wrong_edition_pairs_admitted": 24
+  },
+  "d12_done": false,
+  "exposed_v1_selected_regression": {
+    "admitted_negative_queries": 0,
+    "admitted_positive_queries": 24,
+    "negative_queries": 12,
+    "p95_ms": 905.2168929993059,
+    "positive_queries": 24,
+    "verified_hits": 24
+  },
+  "files": {
+    "/workspace/scratch/37269e3e0ee9/evidence/plan6-selected-profile-568f-independent-source-review.json": {
+      "bytes": 4754,
+      "sha256": "40493f43d807ec3894afbb822f0c45487bba817bdd3a2e2ab49dd81f85b25c44"
+    },
+    "/workspace/scratch/37269e3e0ee9/res11-local-qa/run_exposed_selected_regression_p3.py": {
+      "bytes": 2959,
+      "sha256": "956766491a444ba8aeedf9b68dd50b4179dda8c74370cc1ac15ec7f9b81cfe71"
+    },
+    "/workspace/scratch/37269e3e0ee9/res11-local-qa/selected-p3-development-384-audit.json": {
+      "bytes": 4863,
+      "sha256": "d25518a112f50526002bb7d72bb0a16e5b350c99ce8709a9ab7b9acf27ce0412"
+    },
+    "/workspace/scratch/37269e3e0ee9/res11-local-qa/selected-p3-development-384.json": {
+      "bytes": 119657,
+      "sha256": "364d39dc915ab7b50421eae1acecbb1e7d4e1d5c6f531a97257eaa1e53ce4969"
+    },
+    "/workspace/scratch/37269e3e0ee9/res11-local-qa/selected-p3-development-384.log": {
+      "bytes": 3249,
+      "sha256": "74bdd10d01cacbae462e06c94e0e851a836ce8f39179d666047533e682f52338"
+    },
+    "/workspace/scratch/37269e3e0ee9/res11-local-qa/selected-p3-exposed-v1-development-audit.json": {
+      "bytes": 356,
+      "sha256": "73f3e809c22b296356d19e9451297b2e1e30e6d6b97083bf8bda2c46ac5ef353"
+    },
+    "/workspace/scratch/37269e3e0ee9/res11-local-qa/selected-p3-exposed-v1-development.json": {
+      "bytes": 25332,
+      "sha256": "be7803949483c895776dcffa0990d7596c345afe77936148a60ce666cab3923c"
+    },
+    "/workspace/scratch/37269e3e0ee9/res11-local-qa/selected-p3-exposed-v1-development.log": {
+      "bytes": 855,
+      "sha256": "bac85e13e1164bbcaa16aab27a01ea43a354a4141b4ee886dc17c633d66ac1e0"
+    },
+    "/workspace/scratch/37269e3e0ee9/res11-local-qa/selected-p3-source-gate.log": {
+      "bytes": 13889,
+      "sha256": "db42e61b7da44d94e3170684dec0f160cb8583d420cf50943da46367f2d4e978"
+    }
+  },
+  "limitations": [
+    "Linux memory-constrained development profile: arena false and native batches at most8. Not an ordinary Windows execution.",
+    "Canonical384 observed 53/348 false pairs and9/12 true-negative queries with any admitted edition; these remain visible, not waived.",
+    "P3 calibration is restricted reuse of P2 q=.25 grid; not newly unseen calibration.",
+    "Exposed v1 is a regression after prior21/24 and22/24 failures; not a new independent qualification.",
+    "Ordinary Windows canonical384 and all original5axes in both ranking modes, plus both exposed v1 scopes, remain prerequisites before a genuinely new independent cohort."
+  ],
+  "qualification": "DIAGNOSTIC_ONLY",
+  "schema": "plan6-selected-profile3-development-handoff/1",
+  "selected_profile": {
+    "activation": "explicit-validated-edition-id-per-request",
+    "calibrated_hit_floor": 0.25,
+    "calibration_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+    "family": "selected_source_coverage",
+    "id": "minilm-explicit-edition-admission-v3",
+    "maximum_candidate_windows": 4,
+    "minimum_concept_coverage": 0.21,
+    "minimum_query_similarity": null,
+    "protocol_sha256": "fe0cda91ed4770dca10691ac2839adabb6c2fcb32cd50a0470ba8ab068a0eda2",
+    "same_window": true,
+    "selection_sha256": "ac72d67b4532d0af289e13c8d4df74f7ba04c1fef27f27bf381382bf979aae6b"
+  },
+  "selected_profile_sha256": "20e630d5912a8a797d766357479bc77fd1cb77ae78aa50ff6906305711416a11",
+  "source_commit": "568f3004d33513953c85de5d18cce81f0761e6ef",
+  "source_tests": {
+    "failed": 0,
+    "modules": 3,
+    "passed": 72,
+    "skipped": 0
+  },
+  "source_tree": "28b18e3f880234982140b3ca0efec3a6ca62b8dd",
+  "status": "READY_FOR_ORDINARY_WINDOWS_PREREQUISITES"
+}
