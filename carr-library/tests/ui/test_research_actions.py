@@ -575,3 +575,46 @@ def test_rename_keeps_unicode_equivalent_topic_choices_distinct_without_losing_d
     assert frame.scopes == [(workspace, topic) for workspace, topic, _ in frame.library.list_scopes()]
     assert frame.scopes[frame.choice.selection] == (workspace, topic)
     assert frame.book is book and frame.evidence.note.GetValue() == 'Unsaved multilingual draft — Україна'
+
+
+@pytest.mark.parametrize('language,title,labels,success', [
+    ('en', 'Edit selected book metadata', ('Book title', 'Authors — one author per line',
+     'Language code (optional)', 'Edition (optional)', 'Volume (optional)'), 'Book metadata saved.'),
+    ('uk', 'Редагувати метадані вибраної книжки', ('Назва книжки', 'Автори — по одному автору в рядку',
+     'Код мови (необов’язково)', 'Видання (необов’язково)', 'Том (необов’язково)'), 'Метадані книжки збережено.'),
+])
+def test_metadata_locale_preserves_real_original_and_saved_evidence(frame, language, title, labels, success):
+    frame.ui_language = language
+    previous = next(iter(frame.catalog.rows.values()))
+    original = frame.library.assets.resolve(previous.asset).read_bytes()
+    evidence = frame.library.evidence(*frame.active)
+    literal = 'Unknown {title} & Назва'
+    dialogs = Dialogs(metadata_values(title=literal, authors='Title {name}\nАвтор & Другий'))
+    ResearchActions(frame, dialogs).edit_book_metadata()
+    args, kwargs = dialogs.calls[0]
+    assert args[1] == title and tuple(row[1] for row in args[2]) == labels
+    assert args[2][0][2] == previous.title
+    current = frame.library.edition_metadata(frame.active[0], previous.edition_id)
+    assert current.title == literal and current.authors == ('Title {name}', 'Автор & Другий')
+    assert frame.library.assets.resolve(previous.asset).read_bytes() == original
+    assert frame.library.evidence(*frame.active) == evidence
+    assert frame.messages[-1].startswith(success) and frame.catalog.books.focused
+
+
+def test_metadata_ukrainian_cancel_invalid_title_and_stale_write_preserve_original(frame, monkeypatch):
+    frame.ui_language = 'uk'
+    original = next(iter(frame.catalog.rows.values()))
+    ResearchActions(frame, Dialogs()).edit_book_metadata()
+    assert frame.messages[-1] == 'Редагування метаданих книжки скасовано.'
+    ResearchActions(frame, Dialogs(metadata_values(title=''))).edit_book_metadata()
+    assert frame.messages[-1] == 'Редагування метаданих книжки не завершено: Введіть назву від 1 до 512 символів.'
+    assert frame.library.edition_metadata(frame.active[0], original.edition_id) == original
+    update = frame.library.update_metadata
+    def concurrent(workspace, edition_id, **values):
+        update(workspace, edition_id, title='Concurrent {literal}', authors=original.authors)
+        return update(workspace, edition_id, **values)
+    monkeypatch.setattr(frame.library, 'update_metadata', concurrent)
+    ResearchActions(frame, Dialogs(metadata_values())).edit_book_metadata()
+    assert frame.messages[-1] == 'Редагування метаданих книжки не завершено: Метадані книжки змінилися. Оновіть каталог перед повторним редагуванням.'
+    assert frame.library.edition_metadata(frame.active[0], original.edition_id).title == 'Concurrent {literal}'
+    assert frame.catalog.refreshed == 0
