@@ -46,6 +46,8 @@ MAX_LOCAL_LLM_RESPONSE = 4 * 1024 * 1024
 LOCAL_LLM_TOTAL_SECONDS = 600
 # A bounded 5000-character local translation can be slow on CPU-only models.
 LOCAL_TRANSLATION_TOTAL_SECONDS = 600
+MAX_LOCAL_RESEARCH_SYSTEM = 64 * 1024
+MAX_LOCAL_RESEARCH_SCHEMA = 64 * 1024
 _LOCAL_LLM_HEADER_POLL = 0.2
 _ID = re.compile(r'[a-zA-Z0-9_-]{1,100}')
 CAPABILITIES = {'llm', 'tts', 'music', 'sound_effects'}
@@ -616,6 +618,60 @@ class LocalPlanRequest(ProviderRequest):
         super().__post_init__()
         if self.capability != 'llm' or self.response_format != 'json_object':
             raise ProviderError('Local planning requires the JSON-object response format.')
+
+
+def _local_research_schema(value):
+    """Decode the immutable, bounded schema already bound to this request.
+
+    No schema reference is resolved here or delegated to the model server.
+    Canonical text prevents mutable dictionaries or alternative JSON readings
+    from changing the constrained output behind an approved fingerprint.
+    """
+    try:
+        if type(value) is not str or not value or len(value) > MAX_LOCAL_RESEARCH_SCHEMA:
+            raise ValueError
+        encoded = value.encode('utf-8', errors='strict')
+        if len(encoded) > MAX_LOCAL_RESEARCH_SCHEMA:
+            raise ValueError
+        schema = json.loads(value, object_pairs_hook=_unique_json,
+                            parse_constant=lambda item: (_ for _ in ()).throw(ValueError()))
+        if type(schema) is not dict or not schema or _json(schema) != encoded:
+            raise ValueError
+        pending = [schema]
+        while pending:
+            node = pending.pop()
+            if isinstance(node, dict):
+                if any(key.startswith('$') for key in node):
+                    raise ValueError
+                pending.extend(node.values())
+            elif isinstance(node, list):
+                pending.extend(node)
+        return schema
+    except (ValueError, TypeError, UnicodeError, RecursionError, OverflowError):
+        raise ProviderError('Local research requires a bounded canonical JSON schema without references.') from None
+
+
+@dataclass(frozen=True, kw_only=True)
+class LocalResearchRequest(LocalPlanRequest):
+    """One schema-constrained local draft with separate protocol and source data.
+
+    Only this request gains the new fields; existing planner and generic request
+    fingerprints and payloads stay unchanged. All fields are immutable strings.
+    """
+    system_text: str
+    response_schema: str
+
+    def __post_init__(self):
+        super().__post_init__()
+        try:
+            if (type(self.system_text) is not str or not self.system_text.strip()
+                    or len(self.system_text) > MAX_LOCAL_RESEARCH_SYSTEM
+                    or '\x00' in self.system_text
+                    or len(self.system_text.encode('utf-8', errors='strict')) > MAX_LOCAL_RESEARCH_SYSTEM):
+                raise ValueError
+        except (ValueError, TypeError, UnicodeError):
+            raise ProviderError('Local research requires a bounded nonempty system protocol.') from None
+        _local_research_schema(self.response_schema)
 
 
 @dataclass(frozen=True)
@@ -1522,7 +1578,14 @@ class ProviderGateway:
         elif profile.provider == 'openai-compatible':
             route = '/chat/completions'
             body = {'model': profile.model, 'messages': [{'role': 'user', 'content': request.text}], 'stream': False}
-            if isinstance(request, LocalPlanRequest):
+            if isinstance(request, LocalResearchRequest):
+                body['messages'] = [{'role': 'system', 'content': request.system_text},
+                                    {'role': 'user', 'content': request.text}]
+                # llama.cpp b6000 tools/server/utils.hpp accepts this schema
+                # inside json_object; a format rejection never triggers fallback.
+                body['response_format'] = {'type': request.response_format,
+                                           'schema': _local_research_schema(request.response_schema)}
+            elif isinstance(request, LocalPlanRequest):
                 body['response_format'] = {'type': request.response_format}
         elif request.capability == 'tts':
             route = '/text-to-speech/' + quote(request.voice, safe='')

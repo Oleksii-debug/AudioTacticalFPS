@@ -11,12 +11,17 @@ from carr_library.application import LibraryApp
 from carr_library.providers import (BudgetLedger, JobApproval, ProfileStore, ProviderError,
                                     ProviderGateway, ProviderProfile)
 from carr_library.research.local_answers import (SCHEMA, generate_research, prepare_research,
-    render_research, research_prompt, research_request, save_research)
+    render_research, research_prompt, research_request, research_schema, save_research)
 
 
-def response(*, status='answer', claims=None, reason=''):
-    return dict(schema=SCHEMA, status=status, claims=claims if claims is not None else
-        [dict(text='The observation lasted 37 minutes.', evidence=['E1'])], reason=reason)
+def response(*, status='answer', claims=None, reason='', assessment=None):
+    claims = claims if claims is not None else [dict(text='The observation lasted 37 minutes.', evidence=['E1'])]
+    claims = [dict(claim, covers=claim.get('covers', [number])) for number, claim in enumerate(claims, 1)]
+    if assessment is None:
+        assessment = [dict(requirement='Requested observation duration',
+            source_text='The synthetic reed observation lasted 37 minutes.', source_id='E1',
+            sufficient=status == 'answer')]
+    return dict(schema=SCHEMA, assessment=assessment, status=status, claims=claims, reason=reason)
 
 
 @pytest.fixture
@@ -62,9 +67,11 @@ def test_actual_scoped_evidence_is_separate_from_generated_prose(research):
     draft = generate(research)
     assert len(research.calls) == 1
     wire = research.calls[0]
-    assert wire['response_format'] == {'type': 'json_object'}
+    assert wire['response_format'] == {'type': 'json_object', 'schema': research_schema(research.selected)}
+    assert [message['role'] for message in wire['messages']] == ['system', 'user']
     assert 'PRIVATE NOTE' not in str(wire) and 'OTHER WORKSPACE' not in str(wire)
-    assert research.raw in wire['messages'][0]['content']
+    assert research.raw in wire['messages'][1]['content']
+    assert research.raw not in wire['messages'][0]['content']
     assert draft.status == 'answer' and draft.claims[0].evidence == ('E1',)
     text = render_research(draft)
     assert 'generated reasoning, not a verified quotation' in text
@@ -79,7 +86,10 @@ def test_actual_scoped_evidence_is_separate_from_generated_prose(research):
 def test_related_source_abstention_keeps_no_answer_claims(research):
     selected = prepare_research(research.app, research.workspace, research.topic,
         'What temperature was measured?')
-    research.document = response(status='abstain', claims=[], reason='The excerpt contains no measured temperature.')
+    research.document = response(status='abstain', claims=[],
+        reason='The supplied excerpts do not establish the requested fact.',
+        assessment=[dict(requirement='Measured temperature', source_text='No temperature was recorded.',
+                         source_id='E1', sufficient=False)])
     draft = generate(research, selected=selected)
     assert draft.status == 'abstain' and draft.claims == ()
     assert 'Abstained: insufficient evidence.' in render_research(draft)
@@ -98,40 +108,42 @@ def test_empty_topic_abstains_without_a_model_or_profile(research):
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('mode', ['answer', 'summary'])
-def test_prompt_requires_all_four_fields_and_uses_only_selected_locale_examples(language, mode):
+def test_assessed_protocol_has_only_selected_language_and_brief_source_checklist(language, mode):
     prompt = research_prompt(language, mode)
-    answer = json.loads(prompt.split('evidence):\n', 1)[1].split('\n', 1)[0])
-    abstain = json.loads(prompt.split('unsupported):\n', 1)[1].split('\n', 1)[0])
-    assert list(answer) == list(abstain) == ['schema', 'status', 'reason', 'claims']
-    assert answer['reason'] == '' and answer['claims'][0]['evidence'] == ['E1']
-    assert abstain['status'] == 'abstain' and abstain['claims'] == []
+    assert 'assessment' in prompt and 'EXACT contiguous' in prompt
+    assert 'one-based assessment item' in prompt and 'empty claim object' in prompt
+    assert '160 characters' in prompt and '80' in prompt
     if language == 'uk':
-        assert abstain['reason'] == 'Надані уривки не підтверджують запитуваного факту.'
+        assert 'Write claim text and assessment requirement in Ukrainian (uk).' in prompt
+        assert 'Надані уривки не підтверджують запитуваного факту.' in prompt
         assert 'The supplied excerpts do not establish' not in prompt
-        assert 'in Ukrainian, never English' in prompt
     else:
-        assert abstain['reason'] == 'The supplied excerpts do not establish the requested fact.'
+        assert 'Write claim text and assessment requirement in English (en).' in prompt
+        assert 'The supplied excerpts do not establish the requested fact.' in prompt
 
 
-@pytest.mark.parametrize(('language', 'expected_sha256'), [
+@pytest.mark.parametrize(('language', 'historical_sha256'), [
     ('en', '9392c120b7951a4cdfab729b4d12dcc4d0ac42f908342f6628de9c38b583b858'),
     ('uk', '396b8c5ae562d278928f0d38aea4d127d3e6d7088deb7d6444e8ac2ea252b4f5'),
 ])
-def test_answer_repair_preserves_the_05a_summary_bytes(language, expected_sha256):
-    # Independent immutable baseline: research_prompt(language, 'summary') at
-    # 05a24527e66c6368f1269e797f97c03a8765038f, executed unchanged at first68.
-    prompt = research_prompt(language, 'summary')
+def test_assessed_summary_explicitly_supersedes_failed_05a_protocol(language, historical_sha256):
+    # First dd044 proves method omissions under this old prefix. Historical
+    # hashes and raw failures remain preserved, not reclassified as new quality.
+    summary = research_prompt(language, 'summary')
+    assert sha256(summary.encode('utf-8')).hexdigest() != historical_sha256
+    assert 'actual steps, their order' in summary
+    assert 'interval alone does not answer how' in summary
+    assert 'only if is not if' in summary and 'condition and exception' in summary
     assert research_prompt(language, 'answer') == research_prompt(language)
-    assert sha256(prompt.encode('utf-8')).hexdigest() == expected_sha256
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
-def test_procedure_and_logical_scope_rules_are_summary_only(language):
-    summary, answer = research_prompt(language, 'summary'), research_prompt(language, 'answer')
-    for rule in ('concrete action and object', 'only if is not if', 'unless is not if',
-                 'all is not any', 'necessary condition into a sufficient',
-                 'permission into an obligation'):
-        assert rule in summary and rule not in answer
+def test_answer_protocol_preserves_requested_relation_and_supported_negative(language):
+    answer = research_prompt(language, 'answer')
+    assert 'inventory does not establish permission' in answer
+    assert 'absence explanation is' in answer and 'not an answer to a missing value' in answer
+    assert 'negative of the relation actually asked about' in answer
+    assert 'permissions and prohibitions unambiguously' in answer
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
@@ -145,9 +157,12 @@ def test_approved_actual_request_uses_its_immutable_mode_prefix(research, langua
     draft = generate(research, selected=selected)
     assert len(research.calls) == 1 and draft.input == selected
     prefix = research_prompt(language, mode)
-    content = research.calls[0]['messages'][0]['content']
-    assert content.startswith(prefix)
-    actual_input = json.loads(content[len(prefix):])
+    messages = research.calls[0]['messages']
+    assert messages[0] == dict(role='system', content=prefix)
+    assert messages[1]['role'] == 'user'
+    content = messages[1]['content']
+    actual_input = json.loads(content)
+    assert research.calls[0]['response_format']['schema'] == research_schema(selected)
     assert actual_input['mode'] == mode and actual_input['language'] == language
     assert actual_input['sources'] == [dict(id='E1', text=research.raw)]
     assert 'PRIVATE NOTE' not in content and 'OTHER WORKSPACE' not in content
@@ -167,7 +182,9 @@ def test_wrong_mode_approval_never_sends_the_different_request(research):
 def test_supported_negative_answer_is_not_rewritten_into_abstention(research):
     selected = prepare_research(research.app, research.workspace, research.topic,
         'Was any temperature recorded during the observation?')
-    research.document = response(claims=[dict(text='No temperature was recorded.', evidence=['E1'])])
+    research.document = response(claims=[dict(text='No temperature was recorded.', evidence=['E1'])],
+        assessment=[dict(requirement='Whether temperature was recorded', source_text='No temperature was recorded.',
+                         source_id='E1', sufficient=True)])
     draft = generate(research, selected=selected)
     assert draft.status == 'answer' and draft.reason == ''
     assert draft.claims[0].text == 'No temperature was recorded.'
@@ -177,6 +194,76 @@ def test_supported_negative_answer_is_not_rewritten_into_abstention(research):
                if item.evidence_id == saved)
     assert row.note == render_research(draft)
     assert '1. No temperature was recorded. [E1]' in row.note
+
+
+def test_missing_relation_assessment_cannot_publish_an_answer_or_trigger_retry(research):
+    research.document = response(assessment=[dict(requirement='An unknown measured value',
+        source_text='No temperature was recorded.', source_id='E1', sufficient=False)])
+    with pytest.raises(ValueError, match='sufficiency assessment'):
+        generate(research)
+    assert len(research.calls) == 1
+    assert len(research.app.evidence(research.workspace, research.topic)) == 1
+
+
+@pytest.mark.parametrize('bad_basis', [
+    'The observation lasted 99 minutes.',
+    'The synthetic reed observation lasted 37 minutеs.',  # Cyrillic е is not Latin e.
+    'The synthetic reed ... lasted 37 minutes.',
+])
+def test_assessment_basis_must_match_exact_source_bytes(research, bad_basis):
+    research.document['assessment'][0]['source_text'] = bad_basis
+    with pytest.raises(ValueError, match='exact excerpt'):
+        generate(research)
+    assert len(research.calls) == 1
+
+
+def test_assessed_component_cannot_be_dropped_from_a_summary(research):
+    research.document['assessment'].append(dict(requirement='Whether a temperature was recorded',
+        source_text='No temperature was recorded.', source_id='E1', sufficient=True))
+    selected = replace(research.selected, mode='summary')
+    with pytest.raises(ValueError, match='omitted an assessed requested part'):
+        generate(research, selected=selected)
+    assert len(research.calls) == 1
+
+
+@pytest.mark.parametrize('covers', [[], [0], [2], [True], [1, 1], ['1']])
+def test_claim_coverage_rejects_missing_out_of_range_duplicate_or_coerced_parts(research, covers):
+    research.document['claims'][0]['covers'] = covers
+    with pytest.raises(ValueError, match='assessed-part references'):
+        generate(research)
+
+
+def test_supported_part_does_not_authorize_an_abstention(research):
+    research.document = response(status='abstain', claims=[],
+        reason='The supplied excerpts do not establish the requested fact.',
+        assessment=[dict(requirement='Requested duration', source_id='E1',
+            source_text='The synthetic reed observation lasted 37 minutes.', sufficient=True)])
+    with pytest.raises(ValueError, match='sufficiency assessment'):
+        generate(research)
+
+
+def test_assessment_structure_does_not_claim_to_prove_semantic_entailment(research):
+    # A deliberately wrong-relation synthetic answer can still have exact
+    # literal support. This protocol test is not a quality PASS: the independent
+    # actual reviewer must reject an answer to a different requested relation.
+    research.document = response(claims=[dict(text='No temperature was recorded.', evidence=['E1'])],
+        assessment=[dict(requirement='Whether temperature was recorded', source_text='No temperature was recorded.',
+                         source_id='E1', sufficient=True)])
+    draft = generate(research)
+    assert draft.status == 'answer' and draft.claims[0].text == 'No temperature was recorded.'
+
+
+def test_legacy_wire_body_cannot_bypass_assessment_but_saved_draft_keeps_legacy_shape(research):
+    legacy = dict(schema='carr-research-draft/1', status='answer', reason='',
+        claims=[dict(text='The observation lasted 37 minutes.', evidence=['E1'])])
+    research.document = legacy
+    with pytest.raises(ValueError, match='exact research schema'):
+        generate(research)
+    research.document = response()
+    draft = generate(research)
+    saved = save_research(research.app, draft)
+    note = research.app.get_notebook_hit(research.workspace, research.topic, saved).evidence.note
+    assert note == render_research(draft) and 'assessment' not in note and 'covers' not in note
 
 
 def test_unknown_prompt_mode_is_rejected_before_a_provider_request(research):
@@ -350,8 +437,26 @@ def two_source_draft(state):
     second = next(s for s in selected.sources if s.anchor.quote == raw)
     state.document = response(claims=[
         dict(text='The first observation lasted 37 minutes.', evidence=[first.key]),
-        dict(text='The revised observation lasted 14 minutes.', evidence=[second.key])])
+        dict(text='The revised observation lasted 14 minutes.', evidence=[second.key])],
+        assessment=[dict(requirement='First edition duration', source_id=first.key,
+            source_text='The synthetic reed observation lasted 37 minutes.', sufficient=True),
+            dict(requirement='Revised edition duration', source_id=second.key, source_text=raw, sufficient=True)])
     return generate(state, selected=selected), second, second_evidence
+
+
+@pytest.mark.parametrize('fault', ['borrowed_basis', 'borrowed_citation'])
+def test_assessment_and_claim_cannot_borrow_a_different_editions_evidence(research, fault):
+    draft, second, _ = two_source_draft(research)
+    first = research.document['assessment'][0]
+    if fault == 'borrowed_basis':
+        first['source_text'] = second.anchor.quote
+        error = 'exact excerpt'
+    else:
+        research.document['claims'][0]['evidence'] = [second.key]
+        error = 'sources of its assessed parts'
+    with pytest.raises(ValueError, match=error):
+        generate(research, selected=draft.input)
+    assert len(research.calls) == 2  # Two explicit synthetic operations, no retry.
 
 
 @pytest.mark.parametrize('fault', ['corrupt', 'delete'])

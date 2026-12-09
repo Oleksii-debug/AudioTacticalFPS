@@ -291,7 +291,10 @@ def main():
                     raise InterruptedError('Synthetic model transport cooperatively stopped.')
                 claim = 'Спостереження тривало 37 хвилин.' if uk else 'The observation lasted 37 minutes.'
                 output = dict(schema=local_answers.SCHEMA, status='answer',
-                    claims=[dict(text=claim, evidence=['E1'])], reason='')
+                    assessment=[dict(requirement='Тривалість спостереження' if uk else 'Observation duration',
+                        source_id='E1', source_text='The synthetic reed observation lasted 37 minutes.',
+                        sufficient=True)],
+                    claims=[dict(text=claim, evidence=['E1'], covers=[1])], reason='')
                 return json.dumps(dict(model=selected.model, choices=[dict(index=0, finish_reason='stop',
                     message=dict(role='assistant', content=json.dumps(output, ensure_ascii=False)))]),
                     ensure_ascii=False).encode('utf-8')

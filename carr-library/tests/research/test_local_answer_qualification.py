@@ -39,8 +39,11 @@ def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, 
             # result with raw evidence, not be retried or rewritten as abstention.
             text = ('The synthetic observation lasted 37 minutes.' if len(calls) % 2 == 1
                     else 'Температура становила 99 градусів.')
-            draft = dict(schema='carr-research-draft/1', status='answer',
-                claims=[dict(text=text, evidence=['E1'])], reason='')
+            data = json.loads(wire['messages'][1]['content'])
+            draft = dict(schema=qualification.local_answers.SCHEMA, status='answer',
+                assessment=[dict(requirement='Requested measurement', source_id='E1',
+                    source_text=data['sources'][0]['text'][:160], sufficient=True)],
+                claims=[dict(text=text, evidence=['E1'], covers=[1])], reason='')
             return json.dumps(dict(model=profile.model, choices=[dict(index=0,
                 finish_reason='stop', message=dict(role='assistant', content=json.dumps(draft)))] )).encode()
 
@@ -74,8 +77,10 @@ def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, 
         assert json.loads((case_dir / 'request.json').read_text()) == calls[number - 1]
         assert (case_dir / 'response.json').is_file() and (case_dir / 'draft.txt').is_file()
         assert json.loads((case_dir / 'result.json').read_text()) == report['cases'][number - 1]
-        marker = 'RESEARCH INPUT JSON:\n'
-        prefix = calls[number - 1]['messages'][0]['content'].split(marker, 1)[0] + marker
+        assert [x['role'] for x in calls[number - 1]['messages']] == ['system', 'user']
+        prefix = calls[number - 1]['messages'][0]['content']
+        assert calls[number - 1]['response_format']['schema']
+        assert set(json.loads(calls[number - 1]['messages'][1]['content'])) == {'mode', 'language', 'question', 'sources'}
         row = report['cases'][number - 1]
         assert row['prompt_sha256'] == sha256(prefix.encode('utf-8')).hexdigest()
         assert row['prompt_sha256'] == prompts[row['language']][row['mode']]

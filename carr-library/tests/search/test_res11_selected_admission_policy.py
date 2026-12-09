@@ -62,9 +62,9 @@ def test_committed_catalog_is_pure_immutable_and_binds_the_frozen_selection(monk
     assert (normal['minimum_query_similarity'], normal['minimum_concept_coverage'],
             normal['minimum_similarity']) == (.435, .30, .25)
     assert (selected['minimum_query_similarity'], selected['minimum_concept_coverage'],
-            selected['minimum_similarity']) == (.30, .20, .25)
-    assert selected['selection_sha256'] == 'd74e682403cfe630c10a360d360fa38c370133b8d399d270fbbcc76fcfd5b4b4'
-    assert selected['protocol_sha256'] == 'e11657b3a8894048c213932421a6cc688dfdb3c7d698fedcd2c4d1161068feb1'
+            selected['minimum_similarity']) == (.25, .21, .25)
+    assert selected['selection_sha256'] == 'ac72d67b4532d0af289e13c8d4df74f7ba04c1fef27f27bf381382bf979aae6b'
+    assert selected['protocol_sha256'] == 'fe0cda91ed4770dca10691ac2839adabb6c2fcb32cd50a0470ba8ab068a0eda2'
     assert normal['selection_sha256'] is normal['protocol_sha256'] is None
     for record in catalog.values():
         raw = json.dumps(record['profile'], sort_keys=True, ensure_ascii=False,
@@ -73,7 +73,7 @@ def test_committed_catalog_is_pure_immutable_and_binds_the_frozen_selection(monk
     with pytest.raises(FrozenInstanceError):
         semantic.SELECTED_EDITION_ADMISSION_PROFILE.minimum_query_similarity = .1
     selected['minimum_query_similarity'] = .9
-    assert semantic.admission_policy_catalog()['selected_edition']['profile']['minimum_query_similarity'] == .30
+    assert semantic.admission_policy_catalog()['selected_edition']['profile']['minimum_query_similarity'] == .25
 
 
 def test_effective_global_descriptor_preserves_direct_diagnostic_configuration():
@@ -100,16 +100,16 @@ def test_profile_resolver_requires_a_valid_explicit_identity(bad):
     assert calls == []
 
 
-@pytest.mark.parametrize('score,accepted', [(.2999, False), (.30, True), (.31, True)])
+@pytest.mark.parametrize('score,accepted', [(.2499, False), (.25, True), (.26, True)])
 def test_selected_query_floor_is_inclusive_and_precedes_phrase_work(score, accepted):
-    ranker, candidates, calls = controlled((score,), (.20,))
+    ranker, candidates, calls = controlled((score,), (.21,))
     result = ranker.rank(QUERY, candidates, selected_edition_id='chosen')
     assert result == ([candidates[0][0]] if accepted else [])
     if not accepted:
         assert calls == [((QUERY, WORDS[0]), 16)]
 
 
-@pytest.mark.parametrize('coverage,accepted', [(.1999, False), (.20, True), (.21, True)])
+@pytest.mark.parametrize('coverage,accepted', [(.2099, False), (.21, True), (.22, True)])
 def test_selected_coverage_floor_is_inclusive(coverage, accepted):
     ranker, candidates, _ = controlled((.30,), (coverage,))
     assert ranker.rank(QUERY, candidates, selected_edition_id='chosen') == (
@@ -117,21 +117,34 @@ def test_selected_coverage_floor_is_inclusive(coverage, accepted):
 
 
 def test_one_complete_selected_window_keeps_original_hit_floor_and_cosine_order():
-    ranker, candidates, _ = controlled((.25, .2499, .30, .28), (.1, .1, .20, .1))
+    ranker, candidates, _ = controlled((.25, .2499, .30, .28), (.1, .1, .21, .1))
     assert ranker.rank(QUERY, candidates, selected_edition_id='chosen') == [
         candidates[i][0] for i in (2, 3, 0)]
 
 
 def test_selected_coverage_still_cannot_join_different_windows():
-    ranker, candidates, _ = controlled((.40, .35), ((.20, .19), (.19, .20)))
+    ranker, candidates, _ = controlled((.40, .35), ((.21, .20), (.20, .21)))
     assert ranker.rank(QUERY, candidates, selected_edition_id='chosen') == []
 
 
 def test_selected_policy_still_checks_only_four_strongest_eligible_windows():
-    ranker, candidates, calls = controlled((.8, .7, .6, .5, .4), (.1, .1, .1, .1, .20))
+    ranker, candidates, calls = controlled((.8, .7, .6, .5, .4), (.1, .1, .1, .1, .21))
     assert ranker.rank(QUERY, candidates, selected_edition_id='chosen') == []
     phrases = [text for texts, _ in calls[1:] for text in texts]
     assert 'thirteen fourteen' not in phrases and 'fourteen fifteen' not in phrases
+
+
+def test_selected_fixed_hit_policy_preserves_independent_global_configuration():
+    ranker, candidates, _ = controlled((.28,), (.22,))
+    ranker.minimum_similarity = .4
+    ranker.minimum_query_similarity = None
+    ranker.minimum_concept_coverage = None
+    # The current API deliberately keeps a selected policy independent of the
+    # global diagnostic settings; this is not old P3's configurable-hit path.
+    assert ranker.rank(QUERY, candidates) == []
+    assert ranker.rank(QUERY, candidates, selected_edition_id='chosen') == [candidates[0][0]]
+    assert (ranker.minimum_similarity, ranker.minimum_query_similarity,
+            ranker.minimum_concept_coverage) == (.4, None, None)
 
 
 def test_selected_and_unscoped_calls_share_vectors_without_sharing_admission(tmp_path):
