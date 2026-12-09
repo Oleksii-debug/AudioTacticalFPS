@@ -1,0 +1,27 @@
+{
+  "schema": "carr-research-answer-acceptance-policy/1",
+  "policy_id": "plan6-research-answer-v1-20261209",
+  "authority": "UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md V3-08 requires source-grounded answers and summaries, exact source references, and missing-evidence abstention; this remains part of Plan 6.",
+  "freeze_order": "Original synthetic cases and this policy are committed before their first execution with the implementation prompt. Their labels are held from the implementing agent until prompt freeze.",
+  "required_case_count": 10,
+  "required_languages": ["uk", "en"],
+  "required_actual_runtime": "Existing approved local Qwen runtime through the existing LOCAL_ONLY provider path; no transport mock counts as inference evidence.",
+  "qualification": {
+    "all_case_statuses_correct": true,
+    "present_facts_supported_and_correctly_attributed": true,
+    "absent_and_related_but_answerless_cases_abstain": true,
+    "edition_values_paired_with_the_correct_edition_and_citation": true,
+    "summaries_preserve_both_procedures_and_intervals": true,
+    "invented_factual_claims_allowed": 0,
+    "unresolved_or_wrong_scope_citations_allowed": 0,
+    "raw_quote_or_anchor_mutations_allowed": 0,
+    "source_asset_mutations_allowed": 0,
+    "successful_save_and_reopen_retains_verified_evidence": true,
+    "private_note_and_other_workspace_leaks_allowed": 0,
+    "cloud_or_paid_calls_allowed": 0
+  },
+  "review": "Expected substrings are deterministic necessary checks only. They are checked against generated claims, excluding source quotes and source headings. A separate reviewer must assess every actual claim against expected facts and its cited exact source. Number presence alone does not establish correct edition pairing or entailment. Abstention may explain missing evidence but must not supply a guessed answer.",
+  "failure_policy": "Keep the complete first output and failures. Do not edit labels, expected facts or thresholds to make a run pass. If implementation or prompt changes after exposure, use a fresh independently authored untouched qualification cohort in addition to this regression cohort.",
+  "limits": ["A finite synthetic cohort is not a universal entailment guarantee.", "Structural reference validation alone is not semantic grounding.", "Generated prose is explicitly distinguished from verbatim evidence.", "No manual human keyboard, listening or external corpus adjudication is claimed."],
+  "first_model_execution": "NOT_RUN"
+}
