@@ -165,10 +165,15 @@ class OfflineSemanticRanker:
         return EmbeddingCache(Path(library_directory) / 'semantic-cache',
                               model_identity(APPROVED_MANIFEST), budget=budget)
 
-    def __call__(self, query, candidates):
-        return self.rank(query, candidates)
+    def __call__(self, query, candidates, *, selected_edition_id=None):
+        selection = {} if selected_edition_id is None else {'selected_edition_id': selected_edition_id}
+        return self.rank(query, candidates, **selection)
 
-    def rank(self, query, candidates, *, cancelled=lambda: False, timeout=60.0, cache=None):
+    def rank(self, query, candidates, *, cancelled=lambda: False, timeout=60.0, cache=None,
+             selected_edition_id=None):
+        if selected_edition_id is not None:
+            from .search.thematic import _validate_selected_edition
+            _validate_selected_edition(selected_edition_id)
         if not callable(cancelled) or type(timeout) not in (int, float) or not 0 < timeout <= 60:
             raise ValueError('Invalid semantic runtime budget.')
         query_floor = getattr(self, 'minimum_query_similarity', None)
@@ -194,6 +199,14 @@ class OfflineSemanticRanker:
         candidates = tuple(bounded)
         check()
         keys = [key for key, _ in candidates]
+        if selected_edition_id is not None:
+            # Selection is per call and never inferred from candidate count.
+            # Only canonical, same-workspace locators can carry this intent;
+            # cache membership cannot supply or widen the selected authority.
+            if any(not isinstance(key, tuple) or len(key) != 4
+                   or any(not _source_id(value) or len(value) > 256 for value in key)
+                   or key[1] != selected_edition_id or key[0] != keys[0][0] for key in keys):
+                raise ValueError('Semantic locators differ from the selected edition scope.')
         if len(set(keys)) != len(keys):
             raise ValueError('Duplicate semantic locator.')
         if not candidates:
@@ -368,7 +381,7 @@ class OfflineSemanticRanker:
 
 def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
                     timeout=60.0, cancelled=lambda: False, on_status=None, cache=None,
-                    ranking='diverse'):
+                    ranking='diverse', selected_edition_id=None):
     """Read active pages and rank windows inside the caller's authorized snapshot."""
     from .search.ranking import validate_ranking
     validate_ranking(ranking)
@@ -388,6 +401,10 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
     # Keep the admitted scope fixed even when a progress/cancel callback changes
     # the caller's mapping during native search or lexical fallback.
     allowed = dict(allowed)
+    if selected_edition_id is not None:
+        from .search.thematic import _validate_selected_edition
+        _validate_selected_edition(selected_edition_id, allowed)
+    selection = {} if selected_edition_id is None else {'selected_edition_id': selected_edition_id}
     deadline = monotonic() + timeout
     latched = False
 
@@ -414,7 +431,7 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
             on_status('The local model\'s text limit was reached. Keyword search used. '
                       'Shorten the query or narrow the source filters to use the local model.')
         hits = search_active(db, workspace, allowed, query, limit=limit,
-                             timeout=remaining(), cancelled=stopped, ranking=ranking)
+                             timeout=remaining(), cancelled=stopped, ranking=ranking, **selection)
         for hit in hits:
             hit['reason'] = 'Semantic window limit reached; using lexical thematic search. ' + reason
         check()
@@ -481,15 +498,17 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
     if too_many:
         return fallback('More than 500 active source pages.')
 
-    def rank(query, candidates):
+    def rank(query, candidates, *, selected_edition_id=None):
         check()
         options = {'cache': cache} if cache is not None else {}
+        if selected_edition_id is not None:
+            options['selected_edition_id'] = selected_edition_id
         return ranker.rank(query, candidates, cancelled=stopped, timeout=remaining(), **options)
 
     try:
         hits = search_windowed(workspace, passages, query, tokenizer=ranker.tokenizer,
                                semantic_ranker=rank, limit=limit, timeout=remaining(),
-                               cancelled=stopped, ranking=ranking)
+                               cancelled=stopped, ranking=ranking, **selection)
     except SemanticCapacityExceeded as exc:
         return fallback(str(exc))
     except sqlite3.OperationalError as exc:
