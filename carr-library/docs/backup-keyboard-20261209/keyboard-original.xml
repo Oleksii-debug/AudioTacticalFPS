@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="6" time="0.406" timestamp="2026-12-09T22:06:50.112451+00:00" hostname="0c39c4e8e89d"><testcase classname="tests.ui.test_keyboard_manager" name="test_keymap_export_keeps_file_changed_during_validation[new]" time="0.038"><failure message="assert b'{\n  &quot;versi...+K&quot;\n  }\n}\n' == b'Newer keyma...r application'&#10;  &#10;  At index 0 diff: b'{' != b'N'&#10;  Use -v to get more diff">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f57bd3d3560&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f57bd3d3920&gt;
+tmp_path = PosixPath('/workspace/scratch/1aff50f0405e/verification/keyboard/baseline-tmp/test_keymap_export_keeps_file_0')
+existing = False
+
+    @pytest.mark.parametrize('existing', [False, True], ids=['new', 'confirmed-existing'])
+    def test_keymap_export_keeps_file_changed_during_validation(manager, monkeypatch, tmp_path, existing):
+        from unittest.mock import Mock
+        private = tmp_path / 'private'
+        private.mkdir()
+        manager.store = KeymapStore(private / 'keyboard-shortcuts.json')
+        target = tmp_path / 'exported-keymap.json'
+        if existing:
+            target.write_bytes(b'Approved previous keymap')
+        chooser = Mock()
+        chooser.ShowModal.return_value = 1
+        chooser.GetPath.return_value = str(target)
+        view = KeyboardSettingsDialog.__new__(KeyboardSettingsDialog)
+        view.language = interface_language(manager)
+        view.tr = lambda message: dialog_text(view.language, message)
+        view.wx = SimpleNamespace(ID_OK=1, FD_SAVE=2, FD_OVERWRITE_PROMPT=4,
+                                  FileDialog=Mock(return_value=chooser))
+        view.dialog, view.manager, view.draft = object(), manager, {'library.import': 'Ctrl+K'}
+        view.original_store = manager.store
+        view.original_overrides = dict(manager.overrides)
+        messages = []
+        view._message = messages.append
+        before = snapshot(manager)
+        monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', lambda *_: True)
+        original = manager.validate
+    
+        def changed_during_validation(values):
+            result = original(values)
+            target.write_bytes(b'Newer keymap from another application')
+            return result
+    
+        monkeypatch.setattr(manager, 'validate', changed_during_validation)
+        view.export_map()
+&gt;       assert target.read_bytes() == b'Newer keymap from another application'
+E       assert b'{\n  "versi...+K"\n  }\n}\n' == b'Newer keyma...r application'
+E         
+E         At index 0 diff: b'{' != b'N'
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:182: AssertionError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_keymap_export_keeps_file_changed_during_validation[confirmed-existing]" time="0.006"><failure message="assert b'{\n  &quot;versi...+K&quot;\n  }\n}\n' == b'Newer keyma...r application'&#10;  &#10;  At index 0 diff: b'{' != b'N'&#10;  Use -v to get more diff">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f57bd3d80e0&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f57bd3db2f0&gt;
+tmp_path = PosixPath('/workspace/scratch/1aff50f0405e/verification/keyboard/baseline-tmp/test_keymap_export_keeps_file_1')
+existing = True
+
+    @pytest.mark.parametrize('existing', [False, True], ids=['new', 'confirmed-existing'])
+    def test_keymap_export_keeps_file_changed_during_validation(manager, monkeypatch, tmp_path, existing):
+        from unittest.mock import Mock
+        private = tmp_path / 'private'
+        private.mkdir()
+        manager.store = KeymapStore(private / 'keyboard-shortcuts.json')
+        target = tmp_path / 'exported-keymap.json'
+        if existing:
+            target.write_bytes(b'Approved previous keymap')
+        chooser = Mock()
+        chooser.ShowModal.return_value = 1
+        chooser.GetPath.return_value = str(target)
+        view = KeyboardSettingsDialog.__new__(KeyboardSettingsDialog)
+        view.language = interface_language(manager)
+        view.tr = lambda message: dialog_text(view.language, message)
+        view.wx = SimpleNamespace(ID_OK=1, FD_SAVE=2, FD_OVERWRITE_PROMPT=4,
+                                  FileDialog=Mock(return_value=chooser))
+        view.dialog, view.manager, view.draft = object(), manager, {'library.import': 'Ctrl+K'}
+        view.original_store = manager.store
+        view.original_overrides = dict(manager.overrides)
+        messages = []
+        view._message = messages.append
+        before = snapshot(manager)
+        monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', lambda *_: True)
+        original = manager.validate
+    
+        def changed_during_validation(values):
+            result = original(values)
+            target.write_bytes(b'Newer keymap from another application')
+            return result
+    
+        monkeypatch.setattr(manager, 'validate', changed_during_validation)
+        view.export_map()
+&gt;       assert target.read_bytes() == b'Newer keymap from another application'
+E       assert b'{\n  "versi...+K"\n  }\n}\n' == b'Newer keyma...r application'
+E         
+E         At index 0 diff: b'{' != b'N'
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:182: AssertionError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_missing_import_keeps_unsaved_draft_and_saved_shortcuts[False-en]" time="0.011"><failure message="AssertionError: assert {} == {'library.imp...Ctrl+Shift+J'}&#10;  &#10;  Right contains 2 more items:&#10;  {'library.import': 'Ctrl+K', 'reader.next': 'Ctrl+Shift+J'}&#10;  Use -v to get more diff">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f57bd3db8f0&gt;
+tmp_path = PosixPath('/workspace/scratch/1aff50f0405e/verification/keyboard/baseline-tmp/test_missing_import_keeps_unsa0')
+language = 'en', removed_after_selection = False
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('removed_after_selection', [False, True])
+    def test_missing_import_keeps_unsaved_draft_and_saved_shortcuts(
+            manager, tmp_path, language, removed_after_selection):
+        manager.frame.ui_language = language
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        path = tmp_path / 'selected-keymap.json'
+        dialog = dialog_double(manager)
+        dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+        draft = dict(dialog.draft)
+        dialog.wx = file_dialog_wx(path)
+        if removed_after_selection:
+            KeymapStore(path).save({'library.import': 'Ctrl+J'}, manager.registry)
+            original = dialog.wx.FileDialog
+            class RemovedSelection(original):
+                def GetPath(self):
+                    result = super().GetPath()
+                    path.unlink()
+                    return result
+            dialog.wx.FileDialog = RemovedSelection
+        dialog.import_map()
+&gt;       assert dialog.draft == draft
+E       AssertionError: assert {} == {'library.imp...Ctrl+Shift+J'}
+E         
+E         Right contains 2 more items:
+E         {'library.import': 'Ctrl+K', 'reader.next': 'Ctrl+Shift+J'}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:438: AssertionError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_missing_import_keeps_unsaved_draft_and_saved_shortcuts[False-uk]" time="0.008"><failure message="AssertionError: assert {} == {'library.imp...Ctrl+Shift+J'}&#10;  &#10;  Right contains 2 more items:&#10;  {'library.import': 'Ctrl+K', 'reader.next': 'Ctrl+Shift+J'}&#10;  Use -v to get more diff">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f57bd8cce30&gt;
+tmp_path = PosixPath('/workspace/scratch/1aff50f0405e/verification/keyboard/baseline-tmp/test_missing_import_keeps_unsa1')
+language = 'uk', removed_after_selection = False
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('removed_after_selection', [False, True])
+    def test_missing_import_keeps_unsaved_draft_and_saved_shortcuts(
+            manager, tmp_path, language, removed_after_selection):
+        manager.frame.ui_language = language
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        path = tmp_path / 'selected-keymap.json'
+        dialog = dialog_double(manager)
+        dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+        draft = dict(dialog.draft)
+        dialog.wx = file_dialog_wx(path)
+        if removed_after_selection:
+            KeymapStore(path).save({'library.import': 'Ctrl+J'}, manager.registry)
+            original = dialog.wx.FileDialog
+            class RemovedSelection(original):
+                def GetPath(self):
+                    result = super().GetPath()
+                    path.unlink()
+                    return result
+            dialog.wx.FileDialog = RemovedSelection
+        dialog.import_map()
+&gt;       assert dialog.draft == draft
+E       AssertionError: assert {} == {'library.imp...Ctrl+Shift+J'}
+E         
+E         Right contains 2 more items:
+E         {'library.import': 'Ctrl+K', 'reader.next': 'Ctrl+Shift+J'}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:438: AssertionError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_missing_import_keeps_unsaved_draft_and_saved_shortcuts[True-en]" time="0.009"><failure message="AssertionError: assert {} == {'library.imp...Ctrl+Shift+J'}&#10;  &#10;  Right contains 2 more items:&#10;  {'library.import': 'Ctrl+K', 'reader.next': 'Ctrl+Shift+J'}&#10;  Use -v to get more diff">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f57bd3dbfe0&gt;
+tmp_path = PosixPath('/workspace/scratch/1aff50f0405e/verification/keyboard/baseline-tmp/test_missing_import_keeps_unsa2')
+language = 'en', removed_after_selection = True
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('removed_after_selection', [False, True])
+    def test_missing_import_keeps_unsaved_draft_and_saved_shortcuts(
+            manager, tmp_path, language, removed_after_selection):
+        manager.frame.ui_language = language
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        path = tmp_path / 'selected-keymap.json'
+        dialog = dialog_double(manager)
+        dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+        draft = dict(dialog.draft)
+        dialog.wx = file_dialog_wx(path)
+        if removed_after_selection:
+            KeymapStore(path).save({'library.import': 'Ctrl+J'}, manager.registry)
+            original = dialog.wx.FileDialog
+            class RemovedSelection(original):
+                def GetPath(self):
+                    result = super().GetPath()
+                    path.unlink()
+                    return result
+            dialog.wx.FileDialog = RemovedSelection
+        dialog.import_map()
+&gt;       assert dialog.draft == draft
+E       AssertionError: assert {} == {'library.imp...Ctrl+Shift+J'}
+E         
+E         Right contains 2 more items:
+E         {'library.import': 'Ctrl+K', 'reader.next': 'Ctrl+Shift+J'}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:438: AssertionError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_missing_import_keeps_unsaved_draft_and_saved_shortcuts[True-uk]" time="0.010"><failure message="AssertionError: assert {} == {'library.imp...Ctrl+Shift+J'}&#10;  &#10;  Right contains 2 more items:&#10;  {'library.import': 'Ctrl+K', 'reader.next': 'Ctrl+Shift+J'}&#10;  Use -v to get more diff">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f57bd3db650&gt;
+tmp_path = PosixPath('/workspace/scratch/1aff50f0405e/verification/keyboard/baseline-tmp/test_missing_import_keeps_unsa3')
+language = 'uk', removed_after_selection = True
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('removed_after_selection', [False, True])
+    def test_missing_import_keeps_unsaved_draft_and_saved_shortcuts(
+            manager, tmp_path, language, removed_after_selection):
+        manager.frame.ui_language = language
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        path = tmp_path / 'selected-keymap.json'
+        dialog = dialog_double(manager)
+        dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+        draft = dict(dialog.draft)
+        dialog.wx = file_dialog_wx(path)
+        if removed_after_selection:
+            KeymapStore(path).save({'library.import': 'Ctrl+J'}, manager.registry)
+            original = dialog.wx.FileDialog
+            class RemovedSelection(original):
+                def GetPath(self):
+                    result = super().GetPath()
+                    path.unlink()
+                    return result
+            dialog.wx.FileDialog = RemovedSelection
+        dialog.import_map()
+&gt;       assert dialog.draft == draft
+E       AssertionError: assert {} == {'library.imp...Ctrl+Shift+J'}
+E         
+E         Right contains 2 more items:
+E         {'library.import': 'Ctrl+K', 'reader.next': 'Ctrl+Shift+J'}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:438: AssertionError</failure></testcase></testsuite></testsuites>

@@ -356,6 +356,17 @@ def _default_output():
     return Path(base) / "Resonance" / "installations" / (stamp + "-" + uuid4().hex[:8])
 
 
+def _show_setup_diagnostics(output, owner, helper):
+    """Display bounded child diagnostics, never treat them as install authority."""
+    _owned_tree(output, owner["identity"])
+    log = output / ".setup" / "owner-local-install.log"
+    _path(log.parent)
+    raw = _read(log, helper.LOG_BYTES)
+    _owned_tree(output, owner["identity"])
+    print("\nОстанні повідомлення локального майстра:", file=sys.stderr)
+    print(raw[-8192:].decode("utf-8", errors="replace"), file=sys.stderr)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="New local preparation and installation folder.")
@@ -432,7 +443,15 @@ def main(argv=None):
         if report is not None:
             report["error"] = type(error).__name__ + ": " + str(error)
         print("Встановлення не завершено: " + str(error), file=sys.stderr)
-        print("Збережіть нову папку та журнали; повторіть у новій папці.", file=sys.stderr)
+        if (report is not None and output is not None and "identity" in owner
+                and any(step.get("name") == "owner-local-install" for step in report["steps"])):
+            try:
+                _show_setup_diagnostics(output, owner, helper)
+            except Exception:
+                print("Повідомлення майстра недоступні; збережені журнали потрібно перевірити окремо.",
+                      file=sys.stderr)
+        print("Збережіть нову папку та журнали. Дотримуйтеся вказівок локального майстра "
+              "щодо відновлення окремого компонента або повторного встановлення.", file=sys.stderr)
         return 1
     finally:
         if report is not None and output is not None and "identity" in owner:

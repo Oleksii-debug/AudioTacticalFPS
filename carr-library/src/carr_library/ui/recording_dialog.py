@@ -475,7 +475,10 @@ def show_recording(frame, *, on_selected=None):
                     return
 
                 def operation(report):
-                    player.close()
+                    # Confirm output silence without disposing the dialog's
+                    # reusable Windows player. Saved takes use it for preview;
+                    # permanent close belongs to the modal cleanup below.
+                    player.stop()
                     return service.capture(device_id, title=requested_title, options=options,
                         cancelled=operation_cancelled, stop_requested=stopped.is_set,
                         progress=report, pause_requested=paused.is_set,
@@ -518,6 +521,8 @@ def show_recording(frame, *, on_selected=None):
 
         def complete(value):
             nonlocal content_request
+            if operation_cancelled() or generation != current_generation:
+                raise AudioCancelled('Saved recording playback cancelled before use.')
             if not selected_current():
                 return
 
@@ -540,8 +545,11 @@ def show_recording(frame, *, on_selected=None):
         generation += 1
         cancel_content_request()
         cancelled.clear()
+        current_generation = generation
         def complete(value):
             nonlocal selected_result
+            if operation_cancelled() or generation != current_generation:
+                raise AudioCancelled('Saved recording selection cancelled before use.')
             if on_selected is not None:
                 on_selected(value)
             selected_result = value

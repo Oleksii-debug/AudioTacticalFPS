@@ -7,11 +7,13 @@ separate native gate; these portable cases do not claim model or GUI acceptance.
 from __future__ import annotations
 
 import hashlib
+from contextlib import redirect_stderr, redirect_stdout
 import importlib.util
 import io
 import json
 from pathlib import Path
 import shutil
+import sys
 from types import SimpleNamespace
 import zipfile
 
@@ -131,6 +133,61 @@ def test_read_only_plan_and_declined_consent_create_no_destination(complete, tmp
     assert "Перевіряю початковий комплект" in capsys.readouterr().out
 
 
+def test_audio_recovery_diagnostics_reach_owner_without_accepting_failed_setup(
+        complete, tmp_path, monkeypatch, capsys):
+    _report, extracted, _archive = extract_bootstrap(complete, tmp_path)
+    plan = setup.admit(extracted)
+    helper = plan["helper"]
+    output = tmp_path / "audio-failed"
+    launcher = str(output / "installed/bundle/ResearchLibrary.exe")
+    audio_setup = str(output / "installed/bundle/SetupLocalAudio.cmd")
+
+    def failed_audio(*args, **kwargs):
+        raise helper._OptionalAudioSetupError(
+            OSError("Pinned FFmpeg acquisition failed"), launcher=launcher,
+            audio_setup=audio_setup, receipt=str(output / "installed/local-install-receipt.json"))
+
+    monkeypatch.setattr(helper, "_admit", lambda root: {"root": plan["payload"]})
+    monkeypatch.setattr(helper, "_show_plan", lambda *a, **k: None)
+    monkeypatch.setattr(helper, "_install", failed_audio)
+
+    class Child:
+        def __init__(self, arguments, *, stdout, **kwargs):
+            captured = io.StringIO()
+            with redirect_stdout(captured), redirect_stderr(captured):
+                self.code = helper.main(["--download", "--with-audio", "--output", str(output / "installed")])
+            stdout.write(b"OLD_LOG_PREFIX\n" + b"x" * 9000 + b"\n" + captured.getvalue().encode("utf-8"))
+
+        def wait(self, *, timeout):
+            return self.code
+
+        def close(self):
+            pass
+
+    def prepared(_plan, target, *, owner):
+        target.mkdir()
+        owner["identity"] = setup._stamp(setup._plain(target, directory=True))[:2]
+        owner["factory"] = Child
+        bundle = target / "prepared-bundle"
+        bundle.mkdir()
+        return bundle
+
+    monkeypatch.setattr(setup, "admit", lambda root: plan)
+    monkeypatch.setattr(setup, "prepare", prepared)
+    monkeypatch.setattr(setup, "sys", SimpleNamespace(
+        platform="win32", version_info=(3, 11), executable=str(plan["payload"] / "runtime/python.exe"),
+        stderr=sys.stderr))
+    assert setup.main(["--download", "--with-audio", "--output", str(output)]) == 1
+    error_output = capsys.readouterr().err
+    assert "Retry only audio setup: " + audio_setup in error_output
+    assert "Open: " + launcher in error_output
+    assert "OLD_LOG_PREFIX" not in error_output
+    receipt = json.loads((output / "owner-bootstrap-receipt.json").read_text(encoding="utf-8"))
+    assert receipt["status"] == "FAIL" and "launcher" not in receipt
+    assert receipt["steps"][-1]["status"] == "FAIL"
+    assert receipt["steps"][-1]["exit_code"] == 1
+
+
 @pytest.mark.parametrize("kind", ["extra", "changed", "missing", "included-deferred"])
 def test_partial_or_changed_transfer_refused_before_loading_helpers(complete, tmp_path, monkeypatch, kind):
     _report, extracted, _archive = extract_bootstrap(complete, tmp_path)
@@ -196,23 +253,26 @@ def test_replaced_output_is_detected_before_next_write(complete, tmp_path, monke
     _report, extracted, _archive = extract_bootstrap(complete, tmp_path)
     plan = setup.admit(extracted)
     output = tmp_path / "owned"
-    original = setup._copy_verified
-    replaced = False
+    original = setup._owned_tree
+    checks = 0
 
-    def replace_parent_after_first_copy(source, expected, destination=None):
-        nonlocal replaced
-        result = original(source, expected, destination)
-        if destination is not None and not replaced:
+    def replace_parent_after_first_copy(path, owned, bundle=None, bundle_owned=None):
+        nonlocal checks
+        checks += 1
+        if checks == 2:
+            # The post-copy ownership check runs after the destination stream
+            # closes. Windows can now rename the real parent, as Unix can.
             output.rename(tmp_path / "retained-original")
             output.mkdir()
             (output / "foreign.txt").write_bytes(b"keep")
-            replaced = True
-        return result
+        return original(path, owned, bundle, bundle_owned)
 
-    monkeypatch.setattr(setup, "_copy_verified", replace_parent_after_first_copy)
+    monkeypatch.setattr(setup, "_owned_tree", replace_parent_after_first_copy)
     with pytest.raises(ValueError, match="owned installation folder"):
         setup.prepare(plan, output)
+    assert checks == 2
     assert {path.name for path in output.iterdir()} == {"foreign.txt"}
+    assert (output / "foreign.txt").read_bytes() == b"keep"
 
 
 @pytest.mark.parametrize("url", ["http://files.pythonhosted.org/packages/file.whl",

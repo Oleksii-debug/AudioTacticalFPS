@@ -451,6 +451,92 @@ def test_optional_audio_failure_keeps_successful_installation_honest(composition
     assert (composition.output / "bundle/.venv/.installation-complete").exists()
 
 
+@pytest.mark.parametrize("native_launcher", [False, True], ids=["cmd", "exe"])
+def test_audio_failure_cli_preserves_verified_app_and_offers_only_audio_retry(
+        composition, monkeypatch, capsys, native_launcher):
+    if native_launcher:
+        root = composition.plan["root"]
+        (root / "ResearchLibrary.exe").write_bytes(b"Nonexecuted native launcher fixture")
+        (root / "native-launcher-build.json").write_text("{}", encoding="utf-8")
+        reseal(root, bundled_launcher=True)
+        composition.plan = setup._admit(root)
+    composition.control["fail"] = "local-audio"
+    monkeypatch.setattr(setup, "HERE", composition.plan["root"] / "tools/install-setup")
+    assert setup.main(["--download", "--with-audio", "--output", str(composition.output)]) == 1
+    output = capsys.readouterr()
+    bundle = composition.output / "bundle"
+    report_path = composition.output / "local-install-receipt.json"
+    report = json.loads(report_path.read_bytes())
+    assert report["status"] == "FAIL" and report["installation"] == "PASS"
+    assert report["audio"] == "FAIL" and report["launch_recovery"] == "VERIFIED"
+    assert report["process_cleanup"] == "CONFIRMED"
+    assert "Resonance встановлено" in output.err and "Resonance is installed" in output.err
+    launcher = "ResearchLibrary.exe" if native_launcher else "ResearchLibrary.cmd"
+    assert str(bundle / launcher) in output.err
+    assert str(bundle / "SetupLocalAudio.cmd") in output.err
+    assert str(report_path) in output.err
+    assert "FFmpeg setup failed" in output.err and "Injected local-audio failure" in output.err
+    assert "Retry only audio setup" in output.err
+    assert "Choose a new folder for a retry" not in output.err
+    installer.verify(bundle)
+    assert report["installed_manifest_sha256"] == digest(bundle / "bundle-manifest.json")
+
+
+@pytest.mark.parametrize("failure", ["missing-marker", "changed-launcher", "changed-interpreter",
+                                     "changed-manifest", "cleanup-pending", "receipt-failure"])
+def test_audio_failure_cli_does_not_offer_unverified_or_unsettled_installation(
+        composition, monkeypatch, capsys, failure):
+    original_run = setup._run
+    bundle = composition.output / "bundle"
+
+    def run(arguments, **kwargs):
+        if kwargs["stage"] != "local-audio":
+            return original_run(arguments, **kwargs)
+        if failure == "missing-marker":
+            (bundle / ".venv/.installation-complete").unlink()
+        elif failure == "changed-launcher":
+            (bundle / "ResearchLibrary.cmd").write_bytes(b"changed after installation")
+        elif failure == "changed-interpreter":
+            (bundle / ".venv/Scripts/python.exe").write_bytes(b"changed after installation")
+        elif failure == "changed-manifest":
+            path = bundle / "bundle-manifest.json"
+            path.write_bytes(path.read_bytes() + b"\n")
+        elif failure == "cleanup-pending":
+            kwargs["receipt"]["process_cleanup"] = "UNCONFIRMED"
+        elif failure == "receipt-failure":
+            def no_receipt(*args):
+                raise OSError("Injected receipt publication failure")
+            monkeypatch.setattr(setup, "_receipt", no_receipt)
+        raise RuntimeError("Injected local-audio failure")
+
+    monkeypatch.setattr(setup, "_run", run)
+    monkeypatch.setattr(setup, "HERE", composition.plan["root"] / "tools/install-setup")
+    assert setup.main(["--download", "--with-audio", "--output", str(composition.output)]) == 1
+    output = capsys.readouterr()
+    assert "Resonance is installed" not in output.err
+    assert "Retry only audio setup" not in output.err
+    assert str(bundle / "ResearchLibrary.cmd") not in output.err
+    assert "Local installation failed" in output.err
+    if failure != "receipt-failure":
+        report = json.loads((composition.output / "local-install-receipt.json").read_bytes())
+        assert report["status"] == "FAIL" and report["audio"] == "FAIL"
+        assert report.get("launch_recovery") != "VERIFIED"
+
+
+def test_core_installation_failure_cli_never_claims_application_is_installed(
+        composition, monkeypatch, capsys):
+    composition.control["fail"] = "offline-install"
+    monkeypatch.setattr(setup, "HERE", composition.plan["root"] / "tools/install-setup")
+    assert setup.main(["--download", "--with-audio", "--output", str(composition.output)]) == 1
+    output = capsys.readouterr()
+    report = json.loads((composition.output / "local-install-receipt.json").read_bytes())
+    assert report["status"] == report["installation"] == "FAIL"
+    assert report["audio"] == "NOT_RUN" and "launch_recovery" not in report
+    assert "Resonance is installed" not in output.err
+    assert "Retry only audio setup" not in output.err
+    assert "Local installation failed" in output.err
+
+
 def test_source_change_after_confirmation_stops_before_output(composition):
     (composition.plan["root"] / "application-source.json").write_text("{}")
     with pytest.raises(ValueError):

@@ -2,10 +2,11 @@
 import ctypes as C
 from collections import deque
 from pathlib import Path
+import shutil
 import time
 import wave
 
-from .capture_types import AudioCancelled, AudioError, AudioUnavailable
+from .capture_types import AudioBudget, AudioCancelled, AudioError, AudioUnavailable
 from .cleanup import pending_cleanup
 from .playback import HANDLE, U16, U32, UPTR, _WAVEFORMATEX, _WAVEHDR
 from .playback_devices import (DRV_QUERYDEVICEINTERFACE, DRV_QUERYDEVICEINTERFACESIZE,
@@ -158,13 +159,23 @@ def capture_pcm(interface, path, *, rate, channels, max_frames, timeout, stopped
     source = _Input(dll)
     width, written = channels * 2, 0
     deadline = time.monotonic() + timeout
+    target = Path(path)
+    reserve = AudioBudget().reserve_disk_bytes
+
+    def check_disk_space(additional_bytes):
+        # Native capture has no FFmpeg watchdog. Keep the same free-space
+        # reserve while other applications can consume the admitted volume.
+        if shutil.disk_usage(target.parent).free < reserve + additional_bytes:
+            raise AudioError('The Windows microphone stopped to preserve its disk reserve.')
+
     try:
-        with Path(path).open('xb') as stream, wave.open(stream, 'wb') as writer:
+        with target.open('xb') as stream, wave.open(stream, 'wb') as writer:
             writer.setparams((channels, 2, rate, 0, 'NONE', 'not compressed'))
             if cancelled():
                 raise AudioCancelled('Recording cancelled before opening the microphone.')
             if stopped():
                 return
+            check_disk_space(44)
             source.open(device[0], interface, rate, channels)
             if cancelled():
                 raise AudioCancelled('Recording cancelled before starting the microphone.')
@@ -192,6 +203,9 @@ def capture_pcm(interface, path, *, rate, channels, max_frames, timeout, stopped
                     raise AudioError('Windows returned an invalid PCM buffer length.')
                 count = min(header.recorded // width, max_frames - written)
                 if count:
+                    # wave writes its PCM header with the first sample block.
+                    # Stop drains queued input through this same bounded path.
+                    check_disk_space(count * width + (44 if not written else 0))
                     writer.writeframes(C.string_at(header.data, count * width))
                     stream.flush()
                     written += count
