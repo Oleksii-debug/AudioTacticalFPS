@@ -27,7 +27,7 @@ PROTOCOL = ROOT / "docs/acceptance/res11-p4-development-20261209/PROTOCOL.json"
 P3 = ROOT / "docs/acceptance/evidence/res11-selected-scope-calibration-20261209/selected-scope-coverage-calibration-v3"
 DEADLINE = 1200.0
 GRID = tuple(range(0,651,5))
-EXPECTED_PROTOCOL = json.loads(r'''{"schema":"plan6-p4-atomic-development-protocol/1","status":"FROZEN_BEFORE_FIRST_P4_DEVELOPMENT_INFERENCE","production_activation":false,"architecture":"Mandatory complete content atoms AND existing context-bigram coverage in the SAME first-four eligible source window. Existing P3 numeric floors, whole-query scores, source authorization and returned order stay fixed.","fixture_sha256":"3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683","original_p3_prediction_sha256":"1bc92266df47ca5d301866ba9676f0570a4ee31401d7995908ee61a174260c5e","original_p3_protocol_sha256":"fe0cda91ed4770dca10691ac2839adabb6c2fcb32cd50a0470ba8ab068a0eda2","original_p3_selection_sha256":"ac72d67b4532d0af289e13c8d4df74f7ba04c1fef27f27bf381382bf979aae6b","counts":{"queries":24,"editions":16,"scopes":384,"positive":36,"negative":348,"positive_per_language":12,"original_negative_pairs":192,"wrong_edition_pairs":156},"atomic":{"query":"Every distinct exact content token under unchanged P3 _WORD/_STOP, including uppercase function-spelled labels. No new stop words, stemming, synonyms, qualifier/number/negation removal or known-failure vocabulary.","source":"Exact content unigrams and exact raw spans between adjacent content tokens within one hard clause. Hard boundaries .?!;: CR LF; period/colon between decimal digits exempt. All atoms retained across boundaries.","query_terms_max":25,"source_supports_max":259,"matrix_rows_max":24,"matrix_columns_max":384,"score":"minimum query-atom maximum source-support normalized cosine in same window; float64 np.einsum without BLAS","future_order":"atomic first then old context gate, same anchor","native_batch":8},"selection":{"candidate_count":131,"grid_milli":[0,650,5],"single_shared_floor":true,"fixed_selected":{"hit":0.25,"query":0.25,"context":0.21},"fixed_catalog":{"hit":0.25,"query":0.435,"context":0.3},"feasibility":"All36 positives and12 per uk/en/sk; negative pairs<=53.","objective":["minimum original-negative queries admitted in any edition","minimum admitted negative pairs","minimum original-positive queries admitted in a wrong edition","largest atomic floor among exact ties"],"empty":"NO_FEASIBLE_CANDIDATE; no new search/family/relaxed retention.","no_improvement":"Explicit NOT_READY_FOR_PRODUCTION; never infer quality acceptance from a selected grid row."},"observation":{"model":"Unchanged approved sealed MiniLM, Windows CPU2, exact untruncated128-token equality, native outbound isolation.","deadline_seconds":1200,"retries":false,"overwrite":false,"windows":"Require ordinary source_windows yields exactly one complete original window for each of the16 fixed sources; reject splits, never trim.","lexical":"Actual ordinary LibraryApp.thematic explicit-edition search for all384 scopes; verify exact original sources/citations.","features":"Only old public development inputs. Direct context and atomic features must reproduce every original P3 prediction bit before selection. Instrumented development is NOT product latency or P4 quality.","bindings":"Commit-bound complete runtime Python and used helper/protocol/fixture/P3 bytes; source before/after and exact model before/after."},"next":["Independent source/protocol review before first feature collection.","No production/default activation by this program.","Public final P4 source/protocol freeze and distinct profile identity.","Actual full384 ordinary P4 replay reports every difference from immutable P3; preserves36 positives and<=53 negative pairs.","All old legacy axes and exposedv1/v2/v3-format2/v4 must pass original gates.","Only after prerequisites pass, independently author freshv5 after final public freeze."],"acceptance_policy_sha256":"09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62","forbidden":["No exposed/fresh cohort input in selection.","No source-specific whitelist or expected-answer oracle.","No rewrite/retry of failed first outputs or changed P3 history.","No relaxed numeric quality/latency/source gate."]}''')
+EXPECTED_PROTOCOL = json.loads(r'''{"schema":"plan6-p4-atomic-development-protocol/1","status":"FROZEN_BEFORE_FIRST_P4_DEVELOPMENT_INFERENCE","production_activation":false,"architecture":"Mandatory complete content atoms AND existing context-bigram coverage in the SAME first-four eligible source window. Existing P3 numeric floors, whole-query scores, source authorization and returned order stay fixed.","fixture_sha256":"3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683","original_p3_prediction_sha256":"1bc92266df47ca5d301866ba9676f0570a4ee31401d7995908ee61a174260c5e","original_p3_protocol_sha256":"fe0cda91ed4770dca10691ac2839adabb6c2fcb32cd50a0470ba8ab068a0eda2","original_p3_selection_sha256":"ac72d67b4532d0af289e13c8d4df74f7ba04c1fef27f27bf381382bf979aae6b","counts":{"queries":24,"editions":16,"scopes":384,"positive":36,"negative":348,"positive_per_language":12,"original_negative_pairs":192,"wrong_edition_pairs":156},"atomic":{"query":"Every distinct exact content token under unchanged P3 _WORD/_STOP, including uppercase function-spelled labels. No new stop words, stemming, synonyms, qualifier/number/negation removal or known-failure vocabulary.","source":"Exact content unigrams and exact raw spans between adjacent content tokens within one hard clause. Hard boundaries .?!;: CR LF; period/colon between decimal digits exempt. All atoms retained across boundaries.","query_terms_max":25,"source_supports_max":259,"matrix_rows_max":24,"matrix_columns_max":384,"score":"minimum query-atom maximum source-support normalized cosine in same window; float64 np.einsum without BLAS","future_order":"atomic first then old context gate, same anchor","native_batch":8},"selection":{"candidate_count":131,"grid_milli":[0,650,5],"single_shared_floor":true,"fixed_selected":{"hit":0.25,"query":0.25,"context":0.21},"fixed_catalog":{"hit":0.25,"query":0.435,"context":0.3},"feasibility":"All36 positives and12 per uk/en/sk; negative pairs<=53.","objective":["minimum original-negative queries admitted in any edition","minimum admitted negative pairs","minimum original-positive queries admitted in a wrong edition","largest atomic floor among exact ties"],"empty":"NO_FEASIBLE_CANDIDATE; no new search/family/relaxed retention.","no_improvement":"Explicit NOT_READY_FOR_PRODUCTION; never infer quality acceptance from a selected grid row."},"observation":{"model":"Unchanged approved sealed MiniLM, Windows CPU2, exact untruncated128-token equality, native outbound isolation.","deadline_seconds":1200,"retries":false,"overwrite":false,"windows":"Require ordinary source_windows yields exactly one complete original window for each of the16 fixed sources; reject splits, never trim.","lexical":"Actual ordinary LibraryApp.thematic for all384 explicit-edition scopes, with original source/citation checks. Preserve all returned IDs and reasons. Only strict non-question-fallback hits enter the lexical OR, matching the ordinary semantic route's initial strict search. Partial question fallback requires semantic admission and is never an unconditional bypass.","features":"Only old public development inputs. Direct context and atomic features must reproduce every original P3 prediction bit before selection. Instrumented development is NOT product latency or P4 quality.","bindings":"Commit-bound complete runtime Python and used helper/protocol/fixture/P3 bytes; source before/after and exact model before/after."},"next":["Independent source/protocol review before first feature collection.","No production/default activation by this program.","Public final P4 source/protocol freeze and distinct profile identity.","Actual full384 ordinary P4 replay reports every difference from immutable P3; preserves36 positives and<=53 negative pairs.","All old legacy axes and exposedv1/v2/v3-format2/v4 must pass original gates.","Only after prerequisites pass, independently author freshv5 after final public freeze."],"acceptance_policy_sha256":"09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62","forbidden":["No exposed/fresh cohort input in selection.","No source-specific whitelist or expected-answer oracle.","No rewrite/retry of failed first outputs or changed P3 history.","No relaxed numeric quality/latency/source gate."]}''')
 
 def encoded(value):
     return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False).encode()
@@ -82,6 +82,15 @@ def finite(value):
     if type(value) not in (int,float) or not math.isfinite(value) or not -1.000001<=value<=1.000001:
         raise ValueError("Invalid development cosine.")
     return float(value)
+
+def lexical_evidence(ids,reasons):
+    from carr_library.search.question_terms import QUESTION_FALLBACK_REASON
+    if (type(ids) is not list or type(reasons) is not list or len(ids)!=len(reasons)
+            or any(type(x) is not str or not x for x in ids+reasons)):
+        raise ValueError("Incomplete actual thematic evidence.")
+    strict=[identity for identity,reason in zip(ids,reasons) if reason!=QUESTION_FALLBACK_REASON]
+    return {"thematic_returned_ids":ids,"thematic_reasons":reasons,
+            "strict_thematic_returned_ids":strict,"lexical":bool(strict)}
 
 def p3_prediction(row):
     return bool(row["lexical"] or row["whole_cosine"]>=.25 and row["context_coverage"] is not None and row["context_coverage"]>=.21)
@@ -168,8 +177,11 @@ def validate_features(report,expected_source):
             finite(row.get(key))
         ids=row.get("thematic_returned_ids")
         if (type(ids) is not list or any(x!=row["document_id"] for x in ids)
-                or row.get("source_verified_hits")!=len(ids) or row["lexical"]!=bool(ids)):
+                or type(row.get("source_verified_hits")) is not int or row["source_verified_hits"]!=len(ids)):
             raise ValueError("Thematic source binding changed.")
+        lexical=lexical_evidence(ids,row.get("thematic_reasons"))
+        if any(row.get(key)!=value for key,value in lexical.items()):
+            raise ValueError("Partial question fallback became an unconditional lexical bypass.")
         if p3_prediction(row)!=prior["admitted"]:
             raise ValueError("New features do not reproduce immutable P3 bit.")
     if sum(p3_prediction(r) for r in rows)!=89:
@@ -235,8 +247,8 @@ def collect(model_dir,expected_source,checkpoint):
                 ids=evaluation.verify_hit_sources(app,workspace,docs,by_edition,hits)
                 if any(x!=scope["document_id"] for x in ids):
                     raise ValueError("Ordinary thematic result escaped selected edition.")
-                result["scopes"].append({**scope,"status":"PENDING_FEATURES","lexical":bool(ids),
-                    "thematic_returned_ids":ids,"source_verified_hits":len(ids)})
+                result["scopes"].append({**scope,"status":"PENDING_FEATURES",
+                    **lexical_evidence(ids,[h.reason for h in hits]),"source_verified_hits":len(ids)})
                 if scope["ordinal"]%16==0:checkpoint(result)
             check()
             ranker=semantic.OfflineSemanticRanker(model_dir)
@@ -290,9 +302,12 @@ def collect(model_dir,expected_source,checkpoint):
                 result["model_after_verified"]=True
             except Exception as exc:
                 result.update(status="FAIL",model_after_verified=False,model_after_error=str(exc))
-        result["source_after_sha256"]=source_inventory()
-        result["source_unchanged"]=result["source_after_sha256"]==result["source_sha256"]
-        if not result["source_unchanged"]:result["status"]="FAIL"
+        try:
+            result["source_after_sha256"]=source_inventory()
+            result["source_unchanged"]=result["source_after_sha256"]==result["source_sha256"]
+            if not result["source_unchanged"]:result["status"]="FAIL"
+        except Exception as exc:
+            result.update(status="FAIL",source_unchanged=False,source_after_error={"type":type(exc).__name__,"message":str(exc)})
         result["elapsed_seconds"]=monotonic()-began
         if result["elapsed_seconds"]>=DEADLINE:
             result.update(status="FAIL",deadline_exceeded=True)

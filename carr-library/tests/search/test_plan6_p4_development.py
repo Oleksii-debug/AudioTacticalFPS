@@ -17,6 +17,7 @@ def rows():
     result=[]
     for scope,p in zip(projected,prior):
         result.append({**scope,"status":"COMPLETE","lexical":False,"thematic_returned_ids":[],
+            "thematic_reasons":[],"strict_thematic_returned_ids":[],
             "source_verified_hits":0,"whole_cosine":.5 if p["admitted"] else .1,
             "context_coverage":.4,"atomic_coverage":.5 if scope["positive"] else .4,
             "query_phrases":len(p4.phrases(queries[scope["query_ordinal"]-1][1])),
@@ -144,3 +145,21 @@ def test_real_committed_preflight_performs_zero_model_work():
     assert result["model_instances"]==0 and result["production_activation"] is False
     assert "src/carr_library/semantic.py" in result["source_sha256"]
     assert "src/carr_library/search/semantic_atomic_coverage.py" in result["source_sha256"]
+
+def test_partial_question_fallback_is_not_unconditional_hybrid_lexical_admission():
+    from carr_library.search.question_terms import QUESTION_FALLBACK_REASON
+    partial=p4.lexical_evidence(["original"],[QUESTION_FALLBACK_REASON])
+    assert partial["thematic_returned_ids"]==["original"]
+    assert partial["strict_thematic_returned_ids"]==[] and partial["lexical"] is False
+    strict=p4.lexical_evidence(["original"],["thematic BM25"])
+    assert strict["strict_thematic_returned_ids"]==["original"] and strict["lexical"] is True
+    assert not p4.p4_prediction({**partial,"whole_cosine":.1,"context_coverage":.4,"atomic_coverage":1.},0)
+
+def test_partial_only_actual_evidence_cannot_be_relabelled_as_strict():
+    from carr_library.search.question_terms import QUESTION_FALLBACK_REASON
+    binding,report=fake_report()
+    row=next(r for r in report["scopes"] if not p4.p3_prediction(r))
+    row.update(thematic_returned_ids=[row["document_id"]],thematic_reasons=[QUESTION_FALLBACK_REASON],
+               strict_thematic_returned_ids=[row["document_id"]],lexical=True,source_verified_hits=1)
+    with patch.object(p4,"preflight",return_value=binding):
+        with pytest.raises(ValueError,match="bypass"):p4.validate_features(report,"a"*40)
