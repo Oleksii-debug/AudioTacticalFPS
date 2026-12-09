@@ -1,0 +1,142 @@
+{
+  "schema": "res08-modal-arrival-independent-source-review/2",
+  "reviewed_at_utc": "2026-12-09T23:48:15.301411+00:00",
+  "reviewer": "/root/repo_discovery",
+  "verdict": "APPROVE_DIAGNOSTICS_SOURCE_FOR_EXACT_NATIVE_RERUN",
+  "candidate": {
+    "commit": "f1c2775d5379e095b9b4e6fdab07b70192a3c781",
+    "tree": "2acbdaf66b875a91c74e379256c833b2d7b81d8f",
+    "parent": "a0ddf50eb1055acd7c9b8eedf30b0b5ce43d56df",
+    "files": [
+      {
+        "path": "carr-library/scripts/qualification/res08/test_native_picker_keyboard.py",
+        "bytes": 32592,
+        "sha256": "4ef6bd4e27d5ead1454fc40edaf3ee65aa0f25b52bd1a02acd968cc0c1b4c778",
+        "git_blob_sha": "4f870fd9c16148809c138442cac45c62d483a0ef"
+      },
+      {
+        "path": "carr-library/scripts/windows_res08_native_picker_export.py",
+        "bytes": 60864,
+        "sha256": "c4f5ddf9c552f64633c60f52d6d21c42b99edab882e0d48c8f5c2aff114daa2c",
+        "git_blob_sha": "587a9ce1216bb80e7c9215422c4262c717d1c5ad"
+      }
+    ],
+    "worktree_clean": true
+  },
+  "scope": "Two diagnostic files only: modal readiness/first-button event binding, strict existing10s admission deadline enforcement and source regressions. Product source, workflow and physical/manual acceptance are unchanged.",
+  "product_source_tree": "c1edf7a446d0801d47104d205a1e9a7a1e67b7e5",
+  "source_preservation": {
+    "product_source_tree_unchanged": true,
+    "workflow_unchanged": true,
+    "concurrent_watchdog_live_hardlink_retirement_cleanup_functions": {
+      "retain_owned_events": true,
+      "retained_journey_diagnostics": true,
+      "run_journey": true,
+      "drive_owned_pickers": true,
+      "retire_reader_with_dispatch": true,
+      "close_route_resources": true,
+      "extra_route.cleanup_pump": true
+    },
+    "previously_reviewed_modal_logic_unchanged_by_final_correction": {
+      "modal_announcement": true,
+      "verify_modal_arrival": true,
+      "extra_route.admit_media_arrival": true,
+      "extra_route.button": true,
+      "extra_route.media.picker_button": true
+    },
+    "prior_keyboard_tests_retained": true,
+    "changed_prior_definitions": [
+      "load_admission_pump",
+      "test_expired_admission_diagnostic_does_not_repeat_or_retroactively_accept_speech"
+    ],
+    "test_change_reason": "Fixture gains slow predicate/poll injection; the inherited expired-dispatch expectation is strengthened to prohibit evaluating the predicate after its original deadline. No test is dropped or skipped.",
+    "required_native_source_inventory": 474
+  },
+  "modal_admission_findings": {
+    "immutable_start": "Transcript lowerbound and perf_counter_ns start/deadline are fixed before show_media_conversion. The modal callback does not reset them.",
+    "deadline": "Modal observation and final ownership check must complete strictly before start+10000000000ns. Expiry at equality fails.",
+    "owned_modal": "Current foreground/modal HWND and PID, child HWND/PID, modal state and disabled parent are checked. Raw NVDA target PID, observer PID, exact localized title and announced dialog role are bound.",
+    "first_button": "The first command lowerbound is the accepted modal speech sequence. Its matching speech must be strictly later, from the owned NVDA PID and exact control HWND with BUTTON role. It can already be in the same read batch; genuine current focus is still required before activation.",
+    "diagnostics": "last_observed_sequence remains the actual unfiltered transcript tail. Readiness does not independently establish native acceptance.",
+    "receipt_verification": "The retained modal receipt is checked against raw event time, content, focus, exact first action lowerbound and strictly increasing first button sequence."
+  },
+  "resolved_blocker": {
+    "previous_commit": "f3e9fc56db4f6d7aaaf9894404b8d2a9750eebdd",
+    "interim_review_path": "/workspace/scratch/b385f3b6c0c0/native-modal-admission-review-f3e9fc56/interim-review.json",
+    "interim_review_sha256": "c9f6518fa273db18e9f4631ae32fa498b2821728acbcf35572941394314d987a",
+    "original_counterexample_path": "/workspace/scratch/b385f3b6c0c0/native-modal-admission-review-f3e9fc56/deadline-repro.json",
+    "original_counterexample_sha256": "fac239f32e1ecb108825acfaef58f1354d83a28156f29fa2fb737ce455a5630e",
+    "fix": "After GUI dispatch, retain its actual timestamp and preserve owned-NVDA liveness errors; reject expiry before predicate evaluation. After predicate evaluation, reject expiry before READY. The original end is never reset and equality fails. Primary interruption/errors remain preserved.",
+    "status": "RESOLVED",
+    "independent_targeted_cases": {
+      "path": "/workspace/scratch/b385f3b6c0c0/native-modal-admission-review-f3e9fc56/final-boundary-recheck.json",
+      "sha256": "a33f9106025d69e021364214a87c67fe36541de0988216f3f99dee61f248ef14",
+      "passed": 8,
+      "cases": [
+        "dispatch equality",
+        "dispatch overrun",
+        "predicate equality",
+        "predicate overrun",
+        "slow poll equality",
+        "strictly-before-deadline success",
+        "owned NVDA error after expiry",
+        "same primary interruption object after expiry"
+      ]
+    }
+  },
+  "source_validation": {
+    "full_modules": 4,
+    "tests": 119,
+    "subtests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "module_counts": {
+      "scripts/qualification/res08/test_native_picker_keyboard.py": 66,
+      "scripts/qualification/res08/test_native_picker_diagnostics.py": 22,
+      "scripts/qualification/res08/test_native_picker_shutdown.py": 23,
+      "tests/ui/test_res12_native_backup_shutdown.py": 8
+    },
+    "log_path": "/workspace/scratch/b385f3b6c0c0/res08-modal-arrival-final-source.log",
+    "log_sha256": "e2b8370be31db3a91455954806e29c4be3f1ed71b0eeb6d4cb1e0588a285657e",
+    "junit_path": "/workspace/scratch/b385f3b6c0c0/res08-modal-arrival-final-source.xml",
+    "junit_sha256": "841dc91a2cd2fe0292d449bb761006d12dccb41aefb4b6f2f18987b1f29b21ce",
+    "receipt_path": "/workspace/scratch/b385f3b6c0c0/res08-modal-arrival-final-source-receipt.json",
+    "receipt_sha256": "916f8331d146320b712ffd5981833889d498e56d970099649b9f07d3a14d4414",
+    "method": "Read exact full original module log/JUnit and verified source inventory; independently executed only eight exact-AST boundary counterexamples needed to resolve the found defect. No broad repeat run."
+  },
+  "clock_proof": {
+    "path": "/workspace/scratch/b385f3b6c0c0/native-modal-admission-review-f3e9fc56/clock-proof.json",
+    "sha256": "6a428b815937486fe0f23d9bb4e198a3041e15d0dc15bf526b6783dd2e4746ea",
+    "actual_archives": 2,
+    "actual_locales": 4,
+    "actual_speech_rows": 500,
+    "all_speech_perf_counter_ns_positive_int": true,
+    "same_observer_source_sha_verified": true,
+    "get_clock_info_implementation_metadata": "Not recorded in primary result/event JSONs.",
+    "basis": "Primary rows contain perf_counter_ns; parent capture explicitly uses the same named domain and separates monotonic. The observer source emits the matching API. Official Python Windows contract is system-wide perf_counter since3.10; no cross-clock lateness subtraction is made.",
+    "official_reference": "https://docs.python.org/3.11/library/time.html#time.perf_counter"
+  },
+  "historical_results": {
+    "4db_run48429472648": "ORIGINAL_FAILURE_RETAINED",
+    "d0b_run48431893662": "ORIGINAL_FAILURE_RETAINED",
+    "actual_cause_limit": "The generic deadline source counterexample is not retroactively attributed as the cause of these historical native failures.",
+    "accepted_product_scope": "Previously received ab9 product changes are not duplicated or reopened."
+  },
+  "remaining_acceptance": [
+    "Exact published Windows run in both locales with original raw artifacts and required gates.",
+    "Independent raw receipt/event/PCM/endpoint/owned cleanup review after that run."
+  ],
+  "not_claimed": [
+    "Actual native success on this candidate.",
+    "Physical hearing, physical keyboard or manual NVDA acceptance.",
+    "Whole D08-C or Plan4 DONE."
+  ],
+  "reviewer_activity": {
+    "remote_mutations": 0,
+    "product_edits": 0,
+    "model_calls": 0,
+    "native_runs": 0,
+    "broad_test_reruns": 0
+  }
+}

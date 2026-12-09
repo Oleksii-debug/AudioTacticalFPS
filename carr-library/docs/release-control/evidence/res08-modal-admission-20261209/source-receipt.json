@@ -1,0 +1,73 @@
+{
+  "commit": "f1c2775d5379e095b9b4e6fdab07b70192a3c781",
+  "tree": "2acbdaf66b875a91c74e379256c833b2d7b81d8f",
+  "parent": "a0ddf50eb1055acd7c9b8eedf30b0b5ce43d56df",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/res08/test_native_picker_keyboard.py",
+      "bytes": 32592,
+      "sha256": "4ef6bd4e27d5ead1454fc40edaf3ee65aa0f25b52bd1a02acd968cc0c1b4c778",
+      "git_blob_sha": "4f870fd9c16148809c138442cac45c62d483a0ef"
+    },
+    {
+      "path": "carr-library/scripts/windows_res08_native_picker_export.py",
+      "bytes": 60864,
+      "sha256": "c4f5ddf9c552f64633c60f52d6d21c42b99edab882e0d48c8f5c2aff114daa2c",
+      "git_blob_sha": "587a9ce1216bb80e7c9215422c4262c717d1c5ad"
+    }
+  ],
+  "validation": {
+    "tests": 119,
+    "subtests": 8,
+    "failures": 0,
+    "skips": 0,
+    "actual_native": "NOT_RUN",
+    "modules": {
+      "scripts/qualification/res08/test_native_picker_keyboard.py": 66,
+      "scripts/qualification/res08/test_native_picker_diagnostics.py": 22,
+      "scripts/qualification/res08/test_native_picker_shutdown.py": 23,
+      "tests/ui/test_res12_native_backup_shutdown.py": 8
+    },
+    "regression_log": "/workspace/scratch/b385f3b6c0c0/res08-modal-arrival-final-source.log",
+    "junit": "/workspace/scratch/b385f3b6c0c0/res08-modal-arrival-final-source.xml",
+    "product_changed": false,
+    "workflow_changed": false,
+    "workflow_receipt_gate": 474,
+    "product_source_tree": "c1edf7a446d0801d47104d205a1e9a7a1e67b7e5",
+    "unchanged_functions": [
+      "retain_owned_events",
+      "retained_journey_diagnostics",
+      "run_journey",
+      "drive_owned_pickers",
+      "retire_reader_with_dispatch",
+      "close_route_resources",
+      "cleanup_pump"
+    ],
+    "prior_a0dd_keyboard_cases": "All retained. One late-dispatch test now requires no predicate execution after deadline; fixture adds delayed predicate/poll options.",
+    "prior_native_results": [
+      {
+        "source": "4db35e6a0bae3234f62f43fa0c95029c49fe4cfe",
+        "run": 48429472648,
+        "result": "FAILURE",
+        "artifact_sha256": "ae9d4ac858705f762e7315ffe7bbeb986e4b7348f10d9ea0813fd07f49f8b209"
+      },
+      {
+        "source": "d0b88cbb0677b0affb0c3115c395db31f223112e",
+        "run": 48431893662,
+        "result": "FAILURE",
+        "artifact_sha256": "e776f051f9b47bb3b7a038b7ca4d488cad953198fe3027d2447ed888f7be28b4"
+      }
+    ],
+    "d0b_observation": "UK first-button speech gate expired at recorded own-clock deadline1100.234 after starting1090.234; last observed record49 was focus, not matching speech50. No exact cross-clock lateness subtraction is made.",
+    "historical_scope": "Physical/manual acceptance and whole D08-C remain unchanged; accepted ab9 product reception is not repeated.",
+    "deadline_regression_before": {
+      "log": "/workspace/scratch/b385f3b6c0c0/res08-pump-deadline-before.log",
+      "failures": 6,
+      "passed": 3,
+      "scope": "New strict boundary cases plus one strengthened inherited late-predicate expectation against exact f3e pump"
+    },
+    "strict_deadline_guards": "Capture clock after GUI dispatch, reject at/after original deadline before predicate, reject at/after deadline following predicate; preserve NVDA-liveness and primary exceptions.",
+    "d0b_primary_receipt": "/workspace/scratch/b385f3b6c0c0/res08-d0b-failure/primary-receipt.json",
+    "original_4db_inventory_and_en_proof": "/workspace/scratch/b385f3b6c0c0/res08-4db-failure/additional-source-and-en-proof.json"
+  }
+}

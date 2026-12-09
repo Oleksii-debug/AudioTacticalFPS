@@ -1,0 +1,326 @@
+{
+  "schema": "res11-wire5-nine-cohort-independent-protocol-review/1",
+  "reviewed_at_utc": "2026-12-09T23:41:49.533530+00:00",
+  "reviewer": "/root/repo_discovery",
+  "verdict": "APPROVE_PROTOCOL_FOR_FIRST_CI_GATED_EXECUTION",
+  "scope": "Independent exact committed protocol/source-integrity and evidence review. This is not actual model qualification or independent semantic claim acceptance.",
+  "candidate": {
+    "commit": "be45e28cebcb461ddd245598cad5c5b1078f936d",
+    "parent": "346d62bdc73545181ee55524c95cb46ae0fba1a5",
+    "tree": "f64e0c5fd7d26cb7353634df83be5c76e169a20d",
+    "public_source_freeze": "08ad533980160e59114da94d811b9690c816f7e4",
+    "public_freeze_tree": "04bcd937c52624a4229497ba7cad0e37fb7d0bc0",
+    "parent_tree_equals_public_freeze": true,
+    "src_tree": "68c295841c2117736b6ea622c5084ca2c64ed119",
+    "service_sha256": "4d3db5c6b5a290c68bcc3fab59c1365ff20427d60b60861e6126637e5c6d6f1b",
+    "worktree_clean": true
+  },
+  "bound_evidence": {
+    "manifest_path": "/workspace/scratch/b385f3b6c0c0/plan6-answer-work/carr-library/docs/evidence/res11-local-research-answers-20261209/campaign-v9.json",
+    "manifest_sha256": "a179c0ce289c7af03dd4bd752fc7ba39a8a0ef7fa7168b9c62b9ead3a19b1345",
+    "protocol_validation_path": "/workspace/scratch/b385f3b6c0c0/plan6-answer-work/carr-library/docs/evidence/res11-local-research-answers-20261209/v9/protocol-validation.json",
+    "protocol_validation_sha256": "51bcc2451483201e96928eefb17c225b3e4539919b60074540f8793b1a3d457e",
+    "lossless_log_path": "/workspace/scratch/b385f3b6c0c0/plan6-answer-work/carr-library/docs/evidence/res11-local-research-answers-20261209/v9/source-tests-final.txt.gz",
+    "uncompressed_log_sha256": "c5e1c0eec9e32e8824729fb9427e735e112558dabdb2cf2bfcdd1271cbe17327",
+    "uncompressed_log_bytes": 149206,
+    "protocol_sha256": "4975cfb17a55f014d67d807e0dfb05707dc9600b4d45d98aaee362ce1c3df7af",
+    "workflow_sha256": "aa048a09e5dbe06daac4654d5355d1ed05e70dfdb4412bd4433bec1cc07ed85d",
+    "protocol_tests_sha256": "ac5117f429e4f0400c45057d3fcd669b31f6c4bc13d744cbfd1dfd4824fd15da"
+  },
+  "offline_exact_guards": {
+    "load_campaign": "PASS",
+    "current_source": "be45e28cebcb461ddd245598cad5c5b1078f936d",
+    "case_content_printed_or_adjudicated": false,
+    "cohorts": [
+      {
+        "id": "regression-v1",
+        "role": "REGRESSION"
+      },
+      {
+        "id": "regression-v2",
+        "role": "REGRESSION"
+      },
+      {
+        "id": "regression-v3",
+        "role": "REGRESSION"
+      },
+      {
+        "id": "regression-v4",
+        "role": "REGRESSION"
+      },
+      {
+        "id": "regression-v5",
+        "role": "REGRESSION"
+      },
+      {
+        "id": "regression-v6",
+        "role": "REGRESSION"
+      },
+      {
+        "id": "regression-v7",
+        "role": "REGRESSION"
+      },
+      {
+        "id": "regression-v8",
+        "role": "REGRESSION"
+      },
+      {
+        "id": "untouched-v9",
+        "role": "UNTOUCHED"
+      }
+    ],
+    "count": 9,
+    "first_calls_ceiling": 90,
+    "restore_count": 9
+  },
+  "unchanged": {
+    "policy": true,
+    "model": true,
+    "preserved_product_bounds": true,
+    "eight_old_corpus_bindings": true,
+    "prior_first_outputs_prefix": true,
+    "preserved_evidence_prefix": true,
+    "qualifier_source": true,
+    "production_source_tree": true,
+    "prompts_match_frozen_wire5_source": true
+  },
+  "prompt_scope_clarification": "The four manifest prompt hashes exactly reproduce the already frozen public08ad wire/5 source. They differ from historical wire/4 campaign-v8 as expected from the separately reviewed minimal wire/5 representation change; this protocol commit changes no prompt source.",
+  "resolved_blocker": {
+    "issue": "A retained nonempty assistant envelope could previously count toward an automatic pending outcome without parsing its wire/5 content or comparing the derived citations and original automatic check records.",
+    "resolution": "The final audit reconstructs the authenticated selected input from the exact retained request, requires normal stop, parses raw content with the frozen local_answers._parse, compares the complete ResearchDraft against retained draft.json, and reproduces all original pure check_case result fields except the overwritten outer status. Observed response hashes and first failure details remain retained on rejection. Ten validated drafts per cohort and ninety per aggregate are mandatory.",
+    "regression_coverage": [
+      "malformed content",
+      "old wire/4 content",
+      "redundant generated citation fields",
+      "length termination",
+      "forged retained references",
+      "changed retained draft status",
+      "valid swapped covers deriving incorrect retained citations",
+      "no inference/provider call during offline audit"
+    ],
+    "status": "RESOLVED"
+  },
+  "protocol_findings": {
+    "source_and_native_prerequisites": "Both source-contracts and native-entrypoint jobs must succeed before actual-qwen dispatch; aggregate always runs and requires both original outcomes plus actual outcome success.",
+    "historical_regressions": "All eight old ten-case cohorts are mandatory EXPOSED regressions; only the independently authored ninth ten-case cohort has UNTOUCHED role.",
+    "chronology_and_hash_bindings": "Timezone-aware public source freeze/readback precedes authoring, case-fact finalization, author finish, and independent root review. Exact author, label review, root review, frozen obligations, input roles/paths/hashes, and case-payload hashes are enforced.",
+    "first_output_retention": "Run attempt must equal one; no model retries or replacement calls. Original FAIL and raw artifacts remain retained; aggregate does not convert an original failure into pass.",
+    "runtime_bounds": "Original policy/model/weights/CPU2/ctx4096/temp0/seed42/n_predict1536/request1536, product 600s request and 30s I/O, parsed24000bytes, maximum8claims, per-cohort3600s and wrapper3630s plus30s kill grace remain bounded.",
+    "aggregate_semantics": "Automatic complete success is only AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW. Missing, rejected, incomplete or failed cases cannot yield that outcome.",
+    "protocol_only": "No production code, frozen wire/5 prompt, old corpus, policy, qualifier or numerical threshold change."
+  },
+  "source_validation": {
+    "modules": 22,
+    "passed": 765,
+    "failed": 0,
+    "skipped": 0,
+    "module_receipts": [
+      {
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_research_schema.py",
+        "passed": 62,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_capabilities.py",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/research/test_local_answer_qualification.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/research/test_local_answers.py",
+        "passed": 108,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/reader/test_referenced_span_snapshot.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/reader/test_span_snapshot.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/reader/test_saved_span_compatibility.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/reader/test_saved_evidence.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/research/test_saved_evidence_read_bounds.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/citations/test_res11_span_preflight.py",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/research/test_research_answer_campaign.py",
+        "passed": 136,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/storage/test_library_backup.py",
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/catalog/test_quality.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/catalog/test_insights_budget.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/catalog/test_res11_catalog_report_boundaries.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/research/test_outline_export.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/research/test_review_matrix.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/ui/test_academic_tools.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/ui/test_res13_academic_locale.py",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/storage/test_library_backup_reading_state.py",
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/ui/test_res13_main_menu_caption_coverage.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "path": "tests/ui/test_desktop_handlers.py",
+        "passed": 104,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "method": "Independently inspected original full module log and verified lossless committed gzip equals the primary log; no repeat broad test execution."
+  },
+  "historical_d064_preservation": {
+    "bytes": 3027324,
+    "sha256": "dca04aef41fad0867e9b377c1511fc958ee305be9e2d8ff4e516c4ee9bc1302d",
+    "members": 23,
+    "CRC": "ALL_VALID",
+    "actual_path": "carr-library/docs/release-control/evidence/res11-first-answer-d064-20261209/first-originals.zip",
+    "archive_commit": "1c428fc503af80297e7919c2194ce17c1ef89155",
+    "auditor": {
+      "commit": "d064ec6d07486d79fa0eb4b8f7973b8f597f5ae2",
+      "sha256": "940b2e3aaa635bdb718c8a0eec2b34136d5c5e0c7240c5a929c8cf03169ec027",
+      "bytes": 40752
+    }
+  },
+  "remaining_gates": [
+    "Required source and native Windows prerequisites on the exact published campaign commit.",
+    "One bounded first campaign across all nine cohorts.",
+    "Independent review of actual claims and abstentions; automatic checks alone do not accept semantic quality."
+  ],
+  "limits": [
+    "No target model calls or actual outputs were reviewed or generated in this protocol review.",
+    "No product or protocol implementation files were edited and no remote mutations were performed by this reviewer.",
+    "This verdict does not mark D12B, Plan6, manual accessibility, acoustic content or any physical gate DONE."
+  ],
+  "reviewer_activity": {
+    "model_calls": 0,
+    "remote_mutations": 0,
+    "implementation_edits": 0,
+    "broad_test_reruns": 0
+  }
+}
