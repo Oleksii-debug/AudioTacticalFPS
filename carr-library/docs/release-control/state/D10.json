@@ -29,29 +29,39 @@
     },
     {
       "id": "D10-B",
-      "status": "UNRECONCILED",
-      "candidate_sha": null,
-      "evidence_urls": [],
+      "status": "IN_PROGRESS",
+      "candidate_sha": "6d9fa14217b1479a3c198736c1ca3cfff256be1c",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1944#issuecomment-7534747954",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3494",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1901",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3436"
+      ],
       "known_evidence": [],
-      "verified_scope": null,
-      "pending_pr": null,
+      "verified_scope": "Latest exact Tesseract 5.5.0 synthetic diagnostic: #3494 integrated raster contrast validation, 33 native classifications, 8 regression tests; #1944 comment preserves two 200-iteration training experiments and 552 native OCR calls. Mixed100 on new contrast lines CER 55/1140 vs 63/1140 focus200; U+2019 13/24, U+02BC 5/24; page PSM3/6 U+02BC 0/12. Required glyph gate (all target glyph occurrences, zero false positives, CER <= baseline+0.005 on independent pages) not satisfied; real heterogeneous UA/EN scans still require qualification. Candidate SHA binds integrated qualification helpers only, not a registered production model.",
+      "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1944",
       "pending_run": null,
-      "blocker": null,
-      "next_action": "Звірити наявні первинні докази з повним критерієм; зарахувати відповідні без повтору або зафіксувати точний незакритий критерій і candidate.",
-      "updated_utc": "2026-12-08T23:27:41Z"
+      "blocker": "Mandatory exact glyph/typography failure; candidate not eligible for production. Some distinct Unicode symbols render identically at actual training resolution; do not lower gate or conflate exact OCR with normalized reading text.",
+      "next_action": "Use raster gate on actual serialized training lines, then target missing contrasts with disjoint holdout, compare against unchanged page and line criteria; qualify real heterogeneous UA/EN scans before admission.",
+      "updated_utc": "2026-12-09T01:25:00Z"
     },
     {
       "id": "D10-C",
-      "status": "UNRECONCILED",
+      "status": "BLOCKED",
       "candidate_sha": null,
-      "evidence_urls": [],
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48191714344/job/147920978751",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48191718520",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3508",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48203784256"
+      ],
       "known_evidence": [],
-      "verified_scope": null,
-      "pending_pr": null,
-      "pending_run": null,
-      "blocker": null,
-      "next_action": "Звірити наявні первинні докази з повним критерієм; зарахувати відповідні без повтору або зафіксувати точний незакритий критерій і candidate.",
-      "updated_utc": "2026-12-08T23:27:41Z"
+      "verified_scope": "Windows exact handoff 6d9fa14 source/native worker publication/reading handoff/rollback and Linux source tests are component evidence, not common Windows document-to-citation route. Receiver #3307 still under reconciliation; #3508 exact source rerun pending Windows at observation; RELEASE.json candidate_sha null.",
+      "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3508",
+      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48203784256",
+      "blocker": "Common candidate not elected; actual Windows native keyboard/NVDA and required human quality unavailable for this source run. Do not start final installation before D17-B.",
+      "next_action": "Coordinate D11-C/RES-15 on existing #3307 and 520-document restored citation probe; after compatible candidate, verify actual document→OCR→reader/search→citation→restore + NVDA, recheck external prerequisite at ~6h or signal.",
+      "updated_utc": "2026-12-09T01:25:00Z"
     }
   ]
 }
