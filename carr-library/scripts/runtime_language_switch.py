@@ -3,6 +3,7 @@
 No corpus label, reference, or expected language is passed to the policy.
 The supplied private worker remains unchanged pending its own qualification.
 """
+from contextlib import ExitStack
 import io
 import math
 import wave
@@ -92,8 +93,43 @@ def probe_allows_split(probes, bounded):
     return len({p["language"] for p in probes}) > 1
 
 
+def lazy_split(decoded, bounded, transcribe, helper, beam_size):
+    """Reuse the eager metadata and the original lazy segment iterator.
+
+    On rejection, close all unconsumed iterators before the full-file fallback.
+    This is qualification-only; the pinned model implementation must be lazy.
+    """
+    probes, prepared = [], []
+    with ExitStack() as cleanup:
+        for span in bounded:
+            start, end = span["start"], span["end"]
+            generated, info = transcribe(decoded[start:end], language=None, task="transcribe",
+                beam_size=beam_size, vad_filter=False, multilingual=False,
+                condition_on_previous_text=False)
+            close = getattr(generated, "close", None)
+            if callable(close):
+                cleanup.callback(close)
+            helper.validate_span_info(info, start, end, beam_size)
+            _probe_value(info.language, info.language_probability)
+            probes.append({**span, "language": info.language, "probability": info.language_probability})
+            prepared.append((generated, info))
+            if info.language_probability < MIN_CONFIDENCE:
+                break
+        if not probe_allows_split(probes, bounded):
+            return probes, []
+        ready = iter(prepared)
+
+        def reuse_prepared(audio, **kwargs):
+            # decode_spans traverses the same bounded inventory in order and
+            # validates original decoder metadata again before consumption.
+            return next(ready)
+
+        attempted = helper.decode_spans(decoded, bounded, reuse_prepared, beam_size=beam_size)
+        return probes, attempted
+
+
 def run_route(pcm, *, frames, selected, decode_audio, detect_spans, transcribe,
-              decode_unsplit, helper, beam_size, detect_language=None):
+              decode_unsplit, helper, beam_size, detect_language=None, lazy_preflight=False):
     """Select a path while decoding, rather than choosing an offline scored result.
 
     Manual selection gets one original call; automatic split is attempted only
@@ -101,6 +137,8 @@ def run_route(pcm, *, frames, selected, decode_audio, detect_spans, transcribe,
     Ambiguous or unsuitable split output falls back to one full-file decode.
     Invalid engine metadata propagates as a failure, never silently retries.
     """
+    if lazy_preflight and detect_language is not None:
+        raise ValueError("Choose only one language preparation strategy.")
     raw = pcm.getvalue()
     if type(selected) is not str or not selected:
         raise ValueError("Invalid selected language.")
@@ -117,18 +155,25 @@ def run_route(pcm, *, frames, selected, decode_audio, detect_spans, transcribe,
         receipt["raw_vad_spans"] = spans
         bounded = helper.extend_span_tails(spans, frames)
         eligible = eligible_spans(bounded)
+        prepared_attempts = None
+        if eligible and lazy_preflight:
+            probes, prepared_attempts = lazy_split(decoded, bounded, transcribe, helper, beam_size)
+            receipt["language_probes"] = probes
+            receipt["language_probe_calls"] = len(probes)
+            eligible = probe_allows_split(probes, bounded)
         if eligible and detect_language is not None:
             probes = probe_spans(decoded, bounded, detect_language)
             receipt["language_probes"] = probes
             receipt["language_probe_calls"] = len(probes)
             eligible = probe_allows_split(probes, bounded)
         if eligible:
-            attempted = helper.decode_spans(decoded, bounded, transcribe, beam_size=beam_size)
+            attempted = (prepared_attempts if lazy_preflight else
+                         helper.decode_spans(decoded, bounded, transcribe, beam_size=beam_size))
             summary = helper.summarize_spans(attempted, frames)
             receipt["attempted_spans"] = attempted
             receipt["total_decoder_calls"] = len(attempted)
             if (accept_switch(attempted, summary, frames)
-                    and (detect_language is None or
+                    and ((detect_language is None and not lazy_preflight) or
                          [p["language"] for p in receipt["language_probes"]] ==
                          [s["language"] for s in attempted])):
                 return {**receipt, "decision": "split", "result": summary}

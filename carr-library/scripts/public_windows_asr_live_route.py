@@ -137,7 +137,7 @@ def target(args):
                             sampling_rate=stress.RATE),
                         transcribe=model.transcribe, decode_unsplit=stress.decode_unsplit,
                         helper=helper, beam_size=stress.BEAM,
-                        detect_language=model.detect_language)
+                        lazy_preflight=True)
                     report['observations'].append({'pair': pair, 'mode': 'policy',
                         'case': name, 'selected_language': selected, 'audio_sha256': case['sha256'],
                         'runtime_route': route, 'elapsed_seconds': time.monotonic()-started})
@@ -266,7 +266,11 @@ def host(args):
                     'WER': w['word_error_rate'], 'CER': char['character_error_rate'],
                     'boundary': 'PASS' if overrun <= 0.020000001 else 'FAIL',
                     'chunk_boundary': rec.get('chunk_boundary_check'), 'elapsed_seconds': elapsed,
-                    'decoder_calls': calls, 'language_probe_calls': (
+                    'decoder_calls': calls, 'prepared_transcribe_calls': (
+                        route['language_probe_calls'] if mode == 'runtime' else 0),
+                    'model_transcribe_calls': (calls if mode == 'baseline' else
+                        route['language_probe_calls'] + int(decision == 'baseline')),
+                    'language_probe_calls': (
                         route['language_probe_calls'] if mode == 'runtime' else 0),
                     'inference_completed': rec['inference_completed'],
                     'audio_sha256': case['sha256']})
@@ -275,12 +279,13 @@ def host(args):
                 'decoder_calls': route['total_decoder_calls'], 'elapsed_seconds': row['elapsed_seconds'],
                 'language_probe_calls': route['language_probe_calls'],
                 'language_probes': route['language_probes'],
+                'model_transcribe_calls': route['language_probe_calls'] + int(decision == 'baseline'),
                 'span_languages': [(x['language'], x['language_probability']) for x in route['attempted_spans']]})
     summary = {'status': 'EXECUTION_PASS', 'source_commit': head, 'model_revision': base.MODEL_REVISION,
                'runtime_unchanged': True, 'native_supplement_unchanged': True,
                'source_unchanged': True, 'native_egress': 'NOT_RUN', 'quality_acceptance': 'NOT_CLAIMED',
                'supplied_worker_execution': 'NOT_RUN', 'scores': scores, 'selected_scores': selected_scores,
-               'selection_scope': 'actual preflight route inside pinned public model; paired full-file controls on the unchanged #3575 corpus, separate language-head/decoder call counts and elapsed; not supplied-worker acceptance'}
+               'selection_scope': 'actual lazy metadata preparation inside pinned public model; paired full-file controls on unchanged #3575 corpus; prepared calls and consumed decoder calls overlap (do not sum); model_transcribe_calls counts unique calls; elapsed measured; not supplied-worker acceptance'}
     base.write_json(output / 'summary.json', summary)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 

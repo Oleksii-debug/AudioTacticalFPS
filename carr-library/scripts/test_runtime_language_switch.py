@@ -210,3 +210,74 @@ def test_verify_rejects_tampered_preflight_receipt(tamper):
     with pytest.raises(ValueError):
         verify_route(route, pcm=pcm(), frames=FRAMES, selected="auto",
                      helper=stress.split_helper(), preflight=True)
+
+
+class LazyPeer(Peer):
+    def __init__(self, **options):
+        super().__init__(**options)
+        self.consumed = []
+        self.closed = []
+
+    def transcribe(self, audio, **kwargs):
+        generated, info = super().transcribe(audio, **kwargs)
+        owner = self
+        index = len(self.calls) - 1
+
+        class TrackingIterator:
+            def __iter__(self):
+                return self
+
+            def __next__(self):
+                item = next(generated)
+                owner.consumed.append(index)
+                return item
+
+            def close(self):
+                owner.closed.append(index)
+
+        return TrackingIterator(), info
+
+
+def execute_lazy(peer, selected="auto", source=None):
+    if source is None:
+        source = pcm()
+    helper = stress.split_helper()
+    result = run_route(source, frames=FRAMES, selected=selected, decode_audio=peer.decode,
+                       detect_spans=peer.vad, transcribe=peer.transcribe,
+                       decode_unsplit=stress.decode_unsplit, helper=helper, beam_size=stress.BEAM,
+                       lazy_preflight=True)
+    assert verify_route(result, pcm=source, frames=FRAMES, selected=selected,
+                        helper=helper, preflight=True) == result["decision"]
+    assert len(peer.calls) == result["language_probe_calls"] + int(result["decision"] == "baseline")
+    assert len(peer.consumed) == result["total_decoder_calls"]
+    assert not peer.probe_calls
+    return result
+
+
+@pytest.mark.parametrize("options,decision,consumed,closed", [
+    ({}, "split", [0, 1], [1, 0]),
+    ({"languages": ("uk", "uk")}, "baseline", [2], [1, 0]),
+    ({"probabilities": (.79, .95)}, "baseline", [1], [0]),
+    ({"probabilities": (.95, .79)}, "baseline", [2], [1, 0]),
+    ({"overrun": True}, "baseline", [0, 1, 2], [1, 0]),
+])
+def test_lazy_preparation_reuses_and_releases_iterators(options, decision, consumed, closed):
+    p = LazyPeer(**options)
+    assert execute_lazy(p)["decision"] == decision
+    assert p.consumed == consumed
+    assert p.closed == closed
+
+
+@pytest.mark.parametrize("selected,value", [("uk", 1), ("en", 1), ("auto", 0)])
+def test_lazy_bypass(selected, value):
+    p = LazyPeer()
+    result = execute_lazy(p, selected, pcm(value))
+    assert result["language_probe_calls"] == 0
+    assert p.closed == []
+
+
+def test_lazy_malformed_metadata_releases_without_decode():
+    p = LazyPeer(malformed=True)
+    with pytest.raises(ValueError):
+        execute_lazy(p)
+    assert p.consumed == [] and p.closed == [0] and len(p.calls) == 1
