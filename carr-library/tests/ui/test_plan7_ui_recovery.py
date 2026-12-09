@@ -6,6 +6,8 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -213,6 +215,95 @@ def test_cli_cannot_promote_an_unadmitted_runtime_to_native_pass(tmp_path):
     assert not (tmp_path / "native-result").exists()
 
 
+def test_crash_targets_and_observes_real_application_before_launcher_cleanup(tmp_path):
+    """The launcher can retire a nested application with a zero exit code."""
+    module = probe()
+    writer, recovery, _, source = receipts(module)
+    events = []
+    application = SimpleNamespace(pid=writer["pid"], exit_code=None,
+        observation={"launcher_pid": 1719, "application_pid": writer["pid"],
+            "member_of_exact_owned_job": True, "live_on_admission": True,
+            "identity_handle_retained": True, "loaded_python_image_sha256": "f" * 64})
+    application.poll = lambda: application.exit_code
+
+    def terminate_application():
+        events.append("terminate actual application")
+        application.exit_code = 73
+
+    def wait_application(timeout=15):
+        assert timeout == 15
+        events.append("observe actual application exit")
+        assert application.exit_code is not None
+        return application.exit_code
+
+    application.terminate = terminate_application
+    application.wait = wait_application
+    process = SimpleNamespace(pid=1719, returncode=None)
+
+    def terminate_family():
+        events.append("retire launcher family")
+        if application.exit_code is None:
+            application.exit_code = 0  # Observed UK outcome, not a normal receipt.
+        process.returncode = 1
+
+    def wait_launcher(timeout):
+        assert timeout == 15 and process.returncode == 1
+        events.append("observe launcher exit")
+        return process.returncode
+
+    process.terminate = terminate_family
+    process.wait = wait_launcher
+    crash = module.crash_writer(application, process, tmp_path / "normal-exit.json")
+    assert module.validate_journey(writer, recovery, crash, source_commit=source, language="uk")["status"] == "PASS"
+    assert crash["exit_code"] == 73 and crash["launcher_exit_code"] == 1
+    assert events == ["terminate actual application", "observe actual application exit",
+                      "retire launcher family", "observe launcher exit"]
+
+
+@pytest.mark.parametrize("condition", ["live", "already-dead", "released", "native-refusal"])
+def test_abrupt_application_termination_uses_only_the_retained_live_handle(condition):
+    module = probe()
+    application = module.OwnedApplication.__new__(module.OwnedApplication)
+    application.handle = None if condition == "released" else 83
+    application.poll = Mock(return_value=0 if condition == "already-dead" else None)
+    application.kernel = SimpleNamespace(TerminateProcess=Mock(return_value=condition != "native-refusal"))
+    if condition == "live":
+        application.terminate()
+        application.kernel.TerminateProcess.assert_called_once_with(83, 73)
+    elif condition == "native-refusal":
+        with pytest.raises(AssertionError, match="Cannot abruptly terminate"):
+            application.terminate()
+        application.kernel.TerminateProcess.assert_called_once_with(83, 73)
+    else:
+        with pytest.raises(AssertionError, match="was not live"):
+            application.terminate()
+        application.kernel.TerminateProcess.assert_not_called()
+
+
+@pytest.mark.parametrize("condition", ["already-dead", "normal-receipt", "zero-exit", "wrong-exit", "wait-failed"])
+def test_crash_cannot_promote_a_natural_exit_or_unobserved_termination(tmp_path, condition):
+    module = probe()
+    normal = tmp_path / "normal-exit.json"
+    if condition == "normal-receipt":
+        normal.write_text('{"status":"PASS"}', encoding="utf-8")
+    application = SimpleNamespace(pid=81, observation={}, terminate=Mock(),
+        poll=Mock(return_value=0 if condition == "already-dead" else None),
+        wait=Mock(return_value=0 if condition == "zero-exit" else 74))
+    if condition == "wait-failed":
+        application.wait.side_effect = TimeoutError("Exact process remained live")
+    process = SimpleNamespace(pid=80, terminate=Mock(), wait=Mock())
+    with pytest.raises((AssertionError, TimeoutError)):
+        module.crash_writer(application, process, normal)
+    process.terminate.assert_not_called()
+    process.wait.assert_not_called()
+    if condition in {"already-dead", "normal-receipt"}:
+        application.terminate.assert_not_called()
+        application.wait.assert_not_called()
+    else:
+        application.terminate.assert_called_once_with()
+        application.wait.assert_called_once_with(timeout=15)
+
+
 def test_actual_windows_interpreter_is_bound_inside_owned_launcher_job(tmp_path):
     """Real Windows redirector/descendant handles; other hosts refuse admission."""
     module = probe()
@@ -244,9 +335,10 @@ def test_actual_windows_interpreter_is_bound_inside_owned_launcher_job(tmp_path)
         foreign = dict(startup, pid=os.getpid())
         with pytest.raises(AssertionError, match="not inside the exact owned launcher job"):
             module.OwnedApplication(process, foreign, phase="writer", source_commit="a" * 40, language="en")
-        process.terminate()
-        process.wait(timeout=10)
-        assert application.wait(timeout=10) != 0
+        crash = module.crash_writer(application, process, tmp_path / "absent-normal-exit.json")
+        assert crash["pid"] == application.pid and crash["exit_code"] == 73
+        assert crash["alive_before_termination"] and crash["terminated_owned_family"]
+        assert crash["writer_normal_exit_receipt"] is False
     finally:
         try:
             stop_owned_process(process)

@@ -3,8 +3,9 @@
 The service records the real controller's approved typed request. No provider,
 network call, translator model or native Windows widget is simulated as passed.
 """
-from dataclasses import replace
+from dataclasses import asdict, replace
 from hashlib import sha256
+import json
 import sys
 from threading import Event
 from types import ModuleType, SimpleNamespace as N
@@ -13,6 +14,7 @@ from unittest.mock import Mock
 import pytest
 
 from carr_library.providers import LOCAL_TRANSLATION_PROVIDER, ProviderProfile
+from carr_library.provider_preferences import ProfileChoice, ProviderPreferenceStore, TaskPolicy
 from carr_library.ui.translation_dialog import show_translation
 
 
@@ -62,13 +64,14 @@ class PresentationService:
 @pytest.fixture
 def open_workspace(tmp_path, monkeypatch):
     def open_view(language, inspect, *, approve=lambda *args: True,
-                  profiles=None, initial_profile=None):
+                  profiles=None, initial_profile=None, choices=(), workspace=None):
         wx = ModuleType('wx')
         widgets, questions, queued = [], [], []
+        remaining_choices = list(choices)
         constants = ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
             'ALL', 'EXPAND', 'TE_MULTILINE', 'TE_READONLY', 'ID_CLOSE', 'ID_ANY',
             'EVT_BUTTON', 'EVT_CHOICE', 'EVT_CLOSE', 'YES', 'YES_NO', 'NO_DEFAULT',
-            'ICON_QUESTION', 'NOT_FOUND')
+            'ICON_QUESTION', 'NOT_FOUND', 'ID_OK', 'ID_CANCEL')
         for index, name in enumerate(constants):
             setattr(wx, name, 1 << index)
 
@@ -129,15 +132,37 @@ def open_workspace(tmp_path, monkeypatch):
 
         for name in ('Dialog', 'BoxSizer', 'WrapSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
             setattr(wx, name, Widget)
+        class ChoiceDialog(Widget):
+            def __init__(self, parent, message, title, items):
+                super().__init__(parent, title=title, choices=items)
+            def ShowModal(self):
+                assert remaining_choices, 'Unexpected mode choice: ' + self.title
+                answer = remaining_choices.pop(0)
+                if answer is None:
+                    return wx.ID_CANCEL
+                self.selection = answer
+                return wx.ID_OK
+        wx.SingleChoiceDialog = ChoiceDialog
         wx.MessageBox = question
         wx.CallAfter = lambda callback, *args: queued.append((callback, args))
         monkeypatch.setitem(sys.modules, 'wx', wx)
         service = PresentationService(tmp_path)
         if profiles is not None:
             service.profiles = list(profiles)
+        # The presentation fixture controls the displayed inventory, while the
+        # real policy store rechecks a corresponding saved profile snapshot.
+        # Credential references here are inert fixture strings, never secrets.
+        (tmp_path / 'api-connections.json').write_text(json.dumps({
+            'version': 1, 'profiles': [asdict(p) for p in service.available_profiles()]}),
+            encoding='utf-8')
+        preference_store = ProviderPreferenceStore(tmp_path)
+        task_policy = (None if initial_profile is None else TaskPolicy(
+            str(tmp_path), 'library', 'LOCAL_ONLY' if initial_profile.local else 'APPROVED_REMOTE',
+            (ProfileChoice.of(initial_profile),), None, True))
         frame = N(library=N(root=tmp_path), ui_language=language, working=False,
                   _closing=False, cancel_event=Event(), jobs=[],
                   operation_progress=N(event=N(token=object()), update=Mock()))
+        frame.active = (workspace, None) if workspace else None
 
         def run_job(label, operation, *, done, failed):
             frame.jobs.append(label)
@@ -154,7 +179,9 @@ def open_workspace(tmp_path, monkeypatch):
 
         frame.run_job = run_job
         show_translation(frame, initial_text=SOURCE, title=TITLE, service=service,
-                         initial_profile=initial_profile)
+                         initial_profile=initial_profile, task_policy=task_policy,
+                         preference_store=preference_store)
+        assert not remaining_choices
         assert all(widget.destroyed for widget in widgets if widget.title)
         return service, frame, questions
     return open_view
@@ -233,7 +260,7 @@ def test_explicit_new_choice_replaces_handoff_and_survives_reordered_refresh(ope
         assert choice.GetSelection() == 1
         # A new explicit dropdown choice must not be pinned to the handoff.
         choice.SetSelection(0)
-        choice.bindings[view.wx.EVT_CHOICE](None)
+        choice.bindings[view.wx.EVT_CHOICE](N())
         view.service.profiles.reverse()
         view.click('New translation')
         assert choice.GetSelection() == 1
@@ -257,12 +284,13 @@ def test_new_translation_refuses_changed_current_account_then_allows_explicit_ch
         assert not view.service.calls and not view.frame.jobs and not view.questions
         # The remaining account is usable only after the user chooses it.
         choice.SetSelection(0)
-        choice.bindings[view.wx.EVT_CHOICE](None)
+        choice.bindings[view.wx.EVT_CHOICE](N())
+        view.click('Task network mode')
         view.find('Maximum approved reservation in USD; no default price').ChangeValue('0')
         view.click('Preview')
         assert view.service.calls[0][1] == remote
         assert not view.frame.jobs and not view.questions
-    open_workspace('en', inspect, profiles=[remote, local], initial_profile=local)
+    open_workspace('en', inspect, profiles=[remote, local], initial_profile=local, choices=[1])
 
 
 @pytest.mark.parametrize('language,title,source_name,button_name', [

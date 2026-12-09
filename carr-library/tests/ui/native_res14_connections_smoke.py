@@ -8,6 +8,7 @@ human listening, inference quality and real remote accounts remain NOT_RUN.
 """
 from argparse import ArgumentParser
 from contextlib import ExitStack, closing
+from copy import deepcopy
 import ctypes
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -19,8 +20,9 @@ import platform
 import sqlite3
 import sys
 from tempfile import TemporaryDirectory
-from threading import Thread
-from time import monotonic
+from threading import Thread, Timer
+from time import monotonic, perf_counter_ns
+from types import SimpleNamespace
 import traceback
 from uuid import uuid4
 
@@ -31,6 +33,61 @@ MODEL = "native-synthetic-model"
 FIRST = "Stored synthetic account"
 ADDED = "Native local account"
 EDITED = "Edited native local account"
+JOURNEYS = {
+    'preferences': ('native_provider_preferences_journey.py', 'run_preferences_journey'),
+    'merge': ('native_res12_merge_journey.py', 'run_merge_journey'),
+    'stt': ('native_res14_stt_journey.py', 'run_stt_journey'),
+}
+
+
+class JourneyBudget:
+    """Pause only the original budget; every added stage has its own hard cap."""
+    def __init__(self, clock=monotonic):
+        self.clock = clock
+        self.remaining = 165.0
+        self.started = clock()
+        self.active = None
+        self.completed = []
+
+    def original_remaining(self):
+        return self._original_remaining_at(self.clock())
+
+    def _original_remaining_at(self, now):
+        require(self.active is None, 'The original budget is paused during an added journey.')
+        elapsed = now - self.started
+        require(elapsed >= 0, 'The native journey clock moved backwards.')
+        remaining = min(self.remaining, self.remaining - elapsed)
+        require(remaining > 0, 'The original 165-second native budget is exhausted.')
+        return remaining
+
+    def begin(self, name):
+        require(name in JOURNEYS and name not in self.completed and self.active is None,
+                'The added native journey is duplicate, unknown or overlapping.')
+        now = self.clock()
+        self.remaining = self._original_remaining_at(now)
+        self.started = now
+        self.active = name
+
+    def finish(self, name):
+        require(self.active == name, 'The wrong native journey tried to release its budget.')
+        now = self.clock()
+        elapsed = now - self.started
+        require(0 <= elapsed <= 165.0, 'The added native journey exceeded its 165-second budget.')
+        self.active = None
+        self.completed.append(name)
+        self.started = now
+        return {'seconds': elapsed, 'limit_seconds': 165,
+                'original_remaining_seconds': self.remaining}
+
+
+def load_journey(name):
+    filename, function = JOURNEYS[name]
+    path = Path(__file__).with_name(filename)
+    spec = importlib.util.spec_from_file_location('res14_added_' + name, path)
+    require(spec is not None and spec.loader is not None, 'The added native journey is missing.')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return getattr(module, function), sha256(path.read_bytes()).hexdigest()
 
 
 def load_research_support():
@@ -44,6 +101,18 @@ def load_research_support():
 def require(condition, message):
     if not condition:
         raise AssertionError(message)
+
+
+def failed_retirement_exit(report, output):
+    """Keep a failed native modal bounded even if observation or wx cleanup fails."""
+    report['status'] = 'FAIL'
+    try:
+        report['failures'].append('Failed native probe could not complete owned retirement.')
+        (output / 'result.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)
+                                          + '\n', encoding='utf-8')
+        print(json.dumps({'status': 'FAIL', 'failures': report['failures']}, ensure_ascii=False), flush=True)
+    finally:
+        os._exit(1)
 
 
 def validate_request(path, headers, raw):
@@ -205,8 +274,10 @@ def main():
     parser.add_argument("--nvda-receipt", type=Path, required=True)
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--language", choices=("en", "uk"), required=True)
+    parser.add_argument("--journeys", nargs='*', choices=tuple(JOURNEYS), default=[])
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    require(len(args.journeys) == len(set(args.journeys)), 'Native journeys must be distinct.')
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     report = {"status": "FAIL", "source_commit": args.source_commit,
@@ -215,11 +286,15 @@ def main():
               "physical_keyboard": "NOT_RUN", "manual_listening": "NOT_RUN",
               "external_provider": "NOT_RUN", "real_model_inference": "NOT_RUN",
               "probe_sha256": sha256(Path(__file__).read_bytes()).hexdigest()}
+    report['requested_journeys'] = args.journeys
+    report['native_journeys'] = {}
+    report['gui_budget_seconds'] = 165 * (1 + len(args.journeys))
     resources = ExitStack()
     support = native = process = capture = events_path = peer = frame = gui = None
     vault_profile = vault = None
     timers, actions, marks = [], [], {}
     state = {}
+    failure_guard = None
     try:
         require(sys.platform == "win32", "Actual Windows is required.")
         require(sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode,
@@ -248,6 +323,8 @@ def main():
         native.IsWindowEnabled.restype = ctypes.c_int
         native.GetAncestor.argtypes = [ctypes.c_void_p, ctypes.c_uint]
         native.GetAncestor.restype = ctypes.c_void_p
+        native.IsChild.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+        native.IsChild.restype = ctypes.c_int
         enum_callback = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_ssize_t)
         native.EnumChildWindows.argtypes = [ctypes.c_void_p, enum_callback, ctypes.c_ssize_t]
         native.EnumChildWindows.restype = ctypes.c_int
@@ -303,15 +380,30 @@ def main():
             print("PASS: " + name, flush=True)
 
         def fail(reason):
+            nonlocal failure_guard
             if state.get("failed"):
                 return
             state["failed"] = True
+            report['status'] = 'FAIL'
             report["failures"].append(reason)
-            reader = state.pop("reader", None)
-            if reader is not None:
-                reader.close(suppress_errors=True)
-            for timer in timers:
-                timer.Stop()
+            # This independent failure-only timer must survive stopped wx
+            # timers and remain armed until the final failed receipt is saved.
+            failure_guard = Timer(5.0, failed_retirement_exit, args=(report, output))
+            failure_guard.daemon = True
+            try:
+                failure_guard.start()
+            except BaseException:
+                report['failures'].append(traceback.format_exc())
+                failed_retirement_exit(report, output)
+                return
+            try:
+                reader = state.pop("reader", None)
+                if reader is not None:
+                    reader.close(suppress_errors=True)
+                for timer in timers:
+                    timer.Stop()
+            except BaseException:
+                report['failures'].append(traceback.format_exc())
             # Native common dialogs need an actual owned Escape before the
             # wx outer loop can be asked to exit.
             try:
@@ -321,11 +413,15 @@ def main():
                 for window in list(wx.GetTopLevelWindows()):
                     if isinstance(window, wx.Dialog) and window.IsModal():
                         window.EndModal(wx.ID_CANCEL)
-                outer = gui.GetMainLoop()
-                if outer is not None:
-                    outer.ScheduleExit()
             except BaseException:
                 report["failures"].append(traceback.format_exc())
+            finally:
+                try:
+                    outer = gui.GetMainLoop()
+                    if outer is not None:
+                        outer.ScheduleExit()
+                except BaseException:
+                    report['failures'].append(traceback.format_exc())
 
         class ProbeApp(wx.App):
             def OnExceptionInMainLoop(self):
@@ -347,9 +443,9 @@ def main():
                     "The application does not own actual foreground input.")
             return hwnd
 
-        def consent_controls():
+        def consent_controls(title="Approve task data and estimated cost"):
             owner = guard_foreground()
-            require(window_text(owner) == tr("Approve task data and estimated cost"),
+            require(window_text(owner) == tr(title),
                     "Foreground is not the expected task consent.")
             rows = []
 
@@ -487,7 +583,7 @@ def main():
             press(wx.WXK_RETURN)
             yield from wait(lambda: not shown(view), "accepted choice: " + title)
 
-        def file_dialog(title, path):
+        def file_dialog(title, path, *, before_accept=None):
             yield from wait(lambda: window_text(native.GetForegroundWindow()) == tr(title),
                             "actual common file dialog: " + title)
             # Windows' standard File name access key selects the real field;
@@ -499,6 +595,8 @@ def main():
             yield from tick("actual destination keyboard entry")
             require(window_text(native.GetFocus()) == str(path),
                     "The native file-name field did not receive the exact path.")
+            if before_accept is not None:
+                before_accept()
             press(wx.WXK_RETURN)
             yield from wait(lambda: window_text(native.GetForegroundWindow()) != tr(title),
                             "accepted actual file destination")
@@ -577,6 +675,106 @@ def main():
         frame.Show()
         frame.Raise()
         frame.status.SetFocus()  # One initial anchor; later actions are native keys.
+
+        review_boundaries = {}
+        consent_observer = None
+        if args.journeys:
+            path = Path(__file__).with_name('native_res14_provider_translation_smoke.py')
+            spec = importlib.util.spec_from_file_location('res14_shared_consent_observer', path)
+            consent_observer = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(consent_observer)
+            report['consent_observer_sha256'] = sha256(path.read_bytes()).hexdigest()
+
+        def review_mark(name):
+            review_boundaries[name] = consent_observer.confirmation_event_mark(
+                support.read_events(events_path), perf_counter_ns())
+
+        def review_disclosure(name, title, parts, target):
+            hwnd = int(guard_foreground())
+            require(window_text(hwnd) == title, 'The exact task consent lost native foreground.')
+            if target:
+                require(target['owned_hwnd'] == hwnd, 'The task consent HWND changed.')
+            rows = support.read_events(events_path)
+            evidence = consent_observer.confirmation_speech_evidence(rows, review_boundaries[name],
+                native=native, dialog_hwnd=hwnd, observer_pid=process.pid, process_id=os.getpid(),
+                required=[title, *parts], event_kind='synth_speech', synth='espeak')
+            if evidence is None:
+                return False
+            accepted = {row['sequence'] for row in evidence['events']}
+            target.update(owned_hwnd=hwnd, observation=evidence,
+                          events=[row for row in rows if row['sequence'] in accepted])
+            return True
+
+        o = SimpleNamespace(require=require, check=check, press=press, type_ascii=type_ascii,
+            wait=wait, tick=tick, modal=modal, shown=shown, children=children, named=named,
+            tab_to=tab_to, button=button, tr=tr, mark=mark, spoken=spoken, speech_rows=speech_rows,
+            native=native, simulator=simulator, guard_foreground=guard_foreground,
+            open_connections=open_connections, configure=configure, read_status=read_status,
+            text_dialog=text_dialog, file_dialog=file_dialog, choice=choice,
+            consent_controls=consent_controls, consent_button=consent_button,
+            research=research, support=support, events_path=events_path, actions=actions,
+            window_text=window_text, nvda_pid=process.pid, review_mark=review_mark,
+            review_disclosure=review_disclosure)
+
+        def finish_capture(owned_capture, target):
+            support.record_capture_boundary(target, 'end')
+            owned_capture.__exit__(None, None, None)
+            audio = owned_capture.evidence()
+            require(owned_capture.error is None and owned_capture.packet_count >= 10
+                    and owned_capture.nonzero_packets >= 10 and owned_capture.path.is_file()
+                    and audio['status'] == 'PASS', 'A bounded native stage lacks actual non-silent PCM.')
+            target['loopback_render_audio'] = audio
+
+        def stop_capture(target):
+            nonlocal capture
+            require(capture is not None, 'The current native capture is missing.')
+            owned_capture, capture = capture, None
+            future = frame.executor.submit(finish_capture, owned_capture, target)
+            state['capture_stop_future'] = future
+            yield from wait(future.done, 'owned bounded native audio capture closes', 20)
+            future.result()
+            state.pop('capture_stop_future', None)
+
+        def added_journey(name):
+            nonlocal capture, original_timer
+            original_timer.Stop()
+            budget.begin(name)
+            limit = wx.CallLater(165000, fail, 'Added native journey exceeded 165 seconds: ' + name)
+            timers.append(limit)
+            stage = report['native_journeys'][name] = {'status': 'FAIL'}
+            before = len(report['checks'])
+            source_root, hwnd = frame.library.root, frame.GetHandle()
+            try:
+                runner, digest = load_journey(name)
+                stage['helper_sha256'] = digest
+                capture = support.create_render_capture(receipt, output / ('synthetic-' + name + '-output.wav'))
+                state['active_capture_report'] = stage
+                future = frame.executor.submit(capture.__enter__)
+                state['capture_start_future'] = future
+                yield from wait(future.done, 'added native stage owns actual audio capture', 20)
+                future.result()
+                state.pop('capture_start_future', None)
+                support.record_capture_boundary(stage, 'start')
+                context = SimpleNamespace(wx=wx, o=o, frame=frame, library=frame.library,
+                    peer=peer, state=state, report=report, destination=private,
+                    text=TEXT, answer=ANSWER)
+                result = yield from runner(context)
+                require(type(result) is dict and result.get('status') == 'PASS'
+                        and result.get('actual_native_keys') is True and result.get('owned_nvda') is True,
+                        'The added native journey did not return a complete explicit receipt.')
+                require(frame.GetHandle() == hwnd and frame.library.root == source_root
+                        and not frame.working and native.IsWindow(hwnd),
+                        'The added journey did not return the same live restored desktop and library.')
+                yield from stop_capture(stage)
+                state.pop('active_capture_report', None)
+                stage.update(status='PASS', result=result, checks_added=len(report['checks']) - before,
+                             timing=budget.finish(name), same_desktop_hwnd=hwnd,
+                             restored_library_returned=True)
+            finally:
+                limit.Stop()
+            original_timer = wx.CallLater(max(0, int(budget.original_remaining() * 1000)),
+                fail, 'The original native connections acceptance exhausted its remaining 165-second budget.')
+            timers.append(original_timer)
 
         def sequence():
             nonlocal frame
@@ -661,8 +859,8 @@ def main():
                   and ANSWER not in dump and secret not in dump)
             check("network is confined to the owned numeric loopback peer",
                   bool(peer.connections) and all(c["allowed"] for c in peer.connections))
-            report["provider_receipt"] = {"operations": operations, "peer_requests": peer.requests,
-                "local_connections": peer.connections, "task_sha256": sha256(TEXT.encode()).hexdigest(),
+            report["provider_receipt"] = {"operations": operations, "peer_requests": deepcopy(peer.requests),
+                "local_connections": deepcopy(peer.connections), "task_sha256": sha256(TEXT.encode()).hexdigest(),
                 "output_sha256": sha256(accepted.read_bytes()).hexdigest(), "ledger_text_absent": True}
             source_settings = store.path.read_bytes()
             source_ledger = ledger.read_bytes()
@@ -718,6 +916,13 @@ def main():
                 "actual_reopened_dialog": True, "additional_requests": 0}
             yield from button(restored_dialog, "Cl&ose")
             yield from wait(lambda: modal("AI and API connections") is None, "restored settings close")
+            if args.journeys:
+                # Preserve the original 180-second capture cap. Each added
+                # bounded stage opens its own identical owned-endpoint capture.
+                # The original remaining GUI budget is unchanged while paused.
+                yield from stop_capture(report)
+                for name in args.journeys:
+                    yield from added_journey(name)
             # NVDA's UIA/COM shutdown can still call the native application.
             # Keep its GUI dispatcher alive while the unchanged owned-reader
             # helper performs its original bounded wait on our existing worker.
@@ -740,6 +945,9 @@ def main():
             report["restored_desktop_retirement"] = yield from retire_desktop(wx, gui, frame, native)
             frame = None
             report["final_desktop_cleanup"] = "PASS"
+            report['original_budget_remaining_seconds'] = budget.original_remaining()
+            report['original_checks'] = len(report['checks']) - sum(
+                row['checks_added'] for row in report['native_journeys'].values())
             report["status"] = "PASS"
             gui.ExitMainLoop()
 
@@ -767,13 +975,22 @@ def main():
                 fail(traceback.format_exc())
 
         timers.append(wx.CallLater(300, step))
-        timers.append(wx.CallLater(165000, fail, "Native connections acceptance exceeded 165 seconds."))
+        budget = JourneyBudget()
+        gui_started = monotonic()
+        original_timer = wx.CallLater(165000, fail, "Native connections acceptance exceeded 165 seconds.")
+        timers.append(original_timer)
+        if args.journeys:
+            timers.append(wx.CallLater(report['gui_budget_seconds'] * 1000, fail,
+                'The aggregate original and added native stage budgets are exhausted.'))
         try:
             gui.MainLoop()
         finally:
             driver.close()
             for timer in timers:
                 timer.Stop()
+        report['gui_elapsed_seconds'] = monotonic() - gui_started
+        require(report['gui_elapsed_seconds'] <= report['gui_budget_seconds'],
+                'The aggregate native GUI exceeded its original and explicit added budgets.')
         report["keyboard_events"] = actions
         report["product_module_sha256"] = support.module_origins("source", required_modules=(
             "bootstrap", "carr_library.application", "carr_library.providers",
@@ -796,11 +1013,19 @@ def main():
                 report["final_desktop_cleanup"] = "PASS"
             except BaseException:
                 report["failures"].append(traceback.format_exc())
+        for key in ('capture_start_future', 'capture_stop_future'):
+            future = state.get(key)
+            if future is not None:
+                try:
+                    future.result(timeout=20)
+                except BaseException:
+                    report['failures'].append(traceback.format_exc())
         if capture is not None:
             try:
-                support.record_capture_boundary(report, "end")
+                audio_target = state.get('active_capture_report', report)
+                support.record_capture_boundary(audio_target, "end")
                 capture.__exit__(None, None, None)
-                audio = report["loopback_render_audio"] = capture.evidence()
+                audio = audio_target["loopback_render_audio"] = capture.evidence()
                 require(capture.error is None and capture.packet_count >= 10
                         and capture.nonzero_packets >= 10 and capture.path.is_file(),
                         "Actual connections/NVDA did not produce bounded non-silent PCM.")
@@ -874,6 +1099,8 @@ def main():
                                             + "\n", encoding="utf-8")
         print(json.dumps({"status": report["status"], "checks": len(report["checks"]),
                           "failures": report["failures"]}, ensure_ascii=False), flush=True)
+        if failure_guard is not None:
+            failure_guard.cancel()
     return 0 if report["status"] == "PASS" else 1
 
 

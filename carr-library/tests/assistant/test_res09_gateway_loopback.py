@@ -292,6 +292,7 @@ def test_local_mixed_heading_reopens_without_replay_and_refuses_changed_inventor
         assert (destination / 'translated.txt').read_bytes() == derivative.encode('utf-8')
         page = (destination / 'structured-bilingual.html').read_text(encoding='utf-8')
         assert '<html lang="en">' in page
+        assert page.count('<h2>') == 1
         assert page.count(f'<section lang="{target}"><h2>') == 1
         translated_heading = (f'T: {escape(first)} <code>keep_this(12)</code> '
             f'QX-17 [T: {escape(label)}](https://a.invalid/a(b)) T: {escape(last)}')
@@ -300,3 +301,4 @@ def test_local_mixed_heading_reopens_without_replay_and_refuses_changed_inventor
                 '<details lang="en"><summary>Original</summary>'
                 f'<pre lang="{source}">{escape(original_heading)}</pre></details></section>') in page
         assert page.count('<code>keep_this(12)</code>') == 1
+        assert code in page and 'https://a.invalid/a(b)' in page

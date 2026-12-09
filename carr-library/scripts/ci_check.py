@@ -40,6 +40,7 @@ LOOPBACK_SUITES = frozenset((
     'tests/loopback/test_local_planning.py',
     'tests/loopback/test_res09_context_gateway.py',
     'tests/loopback/test_provider_audio_upload.py',
+    'tests/loopback/test_res09_context_gateway.py',
     'tests/loopback/test_res14_provider_native_lifecycle.py',
     'tests/loopback/test_translation_local_adapter.py',
     'tests/loopback/test_translation_qwen_adapter.py',

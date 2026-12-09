@@ -27,6 +27,7 @@ import traceback
 
 
 SCHEMA = 1
+APPLICATION_CRASH_EXIT_CODE = 73
 QUOTE = "Railway libraries support academic research."
 SOURCE = QUOTE + " Український оригінал залишається незмінним."
 FIRST_NOTE = "Plan 7 note committed through Control S."
@@ -284,12 +285,16 @@ class OwnedApplication:
         self.kernel.WaitForSingleObject.restype = wintypes.DWORD
         self.kernel.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
         self.kernel.GetExitCodeProcess.restype = wintypes.BOOL
+        self.kernel.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
+        self.kernel.TerminateProcess.restype = wintypes.BOOL
         self.kernel.QueryFullProcessImageNameW.argtypes = [wintypes.HANDLE, wintypes.DWORD,
                                                          wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
         self.kernel.QueryFullProcessImageNameW.restype = wintypes.BOOL
         self.kernel.CloseHandle.argtypes = [wintypes.HANDLE]
         self.kernel.CloseHandle.restype = wintypes.BOOL
-        self.handle = self.kernel.OpenProcess(0x00101000, False, self.pid)  # SYNCHRONIZE | QUERY_LIMITED_INFORMATION
+        # No termination request is sent until the ownership/image checks below
+        # complete. No process is selected again by PID at the crash boundary.
+        self.handle = self.kernel.OpenProcess(0x00101001, False, self.pid)  # SYNCHRONIZE | QUERY_LIMITED_INFORMATION | TERMINATE
         require(bool(self.handle), "Cannot retain the actual application process identity")
         try:
             belongs = wintypes.BOOL()
@@ -326,6 +331,12 @@ class OwnedApplication:
         result = self.kernel.WaitForSingleObject(self.handle, int(timeout * 1000))
         require(result == 0, "The exact owned application process did not exit within its bound")
         return self.poll()
+
+    def terminate(self):
+        require(self.handle and self.poll() is None,
+                "The exact owned application was not live at abrupt termination")
+        require(self.kernel.TerminateProcess(self.handle, APPLICATION_CRASH_EXIT_CODE),
+                "Cannot abruptly terminate the exact retained application process")
 
     def close(self):
         if self.handle:
@@ -852,6 +863,27 @@ def wait_child(process, path, *, status, timeout):
     raise TimeoutError("Owned application phase did not publish bounded completion evidence")
 
 
+def crash_writer(application, process, normal):
+    crash = {"pid": application.pid, "launcher_pid": process.pid,
+             "process_identity": application.observation,
+             "alive_before_termination": application.poll() is None,
+             "graceful_close_requested": False, "writer_normal_exit_receipt": normal.exists()}
+    require(crash["alive_before_termination"] and not normal.exists(),
+            "Writer had already exited; this is not an application crash")
+    # A venv redirector can own another kill-on-close job. Retiring its launcher
+    # first can end the real interpreter with exit zero. Kill and observe the
+    # exact admitted application handle before draining the remaining family.
+    application.terminate()
+    crash["exit_code"] = application.wait(timeout=15)
+    require(crash["exit_code"] == APPLICATION_CRASH_EXIT_CODE,
+            "The exact application did not retain the requested abrupt exit code")
+    process.terminate()
+    process.wait(timeout=15)
+    crash.update(launcher_exit_code=process.returncode, terminated_owned_family=True,
+                 writer_normal_exit_receipt=normal.exists())
+    return crash
+
+
 def run(args, report):
     helper = load_helper("native_nvda_research_smoke")
     support = helper.owned_source_support()
@@ -916,18 +948,7 @@ def run(args, report):
                                                language=args.ui_language, pid=application.pid)
                                 if phase == "writer":
                                     writer = row
-                                    crash = {"pid": application.pid, "launcher_pid": process.pid,
-                                             "process_identity": application.observation,
-                                             "alive_before_termination": application.poll() is None,
-                                             "graceful_close_requested": False, "writer_normal_exit_receipt": normal.exists()}
-                                    require(crash["alive_before_termination"] and not normal.exists(),
-                                            "Writer had already exited; this is not an application crash")
-                                    process.terminate()
-                                    process.wait(timeout=15)
-                                    crash.update(exit_code=application.wait(), launcher_exit_code=process.returncode,
-                                                 terminated_owned_family=True,
-                                                 writer_normal_exit_receipt=normal.exists())
-                                    report["application_crash"] = crash
+                                    report["application_crash"] = crash_writer(application, process, normal)
                                 else:
                                     process.wait(timeout=15)
                                     require(application.wait() == process.returncode == 0 and normal.is_file(),

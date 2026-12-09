@@ -549,6 +549,7 @@ def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports
     # checkpoint authority truthfully while every exported content byte and
     # every other provenance field remain unchanged.
     receipts = json.loads(before[complete])['receipts']
+    assert any(row['operation_id'] is not None for row in receipts)
     provenance = json.loads(exports['translation-provenance.json'])
     assert provenance['decoded_receipt_evidence'] == [
         'literal' if row['operation_id'] is None else 'ledger-bound' for row in receipts]

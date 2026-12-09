@@ -6,14 +6,29 @@ on:
       - '.github/workflows/res14-provider-receiver-source.yml'
       - 'carr-library/src/carr_library/providers.py'
       - 'carr-library/src/carr_library/provider_audio.py'
+      - 'carr-library/src/carr_library/provider_preferences.py'
+      - 'carr-library/src/carr_library/provider_preference_transfer.py'
+      - 'carr-library/src/carr_library/library_backup.py'
       - 'carr-library/tests/e2e/test_provider*.py'
       - 'carr-library/src/carr_library/ui/api_connections.py'
       - 'carr-library/src/carr_library/ui/api_connection_labels.py'
+      - 'carr-library/src/carr_library/ui/provider_audio_tasks.py'
+      - 'carr-library/src/carr_library/ui/provider_preference_recovery.py'
       - 'carr-library/src/carr_library/ui/translation_dialog.py'
       - 'carr-library/src/carr_library/ui/translation_labels.py'
       - 'carr-library/tests/ui/test_api_connections*.py'
       - 'carr-library/tests/ui/test_res14_connections_lifecycle.py'
       - 'carr-library/tests/ui/test_translation_locale.py'
+      - 'carr-library/tests/ui/test_translation_dialog.py'
+      - 'carr-library/tests/ui/test_translation_advanced.py'
+      - 'carr-library/tests/ui/test_translation_structure.py'
+      - 'carr-library/tests/ui/test_translation_provider_preferences.py'
+      - 'carr-library/tests/ui/test_res15_translation_lifecycle.py'
+      - 'carr-library/tests/ui/test_provider_preference*.py'
+      - 'carr-library/tests/ui/test_provider_audio_tasks.py'
+      - 'carr-library/tests/ui/test_plan7_provider_route.py'
+      - 'carr-library/tests/storage/test_provider_preference_transfer.py'
+      - 'carr-library/tests/storage/test_library_backup.py'
       - 'carr-library/tests/storage/test_res12_real_complete_graph.py'
       - 'carr-library/tests/e2e/test_res14_*.py'
       - 'carr-library/tests/e2e/test_google_translation*.py'
@@ -24,6 +39,7 @@ on:
       - 'carr-library/tests/loopback/test_res09_context_gateway.py'
       - 'carr-library/tests/loopback/test_translation_qwen_adapter.py'
       - 'carr-library/tests/loopback/test_res14_provider_native_lifecycle.py'
+      - 'carr-library/tests/loopback/test_provider_audio_upload.py'
       - 'carr-library/tests/security/test_*vault*.py'
       - 'carr-library/tests/security/test_res14_oauth_record_type.py'
       - 'carr-library/scripts/res15_check_junit.py'
@@ -48,14 +64,29 @@ on:
       - '.github/workflows/res14-provider-receiver-source.yml'
       - 'carr-library/src/carr_library/providers.py'
       - 'carr-library/src/carr_library/provider_audio.py'
+      - 'carr-library/src/carr_library/provider_preferences.py'
+      - 'carr-library/src/carr_library/provider_preference_transfer.py'
+      - 'carr-library/src/carr_library/library_backup.py'
       - 'carr-library/tests/e2e/test_provider*.py'
       - 'carr-library/src/carr_library/ui/api_connections.py'
       - 'carr-library/src/carr_library/ui/api_connection_labels.py'
+      - 'carr-library/src/carr_library/ui/provider_audio_tasks.py'
+      - 'carr-library/src/carr_library/ui/provider_preference_recovery.py'
       - 'carr-library/src/carr_library/ui/translation_dialog.py'
       - 'carr-library/src/carr_library/ui/translation_labels.py'
       - 'carr-library/tests/ui/test_api_connections*.py'
       - 'carr-library/tests/ui/test_res14_connections_lifecycle.py'
       - 'carr-library/tests/ui/test_translation_locale.py'
+      - 'carr-library/tests/ui/test_translation_dialog.py'
+      - 'carr-library/tests/ui/test_translation_advanced.py'
+      - 'carr-library/tests/ui/test_translation_structure.py'
+      - 'carr-library/tests/ui/test_translation_provider_preferences.py'
+      - 'carr-library/tests/ui/test_res15_translation_lifecycle.py'
+      - 'carr-library/tests/ui/test_provider_preference*.py'
+      - 'carr-library/tests/ui/test_provider_audio_tasks.py'
+      - 'carr-library/tests/ui/test_plan7_provider_route.py'
+      - 'carr-library/tests/storage/test_provider_preference_transfer.py'
+      - 'carr-library/tests/storage/test_library_backup.py'
       - 'carr-library/tests/storage/test_res12_real_complete_graph.py'
       - 'carr-library/tests/e2e/test_res14_*.py'
       - 'carr-library/tests/e2e/test_google_translation*.py'
@@ -66,6 +97,7 @@ on:
       - 'carr-library/tests/loopback/test_res09_context_gateway.py'
       - 'carr-library/tests/loopback/test_translation_qwen_adapter.py'
       - 'carr-library/tests/loopback/test_res14_provider_native_lifecycle.py'
+      - 'carr-library/tests/loopback/test_provider_audio_upload.py'
       - 'carr-library/tests/security/test_*vault*.py'
       - 'carr-library/tests/security/test_res14_oauth_record_type.py'
       - 'carr-library/scripts/res15_check_junit.py'
@@ -170,6 +202,19 @@ jobs:
             tests/ui/test_translation_locale.py \
             tests/assistant/test_res06_local_envelope_budget.py \
             tests/assistant/test_translation.py \
+            tests/e2e/test_provider_preferences.py \
+            tests/ui/test_provider_preferences_dialog.py \
+            tests/ui/test_provider_audio_tasks.py \
+            tests/ui/test_translation_dialog.py \
+            tests/ui/test_translation_advanced.py \
+            tests/ui/test_translation_structure.py \
+            tests/ui/test_translation_provider_preferences.py \
+            tests/storage/test_provider_preference_transfer.py \
+            tests/storage/test_library_backup.py \
+            tests/ui/test_res15_translation_lifecycle.py \
+            tests/ui/test_provider_preference_recovery_review.py \
+            tests/ui/test_provider_preference_dispatch_review.py \
+            tests/ui/test_provider_preference_recovery.py \
             2>&1 | tee res14-provider-results/provider.txt
       - name: Explicit numeric loopback only
         if: ${{ !cancelled() }}
@@ -187,6 +232,8 @@ jobs:
             tests/loopback/test_translation_qwen_adapter.py \
             tests/loopback/test_res14_provider_native_lifecycle.py \
             tests/assistant/test_res09_gateway_loopback.py \
+            tests/ui/test_plan7_provider_route.py \
+            tests/loopback/test_provider_audio_upload.py \
             2>&1 | tee res14-provider-results/translation-loopback.txt
       - name: Preserve current Windows credential vault contracts
         if: ${{ !cancelled() }}

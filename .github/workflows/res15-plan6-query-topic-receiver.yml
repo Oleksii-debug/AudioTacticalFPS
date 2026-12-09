@@ -1,0 +1,191 @@
+name: RES-15 complete library and profile restoration routes
+on:
+  push:
+    branches: ['resonance/complete-library-routes-20261209']
+permissions:
+  contents: read
+concurrency:
+  group: res15-plan6-query-topic-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  source-and-native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: python {0}
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: |
+          import subprocess
+          subprocess.check_call(['git', 'config', '--global', 'core.autocrlf', 'false'])
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare pinned test dependencies and identify uninstalled source
+        run: |
+          import hashlib
+          import importlib.metadata as metadata
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import subprocess
+          import sys
+          import tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = [*project['dependencies'], 'pytest==9.0.2',
+              'lxml==6.1.1', 'reportlab==4.4.9', 'openpyxl==3.1.5', 'et-xmlfile==2.0.0']
+          if os.name == 'nt':
+              requirements.append('wxPython==4.2.4')
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *requirements])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'check'])
+          assert not list(metadata.distributions(name='universal-research-library'))
+          def git(*args):
+              return subprocess.check_output(['git', *args], text=True, encoding='utf-8').strip()
+          assert git('rev-parse', 'HEAD') == os.environ['GITHUB_SHA']
+          names = subprocess.check_output(['git', 'ls-files', '-z', 'src', 'bootstrap', 'tests',
+              'pyproject.toml', 'scripts/res15_check_junit.py'], text=True, encoding='utf-8').split('\0')
+          identity = {name: hashlib.sha256(Path(name).read_bytes()).hexdigest()
+                      for name in names if name}
+          results = Path('res15-plan6-query-topic-results')
+          results.mkdir()
+          record = dict(schema='res15-plan6-query-topic/1', source_sha=git('rev-parse', 'HEAD'),
+              runtime_tree=git('rev-parse', 'HEAD:carr-library/src'), source_files=identity,
+              python=sys.version, platform=platform.platform(), application_installed=False,
+              requirements=requirements, dependencies={d.metadata['Name']: d.version
+                  for d in metadata.distributions()}, native_nvda='NOT_RUN', physical_keyboard='NOT_RUN')
+          (results / 'source-before.json').write_text(json.dumps(record, indent=2), encoding='utf-8')
+          print(json.dumps({key: record[key] for key in ('source_sha', 'runtime_tree',
+              'python', 'platform', 'application_installed')}, indent=2))
+      - name: Require complete source behavior and isolated CLI regression suites
+        run: |
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          root = Path.cwd().resolve()
+          results = root / 'res15-plan6-query-topic-results'
+          environment = dict(os.environ, PYTHONPATH=os.pathsep.join((str(root / 'src'), str(root))))
+          modules = ['tests/ui/test_res13_query_locale.py', 'tests/ui/test_topic_reordering.py',
+              'tests/ui/probe_advanced_query_builder.py', 'tests/ui/probe_topic_panel.py',
+              'tests/ui/probe_workspace_shell.py', 'tests/search/test_advanced_search.py',
+              'tests/e2e/test_streamed_import_cli.py',
+              'tests/e2e/test_res14_profile_restore.py',
+              'tests/e2e/test_res14_provider_composition.py',
+              'tests/e2e/test_provider_gateway.py', 'tests/ui/test_api_connections.py',
+              'tests/ui/test_api_connections_locale.py',
+              'tests/ui/test_native_api_profile_input.py',
+              'tests/e2e/test_semantic_fallback_status.py',
+              'tests/search/test_source_pagination.py', 'tests/search/test_federated_pagination.py',
+              'tests/ui/test_search_panel_accessibility.py', 'tests/ui/test_federated_search.py',
+              'tests/ui/test_federated_labels.py', 'tests/search/test_thematic_semantic_windows.py',
+              'tests/extract/test_docx_ordered.py', 'tests/extract/test_docx_hidden_styles.py',
+              'tests/extract/test_docx_dynamic_content.py', 'tests/extract/test_docx_omitted_content.py',
+              'tests/extract/test_res10_docx_grid.py', 'tests/extract/test_res10_docx_root_coverage.py',
+              'tests/extract/test_res10_docx_cell_revisions.py', 'tests/extract/test_res10_docx_text_paths.py',
+              'tests/extract/test_document_formats_text.py', 'tests/extract/test_html_text_boundaries.py',
+              'tests/extract/test_res10_docx_control_paths.py',
+              'tests/extract/test_res10_docx_property_revisions.py',
+              'tests/extract/test_res10_docx_structural_data.py',
+              'tests/extract/test_res10_docx_text_leaves.py',
+              'tests/extract/test_res10_html_admission.py', 'tests/extract/test_res10_mime_admission.py',
+              'tests/extract/test_res10_named_reference_fidelity.py',
+              'tests/extract/test_res10_text_context.py', 'tests/extract/test_res10_docx_cell_shape.py',
+              'tests/extract/test_res10_eml_effective_charset.py',
+              'tests/extract/test_res10_document_locator_uniqueness.py',
+              'tests/extract/test_res10_preview_boundaries.py',
+              'tests/extract/test_res10_direct_parser_deadline.py',
+              'tests/extract/test_document_formats_xml.py',
+              'tests/ingest/test_res10_extended_preflight_matrix.py',
+              'tests/ingest/test_application_atomic_docx_gate.py',
+              'tests/e2e/test_extended_document_workflows.py', 'tests/ui/test_desktop_handlers.py']
+          assert len(modules) == len(set(modules)) == 48
+          report = results / 'source.xml'
+          command = [sys.executable, '-B', 'scripts/res15_check_junit.py', '--pytest', '-q',
+              '--junitxml=' + str(report), *modules]
+          with (results / 'source.log').open('wb') as log:
+              run = subprocess.run(command, env=environment, stdout=log, stderr=subprocess.STDOUT, timeout=600)
+          print((results / 'source.log').read_text(encoding='utf-8'))
+          if run.returncode:
+              raise SystemExit(run.returncode)
+          subprocess.check_call([sys.executable, 'scripts/res15_check_junit.py', str(report)])
+      - name: Require actual Windows owned query, topic and profile import controls
+        if: runner.os == 'Windows'
+        run: |
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          from xml.etree import ElementTree
+          root = Path.cwd().resolve()
+          results = root / 'res15-plan6-query-topic-results'
+          environment = dict(os.environ, PYTHONPATH=os.pathsep.join((str(root / 'src'), str(root))))
+          report = results / 'native.xml'
+          command = [sys.executable, '-B', 'scripts/res15_check_junit.py', '--pytest', '-q',
+              '--junitxml=' + str(report), '--basetemp=' + str(results / 'owned-native-cases'),
+              'tests/ui/probe_native_query_locale.py',
+              'tests/ui/probe_native_topic_reordering.py',
+              'tests/ui/probe_native_api_profile_restore.py']
+          with (results / 'native.log').open('wb') as log:
+              run = subprocess.run(command, env=environment, stdout=log, stderr=subprocess.STDOUT, timeout=480)
+          print((results / 'native.log').read_text(encoding='utf-8'))
+          if run.returncode:
+              raise SystemExit(run.returncode)
+          subprocess.check_call([sys.executable, 'scripts/res15_check_junit.py', str(report)])
+          cases = ElementTree.parse(report).findall('.//testcase')
+          assert len(cases) == 30
+          assert sum('test_native_query_modal_keyboard_language_and_literal_result[' in case.attrib['name']
+                     for case in cases) == 4
+          assert sum('test_native_buttons_support_space_and_restore_tree_focus[' in case.attrib['name']
+                     for case in cases) == 2
+          assert sum('test_native_profile_import_keeps_separate_task_approval[' in case.attrib['name']
+                     for case in cases) == 6
+          (results / 'native-scope.json').write_text(json.dumps(dict(status='PASS',
+              source_sha=os.environ['GITHUB_SHA'], actual_native_scenarios=12,
+              owned_key_dispatch_controls=18, native_nvda='NOT_RUN', physical_keyboard='NOT_RUN',
+              final_installation='NOT_RUN'), indent=2), encoding='utf-8')
+      - name: Verify unchanged source and preserve evidence
+        if: always()
+        run: |
+          import hashlib
+          import json
+          from pathlib import Path
+          import subprocess
+          results = Path('res15-plan6-query-topic-results')
+          before = json.loads((results / 'source-before.json').read_text(encoding='utf-8'))
+          actual = {name: hashlib.sha256(Path(name).read_bytes()).hexdigest()
+                    for name in before['source_files']}
+          assert actual == before['source_files']
+          subprocess.check_call(['git', 'diff', '--exit-code', '--', 'src', 'bootstrap', 'tests',
+              'pyproject.toml', 'scripts/res15_check_junit.py'])
+          (results / 'source-after.json').write_text(json.dumps(dict(status='PASS',
+              files=len(actual), unchanged=True), indent=2), encoding='utf-8')
+      - name: Retain every outcome including initial failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-plan6-query-topic-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res15-plan6-query-topic-results/
+          if-no-files-found: error
+          retention-days: 7

@@ -49,6 +49,7 @@ from .acquisition_dialog import show_acquisition_dialog
 from .assistant_dialog import install_assistant_actions
 from .portable_sync import install_portable_sync_actions
 from .incremental_backup_dialog import install_incremental_backup
+from .backup_merge_dialog import install_backup_merge
 from .language_matrix import install_language_actions
 from .translation_dialog import install_translation_actions
 from .document_conversion import install_conversion_actions
@@ -837,6 +838,7 @@ class DesktopFrame(WorkspaceFrame):
         install_trust_actions(self)
         install_portable_sync_actions(self)
         install_incremental_backup(self)
+        install_backup_merge(self)
 
     def search_selected_edition(self, event=None):
         from .edition_search import search_selected_edition
