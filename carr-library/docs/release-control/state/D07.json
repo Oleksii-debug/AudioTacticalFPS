@@ -55,11 +55,11 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48196371515"
       ],
       "verified_scope": "Попередній публічний Small int8 split: bilingual auto 17/31→1/31 та 18/31→1/31, timing PASS; clean UK 0/14→1/14 FAIL, noisy 3/14; 120ms head-context worsened noise; четвертий мовець 0/730ms, lower threshold FAIL. Exact #3503 b1839c9b24949983385c11b3579445262d7b712f / 48195363843 job 147933609995 SUCCESS, 247 tests; full-single vs same-run baseline: clean UK 1/14→1/14, quiet 1/14→1/14, noisy 2/14→2/14, EN 0/17→0/17, mixed auto 17/31→1/31 and 31/31→1/31, manual unchanged 17/31 and 30/31, silence 1→0, all 9 timing/chunk checks PASS. Prior split same run quiet 0→1 with full-single, noisy 4→2; no historical clean 0/14 recovery. Native egress/supplied worker NOT_RUN. #3506 dfda05dd1c24b9995d679af3e1ad6975eb736fb2 / 48196371638 three jobs SUCCESS, 42 tests each, per-program OS firewall observed enforced, actual pinned Sortformer V2 CPU inference: first-half streaming DER 32.076% (2/4, overlap 75.145%), full attention 29.157% (2/4, overlap 58.963%), full 60s streaming 27.444% (3/4, overlap 58.199%); brief FEO072 0/730ms in all. Both diagnostic PRs closed unmerged, immutable evidence retained. No threshold relaxation or production replacement. Source 48196371562 and oracle 48196371515 are separate ancillary CI, not acceptance.",
-      "pending_pr": null,
-      "pending_run": null,
+      "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3513",
+      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48203514795",
       "blocker": "Критерійні FAIL: короткий мовець 0/730ms і overlap, історичний чистий UK не відновлено; незалежний дозволений UA/EN/mixed корпус із CER/DER та стабільністю міток ще не прийнятий.",
-      "next_action": "Не повторювати #3503/#3506 або lower-threshold на тому самому записі. Взяти незалежний ліцензований корпус UA/EN/змішаний з ручними еталонами слів/символів і RTTM/перекриттям; перевірити доступність дозволеної альтернативи з окремою сегментацією/кластеризацією. Порівняти на зафіксованих даних, зберегти чинний production default до повного PASS. Для A/C звірити дозволений private runner/common candidate без фінальної інсталяції.",
-      "updated_utc": "2026-12-09T00:31:00Z"
+      "next_action": "Прийняти exact diagnostic 0a18e29e710246e32663ec52828251118e8700cf (#3513 / 48203514795): незалежні фізичні рядки FLEURS UK 3–5 та EN 0–2, WER/CER, обидва порядки, тихий/шумний/тиша, baseline проти VAD split. Перевірити всі 54 observations, exact PCM і метрики; не merge CI-only. Новий незалежний ASR holdout, не natural code-switching, не DER. Паралельно шукати окрему дозволену diarization segmentation/clustering без повтору #3506. D07-A/C очікують дозволений private runner/common candidate, не фінальну інсталяцію.",
+      "updated_utc": "2026-12-09T01:17:27Z"
     },
     {
       "id": "D07-C",
