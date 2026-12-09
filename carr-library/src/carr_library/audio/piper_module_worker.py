@@ -349,15 +349,16 @@ def main():
         if _marked_ukrainian_words(text):
             config = _read_stress_config(sys.argv[1:])
 
-            phonemizer = None
-
             def phonemize(locale, word):
-                nonlocal phonemizer
-                # Text models must not even initialize eSpeak.
-                from piper.phonemize_espeak import EspeakPhonemizer
-                if phonemizer is None:
-                    phonemizer = EspeakPhonemizer()
-                return phonemizer.phonemize(locale, word)
+                # Piper 1.8's native eSpeak bridge is process-global. Reuse
+                # the CLI's lazy instance and lock: initializing a separate
+                # phonemizer here would initialize that bridge again later.
+                # TEXT models never call this closure.
+                from piper import voice as piper_voice
+                with piper_voice._ESPEAK_PHONEMIZER_LOCK:
+                    if piper_voice._ESPEAK_PHONEMIZER is None:
+                        piper_voice._ESPEAK_PHONEMIZER = piper_voice.EspeakPhonemizer()
+                    return piper_voice._ESPEAK_PHONEMIZER.phonemize(locale, word)
 
             text = prepare_ukrainian_stress(text, config, phonemize)
         sys.stdin = StringIO(text)
