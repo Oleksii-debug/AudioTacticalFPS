@@ -884,17 +884,36 @@ class MediaConversionDialog:
             if not current():
                 return
             destination = Path(parent) / name
+            # Both native pickers have retired before Export becomes unavailable.
+            # Keep progress readable, then return to the same owned command.
+            if self.dialog.IsShown() and self.dialog.IsModal() and self.dialog.IsActive():
+                self.status.SetFocus()
+            # Focus changes can dispatch callbacks just like native modal exit.
+            # Do not let them replace the review bound to this export action.
+            if not current():
+                return
+            expected_generation = generation + 1
             self.session.submit(self._t('Exporting independent verified audio files'),
                 lambda: self.service.export(identity, destination, cancelled=self.session.stopped,
                                             content_cancelled=self.session.stopped,
                                             parent_identity=parent_identity),
-                lambda path: self.report(self._t('Verified audio and provenance exported to the selected new folder.')),
+                lambda path: self._exported(identity, expected_generation),
                 kind='export', total=summary['total'])
         except Exception as error:
             if current():
                 self.report(self._t(_error_text(error, self._t)))
         finally:
             self._export_modal = False
+
+    def _exported(self, identity, generation):
+        if (not self.session.current() or self.session.busy
+                or self.session.generation != generation or self.current_job != identity):
+            return
+        self.report(self._t('Verified audio and provenance exported to the selected new folder.'))
+        if (self.dialog.IsShown() and self.dialog.IsModal() and self.dialog.IsActive()
+                and self.status.HasFocus()
+                and self.buttons['export'].IsEnabled()):
+            self.buttons['export'].SetFocus()
 
     def close(self, event=None):
         closed = self.session.request_close()
