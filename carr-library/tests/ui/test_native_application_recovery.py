@@ -191,5 +191,97 @@ class NativeChordOwnership(unittest.TestCase):
         self.assertEqual(events, [('down', 17), ('up', 17)])
 
 
+class NativeFolderAddressDelivery(unittest.TestCase):
+    def setUp(self):
+        self.focus = 2  # The initial Folder field is already an Edit.
+        self.values = {2: 'old-backup', 3: 'old-backup'}
+        self.visible = {2: True, 3: True}
+        self.title = 'Choose a parent folder'
+        self.events = []
+        self.typed = []
+        native = SimpleNamespace(
+            title=lambda value: 1 if value == self.title else None,
+            focus=lambda: self.focus,
+            text=lambda hwnd, class_name=False: 'Edit' if class_name else self.values[hwnd],
+            user=SimpleNamespace(IsWindowVisible=lambda hwnd: self.visible[hwnd],
+                                 IsWindowEnabled=lambda hwnd: True))
+        def down(key):
+            self.events.append(('down', key))
+            if key == ord('D'):
+                self.focus = 3
+            return True
+        simulator = SimpleNamespace(KeyDown=down,
+            KeyUp=lambda key: self.events.append(('up', key)) or True)
+        def wait(predicate, label):
+            yield predicate, label, 15
+        self.driver = probe.native_folder_address(simulator, native, hwnd=1, title=self.title,
+            destination='new-restored-parent', alt_key=18, control_key=17, enter_key=13,
+            type_text=self.typed.append, actions=[], wait=wait)
+        self.addCleanup(self.driver.close)
+
+    def advance_to(self, wanted):
+        for _ in range(30):
+            predicate, label, _ = next(self.driver)
+            if label == wanted:
+                return predicate
+            self.assertTrue(predicate(), label)
+        self.fail('The native address observer did not reach its expected boundary.')
+
+    def test_delayed_text_never_confirms_old_folder_or_uses_a_fixed_navigation_delay(self):
+        delivered = self.advance_to('exact native folder address text delivered')
+        self.assertEqual(self.typed, ['new-restored-parent'])
+        self.assertEqual(self.values[2], 'old-backup')
+        self.assertFalse(delivered())
+        self.assertNotIn(('down', 13), self.events)
+        self.values[3] = 'new-restored-parent'
+        self.assertTrue(delivered())
+        navigated = self.advance_to('native folder address navigation completed')
+        self.assertFalse(navigated())
+        self.visible[3] = False
+        self.assertTrue(navigated())
+        with self.assertRaises(StopIteration) as done:
+            next(self.driver)
+        self.assertEqual(done.exception.value['requested_path'], 'new-restored-parent')
+        self.assertTrue(done.exception.value['exact_address_observed'])
+
+    def test_another_edit_with_matching_text_does_not_count_as_delivered_address(self):
+        delivered = self.advance_to('exact native folder address text delivered')
+        self.values[2] = self.values[3] = 'new-restored-parent'
+        self.focus = 2
+        self.assertFalse(delivered())
+        self.assertNotIn(('down', 13), self.events)
+
+    def test_closed_picker_does_not_count_as_successful_address_navigation(self):
+        delivered = self.advance_to('exact native folder address text delivered')
+        self.values[3] = 'new-restored-parent'
+        self.assertTrue(delivered())
+        navigated = self.advance_to('native folder address navigation completed')
+        self.visible[3] = False
+        self.title = 'Different dialog'
+        self.assertFalse(navigated())
+
+
+class NativeSelectedFolderIdentity(unittest.TestCase):
+    def row(self, name, hwnd=10):
+        return dict(hwnd=hwnd, uia=dict(result='OBSERVED', name=name),
+                    msaa=dict(result='OBSERVED', name=name))
+
+    def test_exact_shell_folder_is_observed_independently_of_typed_edit(self):
+        rows = [self.row('Command Module', 11), self.row('Address: C:\\owned\\restored')]
+        value = probe.selected_folder_address(rows, 'c:/owned/restored')
+        self.assertEqual(len(value), 2)
+        self.assertEqual({row['hwnd'] for row in value}, {10})
+
+    def test_stale_missing_or_ambiguous_shell_address_is_refused(self):
+        for rows in ([self.row('Address: C:\\owned\\backups')],
+                     [self.row('C:\\owned\\restored')],
+                     [self.row('Address: C:\\owned\\restored'),
+                      self.row('Address: C:\\owned\\restored', 12)],
+                     [self.row('Address: C:\\owned\\restored'),
+                      self.row('Address: C:\\owned\\backups', 12)]):
+            with self.subTest(rows=rows), self.assertRaises(AssertionError):
+                probe.selected_folder_address(rows, 'C:\\owned\\restored')
+
+
 if __name__ == '__main__':
     unittest.main()
