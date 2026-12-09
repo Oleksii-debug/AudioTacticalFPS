@@ -81,13 +81,17 @@ def test_local_picker_preserves_path_and_cancellation(locale, method, key, uk, a
      "Виберіть WAV-референси одного мовця з дозволом"),
     (4, "Select the authorized mono 24 kHz PCM16 voice WAV",
      "Виберіть дозволений запис голосу WAV, моно, 24 кГц, PCM16"),
-    (-1, None, None), (5, None, None),
+    (-1, None, None), (5, None, None), (6, None, None),
 ])
 def test_voice_menu_and_first_picker(monkeypatch, locale, selection, english, ukrainian):
-    from carr_library.ui import speech_preparation
+    from carr_library.ui import omnivoice_toolkit_dialog, speech_preparation
     studio, events = harness(locale)
-    monkeypatch.setattr(speech_preparation, "choose_kx47_installation",
-                        lambda *args: Path("local-engine"))
+    installs, setups = [], []
+    def installation(*args):
+        installs.append(args)
+        return Path("local-engine")
+    monkeypatch.setattr(speech_preparation, "choose_kx47_installation", installation)
+    monkeypatch.setattr(omnivoice_toolkit_dialog, "show_toolkit_setup", setups.append)
     def mode(parent, message, title, choices):
         events.append(("mode", message, title, choices))
         return picker(events, True, selection=selection)
@@ -100,11 +104,23 @@ def test_voice_menu_and_first_picker(monkeypatch, locale, selection, english, uk
     assert events[0][1] == ("Choose a local voice operation." if locale == "en"
                             else "Виберіть локальну операцію з голосом.")
     assert events[0][2] == ("KX-47 voices" if locale == "en" else "Голоси KX-47")
-    assert len(set(events[0][3])) == 5
-    assert events[0][3][4] == (
-        "Register a multilingual OmniVoice GGUF voice from a WAV and transcript"
+    expected_choices = (
+        ["Create a profile from same-speaker PCM WAV references",
+         "Transfer a profile to recorded speech",
+         "Register an OpenVoice profile as a local speaking voice",
+         "Create and register a local speaking voice from WAV recordings",
+         "Register a multilingual OmniVoice GGUF voice from a WAV and transcript",
+         "Set up local OmniVoice from supplied files"]
         if locale == "en" else
-        "Зареєструвати багатомовний голос OmniVoice GGUF із WAV і транскрипту")
+        ["Створити профіль із референсів PCM WAV одного мовця",
+         "Перенести профіль на записане мовлення",
+         "Зареєструвати профіль OpenVoice як локальний голос синтезу",
+         "Створити й зареєструвати локальний голос синтезу із записів WAV",
+         "Зареєструвати багатомовний голос OmniVoice GGUF із WAV і транскрипту",
+         "Налаштувати локальний OmniVoice із наданих файлів"])
+    assert events[0][3] == expected_choices
+    assert len(installs) == int(0 <= selection <= 4)
+    assert setups == ([studio] if selection == 5 else [])
     files = [e for e in events if e[0] == "file"]
     if english is None:
         assert files == []
