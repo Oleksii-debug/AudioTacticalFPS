@@ -13,7 +13,7 @@ concurrency:
 jobs:
   source-inference:
     runs-on: windows-2022
-    timeout-minutes: 280
+    timeout-minutes: 360
     defaults:
       run:
         shell: pwsh
@@ -36,7 +36,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 4ed9086f93da3bd7a6a902da77a1ca6f6d442141
+          ref: 6f6cfe384c03d3799cfd934ec8c0c0abe08175af
           path: canonical
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -87,7 +87,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $project = Join-Path $env:GITHUB_WORKSPACE 'canonical/carr-library'
           $canonical = Join-Path $env:GITHUB_WORKSPACE 'canonical'
-          if ((git -C $canonical rev-parse HEAD) -cne '4ed9086f93da3bd7a6a902da77a1ca6f6d442141') { throw 'Unexpected exact receiver.' }
+          if ((git -C $canonical rev-parse HEAD) -cne '6f6cfe384c03d3799cfd934ec8c0c0abe08175af') { throw 'Unexpected exact receiver.' }
           $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/docs/acceptance/res09-focused-context-20261209/focused_probe.py'
           $deps = @'
           import importlib.metadata as m, pathlib, struct, subprocess, sys, tomllib
@@ -141,7 +141,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw 'Current receiver corpus preflight failed.' }
           } finally { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue; Pop-Location }
       - name: Choose working volume and acquire only the existing pinned translation component
-        timeout-minutes: 65
+        timeout-minutes: 160
         run: |
           $ErrorActionPreference = 'Stop'
           $drive = Get-PSDrive -PSProvider FileSystem | Where-Object {$_.Free -gt 13GB -and $_.Root -match '^[A-Za-z]:\\$'} | Sort-Object Free -Descending | Select-Object -First 1
@@ -153,6 +153,7 @@ jobs:
           New-Item -ItemType Directory -Path $evidence | Out-Null
           "RES09_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "RES09_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          @{status='IN_PROGRESS';phase='pinned acquisition';candidate='6f6cfe384c03d3799cfd934ec8c0c0abe08175af'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence 'preparation-status.json') -Encoding utf8
           $project = Join-Path $env:GITHUB_WORKSPACE 'canonical/carr-library'
           $prep = @'
           import importlib.util, json, pathlib, sys
@@ -166,7 +167,10 @@ jobs:
           print(json.dumps(result,sort_keys=True))
           '@
           $prep | python -I -B -X utf8 - $project (Join-Path $work 'runtime') | Tee-Object (Join-Path $evidence 'preparation.txt')
-          if ($LASTEXITCODE -ne 0) { throw 'Exact component preparation failed.' }
+          if ($LASTEXITCODE -ne 0) {
+            @{status='FAIL';phase='pinned acquisition';exit_code=$LASTEXITCODE;candidate='6f6cfe384c03d3799cfd934ec8c0c0abe08175af'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence 'preparation-status.json') -Encoding utf8
+            throw 'Exact component preparation failed.'
+          }
           $lock = Get-Content -LiteralPath (Join-Path $project 'packaging/hymt3-setup/source-lock.json') -Raw | ConvertFrom-Json
           $runtime = Join-Path $work 'runtime'
           $rows = @()
@@ -178,6 +182,7 @@ jobs:
             $rows += @{path=$item.destination;bytes=$length;sha256=$hash}
           }
           $rows | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $evidence 'asset-hashes-before.json') -Encoding utf8
+          @{status='PASS';phase='pinned acquisition and independent hashes';candidate='6f6cfe384c03d3799cfd934ec8c0c0abe08175af'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence 'preparation-status.json') -Encoding utf8
       - name: Actual contextual gateway and bridge under owned firewall rules
         timeout-minutes: 190
         run: |
