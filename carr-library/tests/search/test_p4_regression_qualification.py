@@ -129,6 +129,7 @@ def committed_root(tmp_path, monkeypatch):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('Synthetic committed input.\n', encoding='utf-8')
     subprocess.check_call(['git', 'init', '-q', str(tmp_path)])
+    subprocess.check_call(['git', 'config', 'core.autocrlf', 'false'], cwd=tmp_path)
     subprocess.check_call(['git', 'add', '.'], cwd=tmp_path)
     subprocess.check_call(['git', '-c', 'user.name=Qualification Test',
         '-c', 'user.email=qualification@example.invalid', '-c', 'commit.gpgsign=false',
