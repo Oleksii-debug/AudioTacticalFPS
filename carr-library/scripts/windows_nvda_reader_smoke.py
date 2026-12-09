@@ -1068,8 +1068,8 @@ def exercise_reader(private, events, nvda, native, report):
     first = 'First exact source ' + nonce
     second = 'Second exact source ' + nonce
     source = first + '. Україна.\f' + second + '. Slovenská citácia.'
-    source_name = 'Повна сторінка джерела або текстовий сегмент'
-    location_name = 'Поточна позиція джерела та стан перевірки'
+    source_name = 'Повна сторінка або фрагмент тексту джерела'
+    location_name = 'Поточне місце в джерелі та стан перевірки'
     previous_name = 'Попередня позиція джерела'
     # The native BUTTON provider exposes the visible caption with its default
     # shortcut; wx.GetName retains the separate stable command name.

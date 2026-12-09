@@ -695,9 +695,10 @@ def initial_previous_button_name():
     button = SimpleNamespace(SetName=lambda name: setattr(state, 'name', name),
                              Bind=Mock())
     factory = Mock(return_value=button)
+    from carr_library.ui.reader_labels import reader_translator
     owner = SimpleNamespace(wx=SimpleNamespace(Button=factory, EVT_BUTTON=1, ALL=2),
                             dialog=object(), buttons=[], command_buttons={},
-                            _tr=Mock(side_effect=AssertionError('Registered buttons use canonical labels.')))
+                            _text=reader_translator(SimpleNamespace(ui_language='en')))
     namespace = {}
     exec(compile(ast.Module(body=[create], type_ignores=[]), str(path), 'exec'), namespace)
     handler = Mock()
@@ -873,11 +874,8 @@ if __name__ == '__main__':
 class ReceivingReaderCaptionTests(unittest.TestCase):
     def test_exact_native_oracle_names_match_receiving_translation_table(self):
         """Keep the independent literal oracle aligned with the actual receiver."""
-        path = SCRIPT.parents[1] / 'src/carr_library/ui/reading_desk.py'
-        module = ast.parse(path.read_text(encoding='utf-8'))
-        mapping = next(ast.literal_eval(n.value) for n in module.body
-                       if isinstance(n, ast.Assign) and any(
-                           isinstance(t, ast.Name) and t.id == '_READING_UK' for t in n.targets))
+        from carr_library.ui.reader_labels import reader_translator
+        translate = reader_translator(SimpleNamespace(ui_language='uk'))
         oracle = ast.parse(SCRIPT.read_text(encoding='utf-8'))
         names = {n.targets[0].id: ast.literal_eval(n.value)
                  for n in ast.walk(oracle) if isinstance(n, ast.Assign)
@@ -885,6 +883,6 @@ class ReceivingReaderCaptionTests(unittest.TestCase):
                  and n.targets[0].id in ('source_name', 'location_name')
                  and isinstance(n.value, ast.Constant)}
         self.assertEqual(names, {
-            'source_name': mapping['Full source page or text segment'],
-            'location_name': mapping['Current source location and verification status'],
+            'source_name': translate('Full source page or text segment'),
+            'location_name': translate('Current source location and verification status'),
         })
