@@ -161,7 +161,7 @@ def test_declared_route_matches_real_typed_gateway_before_reservation(monkeypatc
     calls = []
 
     def reservation_boundary(actual_profile, actual_request, approval, operation_id,
-                             estimate, route, raw, cancelled):
+                             estimate, route, raw, cancelled, *, content_type=None):
         calls.append((actual_profile, actual_request, route, json.loads(raw)))
         return b'no execution: metadata route observed'
     ledger = SimpleNamespace(_operation_guard=lambda identity: nullcontext())
@@ -244,13 +244,13 @@ def test_manifest_modes_do_not_remove_local_only_or_exact_task_guards():
     remote = catalog.manifest_for(profile(), 'llm')
     assert remote['authorization']['allowed_modes'] == ['APPROVED_REMOTE', 'HYBRID']
     local = catalog.manifest_for(profile(local=True), 'llm')
-    assert local['authorization']['allowed_modes'] == list(catalog.MODES)
+    assert local['authorization']['allowed_modes'] == ['LOCAL_ONLY', 'HYBRID']
     plan = next(row for row in local['operations'] if row['operation'] == 'plan-json')
     assert plan['request_schema']['constraints']['allowed_modes'] == ['LOCAL_ONLY']
     assert plan['request_schema']['constraints']['budget_micros'] == 0
     for provider in providers.LOCAL_TRANSLATION_PROVIDERS:
         record = catalog.manifest_for(profile(provider, 'translation'), 'translation')
-        assert record['authorization']['allowed_modes'] == ['LOCAL_ONLY']
+        assert record['authorization']['allowed_modes'] == ['LOCAL_ONLY', 'HYBRID']
         assert record['cost']['zero_reservation_required'] is True
 
 
