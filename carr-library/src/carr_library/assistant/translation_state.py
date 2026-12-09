@@ -38,10 +38,13 @@ STRUCTURED_SCHEMA = 'carr-translation-job/3'
 LOCAL_SCHEMA = 'carr-translation-job/4'
 QWEN_LEGACY_SCHEMA = 'carr-translation-job/5'
 QWEN_SCHEMA = 'carr-translation-job/6'
-QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, QWEN_SCHEMA)
+# The canonical product independently emitted /7 for Qwen. Keep its saved
+# receipts readable without changing either branch's historical version.
+QWEN_CANONICAL_SCHEMA = 'carr-translation-job/7'
+QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, QWEN_SCHEMA, QWEN_CANONICAL_SCHEMA)
 # Separate development lines used version 6 for Qwen and Hy-MT3. Preserve
-# both historical formats through their exact provider/model binding; new
-# Hy-MT3 checkpoints use a distinct version and never rewrite old receipts.
+# both historical formats through their exact provider/model binding. /7 is
+# also shared with canonical Qwen; never reinterpret or rewrite old receipts.
 HYMT_LEGACY_SCHEMA = 'carr-translation-job/6'
 HYMT_SCHEMA = 'carr-translation-job/7'
 HYMT_SCHEMAS = (HYMT_LEGACY_SCHEMA, HYMT_SCHEMA)
@@ -224,7 +227,7 @@ def profile_splitter(provider, model=None, *, schema=None):
         from .translation_qwen import split_text as qwen_split_text, legacy_split_text
         if schema == QWEN_LEGACY_SCHEMA:
             return legacy_split_text
-        if schema not in (None, QWEN_SCHEMA):
+        if schema not in (None, QWEN_SCHEMA, QWEN_CANONICAL_SCHEMA):
             raise ValueError('The selected Qwen checkpoint version is not supported.')
         return qwen_split_text
     return None
@@ -232,8 +235,8 @@ def profile_splitter(provider, model=None, *, schema=None):
 
 def is_hymt_job(value):
     profile = value.get('profile')
-    return (value.get('schema') in (HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA)
-            or value.get('schema') == HYMT_LEGACY_SCHEMA
+    return (value.get('schema') in (*HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA)
+            or value.get('schema') in HYMT_SCHEMAS
             and type(profile) is dict
             and profile.get('provider') == LOCAL_TRANSLATION_PROVIDER
             and profile.get('model') == HYMT_MODEL)
