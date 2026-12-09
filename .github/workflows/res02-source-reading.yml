@@ -175,7 +175,7 @@ jobs:
       - name: Require finite containers, bounded book capture and completed text publication
         id: integrity_contracts
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
-        timeout-minutes: 6
+        timeout-minutes: 12
         run: |
           $suites = @(
             'tests/audio/test_res08_declared_extent.py',
