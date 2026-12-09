@@ -53,6 +53,15 @@ def _groups(query):
             category(c) in ('Cc', 'Cs') and c not in '\t\n\r' for c in query)):
         raise ValueError("invalid thematic query")
     normalized = normalize("NFC", query)
+    # The reused parser removes quoted phrases rather than replacing them
+    # with a separator. Preserve the boundaries of adjacent unquoted
+    # concepts before both the upstream parser and the colon-token adapter.
+    # Otherwise railway"industrial history"archive becomes railwayarchive.
+    # Consume paired empty quotes too; otherwise the next opening quote
+    # can be mistaken for their closing quote and a real phrase is lost.
+    normalized = re.sub(r'"([^"]*)"',
+                        lambda m: ' "' + m.group(1) + '" ' if m.group(1).strip() else ' ',
+                        normalized)
     terms = extract_query_terms(normalized)
     # The reused parser recognizes content:/filename: fields and drops every
     # other colon token. In this plain-language adapter a time (10:30), ratio
@@ -86,19 +95,47 @@ def _quote(value):
     return '"' + value.replace('"', '""') + '"'
 
 
-def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambda: False):
+def _diverse_ranked(ranked, identity, check=lambda: None):
+    """Keep rank/score inside each tier: work, new edition, repeated edition."""
+    first, deferred, second, rest = [], [], [], []
+    works, editions = set(), set()
+    for pair in ranked:
+        check()
+        work, edition = identity(pair)
+        if work in works:
+            deferred.append(pair)
+        else:
+            works.add(work)
+            editions.add(edition)
+            first.append(pair)
+    for pair in deferred:
+        check()
+        _, edition = identity(pair)
+        if edition in editions:
+            rest.append(pair)
+        else:
+            editions.add(edition)
+            second.append(pair)
+    return first + second + rest
+
+
+def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambda: False,
+           question_fallback=False):
     """Rank active, authorized source spans supplied by the caller.
 
     The caller must resolve active revisions and collection/topic memberships
     in storage before invoking this adapter. Mixed workspace input fails closed.
     Scores are scope-local; the temporary FTS5 table is discarded after use.
     Returns exact code-point spans, never transformed snippets or page labels.
+    An explicitly enabled natural-question fallback uses the same admitted
+    index only after the strict thematic query has no matches.
     Cancellation is cooperative; a blocking caller iterator or native operation
     may exceed the deadline, but a stopped search never returns partial results.
     """
     if (not _source_id(workspace) or type(limit) is not int
             or not 1 <= limit <= 100 or type(timeout) not in (int, float)
-            or not 0 < timeout <= 60 or not callable(cancelled)):
+            or not 0 < timeout <= 60 or not callable(cancelled)
+            or type(question_fallback) is not bool):
         raise ValueError("explicit workspace and bounded search budget required")
     deadline = monotonic() + timeout
     latched = False
@@ -180,20 +217,44 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
         check()
         # Native SQLite BM25: lower is better. All concepts must occur in the
         # same contiguous span, with OR only for controlled spelling variants.
-        ranked = db.execute("SELECT rowid,bm25(scoped) FROM scoped WHERE scoped MATCH ? ORDER BY 2,rowid", (match,)).fetchall()
+        rank_sql = "SELECT rowid,bm25(scoped) FROM scoped WHERE scoped MATCH ? ORDER BY 2,rowid"
+        ranked = db.execute(rank_sql, (match,)).fetchall()
         check()
-        ranked.sort(key=lambda r: (r[1], refs[r[0]-1].edition_id, refs[r[0]-1].revision_id, refs[r[0]-1].passage_id))
-        hits, deferred, works = [], [], set()
-        for rowid, rank in ranked:
-            check()
-            p = refs[rowid-1]
-            if p.work_id in works:
-                deferred.append((rowid, rank))
-            else:
-                works.add(p.work_id)
-                hits.append((rowid, rank))
+        reason = "lexical BM25 with controlled variants; not semantic verification"
+        partial_match = False
+        if not ranked and question_fallback:
+            from .question_terms import QUESTION_FALLBACK_REASON, question_match
+            alternative = question_match(query, _groups, _quote)
+            if alternative is not None:
+                groups, match = alternative
+                check()
+                ranked = db.execute(rank_sql, (match,)).fetchall()
+                check()
+                reason = QUESTION_FALLBACK_REASON
+                partial_match = True
+        # For partial discovery, BM25 alone can prefer a short passage that
+        # repeats mandatory identifiers but omits the remaining concepts.
+        # Count matched concept groups (not alias spellings) on the same
+        # authorized index; preserve native BM25 as the within-coverage tie-break.
+        coverage = {}
+        if partial_match and len(ranked) > 1:
+            coverage = dict.fromkeys((rowid for rowid, _ in ranked), 0)
+            for group in groups:
+                check()
+                expression = "(" + " OR ".join(map(_quote, group)) + ")"
+                for (rowid,) in db.execute("SELECT rowid FROM scoped WHERE scoped MATCH ?", (expression,)):
+                    check()
+                    if rowid in coverage:
+                        coverage[rowid] += 1
+        ranked.sort(key=lambda r: (-coverage.get(r[0], 0), r[1], refs[r[0]-1].edition_id,
+                                   refs[r[0]-1].revision_id, refs[r[0]-1].passage_id))
+        def identity(pair):
+            p = refs[pair[0]-1]
+            return p.work_id, p.edition_id
+
+        ranked = _diverse_ranked(ranked, identity, check)
         result = []
-        for rowid, rank in (hits + deferred)[:limit]:
+        for rowid, rank in ranked[:limit]:
             check()
             p = refs[rowid-1]
             matched = tuple(v for g in groups for v in g if db.execute(
@@ -203,7 +264,9 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
                 "physical_index": p.physical_index, "start": p.start, "end": p.end,
                 "page_sha256": p.page_sha256, "raw_quote": p.raw_page[p.start:p.end],
                 "score": -rank, "matched_terms": matched,
-                "reason": "lexical BM25 with controlled variants; not semantic verification"})
+                "reason": reason})
+            if partial_match:
+                result[-1]["question_fallback"] = True
             if p.physical_index is None:
                 result[-1].update(locator_kind="logical_segment", segment_index=p.segment_index)
         check()
@@ -329,7 +392,8 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
     source = passages()
     primary = None
     try:
-        hits = search(workspace, source, query, limit=limit, timeout=timeout, cancelled=stopped)
+        hits = search(workspace, source, query, limit=limit, timeout=timeout, cancelled=stopped,
+                      question_fallback=True)
     except BaseException as exc:
         primary = exc
         # Do not call the cancellation callback again after a source failure.
@@ -522,25 +586,7 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
     ranked.sort(key=lambda pair: (-pair[1], pair[0]))
     if work_ids is None:
         return ranked[:limit]
-    first, deferred, second, rest = [], [], [], []
-    works, editions = set(), set()
-    for pair in ranked:
-        key = pair[0]
-        work = work_ids[key]
-        if work in works:
-            deferred.append(pair)
-        else:
-            works.add(work)
-            editions.add(key[1])
-            first.append(pair)
-    for pair in deferred:
-        edition = pair[0][1]
-        if edition in editions:
-            rest.append(pair)
-        else:
-            editions.add(edition)
-            second.append(pair)
-    return (first + second + rest)[:limit]
+    return _diverse_ranked(ranked, lambda pair: (work_ids[pair[0]], pair[0][1]))[:limit]
 
 
 def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,

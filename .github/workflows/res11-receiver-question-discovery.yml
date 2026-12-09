@@ -1,0 +1,107 @@
+name: RES-11 receiver question discovery source
+on:
+  push:
+    branches: ['resonance/res11-receiver-question-discovery-20261209']
+    paths: ['carr-library/**', '.github/workflows/res11-receiver-question-discovery.yml']
+permissions:
+  contents: read
+concurrency:
+  group: res11-question-discovery-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record exact source and install only declared test dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res11-question-discovery-results
+          git rev-parse HEAD | tee res11-question-discovery-results/tested-commit.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD:carr-library/src | tee res11-question-discovery-results/source-tree.txt
+          python - <<'PY'
+          import importlib.metadata as metadata
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          deps = project['dependencies'] + project['optional-dependencies']['test']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *deps])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              '--only-binary=:all:', '--no-deps', '--require-hashes',
+              '-r', 'packaging/trusted-client.lock'])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application must remain uninstalled.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res11-question-discovery-results/dependencies.json
+      - name: Strict multilingual thematic discovery, exact evidence, and native UI contracts
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/search/test_unicode_scientific_labels.py \
+            tests/search/test_label_compounds.py \
+            tests/search/test_union_numeric_boundary.py \
+            tests/search/test_numeric_prefix_ambiguity.py \
+            tests/search/test_semantic_numeric.py \
+            tests/search/test_res11_excerpt_control_signals.py \
+            tests/search/test_thematic_hybrid_fusion.py \
+            tests/e2e/test_advanced_research_search.py \
+            tests/ui/test_federated_labels.py \
+            tests/search/test_thematic_budget.py \
+            tests/search/test_res11_thematic_control_signals.py \
+            tests/search/test_res11_thematic_source_cleanup.py \
+            tests/search/test_res11_thematic_source_admission.py \
+            tests/search/test_thematic_active_locator.py \
+            tests/search/test_thematic_catalog_handoff.py \
+            tests/search/test_res11_active_thematic_preflight.py \
+            tests/search/test_source_pagination.py \
+            tests/search/test_res11_paged_source_admission.py \
+            tests/search/test_thematic_hybrid_handoff.py \
+            tests/search/test_federated_pagination.py \
+            tests/ui/test_search_panel_accessibility.py \
+            tests/test_thematic_quote_boundaries.py \
+            tests/search/test_thematic_work_diversity.py \
+            tests/search/test_res11_thematic_admission.py \
+            tests/search/test_res11_thematic_gold_controls.py \
+            tests/ui/test_res11_exact_edition_search.py \
+            2>&1 | tee res11-question-discovery-results/strict-source.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-question-discovery-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/res11-question-discovery-results/
+          if-no-files-found: error
+          retention-days: 7
