@@ -585,7 +585,8 @@ class PreparedFixture(unittest.TestCase):
             self.assertEqual(protocol.CONTEXT_ROUTE, '/translate-context')
             self.assertEqual(executable, self.output / 'native/cpu/llama-server.exe')
             self.assertEqual(model, self.output / 'models/model.gguf')
-            self.assertEqual(kwargs['identity']['wire_revision'], 'explicit-context/1')
+            self.assertEqual(kwargs['identity']['wire_revision'], 'explicit-context/1+terminology/1')
+            self.assertEqual(protocol.TERMINOLOGY_ROUTE, '/translate-terminology-v1')
             self.assertEqual(kwargs['identity']['context_bridge_sha256'],
                              subject.CONTEXT_SUPPORT['resonance_hymt3_bridge.py']['sha256'])
             self.assertEqual(kwargs['identity']['context_protocol_sha256'],
