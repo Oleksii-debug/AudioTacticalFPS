@@ -27,10 +27,12 @@ def callbacks(frame, service, *, current_job=None):
 def harness(frame, service, current_job):
     alive, busy = True, False
     source_codes, target_codes, structured_source = [], [], None
+    # Lifecycle/read-only history checks carry no provider execution authority.
+    policy_admission_failed, preference_store, preference_project = False, None, 'library'
     scoped_library = frame.library
     cancel = Event()
     report, controls = Mock(), Mock()
-    controller = SimpleNamespace(reviewed=('old preview',))
+    controller = SimpleNamespace(reviewed=('old preview',), task_policy=None)
     chooser = Mock()
     chooser.ShowModal.return_value = 1
     chooser.GetSelection.return_value = 0
