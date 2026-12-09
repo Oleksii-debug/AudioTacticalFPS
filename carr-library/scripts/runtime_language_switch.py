@@ -54,8 +54,46 @@ def silence_result(frames):
             "language_probability": 0.0, "inference_completed": False, "decoder_calls": 0}
 
 
+def _probe_value(language, probability):
+    if (type(language) is not str or not language or type(probability) not in (int, float)
+            or not math.isfinite(probability) or not 0 <= probability <= 1):
+        raise ValueError("Invalid language-detection metadata.")
+
+
+def probe_spans(decoded, bounded, detect_language):
+    """Use only the language head, stopping at the first uncertain span."""
+    probes = []
+    for span in bounded:
+        language, probability, _distribution = detect_language(
+            audio=decoded[span["start"]:span["end"]], vad_filter=False,
+            language_detection_segments=1)
+        _probe_value(language, probability)
+        probes.append({**span, "language": language, "probability": probability})
+        if probability < MIN_CONFIDENCE:
+            break
+    return probes
+
+
+def probe_allows_split(probes, bounded):
+    """Validate the exact prefix and stopping rule independently of the model."""
+    if type(probes) is not list or len(probes) > len(bounded):
+        raise ValueError("Invalid language-probe inventory.")
+    for i, probe in enumerate(probes):
+        if (type(probe) is not dict or set(probe) != {"start", "end", "language", "probability"}
+                or {k: probe[k] for k in ("start", "end")} != bounded[i]):
+            raise ValueError("Invalid language-probe span.")
+        _probe_value(probe["language"], probe["probability"])
+        if probe["probability"] < MIN_CONFIDENCE:
+            if i != len(probes) - 1:
+                raise ValueError("Detection continued after uncertainty.")
+            return False
+    if len(probes) != len(bounded):
+        raise ValueError("Incomplete confident language-probe inventory.")
+    return len({p["language"] for p in probes}) > 1
+
+
 def run_route(pcm, *, frames, selected, decode_audio, detect_spans, transcribe,
-              decode_unsplit, helper, beam_size):
+              decode_unsplit, helper, beam_size, detect_language=None):
     """Select a path while decoding, rather than choosing an offline scored result.
 
     Manual selection gets one original call; automatic split is attempted only
@@ -68,7 +106,7 @@ def run_route(pcm, *, frames, selected, decode_audio, detect_spans, transcribe,
         raise ValueError("Invalid selected language.")
     zero = digital_silence(raw, frames)
     receipt = {"decision": "baseline", "raw_vad_spans": [], "attempted_spans": [],
-               "total_decoder_calls": 0}
+               "total_decoder_calls": 0, "language_probes": [], "language_probe_calls": 0}
     if selected == "auto":
         if zero:
             return {**receipt, "decision": "digital-silence", "result": silence_result(frames)}
@@ -78,12 +116,21 @@ def run_route(pcm, *, frames, selected, decode_audio, detect_spans, transcribe,
         spans = detect_spans(decoded)
         receipt["raw_vad_spans"] = spans
         bounded = helper.extend_span_tails(spans, frames)
-        if eligible_spans(bounded):
+        eligible = eligible_spans(bounded)
+        if eligible and detect_language is not None:
+            probes = probe_spans(decoded, bounded, detect_language)
+            receipt["language_probes"] = probes
+            receipt["language_probe_calls"] = len(probes)
+            eligible = probe_allows_split(probes, bounded)
+        if eligible:
             attempted = helper.decode_spans(decoded, bounded, transcribe, beam_size=beam_size)
             summary = helper.summarize_spans(attempted, frames)
             receipt["attempted_spans"] = attempted
             receipt["total_decoder_calls"] = len(attempted)
-            if accept_switch(attempted, summary, frames):
+            if (accept_switch(attempted, summary, frames)
+                    and (detect_language is None or
+                         [p["language"] for p in receipt["language_probes"]] ==
+                         [s["language"] for s in attempted])):
                 return {**receipt, "decision": "split", "result": summary}
     baseline = decode_unsplit(transcribe, io.BytesIO(raw), frames=frames,
                               selected=selected, vad_filter=False, multilingual=False)
@@ -91,35 +138,47 @@ def run_route(pcm, *, frames, selected, decode_audio, detect_spans, transcribe,
             "result": baseline}
 
 
-def verify_route(route, *, pcm, frames, selected, helper):
+def verify_route(route, *, pcm, frames, selected, helper, preflight=False):
     """Reconstruct selection and call accounting from the actual runtime receipt.
 
     The caller independently validates full-file decoder observations using
     the existing unsplit observation contract; no acoustic score is used here.
     """
     if type(route) is not dict or set(route) != {
-            "decision", "raw_vad_spans", "attempted_spans", "total_decoder_calls", "result"}:
+            "decision", "raw_vad_spans", "attempted_spans", "total_decoder_calls", "result",
+            "language_probes", "language_probe_calls"}:
         raise ValueError("Invalid runtime route receipt.")
     raw, attempted = route["raw_vad_spans"], route["attempted_spans"]
     if type(raw) is not list or type(attempted) is not list:
         raise ValueError("Invalid runtime span receipt.")
+    probes = route["language_probes"]
+    if (type(probes) is not list or type(route["language_probe_calls"]) is not int
+            or route["language_probe_calls"] != len(probes)):
+        raise ValueError("Invalid language-probe call accounting.")
     result = route["result"]
     zero = digital_silence(pcm.getvalue(), frames)
     decision, calls = "baseline", 1
     if selected != "auto":
-        if raw or attempted:
+        if raw or attempted or probes:
             raise ValueError("Manual language must not run VAD switching.")
     elif zero:
-        if raw or attempted or result != silence_result(frames):
+        if raw or attempted or probes or result != silence_result(frames):
             raise ValueError("Digital silence must not fabricate inference.")
         decision, calls = "digital-silence", 0
     else:
         bounded = helper.extend_span_tails(raw, frames)
-        if eligible_spans(bounded):
+        eligible = eligible_spans(bounded)
+        if eligible and preflight:
+            eligible = probe_allows_split(probes, bounded)
+        elif probes:
+            raise ValueError("Unexpected language-probe inventory.")
+        if eligible:
             if bounded != [{"start": s["start"], "end": s["end"]} for s in attempted]:
                 raise ValueError("Runtime did not decode the bounded spans.")
             summary = helper.summarize_spans(attempted, frames)
-            if accept_switch(attempted, summary, frames):
+            if (accept_switch(attempted, summary, frames)
+                    and (not preflight or [p["language"] for p in probes] ==
+                         [s["language"] for s in attempted])):
                 if result != summary:
                     raise ValueError("Selected split differs from its receipt.")
                 decision, calls = "split", len(attempted)

@@ -26,6 +26,8 @@ class Peer:
         self.spans = spans if spans is not None else [
             {"start": 0, "end": 2 * RATE}, {"start": 2 * RATE, "end": FRAMES}]
         self.calls = []
+        self.probe_calls = []
+        self.probe_results = iter([])
         self.vad_calls = 0
         self.overrun = overrun
         self.malformed = malformed
@@ -38,6 +40,12 @@ class Peer:
     def vad(self, decoded):
         self.vad_calls += 1
         return self.spans
+
+    def detect_language(self, *, audio, vad_filter, language_detection_segments):
+        assert not vad_filter and language_detection_segments == 1
+        self.probe_calls.append(len(audio))
+        language, probability = next(self.probe_results)
+        return language, probability, [(language, probability)]
 
     def transcribe(self, audio, **kwargs):
         full = isinstance(audio, io.BytesIO)
@@ -56,14 +64,17 @@ class Peer:
         return iter([SimpleNamespace(start=0., end=end, text="word")]), info
 
 
-def execute(peer, selected="auto", source=None):
+def execute(peer, selected="auto", source=None, preflight=False):
     if source is None:
         source = pcm()
     helper = stress.split_helper()
     result = run_route(source, frames=FRAMES, selected=selected, decode_audio=peer.decode,
                        detect_spans=peer.vad, transcribe=peer.transcribe,
-                       decode_unsplit=stress.decode_unsplit, helper=helper, beam_size=stress.BEAM)
-    assert verify_route(result, pcm=source, frames=FRAMES, selected=selected, helper=helper) == result["decision"]
+                       decode_unsplit=stress.decode_unsplit, helper=helper, beam_size=stress.BEAM,
+                       detect_language=peer.detect_language if preflight else None)
+    assert verify_route(result, pcm=source, frames=FRAMES, selected=selected, helper=helper,
+                        preflight=preflight) == result["decision"]
+    assert result["language_probe_calls"] == len(peer.probe_calls)
     assert result["total_decoder_calls"] == len(peer.calls)
     return result
 
@@ -129,3 +140,73 @@ def test_nonzero_cannot_claim_digital_silence():
     route = execute(Peer(), source=pcm(0))
     with pytest.raises(ValueError):
         verify_route(route, pcm=pcm(1), frames=FRAMES, selected="auto", helper=stress.split_helper())
+
+
+@pytest.mark.parametrize("predictions,expected_calls", [
+    ([("uk", .95), ("uk", .99)], 2),
+    ([("uk", .79)], 1),
+    ([("uk", .95), ("en", .79)], 2),
+])
+def test_preflight_avoids_wasted_decoding(predictions, expected_calls):
+    p = Peer()
+    p.probe_results = iter(predictions)
+    route = execute(p, preflight=True)
+    assert route["decision"] == "baseline"
+    assert len(p.probe_calls) == expected_calls
+    assert [full for full, _ in p.calls] == [True]
+
+
+def test_preflight_preserves_confident_mixed_path():
+    p = Peer()
+    p.probe_results = iter([("uk", .95), ("en", .95)])
+    assert execute(p, preflight=True)["decision"] == "split"
+    assert len(p.probe_calls) == 2
+    assert [full for full, _ in p.calls] == [False, False]
+
+
+def test_preflight_disagreement_falls_back():
+    p = Peer(languages=("en", "uk"))
+    p.probe_results = iter([("uk", .95), ("en", .95)])
+    assert execute(p, preflight=True)["decision"] == "baseline"
+    assert [full for full, _ in p.calls] == [False, False, True]
+
+
+@pytest.mark.parametrize("selected,value", [("uk", 1), ("en", 1), ("auto", 0)])
+def test_preflight_bypassed_for_manual_or_exact_zero(selected, value):
+    p = Peer()
+    execute(p, selected, pcm(value), preflight=True)
+    assert not p.probe_calls
+
+
+def test_preflight_bypassed_for_single_span():
+    p = Peer(spans=[{"start": 0, "end": FRAMES}])
+    execute(p, preflight=True)
+    assert not p.probe_calls
+
+
+@pytest.mark.parametrize("bad", [("uk", float("nan")), ("", .9), ("uk", 1.1)])
+def test_preflight_rejects_malformed_detector_output(bad):
+    p = Peer()
+    p.probe_results = iter([bad])
+    with pytest.raises(ValueError):
+        execute(p, preflight=True)
+    assert not p.calls
+
+
+@pytest.mark.parametrize("tamper", ["remove", "count", "bounds", "uncertain"])
+def test_verify_rejects_tampered_preflight_receipt(tamper):
+    p = Peer()
+    p.probe_results = iter([("uk", .95), ("en", .95)])
+    route = execute(p, preflight=True)
+    if tamper == "remove":
+        route["language_probes"].pop()
+        route["language_probe_calls"] -= 1
+    elif tamper == "count":
+        route["language_probe_calls"] += 1
+    elif tamper == "bounds":
+        route["language_probes"][0]["end"] -= 1
+    else:
+        route["language_probes"][0]["probability"] = .1
+    with pytest.raises(ValueError):
+        verify_route(route, pcm=pcm(), frames=FRAMES, selected="auto",
+                     helper=stress.split_helper(), preflight=True)
