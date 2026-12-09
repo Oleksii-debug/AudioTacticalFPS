@@ -29,23 +29,31 @@
     {
       "id": "D15-B",
       "status": "IN_PROGRESS",
-      "candidate_sha": "9f3c60a0a4918a5d81f3aff372045273bc81190f",
+      "candidate_sha": "fca41639dc24ee106139464d906f62d7f278c555",
       "evidence_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3501",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48195306559",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48195306475",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48175165940"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48175165940",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48195306559/job/147933410568",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48195306559/job/147933411069",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/942f0323592e7845cc24f3bcefd9d7e05415dcbf",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48203531935",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48203532104",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47770547256",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3411#issuecomment-7529960207",
+        "https://github.com/Oleksii-debug/kx-47/actions/runs/47047289565/job/144050114846"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3480",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48175165940"
       ],
-      "verified_scope": "Existing complete typed graph direct/protected synthetic proof and separate actual OCR/ASR supervisor process-death proofs preserved. #3501 adds focused four-case graph test: genuine child death at restore root/database publication, incomplete-root rejection and independent restore, actual bilingual OCR, actual FFmpeg MP3/stems using synthetic voice, detached original root, exact receipts/hashes and no synthesis on replay. Candidate committed/read back; new tests not yet passed. No neural ASR/translation/voice inference or physical/NVDA claim.",
+      "verified_scope": "Existing complete typed graph direct/protected synthetic proof and separate actual OCR/ASR supervisor process-death proofs preserved. #3501 adds focused four-case graph test: genuine child death at restore root/database publication, incomplete-root rejection and independent restore, actual bilingual OCR, actual FFmpeg MP3/stems using synthetic voice, detached original root, exact receipts/hashes and no synthesis on replay. Candidate committed/read back; new tests not yet passed. No neural ASR/translation/voice inference or physical/NVDA claim.\nExact 9f3c60a run 48195306559: Linux 4 PASS; Windows 4 FAIL at source root rename (WinError 5), after actual OCR, FFmpeg and crash/restore assertions. Adjacent run 48195306475 both OS 20 suites PASS each, including full typed graph (4), converted ASR recovery (54), protected graph (37). Shared test helper used SQLite context managers without explicit close (transaction context does not close connection); commit 942f032 explicitly closes all three readers, fca4163 adds helper to workflow path filter. Root rename and all hash/replay assertions retained. Both commits read back. No proof yet that this resolves Windows handle failure. Handoff 683d3275 differs from PR base only by four RES-01 OpenVoice docs/scripts/test paths; no D15-B production changes. Separate historical real inference evidence: D01-B run 47770547256 has cancel/resume/edit/exact replay 0; D09 #3411 has actual Hy-MT3 CLI chunk pause/reopen and export but unresolved language quality; D07 private 47047289565 has actual ASR offline cancel/resume with source/runtime detached, material current service/state/bridge/recovery changes. These are complementary, not a current full-model graph proof.",
       "pending_pr": 3501,
-      "pending_run": 48195306559,
-      "blocker": null,
-      "next_action": "Read focused Windows/Linux run 48195306559 and adjacent 48195306475; fix any real failure, integrate exact tested paths after checking impact of intervening production changes. Reconcile retained actual ASR/translation/voice execution evidence separately, not synthetic model quality. Do not rerun complete Plan 7 without material scope change.",
-      "updated_utc": "2026-12-09T00:22:30Z"
+      "pending_run": 48203531935,
+      "blocker": "Windows old-source detach failed on initial run; candidate closes test-owned SQLite readers, correction unverified. Separate real model recovery evidence needs exact dependency compatibility; no live ASR/translation/cloning claims for combined graph.",
+      "next_action": "Read 48203531935 Windows/Linux and 48203532104 adjacent storage; if Windows still locks original root identify remaining handles or isolate setup in terminated child; do not remove detach/receipt checks. Integrate exact passing test scope then reconcile actual model recovery using historical receipts and current changed dependencies; no full Plan 7 rerun.",
+      "updated_utc": "2026-12-09T01:15:47Z"
     },
     {
       "id": "D15-C",
