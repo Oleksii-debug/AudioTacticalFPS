@@ -1,0 +1,394 @@
+{
+  "schema": "res11-plan6-scoped-source-composition-review/1",
+  "reviewed_at_utc": "2026-12-09T15:55:19.881334+00:00",
+  "verdict": "SCOPED_SOURCE_COMPOSITION_ACCEPT",
+  "scope": "Semantic admission and explicit ranking composition only. No new execution or quality promotion.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "pull_request": 3702,
+  "candidate": {
+    "sha": "fbdc1acd77f3a06b0eebe250e11ef81342609e3a",
+    "tree": "241c84f455c22e3206532112f0d3f3831247ce22",
+    "parents": [
+      "4288b97a851dbbeda5561aca6b835fab93eaac55",
+      "3587645895424e9fcd2188468f3eae6855b8f481",
+      "215ce2472ab832bf9443faa9c63ebde521c9c23d"
+    ],
+    "latest_read_pr_head_unchanged": true,
+    "latest_read_pr_open": true,
+    "receiver_sha": "c0b67b543ca7bb201b747458dbd9834965245bea"
+  },
+  "accepted_semantic_donor": {
+    "sha": "3587645895424e9fcd2188468f3eae6855b8f481",
+    "actual_run": 48333477782,
+    "actual_job": 148408012272,
+    "independent_review": "../coverage-358-first/independent-review.json",
+    "independent_review_sha256": "0b24f1d79c8d379c6d46db498de494fcfb69dc9deb21b56d3f3702afa619c83c",
+    "limits": "Accepted development calibration and original five prerequisite only; this does not establish untouched performance for the composed source."
+  },
+  "core_files": [
+    {
+      "role": "candidate",
+      "sha": "fbdc1acd77f3a06b0eebe250e11ef81342609e3a",
+      "path": "carr-library/src/carr_library/semantic.py",
+      "sha256": "a891886d3a1e09114c2e69d022cf9cc5ac8af0f627bf5a6e3130b70238e4ba8d",
+      "bytes": 27517
+    },
+    {
+      "role": "candidate",
+      "sha": "fbdc1acd77f3a06b0eebe250e11ef81342609e3a",
+      "path": "carr-library/scripts/evaluate_retrieval.py",
+      "sha256": "24729ed899444c2d22dd682856c3cdf582084ad892944254f7a6e214d9234d28",
+      "bytes": 31561
+    },
+    {
+      "role": "candidate",
+      "sha": "fbdc1acd77f3a06b0eebe250e11ef81342609e3a",
+      "path": "carr-library/scripts/verify_retrieval_receipt.py",
+      "sha256": "1b447b1bfd3853d6598656c1d05ad46653979b53b923b76aced9d885a7f5361f",
+      "bytes": 14349
+    },
+    {
+      "role": "candidate",
+      "sha": "fbdc1acd77f3a06b0eebe250e11ef81342609e3a",
+      "path": ".github/workflows/res11-receiver-minilm-evidence.yml",
+      "sha256": "144a7ce35ccddeec245090a86c38bea62bd12e4e7ac67d7b1c76631eb7599aab",
+      "bytes": 31799
+    },
+    {
+      "role": "candidate",
+      "sha": "fbdc1acd77f3a06b0eebe250e11ef81342609e3a",
+      "path": "carr-library/scripts/retrieval_quality_contract.py",
+      "sha256": "f693c4dffdbc80643c48587f3af0c6f6342fcb43dd2dc8a3c75382f09e42caac",
+      "bytes": 8616
+    }
+  ],
+  "ast_comparison": [
+    {
+      "path": "carr-library/src/carr_library/semantic.py",
+      "candidate_symbols": [
+        "OfflineSemanticRanker",
+        "_unit",
+        "_verified_model_bundle",
+        "cosine_scores",
+        "search_snapshot",
+        "validate_query_similarity",
+        "verify_model_bundle"
+      ],
+      "equal_donor_symbols": [
+        "OfflineSemanticRanker",
+        "_unit",
+        "_verified_model_bundle",
+        "cosine_scores",
+        "validate_query_similarity",
+        "verify_model_bundle"
+      ],
+      "changed_donor_symbols": [
+        "search_snapshot"
+      ],
+      "equal_receiver_symbols": [
+        "_unit",
+        "_verified_model_bundle",
+        "search_snapshot",
+        "verify_model_bundle"
+      ]
+    },
+    {
+      "path": "carr-library/scripts/evaluate_retrieval.py",
+      "candidate_symbols": [
+        "_validate_k",
+        "aggregate",
+        "evaluate",
+        "load_gold",
+        "load_selections",
+        "main",
+        "score",
+        "source_summary",
+        "unique_object",
+        "valid_text",
+        "verify_hit_sources"
+      ],
+      "equal_donor_symbols": [
+        "_validate_k",
+        "aggregate",
+        "load_gold",
+        "load_selections",
+        "score",
+        "source_summary",
+        "unique_object",
+        "valid_text",
+        "verify_hit_sources"
+      ],
+      "changed_donor_symbols": [
+        "evaluate",
+        "main"
+      ],
+      "equal_receiver_symbols": [
+        "_validate_k",
+        "aggregate",
+        "load_gold",
+        "score",
+        "source_summary",
+        "unique_object",
+        "valid_text",
+        "verify_hit_sources"
+      ]
+    },
+    {
+      "path": "carr-library/scripts/verify_retrieval_receipt.py",
+      "candidate_symbols": [
+        "compare_axes",
+        "finite",
+        "main",
+        "require",
+        "same",
+        "same_execution_identity",
+        "same_metric",
+        "same_metrics",
+        "verify",
+        "verify_coverage_profile"
+      ],
+      "equal_donor_symbols": [
+        "finite",
+        "require",
+        "same",
+        "same_execution_identity",
+        "same_metric",
+        "same_metrics",
+        "verify_coverage_profile"
+      ],
+      "changed_donor_symbols": [
+        "compare_axes",
+        "main",
+        "verify"
+      ],
+      "equal_receiver_symbols": [
+        "finite",
+        "require",
+        "same",
+        "same_execution_identity",
+        "same_metric",
+        "same_metrics"
+      ]
+    }
+  ],
+  "dependency_and_application_comparison": {
+    "dependencies": [
+      {
+        "path": "carr-library/src/carr_library/search/semantic_coverage.py",
+        "candidate": "5cbdde97ada0fadd5c0c64fa7c5cac9a07283529",
+        "donor": "5cbdde97ada0fadd5c0c64fa7c5cac9a07283529",
+        "receiver": null,
+        "equals_donor": true,
+        "equals_receiver": false
+      },
+      {
+        "path": "carr-library/src/carr_library/search/question_terms.py",
+        "candidate": "ce1d9fdb60f15faf745807782d129d0d18941e9b",
+        "donor": "ce1d9fdb60f15faf745807782d129d0d18941e9b",
+        "receiver": "ce1d9fdb60f15faf745807782d129d0d18941e9b",
+        "equals_donor": true,
+        "equals_receiver": true
+      },
+      {
+        "path": "carr-library/src/carr_library/semantic_cache.py",
+        "candidate": "a10a632631c0066bbc44950a78318b1be97cb06f",
+        "donor": "a10a632631c0066bbc44950a78318b1be97cb06f",
+        "receiver": "a10a632631c0066bbc44950a78318b1be97cb06f",
+        "equals_donor": true,
+        "equals_receiver": true
+      },
+      {
+        "path": "carr-library/src/carr_library/search/semantic_windows.py",
+        "candidate": "0bd656bc6a16cffb1568d0607d51896593ae0d91",
+        "donor": "080c8c0f9c3d4c44884be8bd7047d1f7a18d7d4c",
+        "receiver": "0bd656bc6a16cffb1568d0607d51896593ae0d91",
+        "equals_donor": false,
+        "equals_receiver": true
+      },
+      {
+        "path": "carr-library/src/carr_library/search/thematic.py",
+        "candidate": "49ea522ad94b878875e525577acb4b09a2a4da38",
+        "donor": "64d27f3c3ddf9fff08eae87c8226adcbba489d3b",
+        "receiver": "49ea522ad94b878875e525577acb4b09a2a4da38",
+        "equals_donor": false,
+        "equals_receiver": true
+      },
+      {
+        "path": "carr-library/src/carr_library/search/ranking.py",
+        "candidate": "4e7bef46cdaf4939b6e8c281adacacb2059ad91b",
+        "donor": null,
+        "receiver": "4e7bef46cdaf4939b6e8c281adacacb2059ad91b",
+        "equals_donor": false,
+        "equals_receiver": true
+      },
+      {
+        "path": "carr-library/src/carr_library/search/federated_pages.py",
+        "candidate": "319a1d475e4d0ebc7bb6a473487216908bbcc551",
+        "donor": "2d5927085daf746d3ca3e038988adc9a8a2292f6",
+        "receiver": "319a1d475e4d0ebc7bb6a473487216908bbcc551",
+        "equals_donor": false,
+        "equals_receiver": true
+      },
+      {
+        "path": "carr-library/scripts/qualify_legacy_retrieval.py",
+        "candidate": "c950fe081e25b32402f3dbd7125e12e1bfd85f03",
+        "donor": "c950fe081e25b32402f3dbd7125e12e1bfd85f03",
+        "receiver": null,
+        "equals_donor": true,
+        "equals_receiver": false
+      },
+      {
+        "path": "carr-library/tests/search/fixtures/res11_qualified_3606_reference.json",
+        "candidate": "86cdbc4405908be70080d37b787f5d5457e4b129",
+        "donor": "86cdbc4405908be70080d37b787f5d5457e4b129",
+        "receiver": null,
+        "equals_donor": true,
+        "equals_receiver": false
+      },
+      {
+        "path": "carr-library/packaging/windows-semantic-cp311.lock",
+        "candidate": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+        "donor": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+        "receiver": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+        "equals_donor": true,
+        "equals_receiver": true
+      },
+      {
+        "path": "carr-library/docs/acceptance/evidence/res11-query-floor-refinement-20261209/protocol.json",
+        "candidate": "60ed3d8e141c526db54d52430737b840ac5fbcea",
+        "donor": "60ed3d8e141c526db54d52430737b840ac5fbcea",
+        "receiver": null,
+        "equals_donor": true,
+        "equals_receiver": false
+      },
+      {
+        "path": "carr-library/docs/acceptance/evidence/res11-query-floor-refinement-20261209/calibration.json",
+        "candidate": "92adb286e5a8f5f1776af19e6cc4b54f8a73f0eb",
+        "donor": "92adb286e5a8f5f1776af19e6cc4b54f8a73f0eb",
+        "receiver": null,
+        "equals_donor": true,
+        "equals_receiver": false
+      }
+    ],
+    "application_methods": [
+      {
+        "name": "read",
+        "same_receiver": true,
+        "same_donor": true
+      },
+      {
+        "name": "search",
+        "same_receiver": true,
+        "same_donor": false
+      },
+      {
+        "name": "search_page",
+        "same_receiver": true,
+        "same_donor": false
+      },
+      {
+        "name": "search_notebook",
+        "same_receiver": true,
+        "same_donor": true
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "S1",
+      "result": "PRESERVED",
+      "path": "carr-library/src/carr_library/semantic.py",
+      "symbols": [
+        "OfflineSemanticRanker",
+        "search_snapshot"
+      ],
+      "fact": "Entire OfflineSemanticRanker AST equals accepted358. The only semantic.py donor delta validates ranking (default diverse) and passes it unchanged to both search_active fallback and search_windowed. search_snapshot AST equals current receiver.",
+      "preserved": [
+        "minimum_query_similarity 0.435",
+        "minimum_concept_coverage 0.30",
+        "minimum_similarity 0.25",
+        "same-window coverage/phrase semantics",
+        "tokenization and model binding",
+        "cache validation and identity",
+        "authorized snapshot and source allowlist",
+        "deadline, Stop/cancel and resource bounds"
+      ]
+    },
+    {
+      "id": "S2",
+      "result": "PRESERVED",
+      "path": "carr-library/scripts/evaluate_retrieval.py",
+      "symbols": [
+        "evaluate",
+        "load_selections",
+        "score",
+        "aggregate",
+        "verify_hit_sources"
+      ],
+      "fact": "Production LibraryApp.search receives ranking and independent explicit edition selection. Ranking is recorded and ranking module hashes join existing coverage/question_terms identity. All load, selection, scoring, aggregation and source-check functions are AST-identical to358.",
+      "selected_edition": "Sidecar fixture binding and ordered selections determine edition_id. Gold relevance does not supply the selected edition. Wrong-scope source output remains independently rejected."
+    },
+    {
+      "id": "S3",
+      "result": "PRESERVED",
+      "path": "carr-library/scripts/verify_retrieval_receipt.py",
+      "symbols": [
+        "verify",
+        "compare_axes",
+        "same_execution_identity",
+        "verify_coverage_profile"
+      ],
+      "fact": "Verifier validates diverse/relevance identity and compares it across axes alongside unchanged selections/model/harness/modules/versions/runtime. Historical missing ranking means original diverse, while the combined workflow explicitly requires present ranking values. Coverage verification and arithmetic helpers are AST-identical to358."
+    },
+    {
+      "id": "S4",
+      "result": "CORRECT_DISPLAY_BOUND",
+      "path": "carr-library/scripts/retrieval_quality_contract.py",
+      "fact": "raw_order is sliced to first k raw displayed rows before edition/work grouping. work_mrr_at_k enumerates raw_displayed positions; first-row relevance uses raw row zero. A sixth raw result cannot move into the first-five metric through deduplication. Original legacy edition metrics remain the evaluator mode overall metrics."
+    },
+    {
+      "id": "S5",
+      "result": "PRESERVED",
+      "path": ".github/workflows/res11-receiver-minilm-evidence.yml",
+      "fact": "One combined candidate workflow runs Linux/Windows source prerequisites before ordinary Windows MiniLM evaluation. It records ten original receipts (five axes for both ranking choices), verifies every receipt, retains byte-identical diverse aliases for the unchanged legacy qualifier, and runs its original five-axis quality prerequisite before the independent cohort step. Explicit sidecars bind selected-edition evaluation. Final paired checks for both rankings and current module/source/model identity audit remain enforced. The frozen independent qualifier runs only after those checks and boundary cleanup.",
+      "ordering_precision": "Default-diverse legacy prerequisite is enforced before independent evaluation. Relevance paired/identity audits also exist, but run after independent execution; no newly invented relevance numeric acceptance gate is claimed.",
+      "isolation": "Pinned hash-locked dependencies and approved MiniLM; exact checked-out Git source identity; actual Python and base executable scoped outbound rules checked before/after; owned rule cleanup under always(); final native boundary receipt required. No BGE runtime adoption introduced."
+    },
+    {
+      "id": "S6",
+      "result": "BOUNDED_PENDING_EXECUTION",
+      "path": "carr-library/scripts/qualify_independent_retrieval.py",
+      "fact": "Source qualifier fixes policy and corpus hashes, binds full source/proof trees and model/runtime/module hashes (including ranking, coverage, question_terms), checks original aliases and prerequisite, and evaluates the same first-five displayed-row contract. Its success string explicitly remains pending independent execution review, with D12 and factual acceptance undecided. No cohort labels or inference outputs were read for this review."
+    }
+  ],
+  "concrete_source_defects": [],
+  "carry_contract": {
+    "may_carry": [
+      "Accepted358 frozen .435/.30/.25 admission implementation and development selection provenance",
+      "Current receiver explicit diverse/relevance ranking behavior and default diverse",
+      "Unchanged original five-axis legacy gate implementation and reference",
+      "Static source/token/cache/allowlist/Stop/isolation safeguards demonstrated by exact donor/receiver source bindings"
+    ],
+    "must_not_carry_as_new_execution": [
+      "358 latency/RSS/quality measurements as measurements of fbd",
+      "Any automatic diagnostic success as independent factual answer acceptance",
+      "Grounded215 acceptance: its first actual v1/v2 regression is HOLD and untouched review is separately owned",
+      "Whole Plan6 DONE or D12 closure from this source-only review"
+    ],
+    "finite_remaining_action": "Use the already-owned final composition workflow and its first primary outputs under the exact declared candidate. Independent owner reviews must retain original prerequisite, frozen retrieval quality/isolation and current source identity; D03/D11/520 and seven CLI/native paths remain semantic_quality scope. No duplicate CI or model execution was started or requested by this review.",
+    "successor_rule": "Carry this source review to a successor only after exact four-file/dependency comparison. Unrelated commits do not themselves require model replay; changes to the called ranker, admission, selection, first-five metric, model binding or isolation need explicit re-evaluation."
+  },
+  "actions": {
+    "production_mutations": false,
+    "remote_mutations": false,
+    "new_tests_or_ci": false,
+    "new_model_execution": false,
+    "untouched_labels_or_outputs_read": false,
+    "scratch_source_snapshots_and_ast_checks_only": true
+  },
+  "supporting_files": [
+    "source-inventory.json",
+    "dependency-ast-review.json"
+  ],
+  "source_note": "SHA256/byte inventory was rechecked against all locally preserved exact donor/candidate/receiver source snapshots during receipt creation."
+}

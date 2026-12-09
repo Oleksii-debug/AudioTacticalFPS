@@ -1,0 +1,212 @@
+{
+  "source": "f28ea640cab904bbaec4e8f659109cff27137539",
+  "original_three_receipt_arithmetic": "MATCH",
+  "retention_failures_independently_recomputed": [
+    {
+      "axis": "gold",
+      "language": "overall",
+      "metric": "recall",
+      "loss": 0.05555555555555558,
+      "maximum_loss": 0.05
+    },
+    {
+      "axis": "gold",
+      "language": "overall",
+      "metric": "mrr",
+      "loss": 0.05555555555555558,
+      "maximum_loss": 0.05
+    },
+    {
+      "axis": "gold",
+      "language": "sk",
+      "metric": "recall",
+      "loss": 0.16666666666666663,
+      "maximum_loss": 0.05
+    },
+    {
+      "axis": "gold",
+      "language": "sk",
+      "metric": "mrr",
+      "loss": 0.16666666666666663,
+      "maximum_loss": 0.05
+    },
+    {
+      "axis": "frozen-topic",
+      "language": "sk",
+      "metric": "recall",
+      "loss": 0.0714285714285714,
+      "maximum_loss": 0.05
+    },
+    {
+      "axis": "frozen-topic",
+      "language": "sk",
+      "metric": "mrr",
+      "loss": 0.1428571428571429,
+      "maximum_loss": 0.05
+    }
+  ],
+  "frozen_limits": {
+    "maximum_individual_topic_fpr": 0.25,
+    "maximum_pooled_topic_fpr": 0.1,
+    "maximum_recall_mrr_loss": 0.05
+  },
+  "pooled": {
+    "false_positives": 0,
+    "negative_false_positive_rate": 0.0,
+    "negative_queries": 18
+  },
+  "all_topic_axes": {
+    "gold": {
+      "overall": {
+        "positive_queries": 18,
+        "negative_queries": 6,
+        "recall": 0.9444444444444444,
+        "mrr": 0.9444444444444444,
+        "precision": 0.5666666666666667,
+        "ndcg": 0.9444444444444444,
+        "negative_false_positive_rate": 0,
+        "p50_ms": 146.66079999994963,
+        "p95_ms": 545.403599999986
+      },
+      "by_language": {
+        "en": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.6,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 144.35944999996764,
+          "p95_ms": 545.403599999986
+        },
+        "sk": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 0.8333333333333334,
+          "mrr": 0.8333333333333334,
+          "precision": 0.5,
+          "ndcg": 0.8333333333333334,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 159.06115000001364,
+          "p95_ms": 726.1216999999078
+        },
+        "uk": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.6,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 144.0325000000371,
+          "p95_ms": 510.36820000001626
+        }
+      },
+      "report_sha256": "9e04a59e3b324990e2fe08e9bc350c5331e9a218911137c4aca95fe221e62e7a"
+    },
+    "holdout-topic": {
+      "overall": {
+        "positive_queries": 16,
+        "negative_queries": 8,
+        "recall": 0.96875,
+        "mrr": 1.0,
+        "precision": 0.775,
+        "ndcg": 0.9702682343860372,
+        "negative_false_positive_rate": 0,
+        "p50_ms": 146.02254999999786,
+        "p95_ms": 322.97479999999723
+      },
+      "by_language": {
+        "en": {
+          "positive_queries": 4,
+          "negative_queries": 2,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.8,
+          "ndcg": 0.9719023278609408,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 139.79309999996303,
+          "p95_ms": 215.6928000000562
+        },
+        "sk": {
+          "positive_queries": 4,
+          "negative_queries": 2,
+          "recall": 0.875,
+          "mrr": 1.0,
+          "precision": 0.7000000000000001,
+          "ndcg": 0.909170609683208,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 168.83035000000746,
+          "p95_ms": 322.97479999999723
+        },
+        "uk": {
+          "positive_queries": 8,
+          "negative_queries": 4,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.8,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 168.9332499999523,
+          "p95_ms": 535.496500000022
+        }
+      },
+      "report_sha256": "e4dc5c39038191ccd3a13ccc7659efd7df3aabdcfc800031414c3681999d5802"
+    },
+    "frozen-topic": {
+      "overall": {
+        "positive_queries": 20,
+        "negative_queries": 4,
+        "recall": 0.5625,
+        "mrr": 0.95,
+        "precision": 0.45,
+        "ndcg": 0.5823555017062735,
+        "negative_false_positive_rate": 0,
+        "p50_ms": 213.88679999995475,
+        "p95_ms": 817.4688000000288
+      },
+      "by_language": {
+        "en": {
+          "positive_queries": 7,
+          "negative_queries": 1,
+          "recall": 0.6428571428571429,
+          "mrr": 1.0,
+          "precision": 0.5142857142857143,
+          "ndcg": 0.6413386159069645,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 170.27575000003026,
+          "p95_ms": 817.4688000000288
+        },
+        "sk": {
+          "positive_queries": 7,
+          "negative_queries": 1,
+          "recall": 0.5357142857142857,
+          "mrr": 0.8571428571428571,
+          "precision": 0.42857142857142855,
+          "ndcg": 0.5385555051680151,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 234.35009999997192,
+          "p95_ms": 753.2132999999703
+        },
+        "uk": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 0.5,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "ndcg": 0.5646418644334353,
+          "negative_false_positive_rate": 0,
+          "p50_ms": 247.79795000006288,
+          "p95_ms": 1491.241000000059
+        }
+      },
+      "report_sha256": "f17cc649c72e2525d4b7e07843dcb5904d56cdd4df0c9bf1583afcd24fd3a14c"
+    }
+  },
+  "answer_axes": "NOT_RUN",
+  "ordinary_five_axis_qualification": "NOT_RUN",
+  "independent_fresh": "NOT_RUN",
+  "model_inference_run": false,
+  "status": "FAIL"
+}

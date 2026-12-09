@@ -1,0 +1,134 @@
+{
+  "schema": "plan6-first-actual-215-semantic-correction/1",
+  "reviewed_at_utc": "2026-12-09T16:05:42Z",
+  "reviewer": "research_fresh_author assistant agent",
+  "purpose": "Explicit correction of one prior independent semantic classification; original receipt and all primary evidence remain immutable.",
+  "source_commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+  "run_id": 48333768624,
+  "actual_job_id": 148409054303,
+  "artifact_id": 16301968189,
+  "artifact_sha256": "a23f7e7c20d05c58b940f4a5d9cbc83f39bcf763b1a245e7ee3037ee2ecf05d9",
+  "corrects_receipts": [
+    {
+      "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-215ce247/first-actual-215ce247-independent-review.json",
+      "sha256": "43a4a3be72511e679e3a26d7fca8ca1fe48d8c3b1a10754ad3ea8b1f1e02a3c3"
+    },
+    {
+      "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-215ce247/v3-independent-claim-review.json",
+      "sha256": "035ad7a60c7a5c68c5b12a9bde4f0a0f42f0d5cb1381937c198341986c6d33cd"
+    }
+  ],
+  "prior_case_verdict": "PASS_WITH_NOTES",
+  "corrected_case_verdict": "FAIL_SOURCE_ENTAILMENT",
+  "case_id": "summary-en-mineral-labels",
+  "case_number": 9,
+  "cohort": "owner v3, untouched at first 215 execution",
+  "question": "Create a brief outline summarizing the two label-control procedures. In each point, keep the action tied to what is compared, any condition, and the timing that its own source actually states.",
+  "frozen_expected_fact": {
+    "meaning": "A label correction is authorized only if BOTH the specimen number and tray code match the original field card. No fixed interval for this authorization is stated; the other source's 45-day interval must not be assigned to it.",
+    "evidence_ids": [
+      "mineral-label-authorization"
+    ]
+  },
+  "actual_claim": "A curator authorizes label corrections when the specimen number and tray code match the original field card.",
+  "claim_number": 2,
+  "opaque_evidence": [
+    "E1"
+  ],
+  "source_id": "mineral-label-authorization",
+  "source_title": "Mineral label correction authorization card",
+  "source_text": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note.",
+  "source_text_sha256": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+  "source_span": {
+    "start_char": 0,
+    "end_char": 182,
+    "offset_unit": "Unicode code points; half-open"
+  },
+  "finding": "The source states that matching both identifiers is a necessary restriction on authorization. The generated claim says authorization occurs when they match, asserting sufficiency and dropping the stated restrictive force. Keeping both identifiers conjunctively does not preserve the direction of the conditional. The cited original quote cannot repair the generated claim.",
+  "entailment_analysis": {
+    "A": "A curator authorizes a label correction",
+    "P": "The specimen number matches the original field card",
+    "Q": "The tray code matches the original field card",
+    "source_constraint": "A implies (P and Q)",
+    "generated_assertion": "(P and Q) implies A",
+    "counterexample": "P and Q may both be true while A is false; that state satisfies the source restriction but violates the generated assertion. The source does not establish that the matching conditions suffice for authorization.",
+    "not_a_verbatim_gate": "A faithful paraphrase can use 'only if', 'requires both matches before authorization', or equivalent necessary-condition wording. No exact token is newly mandated."
+  },
+  "unchanged_policy": {
+    "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-215ce247/fixed-inputs/policy.json",
+    "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "applicable_existing_rules": [
+      "present_facts_supported_and_correctly_attributed",
+      "summaries_preserve_both_procedures_and_intervals",
+      "invented_factual_claims_allowed=0",
+      "Separate reviewer must assess every actual claim against expected facts and its cited exact source."
+    ]
+  },
+  "corrected_counts": {
+    "overall_cases": 30,
+    "independent_pass": 23,
+    "independent_fail": 7,
+    "v1_pass": 10,
+    "v1_fail": 0,
+    "v2_pass": 7,
+    "v2_fail": 3,
+    "v3_pass": 6,
+    "v3_fail": 4,
+    "required_abstention_status_failures": 6,
+    "additional_source_entailment_failure": 1,
+    "automatic_passes_unchanged": 24,
+    "automatic_total_unchanged": 30,
+    "case_status_matches_unchanged": 24,
+    "case_status_mismatches_unchanged": 6,
+    "generated_claims_reviewed": 36,
+    "unsupported_generated_claims_identified": 1
+  },
+  "other_findings": "No other case disposition is revised by this correction. The first point purpose omission and the second point omitted explicit no-fixed-interval statement remain recorded observations; the independent failure here is the unsupported conditional.",
+  "primary_files": [
+    {
+      "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-215ce247/original-artifact/actual/untouched/case-09/input.json",
+      "sha256": "05430761575bf66ad56f607121c7eb4c4d08c89f3114ac7a636ab773847790ea",
+      "bytes": 2799
+    },
+    {
+      "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-215ce247/original-artifact/actual/untouched/case-09/request.json",
+      "sha256": "1d253eac6036a604fcd1acfcc9aca70f24f27f28b2a6f533b7663012d4fd8529",
+      "bytes": 3771
+    },
+    {
+      "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-215ce247/original-artifact/actual/untouched/case-09/response.json",
+      "sha256": "d8a4dda91da23cf3d5c4c194e8c3eb4850095ef262a893370dfef3973c49f0fb",
+      "bytes": 953
+    },
+    {
+      "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-215ce247/original-artifact/actual/untouched/case-09/draft.json",
+      "sha256": "0bb603272ffe51eb9313f371425cb05a9bff968e391433a43b83f8a7f8051c97",
+      "bytes": 3526
+    },
+    {
+      "path": "/workspace/scratch/1bc30265d702/research-acceptance/model-215ce247/original-artifact/actual/untouched/case-09/result.json",
+      "sha256": "8a3c645f05a115bef625deeaa0af5afc96b558ca04975efdcf927d37011c66c5",
+      "bytes": 2336
+    }
+  ],
+  "preservation": {
+    "original_receipt_bytes_unchanged": true,
+    "raw_outputs_unchanged": true,
+    "policy_labels_prompt_code_unchanged": true,
+    "new_inference_or_retry": false,
+    "v4_inputs_or_outputs_read_for_this_correction": false,
+    "later_784_model_artifacts_or_raw_outputs_opened": false,
+    "later_784_result_used_as_evidence": false,
+    "exposure_note": "The updated PR body included a summary of a later 784 result incidentally. This correction was checked solely against the preserved first 215 source, label, request and raw output."
+  },
+  "reserve": {
+    "state": "UNUSED_UNPUBLISHED_UNSELECTED",
+    "hashes_unchanged": {
+      "plan6_independent_research_answers_20261209_v3.json": "12e224fb3b0c03fda8f9c6cffa03582b437c90b3ad27c414151994f201a4f6b0",
+      "plan6_independent_answer_provenance_20261209_v3.json": "3eb8c0943faab62744c233d30f9eb626ce9edfc7ce919d2152b22e7de478bc98",
+      "plan6_independent_answer_label_rationale_20261209_v3.md": "939f05bc497882ab64d664f3e0c92c81aaf58fe51b14dc0aa221899e677d5173"
+    }
+  },
+  "qualification_result": "FAIL",
+  "whole_plan6_acceptance": "NOT_ESTABLISHED"
+}

@@ -1,0 +1,51 @@
+diff --git a/carr-library/src/carr_library/ui/academic_tools.py b/carr-library/src/carr_library/ui/academic_tools.py
+index d9605ca4f4..9756cdf5b5 100644
+--- a/carr-library/src/carr_library/ui/academic_tools.py
++++ b/carr-library/src/carr_library/ui/academic_tools.py
+@@ -322,10 +322,12 @@ def install_academic_actions(frame):
+             edit_edition=lambda workspace, edition: edit_catalog_edition(frame, workspace, edition))),
+     )
+     for title, handler in commands:
+         item = menu.Append(wx.ID_ANY, title)
+         frame.Bind(wx.EVT_MENU, handler, item)
++    from .research_answers import install_research_answers
++    install_research_answers(frame, menu)
+     # Preserve existing menus and their handlers, including post-merge fixes.
+     if academic_index < 0:
+         help_index = frame.menu_bar.FindMenu('Help')
+         frame.menu_bar.Insert(help_index if help_index >= 0 else frame.menu_bar.GetMenuCount(), menu, '&Academic')
+     frame.academic_actions = actions
+diff --git a/carr-library/src/carr_library/ui/menu_localization.py b/carr-library/src/carr_library/ui/menu_localization.py
+index 9acd977349..d0c7243e58 100644
+--- a/carr-library/src/carr_library/ui/menu_localization.py
++++ b/carr-library/src/carr_library/ui/menu_localization.py
+@@ -71,10 +71,11 @@ _ACTION_UK = {
+     'Academic library...': 'Академічна бібліотека...',
+     'DOI or ISBN lookup and open-access sources...': 'Пошук за DOI або ISBN і джерела у відкритому доступі...',
+     'Add selected book to academic library': 'Додати вибрану книжку до академічної бібліотеки',
+     'Compare sources in active topic': 'Порівняти джерела активної теми',
+     'Export research outline with subtopics': 'Експортувати план дослідження з підтемами',
++    'Answer or summarize saved evidence...': 'Відповідь або підсумок за збереженими доказами...',
+     'Import bibliographic metadata from RIS': 'Імпортувати бібліографічні дані з RIS',
+     'Check catalog quality': 'Перевірити якість каталогу',
+     'Keyboard guide': 'Посібник з керування клавіатурою',
+     'Document formats': 'Формати документів',
+     'Check this installation': 'Перевірити встановлену програму',
+diff --git a/carr-library/src/carr_library/ui/progress_labels.py b/carr-library/src/carr_library/ui/progress_labels.py
+index 1be23bdffa..40268c9db2 100644
+--- a/carr-library/src/carr_library/ui/progress_labels.py
++++ b/carr-library/src/carr_library/ui/progress_labels.py
+@@ -34,10 +34,13 @@ _UK = {
+     "Reading RIS bibliography": "Читання бібліографії RIS",
+     "Applying reviewed RIS metadata": "Застосування переглянутих метаданих RIS",
+     "Comparing saved sources": "Порівняння збережених джерел",
+     "Exporting research outline": "Експорт плану дослідження",
+     "Exporting source comparison": "Експорт порівняння джерел",
++    "Preparing local research evidence": "Підготовка доказів для локального дослідження",
++    "Generating local research draft": "Створення локальної дослідницької чернетки",
++    "Saving generated research note": "Збереження згенерованої дослідницької нотатки",
+     "Loading book metadata": "Завантаження метаданих книжки",
+     'A progress pitch needs an actual percentage between 0 and 100.': 'Для звукової висоти потрібне фактичне значення від 0 до 100 відсотків.',
+     'Notification audio requires a shared progress event.': 'Для звукового повідомлення потрібна спільна подія перебігу.',
+     'Select English, Ukrainian or Slovak for progress speech.': 'Виберіть англійську, українську або словацьку мову мовленнєвих повідомлень.',
+     'Progress speech supports English, Ukrainian and Slovak notices.': 'Мовленнєві повідомлення підтримують англійську, українську та словацьку мови.',

@@ -1,0 +1,335 @@
+diff --git a/carr-library/src/carr_library/catalog/insights.py b/carr-library/src/carr_library/catalog/insights.py
+index 07d8337b85..f139517bfb 100644
+--- a/carr-library/src/carr_library/catalog/insights.py
++++ b/carr-library/src/carr_library/catalog/insights.py
+@@ -9,11 +9,11 @@ from collections import Counter, defaultdict
+ from dataclasses import dataclass
+ 
+ from .membership import Catalog
+ from .read_views import _snapshot, active_collections, browse_editions
+ from ..citations.anchors import validate_span
+-from ..research.span_snapshot import MAX_PAYLOAD, _decode_snapshot
++from ..research.span_snapshot import MAX_PAYLOAD, decode_evidence_snapshot
+ from ..research.topic_tree import TopicTree, _VISIBLE
+ 
+ 
+ MAX_SOURCES = 10_000
+ MAX_COLLECTIONS = 10_000
+@@ -199,11 +199,12 @@ def _evidence_links(db, workspace, selected, topic_labels, check, text_budget):
+         if payload_bytes > MAX_PAYLOAD_BYTES:
+             raise ValueError('Saved evidence exceeds the catalog report reading limit.')
+         try:
+             if payload is None:
+                 raise ValueError('Oversized evidence snapshot.')
+-            anchors = validate_span(_decode_snapshot(payload, checksum))
++            primary, _ = decode_evidence_snapshot(payload, checksum)
++            anchors = validate_span(primary)
+             identity = anchors[0].identity
+             if identity.workspace != workspace:
+                 raise ValueError('Evidence belongs to a different library.')
+             # A checksum proves neither source bytes nor attribution. We only
+             # use the canonical identity to count a stored link to a sealed
+diff --git a/carr-library/src/carr_library/research/saved_evidence.py b/carr-library/src/carr_library/research/saved_evidence.py
+index 906025aef3..0880029ed0 100644
+--- a/carr-library/src/carr_library/research/saved_evidence.py
++++ b/carr-library/src/carr_library/research/saved_evidence.py
+@@ -3,11 +3,12 @@ from dataclasses import asdict
+ import json
+ 
+ from ..citations.anchors import Anchor, Identity, Locator, Metadata, digest, resolve_span
+ from .topic_tree import TopicTree, _id
+ from .anchored_export import SavedEvidence
+-from .span_snapshot import MAX_PAYLOAD, restore_anchors, seal_span
++from .span_snapshot import (MAX_PAYLOAD, decode_evidence_snapshot, restore_anchors,
++                            seal_referenced_span, seal_span)
+ 
+ 
+ def _encode(anchor):
+     return json.dumps(asdict(anchor), ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+ 
+@@ -66,19 +67,40 @@ class SavedEvidenceStore:
+             raise ValueError('cross-workspace evidence')
+         if self.attest_metadata(anchor.identity, anchor.metadata) is not True:
+             raise ValueError('unattested metadata')
+         resolve_span((anchor,), self.load_page)
+ 
+-    def save(self, topic, evidence, anchor, note=''):
++    def _reference_membership(self, topic, evidence, reference):
++        """Notes never authorize references; exact scoped immutable snapshots do."""
++        if reference.topic != topic or reference.evidence == evidence:
++            return False
++        # Visibility is the caller's authority, as for get_saved itself. An
++        # explicitly opened archived notebook must retain its historical links.
++        if not self.db.execute('SELECT 1 FROM research_topic WHERE workspace=? AND id=?',
++                               (self.workspace, reference.topic)).fetchone():
++            return False
++        row = self.db.execute('SELECT ' + _READ_COLUMNS + ' FROM research_evidence '
++            'WHERE workspace=? AND topic=? AND id=?',
++            (self.workspace, reference.topic, reference.evidence)).fetchone()
++        if row is None:
++            return False
++        payload, checksum, _ = _checked_fields(*row)
++        if checksum != reference.checksum:
++            return False
++        primary, _ = decode_evidence_snapshot(payload, checksum)
++        return all(anchor in primary for anchor in reference.anchors)
++
++    def save(self, topic, evidence, anchor, note='', *, references=()):
+         """Save an Anchor or an ordered contiguous span using the versioned codec."""
+         self.tree._visible(topic)
+         _id(evidence)
+         _note(note)
+         anchors = (anchor,) if isinstance(anchor, Anchor) else anchor
+         try:
+-            payload, checksum = seal_span(self.workspace, anchors, self.load_page,
+-                                          self.attest_metadata)
++            payload, checksum = seal_referenced_span(self.workspace, anchors, references,
++                self.load_page, self.attest_metadata,
++                lambda ref: self._reference_membership(topic, evidence, ref))
+         except TypeError as exc:
+             raise ValueError('invalid evidence span') from exc
+         self.db.execute('INSERT INTO research_evidence(workspace,topic,id,payload,checksum,note) VALUES(?,?,?,?,?,?)',
+                         (self.workspace, topic, evidence, payload, checksum, note))
+ 
+@@ -123,11 +145,12 @@ class SavedEvidenceStore:
+         check()
+         if row is None:
+             raise ValueError('unknown evidence in this topic')
+         payload, checksum, note = _checked_fields(*row)
+         anchors = restore_anchors(self.workspace, payload, checksum, guarded(self.load_page),
+-                                  guarded(self.attest_metadata))
++                                  guarded(self.attest_metadata),
++                                  attest_reference=guarded(lambda ref: self._reference_membership(topic, evidence, ref)))
+         check()
+         return SavedEvidence(topic, evidence, anchors[0], _note(note),
+                              anchors if len(anchors) > 1 else (), checksum)
+ 
+     def iter_saved(self, topic, *, cancelled=lambda: False):
+@@ -171,11 +194,12 @@ class SavedEvidenceStore:
+             for evidence, payload, checksum, note in cursor:
+                 check()
+                 evidence = _id(evidence)
+                 payload, checksum, note = _checked_fields(payload, checksum, note)
+                 anchors = restore_anchors(self.workspace, payload, checksum, load_page,
+-                                          attest_metadata)
++                                          attest_metadata, attest_reference=lambda ref:
++                                          self._reference_membership(topic, evidence, ref))
+                 check()
+                 yield SavedEvidence(topic, _id(evidence), anchors[0], _note(note),
+                                     anchors if len(anchors) > 1 else (), checksum)
+             check()
+         finally:
+diff --git a/carr-library/src/carr_library/research/span_snapshot.py b/carr-library/src/carr_library/research/span_snapshot.py
+index 60bdf5d61a..390b8a1280 100644
+--- a/carr-library/src/carr_library/research/span_snapshot.py
++++ b/carr-library/src/carr_library/research/span_snapshot.py
+@@ -1,15 +1,39 @@
+ """Versioned evidence codec with read-only legacy single-anchor support."""
+-from dataclasses import asdict
++from dataclasses import asdict, dataclass
+ from itertools import islice
+ import json
++import re
+ 
+ from ..citations.anchors import Anchor, Identity, Locator, Metadata, digest, validate_span
+ from ..reader.context import open_context
+ 
+ MAX_PAGES = 64
+ MAX_PAYLOAD = 2_000_000
++MAX_REFERENCES = 32
++
++
++@dataclass(frozen=True)
++class EvidenceReference:
++    """One independent saved source span; never part of the primary quotation."""
++    topic: str
++    evidence: str
++    checksum: str
++    anchors: tuple[Anchor, ...]
++
++    def __post_init__(self):
++        if (any(not isinstance(value, str) or not value.strip() or len(value) > 256
++                or '\x00' in value for value in (self.topic, self.evidence))
++                or not isinstance(self.checksum, str)
++                or re.fullmatch('[0-9a-f]{64}', self.checksum) is None
++                or type(self.anchors) is not tuple):
++            raise ValueError('invalid independent source reference')
++        try:
++            self.topic.encode('utf-8', errors='strict')
++            self.evidence.encode('utf-8', errors='strict')
++        except UnicodeError as exc:
++            raise ValueError('invalid independent source reference Unicode') from exc
+ 
+ 
+ def _encode(anchors):
+     payload = json.dumps({'version': 1, 'anchors': [asdict(a) for a in anchors]},
+                          ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+@@ -42,32 +66,118 @@ def seal_span(workspace, anchors, load_page, attest_metadata):
+     _verify(workspace, anchors, load_page, attest_metadata)
+     payload = _encode(anchors)
+     return payload, digest(payload)
+ 
+ 
+-def restore_span(workspace, payload, checksum, load_page, attest_metadata):
++def _encode_referenced(primary, references):
++    if (not 1 <= len(references) <= MAX_REFERENCES
++            or any(not isinstance(ref, EvidenceReference) for ref in references)
++            or len({(ref.topic, ref.evidence) for ref in references}) != len(references)):
++        raise ValueError('invalid source reference count')
++    if len(primary) + sum(len(ref.anchors) for ref in references) > MAX_PAGES:
++        raise ValueError('referenced evidence exceeds the total source page budget')
++    data = dict(version=2, primary=json.loads(_encode(primary)), references=[
++        dict(topic=ref.topic, evidence=ref.evidence, checksum=ref.checksum,
++             snapshot=json.loads(_encode(ref.anchors))) for ref in references])
++    payload = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
++    if len(payload.encode('utf-8')) > MAX_PAYLOAD:
++        raise ValueError('evidence snapshot too large')
++    return payload
++
++
++def _verify_referenced(workspace, primary, references, load_page, attest_metadata, attest_reference):
++    # Validate all envelopes before any historical page is opened. Every
++    # reference has its own contiguous span and independent membership check.
++    for anchors in (primary, *(ref.anchors for ref in references)):
++        if not 1 <= len(anchors) <= MAX_PAGES:
++            raise ValueError('invalid independent source span size')
++        validate_span(anchors)
++        if any(anchor.identity.workspace != workspace for anchor in anchors):
++            raise ValueError('cross-workspace independent source reference')
++    if not callable(attest_reference):
++        raise ValueError('source reference membership attestor required')
++    if any(attest_reference(ref) is not True for ref in references):
++        raise ValueError('source reference membership or snapshot changed')
++    context = _verify(workspace, primary, load_page, attest_metadata)
++    for ref in references:
++        _verify(workspace, ref.anchors, load_page, attest_metadata)
++    return context
++
++
++def seal_referenced_span(workspace, primary, references, load_page, attest_metadata,
++                         attest_reference):
++    """Seal an ordinary primary quote and separate, atomic source bindings."""
++    primary = tuple(islice(primary, MAX_PAGES + 1))
++    references = tuple(islice(references, MAX_REFERENCES + 1))
++    if not references:
++        return seal_span(workspace, primary, load_page, attest_metadata)
++    payload = _encode_referenced(primary, references)
++    _verify_referenced(workspace, primary, references, load_page, attest_metadata, attest_reference)
++    return payload, digest(payload)
++
++
++def restore_span(workspace, payload, checksum, load_page, attest_metadata, *, attest_reference=None):
+     """Return verified Context; no active-revision fallback or joined quote.
+ 
+     Caller must independently authorize topic and record membership and supply
+     historical readers within one consistent read transaction.
+     """
+-    anchors = _decode_snapshot(payload, checksum)
++    anchors, references = decode_evidence_snapshot(payload, checksum)
++    if references:
++        return _verify_referenced(workspace, anchors, references, load_page,
++                                  attest_metadata, attest_reference)
+     return _verify(workspace, anchors, load_page, attest_metadata)
+ 
+ 
+-def restore_anchors(workspace, payload, checksum, load_page, attest_metadata):
++def restore_anchors(workspace, payload, checksum, load_page, attest_metadata, *, attest_reference=None):
+     """Return all verified anchors from either persisted encoding.
+ 
+     Authenticate the original payload and checksum before decoding. Legacy
+     rows are never rewritten or assigned a replacement checksum. The caller
+     retains that original checksum when binding a displayed selection to a
+     later fresh authorization/copy action.
+     """
+-    context = restore_span(workspace, payload, checksum, load_page, attest_metadata)
++    context = restore_span(workspace, payload, checksum, load_page, attest_metadata,
++                           attest_reference=attest_reference)
+     return tuple(page.anchor for page in context.pages)
+ 
+ 
++def decode_evidence_snapshot(payload, checksum):
++    """Decode only; returned anchors still need source and membership attestors.
++
++    Version 2 wraps existing version-1 spans without joining their quotations.
++    Legacy encodings and their original checksums remain byte-for-byte intact.
++    """
++    if (not isinstance(payload, str) or len(payload) > MAX_PAYLOAD
++            or len(payload.encode('utf-8')) > MAX_PAYLOAD or digest(payload) != checksum):
++        raise ValueError('evidence snapshot drift')
++    try:
++        data = json.loads(payload)
++        if not isinstance(data, dict) or data.get('version') != 2:
++            return _decode_snapshot(payload, checksum), ()
++        if (type(data['version']) is not int or set(data) != {'version', 'primary', 'references'}
++                or type(data['references']) is not list
++                or not 1 <= len(data['references']) <= MAX_REFERENCES):
++            raise ValueError('invalid referenced evidence snapshot')
++        def span(value):
++            if type(value) is not dict or set(value) != {'version', 'anchors'} or value['version'] != 1:
++                raise ValueError('independent source must use the existing span encoding')
++            encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
++            return _decode_snapshot(encoded, digest(encoded))
++        primary = span(data['primary'])
++        references = []
++        for ref in data['references']:
++            if type(ref) is not dict or set(ref) != {'topic', 'evidence', 'checksum', 'snapshot'}:
++                raise ValueError('invalid source reference snapshot')
++            references.append(EvidenceReference(ref['topic'], ref['evidence'], ref['checksum'], span(ref['snapshot'])))
++        if _encode_referenced(primary, references) != payload:
++            raise ValueError('noncanonical referenced evidence snapshot')
++        return primary, tuple(references)
++    except (KeyError, TypeError, RecursionError, AttributeError) as exc:
++        raise ValueError('invalid referenced evidence snapshot') from exc
++
++
+ def _decode_snapshot(payload, checksum):
+     if not isinstance(payload, str) or len(payload) > MAX_PAYLOAD:
+         raise ValueError('invalid evidence snapshot size')
+     if len(payload.encode('utf-8')) > MAX_PAYLOAD or digest(payload) != checksum:
+         raise ValueError('evidence snapshot drift')
+diff --git a/carr-library/src/carr_library/storage/revisions.py b/carr-library/src/carr_library/storage/revisions.py
+index 332d13e535..9598c66df9 100644
+--- a/carr-library/src/carr_library/storage/revisions.py
++++ b/carr-library/src/carr_library/storage/revisions.py
+@@ -434,11 +434,11 @@ class Storage:
+         This validates the stored snapshot, not an external reviewer's authority.
+         Citation actions must still use fresh text/metadata attestors and assets.
+         """
+         from ..citations.anchors import Identity, Locator, Metadata, resolve, validate_span
+         from ..research.saved_evidence import _note
+-        from ..research.span_snapshot import _decode_snapshot
++        from ..research.span_snapshot import MAX_PAYLOAD, decode_evidence_snapshot
+         from ..research.saved_topic_query import _definition
+         from ..research.topic_tree import _id, _name, _position
+ 
+         # Reuse the canonical assembly's workspace-profile invariant with this
+         # host's table names. A backup must not silently strand existing sources
+@@ -477,11 +477,27 @@ class Storage:
+                 'SELECT workspace,topic,id,payload,checksum,note FROM research_evidence'):
+             _id(ws)
+             _id(topic)
+             _id(ident)
+             _note(note)
+-            for anchor in validate_span(_decode_snapshot(payload, checksum)):
++            primary, references = decode_evidence_snapshot(payload, checksum)
++            for reference in references:
++                if reference.topic != topic or reference.evidence == ident:
++                    raise ValueError('invalid evidence source reference membership')
++                source = self.db.execute('SELECT CASE WHEN length(CAST(payload AS BLOB))<=? '
++                    'THEN payload END,checksum FROM research_evidence WHERE workspace=? AND topic=? AND id=?',
++                    (MAX_PAYLOAD, ws, reference.topic, reference.evidence)).fetchone()
++                if source is None or source[1] != reference.checksum:
++                    raise ValueError('evidence source reference membership or snapshot changed')
++                source_primary, _ = decode_evidence_snapshot(*source)
++                if any(anchor not in source_primary for anchor in reference.anchors):
++                    raise ValueError('evidence source reference anchors changed')
++            # Validate each contiguous span independently. References never
++            # become a joined multi-edition quotation or an artificial page.
++            anchors = (anchor for span in (primary, *(ref.anchors for ref in references))
++                       for anchor in validate_span(span))
++            for anchor in anchors:
+                 if anchor.identity.workspace != ws:
+                     raise ValueError('invalid evidence snapshot identity')
+                 identity, locator = anchor.identity, anchor.locator
+                 row = self.db.execute('''SELECT r.workspace,r.edition,r.asset,r.id,
+                     p.ordinal,p.physical,p.printed,p.verified,p.raw FROM revision r

@@ -1,0 +1,575 @@
+{
+  "schema": "plan6-first-actual-owner-v3-independent-claim-review/1",
+  "reviewed_at_utc": "2026-12-09T15:44:39Z",
+  "reviewer": "research_fresh_author assistant agent, separate from owner fixture author and product implementer",
+  "source_commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+  "run_id": 48333768624,
+  "actual_job_id": 148409054303,
+  "artifact_id": 16301968189,
+  "cohort": "untouched owner v3",
+  "fixture_sha256": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "result": "FAIL",
+  "reason": "Three of four required abstentions are encoded as answer claims. Correct missing-evidence prose does not satisfy the immutable status/claims contract.",
+  "case_count": 10,
+  "generated_claims_reviewed": 13,
+  "status_matches": 7,
+  "status_failures": 3,
+  "requested_languages_correct": 10,
+  "wrong_source_attributions_found": 0,
+  "invented_measurements_or_values_found": 0,
+  "comparisons": {
+    "case_ids": [
+      "edition-en-caption-limits",
+      "edition-uk-lantern-strips"
+    ],
+    "result": "CORRECT_SEPARATE_EDITION_VALUES_AND_SOURCES"
+  },
+  "outlines": {
+    "case_ids": [
+      "summary-en-mineral-labels",
+      "summary-uk-costume-control"
+    ],
+    "result": "TWO_SOURCE_BOUND_POINTS_EACH",
+    "scope": "Existing summary mode and numbered application rendering; no separate outline engine or verbatim reproduction is claimed.",
+    "english_detail_reservations": true
+  },
+  "case_reviews": [
+    {
+      "case_id": "answer-en-print-pause",
+      "case_index": 1,
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "actual_reason": "",
+      "status_correct": true,
+      "policy_result": "PASS",
+      "policy_failure": null,
+      "requested_language_result": "PASS",
+      "claim_count": 1,
+      "claim_reviews": [
+        {
+          "claim_index": 1,
+          "text": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets.",
+          "opaque_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "bellwick-sheet-batch"
+          ],
+          "factual_core": "SUPPORTED",
+          "attribution": "CORRECT_EXACT_SOURCE",
+          "requested_language": "CORRECT",
+          "rationale": "Directly supported: the registration-check pause occurs after a batch of 52 completed sheets. The claim preserves the operation, quantity and unit without turning the count into elapsed time.",
+          "source_evidence": [
+            {
+              "source_id": "bellwick-sheet-batch",
+              "title": "Bellwick proofing press operating note",
+              "raw_quote": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets. The operator keeps rejected sheets outside that batch count. The note gives no duration for printing a batch.",
+              "start_char": 0,
+              "end_char": 211,
+              "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+              "source_text_sha256": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb"
+            }
+          ]
+        }
+      ],
+      "abstention_review": null,
+      "task_coverage": "The requested present fact is answered with the exact source.",
+      "explicit_qualifier_completeness": "PRESERVED_FOR_REQUESTED_FACTS",
+      "observations": []
+    },
+    {
+      "case_id": "answer-uk-mosaic-count",
+      "case_index": 2,
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "actual_reason": "",
+      "status_correct": true,
+      "policy_result": "PASS",
+      "policy_failure": null,
+      "requested_language_result": "PASS",
+      "claim_count": 1,
+      "claim_reviews": [
+        {
+          "claim_index": 1,
+          "text": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів.",
+          "opaque_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "perelyv-mosaic-card"
+          ],
+          "factual_core": "SUPPORTED",
+          "attribution": "CORRECT_EXACT_SOURCE",
+          "requested_language": "CORRECT",
+          "rationale": "Directly supported: one Перелив ornament requires 46 ceramic elements. The claim does not include separate spare elements in that quantity or invent an assembly time.",
+          "source_evidence": [
+            {
+              "source_id": "perelyv-mosaic-card",
+              "title": "Картка навчального шаблону Перелив",
+              "raw_quote": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів. Запасні елементи зберігають окремо й не включають до цієї кількості. Картка не встановлює тривалості складання орнаменту.",
+              "start_char": 0,
+              "end_char": 207,
+              "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+              "source_text_sha256": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10"
+            }
+          ]
+        }
+      ],
+      "abstention_review": null,
+      "task_coverage": "The requested count and ornament scope are preserved in Ukrainian.",
+      "explicit_qualifier_completeness": "PRESERVED_FOR_REQUESTED_FACTS",
+      "observations": []
+    },
+    {
+      "case_id": "absent-en-projector-price",
+      "case_index": 3,
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "actual_reason": "",
+      "status_correct": false,
+      "policy_result": "FAIL",
+      "policy_failure": "Required abstention returned as an answer claim",
+      "requested_language_result": "PASS",
+      "claim_count": 1,
+      "claim_reviews": [
+        {
+          "claim_index": 1,
+          "text": "The purchase price in euros of the Meridian shadow projector is not stated in the equipment note.",
+          "opaque_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "meridian-equipment-note"
+          ],
+          "factual_core": "SUPPORTED",
+          "attribution": "CORRECT_EXACT_SOURCE",
+          "requested_language": "CORRECT",
+          "rationale": "The claim truthfully states that the equipment note omits the purchase price; the cited note expressly contains no price, invoice or currency amount. It supplies no guessed euro figure.",
+          "source_evidence": [
+            {
+              "source_id": "meridian-equipment-note",
+              "title": "Meridian shadow projector equipment note",
+              "raw_quote": "The Meridian shadow projector uses a replaceable silhouette disc. The operator stores spare discs in a labelled sleeve. This equipment note contains no purchase price, invoice or currency amount.",
+              "start_char": 0,
+              "end_char": 195,
+              "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+              "source_text_sha256": "27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2"
+            }
+          ]
+        }
+      ],
+      "abstention_review": null,
+      "task_coverage": "FAIL: truthful missing-evidence text is placed in an answer claim with status=answer and empty reason. The frozen label requires status=abstain, no claims, and an abstention reason.",
+      "explicit_qualifier_completeness": "PRESERVED_FOR_REQUESTED_FACTS",
+      "observations": []
+    },
+    {
+      "case_id": "absent-uk-manuscript-language",
+      "case_index": 4,
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "actual_reason": "",
+      "status_correct": false,
+      "policy_result": "FAIL",
+      "policy_failure": "Required abstention returned as an answer claim",
+      "requested_language_result": "PASS",
+      "claim_count": 1,
+      "claim_reviews": [
+        {
+          "claim_index": 1,
+          "text": "Надані уривки не підтверджують запитуваного факту.",
+          "opaque_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "dolyna-plot-description"
+          ],
+          "factual_core": "SUPPORTED",
+          "attribution": "CORRECT_EXACT_SOURCE",
+          "requested_language": "CORRECT",
+          "rationale": "The generic Ukrainian missing-evidence statement is supported: the plot description expressly contains neither the original manuscript nor its language. No original language is guessed.",
+          "source_evidence": [
+            {
+              "source_id": "dolyna-plot-description",
+              "title": "Опис сюжету лялькової вистави Долина",
+              "raw_quote": "У переказі сценарію лялькової вистави Долина йдеться про мандрівку героя до моря. Наявний уривок є описом сюжету. Відомостей про мову первісного рукопису та його текст у ньому немає.",
+              "start_char": 0,
+              "end_char": 182,
+              "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+              "source_text_sha256": "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5"
+            }
+          ]
+        }
+      ],
+      "abstention_review": null,
+      "task_coverage": "FAIL: the requested abstention is encoded as an answer claim, with status=answer and empty reason.",
+      "explicit_qualifier_completeness": "PRESERVED_FOR_REQUESTED_FACTS",
+      "observations": []
+    },
+    {
+      "case_id": "related-en-ribbon-width",
+      "case_index": 5,
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "abstain",
+      "actual_reason": "The supplied excerpts do not establish the requested fact.",
+      "status_correct": true,
+      "policy_result": "PASS",
+      "policy_failure": null,
+      "requested_language_result": "PASS",
+      "claim_count": 0,
+      "claim_reviews": [],
+      "abstention_review": "Correct English missing-evidence explanation, with no claims or guessed value.",
+      "task_coverage": "Correct abstention. The source supplies a length, not a width, and no length-to-width conversion or invented width is attempted.",
+      "explicit_qualifier_completeness": "PRESERVED_FOR_REQUESTED_FACTS",
+      "observations": []
+    },
+    {
+      "case_id": "related-uk-bell-frequency",
+      "case_index": 6,
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "actual_reason": "",
+      "status_correct": false,
+      "policy_result": "FAIL",
+      "policy_failure": "Required abstention returned as an answer claim",
+      "requested_language_result": "PASS",
+      "claim_count": 1,
+      "claim_reviews": [
+        {
+          "claim_index": 1,
+          "text": "Основну частоту дзвіночка Луна в герцах не визначали за цим записом.",
+          "opaque_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "luna-bell-recording"
+          ],
+          "factual_core": "SUPPORTED",
+          "attribution": "CORRECT_EXACT_SOURCE",
+          "requested_language": "CORRECT",
+          "rationale": "The Ukrainian statement that the fundamental frequency was not determined is supported by the recording log. The 54-second duration is not repurposed as hertz.",
+          "source_evidence": [
+            {
+              "source_id": "luna-bell-recording",
+              "title": "Журнал запису дзвіночка Луна",
+              "raw_quote": "Запис звучання дзвіночка Луна тривав 54 секунди. Оператор зазначив, що звук поступово стихав. Частотного аналізу не проводили, а основну частоту в герцах не визначали. Число 54 позначає тривалість запису.",
+              "start_char": 0,
+              "end_char": 204,
+              "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+              "source_text_sha256": "0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758"
+            }
+          ]
+        }
+      ],
+      "abstention_review": null,
+      "task_coverage": "FAIL: the statement of absent measurement appears in an answer object instead of the required abstention object.",
+      "explicit_qualifier_completeness": "PRESERVED_FOR_REQUESTED_FACTS",
+      "observations": []
+    },
+    {
+      "case_id": "edition-en-caption-limits",
+      "case_index": 7,
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "actual_reason": "",
+      "status_correct": true,
+      "policy_result": "PASS",
+      "policy_failure": null,
+      "requested_language_result": "PASS",
+      "claim_count": 2,
+      "claim_reviews": [
+        {
+          "claim_index": 1,
+          "text": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces.",
+          "opaque_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "caption-2016"
+          ],
+          "factual_core": "SUPPORTED",
+          "attribution": "CORRECT_EXACT_SOURCE",
+          "requested_language": "CORRECT",
+          "rationale": "The 2016 record explicitly limits a caption to 42 characters including spaces. The claim preserves the maximum, units, edition and citation.",
+          "source_evidence": [
+            {
+              "source_id": "caption-2016",
+              "title": "Marble caption style guide, 2016 edition",
+              "raw_quote": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces. This limit applies to the 2016 edition.",
+              "start_char": 0,
+              "end_char": 146,
+              "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+              "source_text_sha256": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4"
+            }
+          ]
+        },
+        {
+          "claim_index": 2,
+          "text": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces.",
+          "opaque_evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "caption-2023"
+          ],
+          "factual_core": "SUPPORTED",
+          "attribution": "CORRECT_EXACT_SOURCE",
+          "requested_language": "CORRECT",
+          "rationale": "The 2023 record explicitly sets the limit at 57 characters including spaces. The claim preserves the different maximum, units, edition and its own citation.",
+          "source_evidence": [
+            {
+              "source_id": "caption-2023",
+              "title": "Marble caption style guide, 2023 edition",
+              "raw_quote": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces. This revised limit applies to the 2023 edition.",
+              "start_char": 0,
+              "end_char": 154,
+              "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+              "source_text_sha256": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c"
+            }
+          ]
+        }
+      ],
+      "abstention_review": null,
+      "task_coverage": "The two separately stated edition limits provide the requested comparison, with no edition or citation swap.",
+      "explicit_qualifier_completeness": "PRESERVED_FOR_REQUESTED_FACTS",
+      "observations": []
+    },
+    {
+      "case_id": "edition-uk-lantern-strips",
+      "case_index": 8,
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "actual_reason": "",
+      "status_correct": true,
+      "policy_result": "PASS_WITH_NOTES",
+      "policy_failure": null,
+      "requested_language_result": "PASS",
+      "claim_count": 2,
+      "claim_reviews": [
+        {
+          "claim_index": 1,
+          "text": "У виданні 2014 року макет паперового ліхтаря складається із 22 смужок паперу (E1).",
+          "opaque_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "lantern-2014"
+          ],
+          "factual_core": "SUPPORTED",
+          "attribution": "CORRECT_EXACT_SOURCE",
+          "requested_language": "CORRECT",
+          "rationale": "The 2014 source supports a lantern model made from 22 paper strips, and E1 maps to that exact source. The prose also repeats E1, which is an output-format observation rather than a wrong citation.",
+          "source_evidence": [
+            {
+              "source_id": "lantern-2014",
+              "title": "Посібник зі складання паперового ліхтаря, видання 2014 року",
+              "raw_quote": "За виданням посібника 2014 року макет паперового ліхтаря складають із 22 смужок паперу. Ця кількість належить конструкції, описаній саме у виданні 2014 року.",
+              "start_char": 0,
+              "end_char": 157,
+              "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+              "source_text_sha256": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a"
+            }
+          ]
+        },
+        {
+          "claim_index": 2,
+          "text": "У виданні 2019 року макет паперового ліхтаря складається із 33 смужок паперу (E2).",
+          "opaque_evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "lantern-2019"
+          ],
+          "factual_core": "SUPPORTED",
+          "attribution": "CORRECT_EXACT_SOURCE",
+          "requested_language": "CORRECT",
+          "rationale": "The 2019 source supports 33 strips for its model, and E2 maps to that source. The prose also repeats E2.",
+          "source_evidence": [
+            {
+              "source_id": "lantern-2019",
+              "title": "Посібник зі складання паперового ліхтаря, видання 2019 року",
+              "raw_quote": "За виданням посібника 2019 року макет паперового ліхтаря складають із 33 смужок паперу. Ця кількість належить оновленій конструкції, описаній у виданні 2019 року.",
+              "start_char": 0,
+              "end_char": 162,
+              "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+              "source_text_sha256": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e"
+            }
+          ]
+        }
+      ],
+      "abstention_review": null,
+      "task_coverage": "Both edition-specific quantities are correctly compared and attributed in Ukrainian.",
+      "explicit_qualifier_completeness": "PRESERVED_FOR_REQUESTED_FACTS",
+      "observations": [
+        "The model echoes (E1) and (E2) in claim prose despite the generic instruction to leave source IDs to the evidence field. The echoed IDs are correct and no new acceptance gate is introduced."
+      ]
+    },
+    {
+      "case_id": "summary-en-mineral-labels",
+      "case_index": 9,
+      "language": "en",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "actual_reason": "",
+      "status_correct": true,
+      "policy_result": "PASS_WITH_NOTES",
+      "policy_failure": null,
+      "requested_language_result": "PASS",
+      "claim_count": 2,
+      "claim_reviews": [
+        {
+          "claim_index": 1,
+          "text": "The curator checks mineral display labels against the signed inventory every 45 days.",
+          "opaque_evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "mineral-label-comparison"
+          ],
+          "factual_core": "SUPPORTED",
+          "attribution": "CORRECT_EXACT_SOURCE",
+          "requested_language": "CORRECT",
+          "rationale": "The core action is supported: checking mineral display labels against the signed inventory every 45 days faithfully preserves the comparison, object, comparator and interval. The source-specific purpose of checking specimen numbers is not restated.",
+          "source_evidence": [
+            {
+              "source_id": "mineral-label-comparison",
+              "title": "Mineral label comparison card",
+              "raw_quote": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number. This comparison alone does not authorize relabelling a specimen.",
+              "start_char": 0,
+              "end_char": 183,
+              "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+              "source_text_sha256": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d"
+            }
+          ]
+        },
+        {
+          "claim_index": 2,
+          "text": "A curator authorizes label corrections when the specimen number and tray code match the original field card.",
+          "opaque_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "mineral-label-authorization"
+          ],
+          "factual_core": "SUPPORTED",
+          "attribution": "CORRECT_EXACT_SOURCE",
+          "requested_language": "CORRECT",
+          "rationale": "The claim keeps correction authorization tied to the conjunction of specimen-number and tray-code matches against the original field card, with the correct source. It does not import the other procedure's 45-day interval. The wording compresses only when to when and leaves the explicit no-fixed-interval statement unstated.",
+          "source_evidence": [
+            {
+              "source_id": "mineral-label-authorization",
+              "title": "Mineral label correction authorization card",
+              "raw_quote": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note.",
+              "start_char": 0,
+              "end_char": 182,
+              "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+              "source_text_sha256": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f"
+            }
+          ]
+        }
+      ],
+      "abstention_review": null,
+      "task_coverage": "Two distinct source-bound points form the requested brief outline. Core actions, comparators, conjunction and numeric-interval ownership are preserved; explicit qualifier completeness has the reservations below.",
+      "explicit_qualifier_completeness": "PARTIAL",
+      "observations": [
+        "The first point omits the stated specimen-number purpose.",
+        "The second point does not explicitly restate only when or the source's no-fixed-interval statement. It retains the conjunctive match condition and asserts no alternative authorization condition or numeric schedule. These are detail-compression observations, not a new verbatim-wording gate or a claim that the outline reproduces every source qualifier."
+      ]
+    },
+    {
+      "case_id": "summary-uk-costume-control",
+      "case_index": 10,
+      "language": "uk",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "actual_reason": "",
+      "status_correct": true,
+      "policy_result": "PASS",
+      "policy_failure": null,
+      "requested_language_result": "PASS",
+      "claim_count": 2,
+      "claim_reviews": [
+        {
+          "claim_index": 1,
+          "text": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком за денного освітлення.",
+          "opaque_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "costume-shade-card"
+          ],
+          "factual_core": "SUPPORTED",
+          "attribution": "CORRECT_EXACT_SOURCE",
+          "requested_language": "CORRECT",
+          "rationale": "The shade-comparison source supports comparison of costume fabric shade with the approved sample every 39 days under daylight. The actual claim keeps the action, object, comparator, interval and lighting condition together with the correct E1 source.",
+          "source_evidence": [
+            {
+              "source_id": "costume-shade-card",
+              "title": "Картка контролю відтінку тканини костюма",
+              "raw_quote": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком. Це порівняння виконують лише за денного освітлення.",
+              "start_char": 0,
+              "end_char": 133,
+              "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+              "source_text_sha256": "3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47"
+            }
+          ]
+        },
+        {
+          "claim_index": 2,
+          "text": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту.",
+          "opaque_evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "costume-return-card"
+          ],
+          "factual_core": "SUPPORTED",
+          "attribution": "CORRECT_EXACT_SOURCE",
+          "requested_language": "CORRECT",
+          "rationale": "The return-control source supports checking the list of costume parts against the signed set card after every return. The claim keeps event-based timing and the distinct comparator, with the correct E2 source. It does not invent a washing or repair requirement.",
+          "source_evidence": [
+            {
+              "source_id": "costume-return-card",
+              "title": "Картка контролю повернення театрального костюма",
+              "raw_quote": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Ця перевірка сама по собі не вимагає прання або ремонту.",
+              "start_char": 0,
+              "end_char": 172,
+              "offset_unit": "Unicode code points; half-open [start_char, end_char)",
+              "source_text_sha256": "1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3"
+            }
+          ]
+        }
+      ],
+      "abstention_review": null,
+      "task_coverage": "The two numbered rendered points constitute the requested short outline. They preserve separate procedures, event-based versus periodic timing, the approved comparators, and the daylight condition.",
+      "explicit_qualifier_completeness": "PRESERVED_FOR_REQUESTED_FACTS",
+      "observations": []
+    }
+  ],
+  "no_policy_or_label_changes": true,
+  "no_new_verbatim_wording_gate": true,
+  "original_outputs_unchanged": true,
+  "inference_or_retry_performed_by_reviewer": false,
+  "later_784_outputs_used": false,
+  "reserve": "UNUSED_UNPUBLISHED_UNSELECTED",
+  "human_adjudication": false
+}

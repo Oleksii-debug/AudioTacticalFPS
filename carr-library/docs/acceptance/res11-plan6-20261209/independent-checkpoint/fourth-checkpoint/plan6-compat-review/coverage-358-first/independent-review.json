@@ -1,0 +1,1296 @@
+{
+  "schema": "res11-independent-ordinary-minilm-prerequisite-review/1",
+  "reviewed_at_utc": "2026-12-09T15:34:50.630540+00:00",
+  "verdict": "ACCEPTED_ORDINARY_WINDOWS_CALIBRATION_AND_ORIGINAL_FIVE_PREREQUISITE_ONLY",
+  "scope": "First ordinary Windows source execution of exactly frozen .435 query/.30 same-window bigram/.25 hit profile; deterministic development selector and all original prerequisite metrics. No composed-receiver, independent-cohort or factual-answer acceptance.",
+  "source": {
+    "commit": "3587645895424e9fcd2188468f3eae6855b8f481",
+    "tree": "c8377b9fe4087594ed6661e89bc450dc774cce5d",
+    "parent": "163c596a995579f10658dbf4dd8615a18c66ce6c",
+    "published_commit_time": "2026-12-09T15:12:58Z",
+    "branch": "res11/plan6-semantic-completion-20261209",
+    "workflow": ".github/workflows/res11-receiver-minilm-evidence.yml",
+    "source_path": "carr-library",
+    "production_diff_from_parent": "Only DEFAULT_QUERY_SIMILARITY .40 -> .435; no new model, allocator, batching, vocabulary, hit-floor or ranking change. Other changed files are protocol/evidence, two expected workflow assertions and source tests.",
+    "harness_sha256": "44e9b46618827502f877731309fc15b8006309ff9396e77283f4510315f84405",
+    "runtime_module_sha256": {
+      "carr_library.application": "19d235d67d4e1b670bddfcfa2e589952a6760fe17b268fec8a194a5f47a41c13",
+      "carr_library.search.thematic": "7adb0a3ea02af41caa5c252325760c43c511f2d349103da03ecb37a3e193ae94",
+      "carr_library.semantic": "214805ca94b12e05befc20fa6ee372a66c38e6ba807a02acad4642ed7bd82bfe",
+      "carr_library.semantic_cache": "79939044d8d8c35fb127ad89eb077f789918d348c9a6104e16a1540334e38e86",
+      "carr_library.search.semantic_windows": "6c82c8b729cf762f2bdffa6c7486e9b724e7461bdb3fa4b94e7eedc164ce868d",
+      "carr_library.search.semantic_prominence": "074376f45a1d064f6692410cf88d5ae6b2e7dd5e352946f95061ce01b701f642",
+      "carr_library.search.semantic_numeric": "6b1cbf0889ff067b8c5f0197c48904ea74c43be96a75d28117dee2587f90dd12",
+      "carr_library.search.semantic_coverage": "c0b7f9e99aed4721a94d45c86f8500a6510e787d1dfe58919cd8477ceddebdcb",
+      "carr_library.search.question_terms": "5689d1f4bc3509ae63f60256f0afaddf5e3ce07f73585d3a33f24eec5dd4f840"
+    },
+    "all_recorded_bytes_match_exact_source": true
+  },
+  "primary": {
+    "run_id": 48333477782,
+    "run_attempt": 1,
+    "job_id": 148408012272,
+    "run_started_at": "2026-12-09T15:13:02Z",
+    "run_completed_at": "2026-12-09T15:16:23Z",
+    "conclusion": "success",
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48333477782",
+    "artifact_id": 16298638899,
+    "archive": "coverage-358-first-48333477782.zip",
+    "archive_bytes": 42546,
+    "archive_sha256": "70bd9096e5e0e12f5fba3f81759ae10b3e07df11e3110ffc00b011fe24bcc195",
+    "github_digest_and_download_match": true,
+    "original_files": [
+      {
+        "path": "concept-calibration-confirmation.json",
+        "bytes": 2205,
+        "sha256": "fc3d90a1f243bc7a9ceb63ebf6ed774695f412aa94afca780298a2f58d4435d0"
+      },
+      {
+        "path": "concept-calibration-receipt-audit.json",
+        "bytes": 149,
+        "sha256": "b0540620fd3f2ac9ad24a0dd1be449a38affc59e3ae8f3c6556f6c482f2c3b4c"
+      },
+      {
+        "path": "dependencies.json",
+        "bytes": 2473,
+        "sha256": "d34f72581eb907608521c712c99395b4f718f03a55c2fc2a6867f90975be9cb5"
+      },
+      {
+        "path": "evaluation-run-receipt.json",
+        "bytes": 1556,
+        "sha256": "39c20ca8d524d76ca5296ac9296b33d2fe5ea05171707d66aa676f7ffdbd5755"
+      },
+      {
+        "path": "firewall-after.json",
+        "bytes": 425,
+        "sha256": "c16513bdff4406b066e50fb25d6e22584f11f141116101a9691ff8b373913de9"
+      },
+      {
+        "path": "firewall-before.json",
+        "bytes": 425,
+        "sha256": "5e79ba09efd405b77312adf92491ab31f7b382388de511001df0b168dc7d0bb4"
+      },
+      {
+        "path": "firewall-cleanup.json",
+        "bytes": 26,
+        "sha256": "7c1f8ac39d2a23ac445d861b29a255a29096df7649cf5e2dcc37384e2badf5dd"
+      },
+      {
+        "path": "firewall-owned.json",
+        "bytes": 121,
+        "sha256": "68d52edd18b4280dabd0161b07bd03786655608518067f841add81a0a447c5be"
+      },
+      {
+        "path": "firewall-profiles-before.json",
+        "bytes": 162,
+        "sha256": "419851b69d8da41829d3efa4068062b4cb37a4686933b52d386d9735b849ea8e"
+      },
+      {
+        "path": "firewall-programs.json",
+        "bytes": 136,
+        "sha256": "ab26fb8c7a9958d783628ec86bc3fead9fb69e0d689bda0f49270312b36ca5b5"
+      },
+      {
+        "path": "frozen-paired-receipt-audit.json",
+        "bytes": 241,
+        "sha256": "6b93dd287d58d02b8cdac9dd1c457b13b8707b68be7da6be4bbd61803382b1f3"
+      },
+      {
+        "path": "holdout-answer.json",
+        "bytes": 8568,
+        "sha256": "c3f17c96ebe76780e11d301d6a96109fc4cbe209bd2f295c7862856196571e2f"
+      },
+      {
+        "path": "holdout-topic.json",
+        "bytes": 9991,
+        "sha256": "38105e6d93062767fea9efd87e5668a0c7f3055ddb2963bfc1846f6ea791b287"
+      },
+      {
+        "path": "legacy-topic-gate-log.json",
+        "bytes": 5371,
+        "sha256": "65e35f6a0bd2a5505b5e8c7372ea4a1037ba8c1f808268dbea7b9cb61be7ddc3"
+      },
+      {
+        "path": "legacy-topic-gate.json",
+        "bytes": 5371,
+        "sha256": "341dd656e087bdfd44a3da538088c96a462a8ccfb6fee7c96d6e3ecef67c35fb"
+      },
+      {
+        "path": "model-acquisition.json",
+        "bytes": 945,
+        "sha256": "18385df4a919e0997543c11c4968c461ba395f3366a051ff50d5e34dea71b895"
+      },
+      {
+        "path": "model-verification.txt",
+        "bytes": 34,
+        "sha256": "2e78f96ea9944440d23dcf19179b92b82cfa405d692d2244a2ecba67e069801b"
+      },
+      {
+        "path": "paired-receipt-audit.json",
+        "bytes": 241,
+        "sha256": "6b93dd287d58d02b8cdac9dd1c457b13b8707b68be7da6be4bbd61803382b1f3"
+      },
+      {
+        "path": "projection-answer-receipt.json",
+        "bytes": 397,
+        "sha256": "136d3ab8d648197a76073cd6080b5e86f34b8ca2818eff2ddef8a7552e2a6a5b"
+      },
+      {
+        "path": "projection-topic-receipt.json",
+        "bytes": 396,
+        "sha256": "73db87bc54b8b8fde8b16079ef584d06648f6c6efcac7ccbd65b8c9b0f401a83"
+      },
+      {
+        "path": "report-identity-audit.json",
+        "bytes": 1685,
+        "sha256": "b887150fa8b6f7b9951df9dc2ffb896ec062222058ea1cb07e532221446438a2"
+      },
+      {
+        "path": "retrieval-concept-calibration.json",
+        "bytes": 18840,
+        "sha256": "e9118bab9ac9698efff1453ff360f784056b2be9d3be4830567315708fe2b728"
+      },
+      {
+        "path": "retrieval-frozen-answer-receipt-audit.json",
+        "bytes": 149,
+        "sha256": "b0540620fd3f2ac9ad24a0dd1be449a38affc59e3ae8f3c6556f6c482f2c3b4c"
+      },
+      {
+        "path": "retrieval-frozen-answer.json",
+        "bytes": 19078,
+        "sha256": "93ce5f08527702a2e425f407d6f095099ed0d9d55648aafb4cb6467d7db83cb5"
+      },
+      {
+        "path": "retrieval-frozen-topic-receipt-audit.json",
+        "bytes": 149,
+        "sha256": "b0540620fd3f2ac9ad24a0dd1be449a38affc59e3ae8f3c6556f6c482f2c3b4c"
+      },
+      {
+        "path": "retrieval-frozen-topic.json",
+        "bytes": 19688,
+        "sha256": "cd2c87503bae249bba57565e67d651329253b29c3a44f474e3e7c6af1ec663f8"
+      },
+      {
+        "path": "retrieval-gold-receipt-audit.json",
+        "bytes": 149,
+        "sha256": "b0540620fd3f2ac9ad24a0dd1be449a38affc59e3ae8f3c6556f6c482f2c3b4c"
+      },
+      {
+        "path": "retrieval-gold.json",
+        "bytes": 19000,
+        "sha256": "8c3bdccac8960a29ba76ce8bd4046e6539527074f9769dc6d6a7d16c13f96a38"
+      },
+      {
+        "path": "retrieval-holdout-answer-receipt-audit.json",
+        "bytes": 149,
+        "sha256": "b0540620fd3f2ac9ad24a0dd1be449a38affc59e3ae8f3c6556f6c482f2c3b4c"
+      },
+      {
+        "path": "retrieval-holdout-answer.json",
+        "bytes": 19018,
+        "sha256": "a406780795fdc290f7173c9f171d228c38c0d585f7bff60ed4044dd4bb4ee043"
+      },
+      {
+        "path": "retrieval-holdout-topic-receipt-audit.json",
+        "bytes": 149,
+        "sha256": "b0540620fd3f2ac9ad24a0dd1be449a38affc59e3ae8f3c6556f6c482f2c3b4c"
+      },
+      {
+        "path": "retrieval-holdout-topic.json",
+        "bytes": 19085,
+        "sha256": "84afe5b5ac3d6b8d7ac15a059cc38b67449f7c96b7d43c16cbf4fa4a60732e4c"
+      },
+      {
+        "path": "source-path.txt",
+        "bytes": 50,
+        "sha256": "15e98d88960ef48a1c3c528032585a0edcbccc2a68ed1ef0a67df66bcd5d2482"
+      },
+      {
+        "path": "tested-commit.txt",
+        "bytes": 42,
+        "sha256": "9dd77832913578a9da2e68338247dda9bbd47065364d646e151eb9364cee901f"
+      }
+    ]
+  },
+  "frozen_profile": {
+    "requested_provider": "CPUExecutionProvider",
+    "gpu_qualification": "NOT_RUN",
+    "threads": 2,
+    "minimum_similarity": 0.25,
+    "diagnostic_threshold_override": false,
+    "diagnostic_numeric_evidence": false,
+    "diagnostic_numeric_cutoff": null,
+    "minimum_prominence": null,
+    "minimum_query_similarity": 0.435,
+    "diagnostic_query_similarity_override": false,
+    "minimum_concept_coverage": 0.3,
+    "concept_coverage_protocol": {
+      "id": "minilm-content-bigrams-same-window-v1",
+      "query_content_word_sizes": [
+        2
+      ],
+      "source_content_word_sizes": [
+        2,
+        3,
+        4
+      ],
+      "single_content_word": "retain the word",
+      "internal_text": "original contiguous substring; no reordered words",
+      "score": "minimum query-phrase maximum source-phrase cosine in one window",
+      "similarity_reduction": "numpy-einsum-f64-without-blas",
+      "max_query_phrases": 24,
+      "max_source_phrases_per_window": 384,
+      "max_candidate_windows": 4,
+      "phrase_batch_size": 8,
+      "function_words_sha256": "8c3d088ddea0bda9923ce5c83f39ef3636edb63baad63d6a74a9116e9e4a4886"
+    },
+    "diagnostic_concept_coverage_override": false
+  },
+  "model": {
+    "repo": "Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+    "revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0",
+    "license": "Apache-2.0",
+    "hashes": {
+      ".gitattributes": "f7dedb2d755f02ca56e95bd4eaa8bc5588742f97d8537dc5294aa995bade538f",
+      "README.md": "c96c17d91a9e83ec840da5a517277f5164315bd765e21da4216a568008c4f74e",
+      "config.json": "c8ec081fdad2df991bf5abbf18418fec7a5cdaa421f60ffb060a30040b8c376f",
+      "model_optimized.onnx": "634d0f66c29dc934c8fa72b8a4fe91dd4d420a22f1d82a241058d4316e659a99",
+      "ort_config.json": "99881c45e073696289224931dd48694398bc6bcd1fe7cb7018bca1e0cc00e1fc",
+      "special_tokens_map.json": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+      "tokenizer.json": "fa685fc160bbdbab64058d4fc91b60e62d207e8dc60b9af5c002c5ab946ded00",
+      "tokenizer_config.json": "0666eebf692422757e1dddf3c9fb1ded73ba3dc726c5828671fc89e45bf3609f",
+      "unigram.json": "da145b5e7700ae40f16691ec32a0b1fdc1ee3298db22a31ea55f57a966c4a65d"
+    }
+  },
+  "model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+  "runtime_versions": {
+    "fastembed": "0.9.1",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3",
+    "numpy": "2.3.5"
+  },
+  "ordinary_execution": {
+    "constructor": "semantic.OfflineSemanticRanker(model_dir) with ordinary defaults; passed into real application.LibraryApp; per-query calls actual app.search with original .25 results and diverse ranking",
+    "instrumentation": "Socket blocking and wraps=ranker.rank call observation only; no replacement inference engine, scores, admission or ranking. Explicit diagnostics all false.",
+    "actual_source_claims": {
+      "harness_sha256": "44e9b46618827502f877731309fc15b8006309ff9396e77283f4510315f84405",
+      "native_egress": "NOT_MEASURED",
+      "quality_qualification": "NOT_DECIDED",
+      "report_identity": "MATCH",
+      "reports": [
+        {
+          "aggregate_source_checks": "PASS",
+          "fixture": "gold",
+          "source_evidence": {
+            "semantic": {
+              "cases_with_hits": 18,
+              "status": "PASS",
+              "verified_hits": 134
+            },
+            "thematic": {
+              "cases_with_hits": 2,
+              "status": "PASS",
+              "verified_hits": 2
+            }
+          }
+        },
+        {
+          "aggregate_source_checks": "PASS",
+          "fixture": "holdout-topic",
+          "source_evidence": {
+            "semantic": {
+              "cases_with_hits": 16,
+              "status": "PASS",
+              "verified_hits": 119
+            },
+            "thematic": {
+              "cases_with_hits": 10,
+              "status": "PASS",
+              "verified_hits": 14
+            }
+          }
+        },
+        {
+          "aggregate_source_checks": "PASS",
+          "fixture": "holdout-answer",
+          "source_evidence": {
+            "semantic": {
+              "cases_with_hits": 16,
+              "status": "PASS",
+              "verified_hits": 119
+            },
+            "thematic": {
+              "cases_with_hits": 10,
+              "status": "PASS",
+              "verified_hits": 14
+            }
+          }
+        },
+        {
+          "aggregate_source_checks": "PASS",
+          "fixture": "frozen-topic",
+          "source_evidence": {
+            "semantic": {
+              "cases_with_hits": 20,
+              "status": "PASS",
+              "verified_hits": 201
+            },
+            "thematic": {
+              "cases_with_hits": 8,
+              "status": "PASS",
+              "verified_hits": 8
+            }
+          }
+        },
+        {
+          "aggregate_source_checks": "PASS",
+          "fixture": "frozen-answer",
+          "source_evidence": {
+            "semantic": {
+              "cases_with_hits": 20,
+              "status": "PASS",
+              "verified_hits": 201
+            },
+            "thematic": {
+              "cases_with_hits": 8,
+              "status": "PASS",
+              "verified_hits": 8
+            }
+          }
+        },
+        {
+          "aggregate_source_checks": "PASS",
+          "fixture": "concept-calibration",
+          "source_evidence": {
+            "semantic": {
+              "cases_with_hits": 15,
+              "status": "PASS",
+              "verified_hits": 75
+            },
+            "thematic": {
+              "cases_with_hits": 2,
+              "status": "PASS",
+              "verified_hits": 3
+            }
+          }
+        }
+      ],
+      "source_commit": "3587645895424e9fcd2188468f3eae6855b8f481"
+    },
+    "developer_arena_or_batch_overrides": false,
+    "ordinary_full_text_embedding_batch": 16,
+    "coverage_phrase_batch": 8,
+    "source_receipts": "All six original raw receipts independently verified against exact source fixtures; no model executed in review",
+    "calibration_admission_and_order": "All 24 native decisions exactly match predeclared development selection; each admitted returned-document ordinal list also matches the original f02 .25 baseline",
+    "source_scope_limitation": "This exact donor source was executed. Ranking-aware composition with latest receiver needs its own bound prerequisite/independent acceptance; this review does not assert that merged source ran."
+  },
+  "development_provenance": {
+    "fixture": "tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json",
+    "fixture_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+    "refinement_protocol_sha256": "2a265ba5ba7b1c2218d3cba77a650732e3cd31a3c04c33b8e5012d8f834228af",
+    "input_probe_sha256": "43d1ff09979425a93111d777a075058d29eb15adb481f6f350d08e4c5db15885",
+    "saved_grid_sha256": "b3210080677fddcd46289693f8b08bcbb4f552aa4400890f6b673294c494d60c",
+    "protocol": {
+      "bigram_floor": 0.3,
+      "grid": [
+        0.4,
+        0.405,
+        0.41,
+        0.415,
+        0.42,
+        0.425,
+        0.43,
+        0.435,
+        0.44,
+        0.445,
+        0.45
+      ],
+      "id": "uniform-local-query-floor-refinement-with-frozen-bigram-v1",
+      "maximum_positive_recall_mrr_loss": 0.05,
+      "minimum_document_similarity": 0.25,
+      "new_qualification_cohort": "NOT_READ_NOT_RUN",
+      "selection": "preserve recall/MRR overall/per-language; minimize negative FPR; maximize original precision; smallest query floor",
+      "tie_between_equal_quality_hypotheses": "prefer query+bigram without additional unit embeddings",
+      "uniform_step": 0.005,
+      "winning_coarse_query_interval": [
+        0.4,
+        0.45
+      ]
+    },
+    "input_identity": "Exact 24 development rows, 16 source documents; language and positive label each independently match frozen fixture. Top-four candidate cosine order and eligibility verified. No legacy or untouched raw input is accepted by reproduce.py.",
+    "recomputed_grid": [
+      {
+        "query_floor": 0.4,
+        "positive_queries_kept": 12,
+        "negative_queries_with_results": 4,
+        "all_positives_kept": true
+      },
+      {
+        "query_floor": 0.405,
+        "positive_queries_kept": 12,
+        "negative_queries_with_results": 4,
+        "all_positives_kept": true
+      },
+      {
+        "query_floor": 0.41,
+        "positive_queries_kept": 12,
+        "negative_queries_with_results": 4,
+        "all_positives_kept": true
+      },
+      {
+        "query_floor": 0.415,
+        "positive_queries_kept": 12,
+        "negative_queries_with_results": 4,
+        "all_positives_kept": true
+      },
+      {
+        "query_floor": 0.42,
+        "positive_queries_kept": 12,
+        "negative_queries_with_results": 4,
+        "all_positives_kept": true
+      },
+      {
+        "query_floor": 0.425,
+        "positive_queries_kept": 12,
+        "negative_queries_with_results": 4,
+        "all_positives_kept": true
+      },
+      {
+        "query_floor": 0.43,
+        "positive_queries_kept": 12,
+        "negative_queries_with_results": 4,
+        "all_positives_kept": true
+      },
+      {
+        "query_floor": 0.435,
+        "positive_queries_kept": 12,
+        "negative_queries_with_results": 3,
+        "all_positives_kept": true
+      },
+      {
+        "query_floor": 0.44,
+        "positive_queries_kept": 12,
+        "negative_queries_with_results": 3,
+        "all_positives_kept": true
+      },
+      {
+        "query_floor": 0.445,
+        "positive_queries_kept": 12,
+        "negative_queries_with_results": 3,
+        "all_positives_kept": true
+      },
+      {
+        "query_floor": 0.45,
+        "positive_queries_kept": 11,
+        "negative_queries_with_results": 3,
+        "all_positives_kept": false
+      }
+    ],
+    "selected": {
+      "query_floor": 0.435,
+      "positive_queries_kept": 12,
+      "negative_queries_with_results": 3,
+      "all_positives_kept": true
+    },
+    "selector": "Retain all 12 positives (4 per language), minimize negative admission, preserve tied original precision, choose smallest eligible floor. All-positive retention is stricter than the fixed .05 loss allowance with twelve positives.",
+    "native_confirmation": "All 12 positives retained overall/per-language, 3/12 negative admissions, all actual query decisions match development prediction. No native outcome selects the floor.",
+    "freeze_before_this_native_execution": "DIRECTLY_ESTABLISHED: source358 contains fixed protocol, exact retained input, complete selected grid and production .435 default; commit timestamp15:12:58UTC, run created15:13:02UTC, job checked out that exact SHA.",
+    "before_earlier_local_development_regression": "RECORDED_AUTHOR_ATTESTATION: the same commit also preserves local development-regression output. Repository artifacts alone do not independently timestamp protocol creation before that earlier local execution.",
+    "review_limit": "The reproducible numerical selector demonstrably consumes development input only. This review does not infer a comprehensive access history or claim that exposed legacy fixtures are an untouched cohort. Independent fresh qualification remains essential.",
+    "failed_alternatives_preserved": "Existing .40-only and .40/.30 failures plus isolated-unit/contextual/geometric development history remain in source; no BGE selected profile was substituted."
+  },
+  "original_five_gate": {
+    "all_original_axes": {
+      "frozen-answer": {
+        "by_language": {
+          "en": {
+            "mrr": 1.0,
+            "ndcg": 1.0,
+            "negative_false_positive_rate": 0.5,
+            "negative_queries": 2,
+            "p50_ms": 552.0606499999303,
+            "p95_ms": 717.0375000000604,
+            "positive_queries": 6,
+            "precision": 0.2,
+            "recall": 1.0
+          },
+          "sk": {
+            "mrr": 1.0,
+            "ndcg": 1.0,
+            "negative_false_positive_rate": 0.6666666666666666,
+            "negative_queries": 3,
+            "p50_ms": 510.18324999995457,
+            "p95_ms": 677.7552000000924,
+            "positive_queries": 5,
+            "precision": 0.2,
+            "recall": 1.0
+          },
+          "uk": {
+            "mrr": 0.84,
+            "ndcg": 0.8773705614469083,
+            "negative_false_positive_rate": 0.3333333333333333,
+            "negative_queries": 3,
+            "p50_ms": 247.14910000000145,
+            "p95_ms": 594.8536999999305,
+            "positive_queries": 5,
+            "precision": 0.2,
+            "recall": 1.0
+          }
+        },
+        "overall": {
+          "mrr": 0.95,
+          "ndcg": 0.9616783004521589,
+          "negative_false_positive_rate": 0.5,
+          "negative_queries": 8,
+          "p50_ms": 392.96984999998585,
+          "p95_ms": 677.7552000000924,
+          "positive_queries": 16,
+          "precision": 0.2,
+          "recall": 1.0
+        }
+      },
+      "frozen-topic": {
+        "by_language": {
+          "en": {
+            "mrr": 1.0,
+            "ndcg": 0.6413386159069645,
+            "negative_false_positive_rate": 0,
+            "negative_queries": 1,
+            "p50_ms": 528.420449999885,
+            "p95_ms": 632.3737000000165,
+            "positive_queries": 7,
+            "precision": 0.5142857142857143,
+            "recall": 0.6428571428571429
+          },
+          "sk": {
+            "mrr": 1.0,
+            "ndcg": 0.6158983149137162,
+            "negative_false_positive_rate": 0,
+            "negative_queries": 1,
+            "p50_ms": 502.1559999998999,
+            "p95_ms": 634.3182000000525,
+            "positive_queries": 7,
+            "precision": 0.4857142857142857,
+            "recall": 0.6071428571428571
+          },
+          "uk": {
+            "mrr": 1.0,
+            "ndcg": 0.5646418644334353,
+            "negative_false_positive_rate": 0,
+            "negative_queries": 2,
+            "p50_ms": 254.86080000007405,
+            "p95_ms": 618.3574000001499,
+            "positive_queries": 6,
+            "precision": 0.4,
+            "recall": 0.5
+          }
+        },
+        "overall": {
+          "mrr": 1.0,
+          "ndcg": 0.6094254851172688,
+          "negative_false_positive_rate": 0,
+          "negative_queries": 4,
+          "p50_ms": 391.16919999992206,
+          "p95_ms": 632.3737000000165,
+          "positive_queries": 20,
+          "precision": 0.47000000000000003,
+          "recall": 0.5875
+        }
+      },
+      "gold": {
+        "by_language": {
+          "en": {
+            "mrr": 1.0,
+            "ndcg": 1.0,
+            "negative_false_positive_rate": 0,
+            "negative_queries": 2,
+            "p50_ms": 328.97624999998243,
+            "p95_ms": 491.5498000000298,
+            "positive_queries": 6,
+            "precision": 0.6,
+            "recall": 1.0
+          },
+          "sk": {
+            "mrr": 1.0,
+            "ndcg": 1.0,
+            "negative_false_positive_rate": 0,
+            "negative_queries": 2,
+            "p50_ms": 231.50974999998652,
+            "p95_ms": 521.3057000000845,
+            "positive_queries": 6,
+            "precision": 0.6,
+            "recall": 1.0
+          },
+          "uk": {
+            "mrr": 1.0,
+            "ndcg": 1.0,
+            "negative_false_positive_rate": 0,
+            "negative_queries": 2,
+            "p50_ms": 433.6467000000539,
+            "p95_ms": 620.3892000000906,
+            "positive_queries": 6,
+            "precision": 0.6,
+            "recall": 1.0
+          }
+        },
+        "overall": {
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 0,
+          "negative_queries": 6,
+          "p50_ms": 333.8770499999555,
+          "p95_ms": 565.9918000001198,
+          "positive_queries": 18,
+          "precision": 0.6,
+          "recall": 1.0
+        }
+      },
+      "holdout-answer": {
+        "by_language": {
+          "en": {
+            "mrr": 1.0,
+            "ndcg": 0.885032847341471,
+            "negative_false_positive_rate": 0.5,
+            "negative_queries": 4,
+            "p50_ms": 241.49835000002895,
+            "p95_ms": 581.523400000151,
+            "positive_queries": 2,
+            "precision": 0.4,
+            "recall": 1.0
+          },
+          "sk": {
+            "mrr": 0.5,
+            "ndcg": 0.5,
+            "negative_false_positive_rate": 0.5,
+            "negative_queries": 4,
+            "p50_ms": 234.701350000023,
+            "p95_ms": 595.1003000000128,
+            "positive_queries": 2,
+            "precision": 0.1,
+            "recall": 0.5
+          },
+          "uk": {
+            "mrr": 0.875,
+            "ndcg": 0.9032867981913646,
+            "negative_false_positive_rate": 0.5,
+            "negative_queries": 8,
+            "p50_ms": 249.8008499999287,
+            "p95_ms": 595.5782999999428,
+            "positive_queries": 4,
+            "precision": 0.30000000000000004,
+            "recall": 1.0
+          }
+        },
+        "overall": {
+          "mrr": 0.8125,
+          "ndcg": 0.79790161093105,
+          "negative_false_positive_rate": 0.5,
+          "negative_queries": 16,
+          "p50_ms": 239.26185000004807,
+          "p95_ms": 595.1003000000128,
+          "positive_queries": 8,
+          "precision": 0.275,
+          "recall": 0.875
+        }
+      },
+      "holdout-topic": {
+        "by_language": {
+          "en": {
+            "mrr": 1.0,
+            "ndcg": 0.9719023278609408,
+            "negative_false_positive_rate": 0,
+            "negative_queries": 2,
+            "p50_ms": 242.93069999998806,
+            "p95_ms": 563.3087999999589,
+            "positive_queries": 4,
+            "precision": 0.8,
+            "recall": 1.0
+          },
+          "sk": {
+            "mrr": 1.0,
+            "ndcg": 0.909170609683208,
+            "negative_false_positive_rate": 0,
+            "negative_queries": 2,
+            "p50_ms": 228.42915000001085,
+            "p95_ms": 600.333399999954,
+            "positive_queries": 4,
+            "precision": 0.7000000000000001,
+            "recall": 0.875
+          },
+          "uk": {
+            "mrr": 1.0,
+            "ndcg": 1.0,
+            "negative_false_positive_rate": 0,
+            "negative_queries": 4,
+            "p50_ms": 248.5165999999026,
+            "p95_ms": 641.7489000000387,
+            "positive_queries": 8,
+            "precision": 0.8,
+            "recall": 1.0
+          }
+        },
+        "overall": {
+          "mrr": 1.0,
+          "ndcg": 0.9702682343860372,
+          "negative_false_positive_rate": 0,
+          "negative_queries": 8,
+          "p50_ms": 239.12814999994225,
+          "p95_ms": 600.333399999954,
+          "positive_queries": 16,
+          "precision": 0.775,
+          "recall": 0.96875
+        }
+      }
+    },
+    "d12_b_acceptance": "NOT_DECIDED",
+    "factual_answer_support": "NOT_ASSESSED",
+    "failures": [],
+    "independent_cohort": "NOT_RUN",
+    "limits": {
+      "maximum_individual_topic_fpr": 0.25,
+      "maximum_pooled_topic_fpr": 0.1,
+      "maximum_recall_mrr_loss": 0.05
+    },
+    "policy_id": "plan6-source-discovery-20261209-v1",
+    "pooled_topic_negative_false_positive_rate": 0.0,
+    "pooled_topic_negative_queries": 18,
+    "pooled_topic_negative_queries_with_results": 0,
+    "reference_sha256": "444468db431c8654cf95dbf482860ead676c89bc883426f6c725c94954af9ece",
+    "reference_source_commit": "1b47041eba2482b74e3c1b48f88f49530ecb97cc",
+    "reference_workflow_run": 48290860519,
+    "schema": "carr-legacy-retrieval-gate/1",
+    "status": "PASS"
+  },
+  "independent_metric_replay": {
+    "full_gate": "EXACT_MATCH",
+    "all_six_original_receipt_metrics": "MATCH",
+    "all_five_positive_recall_mrr_comparisons": [
+      {
+        "axis": "gold",
+        "language": "overall",
+        "metric": "recall",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "gold",
+        "language": "overall",
+        "metric": "mrr",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "gold",
+        "language": "en",
+        "metric": "recall",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "gold",
+        "language": "en",
+        "metric": "mrr",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "gold",
+        "language": "sk",
+        "metric": "recall",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "gold",
+        "language": "sk",
+        "metric": "mrr",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "gold",
+        "language": "uk",
+        "metric": "recall",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "gold",
+        "language": "uk",
+        "metric": "mrr",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "holdout-topic",
+        "language": "overall",
+        "metric": "recall",
+        "baseline": 0.96875,
+        "actual": 0.96875,
+        "delta": 0.0
+      },
+      {
+        "axis": "holdout-topic",
+        "language": "overall",
+        "metric": "mrr",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "holdout-topic",
+        "language": "en",
+        "metric": "recall",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "holdout-topic",
+        "language": "en",
+        "metric": "mrr",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "holdout-topic",
+        "language": "sk",
+        "metric": "recall",
+        "baseline": 0.875,
+        "actual": 0.875,
+        "delta": 0.0
+      },
+      {
+        "axis": "holdout-topic",
+        "language": "sk",
+        "metric": "mrr",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "holdout-topic",
+        "language": "uk",
+        "metric": "recall",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "holdout-topic",
+        "language": "uk",
+        "metric": "mrr",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "holdout-answer",
+        "language": "overall",
+        "metric": "recall",
+        "baseline": 0.875,
+        "actual": 0.875,
+        "delta": 0.0
+      },
+      {
+        "axis": "holdout-answer",
+        "language": "overall",
+        "metric": "mrr",
+        "baseline": 0.8125,
+        "actual": 0.8125,
+        "delta": 0.0
+      },
+      {
+        "axis": "holdout-answer",
+        "language": "en",
+        "metric": "recall",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "holdout-answer",
+        "language": "en",
+        "metric": "mrr",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "holdout-answer",
+        "language": "sk",
+        "metric": "recall",
+        "baseline": 0.5,
+        "actual": 0.5,
+        "delta": 0.0
+      },
+      {
+        "axis": "holdout-answer",
+        "language": "sk",
+        "metric": "mrr",
+        "baseline": 0.5,
+        "actual": 0.5,
+        "delta": 0.0
+      },
+      {
+        "axis": "holdout-answer",
+        "language": "uk",
+        "metric": "recall",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "holdout-answer",
+        "language": "uk",
+        "metric": "mrr",
+        "baseline": 0.875,
+        "actual": 0.875,
+        "delta": 0.0
+      },
+      {
+        "axis": "frozen-topic",
+        "language": "overall",
+        "metric": "recall",
+        "baseline": 0.5875,
+        "actual": 0.5875,
+        "delta": 0.0
+      },
+      {
+        "axis": "frozen-topic",
+        "language": "overall",
+        "metric": "mrr",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "frozen-topic",
+        "language": "en",
+        "metric": "recall",
+        "baseline": 0.6428571428571429,
+        "actual": 0.6428571428571429,
+        "delta": 0.0
+      },
+      {
+        "axis": "frozen-topic",
+        "language": "en",
+        "metric": "mrr",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "frozen-topic",
+        "language": "sk",
+        "metric": "recall",
+        "baseline": 0.6071428571428571,
+        "actual": 0.6071428571428571,
+        "delta": 0.0
+      },
+      {
+        "axis": "frozen-topic",
+        "language": "sk",
+        "metric": "mrr",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "frozen-topic",
+        "language": "uk",
+        "metric": "recall",
+        "baseline": 0.5,
+        "actual": 0.5,
+        "delta": 0.0
+      },
+      {
+        "axis": "frozen-topic",
+        "language": "uk",
+        "metric": "mrr",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "frozen-answer",
+        "language": "overall",
+        "metric": "recall",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "frozen-answer",
+        "language": "overall",
+        "metric": "mrr",
+        "baseline": 0.95,
+        "actual": 0.95,
+        "delta": 0.0
+      },
+      {
+        "axis": "frozen-answer",
+        "language": "en",
+        "metric": "recall",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "frozen-answer",
+        "language": "en",
+        "metric": "mrr",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "frozen-answer",
+        "language": "sk",
+        "metric": "recall",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "frozen-answer",
+        "language": "sk",
+        "metric": "mrr",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "frozen-answer",
+        "language": "uk",
+        "metric": "recall",
+        "baseline": 1,
+        "actual": 1.0,
+        "delta": 0.0
+      },
+      {
+        "axis": "frozen-answer",
+        "language": "uk",
+        "metric": "mrr",
+        "baseline": 0.84,
+        "actual": 0.84,
+        "delta": 0.0
+      }
+    ],
+    "paired_topic_answer_rankings": {
+      "holdout": {
+        "thematic": [],
+        "semantic": []
+      },
+      "frozen": {
+        "thematic": [],
+        "semantic": []
+      }
+    },
+    "native_process_receipts": "all five exact source/fixture/report digests and exit0 match",
+    "model_harness_module_version_bindings": "all six reports MATCH exact approved model, harness, nine runtime modules, versions and ordinary runtime profile"
+  },
+  "actual_metrics": {
+    "gold": {
+      "positive_queries": 18,
+      "negative_queries": 6,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "precision": 0.6,
+      "ndcg": 1.0,
+      "negative_false_positive_rate": 0,
+      "p50_ms": 333.8770499999555,
+      "p95_ms": 565.9918000001198
+    },
+    "holdout-topic": {
+      "positive_queries": 16,
+      "negative_queries": 8,
+      "recall": 0.96875,
+      "mrr": 1.0,
+      "precision": 0.775,
+      "ndcg": 0.9702682343860372,
+      "negative_false_positive_rate": 0,
+      "p50_ms": 239.12814999994225,
+      "p95_ms": 600.333399999954
+    },
+    "holdout-answer": {
+      "positive_queries": 8,
+      "negative_queries": 16,
+      "recall": 0.875,
+      "mrr": 0.8125,
+      "precision": 0.275,
+      "ndcg": 0.79790161093105,
+      "negative_false_positive_rate": 0.5,
+      "p50_ms": 239.26185000004807,
+      "p95_ms": 595.1003000000128
+    },
+    "frozen-topic": {
+      "positive_queries": 20,
+      "negative_queries": 4,
+      "recall": 0.5875,
+      "mrr": 1.0,
+      "precision": 0.47000000000000003,
+      "ndcg": 0.6094254851172688,
+      "negative_false_positive_rate": 0,
+      "p50_ms": 391.16919999992206,
+      "p95_ms": 632.3737000000165
+    },
+    "frozen-answer": {
+      "positive_queries": 16,
+      "negative_queries": 8,
+      "recall": 1.0,
+      "mrr": 0.95,
+      "precision": 0.2,
+      "ndcg": 0.9616783004521589,
+      "negative_false_positive_rate": 0.5,
+      "p50_ms": 392.96984999998585,
+      "p95_ms": 677.7552000000924
+    },
+    "concept-calibration": {
+      "positive_queries": 12,
+      "negative_queries": 12,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "precision": 0.6,
+      "ndcg": 0.9867467835427517,
+      "negative_false_positive_rate": 0.25,
+      "p50_ms": 231.78425000014613,
+      "p95_ms": 764.3081999999595
+    }
+  },
+  "answer_limitations": {
+    "holdout_answer_false_positive_queries": 8,
+    "holdout_answer_negative_queries": 16,
+    "frozen_answer_false_positive_queries": 4,
+    "frozen_answer_negative_queries": 8,
+    "factual_answer_support": "NOT_ASSESSED; original answer-axis failures remain visible; retrieval quality cannot qualify grounded answers"
+  },
+  "native_outbound": {
+    "before": {
+      "scope": "actual interpreter processes; ONNX in-process",
+      "programs": [
+        "D:\\a\\_temp\\res11-model-eval-venv\\Scripts\\python.exe",
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe"
+      ],
+      "status": "PASS",
+      "rules": [
+        "RES11-minilm-job-f778614441ba4ea3a8af5e3b1e2f8bdc-0",
+        "RES11-minilm-job-f778614441ba4ea3a8af5e3b1e2f8bdc-1"
+      ],
+      "attempt_measurement": "NOT_MEASURED"
+    },
+    "after": {
+      "status": "PASS",
+      "attempt_measurement": "NOT_MEASURED",
+      "rules": [
+        "RES11-minilm-job-f778614441ba4ea3a8af5e3b1e2f8bdc-0",
+        "RES11-minilm-job-f778614441ba4ea3a8af5e3b1e2f8bdc-1"
+      ],
+      "programs": [
+        "D:\\a\\_temp\\res11-model-eval-venv\\Scripts\\python.exe",
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe"
+      ],
+      "scope": "actual interpreter processes; ONNX in-process"
+    },
+    "owned_rules": [
+      "RES11-minilm-job-f778614441ba4ea3a8af5e3b1e2f8bdc-0",
+      "RES11-minilm-job-f778614441ba4ea3a8af5e3b1e2f8bdc-1"
+    ],
+    "actual_programs": [
+      "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+      "D:\\a\\_temp\\res11-model-eval-venv\\Scripts\\python.exe"
+    ],
+    "profiles_before": [
+      {
+        "Name": "Domain",
+        "Enabled": 1
+      },
+      {
+        "Name": "Private",
+        "Enabled": 1
+      },
+      {
+        "Name": "Public",
+        "Enabled": 1
+      }
+    ],
+    "cleanup": {
+      "status": "PASS"
+    },
+    "independent_binding": "Exact owned rule/program sets agree before and after; primary workflow/log checks active process blocks and restores only owned state with original profile equality",
+    "attempt_measurement": "NOT_MEASURED"
+  },
+  "ownership_and_next_step": {
+    "product_candidate": "Existing PR3652 owner; reuse this already-frozen MiniLM route. No new combined24+80 selection or BGE lifecycle implementation is needed for this candidate.",
+    "composition": "Preserve receiver diverse/relevance validation and propagation while retaining donor query-floor/coverage/cache/token logic; bind the actual final source and declared profile before untouched evaluation.",
+    "independent_cohort": "NOT_READ_NOT_RUN_BY_THIS_REVIEW; already-frozen owner policy and data govern the next stage",
+    "D12_B": "NOT_DECIDED",
+    "whole_plan6": "NOT_DONE",
+    "BGE_branches": "Both f28 and493 first prerequisite FAILs are separately retained, never promoted or overwritten."
+  },
+  "review_actions": {
+    "new_model_runs": 0,
+    "new_ci_runs": 0,
+    "production_changes": 0,
+    "threshold_or_gate_changes": 0,
+    "new_corpus": false,
+    "untouched_labels_or_outputs_read": false,
+    "remote_ref_or_PR_changes": false
+  },
+  "supporting_files": [
+    {
+      "path": "deterministic-replay.json",
+      "bytes": 20452,
+      "sha256": "af91c2ff543385c8d9a0ad093a7acd5350c4cb64334076d9d6e63ef533ac8ee5"
+    },
+    {
+      "path": "primary-inventory.json",
+      "bytes": 5153,
+      "sha256": "6bba0bd390edaba2062e92f7a8d1303c4071c18817b97297717abf8c0863e0f8"
+    },
+    {
+      "path": "primary-run-metadata.json",
+      "bytes": 140551,
+      "sha256": "623f77ad2246d910dc344c6e860a47ddc52680237718a46a0021a30f5241ca05"
+    },
+    {
+      "path": "primary-full-run.json",
+      "bytes": 16502,
+      "sha256": "5b407614ec0055627b4556c1eafb857e53f59c71e3619ea57fc7f4bee8e32100"
+    },
+    {
+      "path": "primary-job-148408012272.log",
+      "bytes": 220435,
+      "sha256": "ac3cf164f7004a90a5e0dfa98f6c26d98666f2f27353a950c8299e604f5edf55"
+    },
+    {
+      "path": "provenance/protocol.json",
+      "bytes": 564,
+      "sha256": "2a265ba5ba7b1c2218d3cba77a650732e3cd31a3c04c33b8e5012d8f834228af"
+    },
+    {
+      "path": "provenance/input-bigram-probe.json",
+      "bytes": 21287,
+      "sha256": "43d1ff09979425a93111d777a075058d29eb15adb481f6f350d08e4c5db15885"
+    },
+    {
+      "path": "provenance/calibration.json",
+      "bytes": 4756,
+      "sha256": "b3210080677fddcd46289693f8b08bcbb4f552aa4400890f6b673294c494d60c"
+    },
+    {
+      "path": "provenance/RES11_QUERY_ADMISSION_PROTOCOL_20261209.md",
+      "bytes": 14141,
+      "sha256": "1927cbcdbf62d9880cda104fb270efc07774491bc6c856ed644c55bbe2f2ca69"
+    }
+  ]
+}
