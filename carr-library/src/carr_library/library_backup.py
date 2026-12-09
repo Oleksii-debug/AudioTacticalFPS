@@ -373,10 +373,35 @@ def _validate_transcriptions(db, root, *, cancelled=lambda: False):
         _transcription_adapter().validate_state_tree(db, root, cancelled=cancelled)
 
 
+def _remote_transcription_adapter():
+    try:
+        from . import remote_transcription_state
+    except ImportError as exc:
+        raise RestoreError('The remote-transcription snapshot adapter is unavailable.') from exc
+    return remote_transcription_state
+
+
+def _remote_transcription_path(value):
+    return (isinstance(value, str) and value.startswith('remote-transcription-jobs/')
+            and _remote_transcription_adapter().is_state_path(value))
+
+
+def _remote_transcription_files(root, *, cancelled=lambda: False):
+    if not optional_present(root / 'remote-transcription-jobs'):
+        return ()
+    return _remote_transcription_adapter().state_paths(root, cancelled=cancelled)
+
+
+def _validate_remote_transcriptions(db, root, *, cancelled=lambda: False):
+    if optional_present(root / 'remote-transcription-jobs'):
+        _remote_transcription_adapter().validate_state_tree(db, root, cancelled=cancelled)
+
+
 def _sidecar_allowed(value):
     parts = _portable_relative(value)
     if (_reader_path(value) or _assistant_path(value) or _historical_path(value) or _legacy_asr_path(value)
-            or _translation_path(value) or _transcription_path(value) or _resource_policy_path(value)
+            or _translation_path(value) or _transcription_path(value) or _remote_transcription_path(value)
+            or _resource_policy_path(value)
             or _recording_path(value) or _media_path(value) or _book_path(value)
             or voice_profile_backup.is_state_path(value)):
         return True
@@ -467,6 +492,7 @@ def _sidecar_info(root, relative):
              _assistant_limit(relative) if _assistant_path(relative) else
              _translation_adapter().state_limit(relative) if _translation_path(relative) else
              _transcription_adapter().state_limit(relative) if _transcription_path(relative) else
+             _remote_transcription_adapter().state_limit(relative) if _remote_transcription_path(relative) else
              _recording_limit(relative) if _recording_path(relative) else
              _legacy_asr_limit(relative) if _legacy_asr_path(relative) else
              _media_limit(relative) if _media_path(relative) else
@@ -476,6 +502,7 @@ def _sidecar_info(root, relative):
              MAX_SIDECAR_JSON_BYTES if relative.lower().endswith('.json') else MAX_SIDECAR_FILE_BYTES)
     minimum = 0 if (_historical_path(relative) or _legacy_asr_path(relative) or relative.lower().endswith(('.srt', '.vtt', '.ffmeta'))
         or _transcription_path(relative) and _transcription_adapter().allows_empty(relative)
+        or _remote_transcription_path(relative) and _remote_transcription_adapter().allows_empty(relative)
         or _recording_empty(relative)) else 1
     if not minimum <= info.st_size <= limit:
         raise RestoreError('sidecar file exceeds its size limit')
@@ -567,6 +594,7 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
     assistant = _assistant_documents(root, max_files, cancelled=cancelled)
     translation = _translation_files(root, cancelled=cancelled)
     transcription = ()
+    remote_transcription = ()
     resource_policy = _resource_policy_files(root, cancelled=cancelled)
     recordings = _recording_files(root, cancelled=cancelled)
     media = _media_files(root, cancelled=cancelled)
@@ -610,6 +638,12 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
             except RuntimeError as exc:
                 raise RestoreError('A supplied transcription worker is active; retry the backup when it is idle.') from exc
             transcription = _transcription_files(root, cancelled=cancelled)
+        if optional_present(root / 'remote-transcription-jobs'):
+            try:
+                enter(_remote_transcription_adapter().snapshot_guard(root, cancelled=cancelled))
+            except RuntimeError as exc:
+                raise RestoreError('A remote transcription is active; retry the backup when it is idle.') from exc
+            remote_transcription = _remote_transcription_files(root, cancelled=cancelled)
         enter(_recording_guard(root, cancelled=cancelled))
         if _recording_files(root, cancelled=cancelled) != recordings:
             raise RestoreError('Recording originals changed before backup; retry when capture is idle.')
@@ -653,6 +687,7 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
             if (_projects(root, cancelled=cancelled) != projects or _assistant_documents(root, max_files, cancelled=cancelled) != assistant
                     or _translation_files(root, cancelled=cancelled) != translation
                     or _transcription_files(root, cancelled=cancelled) != transcription
+                    or _remote_transcription_files(root, cancelled=cancelled) != remote_transcription
                     or _resource_policy_files(root, cancelled=cancelled) != resource_policy
                     or _recording_files(root, cancelled=cancelled) != recordings
                     or _media_files(root, cancelled=cancelled) != media
@@ -826,6 +861,8 @@ def _sidecar_inventory(root, max_files, max_bytes, cancelled):
         add(path)
     for path in _transcription_files(root, cancelled=cancelled):
         add(path)
+    for path in _remote_transcription_files(root, cancelled=cancelled):
+        add(path)
     for path in _resource_policy_files(root, cancelled=cancelled):
         add(path)
     for path in _recording_files(root, cancelled=cancelled):
@@ -867,6 +904,7 @@ def _copy_sidecar(root, relative, target, identity, cancelled):
         # Typed state validators check committed references. Uncommitted voice
         # copies and archived ASR originals are retained as opaque source bytes.
         if (relative.lower().endswith('.wav') and not _transcription_path(relative)
+                and not _remote_transcription_path(relative)
                 and not _legacy_asr_path(relative) and not _recording_path(relative)
                 and not voice_profile_backup.is_state_path(relative)):
             header = incoming.read(12)
@@ -1563,6 +1601,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 _validate_translations(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_resource_policy(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_transcriptions(snapshot_storage.db, app.root, cancelled=cancelled)
+                _validate_remote_transcriptions(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_recordings(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_media(snapshot_storage.db, app.root, cancelled=cancelled,
                                 content_cancelled=content_cancelled)
@@ -1888,6 +1927,7 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
         template_total, template_count = 0, 0
         translation_total, translation_jobs, translation_caches = 0, 0, 0
         transcription_total, transcription_files, transcription_jobs = 0, 0, set()
+        remote_total, remote_files, remote_jobs = 0, 0, set()
         recording_total, recording_files, recording_ids = 0, 0, set()
         media_total, media_files, media_jobs = 0, 0, set()
         book_total, book_files = 0, 0
@@ -1900,6 +1940,8 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                         and not entry[field].lower().endswith(('.srt', '.vtt', '.ffmeta'))
                         and not (_transcription_path(entry[field])
                                  and _transcription_adapter().allows_empty(entry[field]))
+                        and not (_remote_transcription_path(entry[field])
+                                 and _remote_transcription_adapter().allows_empty(entry[field]))
                         and not _recording_empty(entry[field]))
                     or not isinstance(entry['sha256'], str) or not re.fullmatch('[0-9a-f]{64}', entry['sha256'])):
                 raise RestoreError('invalid backup sidecar manifest entry')
@@ -1990,6 +2032,16 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                         or transcription_files > adapter.MAX_FILES
                         or len(transcription_jobs) > adapter.MAX_JOBS):
                     raise RestoreError('transcription sidecar count or byte limit')
+            if _remote_transcription_path(entry[field]):
+                adapter = _remote_transcription_adapter()
+                remote_total += entry['size_bytes']
+                remote_files += 1
+                remote_jobs.add(PurePosixPath(entry[field]).parts[1])
+                if (entry['size_bytes'] > adapter.state_limit(entry[field])
+                        or remote_total > adapter.MAX_SNAPSHOT_BYTES
+                        or remote_files > adapter.MAX_JOBS * 7
+                        or len(remote_jobs) > adapter.MAX_JOBS):
+                    raise RestoreError('remote transcription sidecar count or byte limit')
     normalized = _manifest_sidecars(manifest)
     expected_names = {DATABASE, ORIGINALS, MANIFEST}
     if manifest.get('pending') is not None:
@@ -2080,6 +2132,7 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
                 _validate_translations(storage.db, checked_root, cancelled=cancelled)
                 _validate_resource_policy(storage.db, checked_root, cancelled=cancelled)
                 _validate_transcriptions(storage.db, checked_root, cancelled=cancelled)
+                _validate_remote_transcriptions(storage.db, checked_root, cancelled=cancelled)
                 _validate_recordings(storage.db, checked_root, cancelled=cancelled)
                 _validate_media(storage.db, checked_root, cancelled=cancelled,
                                 content_cancelled=content_cancelled)
