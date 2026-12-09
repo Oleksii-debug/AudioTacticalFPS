@@ -349,6 +349,8 @@ jobs:
             --campaign "$CAMPAIGN_FILE" --campaign-sha256 "$CAMPAIGN_SHA256" \
             --source-commit "$EXPECTED_SOURCE" \
             --source-proof "$RUNNER_TEMP/res11-answer-source-proof" \
+            --source-job-result '${{ needs.source-contracts.result }}' \
+            --matrix-job-result '${{ needs.actual-qwen.result }}' \
             --artifacts "$RUNNER_TEMP/res11-answer-cohorts" --output res11-answer-campaign/result.json
       - name: Preserve the no-model campaign verdict for independent claim review
         if: always()

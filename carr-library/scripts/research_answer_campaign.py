@@ -332,11 +332,16 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
         backup_restore=None, independent_claim_review='PENDING')
     errors = report['errors']
 
+    def audit_error(exc):
+        # Artifact downloads move the same originals to another runner path.
+        # Keep recorded/recomputed diagnostics identical without losing errors.
+        return (type(exc).__name__ + ': ' + str(exc)).replace(str(output) + os.sep, '<cohort>/')
+
     def check(action, label):
         try:
             return action()
         except Exception as exc:
-            errors.append(label + ': ' + type(exc).__name__ + ': ' + str(exc))
+            errors.append(label + ': ' + audit_error(exc))
             return None
 
     check(lambda: require(read_json(output / 'artifact-info.json') == expected, 'Prepared identity changed.'), 'artifact identity')
@@ -372,7 +377,7 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
             try:
                 return action()
             except Exception as exc:
-                message = label + ': ' + type(exc).__name__ + ': ' + str(exc)
+                message = label + ': ' + audit_error(exc)
                 case_errors.append(message)
                 errors.append(frozen['id'] + ': ' + message)
                 return None
@@ -446,7 +451,8 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
     check(lambda: audit_runtime(output, campaign), 'actual runtime')
     if not errors:
         report['status'] = PENDING
-    report['prompt_identity_audit'] = ('MATCH_ORIGINAL_REQUESTS' if all(
+    report['prompt_identity_audit'] = ('NOT_APPLICABLE_NO_REQUEST' if not report['observed_request_artifacts']
+        else 'MATCH_ORIGINAL_REQUESTS' if all(
         w['prompt_identity_audit'] == 'MATCH_ORIGINAL_REQUEST' for w in report['wire_audit'] if w['request_artifact_sha256'])
         else 'FAIL')
     return report
@@ -456,12 +462,16 @@ def artifact_name(source, cohort_id):
     return 'res11-research-cohort-' + source + '-' + cohort_id
 
 
-def aggregate(campaign, fixtures, digest, source, artifacts, source_proof):
+def aggregate(campaign, fixtures, digest, source, artifacts, source_proof, *, source_job_result, matrix_job_result):
     report = dict(schema='carr-local-research-campaign-result/1', campaign_id=campaign['campaign_id'],
         source_commit=source, campaign_sha256=digest, source_components=campaign['source_components'],
         policy_sha256=campaign['policy']['sha256'], prompt_sha256_by_language_and_mode=campaign['prompt_sha256_by_language_and_mode'],
         status='FAIL', maximum_model_calls=50, cohorts=[], errors=[], automatic_retry=False,
-        first_failed_attempt_replaced=False, independent_claim_review='PENDING', model_inference_by_aggregator=False)
+        first_failed_attempt_replaced=False, independent_claim_review='PENDING', model_inference_by_aggregator=False,
+        job_results={'source-contracts': source_job_result, 'actual-qwen': matrix_job_result})
+    for name, result in report['job_results'].items():
+        if result != 'success':
+            report['errors'].append('Original job ' + name + ' did not succeed: ' + str(result))
     try:
         validate_source_proof(source_proof, campaign, digest, source)
     except Exception as exc:
@@ -512,7 +522,11 @@ def main(argv=None):
     parser.add_argument('--source-proof', type=Path)
     parser.add_argument('--artifacts', type=Path)
     parser.add_argument('--execution-outcome', choices=('success', 'failure', 'cancelled', 'skipped'))
+    parser.add_argument('--source-job-result', choices=('success', 'failure', 'cancelled', 'skipped'))
+    parser.add_argument('--matrix-job-result', choices=('success', 'failure', 'cancelled', 'skipped'))
     args = parser.parse_args(argv)
+    if args.action == 'aggregate' and (args.source_job_result is None or args.matrix_job_result is None):
+        parser.error('aggregate requires both --source-job-result and --matrix-job-result')
     if args.action == 'source-finish':
         result = finish_source(ROOT, args.output, args.source_commit, args.campaign_sha256)
     else:
@@ -530,7 +544,8 @@ def main(argv=None):
             write_json(args.output / 'cohort-report.json', result)
         else:
             result = aggregate(campaign, fixtures, args.campaign_sha256, args.source_commit,
-                               args.artifacts, args.source_proof)
+                               args.artifacts, args.source_proof, source_job_result=args.source_job_result,
+                               matrix_job_result=args.matrix_job_result)
             args.output.parent.mkdir(parents=True, exist_ok=True)
             write_json(args.output, result, first=True)
     print(json.dumps(result, ensure_ascii=False, indent=2))

@@ -124,9 +124,10 @@ def all_cohorts(frozen):
         audit(frozen, cohort_id)
 
 
-def aggregate(frozen):
+def aggregate(frozen, *, source_job_result='success', matrix_job_result='success'):
     return campaign.aggregate(frozen.spec, frozen.fixtures, DIGEST, SOURCE,
-                              frozen.artifacts, frozen.source_proof)
+                              frozen.artifacts, frozen.source_proof, source_job_result=source_job_result,
+                              matrix_job_result=matrix_job_result)
 
 
 def test_frozen_metadata_and_all_five_inputs_validate_before_dispatch(monkeypatch, tmp_path):
@@ -243,6 +244,72 @@ def test_partial_timeout_preserves_no_response_and_five_zero_call_records(synthe
     assert report['status'] == 'FAIL' and report['model_calls'] == 45
     assert report['retained_response_envelopes'] == 44
     assert len(report['cohorts']) == 5 and report['cohorts'][-1] == partial
+
+
+@pytest.mark.parametrize(('source_result', 'matrix_result'), [
+    ('failure', 'success'), ('success', 'failure'), ('success', 'cancelled'), ('success', 'skipped')])
+def test_job_failure_after_complete_artifact_save_cannot_be_masked(synthetic, source_result, matrix_result):
+    all_cohorts(synthetic)
+    report = aggregate(synthetic, source_job_result=source_result, matrix_job_result=matrix_result)
+    assert report['status'] == 'FAIL'
+    assert report['job_results'] == {'source-contracts': source_result, 'actual-qwen': matrix_result}
+    assert all(row['status'] == campaign.PENDING for row in report['cohorts'])
+    assert report['model_calls'] == report['observed_request_artifacts'] == report['retained_response_envelopes'] == 50
+    assert report['actual_restore_receipts'] == 5
+    assert any('Original job ' in error and 'did not succeed' in error for error in report['errors'])
+
+
+def test_aggregate_cli_requires_original_job_results_before_reading_artifacts(monkeypatch, tmp_path):
+    def forbidden(*args):
+        pytest.fail('A missing CI job outcome must be rejected before artifact loading.')
+
+    monkeypatch.setattr(campaign, 'load_campaign', forbidden)
+    with pytest.raises(SystemExit) as exc:
+        campaign.main(['aggregate', '--campaign', str(MANIFEST), '--campaign-sha256', DIGEST,
+                       '--source-commit', SOURCE, '--output', str(tmp_path / 'unused.json')])
+    assert exc.value.code == 2
+
+
+def test_zero_requests_do_not_claim_successful_prompt_identity_verification(synthetic):
+    cohort_id = campaign.COHORTS[0]
+    output = write_cohort(synthetic, cohort_id)
+    result = campaign.read_json(output / 'actual/result.json')
+    result.update(status='FAIL', model_calls=0, automatic_passes=0,
+                  errors=['Runtime unavailable before any dispatch'])
+    for number, row in enumerate(result['cases'], 1):
+        row.update(model_calls=0, status='FAIL', all_automatic_checks_pass=False)
+        directory = output / f'actual/case-{number:02}'
+        (directory / 'request.json').unlink()
+        (directory / 'response.json').unlink()
+        put(directory / 'result.json', row)
+    put(output / 'actual/result.json', result)
+    report = audit(synthetic, cohort_id, outcome='failure')
+    assert report['status'] == 'FAIL' and report['observed_request_artifacts'] == 0
+    assert report['prompt_identity_audit'] == 'NOT_APPLICABLE_NO_REQUEST'
+    assert all(row['status'] == 'NOT_SENT' and row['prompt_identity_audit'] == 'NOT_APPLICABLE_NO_REQUEST'
+               for row in report['wire_audit'])
+    assert any('Runtime unavailable before any dispatch' in error for error in report['errors'])
+
+
+def test_relocated_partial_artifact_keeps_equal_audit_and_observed_wire_counts(synthetic):
+    all_cohorts(synthetic)
+    cohort_id = campaign.COHORTS[2]
+    output = synthetic.artifacts / campaign.artifact_name(SOURCE, cohort_id)
+    (output / 'actual/case-05/response.json').unlink()
+    (output / 'actual/case-06/result.json').unlink()
+    (output / 'actual/case-07/request.json').unlink()
+    original = audit(synthetic, cohort_id, outcome='failure')
+    assert original['status'] == 'FAIL'
+    assert original['observed_request_artifacts'] == 9 and original['retained_response_envelopes'] == 8
+    assert any('<cohort>/actual/case-06/result.json' in error for error in original['errors'])
+    assert all(str(output) not in error for error in original['errors'])
+    relocated = synthetic.artifacts.parent / 'downloaded-artifacts'
+    synthetic.artifacts.rename(relocated)
+    synthetic.artifacts = relocated
+    report = aggregate(synthetic, matrix_job_result='failure')
+    assert report['status'] == 'FAIL' and report['cohorts'][2] == original
+    assert report['observed_request_artifacts'] == 49 and report['retained_response_envelopes'] == 48
+    assert not any('differs from the retained original artifacts' in error for error in report['errors'])
 
 
 @pytest.mark.parametrize('change', ['missing-artifact', 'extra-artifact', 'missing-report', 'wrong-raw-envelope',
