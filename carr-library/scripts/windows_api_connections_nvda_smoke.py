@@ -85,7 +85,8 @@ def main():
         # A real native vault roundtrip with an owned, random target; never a
         # user's credential or an external provider token.
         vault = WindowsCredentialVault()
-        reference, binding = 'url-api-native-' + uuid.uuid4().hex, uuid.uuid4().hex
+        reference = 'url-api-' + uuid.uuid4().hex
+        binding = sha256(uuid.uuid4().bytes).hexdigest()
         secret = 'public-synthetic-vault-value'
         try:
             vault.put(reference, binding, secret)
