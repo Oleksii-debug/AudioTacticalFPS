@@ -103,10 +103,12 @@ def test_dialog_registration_binds_prepared_bytes(tmp_path, inputs, monkeypatch,
               'languages': ', '.join(languages), 'device': 'CPU'}
     monkeypatch.setattr(dialog, 'NativeDialogs', lambda: SimpleNamespace(fields=lambda *args: fields))
     original_publish = omni.publish_noreplace
-    def publish(stage, destination, *, cancelled):
+    def publish(stage, destination, *, cancelled, expected_stage_identity, expected_parent_identity):
         if fault and timing == 'before-publication':
             substitute(stage / 'manifest.json', fault)
-        original_publish(stage, destination, cancelled=cancelled)
+        original_publish(stage, destination, cancelled=cancelled,
+                         expected_stage_identity=expected_stage_identity,
+                         expected_parent_identity=expected_parent_identity)
         if fault and timing == 'after-publication':
             substitute(destination / 'manifest.json', fault)
     monkeypatch.setattr(omni, 'publish_noreplace', publish)
@@ -141,7 +143,7 @@ def test_legacy_path_and_opt_in_receipt(tmp_path, inputs, languages, receipt):
 
 
 
-# Keep the original 68 legacy authority cases above unchanged. These cases add
+# Keep the original 68 legacy authority cases above. These cases add
 # the fixed-family dialog over actual preparation, registration and admission.
 import os
 from unittest.mock import Mock
