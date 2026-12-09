@@ -654,3 +654,65 @@ def test_omnivoice_rechecks_revocation_inside_final_publication(
     assert len(calls) == probe
     assert not output.exists()
     assert not list(tmp_path.glob('.omnivoice-render-*'))
+
+
+@pytest.mark.parametrize('volume', [0, .5, 1])
+@pytest.mark.parametrize('boundary', ['publisher-entry', 'post-flush'])
+def test_synthesis_rejects_rewritten_pcm_even_if_metadata_coincides(
+        enrolled, tmp_path, monkeypatch, volume, boundary):
+    """Real file mutation, simulated coincident freshness observations only."""
+    import os
+    from carr_library.audio import jobs
+    from carr_library import native_file_metadata
+
+    registry, voice, _ = enrolled
+    creation = {}
+    if os.name != 'nt':
+        monkeypatch.setattr(jobs, 'identity_timestamp_ns', lambda info:
+                            creation.setdefault((info.st_dev, info.st_ino), info.st_ctime_ns))
+    monkeypatch.setattr(native_file_metadata, 'stream_change_time', lambda stream: 1)
+    monkeypatch.setattr(omni, 'stream_change_time', lambda stream: 1, raising=False)
+    real_publish = omni.publish_noreplace
+    mutations = []
+
+    def worker(command, *, output, **kwargs):
+        write_wave(output, seconds=1)
+
+    def mutate(path):
+        before = path.stat()
+        original = path.read_bytes()
+        with path.open('r+b') as stream:
+            stream.seek(-1, os.SEEK_END)
+            tail = stream.read(1)
+            stream.seek(-1, os.SEEK_END)
+            stream.write(bytes([tail[0] ^ 1]))
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        assert path.read_bytes() != original
+        assert jobs.file_identity(path.stat()) == jobs.file_identity(before)
+        mutations.append(path)
+
+    def publish(source, destination, **kwargs):
+        if boundary == 'publisher-entry':
+            mutate(source)
+        else:
+            original_callback = kwargs['cancelled']
+            calls = 0
+
+            def callback():
+                nonlocal calls
+                calls += 1
+                if calls == 2:
+                    mutate(source)
+                return original_callback()
+
+            kwargs['cancelled'] = callback
+        return real_publish(source, destination, **kwargs)
+
+    monkeypatch.setattr(omni, '_run', worker)
+    monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    output = tmp_path / 'rejected-rewrite.wav'
+    with pytest.raises((RuntimeError, ValueError), match='changed'):
+        registry.synthesize('Cześć.', output, voice=voice, language='pl', volume=volume)
+    assert len(mutations) == 1
+    assert not output.exists()
+    assert not list(tmp_path.glob('.omnivoice-render-*'))
