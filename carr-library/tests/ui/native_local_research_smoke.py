@@ -37,6 +37,11 @@ class MenuItemInfo(ctypes.Structure):
         ('characters', ctypes.c_uint32), ('bitmap', ctypes.c_void_p)]
 
 
+class MenuBarInfo(ctypes.Structure):
+    _fields_ = [('size', ctypes.c_uint32), ('rectangle', ctypes.c_int32 * 4),
+                ('menu', ctypes.c_void_p), ('popup', ctypes.c_void_p), ('focused', ctypes.c_uint32)]
+
+
 class NativeMenuObserver:
     """Read the owned Win32 menu independently of wx event-wrapper identity."""
     def __init__(self, user32, current_thread):
@@ -49,6 +54,8 @@ class NativeMenuObserver:
             'GetMenuItemCount': (ctypes.c_int, [ctypes.c_void_p]),
             'GetMenuItemInfoW': (ctypes.c_int, [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_int,
                                              ctypes.POINTER(MenuItemInfo)]),
+            'GetMenuBarInfo': (ctypes.c_int, [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32,
+                                            ctypes.POINTER(MenuBarInfo)]),
             'EndMenu': (ctypes.c_int, []),
         }
         for name, (result, arguments) in signatures.items():
@@ -81,13 +88,24 @@ class NativeMenuObserver:
         count = self.api.GetMenuItemCount(bar) if bar else -1
         if not 0 <= top_index < count <= 64:
             raise AssertionError('The owned native menu bar changed or exceeded its bound.')
-        top = self.item(bar, top_index)
+        bar_items = [self.item(bar, index) for index in range(count)]
+        top = bar_items[top_index]
+        info = MenuBarInfo(size=ctypes.sizeof(MenuBarInfo))
+        if not self.api.GetMenuBarInfo(owner, -3, top_index + 1, ctypes.byref(info)) or info.menu != bar:
+            raise AssertionError('The exact owned native menu bar could not be observed.')
+        popup, popup_process = int(info.popup or 0), ctypes.c_uint32()
+        popup_thread = int(self.api.GetWindowThreadProcessId(popup, ctypes.byref(popup_process))) if popup else 0
+        if popup and (popup_process.value != result['process'] or popup_thread != result['thread']):
+            raise AssertionError('The native popup belongs to a foreign process or GUI thread.')
         menu = top['submenu']
         count = self.api.GetMenuItemCount(menu) if menu else -1
         if not 0 < count <= 64:
             raise AssertionError('The owned native submenu changed or exceeded its bound.')
         items = [self.item(menu, index) for index in range(count)]
         result.update(menu_bar=bar, menu=menu, top_index=top_index, top_state=top['state'], items=items,
+            bar_items=bar_items, bar_highlighted=[item['position'] for item in bar_items if item['state'] & 0x80],
+            bar_focused=bool(info.focused & 1), top_focused=bool(info.focused & 2),
+            popup_hwnd=popup, popup_thread=popup_thread, popup_process=popup_process.value,
             highlighted=[item['identity'] for item in items if item['state'] & 0x80],
             traversable=[item['identity'] for item in items
                          if not item['kind'] & 0x800 and not item['state'] & 0x3])
@@ -348,7 +366,8 @@ def main():
                 history.append(observed)
             active = (observed['in_menu'] and observed['menu_owner_hwnd'] == observed['owner_hwnd']
                 and observed['foreground_hwnd'] == observed['owner_hwnd']
-                and bool(observed['top_state'] & 0x80) and not observed['top_state'] & 0x3)
+                and bool(observed['top_state'] & 0x80) and not observed['top_state'] & 0x3
+                and bool(observed['popup_hwnd']))
             highlighted = observed['highlighted']
             if len(highlighted) > 1:
                 raise AssertionError('The native submenu reported multiple highlighted items.')
@@ -378,6 +397,18 @@ def main():
                 return predicate()
             wait_for(observed, lambda _: action(), 'native Academic menu ' + phase)
 
+        def await_menu_bar(epoch, phase, position, action):
+            def observed():
+                if menu_session.get('epoch') != epoch or menu_session.get('phase') != phase:
+                    raise AssertionError('An obsolete native menu-bar continuation was delivered.')
+                native = refresh_native_menu()
+                if menu_session['receipt']['closed']:
+                    raise AssertionError('The native menu closed during menu-bar navigation.')
+                return (native['in_menu'] and native['menu_owner_hwnd'] == native['owner_hwnd']
+                    and native['foreground_hwnd'] == native['owner_hwnd'] and native['bar_focused']
+                    and (position is None or native['bar_highlighted'] == [position]))
+            wait_for(observed, lambda _: action(), 'native menu bar ' + phase)
+
         def invoke():
             binding = frame.keyboard_commands.bindings[research_answers.COMMAND_ID]
             check('shared command registry owns localized menu',
@@ -402,12 +433,13 @@ def main():
             receipt = dict(epoch=epoch, caption=caption, target=identity, opened=False,
                 closed=False, highlighted=None, selected=None, highlights=[],
                 native_target=identity & 0xffff, top_index=positions[0],
+                entry_keys='F10/Home/Right by actual top-menu index/Down',
                 menu_bar=initial['menu_bar'], hmenu=initial['menu'], native_observations=[initial])
             native_menus.append(receipt)
             menu_session.update(epoch=epoch, phase='opening', menu=menu, receipt=receipt, native_ids=native_ids)
 
             def opened():
-                check('Alt+A opened the actual Academic menu', receipt['opened'])
+                check('native keyboard opened the actual Academic menu', receipt['opened'])
                 entries = [item.GetId() for item in menu.GetMenuItems()
                     if not item.IsSeparator() and item.IsEnabled()]
                 check('research command occurs once in a bounded native menu',
@@ -443,8 +475,23 @@ def main():
                 await_menu(epoch, 'home', lambda: receipt['highlighted'] == path[0], lambda: advance(0))
 
             def open_by_key(_):
-                press(ord('A'), wx.MOD_ALT, owner=frame)
-                await_menu(epoch, 'opening', lambda: receipt['opened'], opened)
+                def at_top(position):
+                    if position == positions[0]:
+                        menu_session['phase'] = 'opening'
+                        press(wx.WXK_DOWN, owner=frame)
+                        await_menu(epoch, 'opening', lambda: receipt['opened'], opened)
+                        return
+                    phase = 'bar-right-' + str(position + 1)
+                    menu_session['phase'] = phase
+                    press(wx.WXK_RIGHT, owner=frame)
+                    await_menu_bar(epoch, phase, position + 1, lambda: at_top(position + 1))
+                def bar_active():
+                    menu_session['phase'] = 'bar-home'
+                    press(wx.WXK_HOME, owner=frame)
+                    await_menu_bar(epoch, 'bar-home', 0, lambda: at_top(0))
+                menu_session['phase'] = 'bar-entry'
+                press(wx.WXK_F10, owner=frame)
+                await_menu_bar(epoch, 'bar-entry', None, bar_active)
             wait_for(lambda: ready() and owned_foreground(frame), open_by_key, 'owned frame before menu entry')
 
         def question_dialog(value):
