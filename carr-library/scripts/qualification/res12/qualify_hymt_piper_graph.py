@@ -194,6 +194,10 @@ def test_hymt_piper_ocr_same_library_restore(combined, tmp_path, monkeypatch, ro
     assert not app.root.exists()
     restored_root = tmp_path / 'new-library'
     assert not (restored_root / 'api-connections.json').exists()
+    def forbidden(*args, **kwargs):
+        pytest.fail('Restored translation must not issue any provider request')
+    monkeypatch.setattr(DirectTransport, 'post', forbidden)
+    monkeypatch.setattr(DirectTransport, 'get', forbidden)
     restored = TranslationService(restored_root)
     assert restored.jobs.load(identity) == complete
     assert restored.jobs.load(unfinished) == partial
