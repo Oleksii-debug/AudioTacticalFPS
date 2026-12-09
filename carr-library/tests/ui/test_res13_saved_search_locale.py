@@ -62,6 +62,7 @@ class Dialog:
 
     def CreateStdDialogButtonSizer(self, _): return Mock()
     def SetSizer(self, _): pass
+    def SetName(self, value): self.name = value
     def SetEscapeId(self, value): self.escape_id = value
     def FindWindow(self, identity): return self.buttons.get(identity)
     def FindWindowById(self, *_): raise AssertionError('Global stock-ID lookup is unsafe')
@@ -118,6 +119,8 @@ def probe(monkeypatch):
         _module(monkeypatch, name).__path__ = []
     wx = FakeWx()
     monkeypatch.setitem(sys.modules, 'wx', wx)
+    progress = _module(monkeypatch, '_res13_probe.ui.progress_labels')
+    _load(SOURCE / 'progress_labels.py', progress)
     helper = _module(monkeypatch, '_res13_probe.ui.studio_dialog_language')
     helper_path = SOURCE / 'studio_dialog_language.py'
     if helper_path.exists():
@@ -231,7 +234,8 @@ def test_read_only_results_dialog_closes_and_preserves_text(probe, language, exp
     f = frame(language)
     probe.research.NativeDialogs().show(f, 'title {raw}', 'exact\n{note}')
     d = probe.wx.dialogs[-1]
-    reader, close = d.controls
+    label, reader, close = d.controls
+    assert label.label == 'title {raw}'
     assert d.title == 'title {raw}' and reader.value == 'exact\n{note}'
     assert reader.focused and reader.insertion == 0
     assert close.identity == probe.wx.ID_CANCEL and close.label == expected
@@ -496,7 +500,8 @@ def test_common_desktop_dialogs_localize_without_touching_data(probe):
     assert entry.buttons[probe.wx.ID_OK].name == 'Гаразд' and entry.destroyed
     probe.desktop.show_text(f, 'Title {raw}', value)
     result = probe.wx.dialogs[-1]
-    reader, close = result.controls
+    label, reader, close = result.controls
+    assert label.label == 'Title {raw}'
     assert reader.value == value and reader.focused and reader.insertion == 0
     assert close.name == 'Закрити' and close.identity == probe.wx.ID_CANCEL
     assert result.escape_id == probe.wx.ID_CANCEL and result.destroyed

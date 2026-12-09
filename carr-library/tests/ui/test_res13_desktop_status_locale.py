@@ -38,6 +38,7 @@ CASES = (
 @pytest.fixture
 def desktop(monkeypatch):
     from carr_library.ui import progress_labels
+    from carr_library.extract.document_formats import file_dialog_wildcard
     source = Path(progress_labels.__file__).with_name('desktop_app.py')
     parsed = ast.parse(source.read_text(encoding='utf-8'))
     frame = next(n for n in parsed.body if isinstance(n, ast.ClassDef) and n.name == 'DesktopFrame')
@@ -58,7 +59,7 @@ def desktop(monkeypatch):
     monkeypatch.setitem(sys.modules, 'carr_library.ui.save_all',
                         NS(defer_close=lambda *a, **k: False))
     env = dict(__package__='carr_library.ui', wx=wx,
-               file_dialog_wildcard=lambda: '*', text_dialog=lambda *a, **k: 'tag')
+               file_dialog_wildcard=file_dialog_wildcard, text_dialog=lambda *a, **k: 'tag')
     exec(compile(ast.Module(body=[frame], type_ignores=[]), str(source), 'exec'), env)
     value = env['DesktopFrame']()
     value.report = reports.append

@@ -76,6 +76,9 @@ def show_text(parent, title, text):
     dialog = wx.Dialog(parent, title=title, size=(800, 600))
     try:
         layout = wx.BoxSizer(wx.VERTICAL)
+        # A visible preceding label supplies the native Windows EDIT Name.
+        # SetName alone is not exposed by every UIA/MSAA text provider.
+        layout.Add(wx.StaticText(dialog, label=title), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         reader = wx.TextCtrl(dialog, value=text, style=wx.TE_READONLY | wx.TE_MULTILINE)
         reader.SetName(title)
         layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)
@@ -1387,13 +1390,15 @@ class DesktopFrame(WorkspaceFrame):
             self.report(str(exc))
 
     def import_books(self, event):
+        from .desktop_dialog_labels import desktop_dialog_translator, import_result_summary, document_wildcard
+        tr = desktop_dialog_translator(self)
         try:
             workspace = self._workspace()
         except ValueError as exc:
-            self.report(str(exc))
+            self.report(tr(str(exc)))
             return
-        dialog = wx.FileDialog(self, 'Import locally owned books',
-            wildcard=file_dialog_wildcard(),
+        dialog = wx.FileDialog(self, tr('Import locally owned books'),
+            wildcard=document_wildcard(file_dialog_wildcard(), tr),
             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_MULTIPLE)
         try:
             if dialog.ShowModal() != wx.ID_OK:
@@ -1405,27 +1410,20 @@ class DesktopFrame(WorkspaceFrame):
         try:
             config = choose_ocr_config(self,paths)
         except Exception as exc:
-            self.report(f'Import not started: {exc}')
+            self.report(tr('Import not started: {error}', error=tr(str(exc))))
             return
         if config is None:
-            from .progress_labels import caption
-            self.report(caption(getattr(self, 'ui_language', 'en'), 'Import cancelled.'))
+            self.report(tr('Import cancelled.'))
             return
         def done(rows):
-            completed = sum(r['state'] == 'complete' for r in rows)
-            self.report(f'{completed} of {len(rows)} books imported. ' +
-                ' '.join(f'{r["file"]}: {r["state"].replace("_", " ")}. ' +
-                         (r.get('message') or r.get('error') or '')
-                         for r in rows if r['state'] != 'complete') +
-                (' Choose Library, Review pending imported page to check quarantined OCR text.'
-                 if any(r['state'] == 'quarantined' for r in rows) else ''))
+            self.report(import_result_summary(rows, tr))
             if self.book is not None:
                 self.book.GetPage(1).refresh()
             if any(row.get('warnings') for row in rows):
                 from .import_center import row_details
                 report = '\n\n'.join(row_details(dict(file=row['file'], state=row['state'],
-                    message=row.get('message', ''), result=row)) for row in rows)
-                show_text(self, 'Import details', report)
+                    message=row.get('message', ''), result=row), tr=tr) for row in rows)
+                show_text(self, tr('Import details'), report)
         library = self.library
         def import_selected():
             from ..progress import report_progress
@@ -1435,18 +1433,20 @@ class DesktopFrame(WorkspaceFrame):
         self.run_job('Importing books', import_selected, done, progress_unit='files')
 
     def add_text(self, event):
+        from .desktop_dialog_labels import desktop_dialog_translator
+        tr = desktop_dialog_translator(self)
         try:
             workspace = self._workspace()
-            title = text_dialog(self, 'Add original text', 'Source title')
+            title = text_dialog(self, tr('Add original text'), tr('Source title'))
             if title is None:
                 return
-            text = text_dialog(self, 'Original source text', 'Enter the original text exactly. Notes belong in Evidence and Notes.', multiline=True)
+            text = text_dialog(self, tr('Original source text'), tr('Enter the original text exactly. Notes belong in Evidence and Notes.'), multiline=True)
             if text is None:
                 return
             self.run_job('Saving original text', lambda: self.library.add_text(workspace, title, text),
                          lambda r: self.book.GetPage(1).refresh() if self.book else None)
         except Exception as exc:
-            self.report(str(exc))
+            self.report(tr(str(exc)))
 
     def resume_import(self,event):
         try:
@@ -1587,13 +1587,15 @@ class DesktopFrame(WorkspaceFrame):
             self.report(str(exc))
 
     def export_topic(self, event):
+        from .desktop_dialog_labels import desktop_dialog_translator
+        tr = desktop_dialog_translator(self)
         try:
             workspace, topic = self._topic()
             library = self.library
             formats = ('markdown', 'text', 'ris', 'bibtex', 'csv', 'docx', 'html')
             extensions = ('.md', '.txt', '.ris', '.bib', '.csv', '.docx', '.html')
-            dialog = wx.FileDialog(self, 'Export topic', defaultFile='research-topic',
-                wildcard='Markdown (*.md)|*.md|Plain text (*.txt)|*.txt|RIS (*.ris)|*.ris|BibTeX (*.bib)|*.bib|CSV (*.csv)|*.csv|Word document (*.docx)|*.docx|HTML document (*.html)|*.html',
+            dialog = wx.FileDialog(self, tr('Export topic'), defaultFile='research-topic',
+                wildcard=tr('Markdown (*.md)|*.md|Plain text (*.txt)|*.txt|RIS (*.ris)|*.ris|BibTeX (*.bib)|*.bib|CSV (*.csv)|*.csv|Word document (*.docx)|*.docx|HTML document (*.html)|*.html'),
                 style=wx.FD_SAVE)
             try:
                 if dialog.ShowModal() != wx.ID_OK:
@@ -1601,7 +1603,7 @@ class DesktopFrame(WorkspaceFrame):
                 path = validate_export_path_syntax(dialog.GetPath())
                 selected = dialog.GetFilterIndex()
                 if not 0 <= selected < len(formats):
-                    raise ValueError('Choose an export format.')
+                    raise ValueError(tr('Choose an export format.'))
                 format, extension = formats[selected], extensions[selected]
             finally:
                 dialog.Destroy()
@@ -1610,12 +1612,12 @@ class DesktopFrame(WorkspaceFrame):
                 # others do not. Capture and confirm the actual target below.
                 path = path.with_suffix(extension)
             elif format in ('docx', 'html') and path.suffix.lower() != extension:
-                raise ValueError(f'The selected format needs a {extension} filename. '
-                                 'Export again with the matching filename or file type.')
+                raise ValueError(tr('The selected format needs a {extension} filename. '
+                                   'Export again with the matching filename or file type.', extension=extension))
 
             def selected_scope():
                 if self.library is not library or self.active != (workspace, topic):
-                    raise ValueError('The selected library or topic changed. Export again from the intended topic.')
+                    raise ValueError(tr('The selected library or topic changed. Export again from the intended topic.'))
 
             selected_scope()
             approval = approve_export_destination(self, path, private_root=library.root)
@@ -1629,7 +1631,7 @@ class DesktopFrame(WorkspaceFrame):
                                                cancelled=self.cancel_event.is_set)
                 selected_scope()
                 if self.cancel_event.is_set():
-                    raise TimeoutError('Export cancelled; the destination was not changed.')
+                    raise TimeoutError(tr('Export cancelled; the destination was not changed.'))
                 writer = write_binary_export if format == 'docx' else write_export
                 return writer(path,content,private_root=library.root,
                               cancelled=self.cancel_event.is_set, approval=approval)
@@ -1642,12 +1644,12 @@ class DesktopFrame(WorkspaceFrame):
                                'and quotations kept separate from research notes.')
                 else:
                     message = 'Topic exported with quotations and research notes kept separate.'
-                self.report(export_completion(message, result))
+                self.report(export_completion(tr(message), result))
 
             self.run_job('Exporting verified topic',export,done,
-                         lambda error: self.report(f'Export not completed: {error}'))
+                         lambda error: self.report(tr('Export not completed: {error}', error=tr(str(error)))))
         except Exception as exc:
-            self.report(f'Export not completed: {exc}')
+            self.report(tr('Export not completed: {error}', error=tr(str(exc))))
 
     def save_query(self, event):
         from .query_manager import QueryActions
@@ -1809,8 +1811,10 @@ class DesktopFrame(WorkspaceFrame):
 
     def check_installation(self, event):
         from ..__main__ import self_test
+        from .desktop_dialog_labels import desktop_dialog_translator
+        tr = desktop_dialog_translator(self)
         self.run_job('Checking this installation', self_test,
-            lambda result: show_text(self, 'Installation check', '\n'.join(result['checks']) + '\n\nAll checks passed.'))
+            lambda result: show_text(self, tr('Installation check'), '\n'.join(tr(check) for check in result['checks']) + '\n\n' + tr('All checks passed.')))
 
     def open_academic_library(self, event):
         from .academic_library_dialog import open_academic_library

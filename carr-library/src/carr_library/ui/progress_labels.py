@@ -4,6 +4,8 @@ from math import ceil
 _UK = {
     'Loading saved evidence': 'Завантаження збережених доказів',
     'Saving research note': 'Збереження дослідницької нотатки',
+    'Preparing a separate narration copy of the selected source': 'Підготовка окремої копії вибраного джерела для озвучення',
+    'Narration import cancelled.': 'Імпорт тексту для озвучення скасовано.',
     "Converting reading documents": "Перетворення документів для читання",
     "Checking completed reading text": "Перевірка готового тексту для читання",
     "Registering the local OpenVoice profile": "Реєстрація локального профілю OpenVoice",

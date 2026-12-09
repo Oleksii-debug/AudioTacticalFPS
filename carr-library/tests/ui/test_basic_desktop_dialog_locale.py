@@ -1,0 +1,241 @@
+"""Real retained-source/export contracts with controlled modal choices; native proof is separate."""
+import ast
+from copy import deepcopy
+from html import escape
+from pathlib import Path
+from string import Formatter
+from threading import Event
+from types import SimpleNamespace as NS
+
+import pytest
+
+from carr_library.application import LibraryApp
+from carr_library.extract.document_formats import file_dialog_wildcard
+from carr_library.research.export_file import (capture_export_destination, export_completion,
+    validate_export_path_syntax, write_binary_export, write_export)
+from carr_library.ui.desktop_dialog_labels import (
+    _UK, desktop_dialog_translator, document_wildcard, import_result_summary)
+from carr_library.ui.import_center import row_details
+
+
+@pytest.fixture
+def route(tmp_path):
+    source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/desktop_app.py'
+    tree = ast.parse(source.read_text(encoding='utf-8'))
+    frame = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'DesktopFrame')
+    names = {'add_text', 'import_books', 'export_topic', 'check_installation'}
+    frame.bases, frame.keywords = [], []
+    frame.body = [n for n in frame.body if isinstance(n, ast.FunctionDef) and n.name in names]
+    dialogs, jobs, reports, shown = [], [], [], []
+    state = NS(paths=[], path=str(tmp_path / 'topic.md'), selected=0, modal=1, on_show=lambda: None)
+
+    class Picker:
+        def __init__(self, parent, title, **kwargs):
+            self.parent, self.title, self.options, self.destroyed = parent, title, kwargs, False
+            dialogs.append(self)
+        def ShowModal(self):
+            state.on_show()
+            return state.modal
+        def GetPaths(self): return state.paths
+        def GetPath(self): return state.path
+        def GetFilterIndex(self): return state.selected
+        def Destroy(self): self.destroyed = True
+
+    env = dict(__package__='carr_library.ui', Path=Path,
+        wx=NS(FileDialog=Picker, ID_OK=1, FD_OPEN=2, FD_FILE_MUST_EXIST=4, FD_MULTIPLE=8, FD_SAVE=16),
+        file_dialog_wildcard=file_dialog_wildcard, validate_export_path_syntax=validate_export_path_syntax,
+        approve_export_destination=lambda parent, target, *, private_root:
+            capture_export_destination(target, private_root=private_root),
+        write_export=write_export, write_binary_export=write_binary_export, export_completion=export_completion,
+        show_text=lambda parent, title, text: shown.append((title, text)))
+    exec(compile(ast.Module(body=[frame], type_ignores=[]), str(source), 'exec'), env)
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Source scope {literal} & Україна')
+    topic = app.create_topic(workspace, 'Topic {literal} & Україна')
+    original = 'Railway exact {source} & Україна.\nSecond original line.'
+    imported = app.add_text(workspace, 'Source title {literal}', original)
+    hit, = app.search(workspace, 'Railway exact {source} & Україна.')
+    app.save_hit(workspace, topic, hit.ref, hit.revision, 'Separate note {literal} & Україна')
+    value = env['DesktopFrame']()
+    value.ui_language, value.library, value.active = 'en', app, (workspace, topic)
+    value.book, value.cancel_event = None, Event()
+    value._workspace, value._topic = lambda: workspace, lambda: (workspace, topic)
+    value.report = reports.append
+    value.run_job = lambda title, operation, done=None, failed=None, **options: jobs.append(
+        NS(title=title, operation=operation, done=done, failed=failed, options=options))
+    return NS(frame=value, env=env, app=app, workspace=workspace, topic=topic, jobs=jobs, reports=reports,
+        dialogs=dialogs, state=state, shown=shown, original=original,
+        original_path=app.assets.resolve(imported['asset']), tmp=tmp_path)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_add_original_text_preserves_every_character_and_captured_prompts(route, language):
+    r, calls = route, []
+    title, text = 'Added title {name} & Україна', ' Exact {source}\r\nПривіт & <text>.\n'
+    r.frame.ui_language = language
+    def entry(parent, caption, prompt, **options):
+        calls.append((caption, prompt, options))
+        parent.ui_language = 'uk' if language == 'en' else 'en'
+        return title if len(calls) == 1 else text
+    r.env['text_dialog'] = entry
+    r.frame.add_text(None)
+    assert calls == ([('Add original text', 'Source title', {}),
+        ('Original source text', 'Enter the original text exactly. Notes belong in Evidence and Notes.', {'multiline': True})]
+        if language == 'en' else [('Додати оригінальний текст', 'Назва джерела', {}),
+        ('Оригінальний текст джерела', 'Введіть оригінальний текст без змін. Нотатки додавайте в розділі «Цитати й нотатки».', {'multiline': True})])
+    job, = r.jobs
+    assert job.title == 'Saving original text'
+    result = job.operation()
+    assert result['state'] == 'complete' and r.app.assets.resolve(result['asset']).read_bytes() == text.encode('utf-8')
+    assert r.original_path.read_bytes() == r.original.encode('utf-8')
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('cancel_stage', [0, 1])
+def test_text_cancel_never_schedules_or_changes_originals(route, language, cancel_stage):
+    r, calls = route, []
+    r.frame.ui_language = language
+    def entry(*args, **kwargs):
+        calls.append(True)
+        return None if len(calls) - 1 == cancel_stage else 'Title {literal}'
+    r.env['text_dialog'] = entry
+    before = r.app.database.read_bytes()
+    r.frame.add_text(None)
+    assert not r.jobs and len(calls) == cancel_stage + 1 and r.app.database.read_bytes() == before
+    assert r.original_path.read_bytes() == r.original.encode('utf-8')
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_actual_import_keeps_original_and_captured_completion(route, language):
+    r = route
+    r.frame.ui_language = language
+    path = r.tmp / 'Import {file} & Україна.txt'
+    raw = b'\xef\xbb\xbf' + 'Native import {literal} & Україна.\r\n'.encode('utf-8')
+    path.write_bytes(raw)
+    r.state.paths = [str(path)]
+    r.frame.import_books(None)
+    dialog, = r.dialogs
+    assert dialog.title == ('Import locally owned books' if language == 'en' else 'Імпортувати локальні книжки')
+    assert dialog.options['wildcard'].split('|')[1] == file_dialog_wildcard().split('|')[1]
+    assert dialog.destroyed
+    job, = r.jobs
+    assert job.title == 'Importing books' and job.options == dict(progress_unit='files')
+    r.frame.ui_language = 'uk' if language == 'en' else 'en'
+    result = job.operation()
+    assert result[0]['state'] == 'complete'
+    job.done(result)
+    assert r.reports == ['1 of 1 books imported. ' if language == 'en' else 'Імпортовано книжок: 1 із 1. ']
+    assert path.read_bytes() == raw and r.original_path.read_bytes() == r.original.encode('utf-8')
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('format,index,suffix', [('markdown', 0, '.md'), ('ris', 2, '.ris'), ('html', 6, '.html')])
+def test_actual_export_preserves_original_quote_note_and_captured_status(route, language, format, index, suffix):
+    r = route
+    r.frame.ui_language = language
+    r.state.path, r.state.selected = str(r.tmp / ('export' + suffix)), index
+    expected = r.app.export_topic(r.workspace, r.topic, format=format)
+    before = r.app.database.read_bytes()
+    r.frame.export_topic(None)
+    dialog, = r.dialogs
+    assert dialog.title == ('Export topic' if language == 'en' else 'Експортувати тему') and dialog.destroyed
+    assert dialog.options['wildcard'].split('|')[1::2] == ['*.md','*.txt','*.ris','*.bib','*.csv','*.docx','*.html']
+    job, = r.jobs
+    assert job.title == 'Exporting verified topic'
+    r.frame.ui_language = 'uk' if language == 'en' else 'en'
+    result = job.operation()
+    job.done(result)
+    assert Path(r.state.path).read_text(encoding='utf-8') == expected
+    assert r.original_path.read_bytes() == r.original.encode('utf-8') and r.app.database.read_bytes() == before
+    note = 'Separate note {literal} & Україна'
+    assert ((escape(note, quote=False) if format == 'html' else note) in expected) is (format != 'ris')
+    assert r.reports and r.reports[-1].startswith((
+        'Bibliography exported.' if format == 'ris' else 'Research document exported' if format == 'html' else 'Topic exported')
+        if language == 'en' else ('Бібліографію експортовано.' if format == 'ris' else
+            'Дослідницький документ експортовано' if format == 'html' else 'Тему експортовано'))
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('rejection', ['cancel', 'format', 'extension', 'scope', 'private'])
+def test_export_refusals_do_not_schedule_or_publish(route, language, rejection):
+    r = route
+    r.frame.ui_language = language
+    if rejection == 'cancel': r.state.modal = 0
+    elif rejection == 'format': r.state.selected = 9
+    elif rejection == 'extension': r.state.selected = 6
+    elif rejection == 'scope': r.state.on_show = lambda: setattr(r.frame, 'active', (r.workspace, 'different-topic'))
+    elif rejection == 'private': r.state.path = str(r.app.root / 'forbidden.md')
+    before = r.app.database.read_bytes()
+    r.frame.export_topic(None)
+    assert not r.jobs and not Path(r.state.path).exists() and r.dialogs[0].destroyed
+    assert r.app.database.read_bytes() == before and r.original_path.read_bytes() == r.original.encode('utf-8')
+    if rejection == 'cancel':
+        assert not r.reports
+    else:
+        assert r.reports[-1].startswith('Export not completed: ' if language == 'en' else 'Експорт не завершено: ')
+        if language == 'uk':
+            assert not any(token in r.reports[-1] for token in ('Choose ', 'The selected ', 'Export again '))
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_late_export_stop_keeps_original_and_has_localized_failure(route, language, monkeypatch):
+    r = route
+    r.frame.ui_language = language
+    original_export = r.app.export_topic
+    def rendered_then_stopped(*args, **kwargs):
+        result = original_export(*args, **kwargs)
+        r.frame.cancel_event.set()
+        return result
+    monkeypatch.setattr(r.app, 'export_topic', rendered_then_stopped)
+    r.frame.export_topic(None)
+    job, = r.jobs
+    with pytest.raises(TimeoutError) as failure:
+        job.operation()
+    job.failed(failure.value)
+    assert not Path(r.state.path).exists() and r.original_path.read_bytes() == r.original.encode('utf-8')
+    assert r.reports[-1] == ('Export not completed: Export cancelled; the destination was not changed.' if language == 'en' else
+        'Експорт не завершено: Експорт скасовано; файл призначення не змінено.')
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_real_installation_self_check_uses_captured_result_language(route, language):
+    r = route
+    r.frame.ui_language = language
+    r.frame.check_installation(None)
+    job, = r.jobs
+    assert job.title == 'Checking this installation'
+    result = job.operation()
+    assert result['status'] == 'PASS' and len(result['checks']) == 9
+    r.frame.ui_language = 'uk' if language == 'en' else 'en'
+    job.done(result)
+    title, body = r.shown[-1]
+    assert title == ('Installation check' if language == 'en' else 'Перевірка встановлення')
+    assert body.endswith('All checks passed.' if language == 'en' else 'Усі перевірки пройдено.')
+    assert ('exact quotation' if language == 'en' else 'точна цитата') in body
+    assert result['native_gui'] == result['windows_nvda'] == 'NOT_RUN'
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_import_details_translate_owned_chrome_and_leave_values_literal(language):
+    tr = desktop_dialog_translator(NS(ui_language=language))
+    row = dict(file='File {raw} & Україна', state='quarantined', message='Diagnostic {error} & <raw>',
+        result=dict(error='Other {data} & Україна', warnings=['logical_locator_not_page','markdown_markup_preserved']),
+        duplicate_of='Original {id}', manifest=dict(size=17))
+    before = deepcopy(row)
+    text = row_details(row, tr=tr)
+    assert row == before and all(value in text for value in (row['file'], row['message'], row['result']['error'], row['duplicate_of']))
+    assert ('File: ' if language == 'en' else 'Файл: ') in text
+    assert ('Extraction notes:' if language == 'en' else 'Примітки щодо видобування:') in text
+    assert ('Locations are logical segments' if language == 'en' else 'Позиції позначають логічні сегменти') in text
+    if language == 'en': assert text == row_details(row)
+    summary = import_result_summary([row], tr)
+    assert row['file'] in summary and row['message'] in summary
+
+
+def test_translation_templates_and_existing_supported_suffixes_are_preserved():
+    fields = lambda value: {key for _,key,_,_ in Formatter().parse(value) if key is not None}
+    for english, ukrainian in _UK.items():
+        assert fields(english) == fields(ukrainian), english
+    raw = file_dialog_wildcard()
+    assert document_wildcard(raw, desktop_dialog_translator(NS(ui_language='en'))) == raw
+    assert document_wildcard(raw, desktop_dialog_translator(NS(ui_language='uk'))).split('|')[1] == raw.split('|')[1]

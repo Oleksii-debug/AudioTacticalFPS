@@ -332,7 +332,7 @@ def test_selected_book_import_uses_exact_pages_and_retains_revision(tmp_path):
     frame = SimpleNamespace(library=app, active=(workspace, None), working=False, busy=False,
         _workspace=lambda: workspace, book=SimpleNamespace(GetPage=lambda index: panel),
         cancel_event=SimpleNamespace(is_set=lambda: False), report=reports.append)
-    frame.run_job = lambda label, action, done: done(action())
+    frame.run_job = lambda label, action, done, failed=None: done(action())
     class Studio:
         def __init__(self, parent, controller):
             captured.append(controller)

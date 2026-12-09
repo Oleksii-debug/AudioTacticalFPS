@@ -1,0 +1,450 @@
+name: RES-02 basic desktop and Audio Studio entry bilingual native routes
+'on':
+  push:
+    branches:
+      - res02/basic-dialog-locale-20261209
+permissions:
+  contents: read
+concurrency:
+  group: res02-basic-desktop-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  source-native-windows:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTHONPATH: ${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and exact source identity
+        id: setup
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force res02-basic-desktop-results | Out-Null
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check | Tee-Object res02-basic-desktop-results/pip-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content -Encoding utf8 res02-basic-desktop-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import hashlib, importlib, importlib.metadata as md, json, os, pathlib, subprocess, sys
+          root = pathlib.Path.cwd().resolve()
+          commit = subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          tree = subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip()
+          assert commit == os.environ['GITHUB_SHA']
+          expected = {'wxPython':'4.2.4','comtypes':'1.5.0','defusedxml':'0.7.1','filelock':'3.29.0',
+              'reportlab':'4.4.9','charset-normalizer':'3.5.3','pytest':'9.0.2'}
+          assert {name:md.version(name) for name in expected} == expected
+          assert not list(md.distributions(name='universal-research-library'))
+          modules = {}
+          for name in ('ui.desktop_app','ui.desktop_dialog_labels','ui.import_center','ui.audio_studio',
+                       'ui.studio_labels','ui.progress_labels','ui.export_destination','application'):
+              module = importlib.import_module('carr_library.' + name)
+              path = pathlib.Path(module.__file__).resolve(strict=True)
+              assert path == (root/'src/carr_library'/(name.replace('.','/')+'.py')).resolve(strict=True)
+              modules[module.__name__] = hashlib.sha256(path.read_bytes()).hexdigest()
+          data = dict(commit=commit,tree=tree,modules=modules,versions=expected,python=sys.version,
+              source_lock_sha256=hashlib.sha256((root/'packaging/windows-cp311.lock').read_bytes()).hexdigest(),
+              application_installed=False,application_build='NOT_RUN',application_install='NOT_RUN')
+          (root/'res02-basic-desktop-results/source.json').write_text(json.dumps(data,indent=2),encoding='utf-8')
+          print(json.dumps(data))
+          '@ | python -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Twelve complete source suites and exact 446-case receipt
+        id: source
+        if: ${{ always() && steps.setup.outcome == 'success' }}
+        timeout-minutes: 7
+        run: |
+          $suites = @(
+            'tests/ui/test_basic_desktop_dialog_locale.py',
+            'tests/ui/test_desktop_handlers.py',
+            'tests/ui/test_res13_saved_search_locale.py',
+            'tests/ui/test_res13_desktop_status_locale.py',
+            'tests/ui/test_res13_keyboard_refresh_guide.py',
+            'tests/ui/test_res14_pdfium_credits.py',
+            'tests/ui/test_import_center.py',
+            'tests/e2e/test_res11_topic_export_cancellation.py',
+            'tests/ui/test_audio_studio.py',
+            'tests/ui/test_audio_studio_entry_locale.py',
+            'tests/ui/test_progress_labels.py',
+            'tests/ui/test_res13_studio_action_locale.py'
+          )
+          python -I -B -X utf8 scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res02-basic-desktop-results/source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import json, pathlib, re
+          expected = {'tests/ui/test_basic_desktop_dialog_locale.py':31,'tests/ui/test_desktop_handlers.py':104,
+              'tests/ui/test_res13_saved_search_locale.py':46,'tests/ui/test_res13_desktop_status_locale.py':23,
+              'tests/ui/test_res13_keyboard_refresh_guide.py':16,'tests/ui/test_res14_pdfium_credits.py':11,
+              'tests/ui/test_import_center.py':25,'tests/e2e/test_res11_topic_export_cancellation.py':14,
+              'tests/ui/test_audio_studio.py':66,'tests/ui/test_audio_studio_entry_locale.py':50,
+              'tests/ui/test_progress_labels.py':37,'tests/ui/test_res13_studio_action_locale.py':23}
+          log = pathlib.Path('res02-basic-desktop-results/source.txt').read_text(encoding='utf-8-sig')
+          rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,',log,re.M)
+          assert len(rows) == len(expected) == 12 and {path:int(count) for path,count in rows} == expected
+          assert sum(expected.values()) == 446
+          pathlib.Path('res02-basic-desktop-results/source-tests.json').write_text(json.dumps(
+              dict(status='PASS',suites=expected,passed=446,failed=0,skipped=0),indent=2),encoding='utf-8')
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Sixteen actual English basic desktop cases
+        id: basic_en
+        if: ${{ always() && steps.setup.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          python -I -B -X utf8 scripts/windows_basic_desktop_dialog_smoke.py --language en --source-commit $env:GITHUB_SHA --report res02-basic-desktop-results/basic-en.json --timeout 300 2>&1 | Tee-Object res02-basic-desktop-results/basic-en.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Sixteen actual Ukrainian basic desktop cases
+        id: basic_uk
+        if: ${{ always() && steps.setup.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          python -I -B -X utf8 scripts/windows_basic_desktop_dialog_smoke.py --language uk --source-commit $env:GITHUB_SHA --report res02-basic-desktop-results/basic-uk.json --timeout 300 2>&1 | Tee-Object res02-basic-desktop-results/basic-uk.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Eight actual English Audio Studio entry cases
+        id: studio_en
+        if: ${{ always() && steps.setup.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          python -I -B -X utf8 scripts/windows_audio_studio_entry_locale_smoke.py --language en --source-commit $env:GITHUB_SHA --report res02-basic-desktop-results/studio-en.json --timeout 300 2>&1 | Tee-Object res02-basic-desktop-results/studio-en.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Eight actual Ukrainian Audio Studio entry cases
+        id: studio_uk
+        if: ${{ always() && steps.setup.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          python -I -B -X utf8 scripts/windows_audio_studio_entry_locale_smoke.py --language uk --source-commit $env:GITHUB_SHA --report res02-basic-desktop-results/studio-uk.json --timeout 300 2>&1 | Tee-Object res02-basic-desktop-results/studio-uk.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Independently reopen exact source full provider values and real operation receipts
+        if: ${{ always() && steps.setup.outcome == 'success' }}
+        env:
+          SOURCE_OUTCOME: ${{ steps.source.outcome }}
+          BASIC_EN_OUTCOME: ${{ steps.basic_en.outcome }}
+          BASIC_UK_OUTCOME: ${{ steps.basic_uk.outcome }}
+          STUDIO_EN_OUTCOME: ${{ steps.studio_en.outcome }}
+          STUDIO_UK_OUTCOME: ${{ steps.studio_uk.outcome }}
+        run: |
+          @'
+          import base64, collections, hashlib, importlib.util, json, os, pathlib, sys
+          import wx
+          root = pathlib.Path.cwd().resolve()
+          output = root/'res02-basic-desktop-results'
+          source = json.loads((output/'source.json').read_text(encoding='utf-8'))
+          accepted, errors = [], []
+          def digest(raw):
+              return hashlib.sha256(raw).hexdigest()
+          def load_helper(filename,name):
+              path = root/'scripts'/filename
+              spec = importlib.util.spec_from_file_location(name,path)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              return module
+          basic = load_helper('windows_basic_desktop_dialog_smoke.py','review_basic')
+          studio = load_helper('windows_audio_studio_entry_locale_smoke.py','review_studio')
+          def verify(name, action):
+              try:
+                  action()
+              except Exception as exc:
+                  errors.append(dict(scope=name,error=type(exc).__name__ + ': ' + str(exc)))
+              else:
+                  accepted.append(name)
+          def bytes_record(row):
+              raw = base64.b64decode(row['content_base64'],validate=True)
+              assert type(row['bytes']) is int and len(raw) == row['bytes'] and digest(raw) == row['sha256']
+              return raw
+          def identity(data, name, language):
+              assert os.environ[name.upper() + '_' + language.upper() + '_OUTCOME'] == 'success'
+              assert data['status'] == 'PASS' and data['source_commit'] == os.environ['GITHUB_SHA']
+              assert data['source_tree'] == source['tree'] and data['language'] == language
+              assert data['application_installed'] is False
+              assert data['application_build'] == data['application_install'] == data['physical_keyboard'] == data['nvda'] == 'NOT_RUN'
+              assert data['native_keyboard'] == 'EXECUTED' and data['menu_dispatch'] == 'REAL_BOUND_WX_MENU_EVENTS'
+              path = root/'scripts'/('windows_basic_desktop_dialog_smoke.py' if name == 'basic' else 'windows_audio_studio_entry_locale_smoke.py')
+              assert digest(path.read_bytes()) == data['probe_sha256']
+              expected_helpers = {'tests/ui/probe_literature_matrix_providers.py','tests/ui/probe_catalog_quality_providers.py'}
+              if name == 'basic':
+                  expected_helpers |= {'tests/ui/native_application_recovery_smoke.py','scripts/windows_incremental_backup_smoke.py'}
+              assert set(data['helper_sha256']) == expected_helpers
+              for key,value in data['helper_sha256'].items():
+                  assert digest((root/key).read_bytes()) == value
+              modules = data['source_modules']
+              assert 'carr_library.ui.desktop_app' in modules and 'carr_library.application' in modules
+              for record in modules.values():
+                  path = (root/record['path']).resolve(strict=True)
+                  assert path.is_relative_to(root/'src/carr_library')
+                  if record['kind'] == 'namespace-package':
+                      assert path.is_dir()
+                  else:
+                      raw = path.read_bytes()
+                      assert record['kind'] == 'python-source' and digest(raw) == record['sha256']
+                      assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest() == record['git_blob']
+              assert not data.get('error') and not data.get('primary_error') and not data.get('watchdog_error')
+          def providers(stage, *, limit):
+              assert stage['status'] == 'PASS' and len(stage['targets']) == len(stage['rows'])
+              for target,row in zip(stage['targets'],stage['rows'],strict=True):
+                  assert row['control'] == target['control'] and row['hwnd'] == target['hwnd'] and row['hwnd'] > 0
+                  assert target['expected_enabled'] is True and type(target['expected_focus']) is bool
+                  for layer in ('uia','msaa'):
+                      value = row[layer]
+                      assert value['result'] == 'OBSERVED' and value['role'] == target['expected_' + layer + '_role']
+                      assert value['name'] == target['expected_name']
+                      if 'expected_value' in target:
+                          observation = value['value_observation']
+                          assert observation['result'] == 'OBSERVED' and observation['complete'] is True and observation['limit'] == limit
+                          assert observation['value'].replace('\r\n','\n') == target['expected_value']
+                          assert observation['utf16_units'] == len(observation['value'].encode('utf-16-le',errors='surrogatepass'))//2 <= limit
+                  state = row['msaa']['state']
+                  assert type(state) is int and not state & 1 and bool(state & 4) is target['expected_focus']
+                  assert row['uia']['enabled'] is True and row['uia']['has_focus'] is target['expected_focus']
+                  if 'expected_readonly' in target:
+                      assert target['value_pattern'] == 'multiline' and type(target['expected_readonly']) is bool
+                      assert bool(state & 0x40) is target['expected_readonly']
+          def source_tests():
+              assert os.environ['SOURCE_OUTCOME'] == 'success'
+              data = json.loads((output/'source-tests.json').read_text(encoding='utf-8'))
+              assert data['status'] == 'PASS' and data['passed'] == 446 and data['failed'] == data['skipped'] == 0
+              assert len(data['suites']) == 12 and sum(data['suites'].values()) == 446
+          def basic_routes(language):
+              data = json.loads((output/('basic-'+language+'.json')).read_text(encoding='utf-8'))
+              identity(data,'basic',language)
+              labels = basic.LABELS[language]
+              assert data['human_language_acceptance'] == 'NOT_RUN'
+              assert data['worker_observation'] == 'READ_ONLY_PYTHON_PROFILE_CALL_RETURN' and data['provider_value_limit_utf16'] == 65536
+              assert data['owned_library_removed'] is True and not pathlib.Path(data['owned_library_root']).exists()
+              assert [row['id'] for row in data['cases']] == list(basic.CASES)
+              commands = [basic.COMMANDS[key] for key in ('keyboard','installation','formats','credits','add','add','add',
+                  'import','import','import','export','export','export','export','export','export')]
+              assert [(row['case'],row['command']) for row in data['menu_events']] == list(zip(basic.CASES,commands))
+              assert all(type(row['native_id']) is int and row['native_id'] != wx.ID_ANY for row in data['menu_events'])
+              bindings = {command:{r['native_id'] for r in data['menu_events'] if r['command'] == command} for command in set(commands)}
+              assert all(len(values) == 1 for values in bindings.values()) and len(set.union(*bindings.values())) == 7
+              phases = [(case,'full_body') for case in basic.CASES[:4]] + [
+                  ('add_title_cancel','text_entry'),('add_body_cancel','text_entry'),('add_body_cancel','text_entry'),
+                  ('add_save','text_entry'),('add_save','text_entry'),('import_txt','status'),
+                  ('import_markdown','import_warning'),('import_markdown','status'),('export_markdown','status'),
+                  ('export_ris','status'),('export_existing_no','native_no'),('export_private_refused','status'),('export_extension_refused','status')]
+              stages = data['provider_stages']
+              assert [(s['case'],s['phase']) for s in stages] == phases and len(stages) == 17
+              assert sum(len(s['rows']) for s in stages) == 32
+              text_values = iter(('',basic.TITLE,'',basic.TITLE,basic.BODY))
+              for stage in stages:
+                  providers(stage,limit=65536)
+                  targets = stage['targets']
+                  phase = stage['phase']
+                  assert len(targets) == (3 if phase == 'text_entry' else 2 if phase in ('full_body','import_warning') else 1)
+                  assert [target['expected_focus'] for target in targets] == [True]+[False]*(len(targets)-1)
+                  if phase == 'text_entry':
+                      assert targets[0]['expected_value'] == next(text_values) and targets[0]['expected_readonly'] is False
+                      assert [t['expected_name'] for t in targets[1:]] == [labels['ok'],labels['cancel']]
+                  elif phase in ('full_body','import_warning','status'):
+                      assert targets[0]['expected_readonly'] is True
+                      if len(targets) == 2: assert targets[1]['expected_name'] == labels['close']
+                  for target in targets:
+                      assert (target['expected_uia_role'],target['expected_msaa_role']) == ((50004,42) if 'expected_value' in target else (50000,43))
+                  for row in stage['rows']:
+                      assert row['uia']['focusable'] is True and row['msaa']['state'] & 0x100000
+              bodies = data['full_bodies']
+              assert [row['case'] for row in bodies] == list(basic.CASES[:4])+['import_markdown']
+              for body in bodies:
+                  assert body['readonly'] is True and body['multiline'] is True and body['sha256'] == digest(body['text'].encode('utf-8'))
+                  stage = next(s for s in stages if s['case'] == body['case'] and s['phase'] in ('full_body','import_warning'))
+                  assert stage['targets'][0]['expected_name'] == body['title'] and stage['targets'][0]['expected_value'] == body['text']
+              assert bodies[0]['title'] == labels['keyboard'] and len(bodies[0]['text']) > 500
+              assert bodies[1]['title'] == labels['installation'] and bodies[1]['text'] == '\n'.join(labels['checks'])+'\n\n'+labels['all_passed']
+              assert bodies[2]['title'] == bodies[2]['text'].split('\n',1)[0] and len(bodies[2]['text']) > 500
+              assert bodies[3]['title'] == labels['credits'] and 'FreeType' in bodies[3]['text'] and 'Independent JPEG Group' in bodies[3]['text']
+              assert bodies[4]['title'] == labels['import_details'] and labels['warning'] in bodies[4]['text'] and 'import.md' in bodies[4]['text']
+              originals = {'original.txt':(basic.QUOTE+'\nSecond retained source line.\n').encode('utf-8'),
+                  'import.txt':b'\xef\xbb\xbf'+'Native TXT {source} & Україна.\r\n'.encode('utf-8'),
+                  'import.md':'# Literal Markdown {source}\n\n**Quoted notation** & Україна.\n'.encode('utf-8')}
+              assert set(data['originals']) == set(originals)
+              assert all(bytes_record(data['originals'][name]) == raw for name,raw in originals.items())
+              original_hashes = {name:digest(raw) for name,raw in originals.items()}
+              quote = data['saved_quotation']
+              assert quote['quote'] == basic.QUOTE and (quote['start'],quote['end']) == (0,len(basic.QUOTE))
+              assert data['saved_note'] == basic.NOTE and data['retained_draft'] == basic.DRAFT
+              assert bytes_record(data['added_source']['source']) == basic.BODY.encode('utf-8') and data['added_source']['title'] == basic.TITLE
+              assert [(r['case'],r['result']['file']) for r in data['imports']] == [('import_txt','import.txt'),('import_markdown','import.md')]
+              for row in data['imports']:
+                  assert row['result']['state'] == 'complete' and bytes_record(row['source']) == originals[row['result']['file']]
+                  assert row['asset'] == row['source']['sha256']
+              assert data['imports'][0]['result']['verified'] is True and data['imports'][1]['result']['verified'] is False
+              assert data['imports'][1]['result']['warnings'] == ['layout_not_verified','logical_locator_not_page','markdown_markup_preserved']
+              assert set(data['exports']) == {'topic.md','topic.ris'}
+              markdown = bytes_record(data['exports']['topic.md']).decode('utf-8')
+              ris = bytes_record(data['exports']['topic.ris']).decode('utf-8')
+              assert basic.QUOTE in markdown and basic.NOTE in markdown and basic.DRAFT not in markdown
+              assert ris.startswith('TY  - ') and '\nER  -' in ris and 'Original {book} & Київ' in ris
+              assert all(literal not in ris for literal in (basic.QUOTE,basic.NOTE,basic.DRAFT))
+              existing = b'Existing export remains literal.\r\n'
+              assert bytes_record(data['existing_export']) == existing
+              published = {'existing.md':digest(existing)}
+              counts = [1]*6+[2,2,3]+[4]*7
+              for row,count in zip(data['cases'],counts,strict=True):
+                  assert row['status'] == 'PASS' and row['book_count'] == count and row['original_sha256'] == original_hashes
+                  assert row['saved_evidence_unchanged'] is True and row['draft_sha256'] == digest(basic.DRAFT.encode('utf-8'))
+                  if row['id'] in ('export_markdown','export_ris'):
+                      name = 'topic.md' if row['id'] == 'export_markdown' else 'topic.ris'
+                      published[name] = data['exports'][name]['sha256']
+                  assert row['exports'] == published
+              expected_workers = [('help_installation','self_test'),('add_save','add_text'),('import_txt','import_files'),
+                  ('import_markdown','import_files'),('export_markdown','export_topic'),('export_ris','export_topic')]
+              worker_events = data['worker_events']
+              assert [(r['case'],r['name'],r['event']) for r in worker_events] == [(case,name,event) for case,name in expected_workers for event in ('call','return')]
+              assert all(type(r['thread']) is int and r['thread'] != r['main_thread'] for r in worker_events)
+              results = [r for r in worker_events if r['event'] == 'return']
+              assert results[0]['result'] == dict(status='PASS',checks=list(basic.LABELS['en']['checks']),native_gui='NOT_RUN',windows_nvda='NOT_RUN')
+              assert results[1]['result']['state'] == 'complete' and results[1]['result']['edition'] == data['added_source']['edition']
+              assert [results[2]['result'][0],results[3]['result'][0]] == [r['result'] for r in data['imports']]
+              assert results[4]['result'] == data['exports']['topic.md'] and results[5]['result'] == data['exports']['topic.ris']
+              inputs = data['text_inputs']
+              assert [(r['case'],r['value'],r['multiline']) for r in inputs] == [('add_body_cancel',basic.TITLE,False),('add_save',basic.TITLE,False),('add_save',basic.BODY,True)]
+              files = data['file_picker_inputs']
+              assert [r['case'] for r in files] == ['import_txt','import_markdown','export_markdown','export_ris','export_existing_no','export_private_refused','export_extension_refused']
+              assert [pathlib.PureWindowsPath(r['observed_path']).name for r in files] == ['import.txt','import.md','topic.md','topic.ris','existing.md','private.md','wrong.txt']
+              assert all(r['exact_focus'] is True and r['hwnd'] > 0 for r in inputs+files)
+              selections = data['format_selections']
+              assert [(r['case'],r['index']) for r in selections] == [('export_markdown',0),('export_ris',2),('export_existing_no',0),('export_private_refused',0),('export_extension_refused',6)]
+              assert all(r['items'] == list(labels['formats']) and r['label'] == labels['formats'][r['index']]
+                  and r['exact_focus'] is True and r['method'] == 'NATIVE_TAB_HOME_DOWN_WITH_READ_ONLY_CB_QUERY' for r in selections)
+              events = data['keyboard_events']
+              assert [r['text'] for r in events if 'text' in r] == [basic.TITLE,basic.TITLE,basic.BODY]+[r['observed_path'] for r in files]
+              assert all(r['case'] in basic.CASES and type(r['hwnd']) is int and r['hwnd'] > 0 and r['title'] for r in events)
+              keys = collections.Counter((r['key'],r['modifiers']) for r in events if 'key' in r)
+              tabs = keys.pop((wx.WXK_TAB,0),0)
+              assert 1 <= tabs <= 256
+              assert keys == collections.Counter({(wx.WXK_RETURN,0):11,(wx.WXK_ESCAPE,0):9,(ord('A'),wx.MOD_CONTROL):7,
+                  (ord('N'),wx.MOD_ALT):7,(wx.WXK_HOME,0):5,(wx.WXK_DOWN,0):8})
+              for row in files:
+                  assert any(r.get('text') == row['observed_path'] and r['case'] == row['case'] and r['hwnd'] == row['hwnd'] for r in events)
+              refusal = data['replacement_refusal']
+              assert refusal['method'] == 'OWNED_FOCUSED_NATIVE_NO_ENTER' and refusal['closed'] is True
+              assert refusal['pid'] == data['product_pid'] and refusal['owner'] == data['desktop_hwnd'] and refusal['window_class'] == '#32770'
+              assert refusal['owner_chain'][-1] == data['desktop_hwnd'] and len(set(refusal['owner_chain'])) == len(refusal['owner_chain']) <= 32
+              button = refusal['button']
+              assert refusal['focused_hwnd'] == button['hwnd'] and type(button['control_id']) is int
+              matches = [r for r in refusal['native_children'] if r['class_name'].casefold() == 'button' and r['visible'] is True
+                  and r['enabled'] is True and r['text'].replace('&','') == labels['no']]
+              assert matches == [button] and refusal['expected_button_name'] == labels['no']
+              no = next(s for s in stages if s['phase'] == 'native_no')['rows'][0]
+              assert no['hwnd'] == button['hwnd'] and no['uia']['name'] == no['msaa']['name'] == labels['no']
+              assert refusal['default_observation'] == ('MSAA_DEFAULT' if no['msaa']['state'] & 0x100 else 'NOT_EXPOSED')
+              event = events[refusal['keyboard_index']]
+              assert (event['case'],event['key'],event['modifiers'],event['hwnd'],event['title']) == ('export_existing_no',13,0,refusal['hwnd'],labels['replace'])
+              assert bytes_record(refusal['before']) == bytes_record(refusal['after']) == existing
+              confirmation, = data['confirmation_returns']
+              assert confirmation['case'] == 'export_existing_no' and confirmation['returned'] is False
+              assert confirmation['destination'] == files[4]['observed_path'] and confirmation['parent_hwnd'] == data['desktop_hwnd']
+              assert confirmation['thread'] == worker_events[0]['main_thread']
+          def studio_routes(language):
+              data = json.loads((output/('studio-'+language+'.json')).read_text(encoding='utf-8'))
+              identity(data,'studio',language)
+              labels = studio.EXPECTED[language]
+              assert digest((root/'scripts/windows_incremental_backup_smoke.py').read_bytes()) == data['source_admission_sha256']
+              for key in ('human_listening','language_quality','synthesis','playback','whole_studio'):
+                  assert data[key] == 'NOT_RUN'
+              assert data['busy_dispatch'] == 'DIRECT_PRODUCTION_HANDLERS_DURING_REAL_HELD_WORKER'
+              assert data['queue_barrier'] == 'DECLARED_REAL_EXECUTOR_QUEUE_TIMING_FIXTURE'
+              assert data['stale_selection'] == 'EXPLICIT_NATIVE_CONTROL_SELECTION_WHILE_READ_QUEUED'
+              assert data['missing_source'] == 'RETAINED_FIXTURE_TEMPORARILY_MOVED_AND_RESTORED'
+              assert [r['id'] for r in data['cases']] == list(studio.CASES)
+              assert all(r['status'] == 'PASS' for r in data['cases'])
+              assert [r['projects'] for r in data['cases']] == [0]+[1]*7
+              assert [(r['case'],r['command']) for r in data['menu_events']] == [('open_empty',studio.COMMANDS['open'])]+[
+                  (case,studio.COMMANDS['prepare']) for case in ('prepare_selected','prepare_missing','prepare_cancelled','prepare_stale','prepare_source_failure')]
+              assert data['direct_handlers'] == [dict(case='open_busy',handler='open'),dict(case='prepare_busy',handler='from_selected_book')]
+              stages = data['provider_stages']
+              assert [s['phase'] for s in stages] == list(studio.PROVIDER_PHASES) and [len(s['rows']) for s in stages] == [3,3]+[1]*8
+              assert sum(len(s['rows']) for s in stages) == 14
+              for stage in stages:
+                  providers(stage,limit=16384)
+                  assert all((t['expected_uia_role'],t['expected_msaa_role']) == (50004,42) for t in stage['targets'])
+              for number,stage in enumerate(stages[:2]):
+                  targets = stage['targets']
+                  assert [t['expected_name'] for t in targets] == [labels['script'],labels['title'],labels['studio_status']]
+                  assert [t['expected_focus'] for t in targets] == [True,False,False]
+                  assert [t['expected_readonly'] for t in targets] == [False,False,True]
+                  assert targets[0]['expected_value'] == (studio.RAW if number else '')
+                  assert targets[1]['expected_value'] == (studio.TITLE if number else 'Audio project')
+                  assert targets[2]['expected_value'].split('\n',1)[0] in (labels['voices_loaded'],labels['voices_empty'])
+              messages = [labels['missing'],labels['open_busy'],labels['source_busy'],labels['job']+'…',
+                  labels['source_error']+labels['read_cancelled'],labels['job']+'…',labels['stale'],
+                  labels['source_error']+labels['retained_missing']]
+              for stage,message in zip(stages[2:],messages,strict=True):
+                  target, = stage['targets']
+                  assert target['expected_name'] == labels['status'] and target['expected_value'] == message
+                  assert target['expected_focus'] is True and target['expected_readonly'] is True
+              assert len(data['original_sha256']) == 3
+              for row in data['cases']:
+                  assert set(row['original_sha256']) == set(data['original_sha256'])
+                  assert all(values == dict(before=data['original_sha256'][path],after=data['original_sha256'][path]) for path,values in row['original_sha256'].items())
+              fixture = data['source_fixture']
+              assert fixture['title'] == studio.TITLE and fixture['source_text'] == studio.RAW
+              assert fixture['page_sha256'] == [digest(page.encode('utf-8')) for page in studio.RAW.split('\f')]
+              saved = data['saved_derivative']
+              assert saved['title'] == studio.TITLE and saved['source_sha256'] == digest(studio.RAW.encode('utf-8'))
+              reference = saved['source_reference']
+              assert reference['kind'] == 'library-source-reading-copy'
+              assert all(reference[key] == fixture[key] for key in ('workspace','edition','revision'))
+              assert len(reference['pages']) == 2 and len(saved['sha256']) == 64
+              assert data['cases'][5]['cancellation'] == 'NATIVE_CANCEL_BUTTON_BEFORE_REAL_SOURCE_READ'
+              assert data['cases'][6]['selection_fixture'] == data['stale_selection'] and data['cases'][7]['source_fixture'] == data['missing_source']
+              events = data['keyboard_events']
+              assert events and all(r['case'] in studio.CASES and type(r['hwnd']) is int and r['hwnd'] > 0 for r in events)
+              assert any(r['case'] == 'prepare_selected' and r['key'] == ord('S') and r['modifiers'] == wx.MOD_CONTROL for r in events)
+              assert any(r['case'] == 'prepare_cancelled' and r['key'] == wx.WXK_SPACE and r['modifiers'] == 0 for r in events)
+              for case in ('open_empty','prepare_selected'):
+                  assert any(r['case'] == case and r['key'] == wx.WXK_ESCAPE for r in events)
+          verify('twelve complete source suites: 446',source_tests)
+          for language in ('en','uk'):
+              verify('sixteen basic native routes: '+language,lambda language=language:basic_routes(language))
+              verify('eight Audio Studio entry routes: '+language,lambda language=language:studio_routes(language))
+          verdict = dict(status='FAIL' if errors else 'PASS',source_commit=os.environ['GITHUB_SHA'],accepted=accepted,errors=errors,
+              source_only=True,physical_keyboard='NOT_RUN',nvda='NOT_RUN',human_listening='NOT_RUN',human_language_acceptance='NOT_RUN',
+              synthesis='NOT_RUN',playback='NOT_RUN',whole_studio='NOT_CLAIMED',application_build='NOT_RUN',application_install='NOT_RUN',
+              whole_plan_acceptance='NOT_CLAIMED')
+          (output/'verdict.json').write_text(json.dumps(verdict,ensure_ascii=False,indent=2),encoding='utf-8')
+          print(json.dumps(verdict,ensure_ascii=True))
+          sys.exit(bool(errors))
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve the unchanged exact source boundary
+        if: ${{ always() && steps.setup.outcome == 'success' }}
+        run: |
+          git -C .. diff --exit-code HEAD -- carr-library/src carr-library/scripts carr-library/tests carr-library/bootstrap carr-library/packaging carr-library/pyproject.toml .github/workflows/res02-basic-desktop-dialog-locale.yml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain every original source native provider and failure receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-basic-desktop-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res02-basic-desktop-results/
+          if-no-files-found: error
+          retention-days: 7
