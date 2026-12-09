@@ -91,7 +91,13 @@ def check_case(case, draft):
         source_ids_referenced=sorted(referenced),
         claims=[dict(text=claim.text, evidence=list(claim.evidence),
                      source_ids=[sources[key] for key in claim.evidence]) for claim in draft.claims],
-        reason=draft.reason, entailment='REQUIRES_INDEPENDENT_CLAIM_REVIEW')
+        reason=draft.reason, requested_language=case['language'],
+        # Exact-template equality is a recorded protocol observation, not an
+        # invented language-classifier threshold or a replacement for review.
+        abstention_matches_requested_template=(None if draft.status != 'abstain' else
+            draft.reason == ('Надані уривки не підтверджують запитуваного факту.' if case['language'] == 'uk'
+                else 'The supplied excerpts do not establish the requested fact.')),
+        language_review='REQUIRES_INDEPENDENT_REVIEW', entailment='REQUIRES_INDEPENDENT_CLAIM_REVIEW')
 
 
 def run(args):
@@ -135,6 +141,8 @@ def run(args):
     class RecordedTransport:
         def post(self, selected, route, body, headers, **options):
             nonlocal wire_count
+            _require(wire_count < len(fixture['cases']) and not (current_case / 'request.json').exists(),
+                     'Each frozen case permits exactly one request attempt; replay is refused.')
             wire_count += 1
             _require(selected == profile and route == '/chat/completions', 'The model destination changed.')
             _require(not headers, 'No credential is allowed in this public local qualification.')
@@ -164,9 +172,12 @@ def run(args):
                     for source in selected.sources), 'A selected excerpt is outside its exact frozen original.')
                 before = _source_inventory(app)
                 request = local_answers.research_request(selected)
+                _json(current_case / 'input.json', asdict(selected))
                 approval = JobApproval(uuid4().hex, profile.fingerprint,
                     (request.fingerprint(profile),), allow_loopback=True)
                 operation = uuid4().hex
+                case_report.update(operation_id=operation, request_sha256=request.fingerprint(profile),
+                    prompt_sha256=sha256(local_answers.research_prompt(selected.language).encode('utf-8')).hexdigest())
                 draft = local_answers.generate_research(app, selected, gateway, profile,
                     approval=approval, operation_id=operation, profile_store=store,
                     cancelled=lambda: monotonic() >= deadline)
@@ -174,8 +185,7 @@ def run(args):
                 (current_case / 'draft.txt').write_text(local_answers.render_research(draft), encoding='utf-8')
                 result = check_case(case, draft)
                 case_report.update(result)
-                case_report.update(operation_id=operation, request_sha256=request.fingerprint(profile),
-                    source_identity_checks='PASS', original_bytes_unchanged=before == _source_inventory(app))
+                case_report.update(source_identity_checks='PASS', original_bytes_unchanged=before == _source_inventory(app))
                 _require(case_report['original_bytes_unchanged'], 'The original source bytes changed.')
                 if draft.input.sources:
                     saved = local_answers.save_research(app, draft)
@@ -215,7 +225,60 @@ def run(args):
         report['model_calls'] = wire_count
         report['seconds'] = round(monotonic() - started, 4)
         report['module_sha256'] = sha256(Path(local_answers.__file__).read_bytes()).hexdigest()
-        report['prompt_sha256'] = sha256(local_answers.SYSTEM.encode('utf-8')).hexdigest()
+        report['prompt_sha256_by_language'] = {language: sha256(local_answers.research_prompt(language).encode('utf-8')).hexdigest()
+            for language in ('en', 'uk')}
+        _json(args.output / 'result.json', report)
+    return report
+
+
+def run_cohorts(args):
+    """One regression and one untouched cohort; a failed case never triggers retry."""
+    policy_raw = args.policy.read_bytes()
+    _require(sha256(policy_raw).hexdigest() == args.policy_sha256, 'The frozen acceptance policy hash changed.')
+    policy = json.loads(policy_raw)
+    definitions = [('REGRESSION', args.regression_fixture, args.regression_fixture_sha256),
+                   ('UNTOUCHED', args.fixture, args.fixture_sha256)]
+    _require(args.fixture_sha256 != args.regression_fixture_sha256,
+             'The untouched cohort must differ from the previously exposed regression cohort.')
+    # Validate both immutable inputs before either can start a model request.
+    for role, fixture, expected in definitions:
+        raw = fixture.read_bytes()
+        _require(sha256(raw).hexdigest() == expected, 'The frozen ' + role + ' cohort hash changed.')
+        cases = json.loads(raw)['cases']
+        _require(len(cases) == policy['required_case_count']
+            and {case['language'] for case in cases} == set(policy['required_languages']),
+            'The frozen ' + role + ' cohort does not meet the unchanged policy dimensions.')
+    args.output.mkdir(parents=True, exist_ok=False)
+    started = monotonic()
+    deadline = started + args.timeout
+    report = dict(schema='carr-local-research-cohorts/1', status='RUNNING',
+        source_commit=args.source_commit, module_sha256=args.service_sha256,
+        policy_sha256=args.policy_sha256, automatic_retry=False, model_calls=0,
+        maximum_model_calls=2 * policy['required_case_count'], cohorts=[], errors=[],
+        independent_claim_review='PENDING', first_failed_attempt_replaced=False)
+    try:
+        for role, fixture, expected in definitions:
+            _require(monotonic() < deadline, 'The shared cohort time budget expired.')
+            selected = argparse.Namespace(**vars(args))
+            selected.fixture, selected.fixture_sha256 = fixture, expected
+            selected.output = args.output / role.lower()
+            selected.timeout = deadline - monotonic()
+            result = run(selected)
+            report['cohorts'].append(dict(role=role, output=role.lower(), result=result))
+            report['model_calls'] += result['model_calls']
+            _require(report['model_calls'] <= report['maximum_model_calls'], 'The fixed model-call budget was exceeded.')
+            _json(args.output / 'result.json', report)
+        report['automatic_passes'] = sum(row['result'].get('automatic_passes', 0) for row in report['cohorts'])
+        report['status'] = ('AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
+            if all(row['result']['status'] == 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
+                and len(row['result']['cases']) == row['result']['model_calls'] == policy['required_case_count']
+                and all(case['model_calls'] == 1 for case in row['result']['cases'])
+                for row in report['cohorts']) else 'FAIL')
+    except Exception as exc:
+        report['status'] = 'FAIL'
+        report['errors'].append(type(exc).__name__ + ': ' + str(exc))
+    finally:
+        report['seconds'] = round(monotonic() - started, 4)
         _json(args.output / 'result.json', report)
     return report
 
@@ -224,6 +287,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--fixture', type=Path, required=True)
     parser.add_argument('--fixture-sha256', required=True)
+    parser.add_argument('--regression-fixture', type=Path)
+    parser.add_argument('--regression-fixture-sha256')
     parser.add_argument('--policy', type=Path, required=True)
     parser.add_argument('--policy-sha256', required=True)
     parser.add_argument('--source-commit', required=True)
@@ -234,7 +299,9 @@ def main():
     parser.add_argument('--timeout', type=float, default=1800)
     parser.add_argument('--authorize-local-research', action='store_true')
     args = parser.parse_args()
-    report = run(args)
+    if bool(args.regression_fixture) != bool(args.regression_fixture_sha256):
+        parser.error('A regression fixture requires its exact frozen SHA256.')
+    report = run_cohorts(args) if args.regression_fixture else run(args)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return int(report['status'] == 'FAIL')
 

@@ -34,7 +34,7 @@ def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, 
             calls.append(wire)
             # The second deliberately unsupported claim must remain a failed
             # result with raw evidence, not be retried or rewritten as abstention.
-            text = ('The synthetic observation lasted 37 minutes.' if len(calls) == 1
+            text = ('The synthetic observation lasted 37 minutes.' if len(calls) % 2 == 1
                     else 'Температура становила 99 градусів.')
             draft = dict(schema='carr-research-draft/1', status='answer',
                 claims=[dict(text=text, evidence=['E1'])], reason='')
@@ -68,3 +68,23 @@ def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, 
         assert json.loads((case_dir / 'result.json').read_text()) == report['cases'][number - 1]
     assert (args.output / 'frozen-corpus.json').read_bytes() == fixture.read_bytes()
     assert (args.output / 'frozen-policy.json').read_bytes() == policy.read_bytes()
+
+    # A failed regression result does not suppress the independently frozen
+    # cohort, replay a case or combine their reports into a relabelled pass.
+    untouched = tmp_path / 'untouched.json'
+    untouched.write_text(json.dumps(dict(corpus_id='DIFFERENT_SYNTHETIC_PLUMBING_COHORT',
+        cases=[dict(case, id=case['id'] + '-other') for case in cases])), encoding='utf-8')
+    paired = Namespace(**vars(args))
+    paired.regression_fixture, paired.regression_fixture_sha256 = fixture, args.fixture_sha256
+    paired.fixture, paired.fixture_sha256 = untouched, sha256(untouched.read_bytes()).hexdigest()
+    paired.output = tmp_path / 'paired'
+    summary = qualification.run_cohorts(paired)
+    assert summary['status'] == 'FAIL' and summary['model_calls'] == summary['maximum_model_calls'] == 4
+    assert [row['role'] for row in summary['cohorts']] == ['REGRESSION', 'UNTOUCHED']
+    assert all(row['result']['automatic_passes'] == 1 and row['result']['model_calls'] == 2
+               for row in summary['cohorts'])
+    assert summary['first_failed_attempt_replaced'] is False
+    assert len(calls) == 6
+    for role in ('regression', 'untouched'):
+        assert json.loads((paired.output / role / 'result.json').read_text())['status'] == 'FAIL'
+        assert (paired.output / role / 'case-02' / 'input.json').is_file()

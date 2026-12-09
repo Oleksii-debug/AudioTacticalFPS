@@ -53,8 +53,9 @@ jobs:
           git rev-parse HEAD:carr-library > res11-answer-results/product-tree.txt
           git diff --exit-code
           printf '%s  %s\n' \
-            db713cf82fd23105fb4c043022844cf80440d36e271b33dd49d9a7330dea8ee9 src/carr_library/research/local_answers.py \
+            d1045ae012f603374e8fc498834d05818583956ad9c2f378ccee9dc6c956fba8 src/carr_library/research/local_answers.py \
             f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb tests/research/fixtures/plan6_independent_research_answers_20261209.json \
+            4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945 tests/research/fixtures/plan6_independent_research_answers_20261209_v2.json \
             e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc tests/research/fixtures/plan6_research_answer_acceptance_v1.json \
             | tee res11-answer-results/frozen-inputs.sha256 | sha256sum -c -
           python -B - <<'PY'
@@ -118,7 +119,7 @@ jobs:
             unzip -q runtime.zip -d runtime
           )
           sha256sum "$runtime_root/runtime.zip" "$runtime_root"/model-0000*-of-00002.gguf > res11-answer-results/model-before.sha256
-      - name: Execute each frozen case once in an isolated loopback namespace
+      - name: Execute regression and untouched cohorts once in an isolated loopback namespace
         timeout-minutes: 30
         run: |
           set -euo pipefail
@@ -161,11 +162,13 @@ jobs:
           from scripts.ci_check import NETWORK_POLICY
           exec(NETWORK_POLICY, {})
           sys.argv = ['qualify_local_research_answers.py',
-              '--fixture', 'tests/research/fixtures/plan6_independent_research_answers_20261209.json',
-              '--fixture-sha256', 'f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb',
+              '--fixture', 'tests/research/fixtures/plan6_independent_research_answers_20261209_v2.json',
+              '--fixture-sha256', '4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945',
+              '--regression-fixture', 'tests/research/fixtures/plan6_independent_research_answers_20261209.json',
+              '--regression-fixture-sha256', 'f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb',
               '--policy', 'tests/research/fixtures/plan6_research_answer_acceptance_v1.json',
               '--policy-sha256', 'e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc',
-              '--service-sha256', 'db713cf82fd23105fb4c043022844cf80440d36e271b33dd49d9a7330dea8ee9',
+              '--service-sha256', 'd1045ae012f603374e8fc498834d05818583956ad9c2f378ccee9dc6c956fba8',
               '--source-commit', os.environ['EXPECTED_SOURCE'],
               '--output', os.environ['EVIDENCE'] + '/actual',
               '--timeout', '1620', '--authorize-local-research']
@@ -177,9 +180,14 @@ jobs:
           assert report['source_commit'] == os.environ['EXPECTED_SOURCE']
           assert report['status'] == 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
           assert report['independent_claim_review'] == 'PENDING'
-          assert len(report['cases']) == report['automatic_passes'] == report['model_calls'] == 10
-          assert all(case['model_calls'] == 1 for case in report['cases'])
-          assert report['backup_restore'] == 'PASS_WITHOUT_MODEL_CALL'
+          assert [row['role'] for row in report['cohorts']] == ['REGRESSION', 'UNTOUCHED']
+          assert report['automatic_passes'] == report['model_calls'] == report['maximum_model_calls'] == 20
+          assert report['first_failed_attempt_replaced'] is False
+          for row in report['cohorts']:
+              result = row['result']
+              assert len(result['cases']) == result['automatic_passes'] == result['model_calls'] == 10
+              assert all(case['model_calls'] == 1 for case in result['cases'])
+              assert result['backup_restore'] == 'PASS_WITHOUT_MODEL_CALL'
           PY
           git diff --exit-code
           SH
@@ -204,8 +212,12 @@ jobs:
             carr-library/res11-answer-results/*.sha256
             carr-library/res11-answer-results/*.log
             carr-library/res11-answer-results/actual/*.json
-            carr-library/res11-answer-results/actual/case-*/*.json
-            carr-library/res11-answer-results/actual/case-*/*.txt
+            carr-library/res11-answer-results/actual/regression/*.json
+            carr-library/res11-answer-results/actual/untouched/*.json
+            carr-library/res11-answer-results/actual/regression/case-*/*.json
+            carr-library/res11-answer-results/actual/regression/case-*/*.txt
+            carr-library/res11-answer-results/actual/untouched/case-*/*.json
+            carr-library/res11-answer-results/actual/untouched/case-*/*.txt
           if-no-files-found: error
           retention-days: 7
 

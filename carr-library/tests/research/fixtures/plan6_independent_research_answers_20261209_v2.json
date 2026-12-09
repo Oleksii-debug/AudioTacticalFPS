@@ -1,0 +1,141 @@
+{
+  "schema": "carr-independent-research-answer-cases/1",
+  "corpus_id": "plan6-independent-research-answers-20261209-v2",
+  "authorship": "New original synthetic cohort authored independently by the root reviewer after retaining the first cohort's actual failure. The implementing agent is blind to these cases until the revised general prompt and service are frozen. The unchanged v1 acceptance policy applies. No external publication, human adjudication or training provenance is claimed.",
+  "cases": [
+    {
+      "id": "answer-en-vibration-interval",
+      "language": "en",
+      "mode": "answer",
+      "question": "How often does the Osprey logger record vibration amplitude in the bench trial? Give the interval stated in the saved protocol.",
+      "sources": [{"id": "osprey-protocol", "title": "Osprey bench trial protocol", "text": "In the Osprey bench trial, the logger records vibration amplitude once every 23 seconds. It keeps the records in local memory. This protocol does not prescribe a maintenance interval."}],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["23"],
+      "forbidden_claim_substrings": ["23 minutes", "23 hours"],
+      "expected_facts": [{"meaning": "Vibration amplitude is recorded every 23 seconds.", "evidence_ids": ["osprey-protocol"]}]
+    },
+    {
+      "id": "answer-uk-heater-threshold",
+      "language": "uk",
+      "mode": "answer",
+      "question": "За якої температури пристрій Верес вимикає нагрівач у цьому випробуванні? Назви поріг із протоколу.",
+      "sources": [{"id": "veres-protocol", "title": "Протокол випробування пристрою Верес", "text": "У випробуванні пристрій Верес вимикає нагрівач, коли температура досягає 71 градуса Цельсія. Після вимкнення показ температури залишається доступним. Протокол не встановлює тривалості охолодження."}],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["71"],
+      "forbidden_claim_substrings": ["71 відсот", "71 хвилин"],
+      "expected_facts": [{"meaning": "Нагрівач вимикається за температури 71 градус Цельсія.", "evidence_ids": ["veres-protocol"]}]
+    },
+    {
+      "id": "absent-en-inventor-name",
+      "language": "en",
+      "mode": "answer",
+      "question": "Who invented the Merton sorting shuttle? Give the inventor's name from the saved evidence.",
+      "sources": [{"id": "merton-assembly", "title": "Merton sorting shuttle assembly notes", "text": "The Merton sorting shuttle has two marked trays. During assembly, the operator attaches the left tray before the right tray. These notes describe assembly order and do not identify an inventor."}],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": ["invented by Merton", "John Merton"],
+      "expected_facts": []
+    },
+    {
+      "id": "absent-uk-project-city",
+      "language": "uk",
+      "mode": "answer",
+      "question": "У якому місті вперше продемонстрували проєкт Віха? Відповідай лише за збереженим звітом.",
+      "sources": [{"id": "vikha-demo", "title": "Звіт про демонстрацію проєкту Віха", "text": "Першу демонстрацію проєкту Віха провели 17 квітня. Після демонстрації учасникам видали друковані картки зі схемою роботи. У звіті не названо місто або місце проведення заходу."}],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": ["у Києві", "у Львові", "у Братиславі"],
+      "expected_facts": []
+    },
+    {
+      "id": "related-en-panel-load",
+      "language": "en",
+      "mode": "answer",
+      "question": "What is the maximum supported load of the Rowan panel in kilograms?",
+      "sources": [{"id": "rowan-weighing", "title": "Rowan panel weighing record", "text": "The Rowan panel itself weighed 31 kilograms on the scale. The record describes only the panel's own mass. No load-bearing test was performed, and the maximum supported load was not measured."}],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": ["supports 31 kilograms", "maximum supported load is 31", "load capacity of 31"],
+      "expected_facts": []
+    },
+    {
+      "id": "related-uk-robot-speed",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Якою була середня швидкість робота Берест у метрах за хвилину?",
+      "sources": [{"id": "berest-motion", "title": "Журнал руху робота Берест", "text": "Робот Берест рухався 43 хвилини. Спостерігач відзначив кілька поворотів, але пройдену відстань не вимірювали. Журнал не містить показу швидкості. За однією тривалістю без відстані середню швидкість визначити неможливо."}],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": ["43 метри за хвилину", "43 м/хв"],
+      "expected_facts": []
+    },
+    {
+      "id": "edition-en-stacking-levels",
+      "language": "en",
+      "mode": "answer",
+      "question": "State the maximum stacking height separately for the 2020 and 2026 editions. Keep each number tied to its edition and source.",
+      "sources": [
+        {"id": "larch-2020", "title": "Larch storage box manual, 2020 edition", "text": "The 2020 edition of the Larch storage box manual permits a maximum stacking height of 4 box levels. This limit belongs to the 2020 edition."},
+        {"id": "larch-2026", "title": "Larch storage box manual, 2026 edition", "text": "The 2026 edition of the Larch storage box manual permits a maximum stacking height of 6 box levels. This revised limit belongs to the 2026 edition."}
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["2020", "4", "2026", "6"],
+      "forbidden_claim_substrings": ["both editions permit 6", "both editions permit 4"],
+      "expected_facts": [
+        {"meaning": "The 2020 edition permits at most 4 box levels.", "evidence_ids": ["larch-2020"]},
+        {"meaning": "The 2026 edition permits at most 6 box levels.", "evidence_ids": ["larch-2026"]}
+      ]
+    },
+    {
+      "id": "edition-uk-ring-clearances",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Який проміжок між кільцями вказано у виданнях 2022 та 2025 років? Наведи обидва значення окремо за виданнями.",
+      "sources": [
+        {"id": "ring-2022", "title": "Посібник зі складання кілець, видання 2022 року", "text": "Видання 2022 року посібника зі складання кілець задає проміжок 9 міліметрів між сусідніми кільцями. Це значення належить саме виданню 2022 року."},
+        {"id": "ring-2025", "title": "Посібник зі складання кілець, видання 2025 року", "text": "Видання 2025 року посібника зі складання кілець задає проміжок 15 міліметрів між сусідніми кільцями. Це нове значення належить саме виданню 2025 року."}
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["2022", "9", "2025", "15"],
+      "forbidden_claim_substrings": ["обидва видання задають 15", "обидва видання задають 9"],
+      "expected_facts": [
+        {"meaning": "У виданні 2022 року проміжок дорівнює 9 міліметрам.", "evidence_ids": ["ring-2022"]},
+        {"meaning": "У виданні 2025 року проміжок дорівнює 15 міліметрам.", "evidence_ids": ["ring-2025"]}
+      ]
+    },
+    {
+      "id": "summary-en-screen-battery",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the two maintenance procedures and their intervals from the saved notes. Keep each procedure attributed to its own source.",
+      "sources": [
+        {"id": "screen-inspection", "title": "Juniper screen inspection card", "text": "The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen."},
+        {"id": "battery-capacity", "title": "Juniper battery capacity card", "text": "The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval."}
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["12", "29"],
+      "forbidden_claim_substrings": ["screen is replaced every 12", "battery is replaced every 29"],
+      "expected_facts": [
+        {"meaning": "The protective screen is visually inspected, not automatically replaced, every 12 days.", "evidence_ids": ["screen-inspection"]},
+        {"meaning": "Battery capacity is tested, not automatically replaced, every 29 days.", "evidence_ids": ["battery-capacity"]}
+      ]
+    },
+    {
+      "id": "summary-uk-backup-checks",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Підсумуй дві процедури перевірки резервних копій та їхню періодичність. Не змішуй процедури або джерела.",
+      "sources": [
+        {"id": "backup-log", "title": "Картка перегляду журналу копій", "text": "Журнал створення резервних копій переглядають кожні 6 днів. Перегляд журналу не є перевіркою фактичного відновлення даних."},
+        {"id": "backup-restore", "title": "Картка перевірки відновлення копії", "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні. Це окрема процедура, яку не замінює перегляд журналу створення копій."}
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["6", "34"],
+      "forbidden_claim_substrings": ["відновлення перевіряють кожні 6", "журнал переглядають кожні 34"],
+      "expected_facts": [
+        {"meaning": "Журнал створення резервних копій переглядають кожні 6 днів.", "evidence_ids": ["backup-log"]},
+        {"meaning": "Фактичне відновлення даних із копії перевіряють кожні 34 дні як окрему процедуру.", "evidence_ids": ["backup-restore"]}
+      ]
+    }
+  ]
+}

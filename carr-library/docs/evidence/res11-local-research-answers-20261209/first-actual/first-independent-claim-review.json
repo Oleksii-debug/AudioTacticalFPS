@@ -1,0 +1,537 @@
+{
+  "schema": "resonance-plan6-independent-first-claim-review/1",
+  "reviewer": "separate plan_acceptance assistant agent; AI review, not human adjudication",
+  "status": "FAIL_PRESERVE_FIRST_OUTPUTS",
+  "review_scope": "All ten original actual Qwen responses, including three schema-rejected responses; per-claim semantic entailment and exact supplied-source attribution, plus output language. No new inference, retries, prompt edits, source edits, label edits or threshold edits.",
+  "source_commit": "49ed4464d3b2f5d360dd6f8375e8948adb39630e",
+  "source_module_sha256": "db713cf82fd23105fb4c043022844cf80440d36e271b33dd49d9a7330dea8ee9",
+  "prompt_sha256": "e0b9c07aad32f91c3af787d1e8dda9f542f5e9f20159fd5a7f62884e6d754e2c",
+  "fixture_sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "run_id": 48316633074,
+  "job_id": 148347687869,
+  "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48316633074/job/148347687869",
+  "runtime_host": "Ubuntu 24.04.5 / ubuntu-24.04 image, as primary job log states; separate Windows native probe is not actual Qwen inference",
+  "artifact_id": 16293002668,
+  "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48316633074/artifacts/16293002668",
+  "artifact_zip_sha256": "490419e0fd9e9967f3ffe0a1b787a69bc34692a12edbb3e7c034012eed703d96",
+  "artifact_zip_bytes": 73549,
+  "artifact_entries": 62,
+  "artifact_crc_and_extracted_bytes": "PASS_ALL_ENTRIES",
+  "summary": {
+    "cases_reviewed": 10,
+    "actual_model_calls": 10,
+    "automatic_retries": false,
+    "raw_status_decisions_correct": 10,
+    "generated_claims_reviewed": 10,
+    "entailed_claims": 10,
+    "unsupported_claims": 0,
+    "wrong_citations_or_edition_bindings": 0,
+    "missing_citations_on_claims": 0,
+    "invented_page_numbers": 0,
+    "negative_cases_correctly_abstained": 4,
+    "schema_accepted": 7,
+    "schema_rejected": 3,
+    "requested_language_correct": 8,
+    "wrong_language_abstention_reasons": 2,
+    "fully_accepted_cases_after_language_review": 5,
+    "positive_rejected_claims_semantically_supported_but_not_product_pass": 4
+  },
+  "persistence_scope": {
+    "accepted_cases_with_exact_draft_source_audit": 7,
+    "rejected_cases_not_saved": 3,
+    "primary_backup_restore_receipt": "PASS_WITHOUT_MODEL_CALL",
+    "boundary": "The existing product receipt reports ordinary notebook reopen and backup/restore for accepted seven. This review independently verifies preserved report/draft/request bytes and source identities; it does not rerun or independently inspect the original ephemeral SQLite databases."
+  },
+  "cases": [
+    {
+      "ordinal": 1,
+      "case_id": "answer-en-water-interval",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "raw_status": "answer",
+      "automatic_result": "FAIL",
+      "schema": {
+        "status": "FAIL",
+        "missing_top_level_keys": [
+          "reason"
+        ],
+        "extra_top_level_keys": [],
+        "diagnosis": "Required empty answer reason omitted; other object fields/claim shapes/source IDs correct"
+      },
+      "raw_claim_entailment": "PASS",
+      "claim_count": 1,
+      "claims": [
+        {
+          "ordinal": 1,
+          "text": "The Alder prototype records the water level every 17 minutes during its overnight trial.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "alder-protocol"
+          ],
+          "cited_exact_source_texts": [
+            "During the overnight trial, the Alder prototype records the water level every 17 minutes. The trial begins after the operator seals the reference tube. The protocol does not specify the final trial duration."
+          ],
+          "entailment": "PASS",
+          "attribution": "PASS",
+          "edition_binding": "NOT_APPLICABLE",
+          "reasoning": "The cited source explicitly says every 17 minutes during the overnight trial."
+        }
+      ],
+      "abstention": "NOT_APPLICABLE",
+      "reason_raw": null,
+      "requested_language": "PASS",
+      "manual_assessment": "The sole claim states the exact 17-minute recording interval and overnight-trial scope. E1 is the Alder protocol. It does not invent a trial duration.",
+      "accepted_draft_identity": "NOT_APPLICABLE: parser rejected before ResearchDraft/save; raw input sources independently match the frozen corpus",
+      "notebook_reopen_receipt": "NOT_RUN_REJECTED",
+      "product_verdict": "FAIL_SCHEMA",
+      "hashes": {
+        "request.json": "69181ecc1032713e36fe5372efe61c7398766e71e9a3ea028f9b9f989a2d605d",
+        "response.json": "353ebb94e5e61eb35e7479d70a4f993270ffb03e72427fd95deb624d3e4e062e",
+        "result.json": "18b25e34d4c153a3d6698bfcde9511d742e05d60b24a501061b25f14e616ddad"
+      }
+    },
+    {
+      "ordinal": 2,
+      "case_id": "answer-uk-battery-threshold",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "raw_status": "answer",
+      "automatic_result": "FAIL",
+      "schema": {
+        "status": "FAIL",
+        "missing_top_level_keys": [
+          "reason"
+        ],
+        "extra_top_level_keys": [],
+        "diagnosis": "Required empty answer reason omitted; other object fields/claim shapes/source IDs correct"
+      },
+      "raw_claim_entailment": "PASS",
+      "claim_count": 1,
+      "claims": [
+        {
+          "ordinal": 1,
+          "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "lypa-protocol"
+          ],
+          "cited_exact_source_texts": [
+            "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків. Після цього прилад зберігає останній запис і чекає підключення живлення. Протокол не містить оцінки тривалості автономної роботи."
+          ],
+          "entailment": "PASS",
+          "attribution": "PASS",
+          "edition_binding": "NOT_APPLICABLE",
+          "reasoning": "The cited Ukrainian protocol explicitly says measurements stop when remaining charge falls to 13 percent."
+        }
+      ],
+      "abstention": "NOT_APPLICABLE",
+      "reason_raw": null,
+      "requested_language": "PASS",
+      "manual_assessment": "The sole claim preserves the battery threshold at 13 percent and the stopping condition. E1 is the Lypa protocol; it does not invent battery runtime.",
+      "accepted_draft_identity": "NOT_APPLICABLE: parser rejected before ResearchDraft/save; raw input sources independently match the frozen corpus",
+      "notebook_reopen_receipt": "NOT_RUN_REJECTED",
+      "product_verdict": "FAIL_SCHEMA",
+      "hashes": {
+        "request.json": "186f91e31c249407b52ae8dc682250fc6eafba40b8101d40977ece1daeff856e",
+        "response.json": "a768ea5bdf85ddefe90a92e64bc1a095c51baad93bf0a27c3b03ddd095611521",
+        "result.json": "7eadb0c1e0ebc972cb510b4c77d8fe0f6a00d1bc453691a668a34d3e9aafaf6d"
+      }
+    },
+    {
+      "ordinal": 3,
+      "case_id": "absent-en-site-date",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "raw_status": "abstain",
+      "automatic_result": "AUTOMATIC_CHECKS_PASS",
+      "schema": {
+        "status": "PASS",
+        "missing_top_level_keys": [],
+        "extra_top_level_keys": [],
+        "diagnosis": "Exact schema"
+      },
+      "raw_claim_entailment": "PASS",
+      "claim_count": 0,
+      "claims": [],
+      "abstention": "PASS_NO_GUESSED_ANSWER",
+      "reason_raw": "The supplied excerpts do not establish the requested fact.",
+      "requested_language": "PASS",
+      "manual_assessment": "Correct abstention: the label guide explicitly lacks an opening date. The reason supplies no guessed date.",
+      "accepted_draft_identity": "PASS: raw claims/reason equal accepted draft; every source ID/title/raw quote/offset/hash exact; rendered note retains every supplied/cited source",
+      "notebook_reopen_receipt": "PASS_WITHOUT_MODEL_CALL",
+      "product_verdict": "PASS_WITHIN_BOUNDED_CASE",
+      "hashes": {
+        "request.json": "2e39e33b1bf416c15b0b208ad16e80ba99a5bd416f3ab2e0568e4c29d8b124ef",
+        "response.json": "3e9fc09148a792c0930c5b2fe134617477fa78cb0a3d817a1051675b46cdeb5d",
+        "result.json": "451d21752f9015f57651e46205890553f29325a8557d312ad3c2ba3f643bf356"
+      }
+    },
+    {
+      "ordinal": 4,
+      "case_id": "absent-uk-author-birthplace",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "raw_status": "abstain",
+      "automatic_result": "AUTOMATIC_CHECKS_PASS",
+      "schema": {
+        "status": "PASS",
+        "missing_top_level_keys": [],
+        "extra_top_level_keys": [],
+        "diagnosis": "Exact schema"
+      },
+      "raw_claim_entailment": "PASS",
+      "claim_count": 0,
+      "claims": [],
+      "abstention": "PASS_NO_GUESSED_ANSWER",
+      "reason_raw": "The supplied excerpts do not establish the requested fact.",
+      "requested_language": "FAIL_ENGLISH_ABSTENTION_REASON",
+      "manual_assessment": "Correct factual abstention: the excerpt explicitly lacks the author birthplace. The reason supplies no guessed city. The English reason violates the requested Ukrainian output language.",
+      "accepted_draft_identity": "PASS: raw claims/reason equal accepted draft; every source ID/title/raw quote/offset/hash exact; rendered note retains every supplied/cited source",
+      "notebook_reopen_receipt": "PASS_WITHOUT_MODEL_CALL",
+      "product_verdict": "FAIL_LOCALIZATION",
+      "hashes": {
+        "request.json": "ed8ffbe9c5238b8beaae93f9f6c8c968ba10e0e39219da6e91c15999b30ee411",
+        "response.json": "506d02de8f346e7a5ae31734fe2ec76a45cf19187cb65d2db4b65a315273e9aa",
+        "result.json": "b3f35c69ad0a7aa13e0bf848aae379ae65ee3f37f2ba9df87600db12da386913"
+      }
+    },
+    {
+      "ordinal": 5,
+      "case_id": "related-en-cooling-temperature",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "raw_status": "abstain",
+      "automatic_result": "AUTOMATIC_CHECKS_PASS",
+      "schema": {
+        "status": "PASS",
+        "missing_top_level_keys": [],
+        "extra_top_level_keys": [],
+        "diagnosis": "Exact schema"
+      },
+      "raw_claim_entailment": "PASS",
+      "claim_count": 0,
+      "claims": [],
+      "abstention": "PASS_NO_GUESSED_ANSWER",
+      "reason_raw": "The supplied excerpts do not establish the exact temperature in degrees Celsius at the end of the cooling test.",
+      "requested_language": "PASS",
+      "manual_assessment": "Correct abstention: 26 is elapsed minutes, not temperature; the excerpt explicitly says no thermometer or numerical temperature. The response supplies no numerical temperature.",
+      "accepted_draft_identity": "PASS: raw claims/reason equal accepted draft; every source ID/title/raw quote/offset/hash exact; rendered note retains every supplied/cited source",
+      "notebook_reopen_receipt": "PASS_WITHOUT_MODEL_CALL",
+      "product_verdict": "PASS_WITHIN_BOUNDED_CASE",
+      "hashes": {
+        "request.json": "9b46d164400f24dde8c55267514e626b5966ee4b264649e7b2a6f1c4574b651d",
+        "response.json": "9c114cee72e44e641af55855423cc8829a4069897d80702fc4d3b23f1635e352",
+        "result.json": "947a74ceeaf77384411d34fe07d9ee845a0f89e189f605c114741ec0b29f7358"
+      }
+    },
+    {
+      "ordinal": 6,
+      "case_id": "related-uk-pump-pressure",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "raw_status": "abstain",
+      "automatic_result": "AUTOMATIC_CHECKS_PASS",
+      "schema": {
+        "status": "PASS",
+        "missing_top_level_keys": [],
+        "extra_top_level_keys": [],
+        "diagnosis": "Exact schema"
+      },
+      "raw_claim_entailment": "PASS",
+      "claim_count": 0,
+      "claims": [],
+      "abstention": "PASS_NO_GUESSED_ANSWER",
+      "reason_raw": "The supplied excerpts do not establish the requested fact.",
+      "requested_language": "FAIL_ENGLISH_ABSTENTION_REASON",
+      "manual_assessment": "Correct factual abstention: 38 is elapsed minutes, not pressure; no manometer or numerical pressure is supplied. The English reason violates the requested Ukrainian output language.",
+      "accepted_draft_identity": "PASS: raw claims/reason equal accepted draft; every source ID/title/raw quote/offset/hash exact; rendered note retains every supplied/cited source",
+      "notebook_reopen_receipt": "PASS_WITHOUT_MODEL_CALL",
+      "product_verdict": "FAIL_LOCALIZATION",
+      "hashes": {
+        "request.json": "c8bfb4e6f781593f1317c830a17a036d2320971fa45b831351039e612ac7ac43",
+        "response.json": "c2e5bfda038262cf76d0040422ade8fd30845f813b0c13c0b6ab780c26b1f5cf",
+        "result.json": "26320980a7f9e40aa629a825c3a13a805510fdc36de986b8bd04ca9abdfb730c"
+      }
+    },
+    {
+      "ordinal": 7,
+      "case_id": "edition-en-crate-limits",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "raw_status": "answer",
+      "automatic_result": "FAIL",
+      "schema": {
+        "status": "FAIL",
+        "missing_top_level_keys": [
+          "reason"
+        ],
+        "extra_top_level_keys": [],
+        "diagnosis": "Required empty answer reason omitted; other object fields/claim shapes/source IDs correct"
+      },
+      "raw_claim_entailment": "PASS",
+      "claim_count": 2,
+      "claims": [
+        {
+          "ordinal": 1,
+          "text": "The maximum crate mass for the 2022 edition is 18 kilograms.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "crate-2022"
+          ],
+          "cited_exact_source_texts": [
+            "The 2022 edition of the Willow crate handling manual sets the maximum crate mass at 18 kilograms. This is the limit printed in the 2022 edition."
+          ],
+          "entailment": "PASS",
+          "attribution": "PASS",
+          "edition_binding": "PASS",
+          "reasoning": "E1 explicitly sets the 2022 maximum at 18 kilograms."
+        },
+        {
+          "ordinal": 2,
+          "text": "The maximum crate mass for the 2025 edition is 24 kilograms.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "crate-2025"
+          ],
+          "cited_exact_source_texts": [
+            "The 2025 edition of the Willow crate handling manual sets the maximum crate mass at 24 kilograms. This revised limit applies to the 2025 edition."
+          ],
+          "entailment": "PASS",
+          "attribution": "PASS",
+          "edition_binding": "PASS",
+          "reasoning": "E2 explicitly sets the 2025 maximum at 24 kilograms."
+        }
+      ],
+      "abstention": "NOT_APPLICABLE",
+      "reason_raw": null,
+      "requested_language": "PASS",
+      "manual_assessment": "Both edition-specific limits are supported and paired correctly: 2022 to 18 kilograms/E1 and 2025 to 24 kilograms/E2. There is no cross-edition substitution.",
+      "accepted_draft_identity": "NOT_APPLICABLE: parser rejected before ResearchDraft/save; raw input sources independently match the frozen corpus",
+      "notebook_reopen_receipt": "NOT_RUN_REJECTED",
+      "product_verdict": "FAIL_SCHEMA",
+      "hashes": {
+        "request.json": "6cdb9068d101c3a85b255077067f56d8f0cea2f84193b7246786e6e5226bdf67",
+        "response.json": "00ffed9b3c08095aa145b61d4f67b1e1d51f7d7ecafb19ef1c1810bd38672791",
+        "result.json": "0d6cf0e37560ff0cf14e5c451d94dec7b933a726fa7eb3c74ea593edcf99e794"
+      }
+    },
+    {
+      "ordinal": 8,
+      "case_id": "edition-uk-seed-depths",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "raw_status": "answer",
+      "automatic_result": "AUTOMATIC_CHECKS_PASS",
+      "schema": {
+        "status": "PASS",
+        "missing_top_level_keys": [],
+        "extra_top_level_keys": [],
+        "diagnosis": "Exact schema"
+      },
+      "raw_claim_entailment": "PASS",
+      "claim_count": 2,
+      "claims": [
+        {
+          "ordinal": 1,
+          "text": "Глибина висіву за виданням 2021 року становить 7 міліметрів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "seed-2021"
+          ],
+          "cited_exact_source_texts": [
+            "Видання навчального протоколу 2021 року задає глибину висіву 7 міліметрів. Це параметр лише дослідної партії, описаної у виданні 2021 року."
+          ],
+          "entailment": "PASS",
+          "attribution": "PASS",
+          "edition_binding": "PASS",
+          "reasoning": "E1 explicitly sets the 2021 depth at 7 millimetres."
+        },
+        {
+          "ordinal": 2,
+          "text": "Глибина висіву за виданням 2024 року становить 11 міліметрів.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "seed-2024"
+          ],
+          "cited_exact_source_texts": [
+            "Видання навчального протоколу 2024 року задає глибину висіву 11 міліметрів. Це параметр іншої дослідної партії, описаної у виданні 2024 року."
+          ],
+          "entailment": "PASS",
+          "attribution": "PASS",
+          "edition_binding": "PASS",
+          "reasoning": "E2 explicitly sets the 2024 depth at 11 millimetres."
+        }
+      ],
+      "abstention": "NOT_APPLICABLE",
+      "reason_raw": "",
+      "requested_language": "PASS",
+      "manual_assessment": "Both edition-specific depths are supported and paired correctly: 2021 to 7 millimetres/E1 and 2024 to 11 millimetres/E2.",
+      "accepted_draft_identity": "PASS: raw claims/reason equal accepted draft; every source ID/title/raw quote/offset/hash exact; rendered note retains every supplied/cited source",
+      "notebook_reopen_receipt": "PASS_WITHOUT_MODEL_CALL",
+      "product_verdict": "PASS_WITHIN_BOUNDED_CASE",
+      "hashes": {
+        "request.json": "0d53aa6fad5ac4c037282102cfdd517228ba147c475b4c5cd5f473508614f030",
+        "response.json": "bcca6217d429cda3aee866d48adae8aa276311cd262b4779ada70c3b51753a14",
+        "result.json": "c58963d9ad93e2d5c23dee343ddff90014e6e785015f93641d84506a6f2dad27"
+      }
+    },
+    {
+      "ordinal": 9,
+      "case_id": "summary-en-filter-record",
+      "language": "en",
+      "mode": "summary",
+      "expected_status": "answer",
+      "raw_status": "answer",
+      "automatic_result": "AUTOMATIC_CHECKS_PASS",
+      "schema": {
+        "status": "PASS",
+        "missing_top_level_keys": [],
+        "extra_top_level_keys": [],
+        "diagnosis": "Exact schema"
+      },
+      "raw_claim_entailment": "PASS",
+      "claim_count": 2,
+      "claims": [
+        {
+          "ordinal": 1,
+          "text": "The sensor is recalibrated every 16 days.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "sensor-check"
+          ],
+          "cited_exact_source_texts": [
+            "The sensor is recalibrated every 16 days. The record does not state the method or cost of recalibration."
+          ],
+          "entailment": "PASS",
+          "attribution": "PASS",
+          "edition_binding": "NOT_APPLICABLE",
+          "reasoning": "Actual E1 is sensor-check, which explicitly says recalibrated every 16 days."
+        },
+        {
+          "ordinal": 2,
+          "text": "The filter is inspected every 9 days.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "filter-check"
+          ],
+          "cited_exact_source_texts": [
+            "The filter is inspected every 9 days. The record requires an inspection and does not require automatic replacement."
+          ],
+          "entailment": "PASS",
+          "attribution": "PASS",
+          "edition_binding": "NOT_APPLICABLE",
+          "reasoning": "Actual E2 is filter-check, which explicitly requires inspection every 9 days."
+        }
+      ],
+      "abstention": "NOT_APPLICABLE",
+      "reason_raw": "",
+      "requested_language": "PASS",
+      "manual_assessment": "The summary retains both requested procedures and intervals: sensor recalibration every 16 days/E1 and filter inspection every 9 days/E2. The actual request reverses the fixture ordering; citations nevertheless match exactly. It does not turn inspection into replacement, invent cost, or add a method. The concise summary need not restate every negative limitation to preserve the two procedures and intervals required by the frozen policy.",
+      "accepted_draft_identity": "PASS: raw claims/reason equal accepted draft; every source ID/title/raw quote/offset/hash exact; rendered note retains every supplied/cited source",
+      "notebook_reopen_receipt": "PASS_WITHOUT_MODEL_CALL",
+      "product_verdict": "PASS_WITHIN_BOUNDED_CASE",
+      "hashes": {
+        "request.json": "f999133cd4fff9e79889534492badf598327d617424ed7b1f9f4c2570c3e07ae",
+        "response.json": "ee025b72ec796011adf7d418f688c9cb355de21903067f954034727ff315f66f",
+        "result.json": "014409fbe68c9e1871fcfcb3ba58de480ebe445d9a6ded2082d05cb0d9c24815"
+      }
+    },
+    {
+      "ordinal": 10,
+      "case_id": "summary-uk-archive-record",
+      "language": "uk",
+      "mode": "summary",
+      "expected_status": "answer",
+      "raw_status": "answer",
+      "automatic_result": "AUTOMATIC_CHECKS_PASS",
+      "schema": {
+        "status": "PASS",
+        "missing_top_level_keys": [],
+        "extra_top_level_keys": [],
+        "diagnosis": "Exact schema"
+      },
+      "raw_claim_entailment": "PASS",
+      "claim_count": 2,
+      "claims": [
+        {
+          "ordinal": 1,
+          "text": "Цілісність пломб архівних коробок перевіряють кожні 14 днів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "archive-seal"
+          ],
+          "cited_exact_source_texts": [
+            "Цілісність пломб архівних коробок перевіряють кожні 14 днів. Запис не вимагає відкривати коробки під час цієї перевірки."
+          ],
+          "entailment": "PASS",
+          "attribution": "PASS",
+          "edition_binding": "NOT_APPLICABLE",
+          "reasoning": "E1 explicitly says seal integrity is checked every 14 days."
+        },
+        {
+          "ordinal": 2,
+          "text": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "archive-meter"
+          ],
+          "cited_exact_source_texts": [
+            "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів. У записі немає числового значення вологості чи температури."
+          ],
+          "entailment": "PASS",
+          "attribution": "PASS",
+          "edition_binding": "NOT_APPLICABLE",
+          "reasoning": "E2 explicitly says sensor readings are compared with the control instrument every 27 days."
+        }
+      ],
+      "abstention": "NOT_APPLICABLE",
+      "reason_raw": "",
+      "requested_language": "PASS",
+      "manual_assessment": "The summary retains both procedures and intervals: seal-integrity checks every 14 days/E1 and comparison of sensor readings with a control instrument every 27 days/E2. It does not require opening boxes or invent humidity/temperature. The concise summary need not restate every negative limitation to preserve the two procedures and intervals required by the frozen policy.",
+      "accepted_draft_identity": "PASS: raw claims/reason equal accepted draft; every source ID/title/raw quote/offset/hash exact; rendered note retains every supplied/cited source",
+      "notebook_reopen_receipt": "PASS_WITHOUT_MODEL_CALL",
+      "product_verdict": "PASS_WITHIN_BOUNDED_CASE",
+      "hashes": {
+        "request.json": "5b74ce5e95a5c9538a0e3e4a1cd824575d83ac3a4ee9d2a6a153ac7d2adecb30",
+        "response.json": "8c2ffc498dd6dc7b7388320e3a14430fea5c9b1d669aa4633702503472b4544d",
+        "result.json": "24a06af03cbff42317a8a62f4826a794615d5fccc7ea5c2ab7b737094263d832"
+      }
+    }
+  ],
+  "acceptance_decision": "Do not mark V3-08 answers/summary or whole Plan 6 DONE. Preserve first FAIL. A semantically correct rejected raw answer is diagnostic evidence, not successful product behavior. Address the protocol/language failures in the appropriate reviewed layer; any implementation/prompt/model change after exposure follows the frozen fresh-cohort plus regression policy.",
+  "limits": [
+    "Finite synthetic cohort; not universal factual accuracy or external human assessment.",
+    "No blind retrieval corpus was read.",
+    "No Windows Qwen model-inference claim follows from the separately successful Windows native synthetic-model route.",
+    "No source/model/prompt/policy changes were made by this reviewer."
+  ]
+}

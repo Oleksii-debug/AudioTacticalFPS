@@ -9,7 +9,7 @@ import pytest
 from carr_library.application import LibraryApp
 from carr_library.providers import BudgetLedger, JobApproval, ProfileStore, ProviderGateway, ProviderProfile
 from carr_library.research.local_answers import (SCHEMA, generate_research, prepare_research,
-    render_research, research_request, save_research)
+    render_research, research_prompt, research_request, save_research)
 
 
 def response(*, status='answer', claims=None, reason=''):
@@ -94,6 +94,22 @@ def test_empty_topic_abstains_without_a_model_or_profile(research):
         save_research(research.app, draft)
 
 
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_prompt_requires_all_four_fields_and_uses_only_selected_locale_examples(language):
+    prompt = research_prompt(language)
+    answer = json.loads(prompt.split('evidence):\n', 1)[1].split('\n', 1)[0])
+    abstain = json.loads(prompt.split('unsupported):\n', 1)[1].split('\n', 1)[0])
+    assert list(answer) == list(abstain) == ['schema', 'status', 'reason', 'claims']
+    assert answer['reason'] == '' and answer['claims'][0]['evidence'] == ['E1']
+    assert abstain['status'] == 'abstain' and abstain['claims'] == []
+    if language == 'uk':
+        assert abstain['reason'] == 'Надані уривки не підтверджують запитуваного факту.'
+        assert 'The supplied excerpts do not establish' not in prompt
+        assert 'in Ukrainian, never English' in prompt
+    else:
+        assert abstain['reason'] == 'The supplied excerpts do not establish the requested fact.'
+
+
 @pytest.mark.parametrize('bad', [
     response(claims=[dict(text='Unsupported', evidence=['E999'])]),
     response(claims=[dict(text='Unsupported', evidence=[])]),
@@ -106,6 +122,7 @@ def test_empty_topic_abstains_without_a_model_or_profile(research):
     response(status='abstain', claims=[], reason=''),
     response(claims=[], reason=''),
     response(reason='Contradictory status'),
+    {key: value for key, value in response().items() if key != 'reason'},
     {**response(), 'tools': []},
 ])
 def test_invalid_or_invented_citation_fields_never_become_a_draft(research, bad):
