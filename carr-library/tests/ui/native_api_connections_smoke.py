@@ -52,6 +52,17 @@ def speech_rows(rows, after, *, nvda_pid, product_pid):
             and type(row.get("text")) is str]
 
 
+def native_confirmation_button(rows, *, affirmative):
+    """Use the reviewed native-caption contract, including TaskDialog ID zero."""
+    captions = {"Yes", "&Yes", "Так", "&Так"} if affirmative else {"No", "&No", "Ні", "&Ні"}
+    ids = {0, 6, 5103} if affirmative else {0, 7, 5104}
+    matches = [row for row in rows if row["caption"] in captions and row["class"].lower() == "button"
+               and row["owned"] and row["visible"] and row["enabled"]]
+    if len(matches) != 1 or matches[0]["id"] not in ids:
+        raise AssertionError("Native confirmation button is ambiguous, disabled, unowned or contradictory.")
+    return matches[0]
+
+
 class ProtocolFixture:
     """One loopback-only peer with observable requests and a cancellable hold."""
     def __init__(self, secret):
@@ -211,6 +222,12 @@ def run(args, report):
                 return
             failed[0] = True
             report["failures"].append(reason)
+            print("FAIL: " + reason, flush=True)
+            try:
+                (args.output / "failure-checkpoint.json").write_text(
+                    json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            except BaseException:
+                report["failures"].append("Failure checkpoint could not be preserved: " + traceback.format_exc())
             if fixture is not None:
                 fixture.release.set()
             if frame is not None and alive(frame):
@@ -220,6 +237,17 @@ def run(args, report):
                     timer.Stop()
                 except BaseException:
                     report["failures"].append("Scenario timer cleanup failed: " + traceback.format_exc())
+            # Windows MessageBox is not necessarily a wx top-level object.
+            # Only dismiss the exact owned confirmation observed by this route.
+            try:
+                confirmation = state.get("native_confirmation")
+                if (confirmation and owns_foreground()
+                        and user32.GetForegroundWindow() == confirmation["hwnd"]
+                        and native_title() == confirmation["title"]):
+                    if not simulator.Char(wx.WXK_ESCAPE):
+                        raise RuntimeError("The owned native confirmation did not accept Escape.")
+            except BaseException:
+                report["failures"].append("Owned native confirmation cleanup failed: " + traceback.format_exc())
             # Match the accepted research probe: schedule the actual outer
             # loop before unwinding nested native dialogs. A cleanup error
             # must not leave the stopped scenario waiting in a modal loop.
@@ -252,10 +280,16 @@ def run(args, report):
         user32.GetWindowThreadProcessId.restype = wintypes.DWORD
         user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
         user32.GetWindowTextW.restype = ctypes.c_int
-        user32.GetDlgItem.argtypes = [wintypes.HWND, ctypes.c_int]
-        user32.GetDlgItem.restype = wintypes.HWND
         user32.GetDlgCtrlID.argtypes = [wintypes.HWND]
         user32.GetDlgCtrlID.restype = ctypes.c_int
+        user32.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+        user32.GetClassNameW.restype = ctypes.c_int
+        for name in ("IsWindowVisible", "IsWindowEnabled"):
+            function = getattr(user32, name)
+            function.argtypes = [wintypes.HWND]
+            function.restype = wintypes.BOOL
+        user32.IsChild.argtypes = [wintypes.HWND, wintypes.HWND]
+        user32.IsChild.restype = wintypes.BOOL
 
         class GuiThreadInfo(ctypes.Structure):
             _fields_ = [("cbSize", wintypes.DWORD), ("flags", wintypes.DWORD),
@@ -273,11 +307,35 @@ def run(args, report):
             user32.GetWindowTextW(handle, buf, len(buf))
             return buf.value
 
-        def native_focus_id():
+        def native_focus():
             info = GuiThreadInfo(cbSize=ctypes.sizeof(GuiThreadInfo))
             if not user32.GetGUIThreadInfo(0, ctypes.byref(info)):
                 raise OSError("Native foreground focus could not be observed.")
-            return user32.GetDlgCtrlID(info.hwndFocus)
+            return info.hwndFocus
+
+        def native_confirmation_controls(handle):
+            rows = []
+            callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+            def observed(child, unused):
+                caption = ctypes.create_unicode_buffer(256)
+                class_name = ctypes.create_unicode_buffer(128)
+                user32.GetClassNameW(child, class_name, len(class_name))
+                # Never collect native text-entry contents, including passwords.
+                if class_name.value.lower() == "button":
+                    user32.GetWindowTextW(child, caption, len(caption))
+                    pid = wintypes.DWORD()
+                    thread = user32.GetWindowThreadProcessId(child, ctypes.byref(pid))
+                    rows.append({"hwnd": int(child), "caption": caption.value, "class": class_name.value,
+                        "id": user32.GetDlgCtrlID(child),
+                        "owned": bool(thread and user32.IsChild(handle, child) and pid.value == os.getpid()),
+                        "visible": bool(user32.IsWindowVisible(child)),
+                        "enabled": bool(user32.IsWindowEnabled(child))})
+                return True
+            callback = callback_type(observed)
+            user32.EnumChildWindows.argtypes = [wintypes.HWND, callback_type, wintypes.LPARAM]
+            user32.EnumChildWindows.restype = wintypes.BOOL
+            user32.EnumChildWindows(handle, callback, 0)
+            return rows
 
         def owns_foreground():
             handle = user32.GetForegroundWindow()
@@ -405,24 +463,33 @@ def run(args, report):
         def confirmation(english, approved):
             title = tr(english)
             yield from wait(lambda: native_title() == title, "Actual native confirmation: " + title)
-            yield from wait(lambda: native_focus_id() == 7, "Native confirmation defaults to No")
+            check("native confirmation belongs to the application", owns_foreground())
+            handle = int(user32.GetForegroundWindow())
+            state["native_confirmation"] = {"hwnd": handle, "title": title}
+            controls = native_confirmation_controls(handle)
+            report.setdefault("native_confirmation_controls", []).append({"title": title, "hwnd": handle,
+                                                                          "buttons": controls})
+            yes = native_confirmation_button(controls, affirmative=True)
+            no = native_confirmation_button(controls, affirmative=False)
+            check("native confirmation has separate Yes and No buttons", yes["hwnd"] != no["hwnd"])
+            yield from wait(lambda: native_focus() == no["hwnd"], "Native confirmation defaults to No")
             before = len(fixture.rows)
-            check("native confirmation has separate Yes and No buttons",
-                  bool(user32.GetDlgItem(user32.GetForegroundWindow(), 6))
-                  and bool(user32.GetDlgItem(user32.GetForegroundWindow(), 7)))
             start = mark()
             # Native focus changes cause NVDA to announce the actual buttons.
             press(wx.WXK_TAB)
-            yield from wait(lambda: native_focus_id() == 6, "Keyboard moves from default No to Yes")
+            yield from wait(lambda: native_focus() == yes["hwnd"], "Keyboard moves from default No to Yes")
             if not approved:
                 press(wx.WXK_TAB)
-                yield from wait(lambda: native_focus_id() == 7, "Keyboard returns to explicit No")
-            yield from speech(start, ["Yes" if approved else "No"], "native confirmation decision")
+                yield from wait(lambda: native_focus() == no["hwnd"], "Keyboard returns to explicit No")
+            wanted = yes if approved else no
+            yield from speech(start, [wanted["caption"].replace("&", "")], "native confirmation decision")
             check("no request before native consent", len(fixture.rows) == before)
             press(wx.WXK_RETURN)
             yield from wait(lambda: native_title() != title, "Native decision completed")
             report["consent_decisions"].append({"title": title, "approved": approved,
-                                               "requests_before": before, "default_no": True})
+                "requests_before": before, "default_no": True, "button_hwnd": wanted["hwnd"],
+                "button_caption": wanted["caption"], "button_id": wanted["id"], "owned_handle": handle})
+            state.pop("native_confirmation", None)
 
         def inspect_connections(dialog, phase):
             expected = [("profiles", dialog.profiles, tr("Saved provider accounts"), "list"),
