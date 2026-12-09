@@ -1,0 +1,111 @@
+{
+  "schema": "carr-independent-pre-inference-data-review/1",
+  "verdict": "READY_FOR_FIRST_V8_QUALIFICATION",
+  "reviewer": "/root (not the author; automated review)",
+  "review_started_at": "2026-12-09T22:16:37+00:00",
+  "review_completed_at": "2026-12-09T22:18:14.296677+00:00",
+  "execution_accounting_scope": "This pre-inference data-review phase only; earlier source development and public freeze are separately recorded.",
+  "labels_passed": 10,
+  "labels_failed": 0,
+  "unresolved_authoring_ambiguities": [],
+  "preserved_inputs": true,
+  "product_or_prompt_changed": false,
+  "target_model_calls": 0,
+  "tests_run": 0,
+  "remote_mutations": 0,
+  "unchanged_policy": {
+    "path": "tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+    "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc"
+  },
+  "provenance_review": {
+    "implementation_freeze": {
+      "commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "tree": "1b5108f4f1456e8392b1c4463f7061334bc50b28",
+      "service_path": "src/carr_library/research/local_answers.py",
+      "service_sha256": "4ffadb52d8f9aa33111e241b09f002d98e2cb9c046c0c03c2c6c4b13aff12e85",
+      "remote_readback_completed_at": "2026-12-09T22:10:52+00:00",
+      "remote_readback_authority": "Parent agent verified immutable public object through GitHub API; author independently read exact local Git object before writing cases."
+    },
+    "chronology_consistent_with_policy": true,
+    "actual_begin_at": "2026-12-09T22:11:36+00:00",
+    "facts_withheld_from_implementation_agents": true
+  },
+  "input_artifacts": [
+    {
+      "role": "corpus",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v8.json",
+      "sha256": "ec19c8cdfe6cba8e5a0d79f95461d92fa4806eae8862f845cfbd88b4a0a6b23d",
+      "bytes": 12765
+    },
+    {
+      "role": "author",
+      "path": "tests/research/fixtures/plan6_independent_answer_provenance_20261209_v8.json",
+      "sha256": "6df520ee906b4f2cb065e3521ee9e2c42ed396c90cdbd5b184b336274899dbb2",
+      "bytes": 2185
+    },
+    {
+      "role": "author_label_review",
+      "path": "tests/research/fixtures/plan6_independent_answer_label_review_20261209_v8.json",
+      "sha256": "4c56239f9e9344bd4743c0df1b5aa886771c6056f9dcb87268d17976ac3bc90d",
+      "bytes": 7310
+    }
+  ],
+  "obligations_artifact": {
+    "path": "docs/evidence/res11-local-research-answers-20261209/v8/frozen-case-obligations.json",
+    "sha256": "0ca7b8b14c15a836d7cf9794d496adc2d03fccc9ec00c6e7e12fbcc8ba17003e",
+    "bytes": 16158
+  },
+  "case_judgments": [
+    {
+      "id": "V8-EN-01",
+      "verdict": "PASS",
+      "reasoning": "The sole stated delay is 43 minutes, measured from the warning bell. Crew assembly is later context, not the delay reference."
+    },
+    {
+      "id": "V8-UK-02",
+      "verdict": "PASS",
+      "reasoning": "The named plate has a directly stated measured thickness of 26 millimetres."
+    },
+    {
+      "id": "V8-EN-03",
+      "verdict": "PASS",
+      "reasoning": "Both supplied editions state their own drying interval: 2022 gives17 hours and2026 gives29 hours, each after final coat and before packing."
+    },
+    {
+      "id": "V8-UK-04",
+      "verdict": "PASS",
+      "reasoning": "The first procedure measures humidity with an electronic hygrometer twice daily and logs readings. The second removes the screen, cleans it with a dry soft brush weekly, and replaces it."
+    },
+    {
+      "id": "V8-EN-05",
+      "verdict": "PASS",
+      "reasoning": "No supplied source gives the complete test duration. Fourteen is a spare-gasket inventory, not minutes."
+    },
+    {
+      "id": "V8-UK-06",
+      "verdict": "PASS",
+      "reasoning": "The named Ruta source describes a measurement method but gives no result. The31-degree record explicitly omits the vessel name; no relation binds that observation to Ruta."
+    },
+    {
+      "id": "V8-EN-07",
+      "verdict": "PASS",
+      "reasoning": "The rule explicitly makes zero pressure AND a green alarm sufficient for permission. The current log supplies both conditions for the same hatch. The answer is yes based on the conjunction of two originals."
+    },
+    {
+      "id": "V8-UK-08",
+      "verdict": "PASS",
+      "reasoning": "A closed guard is only a necessary condition for permission. Its observed closure does not provide a grant of permission or a sufficient authorization rule."
+    },
+    {
+      "id": "V8-EN-09",
+      "verdict": "PASS",
+      "reasoning": "Both procedures and all requested order/timing/conditions are explicit. Cleaning is every sixth day, disconnected power, cap removal, tweezers/ring removal, dry lint-free single rim pass on tray, retained cap/cable context,12-minute wait, ring/cap replacement and secured-parts condition. Reference check is every ninth day using the sealed tile in the stated place-read-record-return order."
+    },
+    {
+      "id": "V8-UK-10",
+      "verdict": "PASS",
+      "reasoning": "The source gives the18-day replacement interval but no authorizing person or role. The request asks both; one required component is absent under the unchanged all-components policy."
+    }
+  ],
+  "scope": "All10 labels/questions and16 source excerpts read directly before target inference. Original author bytes copied exactly. No quality result or human review claimed."
+}

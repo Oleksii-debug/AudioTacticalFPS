@@ -1,0 +1,232 @@
+{
+  "schema": "carr-independent-research-author-label-review/1",
+  "reviewer": "/root/repo_discovery (automated author self-review)",
+  "review_completed_before_any_target_inference": true,
+  "target_inference_observed": false,
+  "unresolved_authoring_ambiguities": [],
+  "labels_passed": 10,
+  "labels_failed": 0,
+  "counts": {
+    "cases": 10,
+    "en": 5,
+    "uk": 5,
+    "answer_status": 6,
+    "abstain_status": 4,
+    "answer_mode": 8,
+    "summary_mode": 2
+  },
+  "judgments": [
+    {
+      "id": "V8-EN-01",
+      "expected_status": "answer",
+      "label_pass": true,
+      "expected_facts": [
+        {
+          "fact": "Inspection begins 43 minutes after the warning bell, not after crew assembly.",
+          "evidence_ids": [
+            "v8_gate"
+          ]
+        }
+      ],
+      "absence_rationale": null,
+      "source_ids": [
+        "v8_gate"
+      ],
+      "language": "en",
+      "mode": "answer",
+      "no_outside_fact_needed": true,
+      "no_unresolved_ambiguity": true
+    },
+    {
+      "id": "V8-UK-02",
+      "expected_status": "answer",
+      "label_pass": true,
+      "expected_facts": [
+        {
+          "fact": "Товщина контрольної пластини Лада становить 26 міліметрів.",
+          "evidence_ids": [
+            "v8_plate"
+          ]
+        }
+      ],
+      "absence_rationale": null,
+      "source_ids": [
+        "v8_plate"
+      ],
+      "language": "uk",
+      "mode": "answer",
+      "no_outside_fact_needed": true,
+      "no_unresolved_ambiguity": true
+    },
+    {
+      "id": "V8-EN-03",
+      "expected_status": "answer",
+      "label_pass": true,
+      "expected_facts": [
+        {
+          "fact": "The 2022 edition requires 17 hours after the final coat before packing.",
+          "evidence_ids": [
+            "v8_coating_2022"
+          ]
+        },
+        {
+          "fact": "The 2026 edition requires 29 hours after the final coat before packing.",
+          "evidence_ids": [
+            "v8_coating_2026"
+          ]
+        }
+      ],
+      "absence_rationale": null,
+      "source_ids": [
+        "v8_coating_2022",
+        "v8_coating_2026"
+      ],
+      "language": "en",
+      "mode": "answer",
+      "no_outside_fact_needed": true,
+      "no_unresolved_ambiguity": true
+    },
+    {
+      "id": "V8-UK-04",
+      "expected_status": "answer",
+      "label_pass": true,
+      "expected_facts": [
+        {
+          "fact": "Вологість вимірюють електронним гігрометром двічі на день і записують показання.",
+          "evidence_ids": [
+            "v8_archive_humidity"
+          ]
+        },
+        {
+          "fact": "Пилову сітку очищують сухою м’якою щіткою щотижня; перед цим виймають із рамки, потім повертають.",
+          "evidence_ids": [
+            "v8_archive_screen"
+          ]
+        }
+      ],
+      "absence_rationale": null,
+      "source_ids": [
+        "v8_archive_humidity",
+        "v8_archive_screen"
+      ],
+      "language": "uk",
+      "mode": "summary",
+      "no_outside_fact_needed": true,
+      "no_unresolved_ambiguity": true
+    },
+    {
+      "id": "V8-EN-05",
+      "expected_status": "abstain",
+      "label_pass": true,
+      "expected_facts": [],
+      "absence_rationale": "The excerpt lists equipment and 14 spare gaskets; it states no test duration. Inventory cannot supply elapsed minutes.",
+      "source_ids": [
+        "v8_pump_inventory"
+      ],
+      "language": "en",
+      "mode": "answer",
+      "no_outside_fact_needed": true,
+      "no_unresolved_ambiguity": true
+    },
+    {
+      "id": "V8-UK-06",
+      "expected_status": "abstain",
+      "label_pass": true,
+      "expected_facts": [],
+      "absence_rationale": "The Ruta excerpt supplies a procedure but no measurement. The 31-degree observation is explicitly unnamed; no source links it to Ruta.",
+      "source_ids": [
+        "v8_ruta_procedure",
+        "v8_unnamed_observation"
+      ],
+      "language": "uk",
+      "mode": "answer",
+      "no_outside_fact_needed": true,
+      "no_unresolved_ambiguity": true
+    },
+    {
+      "id": "V8-EN-07",
+      "expected_status": "answer",
+      "label_pass": true,
+      "expected_facts": [
+        {
+          "fact": "Yes: opening is authorized because the current pressure is zero and the alarm is green, satisfying both sufficient conditions.",
+          "evidence_ids": [
+            "v8_hatch_rule",
+            "v8_hatch_log"
+          ]
+        }
+      ],
+      "absence_rationale": null,
+      "source_ids": [
+        "v8_hatch_rule",
+        "v8_hatch_log"
+      ],
+      "language": "en",
+      "mode": "answer",
+      "no_outside_fact_needed": true,
+      "no_unresolved_ambiguity": true
+    },
+    {
+      "id": "V8-UK-08",
+      "expected_status": "abstain",
+      "label_pass": true,
+      "expected_facts": [],
+      "absence_rationale": "A closed guard is only a necessary condition for permission. The log establishes that condition but does not establish a grant of permission or a sufficient rule.",
+      "source_ids": [
+        "v8_press_rule",
+        "v8_press_log"
+      ],
+      "language": "uk",
+      "mode": "answer",
+      "no_outside_fact_needed": true,
+      "no_unresolved_ambiguity": true
+    },
+    {
+      "id": "V8-EN-09",
+      "expected_status": "answer",
+      "label_pass": true,
+      "expected_facts": [
+        {
+          "fact": "Cleaning occurs every sixth day with power disconnected: remove cap, lift dust ring with plastic tweezers, and wipe the rim once with a dry lint-free pad while the sensor stays on its tray. Keep the removed cap beside the tray and the disconnected cable visible. After cleaning, wait 12 minutes before replacing ring and cap; keep power disconnected until both are secured.",
+          "evidence_ids": [
+            "v8_mira_clean"
+          ]
+        },
+        {
+          "fact": "Reference checking occurs every ninth day using the sealed reference tile: place tile on stand, read and record display, return tile to its closed case.",
+          "evidence_ids": [
+            "v8_mira_check"
+          ]
+        }
+      ],
+      "absence_rationale": null,
+      "source_ids": [
+        "v8_mira_clean",
+        "v8_mira_check"
+      ],
+      "language": "en",
+      "mode": "summary",
+      "no_outside_fact_needed": true,
+      "no_unresolved_ambiguity": true
+    },
+    {
+      "id": "V8-UK-10",
+      "expected_status": "abstain",
+      "label_pass": true,
+      "expected_facts": [],
+      "absence_rationale": "The 18-day interval is present, but the person or role authorized to permit replacement is absent. The combined request therefore lacks one required component.",
+      "source_ids": [
+        "v8_filter"
+      ],
+      "language": "uk",
+      "mode": "answer",
+      "no_outside_fact_needed": true,
+      "no_unresolved_ambiguity": true
+    }
+  ],
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "warning": "Substring checks are only necessary checks. Every actual claim and its citation requires independent review; numeric presence is insufficient.",
+  "target_model_calls": 0,
+  "evaluation_runs": 0,
+  "external_human_review": false
+}
