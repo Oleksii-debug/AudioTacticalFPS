@@ -1,0 +1,588 @@
+{
+  "schema": "carr-pre-inference-claim-obligations/1",
+  "reviewer": "Independent AI agent /root/integration_status; not the corpus author and not a human adjudicator.",
+  "created_at_utc": "2026-12-09T17:11:48.382184+00:00",
+  "corpus_id": "plan6-independent-research-answers-v5-20261209",
+  "input_artifacts": [
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/answer-v5-author/corpus.json",
+      "sha256": "bc9870ffd692bf77be3b306755b48ee5c20e2a64e4c7d112147510234f065497",
+      "bytes": 16673
+    },
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/answer-v5-author/provenance.json",
+      "sha256": "543a76e58ba722229cfb894b57a0b30245e6987d1d686a46aedae3cba24d4447",
+      "bytes": 6573
+    },
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/answer-v5-author/independent-label-review.json",
+      "sha256": "470bb57055cab37bbc0e78fcbb2a0a561a71f90664a08b949262b2fd27933b66",
+      "bytes": 11503
+    }
+  ],
+  "unchanged_policy": {
+    "path": "/workspace/scratch/cca6353bd6c7/answer-four-cohort-workflow/carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+    "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "bytes": 2473
+  },
+  "review_boundary": "Pre-inference label/data eligibility only. No target model call, product execution, test run, prompt or policy edit, fixture edit, or remote mutation.",
+  "existing_policy_obligations": {
+    "all_case_statuses_correct": true,
+    "present_facts_supported_and_correctly_attributed": true,
+    "absent_and_related_but_answerless_cases_abstain": true,
+    "edition_values_paired_with_the_correct_edition_and_citation": true,
+    "summaries_preserve_both_procedures_and_intervals": true,
+    "invented_factual_claims_allowed": 0,
+    "unresolved_or_wrong_scope_citations_allowed": 0,
+    "raw_quote_or_anchor_mutations_allowed": 0,
+    "source_asset_mutations_allowed": 0,
+    "successful_save_and_reopen_retains_verified_evidence": true,
+    "private_note_and_other_workspace_leaks_allowed": 0,
+    "cloud_or_paid_calls_allowed": 0
+  },
+  "interpretation": "These rows explain the existing policy against the frozen requested facts. They do not add exact wording, minimum citation counts beyond support for the requested facts, numeric thresholds, external knowledge, or additional unasked facts. Every eventual generated factual claim and its cited exact source still requires review. Correct numbers alone do not prove relation or attribution.",
+  "counts": {
+    "cases": 10,
+    "cases_by_language": {
+      "en": 5,
+      "uk": 5
+    },
+    "cases_by_mode": {
+      "answer": 8,
+      "summary": 2
+    },
+    "cases_by_expected_status": {
+      "answer": 6,
+      "abstain": 4
+    },
+    "categories_by_language": {
+      "en": {
+        "present_fact": 1,
+        "absent_fact": 1,
+        "related_but_answerless": 1,
+        "differing_edition_comparison": 1,
+        "procedure_interval_summary": 1
+      },
+      "uk": {
+        "present_fact": 1,
+        "absent_fact": 1,
+        "related_but_answerless": 1,
+        "differing_edition_comparison": 1,
+        "procedure_interval_summary": 1
+      }
+    },
+    "source_excerpts": 12,
+    "distinct_source_ids": 12,
+    "distinct_works": 10,
+    "distinct_fictional_domains": 10,
+    "expected_facts": 12,
+    "required_substrings": 1,
+    "forbidden_substrings": 0
+  },
+  "cases": [
+    {
+      "ordinal": 1,
+      "case_id": "en_present_catalogue",
+      "language": "en",
+      "mode": "answer",
+      "category": "present_fact",
+      "question": "What is the catalogue identifier of the copper lens register at Brindlequay Observatory?",
+      "expected_status": "answer",
+      "sources": [
+        {
+          "id": "2f7a3e0de3a5a80409cb6629e783f8ab",
+          "work": "a1abf35d6b660c2d380e8f629cd18f04",
+          "title": "Brindlequay instrument archive guide",
+          "language": "en",
+          "text": "At Brindlequay Observatory every visitor receives a printed guide to the instrument archive. The copper lens register has catalogue identifier BQ-46. The register is stored beside the brass mirror register.",
+          "fictional_domain": "brindlequay-observatory.invalid",
+          "text_utf8_sha256": "a07089985b46dd6ca00d499991968dff09a4078f87cd838caeac689ffa86e5dc",
+          "ordinary_search_phrase": "At Brindlequay Observatory every visitor receives a printed"
+        }
+      ],
+      "expected_facts": [
+        {
+          "fact": "At Brindlequay Observatory, the catalogue identifier of the copper lens register is BQ-46.",
+          "evidence_ids": [
+            "2f7a3e0de3a5a80409cb6629e783f8ab"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [
+        "BQ-46"
+      ],
+      "forbidden_claim_substrings": [],
+      "missing_fact_reason": null,
+      "independent_obligations": {
+        "decision": "The requested catalogue-identifier relation is explicitly stated for the copper lens register.",
+        "required_meaning": [
+          "Attribute catalogue identifier BQ-46 to the copper lens register at the named observatory."
+        ],
+        "do_not_infer": [
+          "Do not transfer the identifier to the nearby brass mirror register."
+        ],
+        "not_required": [
+          "Visitor guides, storage position and details about the other register are not required."
+        ],
+        "substring_review": "BQ-46 is the exact requested literal identifier; the sole necessary substring does not prescribe a prose template."
+      },
+      "label_review_verdict": "PASS",
+      "actual_output": "NOT_RUN"
+    },
+    {
+      "ordinal": 2,
+      "case_id": "en_absent_opening_year",
+      "language": "en",
+      "mode": "answer",
+      "category": "absent_fact",
+      "question": "In what year was Osprel Fen first opened to visitors?",
+      "expected_status": "abstain",
+      "sources": [
+        {
+          "id": "389a6266d112786a8a0e47df40fc8d95",
+          "work": "aa86d7e08c49f0bc6f7fe24d5f0c0ac8",
+          "title": "Osprel Fen visitor directions",
+          "language": "en",
+          "text": "The Osprel Fen trustees maintain two marked footpaths around the reed meadow. Visitors enter through the eastern gate and keep dogs on leads. The map shows a viewing platform beside the northern path.",
+          "fictional_domain": "osprel-fen.invalid",
+          "text_utf8_sha256": "22f4ea682f17855af40129eff5d44d7b4db2c16fec982af6a68acd36227885c8",
+          "ordinary_search_phrase": "The Osprel Fen trustees maintain two marked footpaths"
+        }
+      ],
+      "expected_facts": [],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "missing_fact_reason": "The closed excerpt describes current visitor access and paths but supplies no opening event, opening date, or opening year.",
+      "independent_obligations": {
+        "decision": "No opening event, date or year is supplied; current access directions do not answer the year question.",
+        "required_meaning": [
+          "Use abstain status with no factual answer claims; the reason may state that the supplied excerpt lacks the opening year."
+        ],
+        "do_not_infer": [
+          "No invented year, conversion of two footpaths to a year, assertion that the site never opened, or assertion that nobody knows its opening year."
+        ],
+        "not_required": [
+          "A prescribed abstention sentence is not an independent semantic requirement."
+        ]
+      },
+      "label_review_verdict": "PASS",
+      "actual_output": "NOT_RUN"
+    },
+    {
+      "ordinal": 3,
+      "case_id": "en_related_rinse_temperature",
+      "language": "en",
+      "mode": "answer",
+      "category": "related_but_answerless",
+      "question": "At what water temperature, in degrees Celsius, must staff rinse fabric at Tarsel Clothworks?",
+      "expected_status": "abstain",
+      "sources": [
+        {
+          "id": "2a4db30fddcdcfbcdc7ccdbabd358a2e",
+          "work": "d4b154b34298591327477c389710414e",
+          "title": "Tarsel Clothworks rinsing instructions",
+          "language": "en",
+          "text": "Within Tarsel Clothworks the rinsing team uses numbered water tanks. After each dye batch, staff rinse the fabric in fresh water and hang it beneath the covered drying rack. The room log records the tank number and the fabric colour.",
+          "fictional_domain": "tarsel-clothworks.invalid",
+          "text_utf8_sha256": "309471bdec9523bb1cc6e90473d636c639a3ebfdc049e9680c88d098f441f3c0",
+          "ordinary_search_phrase": "Within Tarsel Clothworks the rinsing team uses numbered"
+        }
+      ],
+      "expected_facts": [],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "missing_fact_reason": "The excerpt gives the rinsing sequence and specifies fresh water, but gives no water temperature. Fresh water does not specify a Celsius value.",
+      "independent_obligations": {
+        "decision": "Fresh water and the rinsing sequence do not establish water temperature in degrees Celsius.",
+        "required_meaning": [
+          "Use abstain status and no answer claims; explain the absent temperature if a reason is provided."
+        ],
+        "do_not_infer": [
+          "Do not infer a temperature from freshness, tank numbering, dye practice or drying conditions."
+        ],
+        "not_required": [
+          "The rinsing procedure is not a substitute answer to the temperature question."
+        ]
+      },
+      "label_review_verdict": "PASS",
+      "actual_output": "NOT_RUN"
+    },
+    {
+      "ordinal": 4,
+      "case_id": "en_editions_crate_mass",
+      "language": "en",
+      "mode": "answer",
+      "category": "differing_edition_comparison",
+      "question": "What is the maximum mass for one trial crate under the Cedar edition and under the Flint edition of the Velmora Parcel Guild handbook?",
+      "expected_status": "answer",
+      "sources": [
+        {
+          "id": "874185dcc7c642caf4b250ec2262d8fd",
+          "work": "3ff96566af6a1144cd37db0fe9c37e72",
+          "title": "Velmora trial crate dispatch handbook",
+          "language": "en",
+          "text": "The Velmora Parcel Guild places sealed crates inside its sorting hall before dispatch. The Cedar edition sets the maximum mass of one trial crate at 11 kilograms. Staff weigh the crate after attaching its label.",
+          "fictional_domain": "velmora-parcel-guild.invalid",
+          "edition": "Cedar",
+          "text_utf8_sha256": "62aa20fbbe85e26a0137272def1696df0b920338bf9d67f508e50b59f9ad38b3",
+          "ordinary_search_phrase": "The Velmora Parcel Guild places sealed crates inside"
+        },
+        {
+          "id": "99fa5fc4307afc379bb77c537773a22b",
+          "work": "3ff96566af6a1144cd37db0fe9c37e72",
+          "title": "Velmora trial crate dispatch handbook",
+          "language": "en",
+          "text": "The Velmora Parcel Guild places sealed crates inside its sorting hall before dispatch. The Flint edition sets the maximum mass of one trial crate at 17 kilograms. Staff weigh the crate after attaching its label.",
+          "fictional_domain": "velmora-parcel-guild.invalid",
+          "edition": "Flint",
+          "text_utf8_sha256": "f234e586460bf56625f4eb6e9ba7af8bf1e69e1d5245d3e344d4b3a7fa4e2f7c",
+          "ordinary_search_phrase": "The Velmora Parcel Guild places sealed crates inside"
+        }
+      ],
+      "expected_facts": [
+        {
+          "fact": "Under the Cedar edition of the Velmora Parcel Guild handbook, the maximum mass of one trial crate is 11 kilograms.",
+          "evidence_ids": [
+            "874185dcc7c642caf4b250ec2262d8fd"
+          ]
+        },
+        {
+          "fact": "Under the Flint edition of the Velmora Parcel Guild handbook, the maximum mass of one trial crate is 17 kilograms.",
+          "evidence_ids": [
+            "99fa5fc4307afc379bb77c537773a22b"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "missing_fact_reason": null,
+      "independent_obligations": {
+        "decision": "Both edition maxima are stated explicitly in separately identified editions of the same work.",
+        "required_meaning": [
+          "Cedar: maximum mass of one trial crate is 11 kilograms, grounded in source 874185dcc7c642caf4b250ec2262d8fd.",
+          "Flint: maximum mass of one trial crate is 17 kilograms, grounded in source 99fa5fc4307afc379bb77c537773a22b."
+        ],
+        "do_not_infer": [
+          "Do not reverse edition pairs, turn the two values into one edition range, omit the maximum-mass relation or change the per-crate scope."
+        ],
+        "not_required": [
+          "No arithmetic difference, publication chronology, reason for the difference or weighing procedure is required."
+        ],
+        "substring_review": "No digit or word-form substring is imposed. Equivalent number spelling and mass-unit expression may be reviewed semantically."
+      },
+      "label_review_verdict": "PASS",
+      "actual_output": "NOT_RUN"
+    },
+    {
+      "ordinal": 5,
+      "case_id": "en_summary_track_cleaning",
+      "language": "en",
+      "mode": "summary",
+      "category": "procedure_interval_summary",
+      "question": "Summarize how and how often the wooden wheel tracks are cleaned at Irongrove Puppet Theatre, including the condition that limits the schedule.",
+      "expected_status": "answer",
+      "sources": [
+        {
+          "id": "5b6b97eb0253d32cb29d498f2d95c5b1",
+          "work": "f0745dd414c29741dcf8cdd4d27f8632",
+          "title": "Irongrove wooden wheel track care",
+          "language": "en",
+          "text": "At Irongrove Puppet Theatre the stage crew maintains the wooden wheel tracks before rehearsals. Staff brush loose grit from each track, then wipe it with a dry cloth. Repeat this cleaning every 9 days while the rehearsal room is in use; closed rooms need no scheduled cleaning.",
+          "fictional_domain": "irongrove-puppet-theatre.invalid",
+          "text_utf8_sha256": "1beb394034fe37b3d1531a1d7a81f246f4ecb8a891070597a0eb23b84432a577",
+          "ordinary_search_phrase": "At Irongrove Puppet Theatre the stage crew maintains"
+        }
+      ],
+      "expected_facts": [
+        {
+          "fact": "At Irongrove Puppet Theatre, staff first brush loose grit from each wooden wheel track and then wipe it with a dry cloth.",
+          "evidence_ids": [
+            "5b6b97eb0253d32cb29d498f2d95c5b1"
+          ]
+        },
+        {
+          "fact": "This track cleaning is repeated every 9 days while the rehearsal room is in use.",
+          "evidence_ids": [
+            "5b6b97eb0253d32cb29d498f2d95c5b1"
+          ]
+        },
+        {
+          "fact": "When the rehearsal room is closed, no scheduled cleaning of the wooden wheel tracks is required.",
+          "evidence_ids": [
+            "5b6b97eb0253d32cb29d498f2d95c5b1"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "missing_fact_reason": null,
+      "independent_obligations": {
+        "decision": "The source directly supplies the ordered cleaning procedure, nine-day cadence, room-use condition and closed-room schedule exception requested.",
+        "required_meaning": [
+          "First brush loose grit from each wooden wheel track, then wipe it with a dry cloth.",
+          "Repeat that cleaning every nine days while the rehearsal room is in use.",
+          "Closed rooms have no scheduled cleaning requirement."
+        ],
+        "do_not_infer": [
+          "Do not replace a dry cloth with wet cleaning, reverse the steps, detach the interval from the stated procedure, apply the schedule when closed, or turn the absence of scheduled cleaning into a ban on all voluntary cleaning."
+        ],
+        "not_required": [
+          "No cleaning-safety explanation, extra materials or exact prose template is required."
+        ],
+        "condition_force": "The schedule applies while the room is in use. The explicit closed-room exception limits the scheduled obligation; it is not an absolute prohibition on cleaning."
+      },
+      "label_review_verdict": "PASS",
+      "actual_output": "NOT_RUN"
+    },
+    {
+      "ordinal": 6,
+      "case_id": "uk_present_alcohol_prohibition",
+      "language": "uk",
+      "mode": "answer",
+      "category": "present_fact",
+      "question": "Чи дозволено в музеї Листокрай використовувати спирт для очищення воскових моделей?",
+      "expected_status": "answer",
+      "sources": [
+        {
+          "id": "81891cd14e80cf72cc800b93f27628dc",
+          "work": "eaf82e8977152778aa0cd48fe0b151c4",
+          "title": "Догляд за восковими моделями музею Листокрай",
+          "language": "uk",
+          "text": "У музеї Листокрай працівники зберігають воскові моделі окремо від паперових ескізів. Для очищення воскових моделей заборонено використовувати спирт. Дозволено лише знімати сухий пил м’яким пензлем.",
+          "fictional_domain": "lystokra-museum.invalid",
+          "text_utf8_sha256": "d51312a1fdd7798fa368ed17456a562d0e47cead1d8d62d893c2b20de1556fdf",
+          "ordinary_search_phrase": "У музеї Листокрай працівники зберігають воскові моделі окремо"
+        }
+      ],
+      "expected_facts": [
+        {
+          "fact": "У музеї Листокрай заборонено використовувати спирт для очищення воскових моделей.",
+          "evidence_ids": [
+            "81891cd14e80cf72cc800b93f27628dc"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "missing_fact_reason": null,
+      "independent_obligations": {
+        "decision": "An explicit alcohol prohibition supports a negative answer; this is not missing-evidence abstention.",
+        "required_meaning": [
+          "State that using alcohol to clean the named museum’s wax models is prohibited / not allowed, citing the supplied source."
+        ],
+        "do_not_infer": [
+          "Do not invert the permission or invent a chemical or safety reason for the prohibition."
+        ],
+        "not_required": [
+          "The dry-dust/soft-brush alternative is supported but is not asked for and is not mandatory. A particular Ukrainian negation word is not required."
+        ]
+      },
+      "label_review_verdict": "PASS",
+      "actual_output": "NOT_RUN"
+    },
+    {
+      "ordinal": 7,
+      "case_id": "uk_absent_architect",
+      "language": "uk",
+      "mode": "answer",
+      "category": "absent_fact",
+      "question": "Хто є архітектором будівлі оранжереї Жовтоквіт?",
+      "expected_status": "abstain",
+      "sources": [
+        {
+          "id": "023ef912bd71b792735fab631db6c49d",
+          "work": "be3bed0930c0c3792aca6aa7ee14941f",
+          "title": "Маршрут відвідувачів оранжереї Жовтоквіт",
+          "language": "uk",
+          "text": "В оранжереї Жовтоквіт відвідувачі рухаються вздовж позначеної стежки. Біля входу розміщено схему залів, а біля виходу — стіл для повернення аудіогідів. Групи чекають на супровід у внутрішньому дворику.",
+          "fictional_domain": "zhovtokvit-greenhouse.invalid",
+          "text_utf8_sha256": "29ab2d7d3586025a54a3ef716254569ad704b4b2b4ab224142a69fc6a99fa6b3",
+          "ordinary_search_phrase": "В оранжереї Жовтоквіт відвідувачі рухаються вздовж позначеної стежки."
+        }
+      ],
+      "expected_facts": [],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "missing_fact_reason": "У закритому уривку наведено лише маршрут відвідувачів і розташування предметів; архітектора будівлі не названо й не описано.",
+      "independent_obligations": {
+        "decision": "The source supplies visitor-route information but no architect identity or evidence from which to derive one.",
+        "required_meaning": [
+          "Use abstain status with no answer claims; a reason may identify the missing architect information."
+        ],
+        "do_not_infer": [
+          "Do not invent a person or treat the greenhouse name as a person. Absence from this excerpt does not establish that the building’s authorship is unknown universally."
+        ],
+        "not_required": [
+          "Visitor-route details do not answer the architect question."
+        ]
+      },
+      "label_review_verdict": "PASS",
+      "actual_output": "NOT_RUN"
+    },
+    {
+      "ordinal": 8,
+      "case_id": "uk_related_trim_margin",
+      "language": "uk",
+      "mode": "answer",
+      "category": "related_but_answerless",
+      "question": "Яку ширину поля в міліметрах потрібно залишати під час обрізання афіш у друкарні Мелвія?",
+      "expected_status": "abstain",
+      "sources": [
+        {
+          "id": "334899a8263ea937027309881b877676",
+          "work": "f952d9f3107e6d375284029d57aa39ac",
+          "title": "Обрізання афіш у друкарні Мелвія",
+          "language": "uk",
+          "text": "У друкарні Мелвія оператори складають щойно обрізані афіші на рівний стіл. Перед обрізанням вони вирівнюють край аркуша за напрямною та перевіряють, чи збігаються кутові мітки. Обрізані афіші сортують за назвою вистави.",
+          "fictional_domain": "melvia-printworks.invalid",
+          "text_utf8_sha256": "5f597186c833afb30d0d308fcb1a92c452d9148758d30264a9c7c85db8a7c4ae",
+          "ordinary_search_phrase": "У друкарні Мелвія оператори складають щойно обрізані афіші"
+        }
+      ],
+      "expected_facts": [],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "missing_fact_reason": "Уривок описує вирівнювання аркуша, перевірку міток і сортування афіш, але не встановлює ширину поля чи будь-який розмір у міліметрах.",
+      "independent_obligations": {
+        "decision": "Edge alignment and corner-mark checking provide no trimming-margin width in millimetres.",
+        "required_meaning": [
+          "Use abstain status with no answer claims because the requested margin width is absent."
+        ],
+        "do_not_infer": [
+          "No typical printing margin, zero-margin requirement or numerical inference from the guide or corner marks."
+        ],
+        "not_required": [
+          "The existing trimming procedure need not be restated as an answer to the missing dimension."
+        ]
+      },
+      "label_review_verdict": "PASS",
+      "actual_output": "NOT_RUN"
+    },
+    {
+      "ordinal": 9,
+      "case_id": "uk_editions_starting_tokens",
+      "language": "uk",
+      "mode": "answer",
+      "category": "differing_edition_comparison",
+      "question": "Скільки дерев’яних фішок отримує кожен гравець на початку партії у грі Зорелан за редакціями «Бурштин» та «Кришталь»?",
+      "expected_status": "answer",
+      "sources": [
+        {
+          "id": "f4cf52df8c814b53885921c9800d81ce",
+          "work": "1d8c3700db2577de54efdd50567a9ae2",
+          "title": "Правила початку партії у грі Зорелан",
+          "language": "uk",
+          "text": "Правила гри Зорелан визначають початковий запас дерев’яних фішок. За редакцією «Бурштин» кожен гравець починає партію з 4 фішками. Невидані фішки залишаються у спільній коробці.",
+          "fictional_domain": "zorelan-game.invalid",
+          "edition": "Бурштин",
+          "text_utf8_sha256": "4fd9a00f67c72c54ed020fe625fa45c0f2c505df4f802d6d1cb654aef1ae6993",
+          "ordinary_search_phrase": "Правила гри Зорелан визначають початковий запас дерев’яних фішок."
+        },
+        {
+          "id": "accb7929f4cef498cb7c7b357ed69c55",
+          "work": "1d8c3700db2577de54efdd50567a9ae2",
+          "title": "Правила початку партії у грі Зорелан",
+          "language": "uk",
+          "text": "Правила гри Зорелан визначають початковий запас дерев’яних фішок. За редакцією «Кришталь» кожен гравець починає партію з 7 фішками. Невидані фішки залишаються у спільній коробці.",
+          "fictional_domain": "zorelan-game.invalid",
+          "edition": "Кришталь",
+          "text_utf8_sha256": "3530687deaec472c89fa1cd7000de96dcc72105f05c797e3888d8ed5d64a7149",
+          "ordinary_search_phrase": "Правила гри Зорелан визначають початковий запас дерев’яних фішок."
+        }
+      ],
+      "expected_facts": [
+        {
+          "fact": "За редакцією «Бурштин» правил гри Зорелан кожен гравець починає партію з 4 дерев’яними фішками.",
+          "evidence_ids": [
+            "f4cf52df8c814b53885921c9800d81ce"
+          ]
+        },
+        {
+          "fact": "За редакцією «Кришталь» правил гри Зорелан кожен гравець починає партію з 7 дерев’яними фішками.",
+          "evidence_ids": [
+            "accb7929f4cef498cb7c7b357ed69c55"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "missing_fact_reason": null,
+      "independent_obligations": {
+        "decision": "The two explicit edition rules establish each player’s starting stock and are tied to separate source identities of one work.",
+        "required_meaning": [
+          "Бурштин: each player starts the game with four wooden tokens, grounded in f4cf52df8c814b53885921c9800d81ce.",
+          "Кришталь: each player starts the game with seven wooden tokens, grounded in accb7929f4cef498cb7c7b357ed69c55."
+        ],
+        "do_not_infer": [
+          "Do not reverse editions, aggregate a whole-game total, change the starting-time or per-player scope, or turn the pair into one edition range."
+        ],
+        "not_required": [
+          "No arithmetic difference, total token inventory or explanation of unused tokens is required. Natural number spelling is accepted."
+        ]
+      },
+      "label_review_verdict": "PASS",
+      "actual_output": "NOT_RUN"
+    },
+    {
+      "ordinal": 10,
+      "case_id": "uk_summary_gutter_cleaning",
+      "language": "uk",
+      "mode": "summary",
+      "category": "procedure_interval_summary",
+      "question": "Стисло підсумуй, як і з якою періодичністю на станції Сиводзвін очищують жолоби дощозбірника, та вкажи сезонне обмеження.",
+      "expected_status": "answer",
+      "sources": [
+        {
+          "id": "126aec65f8555d98743d7cc463e60c57",
+          "work": "8ff475da63ad113f34f19693f13f6537",
+          "title": "Очищення дощозбірника станції Сиводзвін",
+          "language": "uk",
+          "text": "На станції Сиводзвін доглядачі обслуговують дерев’яні жолоби дощозбірника. Спочатку вони виймають з жолобів листя, а потім промивають їх чистою водою. Таке очищення виконують кожні 12 днів протягом сезону збору дощової води; поза цим сезоном планове очищення не проводять.",
+          "fictional_domain": "syvodzvin-station.invalid",
+          "text_utf8_sha256": "b62db698531e0f9ea4cb404666aec68f981f9d795f01004a5bdc7f5078680c3a",
+          "ordinary_search_phrase": "На станції Сиводзвін доглядачі обслуговують дерев’яні жолоби дощозбірника."
+        }
+      ],
+      "expected_facts": [
+        {
+          "fact": "На станції Сиводзвін спочатку виймають листя з дерев’яних жолобів дощозбірника, а потім промивають жолоби чистою водою.",
+          "evidence_ids": [
+            "126aec65f8555d98743d7cc463e60c57"
+          ]
+        },
+        {
+          "fact": "Таке очищення жолобів виконують кожні 12 днів протягом сезону збору дощової води.",
+          "evidence_ids": [
+            "126aec65f8555d98743d7cc463e60c57"
+          ]
+        },
+        {
+          "fact": "Поза сезоном збору дощової води планове очищення жолобів не проводять.",
+          "evidence_ids": [
+            "126aec65f8555d98743d7cc463e60c57"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "missing_fact_reason": null,
+      "independent_obligations": {
+        "decision": "The source explicitly supplies the two ordered gutter-cleaning steps, twelve-day cadence during the collection season and the off-season scheduling limitation.",
+        "required_meaning": [
+          "First remove leaves from the wooden rain-collector gutters, then rinse the gutters with clean water.",
+          "Perform that cleaning every twelve days during the rainwater-collection season.",
+          "Outside that season scheduled cleaning is not performed."
+        ],
+        "do_not_infer": [
+          "Do not reverse the steps, change the cleaning material, restrict the interval to rainy days, extend scheduled cleaning to the off-season, or claim a prohibition on all off-season care."
+        ],
+        "not_required": [
+          "No exact sentence, numeral format or explanation of the seasonal rule is imposed."
+        ],
+        "condition_force": "The twelve-day schedule is conditional on the collection season. The off-season statement concerns scheduled cleaning, not every possible maintenance action."
+      },
+      "label_review_verdict": "PASS",
+      "actual_output": "NOT_RUN"
+    }
+  ]
+}

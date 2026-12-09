@@ -1,7 +1,7 @@
 """Apply the frozen Plan 6 policy to actual ordinary-profile retrieval receipts.
 
 This program cannot run a model, tune a threshold or change a cohort. It binds
-the required receipts to the current source, exact model/profile and native isolation
+nine receipts and the fixed development replay to the current source, exact model/profile and native isolation
 records, and recomputes their arithmetic. A passing result still requires an
 independent review of the workflow execution and original-source checks.
 """
@@ -30,15 +30,15 @@ COHORTS = {
     'selection': ('plan6_independent_selection_20261209.json',
                   '7c390c44df46301322098299fc6de29597ea7e25bc014c315486d0aab2715657'),
 }
-# Filled only from the independent author's post-runtime-freeze receipt.  Until
-# the exact bytes are frozen, this registry deliberately cannot qualify a run.
-COHORTS_V2 = {
-    'topic': ('plan6_independent_topic_v2_20261209.json', '0' * 64),
-    'selected': ('plan6_independent_selected_v2_20261209.json', '0' * 64),
-    'selection': ('plan6_independent_selection_v2_20261209.json', '0' * 64),
+FRESH_COHORTS = {
+    'topic': ('plan6_independent_v2_topic.json',
+              'bffd5d9c573506df5c22ca71244c4434d62d488825858d62b3d1a91cded2ef88'),
+    'selected': ('plan6_independent_v2_selected.json',
+                 '8ce2824118617ff9ee18927deb636887b3a14467c3d959154e8d4c084c2d6182'),
+    'selection': ('plan6_independent_v2_selected_selections.json',
+                  'e284a54677b8c26ce4b99d775d7cc59b740521353e8bfa44034252bb3d47ca24'),
 }
 AUTOMATIC_PASS = 'AUTOMATIC_CRITERIA_PASS_PENDING_INDEPENDENT_EXECUTION_REVIEW'
-REGRESSION_PASS = 'REGRESSION_PASS_INDEPENDENT_COHORT_NOT_RUN'
 
 
 def require(condition, message):
@@ -52,11 +52,9 @@ def load_policy(raw):
     return json.loads(raw, object_pairs_hook=unique_object)
 
 
-def verify_cohorts(raws, policy, *, expected_cohorts=None):
-    expected_cohorts = COHORTS if expected_cohorts is None else expected_cohorts
-    require(set(raws) == set(expected_cohorts) == {'topic', 'selected', 'selection'},
-            'Both independent cohorts and the selection sidecar are required.')
-    for key, (_, digest) in expected_cohorts.items():
+def verify_cohorts(raws, policy, *, cohorts=COHORTS):
+    require(set(raws) == set(cohorts), 'Both independent cohorts and the selection sidecar are required.')
+    for key, (_, digest) in cohorts.items():
         require(type(raws[key]) is bytes and sha256(raws[key]).hexdigest() == digest,
                 'The frozen independent ' + key + ' bytes changed.')
     topic = load_gold(raws['topic'], with_works=True)
@@ -145,7 +143,7 @@ def assess(topic, selected, topic_report, selected_report, policy):
             'reported_source_checks': source_checks}
 
 
-def bind_execution(reports, root, expected_source, *, require_selected_profile=False):
+def bind_execution(reports, root, expected_source):
     require(type(expected_source) is str and re.fullmatch(r'[0-9a-f]{40}', expected_source),
             'An exact source commit is required.')
     actual = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
@@ -155,18 +153,13 @@ def bind_execution(reports, root, expected_source, *, require_selected_profile=F
                            'tests', 'packaging', '../.github/workflows'], cwd=root)
     source_tree = subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/src'],
                                            cwd=root, text=True).strip()
-    from carr_library.semantic import APPROVED_MANIFEST
+    from carr_library.semantic import APPROVED_MANIFEST, admission_policy_catalog
     from carr_library.semantic_cache import model_identity
     harness = sha256((root / 'scripts/evaluate_retrieval.py').read_bytes()).hexdigest()
     required_modules = {'carr_library.application', 'carr_library.semantic',
                         'carr_library.semantic_cache', 'carr_library.search.thematic',
                         'carr_library.search.ranking', 'carr_library.search.semantic_windows',
                         'carr_library.search.semantic_coverage', 'carr_library.search.question_terms'}
-    selected_profile = None
-    if require_selected_profile:
-        from carr_library.semantic import selected_admission_profile
-        selected_profile = selected_admission_profile()
-        required_modules.add('carr_library.search.pagination')
     identity = None
     for name, report in reports.items():
         require(report['k'] == 5 and report['semantic_status'] == 'EXECUTED'
@@ -175,12 +168,10 @@ def bind_execution(reports, root, expected_source, *, require_selected_profile=F
                 and report['model'] == APPROVED_MANIFEST
                 and report['model_identity'] == model_identity(APPROVED_MANIFEST)
                 and report['harness_sha256'] == harness
+                and same_execution_identity(report['runtime_profile'].get('admission_policy_catalog'),
+                                            admission_policy_catalog())
                 and report['source_evidence']['semantic']['status'] == 'PASS',
                 'Receipt is not the actual ordinary source-search profile: ' + name)
-        if require_selected_profile:
-            require(same_execution_identity(report['runtime_profile'].get('selected_admission_profile'),
-                                            selected_profile),
-                    'Receipt does not bind the frozen explicit-edition admission profile: ' + name)
         hashes = report['module_sha256']
         require(required_modules <= hashes.keys() and len(hashes) <= 40,
                 'Production module identities are incomplete.')
@@ -224,6 +215,66 @@ def bind_native_isolation(before, after, cleanup):
             'scope': 'process-scoped native outbound rules for actual Python/ONNX execution'}
 
 
+def bind_product_replay(report, root, expected_source):
+    """Recompute all384 ordinary replay outcomes; no model or threshold search."""
+    import replay_selected_query_development as replay
+    from carr_library.semantic import APPROVED_MANIFEST, admission_policy_catalog
+    from carr_library.semantic_cache import model_identity
+    base = root / 'docs/acceptance/res11-selected-development-20261209'
+    fixture = root / 'tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json'
+    features, selection = base / 'first87-features.json', base / 'first87-selection.json'
+    projected, observed, policies = replay.frozen_inputs(fixture.read_bytes(), features.read_bytes(),
+                                                       selection.read_bytes())
+    expected_inventory = replay.source_inventory((fixture, features, selection, replay.development.PROTOCOL_PATH))
+    require(type(report) is dict and report.get('schema') == 'res11-selected-product-replay/1'
+            and report.get('status') == 'MATCH' and report.get('source_commit') == expected_source
+            and report.get('master_fixture_sha256') == replay.development.FIXTURE_SHA256
+            and report.get('first_feature_sha256') == replay.FEATURE_SHA256
+            and report.get('selection_sha256') == replay.SELECTION_SHA256
+            and report.get('development_source') == replay.DEVELOPMENT_SOURCE
+            and report.get('model_manifest') == APPROVED_MANIFEST
+            and report.get('model_identity') == model_identity(APPROVED_MANIFEST)
+            and report.get('model_after_verified') is True
+            and report.get('source_unchanged') is True
+            and report.get('automatic_retry') is False
+            and type(report.get('model_instances')) is int and report['model_instances'] == 1
+            and type(report.get('rank_observers')) is int and report['rank_observers'] == 0
+            and type(report.get('extra_rank_calls')) is int and report['extra_rank_calls'] == 0
+            and report.get('diagnostic_overrides') is False
+            and report.get('total_deadline_exceeded') is False
+            and type(report.get('elapsed_seconds')) in (int, float)
+            and math.isfinite(report['elapsed_seconds']) and 0 <= report['elapsed_seconds'] < replay.TOTAL_SECONDS
+            and same_execution_identity(report.get('admission_policy_catalog'), policies)
+            and same_execution_identity(report.get('source_sha256'), expected_inventory)
+            and same_execution_identity(report.get('source_after_sha256'), expected_inventory),
+            'Ordinary selected replay execution identity is incomplete or changed.')
+    rows = report.get('scopes')
+    require(type(rows) is list and len(rows) == 384, 'Ordinary replay does not contain all384 scopes.')
+    for row, expected, feature in zip(rows, projected['scopes'], observed['scopes']):
+        require(type(row) is dict and all(same_execution_identity(row.get(k), v)
+                for k, v in expected.items()) and row.get('status') == 'COMPLETE',
+                'Ordinary replay scope/projection identity changed.')
+        returned = row.get('returned_document_ids')
+        require(type(returned) is list and len(returned) <= 100
+                and all(value == expected['document_id'] for value in returned)
+                and type(row.get('source_verified_hits')) is int and row['source_verified_hits'] == len(returned)
+                and type(row.get('admitted')) is bool and row['admitted'] is bool(returned)
+                and type(row.get('predicted_admission')) is bool
+                and row['predicted_admission'] is replay.development.predict(feature, .30, .20)[0]
+                and row.get('selected_profile_identity') == policies['selected_edition']['identity']
+                and row.get('edition_id') == sha256(('res11-gold-edition\0' + expected['document_id']).encode()).hexdigest()[:32]
+                and type(row.get('revision_id')) is str and bool(row['revision_id'])
+                and type(row.get('search_milliseconds')) in (int, float)
+                and math.isfinite(row['search_milliseconds']) and row['search_milliseconds'] >= 0,
+                'Ordinary replay result/source/profile evidence is inconsistent.')
+    summary = replay.decision_summary(rows)
+    require(same_execution_identity(report.get('decision'), summary)
+            and not summary['prediction_mismatches'] and summary['complete_scopes'] == 384,
+            'Actual ordinary results disagree with the fixed development prediction.')
+    return {'status': 'MATCH', 'scope': 'DEVELOPMENT_REPLAY_NOT_INDEPENDENT_QUALITY',
+            'decision': summary, 'admission_policy_catalog': admission_policy_catalog()}
+
+
 def read(path, maximum):
     with path.open('rb') as stream:
         raw = stream.read(maximum + 1)
@@ -231,59 +282,19 @@ def read(path, maximum):
     return raw
 
 
-def cohort_plan(generation, regression_only=False):
-    """The first exposed cohort remains mandatory after a runtime change."""
-    require(generation in ('v1', 'v2') and type(regression_only) is bool,
-            'Unsupported cohort qualification phase.')
-    require(not regression_only or generation == 'v2',
-            'A regression-only gate requires a later independent generation.')
-    if generation == 'v1':
-        return [('independent', 'independent', COHORTS)]
-    plan = [('exposed-v1', 'regression', COHORTS)]
-    if not regression_only:
-        plan.append(('independent-v2', 'independent', COHORTS_V2))
-    return plan
-
-
-def combine_decisions(cohorts, legacy, *, generation, regression_only):
-    """No new success can erase a failed exposed-cohort regression."""
-    expected = {name for name, _, _ in cohort_plan(generation, regression_only)}
-    require(set(cohorts) == expected, 'A required cohort decision is missing or substituted.')
-    failures = []
-    for name, result in cohorts.items():
-        require(type(result) is dict and type(result.get('failures')) is list,
-                'Invalid cohort decision.')
-        for failure in result['failures']:
-            require(type(failure) is dict and type(failure.get('scope')) is str,
-                    'Invalid cohort failure.')
-            failures.append(dict(failure, scope=(name + '/' if generation == 'v2' else '') + failure['scope']))
-    require(legacy.get('status') in ('PASS', 'FAIL'), 'Missing legacy regression decision.')
-    if legacy['status'] != 'PASS':
-        failures.append({'scope': 'legacy', 'metric': 'legacy_topic_gate', 'actual': 'FAIL'})
-    return {'status': 'FAIL' if failures else (REGRESSION_PASS if regression_only else AUTOMATIC_PASS),
-            'failures': failures,
-            'independent_cohort': 'NOT_RUN' if regression_only else 'EXECUTED_PENDING_REVIEW'}
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--reports', required=True, type=Path)
     parser.add_argument('--expected-source', required=True)
     parser.add_argument('--output', required=True, type=Path)
-    parser.add_argument('--cohort-generation', choices=('v1', 'v2'), default='v1')
-    parser.add_argument('--regression-only', action='store_true',
-                        help='Gate the exposed v1 regression before executing untouched v2; never accepts D12-B.')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     fixtures = root / 'tests/search/fixtures'
     policy = load_policy(read(fixtures / 'plan6_acceptance_policy_v1.json', 1024 * 1024))
-    plan = cohort_plan(args.cohort_generation, args.regression_only)
-    cohorts = {}
-    for name, role, registry in plan:
-        raws = {key: read(fixtures / spec[0], 1024 * 1024) for key, spec in registry.items()}
-        cohorts[name] = {'role': role, 'raws': raws,
-                         'layout': verify_cohorts(raws, policy, expected_cohorts=registry),
-                         'sha256': {key: spec[1] for key, spec in registry.items()}}
+    independent_raws = {key: read(fixtures / spec[0], 1024 * 1024) for key, spec in FRESH_COHORTS.items()}
+    regression_raws = {key: read(fixtures / spec[0], 1024 * 1024) for key, spec in COHORTS.items()}
+    layout = verify_cohorts(independent_raws, policy, cohorts=FRESH_COHORTS)
+    regression_layout = verify_cohorts(regression_raws, policy)
     dual = read(fixtures / 'res11_uk_morphology_revision_holdout_20261205.json', 1024 * 1024)
     legacy_raws = {
         'gold': read(fixtures / 'res11_retrieval_gold_v1.json', 1024 * 1024),
@@ -291,10 +302,9 @@ def main():
         'frozen-topic': read(fixtures / 'retrieval_edition_unseen_topic_uk_en_sk.json', 1024 * 1024),
         'frozen-answer': read(fixtures / 'retrieval_edition_unseen_answer_uk_en_sk.json', 1024 * 1024),
     }
-    report_names = list(ALL_AXES) + [name + '-' + scope for name, _, _ in plan
-                                   for scope in ('topic', 'selected')]
     report_bytes = {axis: read(args.reports / ('retrieval-' + axis + '.json'), 4 * 1024 * 1024)
-                    for axis in report_names}
+                    for axis in (*ALL_AXES, 'regression-topic', 'regression-selected',
+                                 'independent-topic', 'independent-selected')}
     # The composition exercises both public ranking choices. These aliases are
     # explicit byte copies of the ordinary default, never a fallback to whichever
     # ranking happened to pass or a second model execution.
@@ -307,48 +317,46 @@ def main():
     from carr_library.semantic import DEFAULT_QUERY_SIMILARITY
     legacy = validate_reports(legacy_raws, {axis: reports[axis] for axis in ALL_AXES},
                               reference, query_floor=DEFAULT_QUERY_SIMILARITY)
-    qualities, decisions = {}, {}
-    for name, cohort in cohorts.items():
-        independent_raws = cohort['raws']
-        qualities[name] = {}
+    qualities = {}
+    for role, raws in (('regression', regression_raws), ('independent', independent_raws)):
+        qualities[role] = {}
         for scope in ('topic', 'selected'):
-            sidecar = independent_raws['selection'] if scope == 'selected' else None
-            report = reports[name + '-' + scope]
-            verify(independent_raws[scope], report, selection_raw=sidecar)
-            qualities[name][scope] = audit(independent_raws[scope], report, label_intent='topic', selection_raw=sidecar)
-        decisions[name] = assess(qualities[name]['topic'], qualities[name]['selected'],
-                                  reports[name + '-topic'], reports[name + '-selected'], policy)
-    execution = bind_execution(reports, root, args.expected_source,
-                               require_selected_profile=args.cohort_generation == 'v2')
-    isolation = ({'status': 'PENDING_POST_EXECUTION_REVIEW'} if args.regression_only else
-        bind_native_isolation(*(json.loads(read(args.reports / name, 65536), object_pairs_hook=unique_object)
-                                for name in ('firewall-before.json', 'firewall-after.json', 'firewall-cleanup.json'))))
-    combined = combine_decisions(decisions, legacy, generation=args.cohort_generation,
-                                 regression_only=args.regression_only)
-    # Preserve the original v1 output shape.  V2 explicitly separates exposed
-    # regression from independent evidence; neither replaces the other.
-    old_shape = args.cohort_generation == 'v1'
-    decision = dict(decisions['independent'], failures=combined['failures']) if old_shape else combined
+            sidecar = raws['selection'] if scope == 'selected' else None
+            report = reports[role + '-' + scope]
+            verify(raws[scope], report, selection_raw=sidecar)
+            qualities[role][scope] = audit(raws[scope], report, label_intent='topic', selection_raw=sidecar)
+    execution = bind_execution(reports, root, args.expected_source)
+    isolation = bind_native_isolation(*(json.loads(read(args.reports / name, 65536), object_pairs_hook=unique_object)
+                                       for name in ('firewall-before.json', 'firewall-after.json', 'firewall-cleanup.json')))
+    decision = assess(qualities['independent']['topic'], qualities['independent']['selected'], reports['independent-topic'],
+                       reports['independent-selected'], policy)
+    regression_decision = assess(qualities['regression']['topic'], qualities['regression']['selected'],
+                                 reports['regression-topic'], reports['regression-selected'], policy)
+    decision['failures'].extend({**failure, 'scope': 'regression/' + failure['scope']}
+                               for failure in regression_decision['failures'])
+    replay_raw = read(args.reports / 'selected-product-replay.json', 4 * 1024 * 1024)
+    product_replay = bind_product_replay(json.loads(replay_raw, object_pairs_hook=unique_object),
+                                        root, args.expected_source)
+    if legacy['status'] != 'PASS':
+        decision['failures'].append({'scope': 'legacy', 'metric': 'legacy_topic_gate', 'actual': 'FAIL'})
     result = {'schema': 'carr-independent-retrieval-qualification/1',
-              'status': combined['status'],
+              'status': 'FAIL' if decision['failures'] else AUTOMATIC_PASS,
               'policy_id': policy['policy_id'], 'policy_sha256': POLICY_SHA256,
-              'frozen_cohort_sha256': (cohorts['independent']['sha256'] if old_shape else
-                                       {name: cohort['sha256'] for name, cohort in cohorts.items()}),
+              'frozen_cohort_sha256': {key: spec[1] for key, spec in FRESH_COHORTS.items()},
+              'exposed_regression_sha256': {key: spec[1] for key, spec in COHORTS.items()},
               'report_sha256': {axis: sha256(raw).hexdigest() for axis, raw in report_bytes.items()},
               'source_execution': execution, 'native_isolation': isolation,
-              'cohort_layout': (cohorts['independent']['layout'] if old_shape else
-                                {name: cohort['layout'] for name, cohort in cohorts.items()}),
-              'decision': decision, 'independent': qualities['independent'] if old_shape else qualities,
+              'cohort_layout': layout, 'exposed_regression_layout': regression_layout,
+              'decision': decision, 'independent': qualities['independent'],
+              'exposed_regression': qualities['regression'], 'exposed_regression_decision': regression_decision,
+              'selected_development_replay': product_replay,
+              'selected_development_replay_sha256': sha256(replay_raw).hexdigest(),
               'legacy_gate': legacy,
               'legacy_displayed_quality': {axis: audit(legacy_raws[axis], reports[axis],
                         label_intent='answer-evidence' if axis.endswith('-answer') else 'topic')
                         for axis in ALL_AXES},
               'independent_execution_review': 'PENDING', 'd12_b_acceptance': 'NOT_DECIDED',
               'factual_answer_support': 'NOT_ASSESSED'}
-    if not old_shape:
-        result.update(schema='carr-independent-retrieval-qualification/2',
-                      cohort_roles={name: cohort['role'] for name, cohort in cohorts.items()},
-                      cohort_decisions=decisions, independent_cohort=combined['independent_cohort'])
     with args.output.open('x', encoding='utf-8') as stream:
         json.dump(result, stream, ensure_ascii=False, allow_nan=False, sort_keys=True)
         stream.write('\n')

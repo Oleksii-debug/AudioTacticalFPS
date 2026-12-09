@@ -87,6 +87,49 @@ def verify_coverage_profile(report):
     return floor is not None
 
 
+def verify_admission_catalog(report):
+    """Validate new policy evidence while retaining explicitly historical shapes."""
+    runtime = report.get('runtime_profile')
+    catalog = runtime.get('admission_policy_catalog') if type(runtime) is dict else None
+    if catalog is None:
+        require(type(runtime) is not dict or 'admission_policy_catalog' not in runtime,
+                'Admission policy catalog cannot be null.')
+        return None
+    require(type(catalog) is dict and set(catalog) == {'catalog', 'selected_edition'}
+            and report.get('semantic_status') == 'EXECUTED', 'Invalid admission policy catalog.')
+    fields = {'schema', 'scope', 'minimum_similarity', 'minimum_query_similarity',
+              'minimum_concept_coverage', 'selection_sha256', 'protocol_sha256'}
+    for scope, item in catalog.items():
+        require(type(item) is dict and set(item) == {'identity', 'profile'},
+                'Invalid admission policy identity.')
+        profile = item['profile']
+        require(type(profile) is dict and set(profile) == fields
+                and profile['schema'] == 'carr-semantic-admission-profile/1'
+                and profile['scope'] == scope, 'Invalid admission policy descriptor.')
+        require(finite(profile['minimum_similarity']) and 0 <= profile['minimum_similarity'] <= 1,
+                'Invalid admission hit floor.')
+        for key in ('minimum_query_similarity', 'minimum_concept_coverage'):
+            value = profile[key]
+            require(value is None or finite(value) and 0 <= value <= 1,
+                    'Invalid admission query or coverage floor.')
+        for key in ('selection_sha256', 'protocol_sha256'):
+            value = profile[key]
+            require(value is None if scope == 'catalog' else
+                    type(value) is str and len(value) == 64
+                    and all(c in '0123456789abcdef' for c in value),
+                    'Invalid selected admission provenance.')
+        encoded = json.dumps(profile, ensure_ascii=False, sort_keys=True,
+                             separators=(',', ':'), allow_nan=False).encode('utf-8')
+        require(item['identity'] == sha256(encoded).hexdigest(),
+                'Admission policy hash mismatch.')
+    global_profile = catalog['catalog']['profile']
+    require(all(same_execution_identity(global_profile[key], runtime.get(key))
+                for key in ('minimum_similarity', 'minimum_query_similarity',
+                            'minimum_concept_coverage')),
+            'Admission catalog differs from the declared global profile.')
+    return catalog
+
+
 def verify(raw, report, *, selection_raw=None):
     require(type(report) is dict, 'Invalid receipt object.')
     # Historical receipts were produced before ordering became selectable.
@@ -95,6 +138,7 @@ def verify(raw, report, *, selection_raw=None):
     require(type(ranking) is str and ranking in ('diverse', 'relevance'),
             'Invalid ranking identity.')
     verify_coverage_profile(report)
+    admission_catalog = verify_admission_catalog(report)
     docs, queries, works = load_gold(raw, with_works=True)
     identities = tuple(docs)
     selections = load_selections(selection_raw, raw, docs, queries)
@@ -146,6 +190,17 @@ def verify(raw, report, *, selection_raw=None):
         canonical_rows = []
         for i, (row, (lang, _, relevant)) in enumerate(zip(rows, queries), 1):
             require(type(row) is dict, 'Invalid case object.')
+            if mode != 'semantic' or admission_catalog is None:
+                require('admission_policy' not in row,
+                        'Admission case evidence has no semantic policy catalog.')
+            else:
+                selected = selections[i - 1] if selections is not None else None
+                selected_ordinal = identities.index(selected) + 1 if selected is not None else None
+                scope = 'selected_edition' if selected is not None else 'catalog'
+                expected_policy = {**admission_catalog[scope],
+                                   'selected_edition_ordinal': selected_ordinal}
+                require(same_execution_identity(row.get('admission_policy'), expected_policy),
+                        'Actual case admission policy or explicit selection mismatch.')
             require(same(row.get('ordinal'), i) and row.get('language') == lang,
                     'Case identity mismatch.')
             order = row.get('returned_document_ordinals')
@@ -210,16 +265,21 @@ def compare_axes(first_raw, first, second_raw, second, *,
             'Axes have different document or query order/content or work/edition metadata.')
     a = verify(first_raw, first, selection_raw=first_selection_raw)
     b = verify(second_raw, second, selection_raw=second_selection_raw)
+    require(first.get('ranking', 'diverse') == second.get('ranking', 'diverse'),
+            'Axes have different execution identity: ranking')
     require(same_execution_identity(first.get('selected_edition_ordinals'),
                                     second.get('selected_edition_ordinals')),
             'Axes have different explicit edition selections.')
-    require(first.get('ranking', 'diverse') == second.get('ranking', 'diverse'),
-            'Axes have different execution identity: ranking')
     # Timing and cache observations are not identity or ranking invariants.
     for key in ('k', 'model_identity', 'model', 'harness_sha256', 'module_sha256',
                 'versions', 'runtime_profile', 'executed_modes'):
         require(key in first and key in second and same_execution_identity(first[key], second[key]),
                 'Axes have different execution identity: ' + key)
+    for mode in a:
+        require(same_execution_identity(
+                    [row.get('admission_policy') for row in first['modes'][mode]['cases']],
+                    [row.get('admission_policy') for row in second['modes'][mode]['cases']]),
+                'Axes have different actual case admission policies.')
     return {mode: [i for i, (x, y) in enumerate(zip(a[mode], b[mode]), 1) if x != y]
             for mode in a}
 
