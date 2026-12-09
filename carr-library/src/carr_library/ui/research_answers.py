@@ -72,6 +72,7 @@ def make_text_dialog(frame, *, title, name, value, affirmative, enabled=True):
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     dialog.SetName(tr(title))
     layout = wx.BoxSizer(wx.VERTICAL)
+    layout.Add(wx.StaticText(dialog, label=tr(name)), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
     text = wx.TextCtrl(dialog, value=value, style=wx.TE_MULTILINE | wx.TE_READONLY)
     text.SetName(tr(name))
     layout.Add(text, 1, wx.EXPAND | wx.ALL, 8)

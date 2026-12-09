@@ -227,20 +227,27 @@ class SaveCoordinator:
             # A final dirty predicate may pump UI events and receive Stop.
             # Preserve a confirmed complete write, but do not report an
             # unconfirmed/no-write or incomplete transaction as uncancelled.
-            stop_probed = False
             if not stopped and (not saved or failures
                                 or snapshot != tuple(self.participants.items())):
                 stop_requested()
-                stop_probed = True
             # Either the final predicate or cancellation callback can edit a
             # previously checked draft. One reverse pass observes that edit
             # without dispatching another write or an unbounded retry loop.
             if snapshot == tuple(self.participants.items()):
                 check_drafts(reversed(snapshot))
             check_revisions()
-            if not stopped and not stop_probed and (failures
+            # The reverse sweep can itself dispatch Stop after an earlier
+            # negative probe. Recheck incomplete/no-write results, but keep
+            # the confirmed durable-write precedence for a clean summary.
+            if not stopped and (not saved or failures
                     or snapshot != tuple(self.participants.items())):
                 stop_requested()
+                # Legacy drafts have no pure revision token. Recheck them
+                # once if the last callback could otherwise certify a stale
+                # clean result; never dispatch another write or spin.
+                if not failures and snapshot == tuple(self.participants.items()):
+                    check_drafts((key, participant) for key, participant in snapshot
+                                 if participant.revision is None)
                 check_revisions()
             if snapshot != tuple(self.participants.items()):
                 failures.setdefault((None, None), ('Save All', 'open documents changed during final save verification'))

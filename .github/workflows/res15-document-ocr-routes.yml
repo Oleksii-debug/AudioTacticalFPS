@@ -1,0 +1,202 @@
+name: RES-15 complete document OCR rotation and recovery routes
+
+on:
+  push:
+    branches: [resonance/res15-document-routes-20261209]
+
+permissions:
+  contents: read
+
+jobs:
+  source-native:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+          - os: windows-2022
+            python: '3.11.9'
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OMP_THREAD_LIMIT: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve source bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Identify exact source and prepare declared dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p document-route-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > document-route-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > document-route-results/source-tree.txt
+          git rev-parse HEAD:carr-library/tests > document-route-results/test-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install reportlab==4.4.9 rapidfuzz==3.14.6 py3langid==0.4.0 numpy==2.3.5 pytesseract==0.3.13 nltk==3.9.2 zstandard==0.25.0
+          else
+            python - <<'PY'
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = list(project['dependencies'])
+          for group in ('test', 'sync', 'ocr-language-detection'):
+              requirements.extend(project['optional-dependencies'][group])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *requirements])
+          PY
+          fi
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import json
+          import platform
+          import sys
+          from pathlib import Path
+          assert not list(metadata.distributions(name='universal-research-library'))
+          Path('document-route-results/runtime.json').write_text(json.dumps({
+              'python': sys.version, 'platform': platform.platform(),
+              'application_build': 'NOT_RUN', 'application_installation': 'NOT_RUN',
+              'native_ocr': 'required', 'nvda': 'NOT_RUN',
+              'human_ocr_quality': 'NOT_RUN', 'source_originals': 'synthetic public fixtures'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+          python -m pip check
+          python -m pip list --format=json > document-route-results/dependencies.json
+      - name: Prepare the exact font required by the existing orientation fixture
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from hashlib import sha256
+          from io import BytesIO
+          import json
+          from pathlib import Path
+          import urllib.request
+          from zipfile import ZipFile
+          from PIL import ImageFont
+          # Official release size and SHA256: https://dejavu-fonts.github.io/Download.html
+          url = 'https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.zip'
+          expected = '7576310b219e04159d35ff61dd4a4ec4cdba4f35c00e002a136f00e96a908b0a'
+          with urllib.request.urlopen(url, timeout=60) as response:
+              archive = response.read(5522796)
+          assert len(archive) == 5522795 and sha256(archive).hexdigest() == expected
+          with ZipFile(BytesIO(archive)) as source:
+              font = source.read('dejavu-fonts-ttf-2.37/ttf/DejaVuSans.ttf')
+              license_text = source.read('dejavu-fonts-ttf-2.37/LICENSE')
+          assert len(font) == 757076
+          assert sha256(font).hexdigest() == '7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954'
+          with Path('DejaVuSans.ttf').open('xb') as output:
+              output.write(font)
+          assert Path('DejaVuSans.ttf').read_bytes() == font
+          assert ImageFont.truetype('DejaVuSans.ttf', 48).getname() == ('DejaVu Sans', 'Book')
+          Path('document-route-results/DejaVu-LICENSE.txt').write_bytes(license_text)
+          Path('document-route-results/font.json').write_text(json.dumps({
+              'url': url, 'archive_sha256': expected,
+              'font_sha256': sha256(font).hexdigest(), 'font_size': len(font),
+              'global_font_installation': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+      - name: Prepare Linux local OCR
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-osd tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk fonts-dejavu-core
+          tesseract --version | tee document-route-results/tesseract.txt
+      - name: Prepare the already reviewed Windows OCR payload
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP ('res15-document-ocr-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $work) { throw 'OCR work directory must be absent.' }
+          New-Item -ItemType Directory $work | Out-Null
+          $ocr = Join-Path $work 'ocr'
+          python -I -B -X utf8 packaging/prepare_windows_ocr.py --cache (Join-Path $work 'cache') --output $ocr --source-archive (Join-Path $work 'corresponding-source.tar') --download 2>&1 | Tee-Object document-route-results/ocr-preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path('src').resolve()))
+          from carr_library.extract.ocr_runtime import verify_ocr_bundle
+          runtime = verify_ocr_bundle(Path(sys.argv[1]))
+          runtime.require_languages('eng+ukr+slk', orientation=True)
+          runtime.assert_unchanged()
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('CARR_OCR_DIR=' + str(runtime.root) + '\n')
+              stream.write('TESSDATA_PREFIX=' + str(runtime.tessdata) + '\n')
+          with open(os.environ['GITHUB_PATH'], 'a', encoding='utf-8') as stream:
+              stream.write(str(Path(runtime.executable).parent) + '\n')
+          print(json.dumps(runtime.fingerprint(), sort_keys=True))
+          '@ | python -I -B -X utf8 - $ocr | Tee-Object document-route-results/ocr-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require complete document, native rotation, publication and restored replay contracts
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/extract/test_manual_ocr_rotation.py \
+            tests/extract/test_manual_ocr_rotation_native.py \
+            tests/conversion/test_manual_rotation_conversion.py \
+            tests/storage/test_manual_ocr_rotation_replay.py \
+            tests/extract/test_res10_html_admission.py \
+            tests/extract/test_res10_mime_admission.py \
+            tests/extract/test_res10_pinned_staged_readback.py \
+            tests/extract/test_document_formats_text.py \
+            tests/extract/test_html_text_boundaries.py \
+            tests/extract/test_ocr_languages.py \
+            tests/extract/test_ocr_preset_boundaries.py \
+            tests/extract/test_runtime_identity.py \
+            tests/extract/test_ocr_orientation_bridge.py \
+            tests/extract/test_ocr_orientation_cancellation.py \
+            tests/extract/test_ocr_page_coverage.py \
+            tests/extract/test_ocr_language_regions.py \
+            tests/extract/test_ocr_language_detection.py \
+            tests/ingest/test_automatic_ocr_persistence.py \
+            tests/ingest/test_publication_config_compatibility.py \
+            tests/conversion/test_automatic_ocr.py \
+            tests/conversion/test_selected_adapters.py \
+            tests/conversion/test_conversion_ui.py \
+            tests/conversion/test_reading_handoff.py \
+            tests/ui/test_ocr_language_dialog.py \
+            tests/ui/test_res13_ocr_selector_locale.py \
+            tests/ui/test_ocr_options.py \
+            tests/ui/test_ocr_profile_options.py \
+            tests/ui/test_ocr_selection.py \
+            2>&1 | tee document-route-results/strict-source-native.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code -- src tests scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: document-routes-${{ matrix.os }}-${{ github.sha }}
+          path: |
+            carr-library/document-route-results/
+            carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 7
