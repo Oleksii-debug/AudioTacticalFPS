@@ -1,0 +1,78 @@
+name: RES-01 English Piper carrier qualification (diagnostic only)
+on:
+  push:
+    branches: ['qualification/res01-piper-en-carrier-21c4ebb']
+permissions:
+  contents: read
+jobs:
+  carrier:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 21c4ebbcaf8106cc66f8c5127ab75dd31ca32887
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify reviewed product and install frozen source dependencies only
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git -C product rev-parse HEAD).Trim() -ne '21c4ebbcaf8106cc66f8c5127ab75dd31ca32887') { throw 'Wrong product revision' }
+          $product = (Resolve-Path product/carr-library).Path
+          "PYTHONPATH=$product/src;$product/scripts" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "PRODUCT=$product" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "OUTPUT=$env:RUNNER_TEMP/res01-piper-en" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --require-hashes --no-deps -r product/carr-library/packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify and record exact public English model bytes and native runtime
+        run: |
+          python -B diagnostic/carr-library/scripts/res01_piper_en_carrier_qualification.py --phase prepare --output $env:OUTPUT --product $env:PRODUCT --commit 21c4ebbcaf8106cc66f8c5127ab75dd31ca32887
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual local source-host English carrier synthesis, outbound executable blocks
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $names = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Firewall profiles must be enabled' }
+            $programs = @((Get-Command python).Source, (Join-Path $env:OUTPUT 'pack/piper.exe'))
+            foreach ($program in $programs) {
+              $name = "res01-en-$env:GITHUB_RUN_ID-$($names.Count)"
+              New-NetFirewallRule -Name $name -Direction Outbound -Action Block -Program $program -Profile Any -Enabled True | Out-Null
+              $names += $name
+              $rule = Get-NetFirewallRule -Name $name -PolicyStore ActiveStore
+              if ($rule.Action -ne 'Block' -or $rule.Enabled -ne 'True') { throw 'Egress block not active' }
+            }
+            $env:HF_HUB_OFFLINE = '1'
+            python -B diagnostic/carr-library/scripts/res01_piper_en_carrier_qualification.py --phase qualify --output $env:OUTPUT --product $env:PRODUCT --commit 21c4ebbcaf8106cc66f8c5127ab75dd31ca32887
+            if ($LASTEXITCODE -ne 0) { throw 'Native carrier probe failed' }
+          } finally {
+            foreach ($name in $names) { Remove-NetFirewallRule -Name $name -ErrorAction Continue }
+          }
+      - name: Preserve bounded public receipts only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res01-english-carrier-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/res01-piper-en/admission.json
+            ${{ runner.temp }}/res01-piper-en/result.json
+          if-no-files-found: warn
+          retention-days: 7
