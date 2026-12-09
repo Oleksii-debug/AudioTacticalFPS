@@ -104,3 +104,28 @@ def test_unknown_audio_diagnostic_preserves_literal_detail():
         'Звукові повідомлення про перебіг недоступні: ' + detail)
     assert progress_text(None, 'uk', detail).endswith(detail)
     assert progress_text(event(), 'en', error).endswith(error)
+
+
+@pytest.mark.parametrize('raw, uk', [
+    ('Stop the microphone recording and confirm cleanup before starting playback.',
+     'Зупиніть запис із мікрофона та підтвердьте звільнення ресурсів перед початком відтворення.'),
+    ('Progress audio has not released its device. Playback was not started.',
+     'Звукові повідомлення про перебіг не звільнили пристрій. Відтворення не розпочато.'),
+    ('The recording quiet reservation must be explicit.', 'Резервування тиші для запису має бути явним.'),
+    ('The progress host has closed.', 'Вікно керування перебігом закрито.'),
+    ('Another recording or playback handoff is active. Stop it before recording.',
+     'Триває інша операція запису або передавання керування відтворенням. Зупиніть її перед записом.'),
+    ('Content-start waiting must be bounded.', 'Очікування початку відтворення має бути обмеженим за часом.'),
+    (r'C:\Аудіо\{literal} & Ω: external diagnostic', r'C:\Аудіо\{literal} & Ω: external diagnostic'),
+])
+def test_shared_media_handoff_caption_in_existing_presentations(raw, uk):
+    from carr_library.ui.progress_labels import media_handoff_caption
+    from carr_library.ui.studio_dialog_language import dialog_translator
+    from carr_library.ui.publication_labels import publication_text
+    for language, expected in (('uk', uk), ('en', raw)):
+        assert media_handoff_caption(language, raw) == expected
+        assert caption(language, raw) == expected
+        assert publication_text(language, raw) == expected
+        assert dialog_translator(SimpleNamespace(ui_language=language), {})(raw) == expected
+        if language == 'uk':
+            assert expected in progress_text(event(message=raw), language)
