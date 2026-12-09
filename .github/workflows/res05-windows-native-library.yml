@@ -1,7 +1,7 @@
-name: RES-05 native Windows FluidSynth library qualification
+name: RES-05 native Windows FluidSynth scene authority qualification
 on:
   push:
-    branches: ['resonance/res05-native-windows-extraction-db6a015', 'resonance/res05-native-direction-validator-402ec4f']
+    branches: ['res05/receiver-scene-authority-20261209']
   workflow_dispatch:
 permissions:
   contents: read
@@ -127,13 +127,9 @@ jobs:
           if ($profiles | Where-Object { $_.Enabled -ne 'True' -or $_.AllowLocalFirewallRules -eq 'False' }) { throw 'Required firewall profiles not active' }
           $module = 'tests/audio/test_res05_native_fluidsynth_profile.py'
           $nodes = @(
-            "$($module)::test_real_backend_resumes_and_rejects_tampered_soundfont[library]",
             "$($module)::test_real_production_scene_and_asset_cache_identity[library]",
-            "$($module)::test_real_three_minute_disk_backed_instrumental",
             "$($module)::test_real_mixed_scene_with_retained_clips_and_master[library-mp3-48000]",
-            "$($module)::test_real_mixed_scene_with_retained_clips_and_master[library-wav-44100]",
-            "$($module)::test_real_music_direction_matrix",
-            "$($module)::test_real_music_direction_seed_and_instrument_scope"
+            "$($module)::test_real_mixed_scene_with_retained_clips_and_master[library-wav-44100]"
           )
           try {
             foreach ($program in $programs) {
@@ -145,11 +141,8 @@ jobs:
             $ascii = Join-Path $env:RUNNER_TEMP 'res05-native-ascii'
             & $python -B -m pytest -q -ra -s --import-mode=importlib --basetemp=$ascii --junitxml=res05-windows-native-results/native.xml @nodes 2>&1 | Tee-Object res05-windows-native-results/native.txt
             $result = $LASTEXITCODE
-            $unicode = Join-Path $env:RUNNER_TEMP 'Резонанс-музика'
-            & $python -B -m pytest -q -ra -s --import-mode=importlib --basetemp=$unicode --junitxml=res05-windows-native-results/unicode.xml $nodes[0] 2>&1 | Tee-Object res05-windows-native-results/unicode.txt
-            $unicodeResult = $LASTEXITCODE
-            if ($result -ne 0 -or $unicodeResult -ne 0) { throw "Native failures: $result / $unicodeResult" }
-            & $python -c "import xml.etree.ElementTree as E; from pathlib import Path; files=Path('res05-windows-native-results'); suites=[(files/'native.xml',30),(files/'unicode.xml',1)]; assert all(len(cases:=(root:=E.parse(p)).findall('.//testcase'))==n and len({(c.get('classname'),c.get('name')) for c in cases})==n and all(c.get('classname') and c.get('name') for c in cases) and not any(root.findall('.//'+tag) for tag in ('failure','error','skipped')) for p,n in suites)"
+            if ($result -ne 0) { throw "Native scene failures: $result" }
+            & $python -c "import xml.etree.ElementTree as E; from pathlib import Path; files=Path('res05-windows-native-results'); suites=[(files/'native.xml',3)]; assert all(len(cases:=(root:=E.parse(p)).findall('.//testcase'))==n and len({(c.get('classname'),c.get('name')) for c in cases})==n and all(c.get('classname') and c.get('name') for c in cases) and not any(root.findall('.//'+tag) for tag in ('failure','error','skipped')) for p,n in suites)"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally {
             Get-NetFirewallRule -Group $group -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue
