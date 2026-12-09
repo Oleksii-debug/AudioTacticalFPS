@@ -1,0 +1,79 @@
+......FFFF.                                                              [100%]
+=================================== FAILURES ===================================
+_____ test_picker_open_deadline_starts_after_owned_focus_and_fresh_speech ______
+
+    def test_picker_open_deadline_starts_after_owned_focus_and_fresh_speech():
+        fixture = picker_command_fixture()
+>       fixture.run()
+
+scripts/qualification/res08/test_native_picker_keyboard.py:276: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/qualification/res08/test_native_picker_keyboard.py:269: in <lambda>
+    return SimpleNamespace(run=lambda: namespace['picker_button'](
+scripts/windows_res08_native_picker_export.py:466: in picker_button
+    button(view.dialog, control, MEDIA[language][key], 'converter', key,
+scripts/windows_res08_native_picker_export.py:427: in button
+    require(simulator.Char(wx.WXK_SPACE), 'Actual Space key refused: ' + key)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 32
+
+    def space(key):
+        assert key == 32
+        trace.append('SPACE')
+        for handler in list(handlers):
+            handler(SimpleNamespace(GetId=lambda: 111, Skip=lambda: None))
+        future, = pending
+        if clock[0] >= future.deadline:
+>           raise RuntimeError('Native modal opened after its picker driver expired')
+E           RuntimeError: Native modal opened after its picker driver expired
+
+scripts/qualification/res08/test_native_picker_keyboard.py:250: RuntimeError
+_ test_failed_picker_admission_never_arms_a_worker_or_opens_a_modal[focus-Owned native focus absent] _
+
+failure = 'focus', message = 'Owned native focus absent'
+
+    @pytest.mark.parametrize('failure,message', [('focus', 'Owned native focus absent'),
+                                                ('speech', 'Fresh actual NVDA speech absent')])
+    def test_failed_picker_admission_never_arms_a_worker_or_opens_a_modal(failure, message):
+        fixture = picker_command_fixture(failure=failure)
+        with pytest.raises(AssertionError, match=message):
+            fixture.run()
+>       assert 'armed' not in fixture.trace and 'SPACE' not in fixture.trace
+E       AssertionError: assert ('armed' not in ['armed', 'focus', 'focus-ready'])
+E        +  where ['armed', 'focus', 'focus-ready'] = namespace(run=<function picker_command_fixture.<locals>.<lambda> at 0x7fe374b64cc0>, trace=['armed', 'focus', 'focus-r...<locals>.result at 0x7fe374b65800>)], handlers=[], report={'actions': [], 'picker_receipts': [], 'picker_returns': []}).trace
+
+scripts/qualification/res08/test_native_picker_keyboard.py:290: AssertionError
+_ test_failed_picker_admission_never_arms_a_worker_or_opens_a_modal[speech-Fresh actual NVDA speech absent] _
+
+failure = 'speech', message = 'Fresh actual NVDA speech absent'
+
+    @pytest.mark.parametrize('failure,message', [('focus', 'Owned native focus absent'),
+                                                ('speech', 'Fresh actual NVDA speech absent')])
+    def test_failed_picker_admission_never_arms_a_worker_or_opens_a_modal(failure, message):
+        fixture = picker_command_fixture(failure=failure)
+        with pytest.raises(AssertionError, match=message):
+            fixture.run()
+>       assert 'armed' not in fixture.trace and 'SPACE' not in fixture.trace
+E       AssertionError: assert ('armed' not in ['armed', 'focus', 'focus-ready', 'speech-ready'])
+E        +  where ['armed', 'focus', 'focus-ready', 'speech-ready'] = namespace(run=<function picker_command_fixture.<locals>.<lambda> at 0x7fe374b659e0>, trace=['armed', 'focus', 'focus-r...<locals>.result at 0x7fe374b67060>)], handlers=[], report={'actions': [], 'picker_receipts': [], 'picker_returns': []}).trace
+
+scripts/qualification/res08/test_native_picker_keyboard.py:290: AssertionError
+______ test_picker_worker_admission_failure_keeps_the_native_modal_closed ______
+
+    def test_picker_worker_admission_failure_keeps_the_native_modal_closed():
+        fixture = picker_command_fixture(failure='submit')
+        with pytest.raises(RuntimeError, match='Synthetic picker worker admission failed'):
+            fixture.run()
+>       assert fixture.trace.index('speech-ready') < fixture.trace.index('armed')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: 'speech-ready' is not in list
+
+scripts/qualification/res08/test_native_picker_keyboard.py:298: ValueError
+=========================== short test summary info ============================
+FAILED scripts/qualification/res08/test_native_picker_keyboard.py::test_picker_open_deadline_starts_after_owned_focus_and_fresh_speech
+FAILED scripts/qualification/res08/test_native_picker_keyboard.py::test_failed_picker_admission_never_arms_a_worker_or_opens_a_modal[focus-Owned native focus absent]
+FAILED scripts/qualification/res08/test_native_picker_keyboard.py::test_failed_picker_admission_never_arms_a_worker_or_opens_a_modal[speech-Fresh actual NVDA speech absent]
+FAILED scripts/qualification/res08/test_native_picker_keyboard.py::test_picker_worker_admission_failure_keeps_the_native_modal_closed
+4 failed, 7 passed in 0.25s

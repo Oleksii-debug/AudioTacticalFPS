@@ -1,0 +1,195 @@
+{
+  "source": "8ea0c0519ff4c10974a80ecbfcde66f38f2f5763",
+  "workflow_run": 48424442917,
+  "workflow_job": 148734133714,
+  "status": "FAILURE",
+  "artifact_id": 16345201308,
+  "artifact_path": "/workspace/scratch/b385f3b6c0c0/res08-native-picker-export-8ea0c051-48424442917.zip",
+  "artifact_sha256": "bf7aa0367112300c9e6a6bc8510885e2b2c7759e755c33f545de87d3d40ca3fe",
+  "artifact_bytes": 35513387,
+  "zip_members": 55,
+  "all_crc_valid": true,
+  "source_contract_tests": 474,
+  "source_contract_failures": 0,
+  "product_modules": 15,
+  "product_tests": 547,
+  "english": {
+    "status": "FAILED_WORKFLOW_TIMEOUT",
+    "started_at": "2026-12-09T22:53:28Z",
+    "failed_at": "2026-12-09T23:03:28Z",
+    "bound_minutes": 10,
+    "partial_artifacts": [
+      {
+        "path": "player-en/converted-export.json",
+        "bytes": 1480,
+        "mtime": [
+          2026,
+          12,
+          9,
+          22,
+          53,
+          54
+        ]
+      },
+      {
+        "path": "player-en/converted-playback-output.wav",
+        "bytes": 3482960,
+        "mtime": [
+          2026,
+          12,
+          9,
+          22,
+          54,
+          4
+        ]
+      },
+      {
+        "path": "player-en/converted-playback-prepared.wav",
+        "bytes": 5760114,
+        "mtime": [
+          2026,
+          12,
+          9,
+          22,
+          53,
+          54
+        ]
+      },
+      {
+        "path": "player-en/converted-reopened.wav",
+        "bytes": 2880202,
+        "mtime": [
+          2026,
+          12,
+          9,
+          22,
+          53,
+          54
+        ]
+      },
+      {
+        "path": "player-en/nvda.log",
+        "bytes": 3010,
+        "mtime": [
+          2026,
+          12,
+          9,
+          22,
+          54,
+          16
+        ]
+      },
+      {
+        "path": "player-en/player-output.wav",
+        "bytes": 3471440,
+        "mtime": [
+          2026,
+          12,
+          9,
+          22,
+          53,
+          46
+        ]
+      },
+      {
+        "path": "player-en/player-prepared-copy.wav",
+        "bytes": 4608114,
+        "mtime": [
+          2026,
+          12,
+          9,
+          22,
+          53,
+          36
+        ]
+      },
+      {
+        "path": "player-en/player-synthetic-source.wav",
+        "bytes": 2880044,
+        "mtime": [
+          2026,
+          12,
+          9,
+          22,
+          53,
+          32
+        ]
+      },
+      {
+        "path": "player-en/synthetic-reader-output.wav",
+        "bytes": 67107920,
+        "mtime": [
+          2026,
+          12,
+          9,
+          22,
+          56,
+          26
+        ]
+      }
+    ],
+    "missing": [
+      "player-en/result.json",
+      "player-en/nvda-events.ndjson",
+      "player-en/ui-converted-export.json",
+      "player-en/ui-converted-reopened.wav",
+      "player-en/ui-reopened-output.wav",
+      "player-en/ui-reopened-prepared.wav"
+    ],
+    "console": "ABSENT",
+    "observed_boundary": "Base player and combined-route exports/captures retained; native UI export/reopened artifacts absent. No final result or transcript. New final retirement adapter is later in the control flow.",
+    "internal_blocked_call": "NOT_RECORDED"
+  },
+  "ukrainian": {
+    "status": "PASS",
+    "ui_actions": 15,
+    "native_pickers": 3,
+    "nvda_shutdown": {
+      "status": "PASS",
+      "owned_pid": 5324,
+      "forced_termination": false,
+      "window_handle": 197060,
+      "request": "WM_CLOSE to owned PID window",
+      "exit_code": 0
+    },
+    "desktop_retirement": {
+      "hwnd": 262582,
+      "destroyed": true,
+      "progress_closed": true,
+      "progress_timer_stopped": true,
+      "main_loop_running": true,
+      "exit_on_frame_delete": false,
+      "initiation": "production_close_handler"
+    },
+    "cleanup_errors": []
+  },
+  "outcomes": {
+    "source_commit": "8ea0c0519ff4c10974a80ecbfcde66f38f2f5763",
+    "source_identity": "success",
+    "dependency_runtime": "success",
+    "source_contracts": "success",
+    "pinned_ffmpeg_runtime": "success",
+    "actual_player_nvda_en": "failure",
+    "actual_player_nvda_uk": "success",
+    "product_source_regressions": "success",
+    "native_devcon_contracts": "success",
+    "actual_research_providers": "NOT_RUN_SEPARATE_LANE",
+    "actual_research_nvda_both_locales": "NOT_RUN_SEPARATE_LANE",
+    "signed_prerequisites": "success",
+    "owned_audio_cleanup": "success",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "installed_application_nvda": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "physical_hearing": "NOT_RUN",
+    "language_quality": "NOT_RUN"
+  },
+  "source_analysis": {
+    "defect": "Picker worker native-open wait starts before button focus and fresh speech admission; each of those may legitimately consume its own ten-second bound. The driver can expire before Space opens the modal.",
+    "actual_failure_attribution": "Source-proven and regression-reproduced race consistent with the retained boundary; missing EN transcript does not identify the exact internal blocked call.",
+    "before_tests": "res08-picker-arming-before.log: 4 failed, 7 passed",
+    "correction": "Arm only after focus and fresh speech, immediately before native Space; recheck ownership. Keep all existing deadlines and acceptance."
+  },
+  "scope": "Original FAIL is retained. Accepted product reception and physical/manual status remain unchanged."
+}

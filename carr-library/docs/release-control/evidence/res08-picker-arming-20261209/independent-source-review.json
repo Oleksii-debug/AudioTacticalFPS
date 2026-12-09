@@ -1,0 +1,79 @@
+{
+  "schema": "independent-native-picker-arming-source-review/1",
+  "reviewer": "/root/repo_discovery",
+  "reviewed_utc": "2026-12-09T23:19:06.795625+00:00",
+  "commit": "64c0efa87adb9c0ce707703e9e95a1b5caf1469d",
+  "parent": "8ea0c0519ff4c10974a80ecbfcde66f38f2f5763",
+  "tree": "70da24e52ec7c105de25d95ad04660263334d6c4",
+  "verdict": "APPROVE_DIAGNOSTICS_SOURCE_ONLY",
+  "changed_paths": [
+    "carr-library/scripts/qualification/res08/test_native_picker_keyboard.py",
+    "carr-library/scripts/windows_res08_native_picker_export.py"
+  ],
+  "harness_sha256": "97c85538559b960c2fcf8261a03a6d9cda2d7474a1acc7ba76572baf2bd801a7",
+  "reviewed_diff_sha256": "96c71c1e273dd1966d76b75745cea450df10c3ec1ee140c228e6401e89fa9964",
+  "production_src_tree_exact_parent": "c1edf7a446d0801d47104d205a1e9a7a1e67b7e5",
+  "unchanged_functions": {
+    "drive_owned_pickers": "AST_IDENTICAL",
+    "retire_reader_with_dispatch": "AST_IDENTICAL",
+    "close_route_resources": "AST_IDENTICAL"
+  },
+  "unchanged_path_sha256": {
+    ".github/workflows/res08-native-picker-export.yml": "fee7ddecbd5d6af9f119ea279185b8ed06850f6f0689748b5c61b5622a9a7e3c",
+    "carr-library/tests/ui/native_nvda_backup_restore_smoke.py": "81a5a17977bd835b1614e3487a4783fa1586c8cd9e4b2404787ac397a45b2574",
+    "carr-library/tests/ui/test_media_conversion.py": "3d57936474b5a07068c330495adf8489190eb401e069d04dc95609598896e742"
+  },
+  "findings": [
+    "Worker submission occurs only after successful owned focus, fresh actual NVDA speech and pre-input ownership admission. Its unchanged ten-second native-open wait no longer overlaps those earlier admissions.",
+    "The EVT_BUTTON observer is bound before arming and unbound in finally even if submit or the post-arming focus recheck fails. Native Space is not issued after either failure.",
+    "Owned dialog and exact control focus are checked again after arming and immediately before native Space. All other button callers retain prior behavior through the optional callback default.",
+    "The existing one-worker executor lifetime and future.result(timeout=45) remain. A post-arming focus/input failure leaves the bounded native-open worker to finish while preserving the original exception; no completed picker-return receipt is fabricated.",
+    "All native modal PID/owner/title and per-input focus checks, exact typed readback, folder IDOK acceptance, modal failure WM_CLOSE, and original deadlines are unchanged.",
+    "Reader retirement, strict graceful owned exit, desktop-retirement deadlines, route cleanup and primary-error preservation are AST-identical.",
+    "The two already accepted product files were not reworked or reaccepted in this review; the entire production src tree is unchanged from the exact parent."
+  ],
+  "retained_regressions": {
+    "before": {
+      "path": "/workspace/scratch/b385f3b6c0c0/res08-picker-arming-before.xml",
+      "sha256": "a13cd27dad365a3efd26c8e485ef4a7418a72571eec5d564d25eeaa61016e7dc",
+      "tests": 11,
+      "failures": 4,
+      "passed": 7,
+      "errors": 0,
+      "skipped": 0,
+      "failure_names": [
+        "test_picker_open_deadline_starts_after_owned_focus_and_fresh_speech",
+        "test_failed_picker_admission_never_arms_a_worker_or_opens_a_modal[focus-Owned native focus absent]",
+        "test_failed_picker_admission_never_arms_a_worker_or_opens_a_modal[speech-Fresh actual NVDA speech absent]",
+        "test_picker_worker_admission_failure_keeps_the_native_modal_closed"
+      ]
+    },
+    "after": {
+      "path": "/workspace/scratch/b385f3b6c0c0/res08-picker-arming-after.xml",
+      "sha256": "26457d6398447ddc7a877345a3c9adee0f071f0e5a84bfc7dbec8ba41652e39a",
+      "tests_and_subtests": 51,
+      "tests_passed": 43,
+      "subtests_passed": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log_sha256": "07ecd0bb9e1f9c3e24c7df8a3bc69f314105b367146605f4f2a814f095e193e6"
+    }
+  },
+  "original_actual_failure": {
+    "receipt_path": "/workspace/scratch/b385f3b6c0c0/res08-8ea-failure/primary-receipt.json",
+    "receipt_sha256": "4589dcc72dcffa7f4cd801d45a8207f67265ad572834ce8034b8cd91048c20ba",
+    "run": 48424442917,
+    "job": 148734133714,
+    "source": "8ea0c0519ff4c10974a80ecbfcde66f38f2f5763",
+    "english": "FAILED_WORKFLOW_TIMEOUT",
+    "ukrainian": "PASS",
+    "internal_blocked_call": "NOT_RECORDED",
+    "attribution": "The source ordering defect is demonstrated by the retained synthetic regression and is consistent with the missing EN UI artifacts. The original run does not identify its precise internal blocked call; causation is not asserted."
+  },
+  "limitations": [
+    "Diagnostics source approval only; no new native run or success claim.",
+    "Original EN failure retained. Physical/manual/acoustic gates unchanged.",
+    "No repeated broad tests, product changes, publication, model or native execution by this reviewer."
+  ]
+}

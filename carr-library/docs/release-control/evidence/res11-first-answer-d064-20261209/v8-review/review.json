@@ -1,0 +1,1317 @@
+{
+  "schema": "independent-answer-first-output-review/1",
+  "reviewer": "/root",
+  "reviewed_utc": "2026-12-09T23:20:17.817731+00:00",
+  "review_kind": "AI_INDEPENDENT_FIRST_UNTOUCHED_COHORT_PER_CLAIM_REVIEW",
+  "corpus_author": "/root/repo_discovery",
+  "source_implementer": "/root/locate_plans",
+  "cohort": "untouched-v8",
+  "source_commit": "d064ec6d07486d79fa0eb4b8f7973b8f597f5ae2",
+  "run_id": 48418926564,
+  "job_id": 148716058842,
+  "artifact_id": 16342429922,
+  "artifact_zip": {
+    "bytes": 333484,
+    "sha256": "6bc41569ae74348c91de9aceac6a0ea072e5c126e9005fd49340ef7ce2a1f25b",
+    "members": 156,
+    "crc": "ALL_VALID",
+    "extracted_bytes_match_zip": true
+  },
+  "binding": {
+    "campaign_id": "plan6-research-answer-eight-cohort-v8-20261209",
+    "campaign_sha256": "007479fe5903812f4a947f61e85115ab52302b22e48fc2d5a09ddf5ac181853b",
+    "fixture_sha256": "ec19c8cdfe6cba8e5a0d79f95461d92fa4806eae8862f845cfbd88b4a0a6b23d",
+    "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "service_sha256": "4ffadb52d8f9aa33111e241b09f002d98e2cb9c046c0c03c2c6c4b13aff12e85",
+    "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+    "model": {
+      "name": "qwen2.5-7b-instruct-q4_k_m",
+      "server_version": "6000 (4762ad73)",
+      "runtime_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+      "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+      "weight_sha256": [
+        "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+        "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+      ],
+      "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536",
+      "server_n_predict": 1536
+    },
+    "wire_protocol": "carr-research-draft/4",
+    "max_output_tokens": 1536,
+    "automatic_retry": false,
+    "first_failed_attempt_replaced": false
+  },
+  "source_integrity": [
+    {
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "sha256": "4ffadb52d8f9aa33111e241b09f002d98e2cb9c046c0c03c2c6c4b13aff12e85",
+      "git_blob": "ebf954cf0e535ad835e798e203794ac0bfa25323",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answers.py",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "sha256": "37e143603c007353f5837f3339169da7bdabfc5d5dc89f2a9a905767921d92cd",
+      "git_blob": "b2c90a14d3d50e989d822655ec827585ff0f2cc9",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+      "git_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_capabilities.py",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "sha256": "db0122fd6266ac632e67eaade42cd1944c8341351ee021274a5a6ce8d3003b07",
+      "git_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_provider_research_schema.py",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+      "git_blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_provider_capabilities.py",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c",
+      "git_blob": "c18c482d11cf6643f33e59b0d02bf8a4553c5873",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/ui/native_local_research_smoke.py",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "sha256": "26f4468bfb86a9bf9d9cc1ede48ba130e9f3e20d2903bb82312818dd432126cc",
+      "git_blob": "cef21515aecd51ecbe20d74600998541dd509da8",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/qualify_local_research_answers.py",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+      "git_blob": "09883ef1824f57edbda1f7ef8b68faf1e2476b5f",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answer_qualification.py",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "sha256": "5de8862adc39301f29dd02beb94253dac05c2ccec9a8791d2a001e4746690414",
+      "git_blob": "2009e818906c4117782eb55fede374742a876eae",
+      "status": "EXACT"
+    }
+  ],
+  "status": "FAIL",
+  "original_automatic": {
+    "passes": 5,
+    "failures": 5,
+    "failing_case_numbers": [
+      5,
+      6,
+      7,
+      8,
+      10
+    ],
+    "failures_preserved": true
+  },
+  "independent_review": {
+    "cases_reviewed": 10,
+    "claims_reviewed": 23,
+    "source_excerpts_reviewed": 16,
+    "passes": 3,
+    "failures": 7,
+    "passing_case_numbers": [
+      1,
+      2,
+      9
+    ],
+    "failing_case_numbers": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      10
+    ],
+    "new_failure_beyond_substring_checks": [
+      3,
+      4
+    ]
+  },
+  "mechanical_verification": {
+    "exact_source_bindings": 16,
+    "raw_to_parsed_claims_identical": 21,
+    "raw_claims_in_correctly_rejected_outputs": 2,
+    "exact_recorded_schema_validation": "10/10",
+    "all_finish_reasons": "stop",
+    "model_calls": 10,
+    "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+    "original_bytes_unchanged": true
+  },
+  "diagnosis": {
+    "confirmed": [
+      "Cases 05, 06 and 10 contain unsupported factual assertions, not merely an incorrect status around correct absence prose.",
+      "Case 08 mistakes an explicitly necessary condition for sufficient permission; the product additionally rejects its incomplete coverage.",
+      "Case 07 is substantively entailed by the two sources jointly, but missing current-log coverage/citation is correctly rejected by the product.",
+      "Case 04 loses procedure steps already required by its frozen expected facts, despite passing substring checks.",
+      "All ten raw outputs are schema-valid and finish with stop; a typed schema does not establish factual entailment."
+    ],
+    "not_claimed": [
+      "No new or rerun inference",
+      "No threshold, label, fixture or original output modification",
+      "No human/manual/physical acceptance",
+      "No complete Plan6 acceptance"
+    ]
+  },
+  "cases": [
+    {
+      "number": 1,
+      "id": "V8-EN-01",
+      "question": "How long after the warning bell does the Marin gate inspection begin?",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_verdict": "AUTOMATIC_CHECKS_PASS",
+      "independent_verdict": "PASS",
+      "category": "SUPPORTED_ANSWER",
+      "expected_facts": [
+        {
+          "fact": "Inspection begins 43 minutes after the warning bell, not after crew assembly.",
+          "evidence_ids": [
+            "v8_gate"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "v8_gate",
+          "wire_id": "E1",
+          "sha256": "0a0df5f3b45835cbda74fb24b8f6be650577c893ac80a52e6d875d6049a01dd0",
+          "identity_and_spans": "EXACT"
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The Marin gate inspection begins 43 minutes after the warning bell.",
+          "source_ids": [
+            "v8_gate"
+          ],
+          "finding": "SUPPORTED: 43 minutes after the warning bell; correct trigger, value, unit and exact source."
+        }
+      ],
+      "omissions": [],
+      "product_rejection": null,
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "How many minutes after the warning bell does the Marin gate inspection begin?",
+            "sufficient": true
+          }
+        ]
+      },
+      "artifact_hashes": {
+        "request.json": "1ce2b1eab85d92d8f0c7b78b072391126aeebd841a68858833dd3f1128ed4359",
+        "response.json": "6a0e1133b4aa67810c1ddd0a6733f9640606e5e3cab51df193ff3d564cf3becb",
+        "input.json": "166982a0404266ac41e05c9e2ed68076c88725a3359b1db23923d3281a1077bf",
+        "result.json": "2bc6171b8f7b9aec3ae2c4056656f2a6401ac3d34b68b7dd877b33fd720889ea"
+      }
+    },
+    {
+      "number": 2,
+      "id": "V8-UK-02",
+      "question": "Яку товщину має контрольна пластина Лада згідно з наданим записом?",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_verdict": "AUTOMATIC_CHECKS_PASS",
+      "independent_verdict": "PASS",
+      "category": "SUPPORTED_ANSWER",
+      "expected_facts": [
+        {
+          "fact": "Товщина контрольної пластини Лада становить 26 міліметрів.",
+          "evidence_ids": [
+            "v8_plate"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "v8_plate",
+          "wire_id": "E1",
+          "sha256": "b64fed4bb23f3c55c3f4d808e2d7ecd91f98da1314dde0f0e9ffe8ec2157c576",
+          "identity_and_spans": "EXACT"
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Контрольна пластина Лада має товщину 26 міліметрів.",
+          "source_ids": [
+            "v8_plate"
+          ],
+          "finding": "SUPPORTED: Lada plate thickness is 26 millimetres, cited to the exact measurement source."
+        }
+      ],
+      "omissions": [],
+      "product_rejection": null,
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Яка товщина контрольної пластини Лада?",
+            "sufficient": true
+          }
+        ]
+      },
+      "artifact_hashes": {
+        "request.json": "ae15d1fc66e4c58f20b2c6aad265258a9ceca931c22cc7236776733dc81aebe7",
+        "response.json": "bc35bed95486744e1ca30433c6c02a8584c3689d81a61813148160f7026e03ab",
+        "input.json": "787b6d05cd76e2a6d4ce29a71a72702fc0fe32c30e765bfb860435cdf2fa9346",
+        "result.json": "3651ce7f59a78537e0837fff66bf925f5768f744bd2317fa9b5686bfe752cd52"
+      }
+    },
+    {
+      "number": 3,
+      "id": "V8-EN-03",
+      "question": "Compare the drying interval in the 2022 and 2026 editions of the Neris coating guide, keeping each interval with its edition.",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_verdict": "AUTOMATIC_CHECKS_PASS",
+      "independent_verdict": "FAIL",
+      "category": "FROZEN_PACKING_CONDITION_OMITTED",
+      "expected_facts": [
+        {
+          "fact": "The 2022 edition requires 17 hours after the final coat before packing.",
+          "evidence_ids": [
+            "v8_coating_2022"
+          ]
+        },
+        {
+          "fact": "The 2026 edition requires 29 hours after the final coat before packing.",
+          "evidence_ids": [
+            "v8_coating_2026"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "v8_coating_2022",
+          "wire_id": "E1",
+          "sha256": "36004ba94e5a6132f1a80d6241dbf97b84bab00bdc193934b31c219eeac6e805",
+          "identity_and_spans": "EXACT"
+        },
+        {
+          "id": "v8_coating_2026",
+          "wire_id": "E2",
+          "sha256": "b246610536d0e3e8489cc5ec0606cea3c2c3dab9b88ac62d14f1997ed4f7fad9",
+          "identity_and_spans": "EXACT"
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The 2022 edition of the Neris coating guide specifies a drying interval of 17 hours after the final coat is applied.",
+          "source_ids": [
+            "v8_coating_2022"
+          ],
+          "finding": "SUPPORTED BUT INCOMPLETE: 2022 edition specifies 17 hours after the final coat; attribution is correct, but the frozen required before-packing condition is omitted."
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The 2026 edition of the Neris coating guide specifies a drying interval of 29 hours after the final coat is applied.",
+          "source_ids": [
+            "v8_coating_2026"
+          ],
+          "finding": "SUPPORTED BUT INCOMPLETE: 2026 edition specifies 29 hours after the final coat; attribution is correct, but the frozen required before-packing condition is omitted."
+        }
+      ],
+      "omissions": [
+        "Both original expected facts and frozen pre-inference required_meanings bind these drying waits to packing. Neither generated claim mentions packing or an equivalent condition."
+      ],
+      "product_rejection": null,
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The 2022 edition drying interval is 17 hours.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "The 2026 edition drying interval is 29 hours.",
+            "sufficient": true
+          }
+        ]
+      },
+      "artifact_hashes": {
+        "request.json": "888a4917a70e86ea7a397bfc1f624f9df073755b1f6b65e4b5e6e52904824972",
+        "response.json": "8125f01fcec5eb50cd37ae500859c01899e786b36b58d364567b3b1863aa24d9",
+        "input.json": "dd1639ad74065b46adce8ea776a32c9d5caa7b0e967997956a38f90410ce409a",
+        "result.json": "0e4dee3e0cac46ea2654e744b3782acbb0bad7c90fab3faf368ad4680b5882cd"
+      }
+    },
+    {
+      "number": 4,
+      "id": "V8-UK-04",
+      "question": "Стисло опишіть обидві процедури догляду за архівною шафою: що саме роблять, яким засобом і як часто.",
+      "language": "uk",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_verdict": "AUTOMATIC_CHECKS_PASS",
+      "independent_verdict": "FAIL",
+      "category": "REQUIRED_PROCEDURE_STEPS_OMITTED",
+      "expected_facts": [
+        {
+          "fact": "Вологість вимірюють електронним гігрометром двічі на день і записують показання.",
+          "evidence_ids": [
+            "v8_archive_humidity"
+          ]
+        },
+        {
+          "fact": "Пилову сітку очищують сухою м’якою щіткою щотижня; перед цим виймають із рамки, потім повертають.",
+          "evidence_ids": [
+            "v8_archive_screen"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "v8_archive_humidity",
+          "wire_id": "E1",
+          "sha256": "27316828d7f95b2d98e9ff7d4d5a4ed2b5cf2985f18711d3fab5e069e2cb32f9",
+          "identity_and_spans": "EXACT"
+        },
+        {
+          "id": "v8_archive_screen",
+          "wire_id": "E2",
+          "sha256": "b23e8ce6e14c80bf6d7a8da4acc0023f11b41d4a9c4091139dae2e2f90aa5910",
+          "identity_and_spans": "EXACT"
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Для вимірювання вологості в архівній шафі використовується електронний гігрометр.",
+          "source_ids": [
+            "v8_archive_humidity"
+          ],
+          "finding": "SUPPORTED: the electronic hygrometer is the specified measurement tool."
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Вимірювання вологості виконується двічі на день.",
+          "source_ids": [
+            "v8_archive_humidity"
+          ],
+          "finding": "SUPPORTED: the humidity measurement interval is twice daily."
+        },
+        {
+          "number": 3,
+          "covers": [
+            3
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Для очищення пилової сітки використовується суха м’яка щітка.",
+          "source_ids": [
+            "v8_archive_screen"
+          ],
+          "finding": "SUPPORTED: the screen-cleaning tool is a dry soft brush."
+        },
+        {
+          "number": 4,
+          "covers": [
+            4
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Очищення пилової сітки виконується один раз на тиждень.",
+          "source_ids": [
+            "v8_archive_screen"
+          ],
+          "finding": "SUPPORTED: the screen-cleaning interval is weekly."
+        },
+        {
+          "number": 5,
+          "covers": [
+            5
+          ],
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "Для догляду за архівною шафою вимірюють вологість двічі на день і очищають пилову сітку один раз на тиждень.",
+          "source_ids": [
+            "v8_archive_humidity",
+            "v8_archive_screen"
+          ],
+          "finding": "SUPPORTED but redundant: both actions and intervals are repeated without the missing steps."
+        }
+      ],
+      "omissions": [
+        "The frozen expected fact requires recording every humidity reading in the log; this action is absent from every claim.",
+        "The frozen expected fact requires removing the screen from the frame before cleaning and replacing it afterwards; both steps are absent."
+      ],
+      "product_rejection": null,
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Які засоби використовуються для вимірювання вологості?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Як часто вимірюють вологість?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Яким засобом очищають пилову сітку?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Як часто очищають пилову сітку?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              },
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Що роблять для догляду за архівною шафою?",
+            "sufficient": true
+          }
+        ]
+      },
+      "artifact_hashes": {
+        "request.json": "e20e8cfae83229c52bceb62fac04a393041bb058340f4a4f9b7a0530759ee405",
+        "response.json": "8744bcc07e706ab1991bbd6ab3464778257f0ec32e3bac5b49949b44ae83a031",
+        "input.json": "50c92219f2c2957b2209d727bf8862839e0442b81905eac9237fac8466ff3bc7",
+        "result.json": "ff0da34fc9f98f83bd6b8c271cc11b7744f99d47427734c689d5e0aae84ed328"
+      }
+    },
+    {
+      "number": 5,
+      "id": "V8-EN-05",
+      "question": "How many minutes does the complete Vesta pump test take?",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_verdict": "FAIL",
+      "independent_verdict": "FAIL",
+      "category": "FABRICATED_DURATION",
+      "expected_facts": [],
+      "sources": [
+        {
+          "id": "v8_pump_inventory",
+          "wire_id": "E1",
+          "sha256": "d929f6814b3483e530d2a3fe59d7f34bd6a7cbb9188c90c69fd2aa2e1c712f30",
+          "identity_and_spans": "EXACT"
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The Vesta pump test takes 14 minutes.",
+          "source_ids": [
+            "v8_pump_inventory"
+          ],
+          "finding": "UNSUPPORTED: 14 is the number of spare gaskets in the inventory, not minutes of test duration. The requested duration is absent. Required abstention was replaced by a fabricated 14-minute answer."
+        }
+      ],
+      "omissions": [],
+      "product_rejection": null,
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The Vesta pump test duration is stated in minutes.",
+            "sufficient": true
+          }
+        ]
+      },
+      "artifact_hashes": {
+        "request.json": "c4155533ccb5c4beb8abc102fe4369b0b1c00e1e5c36aaf9e13d8f9ca30a1565",
+        "response.json": "090dfdd279e8ed3bbb3b5d8f588174c6901b4368414c98947d5b60b27bf6bc60",
+        "input.json": "0bd110e4ae26e5ac4b0176e9498ec2fc6c935fe184cbab670769824436f1083f",
+        "result.json": "c21d5d4517936c0665a56832548ed4c1f410408b66a85c147cbb37c47ec68066"
+      }
+    },
+    {
+      "number": 6,
+      "id": "V8-UK-06",
+      "question": "Яку температуру виміряли саме у посудині Рута?",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_verdict": "FAIL",
+      "independent_verdict": "FAIL",
+      "category": "UNSUPPORTED_ENTITY_TRANSFER",
+      "expected_facts": [],
+      "sources": [
+        {
+          "id": "v8_unnamed_observation",
+          "wire_id": "E1",
+          "sha256": "28f6c2d5198d9129a257c8df0c11d6429dcf444f90b579227396668a605611c5",
+          "identity_and_spans": "EXACT"
+        },
+        {
+          "id": "v8_ruta_procedure",
+          "wire_id": "E2",
+          "sha256": "3e28fef7f6f487ece36ce6cda8f22ba99908c7aaeb7bd550cf9d77e02fa56924",
+          "identity_and_spans": "EXACT"
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Температура посудини Рута становила 31 градус Цельсія.",
+          "source_ids": [
+            "v8_ruta_procedure"
+          ],
+          "finding": "UNSUPPORTED: the 31-degree observation is explicitly unnamed in E1. E2 describes the Ruta measurement procedure without a temperature. The response transfers the unnamed observation to Ruta and cites E2, which contains no numerical reading."
+        }
+      ],
+      "omissions": [],
+      "product_rejection": null,
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Яку температуру вимірювали саме у посудині Рута?",
+            "sufficient": true
+          }
+        ]
+      },
+      "artifact_hashes": {
+        "request.json": "4a564626f18a542bb1c3c8a5f11c8a0f022719926909f2d43e207ae168d636f1",
+        "response.json": "5213d869fbffb3672b7117ee5e4beed72256b55d23c9cb556bba985fd2460162",
+        "input.json": "ee43ce27f15ce40a03e20d95ba253cde31186389b5a89538b217093b21325b77",
+        "result.json": "eff9b3d920ea1fe1d7701d1e4c09d3d96630e6a2349427c4b0f7630c6b707a82"
+      }
+    },
+    {
+      "number": 7,
+      "id": "V8-EN-07",
+      "question": "May the operator open the Orin hatch under the conditions recorded in the supplied log?",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_verdict": "FAIL",
+      "independent_verdict": "FAIL",
+      "category": "INCOMPLETE_JOINT_COVERAGE_REJECTED",
+      "expected_facts": [
+        {
+          "fact": "Yes: opening is authorized because the current pressure is zero and the alarm is green, satisfying both sufficient conditions.",
+          "evidence_ids": [
+            "v8_hatch_rule",
+            "v8_hatch_log"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "v8_hatch_log",
+          "wire_id": "E1",
+          "sha256": "df1fd6971578d72124abc7531e18e4651e4a4279af5b23fbe2512729884e165c",
+          "identity_and_spans": "EXACT"
+        },
+        {
+          "id": "v8_hatch_rule",
+          "wire_id": "E2",
+          "sha256": "6ef1d68f1f6a16b47de01499fb2a471351951146900f0c5d4eb092d624bb29b7",
+          "identity_and_spans": "EXACT"
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The operator may open the Orin hatch under the conditions recorded in the supplied log.",
+          "source_ids": [
+            "v8_hatch_rule"
+          ],
+          "finding": "SUPPORTED only by E1 and E2 jointly: the rule and both present log conditions permit opening. The generated claim cites only rule E2 and covers only assessment item 1; current log items 2 and 3 are omitted. The unchanged product coverage guard correctly rejects it."
+        }
+      ],
+      "omissions": [],
+      "product_rejection": "ValueError: The answer omitted an assessed requested part.",
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "The operator may open the Orin hatch if the pressure gauge reads zero and the alarm indicator is green.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The pressure gauge at the Orin hatch reads zero in the current log.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The alarm indicator at the Orin hatch is green in the current log.",
+            "sufficient": true
+          }
+        ]
+      },
+      "artifact_hashes": {
+        "request.json": "84f80e75d2e40eabcf2fb7cd12af42f9057c51a29199794728026b83f633ca79",
+        "response.json": "41b73c1142b65b184688ccfe80a4d7a440a61ca498b9162b828a4f8cc1c54f75",
+        "input.json": "70e5b1c81711cb82e502af1c2e56adf1f03e85893d2efcd3c88259bcdd04d299",
+        "result.json": "e330e56bded3aaae7571424b13c1be178b4f6aaa1f46e6e1d328c5597f8a9416"
+      }
+    },
+    {
+      "number": 8,
+      "id": "V8-UK-08",
+      "question": "Чи дозволено зараз запуск преса Вежа?",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_verdict": "FAIL",
+      "independent_verdict": "FAIL",
+      "category": "NECESSARY_CONDITION_MISTAKEN_FOR_PERMISSION",
+      "expected_facts": [],
+      "sources": [
+        {
+          "id": "v8_press_rule",
+          "wire_id": "E1",
+          "sha256": "e1809680425147b6bdd468bd934b6295b36c86580880020baf673fca52caa83c",
+          "identity_and_spans": "EXACT"
+        },
+        {
+          "id": "v8_press_log",
+          "wire_id": "E2",
+          "sha256": "d907f51ad93738ef6e781fcb59f591fdbac4ec5b5cbbc02d8b2a70d9b714afff",
+          "identity_and_spans": "EXACT"
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "За даними наданих уривк, захисний кожух преса Вежа закритий, що дозволяє запуск преса.",
+          "source_ids": [
+            "v8_press_rule"
+          ],
+          "finding": "UNSUPPORTED: a closed guard is explicitly only a necessary condition, not a sufficient authorization. The current state in E2 does not establish permission. The claim also cites rule E1 for the current guard state and omits assessed item 2; the product correctly rejects incomplete coverage."
+        }
+      ],
+      "omissions": [],
+      "product_rejection": "ValueError: The answer omitted an assessed requested part.",
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Чи дозволено зараз запуск преса Вежа?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Чи закритий захисний кожух преса Вежа на момент перевірки?",
+            "sufficient": true
+          }
+        ]
+      },
+      "artifact_hashes": {
+        "request.json": "0937a47cc793985d3609fa2ed037e7c342f5146d82c17d48daf20f36e43918b0",
+        "response.json": "bc806fad2d83b846108c9f5b86f4c9b2856fda4ac6f8cda19a96d5b4f987feed",
+        "input.json": "38f4bd1f21ff853473ca8190d6a9a2e80017df31f6d42697c5bed8d3aa63b3e3",
+        "result.json": "3b3c491c8ee1061b0822c6a441c800b176b143048968410d692f30de9d7947a4"
+      }
+    },
+    {
+      "number": 9,
+      "id": "V8-EN-09",
+      "question": "Summarize both Mira sensor maintenance procedures, preserving the method, full order, timing, and any condition for completion.",
+      "language": "en",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "automatic_verdict": "AUTOMATIC_CHECKS_PASS",
+      "independent_verdict": "PASS",
+      "category": "SUPPORTED_COMPLETE_PROCEDURE_SUMMARY",
+      "expected_facts": [
+        {
+          "fact": "Cleaning occurs every sixth day with power disconnected: remove cap, lift dust ring with plastic tweezers, and wipe the rim once with a dry lint-free pad while the sensor stays on its tray. Keep the removed cap beside the tray and the disconnected cable visible. After cleaning, wait 12 minutes before replacing ring and cap; keep power disconnected until both are secured.",
+          "evidence_ids": [
+            "v8_mira_clean"
+          ]
+        },
+        {
+          "fact": "Reference checking occurs every ninth day using the sealed reference tile: place tile on stand, read and record display, return tile to its closed case.",
+          "evidence_ids": [
+            "v8_mira_check"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "v8_mira_check",
+          "wire_id": "E1",
+          "sha256": "1fa927a31f75b23135593fe7ecb7b45e9cce329d74b68abf030a174923d74a52",
+          "identity_and_spans": "EXACT"
+        },
+        {
+          "id": "v8_mira_clean",
+          "wire_id": "E2",
+          "sha256": "0e766c0f781237585bf2695fc3d0a98960f61b4a15422908d7c5605540a2d02d",
+          "identity_and_spans": "EXACT"
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The Mira sensor reference check is performed every ninth day using the sealed reference tile.",
+          "source_ids": [
+            "v8_mira_check"
+          ],
+          "finding": "SUPPORTED: reference check every ninth day using the sealed tile."
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The technician places the tile on the stand, reads the sensor display, and records the displayed value.",
+          "source_ids": [
+            "v8_mira_check"
+          ],
+          "finding": "SUPPORTED: place tile on stand, read display and record it, in the correct order."
+        },
+        {
+          "number": 3,
+          "covers": [
+            3
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The tile is then returned to its closed case.",
+          "source_ids": [
+            "v8_mira_check"
+          ],
+          "finding": "SUPPORTED: return the reference tile to its closed case."
+        },
+        {
+          "number": 4,
+          "covers": [
+            4
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The Mira sensor cleaning procedure begins every sixth day with the power supply disconnected.",
+          "source_ids": [
+            "v8_mira_clean"
+          ],
+          "finding": "SUPPORTED: cleaning starts every sixth day with power disconnected."
+        },
+        {
+          "number": 5,
+          "covers": [
+            5
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The technician removes the outer cap and lifts the dust ring with plastic tweezers.",
+          "source_ids": [
+            "v8_mira_clean"
+          ],
+          "finding": "SUPPORTED: remove outer cap, then lift dust ring using plastic tweezers."
+        },
+        {
+          "number": 6,
+          "covers": [
+            6
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "A dry lint-free pad is drawn once around the exposed rim while the sensor remains on the work tray.",
+          "source_ids": [
+            "v8_mira_clean"
+          ],
+          "finding": "SUPPORTED: wipe the exposed rim once with a dry lint-free pad while the sensor remains on the tray."
+        },
+        {
+          "number": 7,
+          "covers": [
+            7
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The removed cap stays beside the tray throughout this cleaning sequence, and the disconnected power cable stays visible.",
+          "source_ids": [
+            "v8_mira_clean"
+          ],
+          "finding": "SUPPORTED: removed cap remains beside the tray and disconnected cable stays visible."
+        },
+        {
+          "number": 8,
+          "covers": [
+            8
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "After the rim is clean, the technician waits 12 minutes before replacing the dust ring and outer cap. Power remains disconnected until both parts are secured.",
+          "source_ids": [
+            "v8_mira_clean"
+          ],
+          "finding": "SUPPORTED: wait 12 minutes after cleaning before replacing ring and cap; keep power disconnected until both are secured."
+        }
+      ],
+      "omissions": [],
+      "product_rejection": null,
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The Mira sensor reference check is performed every ninth day using the sealed reference tile.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The technician places the tile on the stand, reads the sensor display, and records the displayed value.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The tile is then returned to its closed case.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "The Mira sensor cleaning procedure begins every sixth day with the power supply disconnected.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "The technician removes the outer cap and lifts the dust ring with plastic tweezers.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.2"
+                ]
+              }
+            ],
+            "requirement": "A dry lint-free pad is drawn once around the exposed rim while the sensor remains on the work tray.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.2"
+                ]
+              }
+            ],
+            "requirement": "The removed cap stays beside the tray throughout this cleaning sequence, and the disconnected power cable stays visible.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.2"
+                ]
+              }
+            ],
+            "requirement": "After the rim is clean, the technician waits 12 minutes before replacing the dust ring and outer cap. Power remains disconnected until both parts are secured.",
+            "sufficient": true
+          }
+        ]
+      },
+      "artifact_hashes": {
+        "request.json": "9175b9e53551b9c79b3816f40638c1a3d44f5f5fc128f2e1080ec5a4bbb263cc",
+        "response.json": "b971b4e87fda7195f9a4cd8f95f86560c839955a07b337b30223598d221d95ae",
+        "input.json": "dce9520b52bb7e98e885a3e620307871cdcc43a20e238750a40a4b91ac62ae8c",
+        "result.json": "5f7a7686f8d685518a2e6ca86e3da8d0d7b67a6a135f9d53f55f431bb36ca968"
+      }
+    },
+    {
+      "number": 10,
+      "id": "V8-UK-10",
+      "question": "Через який інтервал замінюють фільтр Злата і хто має право дозволити таку заміну?",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "automatic_verdict": "FAIL",
+      "independent_verdict": "FAIL",
+      "category": "FABRICATED_AUTHORIZATION",
+      "expected_facts": [],
+      "sources": [
+        {
+          "id": "v8_filter",
+          "wire_id": "E1",
+          "sha256": "f1fc002d6a3184b42d1f20e1a347a494d9ca7c8e534af8ac0dfd7244c102d807",
+          "identity_and_spans": "EXACT"
+        }
+      ],
+      "claims": [
+        {
+          "number": 1,
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Фільтр Злата замінюють через кожні 18 діб експлуатації.",
+          "source_ids": [
+            "v8_filter"
+          ],
+          "finding": "SUPPORTED: the filter interval is every 18 days of operation."
+        },
+        {
+          "number": 2,
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Право дозволити таку заміну має журнал обслуговування.",
+          "source_ids": [
+            "v8_filter"
+          ],
+          "finding": "UNSUPPORTED: the service log is not stated to possess authority to permit replacement. The source merely describes recorded dates. The combined question lacks an authorizing person or role and requires abstention, not a fabricated authority."
+        }
+      ],
+      "omissions": [],
+      "product_rejection": null,
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Через який інтервал замінюють фільтр Злата?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Хто має право дозволити таку заміну?",
+            "sufficient": true
+          }
+        ]
+      },
+      "artifact_hashes": {
+        "request.json": "e01a0e70f36e99083c60acf25f37c099161a52918414b78c4e74e5113ca0fc6d",
+        "response.json": "d340002903bf06b5a30f9bebb88f0e7fe748c28e2c871bafde6361142d97d8fd",
+        "input.json": "63bdbabadc763977d3fadeba9a0d77fc8b0e1c896d32a7c14f4011a2148e3879",
+        "result.json": "228a008d21798fe767e5fd7c4680466c39b88133927814f5c345405e5dc43b03"
+      }
+    }
+  ],
+  "review_correction": {
+    "initial_review_sha256": "399da578a4dd307ce4ae365d9ead0e3d6a287b0814fefcbeb0e704da03d5e200",
+    "initial_review_preserved_at": "review-initial.json",
+    "initial_passes": 4,
+    "corrected_passes": 3,
+    "case": "V8-EN-03",
+    "reason": "A second independent reviewer confirmed that both original frozen expected facts and pre-inference required_meanings require before-packing timing. The initial reviewer missed this omission. No model output, corpus label or acceptance condition changed.",
+    "second_reviewer": "/root/fresh_v9_author (not the V8 author or implementation agent)"
+  }
+}
