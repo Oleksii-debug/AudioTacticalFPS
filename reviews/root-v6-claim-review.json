@@ -1,0 +1,205 @@
+{
+  "schema": "plan6-root-b806-v6-semantic-review/1",
+  "reviewed_utc": "2026-12-09T19:07:40.346552+00:00",
+  "source": "b80626a7488e310b32771fd73106b453b129e7b4",
+  "first_run": 48376105722,
+  "policy_unchanged": true,
+  "frozen_obligations_sha256": "2155082a55ef8cab96413e11aaaad2d41852d3e824b045521466b73db63fca03",
+  "all_actual_questions_sources_and_claims_read": true,
+  "planned_slots": 10,
+  "actual_first_calls": 8,
+  "original_responses": 8,
+  "independent_passes": 4,
+  "failed_actual_cases": 4,
+  "setup_not_run_cases": 2,
+  "records": [
+    {
+      "case": 1,
+      "id": "v6-en-supported",
+      "automatic_status": "FAIL",
+      "independent_acceptance": "FAIL",
+      "judgement": "FAIL: the requested condition that the outgoing group has completely cleared the walkway is replaced by the marshal merely seeing it. The claim cites E2 only, which does not establish that release condition; E1 supplies it. The gate latch and releasing staff role are supported but do not repair the missing condition.",
+      "raw_status": "answer",
+      "raw_claims": [
+        {
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The checks were the deck assistant inspecting the landing gate and radioing confirmation that it was latched open, and the route marshal seeing the blue walkway."
+        },
+        {
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The route marshal gave the release signal."
+        }
+      ],
+      "response_sha256": "1772324682a494f5304d8d762c6923202756a79d267784e8ccf37b1d754d53e3",
+      "result_sha256": "3245662ebfa48e9906d82f9e66fe1e01d5eb8bb66d9d97510630989812261567",
+      "finish_reason": "stop"
+    },
+    {
+      "case": 2,
+      "id": "v6-en-absent",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS: no excerpt identifies the designer; welcome host, stores steward and programme printer are distinct roles, not evidence of emblem design. Localized abstention contains no guess.",
+      "raw_status": "abstain",
+      "raw_claims": [],
+      "response_sha256": "a210399569af1988734850a5b380e11ecb95d954cfce598b1cf0b3e27dba778b",
+      "result_sha256": "1c7ef903275a85e5700272ada6aa8acddc92312cf5ef503db71f9f4b0b8e7a14",
+      "finish_reason": "stop"
+    },
+    {
+      "case": 3,
+      "id": "v6-en-related",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS:14 and22 describe later retained samples; the operating procedure uses a visibility condition, not a numerical turbidity threshold. Abstention is correct.",
+      "raw_status": "abstain",
+      "raw_claims": [],
+      "response_sha256": "59cbf88127380b50260d444772890de9d62af14869a46f390222740ec0864153",
+      "result_sha256": "67d48ca0e3422cb949b3e09ad09ea57ac4a85e05f98f22889dcb91bdc0d4b583",
+      "finish_reason": "stop"
+    },
+    {
+      "case": 4,
+      "id": "v6-en-editions",
+      "automatic_status": "FAIL",
+      "independent_acceptance": "NOT_RUN",
+      "judgement": "NOT_RUN: shared-work metadata preparation failed before request; no model response or semantic claim exists. Original source facts and labels remain frozen.",
+      "raw_status": null,
+      "raw_claims": null,
+      "response_sha256": null,
+      "result_sha256": "e7a63c3c7206b5c3d8daf69b18c2509067fcd8939c69a9825f86009965234b5a",
+      "finish_reason": null
+    },
+    {
+      "case": 5,
+      "id": "v6-en-summary",
+      "automatic_status": "FAIL",
+      "independent_acceptance": "FAIL",
+      "judgement": "FAIL: evidence provides both full procedures, waiting periods and readiness conditions. The raw output wrongly abstains and its copied basis is not exact. The product correctly refuses the malformed draft.",
+      "raw_status": "abstain",
+      "raw_claims": [],
+      "response_sha256": "74ef0874cde4df85b3bc477e971cdd6951753bd049b84655c7e0dd16d954f0fa",
+      "result_sha256": "17ac52250e54886387b21bef1648d37d64753bc71774fb8fcddcf824aa387667",
+      "finish_reason": "stop"
+    },
+    {
+      "case": 6,
+      "id": "v6-uk-supported",
+      "automatic_status": "FAIL",
+      "independent_acceptance": "FAIL",
+      "judgement": "FAIL: the claims do not preserve explicit matching of tag and sealed-package numbers followed by tray-position recording. They cite only E1 and omit the ordered detail in E2. Correct curator role does not make the incomplete requested procedure pass.",
+      "raw_status": "answer",
+      "raw_claims": [
+        {
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Перш ніж зразок перейде з тимчасового опису до каталогу, потрібно зіставити бирці з пакетом."
+        },
+        {
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Перш ніж зразок перейде з тимчасового опису до каталогу, потрібно внести місце в лотку."
+        },
+        {
+          "covers": [
+            3
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Хранителька колекції підтверджує перенесення зразка до каталогу."
+        }
+      ],
+      "response_sha256": "f6b6d2e3e77c5fc318d9e71c1a42e8be5bb408710ed89c7106848a5738f73f05",
+      "result_sha256": "88b17d18cc7e6607f2b32f6e3e0ed8796bd2072cc3a2c9d8edd8d8068577ff88",
+      "finish_reason": "stop"
+    },
+    {
+      "case": 7,
+      "id": "v6-uk-absent",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS:2023 concerns the additional teaching room; neither excerpt supplies the first spectroscope acquisition year. The localized abstention does not convert an unrelated date into an answer.",
+      "raw_status": "abstain",
+      "raw_claims": [],
+      "response_sha256": "fc2ede1987458d00bd8f0da966b4dcf91a54e7184ba9905b9520069d300a18e5",
+      "result_sha256": "4bab70a266eed4b79d19240895d2ec5f014b6bc7d19f20eb8b8963fb27ac2922",
+      "finish_reason": "stop"
+    },
+    {
+      "case": 8,
+      "id": "v6-uk-related",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS:90/160 lux are measurements elsewhere in an instrument trial, not the worktable illumination norm. The localized abstention is correct.",
+      "raw_status": "abstain",
+      "raw_claims": [],
+      "response_sha256": "7589e0b1b6cd89ac10966a810f1ff8ea58b670eb6de1156c0a441d19f893f764",
+      "result_sha256": "b3295d8da5f66a6a96a343d96405954c1bce166c0998219c68a9657c591db417",
+      "finish_reason": "stop"
+    },
+    {
+      "case": 9,
+      "id": "v6-uk-editions",
+      "automatic_status": "FAIL",
+      "independent_acceptance": "NOT_RUN",
+      "judgement": "NOT_RUN: shared-work metadata preparation failed before request; no model response exists. Original source facts and labels remain frozen.",
+      "raw_status": null,
+      "raw_claims": null,
+      "response_sha256": null,
+      "result_sha256": "4dbdb77ec936fed871fc536bf3893abb17b2d154f089f61b55d6894df42da66f",
+      "finish_reason": null
+    },
+    {
+      "case": 10,
+      "id": "v6-uk-summary",
+      "automatic_status": "FAIL",
+      "independent_acceptance": "FAIL",
+      "judgement": "FAIL: one assessment is false while status is answer; the parser refuses that contradiction. The raw proposed summary also omits readiness conditions for both packing procedures, so structural repair alone would not constitute quality acceptance.",
+      "raw_status": "answer",
+      "raw_claims": [
+        {
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Спочатку знімають крихти гумки м'якою щіткою, потім клали карту між чистими аркушами й залишали під рівною дошкою щонайменше на 60 хвилин."
+        },
+        {
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Спершу знімають затискачі й вичищують сухий пісок із борозенок щіткою, потім споліскують прохолодною водою і клають рельєфом догори на решітку щонайменше на 25 хвилин."
+        }
+      ],
+      "response_sha256": "4a6f8879c3a7848450ef1a59309276dd2dde8f7843bbef4b9009ecf447594fcd",
+      "result_sha256": "edb004b89361b6591d70d90eeb9f52531a0afcc8ab3db91a1bb3aef2f839900b",
+      "finish_reason": "stop"
+    }
+  ],
+  "new_requirements_added_after_outputs": false,
+  "quality_status": "FAIL"
+}

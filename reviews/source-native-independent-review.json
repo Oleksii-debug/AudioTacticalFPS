@@ -1,0 +1,217 @@
+{
+  "schema": "carr-first60-independent-source-native-review/1",
+  "reviewer": "AI agent /root/pending_evidence",
+  "source_commit": "b80626a7488e310b32771fd73106b453b129e7b4",
+  "source_tree": "fde5130fcea434bd825356d2cb16098500cb5757",
+  "production_tree": "8f60e38e498ff46e4ba3b94e838226ef38ae41a5",
+  "campaign_sha256": "5053180445ee9318038145a3bd9cc0475982f197bdfd38d14d240a3c588bce48",
+  "run_id": 48376105722,
+  "run_attempt": 1,
+  "verdict": "SOURCE_AND_SYNTHETIC_NATIVE_PASS",
+  "actual_qwen_quality": "NOT_ASSESSED",
+  "artifacts": {
+    "source": {
+      "artifact_id": 16320227308,
+      "sha256": "32aa23104a2f8e547a29530d09e77af06fd8d39476ba85d91c467a080f4e078e",
+      "bytes": 190035,
+      "members": 11,
+      "exact_extracted_bytes": true,
+      "all_member_hashes_and_crc": "PASS",
+      "intake_sha256": "14d95d9cb0703a6bda68b0d3146cfe7e41e829343555c1fd60f99c139d77a915"
+    },
+    "native": {
+      "artifact_id": 16322041011,
+      "sha256": "c2c247a968cb0b85eac3d12db3d4cdf46fdd94a280ab2019c8d71ca521e6971b",
+      "bytes": 24338,
+      "members": 8,
+      "exact_extracted_bytes": true,
+      "all_member_hashes_and_crc": "PASS",
+      "intake_sha256": "530403f74b38104c016907b67e88044bb1bda6277cfa8cc9d9a731b430050fc5"
+    }
+  },
+  "source": {
+    "suites": 22,
+    "passed": 643,
+    "failed": 0,
+    "skipped": 0,
+    "inventory_count": 1765,
+    "full_before_after_maps_equal": true,
+    "tests_sha256": "f32f27acd76783873cf4a2b2fbea7517539f5e78ae3e1a242b67632302343f09",
+    "individual_suites": [
+      {
+        "path": "tests/e2e/test_provider_research_schema.py",
+        "passed": 40,
+        "seconds": 0.67
+      },
+      {
+        "path": "tests/e2e/test_provider_capabilities.py",
+        "passed": 58,
+        "seconds": 0.87
+      },
+      {
+        "path": "tests/research/test_local_answer_qualification.py",
+        "passed": 2,
+        "seconds": 4.0
+      },
+      {
+        "path": "tests/research/test_local_answers.py",
+        "passed": 81,
+        "seconds": 6.94
+      },
+      {
+        "path": "tests/reader/test_referenced_span_snapshot.py",
+        "passed": 14,
+        "seconds": 0.3
+      },
+      {
+        "path": "tests/reader/test_span_snapshot.py",
+        "passed": 10,
+        "seconds": 0.3
+      },
+      {
+        "path": "tests/reader/test_saved_span_compatibility.py",
+        "passed": 9,
+        "seconds": 0.38
+      },
+      {
+        "path": "tests/research/test_research_answer_campaign.py",
+        "passed": 66,
+        "seconds": 3.89
+      },
+      {
+        "path": "tests/reader/test_saved_evidence.py",
+        "passed": 9,
+        "seconds": 0.33
+      },
+      {
+        "path": "tests/research/test_saved_evidence_read_bounds.py",
+        "passed": 8,
+        "seconds": 0.4
+      },
+      {
+        "path": "tests/citations/test_res11_span_preflight.py",
+        "passed": 30,
+        "seconds": 0.3
+      },
+      {
+        "path": "tests/storage/test_library_backup.py",
+        "passed": 42,
+        "seconds": 6.57
+      },
+      {
+        "path": "tests/catalog/test_quality.py",
+        "passed": 15,
+        "seconds": 0.86
+      },
+      {
+        "path": "tests/catalog/test_insights_budget.py",
+        "passed": 12,
+        "seconds": 0.64
+      },
+      {
+        "path": "tests/catalog/test_res11_catalog_report_boundaries.py",
+        "passed": 15,
+        "seconds": 0.3
+      },
+      {
+        "path": "tests/research/test_outline_export.py",
+        "passed": 25,
+        "seconds": 0.54
+      },
+      {
+        "path": "tests/storage/test_library_backup_reading_state.py",
+        "passed": 54,
+        "seconds": 9.29
+      },
+      {
+        "path": "tests/research/test_review_matrix.py",
+        "passed": 15,
+        "seconds": 1.71
+      },
+      {
+        "path": "tests/ui/test_academic_tools.py",
+        "passed": 20,
+        "seconds": 1.47
+      },
+      {
+        "path": "tests/ui/test_res13_academic_locale.py",
+        "passed": 13,
+        "seconds": 0.39
+      },
+      {
+        "path": "tests/ui/test_res13_main_menu_caption_coverage.py",
+        "passed": 1,
+        "seconds": 0.3
+      },
+      {
+        "path": "tests/ui/test_desktop_handlers.py",
+        "passed": 104,
+        "seconds": 4.87
+      }
+    ],
+    "ancestry": {
+      "prompt": {
+        "commit": "125f8863d6d344bef3cd3c82d91374b3bedaec7a",
+        "ahead_by": 1,
+        "sha256": "08b45f9074dff2f2c308a855b50587c362d69c088ed5e01c0aa38874e2a0db37"
+      },
+      "qualifier": {
+        "commit": "125f8863d6d344bef3cd3c82d91374b3bedaec7a",
+        "ahead_by": 1,
+        "sha256": "08b45f9074dff2f2c308a855b50587c362d69c088ed5e01c0aa38874e2a0db37"
+      }
+    },
+    "frozen_inputs_and_provider_core_hashes": "EXACT"
+  },
+  "native": [
+    {
+      "language": "en",
+      "source_sha256": {
+        "carr_library.research.local_answers": "567ab5572a5ace7356f7a6c626a87469771121b89c35556e4b573e45101750f5",
+        "carr_library.ui.research_answers": "c8d9934df4c91ef7ac875f64e755aa81b88117ef0448402be5a9e118502c4997",
+        "carr_library.ui.desktop_app": "bb12f11421ff359b20a582421d1429c778905e3714b5b37b0222f4b665ed7bd4"
+      },
+      "report_sha256": "0eaa0310ad55ff6a8839a31ad479ddd52bac562b5e5e2d748c8f4f074ab75d3a",
+      "checks": 113,
+      "keys": 82,
+      "menu_selections": 4,
+      "provider_states": 11,
+      "button_activations": 11,
+      "observed_values": 7,
+      "entry_route": "Alt+A, Home, native path Down, Enter",
+      "seconds": 9.85899999999998,
+      "own_window_and_native_provider_checks": "PASS",
+      "physical_keyboard": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "actual_model": "NOT_RUN_BY_THIS_PROBE"
+    },
+    {
+      "language": "uk",
+      "source_sha256": {
+        "carr_library.research.local_answers": "567ab5572a5ace7356f7a6c626a87469771121b89c35556e4b573e45101750f5",
+        "carr_library.ui.research_answers": "c8d9934df4c91ef7ac875f64e755aa81b88117ef0448402be5a9e118502c4997",
+        "carr_library.ui.desktop_app": "bb12f11421ff359b20a582421d1429c778905e3714b5b37b0222f4b665ed7bd4"
+      },
+      "report_sha256": "9bd82417ae0529ec903784392e7fa3bd3ffe87b7fde94c2b53f81a479bfb45a3",
+      "checks": 113,
+      "keys": 82,
+      "menu_selections": 4,
+      "provider_states": 11,
+      "button_activations": 11,
+      "observed_values": 7,
+      "entry_route": "Alt+A, Home, native path Down, Enter",
+      "seconds": 9.561999999999983,
+      "own_window_and_native_provider_checks": "PASS",
+      "physical_keyboard": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "actual_model": "NOT_RUN_BY_THIS_PROBE"
+    }
+  ],
+  "limits": [
+    "No model or product replay was made by this reviewer.",
+    "Native input is actual programmatic wx.UIActionSimulator input in the owned Windows process; physical input and NVDA are not claimed.",
+    "The native response is synthetic and provides no actual Qwen quality acceptance.",
+    "Actual60 completeness, first output preservation and independent semantic review remain separate required evidence.",
+    "Native expected value comparison permits only the explicitly recorded Windows CRLF/LF newline difference; original artifact bytes remain unchanged."
+  ]
+}

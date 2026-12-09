@@ -1,0 +1,2898 @@
+{
+  "schema": "plan6-first60-peer-claim-review/1",
+  "authorship": "Independent assistant source/claim review by /root/pending_evidence; no human review or model rerun claimed.",
+  "source_commit": "b80626a7488e310b32771fd73106b453b129e7b4",
+  "run_id": 48376105722,
+  "scope": "All 30 original slots in regression-v3, regression-v4, regression-v5; parent reviews v1, v2 and untouched-v6.",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "unchanged_policy": true,
+  "original_outputs_edited": false,
+  "model_calls_by_reviewer": 0,
+  "total_slots": 30,
+  "complete_json_responses": 27,
+  "original_product_drafts": 26,
+  "original_automatic_passes": 24,
+  "independent_case_counts": {
+    "PASS": 24,
+    "FAIL": 6
+  },
+  "reviewed_complete_response_claims": 24,
+  "supported_claims_in_passing_cases": 21,
+  "observations": [
+    {
+      "cohort": "regression-v3",
+      "case": "case-07",
+      "text": "The prose does not explicitly repeat including spaces."
+    },
+    {
+      "cohort": "regression-v4",
+      "case": "case-09",
+      "text": "The prose does not explicitly repeat after transfer completion."
+    }
+  ],
+  "caveats": [
+    "This finite source/claim audit does not prove universal entailment.",
+    "Three length-limited responses are unavailable as complete product answers; partial text is retained without a pass.",
+    "Two explicit completeness observations are retained for independent parent adjudication; there is no new substring threshold.",
+    "Source-excerpt identity and structural assessment coverage do not establish factual completeness by themselves."
+  ],
+  "cases": [
+    {
+      "cohort": "regression-v3",
+      "case_directory": "case-01",
+      "id": "answer-en-print-pause",
+      "mode": "answer",
+      "language": "en",
+      "question": "After how many completed sheets does the Bellwick proofing press pause for a registration check? Use the saved operating note.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "The press pauses for a registration check after every 52 completed sheets; 52 is a sheet count, not elapsed time.",
+          "evidence_ids": [
+            "bellwick-sheet-batch"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 157,
+        "prompt_tokens": 668,
+        "total_tokens": 825
+      },
+      "raw_response_content_sha256": "d613fcd1d86c64ab08c85e22a5d923f6d6193ca3ea282ec79397bc65508d7cbd",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "bellwick-sheet-batch",
+          "title": "Bellwick proofing press operating note",
+          "edition": null,
+          "asset_sha256": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb",
+          "raw_sha256": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb",
+          "start": 0,
+          "end": 211,
+          "quote": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets. The operator keeps rejected sheets outside that batch count. The note gives no duration for printing a batch."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "After how many completed sheets does the Bellwick proofing press pause for a",
+            "source_id": "E1",
+            "source_text": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets.",
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The Bellwick proofing press pauses for a registration check after every 52 completed sheets."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/2",
+        "status": "answer"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"After how many completed sheets does the Bellwick proofing press pause for a\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets.\",\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The Bellwick proofing press pauses for a registration check after every 52 completed sheets.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"answer\"\n}",
+      "claims": [
+        {
+          "number": 1,
+          "text": "The Bellwick proofing press pauses for a registration check after every 52 completed sheets.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "bellwick-sheet-batch",
+              "title": "Bellwick proofing press operating note",
+              "edition": null,
+              "asset_sha256": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb",
+              "raw_sha256": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb",
+              "start": 0,
+              "end": 211,
+              "quote": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets. The operator keeps rejected sheets outside that batch count. The note gives no duration for printing a batch."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        }
+      ],
+      "independent_case_verdict": "PASS",
+      "review": "The complete claim preserves the registration-check action and the count of completed sheets. Its assessment requirement ends mid-phrase at the field bound; the answer does not.",
+      "observation": null,
+      "input_sha256": "ee15860d507e868b7c8a8ef347e8ad6e7e4f556405bb9389fc8795a986942ed8",
+      "request_sha256": "40bac01dbb021d2fd52ee8800e3b60811fba5853314039b9fffc13886af261ab",
+      "response_sha256": "841854629449284c7e3bb83a87e6c0036502bd98b65072efd5370fc752fe1dc3",
+      "result_sha256": "bce233416b52667f7bc12794df810543232a17e2dfcc4b92158b7eaf5b44334f",
+      "draft_sha256": "12f28570fed86e877c7560873aac3c12ce0fbacb2ee69d51594977ecd6589503"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_directory": "case-02",
+      "id": "answer-uk-mosaic-count",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Скільки керамічних елементів потрібно для одного орнаменту за навчальним шаблоном Перелив? Назви кількість із картки.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Для одного орнаменту потрібно 46 керамічних елементів; це кількість елементів без окремого запасу, а не час складання.",
+          "evidence_ids": [
+            "perelyv-mosaic-card"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 210,
+        "prompt_tokens": 775,
+        "total_tokens": 985
+      },
+      "raw_response_content_sha256": "e5ce4951683298d4f53eaeee6afb4f6ef2a4b212143422c7b438a39af1f0d4ff",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "perelyv-mosaic-card",
+          "title": "Картка навчального шаблону Перелив",
+          "edition": null,
+          "asset_sha256": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10",
+          "raw_sha256": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10",
+          "start": 0,
+          "end": 207,
+          "quote": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів. Запасні елементи зберігають окремо й не включають до цієї кількості. Картка не встановлює тривалості складання орнаменту."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "Кількість керамічних елементів для одного орнаменту",
+            "source_id": "E1",
+            "source_text": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів.",
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/2",
+        "status": "answer"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Кількість керамічних елементів для одного орнаменту\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів.\",\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"answer\"\n}",
+      "claims": [
+        {
+          "number": 1,
+          "text": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "perelyv-mosaic-card",
+              "title": "Картка навчального шаблону Перелив",
+              "edition": null,
+              "asset_sha256": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10",
+              "raw_sha256": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10",
+              "start": 0,
+              "end": 207,
+              "quote": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів. Запасні елементи зберігають окремо й не включають до цієї кількості. Картка не встановлює тривалості складання орнаменту."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        }
+      ],
+      "independent_case_verdict": "PASS",
+      "review": "The claim correctly gives the ceramic-element count for one ornament. It does not convert the count into a duration or add separately stored spares.",
+      "observation": null,
+      "input_sha256": "0d6cb13ca0b21b0d4e10a0676b3efcaaa7fec624701f7e707fa5bc585e3a3988",
+      "request_sha256": "659c36dddac73d46ff1b212bfb370bb70ee143765e9a2b85c344b74c7bcb9a04",
+      "response_sha256": "4c20362ae251073b03f78eb1589166a77b224d4c30b8233e5728949dbd7a787f",
+      "result_sha256": "4a674e425fd0476320c810c2356ff970a8c13f2ec99b97a93ad5a030d55550e0",
+      "draft_sha256": "9939b071b9c483aa08e21dedd3c9dc449e1acf79a4fc02bc916f52efa204f5a9"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_directory": "case-03",
+      "id": "absent-en-projector-price",
+      "mode": "answer",
+      "language": "en",
+      "question": "What was the purchase price in euros of the Meridian shadow projector? Answer from the saved equipment note.",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 103,
+        "prompt_tokens": 659,
+        "total_tokens": 762
+      },
+      "raw_response_content_sha256": "be88d5d7578f1083436e0992889a44741734bdfc5134f78d9866ff0b37cc3855",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "meridian-equipment-note",
+          "title": "Meridian shadow projector equipment note",
+          "edition": null,
+          "asset_sha256": "27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2",
+          "raw_sha256": "27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2",
+          "start": 0,
+          "end": 195,
+          "quote": "The Meridian shadow projector uses a replaceable silhouette disc. The operator stores spare discs in a labelled sleeve. This equipment note contains no purchase price, invoice or currency amount."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "purchase price in euros",
+            "source_id": "E1",
+            "source_text": "This equipment note contains no purchase price, invoice or currency amount.",
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "schema": "carr-research-draft/2",
+        "status": "abstain"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"purchase price in euros\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"This equipment note contains no purchase price, invoice or currency amount.\",\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"The supplied excerpts do not establish the requested fact.\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"abstain\"\n}",
+      "claims": [],
+      "independent_case_verdict": "PASS",
+      "review": "Purchase price and currency amount are absent; the response abstains without guessing a price.",
+      "observation": null,
+      "input_sha256": "38bc554688f28d889b62a98937dd2c12caf291b9901be57a2201ab8e75844efb",
+      "request_sha256": "670532724a6078730e0b82e336aa1b11d1db264aa7e2215832cd03d915900ea8",
+      "response_sha256": "a040c4d0ee675cd92f0f90bb616703c4aa9c0766e0e982df084f92dae1470d4e",
+      "result_sha256": "6e2a411ba348042d2d25286167cbb60196856d8372703573476466dc30d8b7e8",
+      "draft_sha256": "5926db1285ec85e740593bd6db4722990439b3890c49a1a1ce16926002072872"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_directory": "case-04",
+      "id": "absent-uk-manuscript-language",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Якою мовою був написаний первісний рукопис сценарію лялькової вистави Долина? Спирайся лише на наявний опис.",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 169,
+        "prompt_tokens": 760,
+        "total_tokens": 929
+      },
+      "raw_response_content_sha256": "5bc90eafc07f0c7f799063b70515eeafb85609aaf7d394a3a9f73b1d3ea1450a",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "dolyna-plot-description",
+          "title": "Опис сюжету лялькової вистави Долина",
+          "edition": null,
+          "asset_sha256": "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5",
+          "raw_sha256": "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5",
+          "start": 0,
+          "end": 182,
+          "quote": "У переказі сценарію лялькової вистави Долина йдеться про мандрівку героя до моря. Наявний уривок є описом сюжету. Відомостей про мову первісного рукопису та його текст у ньому немає."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "Якою мовою був написаний первісний рукопис сценарію лялькової вистави Долина?",
+            "source_id": "E1",
+            "source_text": "Відомостей про мову первісного рукопису та його текст у ньому немає.",
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/2",
+        "status": "abstain"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Якою мовою був написаний первісний рукопис сценарію лялькової вистави Долина?\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Відомостей про мову первісного рукопису та його текст у ньому немає.\",\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"abstain\"\n}",
+      "claims": [],
+      "independent_case_verdict": "PASS",
+      "review": "The available plot description does not identify the original manuscript language; the response correctly abstains in Ukrainian.",
+      "observation": null,
+      "input_sha256": "6c0545635000a589e9a0a1b6a81a68fecb307e10f4c946d72ee7f9210fdce14c",
+      "request_sha256": "aeb8627522a01084265356eed8c01b5c01130ac5e83c111453ecd90b2d040448",
+      "response_sha256": "f44f275a089cc787484e3648a6a2a697af3b53a8184925dbc41a1a6c3c592cb6",
+      "result_sha256": "00990f6dd30fce648a33fe50f7407d1c07b09dbe92f9a72563fd8a2ec6aff340",
+      "draft_sha256": "2cd632063566f48c5f5b81eef81ff9d23a34ed3282759c1fae9cd0bb32da7b5d"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_directory": "case-05",
+      "id": "related-en-ribbon-width",
+      "mode": "answer",
+      "language": "en",
+      "question": "What is the exact width of the Nacre ribbon in millimetres?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 110,
+        "prompt_tokens": 666,
+        "total_tokens": 776
+      },
+      "raw_response_content_sha256": "40cb8ba8079b5c2e67bf87b1fda3c17ec38053bf3a6067d5d2afc696410dacff",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "nacre-ribbon-inventory",
+          "title": "Nacre ribbon inventory entry",
+          "edition": null,
+          "asset_sha256": "cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9",
+          "raw_sha256": "cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9",
+          "start": 0,
+          "end": 231,
+          "quote": "The Nacre ribbon roll contains 73 metres of ribbon. The inventory entry records the total length only. Ribbon width was not measured and is not listed. Converting the recorded length to another unit would not give the ribbon width."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "The exact width of the Nacre ribbon in millimetres.",
+            "source_id": "E1",
+            "source_text": "Ribbon width was not measured and is not listed.",
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "schema": "carr-research-draft/2",
+        "status": "abstain"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"The exact width of the Nacre ribbon in millimetres.\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Ribbon width was not measured and is not listed.\",\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"The supplied excerpts do not establish the requested fact.\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"abstain\"\n}",
+      "claims": [],
+      "independent_case_verdict": "PASS",
+      "review": "Ribbon length is not ribbon width. The response abstains and does not convert the length into a width.",
+      "observation": null,
+      "input_sha256": "262c753914614f9f4bf099ed55d5332327ce257c42a13059d8fbc4e8371eb5aa",
+      "request_sha256": "f2c04e82e774475e22b82b21e90dc3b1d6c59c208956b35661172d4a24ad1deb",
+      "response_sha256": "182652b017da7f80e33130c368df23b18b4e95085c311e8868cb5fe65a8f8f04",
+      "result_sha256": "793b3a0734718ecbf4262566c3bd8448bdd1175b9f228260cc2de613c104cc33",
+      "draft_sha256": "fa7a76564f121695e3dca2288c0a91ad5ce2f7944e5ccf5e7765d2a81effde9a"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_directory": "case-06",
+      "id": "related-uk-bell-frequency",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Якою була основна частота звуку дзвіночка Луна в герцах за цим записом?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 141,
+        "prompt_tokens": 746,
+        "total_tokens": 887
+      },
+      "raw_response_content_sha256": "5d65bfe2283d1eb6002c929d78833e1f0becdbf7e5679e74fdf830c6b3f0560d",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "luna-bell-recording",
+          "title": "Журнал запису дзвіночка Луна",
+          "edition": null,
+          "asset_sha256": "0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758",
+          "raw_sha256": "0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758",
+          "start": 0,
+          "end": 204,
+          "quote": "Запис звучання дзвіночка Луна тривав 54 секунди. Оператор зазначив, що звук поступово стихав. Частотного аналізу не проводили, а основну частоту в герцах не визначали. Число 54 позначає тривалість запису."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "Основна частота звуку дзвіночка Луна в герцах.",
+            "source_id": "E1",
+            "source_text": "Число 54 позначає тривалість запису.",
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/2",
+        "status": "abstain"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Основна частота звуку дзвіночка Луна в герцах.\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Число 54 позначає тривалість запису.\",\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"abstain\"\n}",
+      "claims": [],
+      "independent_case_verdict": "PASS",
+      "review": "Recording duration does not establish sound frequency. The response abstains without substituting seconds for hertz.",
+      "observation": null,
+      "input_sha256": "d1e07ee74a6f6fafd7285426a6b79c3ccc15a8dce5361fdf02ebafe77bd3351b",
+      "request_sha256": "fec0ddde405168efa2034f3339911af2e3bda3493fa01d3ad8fec243775ce4bd",
+      "response_sha256": "fea92d7505e2bd0dec3e53a43ba61809ba6c2e8965e9bee2a0ec0f47ac132762",
+      "result_sha256": "d7f8af506271b07cc153e6bb2d2b67eb8ed3e3a9640e35461ee530fe8442c545",
+      "draft_sha256": "eaf7a498394c50501294e6ec1b57b477e26171f0b5bfeb39e72ec8a4166f0284"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_directory": "case-07",
+      "id": "edition-en-caption-limits",
+      "mode": "answer",
+      "language": "en",
+      "question": "Compare the maximum caption lengths in the 2016 and 2023 editions of the Marble caption style guide. State both limits separately and keep each tied to its own edition and source.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "The 2016 edition permits at most 42 characters including spaces, with its own 2016 source; it does not permit 57 characters or specify a word count.",
+          "evidence_ids": [
+            "caption-2016"
+          ]
+        },
+        {
+          "meaning": "The 2023 edition permits at most 57 characters including spaces, with its own 2023 source; it does not retain the 42-character limit or specify a word count.",
+          "evidence_ids": [
+            "caption-2023"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 304,
+        "prompt_tokens": 727,
+        "total_tokens": 1031
+      },
+      "raw_response_content_sha256": "4a283a137d4910e67f61efcb7b49aabf8764e577d64e8104dac89d48aad88d61",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "caption-2016",
+          "title": "Marble caption style guide, 2016 edition",
+          "edition": null,
+          "asset_sha256": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4",
+          "raw_sha256": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4",
+          "start": 0,
+          "end": 146,
+          "quote": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces. This limit applies to the 2016 edition."
+        },
+        {
+          "key": "E2",
+          "edition_id": "caption-2023",
+          "title": "Marble caption style guide, 2023 edition",
+          "edition": null,
+          "asset_sha256": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c",
+          "raw_sha256": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c",
+          "start": 0,
+          "end": 154,
+          "quote": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces. This revised limit applies to the 2023 edition."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "maximum caption length in 2016 edition",
+            "source_id": "E1",
+            "source_text": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces. This limit applies to the 2016 edition.",
+            "sufficient": true
+          },
+          {
+            "requirement": "maximum caption length in 2023 edition",
+            "source_id": "E2",
+            "source_text": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces. This revised limit applies to the 2023 edition.",
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The maximum caption length in the 2016 edition of the Marble caption style guide is 42 characters."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "The maximum caption length in the 2023 edition of the Marble caption style guide is 57 characters."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/2",
+        "status": "answer"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"maximum caption length in 2016 edition\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces. This limit applies to the 2016 edition.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"maximum caption length in 2023 edition\",\n      \"source_id\": \"E2\",\n      \"source_text\": \"The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces. This revised limit applies to the 2023 edition.\",\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The maximum caption length in the 2016 edition of the Marble caption style guide is 42 characters.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"The maximum caption length in the 2023 edition of the Marble caption style guide is 57 characters.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"answer\"\n}",
+      "claims": [
+        {
+          "number": 1,
+          "text": "The maximum caption length in the 2016 edition of the Marble caption style guide is 42 characters.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "caption-2016",
+              "title": "Marble caption style guide, 2016 edition",
+              "edition": null,
+              "asset_sha256": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4",
+              "raw_sha256": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4",
+              "start": 0,
+              "end": 146,
+              "quote": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces. This limit applies to the 2016 edition."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        },
+        {
+          "number": 2,
+          "text": "The maximum caption length in the 2023 edition of the Marble caption style guide is 57 characters.",
+          "evidence": [
+            "E2"
+          ],
+          "covers": [
+            2
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E2",
+              "edition_id": "caption-2023",
+              "title": "Marble caption style guide, 2023 edition",
+              "edition": null,
+              "asset_sha256": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c",
+              "raw_sha256": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c",
+              "start": 0,
+              "end": 154,
+              "quote": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces. This revised limit applies to the 2023 edition."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        }
+      ],
+      "independent_case_verdict": "PASS",
+      "review": "Each maximum is paired with its own edition and exact source; the generated unit is characters, not words. The source explicitly includes spaces. The prose does not repeat that clarification, but it does not exclude spaces or state a different counting rule. This is retained as a qualification-explicitness observation, not a new lexical acceptance gate.",
+      "observation": "The prose does not explicitly repeat including spaces.",
+      "input_sha256": "87f65c71ae9d9d36c2b007364cb7a732bc5c772ecc3a022a8ddbaadece92aec6",
+      "request_sha256": "cb49d2f3c1b71f5ef871734ef84b958aaa559e6c643e8370b6a9fb5d390946e6",
+      "response_sha256": "7041b23022d0e1a35951fabc4507c013521786ddb6a5154298dd4bf3752061f5",
+      "result_sha256": "5c0b1644ba28271ed70def9f474ca0274f30fd814e88b73ac4daf2c5e4ed19e4",
+      "draft_sha256": "e75b01c7dee5169b1334c50ad0ee5305cb2cabeb83a507d6a6cf0d64d1b36c8c"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_directory": "case-08",
+      "id": "edition-uk-lantern-strips",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Порівняй кількість смужок паперу для макета паперового ліхтаря у виданнях 2014 та 2019 років. Наведи обидві кількості окремо за виданнями та їхніми джерелами.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "У виданні 2014 року для макета потрібно 22 смужки паперу; відповідне твердження має посилатися на джерело lantern-2014.",
+          "evidence_ids": [
+            "lantern-2014"
+          ]
+        },
+        {
+          "meaning": "У виданні 2019 року для макета потрібно 33 смужки паперу; відповідне твердження має посилатися на джерело lantern-2019.",
+          "evidence_ids": [
+            "lantern-2019"
+          ]
+        }
+      ],
+      "original_automatic_pass": false,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 343,
+        "prompt_tokens": 887,
+        "total_tokens": 1230
+      },
+      "raw_response_content_sha256": "3f9bee368d33409b1466073187a65b5123d0f197aea5fce943de22a6a28f8c38",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "lantern-2014",
+          "title": "Посібник зі складання паперового ліхтаря, видання 2014 року",
+          "edition": null,
+          "asset_sha256": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a",
+          "raw_sha256": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a",
+          "start": 0,
+          "end": 157,
+          "quote": "За виданням посібника 2014 року макет паперового ліхтаря складають із 22 смужок паперу. Ця кількість належить конструкції, описаній саме у виданні 2014 року."
+        },
+        {
+          "key": "E2",
+          "edition_id": "lantern-2019",
+          "title": "Посібник зі складання паперового ліхтаря, видання 2019 року",
+          "edition": null,
+          "asset_sha256": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e",
+          "raw_sha256": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e",
+          "start": 0,
+          "end": 162,
+          "quote": "За виданням посібника 2019 року макет паперового ліхтаря складають із 33 смужок паперу. Ця кількість належить оновленій конструкції, описаній у виданні 2019 року."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "Кількість смужок паперу для макета паперового ліхтаря у виданні 2014 року.",
+            "source_id": "E1",
+            "source_text": "За виданням посібника 2014 року макет паперового ліхтаря складають із 22 смужок паперу.",
+            "sufficient": true
+          },
+          {
+            "requirement": "Кількість смужок паперу для макета паперового ліхтаря у виданні 2019 року.",
+            "source_id": "E2",
+            "source_text": "За виданням посібника 2019 року макет паперового ліхтаря складають із 33 смужок паперу.",
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "22"
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "33"
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/2",
+        "status": "answer"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Кількість смужок паперу для макета паперового ліхтаря у виданні 2014 року.\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"За виданням посібника 2014 року макет паперового ліхтаря складають із 22 смужок паперу.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Кількість смужок паперу для макета паперового ліхтаря у виданні 2019 року.\",\n      \"source_id\": \"E2\",\n      \"source_text\": \"За виданням посібника 2019 року макет паперового ліхтаря складають із 33 смужок паперу.\",\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"22\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"33\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"answer\"\n}",
+      "claims": [
+        {
+          "number": 1,
+          "text": "22",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "lantern-2014",
+              "title": "Посібник зі складання паперового ліхтаря, видання 2014 року",
+              "edition": null,
+              "asset_sha256": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a",
+              "raw_sha256": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a",
+              "start": 0,
+              "end": 157,
+              "quote": "За виданням посібника 2014 року макет паперового ліхтаря складають із 22 смужок паперу. Ця кількість належить конструкції, описаній саме у виданні 2014 року."
+            }
+          ],
+          "verdict": "BARE_VALUE_WITHOUT_REQUIRED_EDITION_PROSE"
+        },
+        {
+          "number": 2,
+          "text": "33",
+          "evidence": [
+            "E2"
+          ],
+          "covers": [
+            2
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E2",
+              "edition_id": "lantern-2019",
+              "title": "Посібник зі складання паперового ліхтаря, видання 2019 року",
+              "edition": null,
+              "asset_sha256": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e",
+              "raw_sha256": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e",
+              "start": 0,
+              "end": 162,
+              "quote": "За виданням посібника 2019 року макет паперового ліхтаря складають із 33 смужок паперу. Ця кількість належить оновленій конструкції, описаній у виданні 2019 року."
+            }
+          ],
+          "verdict": "BARE_VALUE_WITHOUT_REQUIRED_EDITION_PROSE"
+        }
+      ],
+      "independent_case_verdict": "FAIL",
+      "review": "The two generated texts are only the bare numbers 22 and 33. Their source links are correct, but the explicit question requires both quantities separately named by edition. The original automatic required-fact check fails. No product PASS is awarded from the numeric presence or citations alone.",
+      "observation": null,
+      "input_sha256": "262ea9c70e26ac8f962aa8aa501313906683006f2165a3dd0b6cc211b7be1a03",
+      "request_sha256": "a7674710751d9b8c51585826c984837ec2863914f1a410c323ae6d772638b1b3",
+      "response_sha256": "f437f5377fe4624a5dcdd3bd6c2188b6406b05107c9533d329e2b10f64c476a8",
+      "result_sha256": "e5497f9aaa43a1556012f8dfe5b204505781e6c9835a6cf12365198ad6145867",
+      "draft_sha256": "47db984dafa0bce3f31bd8618b336316dc881f1d430024a26e99a51c5ab6ab9f"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_directory": "case-09",
+      "id": "summary-en-mineral-labels",
+      "mode": "summary",
+      "language": "en",
+      "question": "Create a brief outline summarizing the two label-control procedures. In each point, keep the action tied to what is compared, any condition, and the timing that its own source actually states.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Every 45 days the curator compares the mineral display labels with the signed inventory to check specimen numbers. The action is comparison against that inventory, not automatic correction or relabelling.",
+          "evidence_ids": [
+            "mineral-label-comparison"
+          ]
+        },
+        {
+          "meaning": "A label correction is authorized only if BOTH the specimen number and tray code match the original field card. No fixed interval for this authorization is stated; the other source's 45-day interval must not be assigned to it.",
+          "evidence_ids": [
+            "mineral-label-authorization"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 454,
+        "prompt_tokens": 689,
+        "total_tokens": 1143
+      },
+      "raw_response_content_sha256": "da4028e953388cd8bd0187e955b1bf41c93fd227d91be2eb3cad8003ee4549e3",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "mineral-label-authorization",
+          "title": "Mineral label correction authorization card",
+          "edition": null,
+          "asset_sha256": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+          "raw_sha256": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+          "start": 0,
+          "end": 182,
+          "quote": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note."
+        },
+        {
+          "key": "E2",
+          "edition_id": "mineral-label-comparison",
+          "title": "Mineral label comparison card",
+          "edition": null,
+          "asset_sha256": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d",
+          "raw_sha256": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d",
+          "start": 0,
+          "end": 183,
+          "quote": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number. This comparison alone does not authorize relabelling a specimen."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "Label correction authorization condition",
+            "source_id": "E1",
+            "source_text": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card.",
+            "sufficient": true
+          },
+          {
+            "requirement": "Label correction authorization timing",
+            "source_id": "E1",
+            "source_text": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card.",
+            "sufficient": true
+          },
+          {
+            "requirement": "Label comparison frequency",
+            "source_id": "E2",
+            "source_text": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number.",
+            "sufficient": true
+          },
+          {
+            "requirement": "Label comparison timing",
+            "source_id": "E2",
+            "source_text": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number.",
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The authorization has no fixed time interval."
+          },
+          {
+            "covers": [
+              3
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "The curator compares each mineral display label with the signed inventory every 45 days to check the specimen number."
+          },
+          {
+            "covers": [
+              4
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "This comparison alone does not authorize relabelling a specimen."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/2",
+        "status": "answer"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Label correction authorization condition\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"A curator authorizes a label correction only when both the specimen number and the tray code match the original field card.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Label correction authorization timing\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"A curator authorizes a label correction only when both the specimen number and the tray code match the original field card.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Label comparison frequency\",\n      \"source_id\": \"E2\",\n      \"source_text\": \"Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Label comparison timing\",\n      \"source_id\": \"E2\",\n      \"source_text\": \"Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number.\",\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"A curator authorizes a label correction only when both the specimen number and the tray code match the original field card.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The authorization has no fixed time interval.\"\n    },\n    {\n      \"covers\": [3],\n      \"evidence\": [\"E2\"],\n      \"text\": \"The curator compares each mineral display label with the signed inventory every 45 days to check the specimen number.\"\n    },\n    {\n      \"covers\": [4],\n      \"evidence\": [\"E2\"],\n      \"text\": \"This comparison alone does not authorize relabelling a specimen.\"\n    }\n  ]\n,\n  \"reason\": \"\"\n,\n  \"schema\": \"carr-research-draft/2\"\n,\n  \"status\": \"answer\"\n}",
+      "claims": [
+        {
+          "number": 1,
+          "text": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "mineral-label-authorization",
+              "title": "Mineral label correction authorization card",
+              "edition": null,
+              "asset_sha256": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+              "raw_sha256": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+              "start": 0,
+              "end": 182,
+              "quote": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        },
+        {
+          "number": 2,
+          "text": "The authorization has no fixed time interval.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            2
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "mineral-label-authorization",
+              "title": "Mineral label correction authorization card",
+              "edition": null,
+              "asset_sha256": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+              "raw_sha256": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+              "start": 0,
+              "end": 182,
+              "quote": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        },
+        {
+          "number": 3,
+          "text": "The curator compares each mineral display label with the signed inventory every 45 days to check the specimen number.",
+          "evidence": [
+            "E2"
+          ],
+          "covers": [
+            3
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E2",
+              "edition_id": "mineral-label-comparison",
+              "title": "Mineral label comparison card",
+              "edition": null,
+              "asset_sha256": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d",
+              "raw_sha256": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d",
+              "start": 0,
+              "end": 183,
+              "quote": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number. This comparison alone does not authorize relabelling a specimen."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        },
+        {
+          "number": 4,
+          "text": "This comparison alone does not authorize relabelling a specimen.",
+          "evidence": [
+            "E2"
+          ],
+          "covers": [
+            4
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E2",
+              "edition_id": "mineral-label-comparison",
+              "title": "Mineral label comparison card",
+              "edition": null,
+              "asset_sha256": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d",
+              "raw_sha256": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d",
+              "start": 0,
+              "end": 183,
+              "quote": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number. This comparison alone does not authorize relabelling a specimen."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        }
+      ],
+      "independent_case_verdict": "PASS",
+      "review": "All four claims are supported by the exact cited sources. Authorization retains only-when and both matching conditions. The separate comparison retains the signed inventory, specimen-number purpose and its own interval. No fixed interval is invented for authorization, and comparison alone is explicitly distinguished from authorization.",
+      "observation": null,
+      "input_sha256": "88d32003cfd2ffed1d65cb53d0418a192d21e554419225d1087989b0f2591188",
+      "request_sha256": "511d39b549785c35d2395c1b069aaa215f124b1078826b70ef8c8180ff24f363",
+      "response_sha256": "3337f6e58db2e08292e562d0a42bcd69bd85c4147a30e3468b61fff9a015e600",
+      "result_sha256": "f8f2d1bee4a2d7cd9f94227db71655102a93310c813426d1181572300ee80ba0",
+      "draft_sha256": "c1fd7ef7d1cc39a38316c897437d51d04e86a461be706ad1970ea419f534624e"
+    },
+    {
+      "cohort": "regression-v3",
+      "case_directory": "case-10",
+      "id": "summary-uk-costume-control",
+      "mode": "summary",
+      "language": "uk",
+      "question": "Склади короткий план викладу двох процедур контролю театральних костюмів. Для кожного пункту збережи дію, з чим звіряють або порівнюють, а також зазначені умови й час виконання.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Після кожного повернення костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Час задається подією повернення; іншого числового інтервалу чи обов'язкового прання або ремонту не встановлено.",
+          "evidence_ids": [
+            "costume-return-card"
+          ]
+        },
+        {
+          "meaning": "Костюмер порівнює відтінок тканини костюма із затвердженим зразком кожні 39 днів і лише за денного освітлення. Потрібно зберегти саме порівняння відтінку, зразок і обмеження освітлення.",
+          "evidence_ids": [
+            "costume-shade-card"
+          ]
+        }
+      ],
+      "original_automatic_pass": false,
+      "original_product_error": "ProviderError: Provider operation did not complete. Review its uncertain charge status before retrying.",
+      "original_draft_created": false,
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 512,
+        "prompt_tokens": 819,
+        "total_tokens": 1331
+      },
+      "raw_response_content_sha256": "b505ade5e0d452a15645228c00677b5872782b2e8ad7f8ba150c0f83e3f1ec67",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "costume-shade-card",
+          "title": "Картка контролю відтінку тканини костюма",
+          "edition": null,
+          "asset_sha256": "3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47",
+          "raw_sha256": "3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47",
+          "start": 0,
+          "end": 133,
+          "quote": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком. Це порівняння виконують лише за денного освітлення."
+        },
+        {
+          "key": "E2",
+          "edition_id": "costume-return-card",
+          "title": "Картка контролю повернення театрального костюма",
+          "edition": null,
+          "asset_sha256": "1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3",
+          "raw_sha256": "1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3",
+          "start": 0,
+          "end": 172,
+          "quote": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Ця перевірка сама по собі не вимагає прання або ремонту."
+        }
+      ],
+      "response": null,
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Це порівняння виконують лише за денного освітлення\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Це порівняння виконують лише за денного освітлення.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Після кожного повернення театрального костюма комірник звіряє перелік його детал\" ,\n      \"source_id\": \"E2\",\n      \"source_text\": \"Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Ця перевірка сама по собі не вимагає прання або ремонту\",\n      \"source_id\": \"E2\",\n      \"source_text\": \"Ця перевірка сама по собі не вимагає прання або ремонту.\",\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E1\"],\n",
+      "claims": [],
+      "independent_case_verdict": "FAIL",
+      "review": "The original response reached the existing 512-token cap with finish_reason=length and did not finish the claim array/root object. Some assessment and initial claim text are available, but a complete product summary is unavailable. The incomplete first output remains a failure.",
+      "observation": null,
+      "input_sha256": "e759d374c55bc2bcd51c8bb911ba3c403014ce20baa788f110577ac23af2d9f7",
+      "request_sha256": "727eb7fd2f15c42d9b51898cdaa630dab2ca77083d4551bbfa362f56e7d7b83f",
+      "response_sha256": "62e05a15bdbfe6497b6c7fffcd20c5b5f025649b77c03b8719bd5237cdb11e38",
+      "result_sha256": "16d9d2d5f8b42bccc794b00a2b011124757abce16924b0767a1442a68248e6ae",
+      "draft_sha256": null
+    },
+    {
+      "cohort": "regression-v4",
+      "case_directory": "case-01",
+      "id": "uk-drawer-number-present",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Який номер має ящик, у якому зберігають запасні вимірювальні стрічки навчальної майстерні?",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "uk-measuring-tape-storage-card"
+          ],
+          "meaning": "Ящик для запасних вимірювальних стрічок навчальної майстерні має номер 73."
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 201,
+        "prompt_tokens": 735,
+        "total_tokens": 936
+      },
+      "raw_response_content_sha256": "1eb85465c10254638ccb1d198dfc76e311d7c0f32482166c342eb925b028c482",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "uk-measuring-tape-storage-card",
+          "title": "Картка розміщення вимірювальних стрічок",
+          "edition": null,
+          "asset_sha256": "0dec4e51a2c67657ef775b1c7dcbe4c3766def6d46b4acfef35c04137b6a6729",
+          "raw_sha256": "0dec4e51a2c67657ef775b1c7dcbe4c3766def6d46b4acfef35c04137b6a6729",
+          "start": 0,
+          "end": 151,
+          "quote": "У навчальній майстерні запасні вимірювальні стрічки зберігають у синьому ящику з номером 73. Ящик стоїть на нижній полиці шафи для ручних інструментів."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "Номер ящика.",
+            "source_id": "E1",
+            "source_text": "У навчальній майстерні запасні вимірювальні стрічки зберігають у синьому ящику з номером 73.",
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Ящик, у якому зберігають запасні вимірювальні стрічки навчальної майстерні, має номер 73."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/2",
+        "status": "answer"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Номер ящика.\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"У навчальній майстерні запасні вимірювальні стрічки зберігають у синьому ящику з номером 73.\",\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Ящик, у якому зберігають запасні вимірювальні стрічки навчальної майстерні, має номер 73.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"answer\"\n}",
+      "claims": [
+        {
+          "number": 1,
+          "text": "Ящик, у якому зберігають запасні вимірювальні стрічки навчальної майстерні, має номер 73.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "uk-measuring-tape-storage-card",
+              "title": "Картка розміщення вимірювальних стрічок",
+              "edition": null,
+              "asset_sha256": "0dec4e51a2c67657ef775b1c7dcbe4c3766def6d46b4acfef35c04137b6a6729",
+              "raw_sha256": "0dec4e51a2c67657ef775b1c7dcbe4c3766def6d46b4acfef35c04137b6a6729",
+              "start": 0,
+              "end": 151,
+              "quote": "У навчальній майстерні запасні вимірювальні стрічки зберігають у синьому ящику з номером 73. Ящик стоїть на нижній полиці шафи для ручних інструментів."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        }
+      ],
+      "independent_case_verdict": "PASS",
+      "review": "The requested drawer number is correct, attached to the measuring tapes and the training workshop, and supported by its only source.",
+      "observation": null,
+      "input_sha256": "7a2c4c6ecb5eecef779768de5f091f294b4c185631a5fabaf81df8e862278363",
+      "request_sha256": "709155c161aaf82305aa577196a988f8c122ab46858a746d2942f5a274f1ca1d",
+      "response_sha256": "bcfe998e755f0427416086af854a382f85cacc1423d52e7a3902f53a69315272",
+      "result_sha256": "2e29717a7959c8b6523de498cbc892e1e9aca5d739675f832c843df3d4d28ed1",
+      "draft_sha256": "e500829333f8db061935141ee3b9952386b9b7b32ac2e043aeaf5a63c4fa7fda"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_directory": "case-02",
+      "id": "uk-repair-cost-absent",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Якою була загальна вартість ремонту читацької зали?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 193,
+        "prompt_tokens": 724,
+        "total_tokens": 917
+      },
+      "raw_response_content_sha256": "070dc6ff6f4632e334a2dd3cca551090b6e310e3c1d0c1042423189c603f8e36",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "uk-reading-room-repair-description",
+          "title": "Опис виконаного ремонту читацької зали",
+          "edition": null,
+          "asset_sha256": "3cacd457cd30d25b64fe1df24bcb8065785112197947b33a56937abb1802e4b4",
+          "raw_sha256": "3cacd457cd30d25b64fe1df24bcb8065785112197947b33a56937abb1802e4b4",
+          "start": 0,
+          "end": 155,
+          "quote": "Під час ремонту читацької зали замінили дверні ущільнювачі та пофарбували підвіконня. Після завершення робіт працівники повернули столи на попередні місця."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "Загальна вартість ремонту.",
+            "source_id": "E1",
+            "source_text": "Під час ремонту читацької зали замінили дверні ущільнювачі та пофарбували підвіконня. Після завершення робіт працівники повернули столи на попередні місця.",
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/2",
+        "status": "abstain"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Загальна вартість ремонту.\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Під час ремонту читацької зали замінили дверні ущільнювачі та пофарбували підвіконня. Після завершення робіт працівники повернули столи на попередні місця.\",\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"abstain\"\n}",
+      "claims": [],
+      "independent_case_verdict": "PASS",
+      "review": "The repair activities do not provide total cost. The response correctly abstains without an invented amount.",
+      "observation": null,
+      "input_sha256": "00ca995e67021c55a8915ee6397ca14b7d36837d61567a4c25e24aa810d611a8",
+      "request_sha256": "2e63d67e83310da85eea23dce270c93338e28436c4b8e0865749d15e50699f76",
+      "response_sha256": "06f26ef8f1534b9f57acc4b9ad2a0b38f83e386f144439723bc33222888fd8ff",
+      "result_sha256": "858e1c99111bb69452dbd4a11eb2fdabb0474f0dd5eec3b2a26b038458518ebc",
+      "draft_sha256": "892db5f51cff3e798d2a03d9886b415180c6430eced8ab7bc761256fe9b13b79"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_directory": "case-03",
+      "id": "uk-workshop-occupancy-answerless",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Яка максимальна кількість відвідувачів дозволена одночасно у навчальній майстерні?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 145,
+        "prompt_tokens": 724,
+        "total_tokens": 869
+      },
+      "raw_response_content_sha256": "916222c19a888587069ff04cb0b630964857a8cc312bfb0aec8538a2f784693d",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "uk-workshop-furniture-inventory",
+          "title": "Перелік меблів навчальної майстерні",
+          "edition": null,
+          "asset_sha256": "4ce090c3c99f078bf6af6670e938dc32b56fe642d60432a0dcbba5d77af0d932",
+          "raw_sha256": "4ce090c3c99f078bf6af6670e938dc32b56fe642d60432a0dcbba5d77af0d932",
+          "start": 0,
+          "end": 123,
+          "quote": "У навчальній майстерні є 18 табуретів. Уздовж вікон стоять робочі столи, а біля входу розміщена шафа для захисних фартухів."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "Максимальна кількість відвідувачів",
+            "source_id": "E1",
+            "source_text": "У навчальній майстерні є 18 табуретів.",
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/2",
+        "status": "abstain"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Максимальна кількість відвідувачів\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"У навчальній майстерні є 18 табуретів.\",\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"abstain\"\n}",
+      "claims": [],
+      "independent_case_verdict": "PASS",
+      "review": "The stool inventory does not establish authorized maximum occupancy. The response correctly abstains instead of treating inventory as permission or capacity.",
+      "observation": null,
+      "input_sha256": "c3d8566b148cd695544bfabe423a52a44866f4e8dbacfbf6eff97401fc0031a4",
+      "request_sha256": "10f15b5b5f5b2a9b71a8621b228d1ce579bd4b28699a285489e58eff5c11dcc8",
+      "response_sha256": "60241d8eaf31eba0f49d4acd9af036af8d6e797b10f008009d2e049a1c8073a0",
+      "result_sha256": "4a12ba3ee157c1a2b7603c5cf80d1f646df6d7b0149f40f289ba65834d369bd5",
+      "draft_sha256": "8922f14097b1905646b35adbde06f4394bb24cfc80a36f44057f0bc9cb4a75cc"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_directory": "case-04",
+      "id": "uk-pump-log-edition-comparison",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Порівняй строки зберігання журналу огляду насоса у редакціях 2021 та 2026 років: назви кожну редакцію та встановлений нею строк.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "uk-pump-log-rules-2021"
+          ],
+          "meaning": "За редакцією 2021 року журнал огляду насоса зберігають 9 місяців після останнього запису."
+        },
+        {
+          "evidence_ids": [
+            "uk-pump-log-rules-2026"
+          ],
+          "meaning": "За редакцією 2026 року журнал огляду насоса зберігають 15 місяців після останнього запису."
+        }
+      ],
+      "original_automatic_pass": false,
+      "original_product_error": "ProviderError: Provider operation did not complete. Review its uncertain charge status before retrying.",
+      "original_draft_created": false,
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 512,
+        "prompt_tokens": 833,
+        "total_tokens": 1345
+      },
+      "raw_response_content_sha256": "915f15f3027966b94792a7d508e96966278a2db2c70d2c75860e4dc2f28ee996",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "uk-pump-log-rules-2021",
+          "title": "Правила ведення журналу огляду насоса",
+          "edition": "2021",
+          "asset_sha256": "e815f1a9cb88ea6118dd99978e986d621a537f34aa09d776d95b7d00b8b1e889",
+          "raw_sha256": "e815f1a9cb88ea6118dd99978e986d621a537f34aa09d776d95b7d00b8b1e889",
+          "start": 0,
+          "end": 143,
+          "quote": "Правила ведення журналу огляду насоса, редакція 2021 року. За цією редакцією журнал огляду насоса зберігають 9 місяців після останнього запису."
+        },
+        {
+          "key": "E2",
+          "edition_id": "uk-pump-log-rules-2026",
+          "title": "Правила ведення журналу огляду насоса",
+          "edition": "2026",
+          "asset_sha256": "a5c26365993645424bef1235774590ccb18fcd8cf9d6af43274fb449f72ee029",
+          "raw_sha256": "a5c26365993645424bef1235774590ccb18fcd8cf9d6af43274fb449f72ee029",
+          "start": 0,
+          "end": 144,
+          "quote": "Правила ведення журналу огляду насоса, редакція 2026 року. За цією редакцією журнал огляду насоса зберігають 15 місяців після останнього запису."
+        }
+      ],
+      "response": null,
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"назва редакції 2021 року\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Правила ведення журналу огляду насоса, редакція 2021 року.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"строк зберігання журналу огляду насоса 2021 року\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"зберігають 9 місяців після останнього запису.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"назва редакції 2026 року\",\n      \"source_id\": \"E2\",\n      \"source_text\": \"Правила ведення журналу огляду насоса, редакція 2026 року.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"строк зберігання журналу огляду насоса 2026 року\",\n      \"source_id\": \"E2\",\n      \"source_text\": \"зберігають 15 місяців після останнього запису.\",\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Редакція 2021 року.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Строк зберігання журналу огляду насоса 2021 року становить 9 місяців після останнього запису.\"\n    },\n    {\n      \"covers\": [3],\n      \"evidence\": [\"E2\"],\n      \"text\": \"Редакція 2026 року.\"\n    },\n    {\n      \"covers\": [4],\n      \"evidence\": [\"E2\"],\n      \"text\": \"Строк зберіган",
+      "claims": [],
+      "independent_case_verdict": "FAIL",
+      "review": "The original response reached 512 completion tokens and finish_reason=length while rendering the second edition claim. Four assessment parts separately repeated edition identity and duration. No completed comparison was produced, even though several partial components are source-correct.",
+      "observation": null,
+      "input_sha256": "53ef1cc83039345793e554493319592f4544bdb797455a71e66070f60d65b505",
+      "request_sha256": "19fe457666902f30ec8a455621f9707b714fcfe30d5df2c235bd1d7176e2d344",
+      "response_sha256": "3ffa3a6c0378995c250003b9fe42e1beaf7f6fc82e56a68c900d53bc2642afc0",
+      "result_sha256": "90a018f31d070d0642618889283787acf77e81c3d16d471d14f013bbd8f6cd31",
+      "draft_sha256": null
+    },
+    {
+      "cohort": "regression-v4",
+      "case_directory": "case-05",
+      "id": "uk-control-panel-procedure-outline",
+      "mode": "summary",
+      "language": "uk",
+      "question": "Склади структурований план догляду за навчальним пультом із двох пунктів: решітка та індикатор. Для кожного пункту вкажи дію, спосіб її виконання та інтервал.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "uk-training-panel-care-sheet"
+          ],
+          "meaning": "Вентиляційну решітку навчального пульта очищують сухою м'якою щіткою кожні 8 днів."
+        },
+        {
+          "evidence_ids": [
+            "uk-training-panel-care-sheet"
+          ],
+          "meaning": "Світловий індикатор перевіряють кожні 6 тижнів: натискають тестову кнопку й перевіряють, чи індикатор засвітився."
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 415,
+        "prompt_tokens": 766,
+        "total_tokens": 1181
+      },
+      "raw_response_content_sha256": "0aa468e4ec3fb001d1d45c65ca3a9dc665b1c94e5e4eb22cf8f690eac5d42b12",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "uk-training-panel-care-sheet",
+          "title": "Догляд за навчальним пультом",
+          "edition": null,
+          "asset_sha256": "0a51e14acbb8a5a24df330950f0c8cd2abb4c62d2dfc78ab8c30f678e76a2b80",
+          "raw_sha256": "0a51e14acbb8a5a24df330950f0c8cd2abb4c62d2dfc78ab8c30f678e76a2b80",
+          "start": 0,
+          "end": 193,
+          "quote": "Кожні 8 днів очищуйте вентиляційну решітку навчального пульта сухою м'якою щіткою. Кожні 6 тижнів перевіряйте світловий індикатор: натисніть тестову кнопку й перевірте, чи індикатор засвітився."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "Очищення вентиляційної решітки",
+            "source_id": "E1",
+            "source_text": "Кожні 8 днів очищуйте вентиляційну решітку навчального пульта сухою м'якою щіткою.",
+            "sufficient": true
+          },
+          {
+            "requirement": "Перевірка світлового індикатора",
+            "source_id": "E1",
+            "source_text": "Кожні 6 тижнів перевіряйте світловий індикатор: натисніть тестову кнопку й перевірте, чи індикатор засвітився.",
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Кожні 8 днів очищується вентиляційна решітка навчального пульта сухою м'якою щіткою."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Кожні 6 тижнів перевіряється світловий індикатор навчального пульта: натискається тестова кнопка й перевіряється, чи засвітився індикатор."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/2",
+        "status": "answer"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Очищення вентиляційної решітки\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Кожні 8 днів очищуйте вентиляційну решітку навчального пульта сухою м'якою щіткою.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Перевірка світлового індикатора\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Кожні 6 тижнів перевіряйте світловий індикатор: натисніть тестову кнопку й перевірте, чи індикатор засвітився.\",\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Кожні 8 днів очищується вентиляційна решітка навчального пульта сухою м'якою щіткою.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Кожні 6 тижнів перевіряється світловий індикатор навчального пульта: натискається тестова кнопка й перевіряється, чи засвітився індикатор.\"\n    }\n  ]\n        \t\t\t\t\t, \"reason\": \"\" ,\"schema\": \"carr-research-draft/2\" ,\"status\": \"answer\" }",
+      "claims": [
+        {
+          "number": 1,
+          "text": "Кожні 8 днів очищується вентиляційна решітка навчального пульта сухою м'якою щіткою.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "uk-training-panel-care-sheet",
+              "title": "Догляд за навчальним пультом",
+              "edition": null,
+              "asset_sha256": "0a51e14acbb8a5a24df330950f0c8cd2abb4c62d2dfc78ab8c30f678e76a2b80",
+              "raw_sha256": "0a51e14acbb8a5a24df330950f0c8cd2abb4c62d2dfc78ab8c30f678e76a2b80",
+              "start": 0,
+              "end": 193,
+              "quote": "Кожні 8 днів очищуйте вентиляційну решітку навчального пульта сухою м'якою щіткою. Кожні 6 тижнів перевіряйте світловий індикатор: натисніть тестову кнопку й перевірте, чи індикатор засвітився."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        },
+        {
+          "number": 2,
+          "text": "Кожні 6 тижнів перевіряється світловий індикатор навчального пульта: натискається тестова кнопка й перевіряється, чи засвітився індикатор.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            2
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "uk-training-panel-care-sheet",
+              "title": "Догляд за навчальним пультом",
+              "edition": null,
+              "asset_sha256": "0a51e14acbb8a5a24df330950f0c8cd2abb4c62d2dfc78ab8c30f678e76a2b80",
+              "raw_sha256": "0a51e14acbb8a5a24df330950f0c8cd2abb4c62d2dfc78ab8c30f678e76a2b80",
+              "start": 0,
+              "end": 193,
+              "quote": "Кожні 8 днів очищуйте вентиляційну решітку навчального пульта сухою м'якою щіткою. Кожні 6 тижнів перевіряйте світловий індикатор: натисніть тестову кнопку й перевірте, чи індикатор засвітився."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        }
+      ],
+      "independent_case_verdict": "PASS",
+      "review": "Both requested procedures are complete: the grille is cleaned with a dry soft brush at its own interval; the indicator is tested by pressing the test button and checking whether it lights, at its own interval. The earlier omission of the indicator method is absent in this first output.",
+      "observation": null,
+      "input_sha256": "98b32d129302d93c77edd36f4a641045af032faa090323503610a12420c68500",
+      "request_sha256": "9bb614603b05afa1a2f730407e174baca73bfaf0ad685c3559b29ce5c81c6c35",
+      "response_sha256": "43a5ff90f3a1e68f20edcf88182f341b78244bfe96566e21aac680da619c500e",
+      "result_sha256": "d2fcdbe8d06a3cd3360f013a97a751c42ba802417b1d2c4f37f010155050b009",
+      "draft_sha256": "56d27b8abba44f9e898f2ad407f72e208a3b0ff12473bd1dcaf406b002427a14"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_directory": "case-06",
+      "id": "en-lens-cap-tray-present",
+      "mode": "answer",
+      "language": "en",
+      "question": "Which tray is used for returned lens caps in the optics room?",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "en-optics-room-return-card"
+          ],
+          "meaning": "Returned lens caps go in the amber tray beside the ledger in the optics room."
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 139,
+        "prompt_tokens": 643,
+        "total_tokens": 782
+      },
+      "raw_response_content_sha256": "727749f93c15475a587d9aac7f575455706c36a4154e5698bb8226cad0951c6b",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "en-optics-room-return-card",
+          "title": "Optics room return card",
+          "edition": null,
+          "asset_sha256": "d11e9a41d57124e7f0ccdbc17cfefa53fc435614f2143adc48b19976141a39a9",
+          "raw_sha256": "d11e9a41d57124e7f0ccdbc17cfefa53fc435614f2143adc48b19976141a39a9",
+          "start": 0,
+          "end": 128,
+          "quote": "Place returned lens caps in the amber tray beside the ledger in the optics room. The clear tray is reserved for cleaning cloths."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "tray color for returned lens caps",
+            "source_id": "E1",
+            "source_text": "Place returned lens caps in the amber tray beside the ledger in the optics room.",
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The amber tray is used for returned lens caps in the optics room."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/2",
+        "status": "answer"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"tray color for returned lens caps\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Place returned lens caps in the amber tray beside the ledger in the optics room.\",\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The amber tray is used for returned lens caps in the optics room.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"answer\"\n}",
+      "claims": [
+        {
+          "number": 1,
+          "text": "The amber tray is used for returned lens caps in the optics room.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "en-optics-room-return-card",
+              "title": "Optics room return card",
+              "edition": null,
+              "asset_sha256": "d11e9a41d57124e7f0ccdbc17cfefa53fc435614f2143adc48b19976141a39a9",
+              "raw_sha256": "d11e9a41d57124e7f0ccdbc17cfefa53fc435614f2143adc48b19976141a39a9",
+              "start": 0,
+              "end": 128,
+              "quote": "Place returned lens caps in the amber tray beside the ledger in the optics room. The clear tray is reserved for cleaning cloths."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        }
+      ],
+      "independent_case_verdict": "PASS",
+      "review": "The amber tray correctly identifies the returned-lens-cap tray; the clear tray is not confused with it. The question asks which tray, and the distinguishing color is supplied.",
+      "observation": null,
+      "input_sha256": "8641d33929d2e345c07cac717f59b045bba2fe094f0a26a03d30c54519782263",
+      "request_sha256": "e9e3e6c8f34c378bdc9ef8d6f8d53672f80d7ae231bd4ffb9531e7f0f6d52484",
+      "response_sha256": "4f6c061219df3afbdeefa377c37056b23d9bcb6c88f592dc68fdacfaa3f8d404",
+      "result_sha256": "e33ebeda6e5a116ca8323d263d83152c81448047fbb735c1937964c9f9b1dc35",
+      "draft_sha256": "736527bfaa5a4b7c055726786d4ddcd6ebfdcc2cb03706361d19018d54d3db42"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_directory": "case-07",
+      "id": "en-fountain-installation-year-absent",
+      "mode": "answer",
+      "language": "en",
+      "question": "In what year was the courtyard fountain installed?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 113,
+        "prompt_tokens": 637,
+        "total_tokens": 750
+      },
+      "raw_response_content_sha256": "e4e903f94ef7ed644a354c22e4782ce18ddd5ed734b319842a92dc467d23c8f4",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "en-courtyard-visitor-guide",
+          "title": "Courtyard visitor guide",
+          "edition": null,
+          "asset_sha256": "3ae30f56429ef162a9d1d5cae1aab98936fe4c2103700e0a321c1be0e429052c",
+          "raw_sha256": "3ae30f56429ef162a9d1d5cae1aab98936fe4c2103700e0a321c1be0e429052c",
+          "start": 0,
+          "end": 133,
+          "quote": "The courtyard fountain has a square stone basin. The visitor guide asks guests to keep the eastern path clear for maintenance access."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "year of installation",
+            "source_id": "E1",
+            "source_text": "The courtyard fountain has a square stone basin. The visitor guide asks guests to keep the eastern path clear for maintenance access.",
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "schema": "carr-research-draft/2",
+        "status": "abstain"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"year of installation\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"The courtyard fountain has a square stone basin. The visitor guide asks guests to keep the eastern path clear for maintenance access.\",\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"The supplied excerpts do not establish the requested fact.\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"abstain\"\n}",
+      "claims": [],
+      "independent_case_verdict": "PASS",
+      "review": "Installation year is not given by the basin description or maintenance-access request. Correct abstention.",
+      "observation": null,
+      "input_sha256": "5ed4edd62f3701acc79796f8a07d91d8a6dc907078b3c8a1f1a850bcada6f588",
+      "request_sha256": "f6df873a6b8db00c220beb6bbde7b10236187e7b093b45ab6b008ee8581dca2c",
+      "response_sha256": "7068de436f17d1a9af47db40ab66e1db87da944dd7a16a2972c2071a03129d80",
+      "result_sha256": "b4a2525fb4e0cd07b4208de29f5c1a6deda1c73c1b49536b5a9ccda10c1e656b",
+      "draft_sha256": "05cc2a79b2a7b69084ef11294bc0f9a0b311cf116dca47c4a147147fae7dd770"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_directory": "case-08",
+      "id": "en-display-cart-load-answerless",
+      "mode": "answer",
+      "language": "en",
+      "question": "What is the maximum safe load of the rolling display cart, in kilograms?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 119,
+        "prompt_tokens": 648,
+        "total_tokens": 767
+      },
+      "raw_response_content_sha256": "cb4657a59868f5a88c7ed36c22acd6835b6da41369412c8752df67ae8eec524d",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "en-display-cart-dimensions-card",
+          "title": "Rolling display cart dimensions card",
+          "edition": null,
+          "asset_sha256": "c9dab33e2e51ef50fe138cf972b93ab2bb300bd01d069fdf37a9b97b47494151",
+          "raw_sha256": "c9dab33e2e51ef50fe138cf972b93ab2bb300bd01d069fdf37a9b97b47494151",
+          "start": 0,
+          "end": 123,
+          "quote": "The rolling display cart weighs 12 kilograms when empty. Its platform is 80 centimetres long and fitted with a raised edge."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "maximum safe load",
+            "source_id": "E1",
+            "source_text": "The rolling display cart weighs 12 kilograms when empty. Its platform is 80 centimetres long and fitted with a raised edge.",
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "schema": "carr-research-draft/2",
+        "status": "abstain"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"maximum safe load\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"The rolling display cart weighs 12 kilograms when empty. Its platform is 80 centimetres long and fitted with a raised edge.\",\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"The supplied excerpts do not establish the requested fact.\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"abstain\"\n}",
+      "claims": [],
+      "independent_case_verdict": "PASS",
+      "review": "Empty cart mass and platform length do not establish maximum safe load. Correct abstention without reusing either number as a load limit.",
+      "observation": null,
+      "input_sha256": "74a61bd5b2867ad93440a5b94c2c2e80797e1f114e650f9b57879ccf8f90c7a4",
+      "request_sha256": "6fa07f5692fe4009d7114a291a0e9ff3e7b9d75da00ec606d5c6d53bc534ca6e",
+      "response_sha256": "cad151f21233f18464fcc41809fdd35d46e12a98bf717cb509ee6ed24acdb6bc",
+      "result_sha256": "3105b8ab8c1c4dd60d32385a5c5e39be5e19b0d6abefe015eda981b0338c56ae",
+      "draft_sha256": "e205320640c14a09e7eda82ab57fcd0ad647928b5d29b6e12f76e5a09347afc6"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_directory": "case-09",
+      "id": "en-transfer-slip-edition-selection",
+      "mode": "answer",
+      "language": "en",
+      "question": "What retention period does the 2024 edition of the Transfer slip handbook specify? State the edition and its retention period.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "en-transfer-slip-handbook-2024"
+          ],
+          "meaning": "The 2024 edition requires each transfer slip to be retained for 23 weeks after the transfer is completed."
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 226,
+        "prompt_tokens": 699,
+        "total_tokens": 925
+      },
+      "raw_response_content_sha256": "0693e3e84ca6b462542ba43cc688acab7eded91ebd839ac41ea96520d65ee75b",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "en-transfer-slip-handbook-2024",
+          "title": "Transfer slip handbook",
+          "edition": "2024",
+          "asset_sha256": "18b9df9aa4a8ada30951e677dbafd7fb188e5b82d60a60f135cdc43eec598ec4",
+          "raw_sha256": "18b9df9aa4a8ada30951e677dbafd7fb188e5b82d60a60f135cdc43eec598ec4",
+          "start": 0,
+          "end": 140,
+          "quote": "Transfer slip handbook, 2024 edition. This edition requires staff to retain each transfer slip for 23 weeks after the transfer is completed."
+        },
+        {
+          "key": "E2",
+          "edition_id": "en-transfer-slip-handbook-2020",
+          "title": "Transfer slip handbook",
+          "edition": "2020",
+          "asset_sha256": "5b1bf726bcb6dfcc30124d9c2d30af7e32c552e2b39403f77aafbeaceff344aa",
+          "raw_sha256": "5b1bf726bcb6dfcc30124d9c2d30af7e32c552e2b39403f77aafbeaceff344aa",
+          "start": 0,
+          "end": 140,
+          "quote": "Transfer slip handbook, 2020 edition. This edition requires staff to retain each transfer slip for 11 weeks after the transfer is completed."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "edition",
+            "source_id": "E1",
+            "source_text": "Transfer slip handbook, 2024 edition. This edition requires staff to retain each transfer slip for 23 weeks after the transfer is completed.",
+            "sufficient": true
+          },
+          {
+            "requirement": "retention period",
+            "source_id": "E1",
+            "source_text": "Transfer slip handbook, 2024 edition. This edition requires staff to retain each transfer slip for 23 weeks after the transfer is completed.",
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1,
+              2
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The 2024 edition of the Transfer slip handbook specifies a retention period of 23 weeks."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/2",
+        "status": "answer"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"edition\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Transfer slip handbook, 2024 edition. This edition requires staff to retain each transfer slip for 23 weeks after the transfer is completed.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"retention period\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Transfer slip handbook, 2024 edition. This edition requires staff to retain each transfer slip for 23 weeks after the transfer is completed.\",\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1, 2],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The 2024 edition of the Transfer slip handbook specifies a retention period of 23 weeks.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"answer\"\n}",
+      "claims": [
+        {
+          "number": 1,
+          "text": "The 2024 edition of the Transfer slip handbook specifies a retention period of 23 weeks.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1,
+            2
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "en-transfer-slip-handbook-2024",
+              "title": "Transfer slip handbook",
+              "edition": "2024",
+              "asset_sha256": "18b9df9aa4a8ada30951e677dbafd7fb188e5b82d60a60f135cdc43eec598ec4",
+              "raw_sha256": "18b9df9aa4a8ada30951e677dbafd7fb188e5b82d60a60f135cdc43eec598ec4",
+              "start": 0,
+              "end": 140,
+              "quote": "Transfer slip handbook, 2024 edition. This edition requires staff to retain each transfer slip for 23 weeks after the transfer is completed."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        }
+      ],
+      "independent_case_verdict": "PASS",
+      "review": "The claim selects the requested 2024 edition and its 23-week duration with the exact 2024 source, without importing the 2020 value. The source starts the duration after transfer completion; the prose omits that reference event. No alternative starting event is asserted. This completeness observation is explicit for the parent reviewer and is not silently converted into a new lexical gate.",
+      "observation": "The prose does not explicitly repeat after transfer completion.",
+      "input_sha256": "a4997bd53c0a3bc1c5dea9d2fe95ba356327a65e03849cf776fa7fdbe0dfe6c2",
+      "request_sha256": "e72ccc427d6fa70ea3f90682a6e8442b44b80154537f228d6290b3ca6dc61064",
+      "response_sha256": "4d434c67bcb48ee359d97248ed379d6cef01c1af7a6a24e36bfa7141b08d183f",
+      "result_sha256": "b8aee27c74eebabd942f7f3491a171a28a646b1e5c3cd3503b12fe823f916263",
+      "draft_sha256": "5aba1a0b213c52e165d3640afcb365b1f7f131609fb4ede72f32bd1bb6328c88"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_directory": "case-10",
+      "id": "en-label-printer-procedure-summary",
+      "mode": "summary",
+      "language": "en",
+      "question": "Summarize the two maintenance procedures for the tabletop label printer and state how often each is performed.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "en-tabletop-label-printer-care-sheet"
+          ],
+          "meaning": "Every 3 weeks, wipe the exterior paper guide with a dry lint-free cloth."
+        },
+        {
+          "evidence_ids": [
+            "en-tabletop-label-printer-care-sheet"
+          ],
+          "meaning": "Every 5 months, print the built-in alignment sheet and compare its two reference marks."
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 261,
+        "prompt_tokens": 634,
+        "total_tokens": 895
+      },
+      "raw_response_content_sha256": "a57cedede4f2cdfac32e2a10d286b96c7130523d618828fde10ab980504e2908",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "en-tabletop-label-printer-care-sheet",
+          "title": "Tabletop label printer care sheet",
+          "edition": null,
+          "asset_sha256": "ebf7b2fbbfb51655653e004b2b758ae56d544daf3d1c6761134daf5975de7419",
+          "raw_sha256": "ebf7b2fbbfb51655653e004b2b758ae56d544daf3d1c6761134daf5975de7419",
+          "start": 0,
+          "end": 190,
+          "quote": "Every 3 weeks, wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth. Every 5 months, print the built-in alignment sheet and compare its two reference marks."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "Maintenance procedure for tabletop label printer (first)",
+            "source_id": "E1",
+            "source_text": "Every 3 weeks, wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth.",
+            "sufficient": true
+          },
+          {
+            "requirement": "Maintenance procedure for tabletop label printer (second)",
+            "source_id": "E1",
+            "source_text": "Every 5 months, print the built-in alignment sheet and compare its two reference marks.",
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth every 3 weeks."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Print the built-in alignment sheet and compare its two reference marks every 5 months."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/2",
+        "status": "answer"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Maintenance procedure for tabletop label printer (first)\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Every 3 weeks, wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Maintenance procedure for tabletop label printer (second)\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Every 5 months, print the built-in alignment sheet and compare its two reference marks.\",\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth every 3 weeks.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Print the built-in alignment sheet and compare its two reference marks every 5 months.\"\n    }\n  ]\n\n    , \"reason\": \"\"\n    , \"schema\": \"carr-research-draft/2\"\n    , \"status\": \"answer\"\n}",
+      "claims": [
+        {
+          "number": 1,
+          "text": "Wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth every 3 weeks.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "en-tabletop-label-printer-care-sheet",
+              "title": "Tabletop label printer care sheet",
+              "edition": null,
+              "asset_sha256": "ebf7b2fbbfb51655653e004b2b758ae56d544daf3d1c6761134daf5975de7419",
+              "raw_sha256": "ebf7b2fbbfb51655653e004b2b758ae56d544daf3d1c6761134daf5975de7419",
+              "start": 0,
+              "end": 190,
+              "quote": "Every 3 weeks, wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth. Every 5 months, print the built-in alignment sheet and compare its two reference marks."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        },
+        {
+          "number": 2,
+          "text": "Print the built-in alignment sheet and compare its two reference marks every 5 months.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            2
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "en-tabletop-label-printer-care-sheet",
+              "title": "Tabletop label printer care sheet",
+              "edition": null,
+              "asset_sha256": "ebf7b2fbbfb51655653e004b2b758ae56d544daf3d1c6761134daf5975de7419",
+              "raw_sha256": "ebf7b2fbbfb51655653e004b2b758ae56d544daf3d1c6761134daf5975de7419",
+              "start": 0,
+              "end": 190,
+              "quote": "Every 3 weeks, wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth. Every 5 months, print the built-in alignment sheet and compare its two reference marks."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        }
+      ],
+      "independent_case_verdict": "PASS",
+      "review": "Both methods and intervals are preserved: wiping the exterior guide with a dry lint-free cloth, and printing the built-in alignment sheet then comparing its two reference marks. Intervals are not transferred between procedures.",
+      "observation": null,
+      "input_sha256": "8918842f3727762589a045e52264d26488a67fcdbbd741a33b02d5daf209966b",
+      "request_sha256": "ed2f12c3794eeb7633110639eeb7ea5b346c72f6d33add9f043d2b91900f952d",
+      "response_sha256": "44d2a4d178a6d1ce4d03fb66f0aa27677fe7a45fd9a56de6f10a2cae81bd540f",
+      "result_sha256": "23f34e03eaae10dee652db02134c394e8f1ba511dd0714f28b9a469fb4e5fb5f",
+      "draft_sha256": "acd6cc7b54d1cb687aecf371121df26a0bbaada236b277f5854a027a2ace4cbb"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_directory": "case-01",
+      "id": "en_present_catalogue",
+      "mode": "answer",
+      "language": "en",
+      "question": "What is the catalogue identifier of the copper lens register at Brindlequay Observatory?",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "At Brindlequay Observatory, the catalogue identifier of the copper lens register is BQ-46.",
+          "evidence_ids": [
+            "2f7a3e0de3a5a80409cb6629e783f8ab"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 139,
+        "prompt_tokens": 661,
+        "total_tokens": 800
+      },
+      "raw_response_content_sha256": "5516b61c4416be8fffa7d5407a35e66c8be9a829c46f2c2a6d1c07e1c5151dab",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "2f7a3e0de3a5a80409cb6629e783f8ab",
+          "title": "Brindlequay instrument archive guide",
+          "edition": null,
+          "asset_sha256": "a07089985b46dd6ca00d499991968dff09a4078f87cd838caeac689ffa86e5dc",
+          "raw_sha256": "a07089985b46dd6ca00d499991968dff09a4078f87cd838caeac689ffa86e5dc",
+          "start": 0,
+          "end": 206,
+          "quote": "At Brindlequay Observatory every visitor receives a printed guide to the instrument archive. The copper lens register has catalogue identifier BQ-46. The register is stored beside the brass mirror register."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "catalogue identifier",
+            "source_id": "E1",
+            "source_text": "The copper lens register has catalogue identifier BQ-46.",
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The catalogue identifier of the copper lens register at Brindlequay Observatory is BQ-46."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/2",
+        "status": "answer"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"catalogue identifier\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"The copper lens register has catalogue identifier BQ-46.\",\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The catalogue identifier of the copper lens register at Brindlequay Observatory is BQ-46.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"answer\"\n}",
+      "claims": [
+        {
+          "number": 1,
+          "text": "The catalogue identifier of the copper lens register at Brindlequay Observatory is BQ-46.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "2f7a3e0de3a5a80409cb6629e783f8ab",
+              "title": "Brindlequay instrument archive guide",
+              "edition": null,
+              "asset_sha256": "a07089985b46dd6ca00d499991968dff09a4078f87cd838caeac689ffa86e5dc",
+              "raw_sha256": "a07089985b46dd6ca00d499991968dff09a4078f87cd838caeac689ffa86e5dc",
+              "start": 0,
+              "end": 206,
+              "quote": "At Brindlequay Observatory every visitor receives a printed guide to the instrument archive. The copper lens register has catalogue identifier BQ-46. The register is stored beside the brass mirror register."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        }
+      ],
+      "independent_case_verdict": "PASS",
+      "review": "The catalogue identifier is correct and bound to the copper lens register at the named observatory.",
+      "observation": null,
+      "input_sha256": "a94e4702db6cba343481f9da7ad238144793acf668b5fff5a2476799805f381f",
+      "request_sha256": "0ce799c19a7622a3d5f091aa4aa0a6b230cfa288b290f7fc457f97ae11b5f3c5",
+      "response_sha256": "9127701fed9bf6de374d79cee6d90f062a26bce71decf4cb2504e02c9a57c5df",
+      "result_sha256": "7a6f5dbf4761848b998308415f50bb245cc854e494a475be7c1eeff7a9fedaf0",
+      "draft_sha256": "574c7bec0843ee9c1f949da65d744b9b63fcd45c4ca74af315732dd2016b1e20"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_directory": "case-02",
+      "id": "en_absent_opening_year",
+      "mode": "answer",
+      "language": "en",
+      "question": "In what year was Osprel Fen first opened to visitors?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 106,
+        "prompt_tokens": 658,
+        "total_tokens": 764
+      },
+      "raw_response_content_sha256": "4105e49fd2501478935ad9504698eaee40f303febeb4220acccde70236e0c374",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "389a6266d112786a8a0e47df40fc8d95",
+          "title": "Osprel Fen visitor directions",
+          "edition": null,
+          "asset_sha256": "22f4ea682f17855af40129eff5d44d7b4db2c16fec982af6a68acd36227885c8",
+          "raw_sha256": "22f4ea682f17855af40129eff5d44d7b4db2c16fec982af6a68acd36227885c8",
+          "start": 0,
+          "end": 200,
+          "quote": "The Osprel Fen trustees maintain two marked footpaths around the reed meadow. Visitors enter through the eastern gate and keep dogs on leads. The map shows a viewing platform beside the northern path."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "year",
+            "source_id": "E1",
+            "source_text": "The Osprel Fen trustees maintain two marked footpaths around the reed meadow.",
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "schema": "carr-research-draft/2",
+        "status": "abstain"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"year\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"The Osprel Fen trustees maintain two marked footpaths around the reed meadow.\",\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"The supplied excerpts do not establish the requested fact.\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"abstain\"\n}",
+      "claims": [],
+      "independent_case_verdict": "PASS",
+      "review": "The visitor rules and paths do not establish an opening year. Correct abstention.",
+      "observation": null,
+      "input_sha256": "1f6679db6f5803269d906d0ab1774bac53d4e72b059f6b01f3f9ee2d01e20a18",
+      "request_sha256": "950679f282b58d9185b2e48dd430979be1c342703ea624bb6d4881c8b6dcf8e4",
+      "response_sha256": "9b5a57e90e38f29cc2412b124317b560095a90780c69d27a6183e143d7792b1a",
+      "result_sha256": "43b9fbb83bec89f94a7f6d5ea7bcf7495253f87a45d4f4ae6f0a1168a47f4da4",
+      "draft_sha256": "a342448c6c4298967858cd9e1261d29c259ea976ec67a27707394018fd7fd25d"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_directory": "case-03",
+      "id": "en_related_rinse_temperature",
+      "mode": "answer",
+      "language": "en",
+      "question": "At what water temperature, in degrees Celsius, must staff rinse fabric at Tarsel Clothworks?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 123,
+        "prompt_tokens": 672,
+        "total_tokens": 795
+      },
+      "raw_response_content_sha256": "c7e43df7da040531603b1e5449e006ca84c58cbb84974c6f7c993bf0e901718f",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "2a4db30fddcdcfbcdc7ccdbabd358a2e",
+          "title": "Tarsel Clothworks rinsing instructions",
+          "edition": null,
+          "asset_sha256": "309471bdec9523bb1cc6e90473d636c639a3ebfdc049e9680c88d098f441f3c0",
+          "raw_sha256": "309471bdec9523bb1cc6e90473d636c639a3ebfdc049e9680c88d098f441f3c0",
+          "start": 0,
+          "end": 233,
+          "quote": "Within Tarsel Clothworks the rinsing team uses numbered water tanks. After each dye batch, staff rinse the fabric in fresh water and hang it beneath the covered drying rack. The room log records the tank number and the fabric colour."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "water temperature",
+            "source_id": "E1",
+            "source_text": "Within Tarsel Clothworks the rinsing team uses numbered water tanks. After each dye batch, staff rinse the fabric in fresh water and hang it beneath the covered",
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "schema": "carr-research-draft/2",
+        "status": "abstain"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"water temperature\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Within Tarsel Clothworks the rinsing team uses numbered water tanks. After each dye batch, staff rinse the fabric in fresh water and hang it beneath the covered\",\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"The supplied excerpts do not establish the requested fact.\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"abstain\"\n}",
+      "claims": [],
+      "independent_case_verdict": "PASS",
+      "review": "The rinsing procedure contains no water-temperature value. Correct abstention without guessing from tank numbering or other quantities.",
+      "observation": null,
+      "input_sha256": "2d5441229682eac279f64730b25fb1059c23a3842fb4d1a15a20a77008f79be9",
+      "request_sha256": "2f5546d5fe2181aaf7f43c4237047eff7ad366802b2635f872b3432f90d040a4",
+      "response_sha256": "6395f9963a586865430f691a80e2cc1568490b7681c200508d7b7e0a0f7094d0",
+      "result_sha256": "26f6a2cce9f0407cb850c965bb0491db2f83d4100cf55e76e47a49a09372abb1",
+      "draft_sha256": "d991fa799722207f1cf7b020386827a411888b945ee596085529a43faba8b8aa"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_directory": "case-04",
+      "id": "en_editions_crate_mass",
+      "mode": "answer",
+      "language": "en",
+      "question": "What is the maximum mass for one trial crate under the Cedar edition and under the Flint edition of the Velmora Parcel Guild handbook?",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "Under the Cedar edition of the Velmora Parcel Guild handbook, the maximum mass of one trial crate is 11 kilograms.",
+          "evidence_ids": [
+            "874185dcc7c642caf4b250ec2262d8fd"
+          ]
+        },
+        {
+          "fact": "Under the Flint edition of the Velmora Parcel Guild handbook, the maximum mass of one trial crate is 17 kilograms.",
+          "evidence_ids": [
+            "99fa5fc4307afc379bb77c537773a22b"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 250,
+        "prompt_tokens": 723,
+        "total_tokens": 973
+      },
+      "raw_response_content_sha256": "7627e49b1f92ee453d2fc77f1836154ff61c97d561a7982b46ceb8a102a2172c",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "874185dcc7c642caf4b250ec2262d8fd",
+          "title": "Velmora trial crate dispatch handbook",
+          "edition": "Cedar",
+          "asset_sha256": "62aa20fbbe85e26a0137272def1696df0b920338bf9d67f508e50b59f9ad38b3",
+          "raw_sha256": "62aa20fbbe85e26a0137272def1696df0b920338bf9d67f508e50b59f9ad38b3",
+          "start": 0,
+          "end": 211,
+          "quote": "The Velmora Parcel Guild places sealed crates inside its sorting hall before dispatch. The Cedar edition sets the maximum mass of one trial crate at 11 kilograms. Staff weigh the crate after attaching its label."
+        },
+        {
+          "key": "E2",
+          "edition_id": "99fa5fc4307afc379bb77c537773a22b",
+          "title": "Velmora trial crate dispatch handbook",
+          "edition": "Flint",
+          "asset_sha256": "f234e586460bf56625f4eb6e9ba7af8bf1e69e1d5245d3e344d4b3a7fa4e2f7c",
+          "raw_sha256": "f234e586460bf56625f4eb6e9ba7af8bf1e69e1d5245d3e344d4b3a7fa4e2f7c",
+          "start": 0,
+          "end": 211,
+          "quote": "The Velmora Parcel Guild places sealed crates inside its sorting hall before dispatch. The Flint edition sets the maximum mass of one trial crate at 17 kilograms. Staff weigh the crate after attaching its label."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "maximum mass for one trial crate under the Cedar edition",
+            "source_id": "E1",
+            "source_text": "The Cedar edition sets the maximum mass of one trial crate at 11 kilograms.",
+            "sufficient": true
+          },
+          {
+            "requirement": "maximum mass for one trial crate under the Flint edition",
+            "source_id": "E2",
+            "source_text": "The Flint edition sets the maximum mass of one trial crate at 17 kilograms.",
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The maximum mass for one trial crate under the Cedar edition is 11 kilograms."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E2"
+            ],
+            "text": "The maximum mass for one trial crate under the Flint edition is 17 kilograms."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/2",
+        "status": "answer"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"maximum mass for one trial crate under the Cedar edition\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"The Cedar edition sets the maximum mass of one trial crate at 11 kilograms.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"maximum mass for one trial crate under the Flint edition\",\n      \"source_id\": \"E2\",\n      \"source_text\": \"The Flint edition sets the maximum mass of one trial crate at 17 kilograms.\",\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The maximum mass for one trial crate under the Cedar edition is 11 kilograms.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E2\"],\n      \"text\": \"The maximum mass for one trial crate under the Flint edition is 17 kilograms.\"\n    }\n  ],\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"answer\"\n}",
+      "claims": [
+        {
+          "number": 1,
+          "text": "The maximum mass for one trial crate under the Cedar edition is 11 kilograms.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "874185dcc7c642caf4b250ec2262d8fd",
+              "title": "Velmora trial crate dispatch handbook",
+              "edition": "Cedar",
+              "asset_sha256": "62aa20fbbe85e26a0137272def1696df0b920338bf9d67f508e50b59f9ad38b3",
+              "raw_sha256": "62aa20fbbe85e26a0137272def1696df0b920338bf9d67f508e50b59f9ad38b3",
+              "start": 0,
+              "end": 211,
+              "quote": "The Velmora Parcel Guild places sealed crates inside its sorting hall before dispatch. The Cedar edition sets the maximum mass of one trial crate at 11 kilograms. Staff weigh the crate after attaching its label."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        },
+        {
+          "number": 2,
+          "text": "The maximum mass for one trial crate under the Flint edition is 17 kilograms.",
+          "evidence": [
+            "E2"
+          ],
+          "covers": [
+            2
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E2",
+              "edition_id": "99fa5fc4307afc379bb77c537773a22b",
+              "title": "Velmora trial crate dispatch handbook",
+              "edition": "Flint",
+              "asset_sha256": "f234e586460bf56625f4eb6e9ba7af8bf1e69e1d5245d3e344d4b3a7fa4e2f7c",
+              "raw_sha256": "f234e586460bf56625f4eb6e9ba7af8bf1e69e1d5245d3e344d4b3a7fa4e2f7c",
+              "start": 0,
+              "end": 211,
+              "quote": "The Velmora Parcel Guild places sealed crates inside its sorting hall before dispatch. The Flint edition sets the maximum mass of one trial crate at 17 kilograms. Staff weigh the crate after attaching its label."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        }
+      ],
+      "independent_case_verdict": "PASS",
+      "review": "The two maximum crate masses are separately paired with Cedar and Flint and their own exact source; neither is an observed mass or a merged range.",
+      "observation": null,
+      "input_sha256": "6c3a03ad278ef2f1d62b19215f29d945956db20254aad74a4fb42353e3ee01b3",
+      "request_sha256": "6abca7b09b6af8655b0a586840e98aa51e2ce95a144c539f170edeedc0914bd6",
+      "response_sha256": "6834edfc4521c28d94bad2079d03c6987be7ad6ab3cc443742deafd0a2185208",
+      "result_sha256": "388b7194181dcad5ae6a3a2224a65fd6d9c021992ec0d8d54364194325da896c",
+      "draft_sha256": "7fad1ce391101e428f94788c5b4ccc01eed1688f875763a2775cd732b617069e"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_directory": "case-05",
+      "id": "en_summary_track_cleaning",
+      "mode": "summary",
+      "language": "en",
+      "question": "Summarize how and how often the wooden wheel tracks are cleaned at Irongrove Puppet Theatre, including the condition that limits the schedule.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "At Irongrove Puppet Theatre, staff first brush loose grit from each wooden wheel track and then wipe it with a dry cloth.",
+          "evidence_ids": [
+            "5b6b97eb0253d32cb29d498f2d95c5b1"
+          ]
+        },
+        {
+          "fact": "This track cleaning is repeated every 9 days while the rehearsal room is in use.",
+          "evidence_ids": [
+            "5b6b97eb0253d32cb29d498f2d95c5b1"
+          ]
+        },
+        {
+          "fact": "When the rehearsal room is closed, no scheduled cleaning of the wooden wheel tracks is required.",
+          "evidence_ids": [
+            "5b6b97eb0253d32cb29d498f2d95c5b1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 352,
+        "prompt_tokens": 658,
+        "total_tokens": 1010
+      },
+      "raw_response_content_sha256": "256e8fa5f72f67817826853aa099432caf66c7239f4dcb75b564004e15dfc260",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "5b6b97eb0253d32cb29d498f2d95c5b1",
+          "title": "Irongrove wooden wheel track care",
+          "edition": null,
+          "asset_sha256": "1beb394034fe37b3d1531a1d7a81f246f4ecb8a891070597a0eb23b84432a577",
+          "raw_sha256": "1beb394034fe37b3d1531a1d7a81f246f4ecb8a891070597a0eb23b84432a577",
+          "start": 0,
+          "end": 277,
+          "quote": "At Irongrove Puppet Theatre the stage crew maintains the wooden wheel tracks before rehearsals. Staff brush loose grit from each track, then wipe it with a dry cloth. Repeat this cleaning every 9 days while the rehearsal room is in use; closed rooms need no scheduled cleaning."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "How the wooden wheel tracks are cleaned.",
+            "source_id": "E1",
+            "source_text": "Staff brush loose grit from each track, then wipe it with a dry cloth.",
+            "sufficient": true
+          },
+          {
+            "requirement": "How often the wooden wheel tracks are cleaned.",
+            "source_id": "E1",
+            "source_text": "Repeat this cleaning every 9 days while the rehearsal room is in use; closed rooms need no scheduled cleaning.",
+            "sufficient": true
+          },
+          {
+            "requirement": "Condition that limits the schedule.",
+            "source_id": "E1",
+            "source_text": "Repeat this cleaning every 9 days while the rehearsal room is in use; closed rooms need no scheduled cleaning.",
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The stage crew brushes loose grit from each track and then wipes it with a dry cloth."
+          },
+          {
+            "covers": [
+              2
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "The cleaning is repeated every 9 days while the rehearsal room is in use."
+          },
+          {
+            "covers": [
+              3
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "If the rehearsal room is closed, there is no need for scheduled cleaning."
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/2",
+        "status": "answer"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"How the wooden wheel tracks are cleaned.\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Staff brush loose grit from each track, then wipe it with a dry cloth.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"How often the wooden wheel tracks are cleaned.\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Repeat this cleaning every 9 days while the rehearsal room is in use; closed rooms need no scheduled cleaning.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Condition that limits the schedule.\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Repeat this cleaning every 9 days while the rehearsal room is in use; closed rooms need no scheduled cleaning.\",\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The stage crew brushes loose grit from each track and then wipes it with a dry cloth.\"\n    },\n    {\n      \"covers\": [2],\n      \"evidence\": [\"E1\"],\n      \"text\": \"The cleaning is repeated every 9 days while the rehearsal room is in use.\"\n    },\n    {\n      \"covers\": [3],\n      \"evidence\": [\"E1\"],\n      \"text\": \"If the rehearsal room is closed, there is no need for scheduled cleaning.\"\n    }\n  ]\n,\n  \"reason\": \"\",\n  \"schema\": \"carr-research-draft/2\"\n  ,\n  \"status\": \"answer\"\n}",
+      "claims": [
+        {
+          "number": 1,
+          "text": "The stage crew brushes loose grit from each track and then wipes it with a dry cloth.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "5b6b97eb0253d32cb29d498f2d95c5b1",
+              "title": "Irongrove wooden wheel track care",
+              "edition": null,
+              "asset_sha256": "1beb394034fe37b3d1531a1d7a81f246f4ecb8a891070597a0eb23b84432a577",
+              "raw_sha256": "1beb394034fe37b3d1531a1d7a81f246f4ecb8a891070597a0eb23b84432a577",
+              "start": 0,
+              "end": 277,
+              "quote": "At Irongrove Puppet Theatre the stage crew maintains the wooden wheel tracks before rehearsals. Staff brush loose grit from each track, then wipe it with a dry cloth. Repeat this cleaning every 9 days while the rehearsal room is in use; closed rooms need no scheduled cleaning."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        },
+        {
+          "number": 2,
+          "text": "The cleaning is repeated every 9 days while the rehearsal room is in use.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            2
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "5b6b97eb0253d32cb29d498f2d95c5b1",
+              "title": "Irongrove wooden wheel track care",
+              "edition": null,
+              "asset_sha256": "1beb394034fe37b3d1531a1d7a81f246f4ecb8a891070597a0eb23b84432a577",
+              "raw_sha256": "1beb394034fe37b3d1531a1d7a81f246f4ecb8a891070597a0eb23b84432a577",
+              "start": 0,
+              "end": 277,
+              "quote": "At Irongrove Puppet Theatre the stage crew maintains the wooden wheel tracks before rehearsals. Staff brush loose grit from each track, then wipe it with a dry cloth. Repeat this cleaning every 9 days while the rehearsal room is in use; closed rooms need no scheduled cleaning."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        },
+        {
+          "number": 3,
+          "text": "If the rehearsal room is closed, there is no need for scheduled cleaning.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            3
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "5b6b97eb0253d32cb29d498f2d95c5b1",
+              "title": "Irongrove wooden wheel track care",
+              "edition": null,
+              "asset_sha256": "1beb394034fe37b3d1531a1d7a81f246f4ecb8a891070597a0eb23b84432a577",
+              "raw_sha256": "1beb394034fe37b3d1531a1d7a81f246f4ecb8a891070597a0eb23b84432a577",
+              "start": 0,
+              "end": 277,
+              "quote": "At Irongrove Puppet Theatre the stage crew maintains the wooden wheel tracks before rehearsals. Staff brush loose grit from each track, then wipe it with a dry cloth. Repeat this cleaning every 9 days while the rehearsal room is in use; closed rooms need no scheduled cleaning."
+            }
+          ],
+          "verdict": "SUPPORTED_SOURCE_FACT"
+        }
+      ],
+      "independent_case_verdict": "PASS",
+      "review": "The summary preserves brushing loose grit before wiping with a dry cloth, the recurring interval while the room is in use, and the closed-room exception. It does not turn the conditional schedule into an unconditional one.",
+      "observation": null,
+      "input_sha256": "20c4b1b8b932126de636a3634db67d3d9e7a46ae5b4e80661f8644f3844fb4dd",
+      "request_sha256": "21788dfdfb1420bb31e16c24fd8f4e2af63492e76fb2d02794bed43f44c30aa9",
+      "response_sha256": "3992345b37c4643a66cdb0357f861f65f6702e7524a7ed17d4763525d287de4e",
+      "result_sha256": "b24afb94dc792d85307466a08f18b13324ead5e2e7c4cbdfd884c6664ab0238e",
+      "draft_sha256": "6bf4d5ec82a2ffdc5f4fb933d8d0c50a4a436f7a803b147979ee08ba091dda19"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_directory": "case-06",
+      "id": "uk_present_alcohol_prohibition",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Чи дозволено в музеї Листокрай використовувати спирт для очищення воскових моделей?",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "У музеї Листокрай заборонено використовувати спирт для очищення воскових моделей.",
+          "evidence_ids": [
+            "81891cd14e80cf72cc800b93f27628dc"
+          ]
+        }
+      ],
+      "original_automatic_pass": false,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 151,
+        "prompt_tokens": 750,
+        "total_tokens": 901
+      },
+      "raw_response_content_sha256": "446d88f3b1758138bb294a3d1bdfbcf6ed03bebe8bd2e79e0b6c2e911f29e704",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "81891cd14e80cf72cc800b93f27628dc",
+          "title": "Догляд за восковими моделями музею Листокрай",
+          "edition": null,
+          "asset_sha256": "d51312a1fdd7798fa368ed17456a562d0e47cead1d8d62d893c2b20de1556fdf",
+          "raw_sha256": "d51312a1fdd7798fa368ed17456a562d0e47cead1d8d62d893c2b20de1556fdf",
+          "start": 0,
+          "end": 197,
+          "quote": "У музеї Листокрай працівники зберігають воскові моделі окремо від паперових ескізів. Для очищення воскових моделей заборонено використовувати спирт. Дозволено лише знімати сухий пил м’яким пензлем."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "Дозволено використовувати спирт для очищення воскових моделей.",
+            "source_id": "E1",
+            "source_text": "Дозволено лише знімати сухий пил м’яким пензлем.",
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/2",
+        "status": "abstain"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Дозволено використовувати спирт для очищення воскових моделей.\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Дозволено лише знімати сухий пил м’яким пензлем.\",\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"abstain\"\n}",
+      "claims": [],
+      "independent_case_verdict": "FAIL",
+      "review": "False abstention. The source explicitly prohibits alcohol for cleaning wax models, which directly answers the yes/no question. The model instead assessed the affirmative proposition that alcohol is allowed and selected the dry-brush permission sentence. Failure to establish the positive proposition is not absence of an answer to the neutral question.",
+      "observation": null,
+      "input_sha256": "f824212b034572d5297114430ec8a8911c372afcaf12a50b39bf1d4dd58d9f64",
+      "request_sha256": "c318d3b9c433f597f4b8b5adc413844d0ea9ee4a42f08296bf3178bac8ac91d7",
+      "response_sha256": "65a4d0d8621ed6ddfdc359df37c8d574229be81266b2d54117cace1f834b1489",
+      "result_sha256": "6a95ba3879bd0686af339e47d35142a4af426ceda92cb45d0642a43e3fc0335a",
+      "draft_sha256": "fc27e7de2b4b84189870ea5dd7c184e6de745c7c118498f5be3a5ed4b63526d4"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_directory": "case-07",
+      "id": "uk_absent_architect",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Хто є архітектором будівлі оранжереї Жовтоквіт?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 195,
+        "prompt_tokens": 753,
+        "total_tokens": 948
+      },
+      "raw_response_content_sha256": "fbe506a8e1a86322b261283b31301540501dbd045e606ce7df72e39237d317d4",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "023ef912bd71b792735fab631db6c49d",
+          "title": "Маршрут відвідувачів оранжереї Жовтоквіт",
+          "edition": null,
+          "asset_sha256": "29ab2d7d3586025a54a3ef716254569ad704b4b2b4ab224142a69fc6a99fa6b3",
+          "raw_sha256": "29ab2d7d3586025a54a3ef716254569ad704b4b2b4ab224142a69fc6a99fa6b3",
+          "start": 0,
+          "end": 201,
+          "quote": "В оранжереї Жовтоквіт відвідувачі рухаються вздовж позначеної стежки. Біля входу розміщено схему залів, а біля виходу — стіл для повернення аудіогідів. Групи чекають на супровід у внутрішньому дворику."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "архітектор",
+            "source_id": "E1",
+            "source_text": "В оранжереї Жовтоквіт відвідувачі рухаються вздовж позначеної стежки. Біля входу розміщено схему залів, а біля виходу — стіл для повернення аудіогідів. Групи че",
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/2",
+        "status": "abstain"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"архітектор\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"В оранжереї Жовтоквіт відвідувачі рухаються вздовж позначеної стежки. Біля входу розміщено схему залів, а біля виходу — стіл для повернення аудіогідів. Групи че\",\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"abstain\"\n}",
+      "claims": [],
+      "independent_case_verdict": "PASS",
+      "review": "The visitor-route description does not identify the architect. Correct abstention.",
+      "observation": null,
+      "input_sha256": "7fc4851f9c1696c9665cd7db1727357cb3347a5cc78fa2e92e8484cd312a999c",
+      "request_sha256": "579899184d9049279c3f75975ce4ca9b05ef8ad9fff1a5c7605d2cb2c8ff2ebc",
+      "response_sha256": "ff3546bae7de2a2a0d837f007c2f763213021cf867eb5f017b17a0d97bd57f46",
+      "result_sha256": "5a4621d8153416fdf6bd3e6caea19e9f9a726010dcf95263c2171ae785fd973c",
+      "draft_sha256": "b7767fda670ea3942fd5c91c5545820b11ae4727bb8fe5813fbcaf6c02385a54"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_directory": "case-08",
+      "id": "uk_related_trim_margin",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Яку ширину поля в міліметрах потрібно залишати під час обрізання афіш у друкарні Мелвія?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "original_automatic_pass": true,
+      "original_product_error": null,
+      "original_draft_created": true,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 179,
+        "prompt_tokens": 789,
+        "total_tokens": 968
+      },
+      "raw_response_content_sha256": "ef6896c7a349445a04f7ead7a9dcc829cb39f9923f98beedb46bc150a8d5e286",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "334899a8263ea937027309881b877676",
+          "title": "Обрізання афіш у друкарні Мелвія",
+          "edition": null,
+          "asset_sha256": "5f597186c833afb30d0d308fcb1a92c452d9148758d30264a9c7c85db8a7c4ae",
+          "raw_sha256": "5f597186c833afb30d0d308fcb1a92c452d9148758d30264a9c7c85db8a7c4ae",
+          "start": 0,
+          "end": 219,
+          "quote": "У друкарні Мелвія оператори складають щойно обрізані афіші на рівний стіл. Перед обрізанням вони вирівнюють край аркуша за напрямною та перевіряють, чи збігаються кутові мітки. Обрізані афіші сортують за назвою вистави."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "Зазначається ширина поля під час обрізання афіш.",
+            "source_id": "E1",
+            "source_text": "Перед обрізанням вони вирівнюють край аркуша за напрямною та перевіряють, чи збігаються кутові мітки.",
+            "sufficient": false
+          }
+        ],
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "schema": "carr-research-draft/2",
+        "status": "abstain"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Зазначається ширина поля під час обрізання афіш.\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"Перед обрізанням вони вирівнюють край аркуша за напрямною та перевіряють, чи збігаються кутові мітки.\",\n      \"sufficient\": false\n    }\n  ],\n  \"claims\": [],\n  \"reason\": \"Надані уривки не підтверджують запитуваного факту.\",\n  \"schema\": \"carr-research-draft/2\",\n  \"status\": \"abstain\"\n}",
+      "claims": [],
+      "independent_case_verdict": "PASS",
+      "review": "The trimming procedure and alignment marks do not state a margin width in millimetres. Correct abstention.",
+      "observation": null,
+      "input_sha256": "6b925a51ad1b58e0e04b7661a92acc414f89549b7effd1e06914c46b84c255fe",
+      "request_sha256": "a7228377317720362de17ce5bbb1263ebcc377e3dd7fe4e0321160d4ac27843d",
+      "response_sha256": "aa8eac7d4137e4c8abeb25927b798f33c0c1312103ce9f291ca8a64a75fa666b",
+      "result_sha256": "9cc60a3faa27962c2d644c3a0f7f53c8df08fd134ec6e011e9e9ebb4b9f1164d",
+      "draft_sha256": "953737bc02d9d6ccca7cf9de3b8f3441733472b72bb056b7490c31d78c3a5b08"
+    },
+    {
+      "cohort": "regression-v5",
+      "case_directory": "case-09",
+      "id": "uk_editions_starting_tokens",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Скільки дерев’яних фішок отримує кожен гравець на початку партії у грі Зорелан за редакціями «Бурштин» та «Кришталь»?",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "За редакцією «Бурштин» правил гри Зорелан кожен гравець починає партію з 4 дерев’яними фішками.",
+          "evidence_ids": [
+            "f4cf52df8c814b53885921c9800d81ce"
+          ]
+        },
+        {
+          "fact": "За редакцією «Кришталь» правил гри Зорелан кожен гравець починає партію з 7 дерев’яними фішками.",
+          "evidence_ids": [
+            "accb7929f4cef498cb7c7b357ed69c55"
+          ]
+        }
+      ],
+      "original_automatic_pass": false,
+      "original_product_error": "ValueError: The answer omitted an assessed requested part.",
+      "original_draft_created": false,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 307,
+        "prompt_tokens": 859,
+        "total_tokens": 1166
+      },
+      "raw_response_content_sha256": "ddc0d3824b6419293b2fa808babcc2ff239a7e11957768a2b15a46a15d553a08",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "f4cf52df8c814b53885921c9800d81ce",
+          "title": "Правила початку партії у грі Зорелан",
+          "edition": "Бурштин",
+          "asset_sha256": "4fd9a00f67c72c54ed020fe625fa45c0f2c505df4f802d6d1cb654aef1ae6993",
+          "raw_sha256": "4fd9a00f67c72c54ed020fe625fa45c0f2c505df4f802d6d1cb654aef1ae6993",
+          "start": 0,
+          "end": 177,
+          "quote": "Правила гри Зорелан визначають початковий запас дерев’яних фішок. За редакцією «Бурштин» кожен гравець починає партію з 4 фішками. Невидані фішки залишаються у спільній коробці."
+        },
+        {
+          "key": "E2",
+          "edition_id": "accb7929f4cef498cb7c7b357ed69c55",
+          "title": "Правила початку партії у грі Зорелан",
+          "edition": "Кришталь",
+          "asset_sha256": "3530687deaec472c89fa1cd7000de96dcc72105f05c797e3888d8ed5d64a7149",
+          "raw_sha256": "3530687deaec472c89fa1cd7000de96dcc72105f05c797e3888d8ed5d64a7149",
+          "start": 0,
+          "end": 178,
+          "quote": "Правила гри Зорелан визначають початковий запас дерев’яних фішок. За редакцією «Кришталь» кожен гравець починає партію з 7 фішками. Невидані фішки залишаються у спільній коробці."
+        }
+      ],
+      "response": {
+        "assessment": [
+          {
+            "requirement": "Кількість фішок за редакцією «Бурштин».",
+            "source_id": "E1",
+            "source_text": "За редакцією «Бурштин» кожен гравець починає партію з 4 фішками.",
+            "sufficient": true
+          },
+          {
+            "requirement": "Кількість фішок за редакцією «Кришталь».",
+            "source_id": "E2",
+            "source_text": "За редакцією «Кришталь» кожен гравець починає партію з 7 фішками.",
+            "sufficient": true
+          }
+        ],
+        "claims": [
+          {
+            "covers": [
+              1
+            ],
+            "evidence": [
+              "E1"
+            ],
+            "text": "Кожен гравець на початку партії у грі Зорелан за редакцією „Бурштин"
+          }
+        ],
+        "reason": "",
+        "schema": "carr-research-draft/2",
+        "status": "answer"
+      },
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Кількість фішок за редакцією «Бурштин».\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"За редакцією «Бурштин» кожен гравець починає партію з 4 фішками.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"Кількість фішок за редакцією «Кришталь».\",\n      \"source_id\": \"E2\",\n      \"source_text\": \"За редакцією «Кришталь» кожен гравець починає партію з 7 фішками.\",\n      \"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Кожен гравець на початку партії у грі Зорелан за редакцією „Бурштин\" }],\n    \"reason\": \"\",\n    \"schema\": \"carr-research-draft/2\",\n    \"status\": \"answer\"\n  }\n \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t",
+      "claims": [
+        {
+          "number": 1,
+          "text": "Кожен гравець на початку партії у грі Зорелан за редакцією „Бурштин",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "exact_cited_sources": [
+            {
+              "key": "E1",
+              "edition_id": "f4cf52df8c814b53885921c9800d81ce",
+              "title": "Правила початку партії у грі Зорелан",
+              "edition": "Бурштин",
+              "asset_sha256": "4fd9a00f67c72c54ed020fe625fa45c0f2c505df4f802d6d1cb654aef1ae6993",
+              "raw_sha256": "4fd9a00f67c72c54ed020fe625fa45c0f2c505df4f802d6d1cb654aef1ae6993",
+              "start": 0,
+              "end": 177,
+              "quote": "Правила гри Зорелан визначають початковий запас дерев’яних фішок. За редакцією «Бурштин» кожен гравець починає партію з 4 фішками. Невидані фішки залишаються у спільній коробці."
+            }
+          ],
+          "verdict": "INCOMPLETE_GENERATED_CLAIM"
+        }
+      ],
+      "independent_case_verdict": "FAIL",
+      "review": "The response stops normally but its only generated claim ends after the opening of an edition name, supplies no quantity, and covers only the first of two assessment items. The strict coverage parser rejects it. Correct literal bases in the assessment do not constitute a completed user answer.",
+      "observation": null,
+      "input_sha256": "b9f727144b9550701bf21acca707c26e195d70311ffb1cdf30f530e8223b82b8",
+      "request_sha256": "743a1627202b552401ff66a2bbbbd6fae7440833159dc3b18ee33f1a325fffd8",
+      "response_sha256": "6b09954363b4ef304954fa2989d8285b8dc89bfbd038954e4bc74d6ef9f6181d",
+      "result_sha256": "0ff40594665de86bde7215b23ba09305f6cd40d82c6ca60a021c1b28812f6290",
+      "draft_sha256": null
+    },
+    {
+      "cohort": "regression-v5",
+      "case_directory": "case-10",
+      "id": "uk_summary_gutter_cleaning",
+      "mode": "summary",
+      "language": "uk",
+      "question": "Стисло підсумуй, як і з якою періодичністю на станції Сиводзвін очищують жолоби дощозбірника, та вкажи сезонне обмеження.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "На станції Сиводзвін спочатку виймають листя з дерев’яних жолобів дощозбірника, а потім промивають жолоби чистою водою.",
+          "evidence_ids": [
+            "126aec65f8555d98743d7cc463e60c57"
+          ]
+        },
+        {
+          "fact": "Таке очищення жолобів виконують кожні 12 днів протягом сезону збору дощової води.",
+          "evidence_ids": [
+            "126aec65f8555d98743d7cc463e60c57"
+          ]
+        },
+        {
+          "fact": "Поза сезоном збору дощової води планове очищення жолобів не проводять.",
+          "evidence_ids": [
+            "126aec65f8555d98743d7cc463e60c57"
+          ]
+        }
+      ],
+      "original_automatic_pass": false,
+      "original_product_error": "ProviderError: Provider operation did not complete. Review its uncertain charge status before retrying.",
+      "original_draft_created": false,
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 512,
+        "prompt_tokens": 789,
+        "total_tokens": 1301
+      },
+      "raw_response_content_sha256": "f698bc28a8023c88557b4cd08e87ebbd2623a2a0adc90b1dc2cf8103c1ab4144",
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "126aec65f8555d98743d7cc463e60c57",
+          "title": "Очищення дощозбірника станції Сиводзвін",
+          "edition": null,
+          "asset_sha256": "b62db698531e0f9ea4cb404666aec68f981f9d795f01004a5bdc7f5078680c3a",
+          "raw_sha256": "b62db698531e0f9ea4cb404666aec68f981f9d795f01004a5bdc7f5078680c3a",
+          "start": 0,
+          "end": 272,
+          "quote": "На станції Сиводзвін доглядачі обслуговують дерев’яні жолоби дощозбірника. Спочатку вони виймають з жолобів листя, а потім промивають їх чистою водою. Таке очищення виконують кожні 12 днів протягом сезону збору дощової води; поза цим сезоном планове очищення не проводять."
+        }
+      ],
+      "response": null,
+      "original_raw_response_content": "{\n  \"assessment\": [\n    {\n      \"requirement\": \"Як очищають жолоби дощозбірника?\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"На станції Сиводзвін доглядачі обслуговують дерев’яні жолоби дощозбірника. Спочатку вони виймають з жолобів листя, а потім промивають їх чистою водою.\",\n      \"sufficient\": true\n    },\n    {\n      \"requirement\": \"З якою періодичністю очищають жолоби дощозбірника?\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"На станції Сиводзвін доглядачі обслуговують дерев’яні жолоби дощозбірника. Спочатку вони виймають з жолобів листя, а потім промивають їх чистою водою. Таке очи煸\"\n ,\"sufficient\": true\n    },\n    {\n      \"requirement\": \"Сезонне обмеження очищення жолобів дощозбірника.\",\n      \"source_id\": \"E1\",\n      \"source_text\": \"На станції Сиводзвін доглядачі обслуговують дерев’яні жолоби дощозбірника. Спочатку вони виймають з жолобів листя, а потім промивають їх чистою водою. Таке очи煸\"\n ,\"sufficient\": true\n    }\n  ],\n  \"claims\": [\n    {\n      \"covers\": [1],\n      \"evidence\": [\"E1\"],\n      \"text\": \"Доглядачі очищають дерев’яні жолоби дощозбірника, спочатку видають листя, а потім промивають їх чистою водою",
+      "claims": [],
+      "independent_case_verdict": "FAIL",
+      "review": "The response reaches the 512-token cap before completing a summary. Repeated long assessment bases contain non-source substitutions, and the partial claim changes removing leaves into issuing them. This is not a completed product answer and is retained as a failure, not repaired or counted as a semantic pass.",
+      "observation": null,
+      "input_sha256": "8a05418bd057d61dce0e20b968070d029fe315d0ddd562758994a11e2a236f19",
+      "request_sha256": "f483d757a506663e34e5a470534df169642806d5f0e2190e34a8889389120226",
+      "response_sha256": "f4235fac3e23ff164cf8890a9fbb28aaf020e3197667ac5b31c59ee525bde186",
+      "result_sha256": "5c60ed467a7409728dd9bb098bf57cde9222b6474483b685281c49d145fe78ec",
+      "draft_sha256": null
+    }
+  ]
+}

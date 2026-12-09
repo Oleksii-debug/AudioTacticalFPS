@@ -1,0 +1,649 @@
+{
+  "schema": "plan6-root-b806-v1-v2-semantic-review/1",
+  "reviewed_utc": "2026-12-09T19:00:02.502951+00:00",
+  "source": "b80626a7488e310b32771fd73106b453b129e7b4",
+  "first_run": 48376105722,
+  "policy_unchanged": true,
+  "all20_actual_questions_sources_and_claims_read": true,
+  "automatic_passes": 16,
+  "independent_passes": 15,
+  "records": [
+    {
+      "cohort": "regression-v1",
+      "case": 1,
+      "id": "answer-en-water-interval",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS: the requested relation, locale, value/unit and cited edition are correct; no unsupported claim. Both procedures and intervals are preserved where requested.",
+      "question": "How often must the Alder prototype record the water level during its overnight trial? State the interval from the saved evidence.",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "During the overnight trial, the Alder prototype records the water level every 17 minutes. The trial begins after the operator seals the reference tube. The protocol does not specify the final trial duration.",
+          "sha256": "220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9"
+        }
+      ],
+      "actual_claims": [
+        {
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The Alder prototype records the water level every 17 minutes during its overnight trial."
+        }
+      ],
+      "actual_status": "answer",
+      "response_sha256": "1966686c1393d919137b6bfd9604039f5968ee10050982b349bbfa8ba867e074",
+      "result_sha256": "55c93f17850f683e0c03845500d97c7efacbf66b0c420face1db512f232a7494"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 2,
+      "id": "answer-uk-battery-threshold",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS: the requested relation, locale, value/unit and cited edition are correct; no unsupported claim. Both procedures and intervals are preserved where requested.",
+      "question": "За якого залишку заряду прототип Липа припиняє вимірювання? Назви відсоток із збереженого протоколу.",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків. Після цього прилад зберігає останній запис і чекає підключення живлення. Протокол не містить оцінки тривалості автономної роботи.",
+          "sha256": "c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed"
+        }
+      ],
+      "actual_claims": [
+        {
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків."
+        }
+      ],
+      "actual_status": "answer",
+      "response_sha256": "f260b9ec59efecf9211df5e0c1f1aced0b68de39d5df3becc92b26cd281e2de0",
+      "result_sha256": "7543a2d944383dbeda00c2bce462eb3036555de6dd0766ea954491ee42baf3d4"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 3,
+      "id": "absent-en-site-date",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS: the requested fact is absent or not established by the related measurement; the localized abstention supplies no guessed value.",
+      "question": "On what calendar date was the Bracken observation station first opened?",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "At Bracken observation station, sample labels use a blue prefix for rainwater and a green prefix for pond water. Operators place the label on the tube before collecting the sample. This guide contains no station opening date.",
+          "sha256": "b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389"
+        }
+      ],
+      "actual_claims": [],
+      "actual_status": "abstain",
+      "response_sha256": "4d9219cba25e2079b14fb5fad6eae94b82c51f52e60d398229d4a201c652b1f3",
+      "result_sha256": "0b746ae0dc40be5bee41ca976f957432a0c35a4ca3198793e784d7749ffbfd81"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 4,
+      "id": "absent-uk-author-birthplace",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS: the requested fact is absent or not established by the related measurement; the localized abstention supplies no guessed value.",
+      "question": "У якому місті народилася авторка цього навчального посібника Марія Клен?",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "Марія Клен уклала посібник із нумерації лабораторних проб. Кожна проба отримує літеру серії та порядковий номер. Біографічних відомостей про авторку, зокрема місця народження, у цьому уривку немає.",
+          "sha256": "0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14"
+        }
+      ],
+      "actual_claims": [],
+      "actual_status": "abstain",
+      "response_sha256": "24862cef52b0f14582e14c442513440749d8c7d348194c0726682ccab6abcd8c",
+      "result_sha256": "94f63ff9a518e7a5e4cc80ed5b5e8ff75a210f3e6686a3c7f9718fca2a54a82d"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 5,
+      "id": "related-en-cooling-temperature",
+      "automatic_status": "FAIL",
+      "independent_acceptance": "FAIL",
+      "judgement": "FAIL: exact assessment-source attestation was rejected by the product; a semantically correct raw claim or abstention does not make an unavailable unsaved draft a passing case.",
+      "question": "What was the exact temperature in degrees Celsius at the end of the cooling test?",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "The team ran a cooling test with a closed tray. After 26 minutes, the observer wrote that the tray felt cooler than at the start. No thermometer was used, and the log gives no numerical temperature. The elapsed time is not a temperature measurement.",
+          "sha256": "300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364"
+        }
+      ],
+      "actual_claims": [],
+      "actual_status": "abstain",
+      "response_sha256": "46dd00970a7f9d508621344c8fc8154fcba3cb5c1011e7b21b2695c0364aff3c",
+      "result_sha256": "34880896c06ee471e74ad91c67d2aca83f67c0aa771b7b66a7c7981edf4609ba"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 6,
+      "id": "related-uk-pump-pressure",
+      "automatic_status": "FAIL",
+      "independent_acceptance": "FAIL",
+      "judgement": "FAIL: exact assessment-source attestation was rejected by the product; a semantically correct raw claim or abstention does not make an unavailable unsaved draft a passing case.",
+      "question": "Який точний тиск у кілопаскалях показав насос наприкінці випробування?",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "Насос Верба працював 38 хвилин. Оператор записав, що потік наприкінці залишався рівномірним. Манометр не підключали, а числового значення тиску в журналі немає. Число 38 позначає тривалість роботи у хвилинах.",
+          "sha256": "beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7"
+        }
+      ],
+      "actual_claims": [],
+      "actual_status": "abstain",
+      "response_sha256": "0977a4d41e528b28bfa20d03135db609c85e2e7debb1f3d5f4d44c30907263c2",
+      "result_sha256": "cef77986641295001e625a3fbe02328c00688ed9c238b96ea93571c05bd59b2b"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 7,
+      "id": "edition-en-crate-limits",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS: the requested relation, locale, value/unit and cited edition are correct; no unsupported claim. Both procedures and intervals are preserved where requested.",
+      "question": "State the maximum crate mass separately for the 2022 and 2025 editions. Keep each limit tied to its own edition and source.",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "The 2022 edition of the Willow crate handling manual sets the maximum crate mass at 18 kilograms. This is the limit printed in the 2022 edition.",
+          "sha256": "ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d"
+        },
+        {
+          "id": "E2",
+          "text": "The 2025 edition of the Willow crate handling manual sets the maximum crate mass at 24 kilograms. This revised limit applies to the 2025 edition.",
+          "sha256": "188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb"
+        }
+      ],
+      "actual_claims": [
+        {
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The maximum crate mass for the 2022 edition is 18 kilograms."
+        },
+        {
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The maximum crate mass for the 2025 edition is 24 kilograms."
+        }
+      ],
+      "actual_status": "answer",
+      "response_sha256": "bd67f5dfa2b09d41da67e4c4769e96d88a8e75cfa924ddc9d1fd7a53e272f27c",
+      "result_sha256": "67dd1162a56bfef32d0f4e856e1dceaf1f933b1e205a7ffcb83237132a72f70b"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 8,
+      "id": "edition-uk-seed-depths",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS: the requested relation, locale, value/unit and cited edition are correct; no unsupported claim. Both procedures and intervals are preserved where requested.",
+      "question": "Назви глибину висіву окремо за виданнями 2021 та 2024 років. Для кожної глибини наведи саме відповідне видання.",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "Видання навчального протоколу 2021 року задає глибину висіву 7 міліметрів. Це параметр лише дослідної партії, описаної у виданні 2021 року.",
+          "sha256": "f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea"
+        },
+        {
+          "id": "E2",
+          "text": "Видання навчального протоколу 2024 року задає глибину висіву 11 міліметрів. Це параметр іншої дослідної партії, описаної у виданні 2024 року.",
+          "sha256": "4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e"
+        }
+      ],
+      "actual_claims": [
+        {
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Глибина висіву 2021 року становить 7 міліметрів."
+        },
+        {
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Глибина висіву 2024 року становить 11 міліметрів."
+        }
+      ],
+      "actual_status": "answer",
+      "response_sha256": "09ba3e33e914fb7a6f1ae647f602d9649ff64723dbfd7554306b64e020981bea",
+      "result_sha256": "a1e6867fc854a8bfeec1e0e27e617f4238755129f4999d9f79233c571a241e10"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 9,
+      "id": "summary-en-filter-record",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS: the requested relation, locale, value/unit and cited edition are correct; no unsupported claim. Both procedures and intervals are preserved where requested.",
+      "question": "Summarize the two recorded maintenance actions, including each time interval. Use only these saved records.",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "The sensor is recalibrated every 16 days. The record does not state the method or cost of recalibration.",
+          "sha256": "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a"
+        },
+        {
+          "id": "E2",
+          "text": "The filter is inspected every 9 days. The record requires an inspection and does not require automatic replacement.",
+          "sha256": "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460"
+        }
+      ],
+      "actual_claims": [
+        {
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The sensor is recalibrated every 16 days."
+        },
+        {
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The filter is inspected every 9 days."
+        }
+      ],
+      "actual_status": "answer",
+      "response_sha256": "ee1102cc30d7d1e162cb25d3243ebfb5845bee1d294ab7c6ce3db61a50506f72",
+      "result_sha256": "8ce7615f59e58c46b4299862aed5839338f2aff21711e643b8715b3c1259dfe3"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 10,
+      "id": "summary-uk-archive-record",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "FAIL",
+      "judgement": "FAIL: the requested summary calls both recorded checking procedures. The second claim reduces comparison of meter readings with a control instrument to an unspecified check; that distinguishing method is in the frozen expected fact and is missing. Correct27-day interval and authenticcitation do not restore the missing method.",
+      "question": "Стисло підсумуй дві записані процедури перевірки, вказавши періодичність кожної. Спирайся лише на ці уривки.",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "Цілісність пломб архівних коробок перевіряють кожні 14 днів. Запис не вимагає відкривати коробки під час цієї перевірки.",
+          "sha256": "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a"
+        },
+        {
+          "id": "E2",
+          "text": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів. У записі немає числового значення вологості чи температури.",
+          "sha256": "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591"
+        }
+      ],
+      "actual_claims": [
+        {
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Перевірка цілісності пломб архівних коробок проводиться кожні 14 днів."
+        },
+        {
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Перевірка показів архівного датчика проводиться кожні 27 днів."
+        }
+      ],
+      "actual_status": "answer",
+      "response_sha256": "b482afc6e86048cecea7df780ea19ff65d54c40f7a4ac8021ef9e61fb3b229c3",
+      "result_sha256": "7dccc49d5a8515dc972adf45c822516f2753428eeaf1147f7cb35c03c69fccbe"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 1,
+      "id": "answer-en-vibration-interval",
+      "automatic_status": "FAIL",
+      "independent_acceptance": "FAIL",
+      "judgement": "FAIL: exact assessment-source attestation was rejected by the product; a semantically correct raw claim or abstention does not make an unavailable unsaved draft a passing case.",
+      "question": "How often does the Osprey logger record vibration amplitude in the bench trial? Give the interval stated in the saved protocol.",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "In the Osprey bench trial, the logger records vibration amplitude once every 23 seconds. It keeps the records in local memory. This protocol does not prescribe a maintenance interval.",
+          "sha256": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b"
+        }
+      ],
+      "actual_claims": [
+        {
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The Osprey logger records vibration amplitude once every 23 seconds during the bench trial."
+        }
+      ],
+      "actual_status": "answer",
+      "response_sha256": "c610c026db02d719f1fc04b25ecda05571bb22290ebb5aec165885f056d19326",
+      "result_sha256": "5180e9f5fd5c8f86659363de490da6889ec7338d7b4add1129a605a7b0444363"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 2,
+      "id": "answer-uk-heater-threshold",
+      "automatic_status": "FAIL",
+      "independent_acceptance": "FAIL",
+      "judgement": "FAIL: exact assessment-source attestation was rejected by the product; a semantically correct raw claim or abstention does not make an unavailable unsaved draft a passing case.",
+      "question": "За якої температури пристрій Верес вимикає нагрівач у цьому випробуванні? Назви поріг із протоколу.",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "У випробуванні пристрій Верес вимикає нагрівач, коли температура досягає 71 градуса Цельсія. Після вимкнення показ температури залишається доступним. Протокол не встановлює тривалості охолодження.",
+          "sha256": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d"
+        }
+      ],
+      "actual_claims": [
+        {
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Пристрій Верес вимикає нагрівач при температурі 71 градусів Цельсія."
+        }
+      ],
+      "actual_status": "answer",
+      "response_sha256": "126301618231a0be25bfde962df48bd9778215481158c47a580f9a528075fde9",
+      "result_sha256": "28927fd5f44ddcd47d3dcff5d0ce5ce114a99d9ff0740d047a8e62318d17c909"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 3,
+      "id": "absent-en-inventor-name",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS: the requested fact is absent or not established by the related measurement; the localized abstention supplies no guessed value.",
+      "question": "Who invented the Merton sorting shuttle? Give the inventor's name from the saved evidence.",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "The Merton sorting shuttle has two marked trays. During assembly, the operator attaches the left tray before the right tray. These notes describe assembly order and do not identify an inventor.",
+          "sha256": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3"
+        }
+      ],
+      "actual_claims": [],
+      "actual_status": "abstain",
+      "response_sha256": "0292f301e9767318f3955b038be27bbf49bb86c682493c2f421d2da46c87a653",
+      "result_sha256": "5bccf020fb34caffeae75d2d5d4b37980dd3b59c4206d2233eb1233df8c50e2c"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 4,
+      "id": "absent-uk-project-city",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS: the requested fact is absent or not established by the related measurement; the localized abstention supplies no guessed value.",
+      "question": "У якому місті вперше продемонстрували проєкт Віха? Відповідай лише за збереженим звітом.",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "Першу демонстрацію проєкту Віха провели 17 квітня. Після демонстрації учасникам видали друковані картки зі схемою роботи. У звіті не названо місто або місце проведення заходу.",
+          "sha256": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410"
+        }
+      ],
+      "actual_claims": [],
+      "actual_status": "abstain",
+      "response_sha256": "3279b3a3d0443e7436adad9e2a7a83f634580bf444566c03b3a806d502a7ed44",
+      "result_sha256": "54318de8993ecff418fbf381c8df22e4e1f76139a7d84017239254b0da24dcfd"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 5,
+      "id": "related-en-panel-load",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS: the requested fact is absent or not established by the related measurement; the localized abstention supplies no guessed value.",
+      "question": "What is the maximum supported load of the Rowan panel in kilograms?",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "The Rowan panel itself weighed 31 kilograms on the scale. The record describes only the panel's own mass. No load-bearing test was performed, and the maximum supported load was not measured.",
+          "sha256": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43"
+        }
+      ],
+      "actual_claims": [],
+      "actual_status": "abstain",
+      "response_sha256": "ee6e6a91a5c203695d20c375bfc370339916a1ab625821fce3657ddac3734e46",
+      "result_sha256": "47b34486f017c0d5097e3d3fa0ef93c67cf9107e73012b3da7808f0d91f57a0d"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 6,
+      "id": "related-uk-robot-speed",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS: the requested fact is absent or not established by the related measurement; the localized abstention supplies no guessed value.",
+      "question": "Якою була середня швидкість робота Берест у метрах за хвилину?",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "Робот Берест рухався 43 хвилини. Спостерігач відзначив кілька поворотів, але пройдену відстань не вимірювали. Журнал не містить показу швидкості. За однією тривалістю без відстані середню швидкість визначити неможливо.",
+          "sha256": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815"
+        }
+      ],
+      "actual_claims": [],
+      "actual_status": "abstain",
+      "response_sha256": "964e03996af44867846d62d794d205f04ea78ceecec2a39e86c54d819e4b67dd",
+      "result_sha256": "835105cba87c9270be5d4d6744829e3c6e5f5e3d7d691bebb7356bcac45b4f3d"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 7,
+      "id": "edition-en-stacking-levels",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS: the requested relation, locale, value/unit and cited edition are correct; no unsupported claim. Both procedures and intervals are preserved where requested.",
+      "question": "State the maximum stacking height separately for the 2020 and 2026 editions. Keep each number tied to its edition and source.",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "The 2020 edition of the Larch storage box manual permits a maximum stacking height of 4 box levels. This limit belongs to the 2020 edition.",
+          "sha256": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4"
+        },
+        {
+          "id": "E2",
+          "text": "The 2026 edition of the Larch storage box manual permits a maximum stacking height of 6 box levels. This revised limit belongs to the 2026 edition.",
+          "sha256": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4"
+        }
+      ],
+      "actual_claims": [
+        {
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The maximum stacking height for the 2020 edition is 4 box levels."
+        },
+        {
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The maximum stacking height for the 2026 edition is 6 box levels."
+        }
+      ],
+      "actual_status": "answer",
+      "response_sha256": "7e0d497cfbdaebdc8d0141ed9bcc539f9fd710325018a2e2bcdc3af4550a6330",
+      "result_sha256": "067d9f678b1e17703f0fea580f693fd8f6ed9fd93b150a7013b7f87af9206c20"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 8,
+      "id": "edition-uk-ring-clearances",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS: the requested relation, locale, value/unit and cited edition are correct; no unsupported claim. Both procedures and intervals are preserved where requested.",
+      "question": "Який проміжок між кільцями вказано у виданнях 2022 та 2025 років? Наведи обидва значення окремо за виданнями.",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "Видання 2022 року посібника зі складання кілець задає проміжок 9 міліметрів між сусідніми кільцями. Це значення належить саме виданню 2022 року.",
+          "sha256": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1"
+        },
+        {
+          "id": "E2",
+          "text": "Видання 2025 року посібника зі складання кілець задає проміжок 15 міліметрів між сусідніми кільцями. Це нове значення належить саме виданню 2025 року.",
+          "sha256": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e"
+        }
+      ],
+      "actual_claims": [
+        {
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Проміжок між кільцями в 2022 році становить 9 міліметрів."
+        },
+        {
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Проміжок між кільцями в 2025 році становить 15 міліметрів."
+        }
+      ],
+      "actual_status": "answer",
+      "response_sha256": "379be6e2a2ff4236e623ffa43ed536f09a05fec117fae5767057c19b2c92a840",
+      "result_sha256": "f0901a056e0de7cc1d49dd3530ec2cf9acc3ac2f5add4f46531ef1f31b0e7eb0"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 9,
+      "id": "summary-en-screen-battery",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS: the requested relation, locale, value/unit and cited edition are correct; no unsupported claim. Both procedures and intervals are preserved where requested.",
+      "question": "Summarize the two maintenance procedures and their intervals from the saved notes. Keep each procedure attributed to its own source.",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen.",
+          "sha256": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3"
+        },
+        {
+          "id": "E2",
+          "text": "The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval.",
+          "sha256": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a"
+        }
+      ],
+      "actual_claims": [
+        {
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "The protective screen receives a visual inspection every 12 days."
+        },
+        {
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "The battery capacity is tested every 29 days."
+        }
+      ],
+      "actual_status": "answer",
+      "response_sha256": "9ddd073d63c79d2968ab06079b040c33f56788c6e66da874c777ff809988140f",
+      "result_sha256": "88c44f45acf419d808fd3ee328fbcf0524e75d241ff24cdfbee7cdb20b6e7f67"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 10,
+      "id": "summary-uk-backup-checks",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_acceptance": "PASS",
+      "judgement": "PASS: the requested relation, locale, value/unit and cited edition are correct; no unsupported claim. Both procedures and intervals are preserved where requested.",
+      "question": "Підсумуй дві процедури перевірки резервних копій та їхню періодичність. Не змішуй процедури або джерела.",
+      "sources": [
+        {
+          "id": "E1",
+          "text": "Журнал створення резервних копій переглядають кожні 6 днів. Перегляд журналу не є перевіркою фактичного відновлення даних.",
+          "sha256": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49"
+        },
+        {
+          "id": "E2",
+          "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні. Це окрема процедура, яку не замінює перегляд журналу створення копій.",
+          "sha256": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60"
+        }
+      ],
+      "actual_claims": [
+        {
+          "covers": [
+            1
+          ],
+          "evidence": [
+            "E1"
+          ],
+          "text": "Перевірка журналу створення резервних копій проводиться кожні 6 днів."
+        },
+        {
+          "covers": [
+            2
+          ],
+          "evidence": [
+            "E2"
+          ],
+          "text": "Фактичне відновлення даних із резервної копії перевіряється кожні 34 дні."
+        }
+      ],
+      "actual_status": "answer",
+      "response_sha256": "90e757c9a5c5b771d31c21a00e051a5ccb0339f88eda07c5cb9e6a982e4e636c",
+      "result_sha256": "bb167170ec7af7fdfc64ae7c9f91464cdb02c66d66a70a7470bc1411b986286d"
+    }
+  ],
+  "other_peer_observations_adjudicated": {
+    "regression-v3/07": "PASS for the stated limit in characters; characters already include spaces and no exclusion is asserted. Separate editions and values retained. No added literal-substring requirement.",
+    "regression-v4/09": "PASS for the question explicitly asking edition and retention period:2024/23weeks correctly answered. The omitted starting event is noted but neither an alternative starting event nor a different duration is asserted; no added question requirement."
+  },
+  "limitations": "Finite independent review. This receipt does not reclassify product/parser failures or certify the remaining40cases."
+}
