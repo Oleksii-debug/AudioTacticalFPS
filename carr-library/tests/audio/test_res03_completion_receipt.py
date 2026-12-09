@@ -143,3 +143,198 @@ def test_invalid_encoded_loudness_range(receipt, bad):
     data['encoded_measurements']['loudness_range_lu'] = bad
     write(root, data)
     assert _verify(root) is None
+
+
+# A new production must bind its PCM measurements to the exact published bytes.
+# Old, unversioned receipts remain readable, but a present digest is mandatory
+# evidence and may not disagree with the independently verified master record.
+@pytest.mark.parametrize('damage', ['none', 'digest', 'artifact', 'type'])
+def test_retained_pcm_measurement_digest(receipt, damage):
+    root, data = receipt
+    _bind_pcm_measurement(data)
+    if damage == 'digest':
+        data['measurement_sha256'] = '0' * 64
+    elif damage == 'artifact':
+        data['measurement_artifact'] = 'master.mp3'
+    elif damage == 'type':
+        data['measurement_sha256'] = True
+    write(root, data)
+    assert _verify(root) == (data if damage == 'none' else None)
+
+
+def _fake_loudness(path, **kwargs):
+    return {'integrated_lufs': -18.0, 'true_peak_dbfs': -1.0,
+            'loudness_range_lu': 0.0, 'measurement': 'synthetic meter fixture'}
+
+
+def _change_master(path):
+    import os
+    before = path.stat()
+    payload = path.read_bytes()
+    path.write_bytes(payload[:-1] + bytes([payload[-1] ^ 1]))
+    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+
+
+def test_measure_pcm_master_and_match_collected_records(receipt, monkeypatch):
+    from carr_library.audio import production
+    root, _ = receipt
+    master = root / 'master.wav'
+    monkeypatch.setattr(production.audio, 'measure_loudness', _fake_loudness)
+    measured, snapshot = production._measure_master_snapshot(
+        master, ffmpeg=None, cancelled=lambda: False)
+    assert measured['frames'] == 8000
+    assert measured['peak'] == 1 / 32768
+    assert measured['integrated_lufs'] == -18.0
+    assert snapshot[3] == hashlib.sha256(master.read_bytes()).hexdigest()
+    files, snapshots = production._collect_output_records(root, cancelled=lambda: False)
+    production._require_measured_master(snapshot, snapshots)
+    assert next(row['sha256'] for row in files if row['name'] == master.name) == snapshot[3]
+
+
+def test_pcm_master_changed_between_meters_is_rejected(receipt, monkeypatch):
+    from carr_library.audio import production
+    root, _ = receipt
+    master = root / 'master.wav'
+    def replace_signal(path, **kwargs):
+        _change_master(path)
+        return _fake_loudness(path)
+    monkeypatch.setattr(production.audio, 'measure_loudness', replace_signal)
+    # Windows holds a read-only sharing lease throughout both meters. The
+    # attempted write itself must fail there; POSIX detects changed identity.
+    # Neither route may return a measurement receipt for modified bytes.
+    import errno
+    import sys
+    if sys.platform == 'win32':
+        original = master.read_bytes()
+        with pytest.raises(PermissionError) as denied:
+            production._measure_master_snapshot(master, ffmpeg=None, cancelled=lambda: False)
+        assert denied.value.errno == errno.EACCES
+        assert master.read_bytes() == original
+        # The failure must release the lease, not merely leave a locked file.
+        _change_master(master)
+        assert master.read_bytes() != original
+    else:
+        with pytest.raises(RuntimeError, match='changed'):
+            production._measure_master_snapshot(master, ffmpeg=None, cancelled=lambda: False)
+
+
+def test_pcm_master_changed_after_meters_is_rejected(receipt, monkeypatch):
+    from carr_library.audio import production
+    root, _ = receipt
+    master = root / 'master.wav'
+    monkeypatch.setattr(production.audio, 'measure_loudness', _fake_loudness)
+    _, snapshot = production._measure_master_snapshot(master, ffmpeg=None, cancelled=lambda: False)
+    _change_master(master)
+    _, snapshots = production._collect_output_records(root, cancelled=lambda: False)
+    with pytest.raises(RuntimeError, match='PCM master changed'):
+        production._require_measured_master(snapshot, snapshots)
+
+
+def test_stop_after_pcm_peak_prevents_loudness(receipt, monkeypatch):
+    from carr_library.audio import production
+    root, _ = receipt
+    master = root / 'master.wav'
+    stopped = []
+    actual = production.audio.measure_peak
+    def peak(path, **kwargs):
+        report = actual(path, **kwargs)
+        stopped.append(True)
+        return report
+    def forbidden(*args, **kwargs):
+        pytest.fail('Loudness must not run after Stop')
+    monkeypatch.setattr(production.audio, 'measure_peak', peak)
+    monkeypatch.setattr(production.audio, 'measure_loudness', forbidden)
+    with pytest.raises(RenderCancelled):
+        production._measure_master_snapshot(master, ffmpeg=None, cancelled=lambda: bool(stopped))
+
+
+def _bind_pcm_measurement(data):
+    data['measurement_sha256'] = next(
+        row['sha256'] for row in data['files'] if row['name'] == 'master.wav')
+    data['measurements'] = {
+        'peak': 1 / 32768, 'clipped': False, 'frames': data['frames'],
+        'sample_rate': data['sample_rate'], 'channels': 2,
+        'duration_seconds': data['duration_seconds'],
+        'integrated_lufs': -18.0, 'true_peak_dbfs': -1.0,
+        'loudness_range_lu': 0.0, 'measurement': 'FFmpeg loudnorm input measurements',
+    }
+
+
+@pytest.mark.parametrize('field,value', [
+    ('frames', 7999), ('frames', 8000.0), ('sample_rate', 16000),
+    ('sample_rate', 8000.0), ('channels', 1), ('channels', 2.0),
+    ('duration_seconds', True), ('duration_seconds', 2.0),
+    ('peak', True), ('peak', -1.0), ('peak', 2.0), ('peak', 0.1),
+    ('peak', float('nan')), ('peak', float('inf')), ('peak', 10**400),
+    ('clipped', 0), ('clipped', True),
+    ('integrated_lufs', True), ('integrated_lufs', '-18'),
+    ('integrated_lufs', float('inf')), ('true_peak_dbfs', False),
+    ('true_peak_dbfs', float('nan')), ('loudness_range_lu', None),
+    ('loudness_range_lu', -1), ('loudness_range_lu', float('inf')),
+    ('measurement', 'invented measurement'),
+    ('measurement', 'FFmpeg loudnorm input measurements; true peak only uses zero padding to one second'),
+])
+def test_hash_bound_pcm_measurement_rejects_bad_fields(receipt, field, value):
+    root, data = receipt
+    _bind_pcm_measurement(data)
+    data['measurements'][field] = value
+    write(root, data)
+    assert _verify(root) is None
+
+
+@pytest.mark.parametrize('field', [
+    'peak', 'clipped', 'frames', 'sample_rate', 'channels', 'duration_seconds',
+    'integrated_lufs', 'true_peak_dbfs', 'loudness_range_lu', 'measurement',
+])
+def test_hash_bound_pcm_measurement_rejects_missing_fields(receipt, field):
+    root, data = receipt
+    _bind_pcm_measurement(data)
+    del data['measurements'][field]
+    write(root, data)
+    assert _verify(root) is None
+
+
+@pytest.mark.parametrize('value', [None, [], 'report', True])
+def test_hash_bound_pcm_measurement_rejects_invalid_report(receipt, value):
+    root, data = receipt
+    _bind_pcm_measurement(data)
+    data['measurements'] = value
+    write(root, data)
+    assert _verify(root) is None
+
+
+def test_hash_bound_pcm_measurement_rejects_missing_report(receipt):
+    root, data = receipt
+    _bind_pcm_measurement(data)
+    del data['measurements']
+    write(root, data)
+    assert _verify(root) is None
+
+
+def test_hash_bound_pcm_measurement_rejects_clipped_master(receipt):
+    root, data = receipt
+    _bind_pcm_measurement(data)
+    data['measurements'].update(peak=32767 / 32768, clipped=True)
+    write(root, data)
+    assert _verify(root) is None
+
+
+def test_hash_bound_pcm_measurement_allows_undefined_level(receipt):
+    root, data = receipt
+    _bind_pcm_measurement(data)
+    data['measurements'].update(integrated_lufs=None, true_peak_dbfs=None)
+    write(root, data)
+    assert _verify(root) == data
+
+
+def test_master_measurement_short_padding_contract():
+    from carr_library.audio.production import _master_measurements_match
+    report = {
+        'frames': 16, 'sample_rate': 8000, 'channels': 2,
+        'duration_seconds': 16 / 8000, 'peak': 1 / 32768, 'clipped': False,
+        'integrated_lufs': None, 'true_peak_dbfs': -90.3, 'loudness_range_lu': 0.0,
+        'measurement': 'FFmpeg loudnorm input measurements; true peak only uses zero padding to one second',
+    }
+    assert _master_measurements_match(report, 16, 8000)
+    report['true_peak_dbfs'] = None
+    assert not _master_measurements_match(report, 16, 8000)
