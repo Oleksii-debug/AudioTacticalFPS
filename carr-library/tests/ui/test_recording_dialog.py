@@ -521,6 +521,47 @@ def test_native_selection_read_cannot_revive_a_request_closed_during_that_read(v
     view.values['player'].play.assert_not_called()
 
 
+
+@pytest.mark.parametrize('selection', [1, -1])
+def test_use_rejects_changed_native_choice_after_verification_without_event(view, selection):
+    second = {**view.result, 'id': 'second', 'title': 'Second recording'}
+    view.handlers.show_records((view.result, second), view.result['id'])
+    queued = []
+    view.values['wx'].CallAfter = queued.append
+    view.handlers.use()
+    view.executor.finish()
+    view.values['saved'].SetSelection(selection)
+    queued.pop(0)()
+    view.service.get.assert_called_once()
+    assert view.service.get.call_args.args == ('retained',)
+    view.values['on_selected'].assert_not_called()
+    view.values['dialog'].EndModal.assert_not_called()
+    assert view.progress.events == ['cancelled']
+    assert view.values['buttons']['refresh'].enabled
+
+
+def test_use_rejects_close_reentered_during_final_native_selection_read(view):
+    view.handlers.show_records((view.result,), view.result['id'])
+    queued = []
+    view.values['wx'].CallAfter = queued.append
+    view.handlers.use()
+    view.executor.finish()
+    saved = view.values['saved']
+    original = saved.GetSelection
+
+    def close_once():
+        saved.GetSelection = original
+        selection = original()
+        view.handlers.close()
+        return selection
+
+    saved.GetSelection = close_once
+    queued.pop(0)()
+    view.values['on_selected'].assert_not_called()
+    assert all(call.args != (1,) for call in view.values['dialog'].EndModal.call_args_list)
+    assert view.progress.events == ['cancelled']
+
+
 def test_native_installer_uses_shared_semantic_registry_and_is_idempotent(monkeypatch):
     import sys
     from carr_library.ui.recording_dialog import install_recording_actions
