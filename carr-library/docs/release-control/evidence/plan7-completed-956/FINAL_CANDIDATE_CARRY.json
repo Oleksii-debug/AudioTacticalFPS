@@ -1,0 +1,520 @@
+{
+  "schema": "plan7-final-compatible-receiver/1",
+  "verdict": "ACCEPTED",
+  "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+  "candidate_ref": "res14/receive-product-privacy-https-20261208",
+  "tree_sha": "9d22c892090bf33054d5f6bd2464ff4e2882c75d",
+  "production_src_tree": "fe8d98f025cb85e9f0998f7f0ee1bcf9afd457c6",
+  "kind": "SOURCE_COMPATIBILITY_REVIEW_WITH_RETAINED_ACTUAL_EXECUTION_IDENTITIES",
+  "full_receiver_readback": {
+    "commit": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+    "expected_files": 6329,
+    "readback_files": 6329,
+    "mismatches": [],
+    "prod": "fe8d98f025cb85e9f0998f7f0ee1bcf9afd457c6",
+    "changed_paths": [
+      {
+        "path": ".github/workflows/res14-connections-native-source.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a4138a151c37c102a9f0d7ef6fd9c2a004923a41"
+      },
+      {
+        "path": "carr-library/docs/acceptance/plan7-20261209/merge-caption-synth-source/retained-event-replay.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "1966f52e744861c35000bb81f893d6e92ff24275"
+      },
+      {
+        "path": "carr-library/docs/acceptance/plan7-20261209/merge-caption-synth-source/source-review.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e1b41bd65b514589b26ff45996833605c9bda5f6"
+      },
+      {
+        "path": "carr-library/docs/acceptance/plan7-20261209/merge-caption-synth-source/source.stdout.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d775aa174951e42e38ff0582d15f6e75d3c35884"
+      },
+      {
+        "path": "carr-library/tests/ui/native_res12_merge_journey.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5ad77995ed7c8b7ea14927fc2f0a15dad5f5a3f5"
+      },
+      {
+        "path": "carr-library/tests/ui/test_native_res12_merge_journey.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b3fa3917de74df0b1cc387681887210346192ece"
+      }
+    ]
+  },
+  "integration": [
+    {
+      "commit": "966b47557044ae6aed55903c429ff1df81ec7c59",
+      "parents": [
+        "fee0eb0fde16e1f22b856681c71d83d661300f19",
+        "8710291d583b01e19e932bf595026760e2c329ca"
+      ],
+      "review": "Exact three-way union from02e,22 incoming paths,zero overlapping paths; all6326file/mode postimages matched. Product change fromfee0 is only qualified f2 caption UI leaf8d0b078."
+    },
+    {
+      "commit": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+      "parents": [
+        "966b47557044ae6aed55903c429ff1df81ec7c59",
+        "e8f0e36494ae8a5e6411780704ea8c00f759d516"
+      ],
+      "review": "Six qualified source/evidence paths; all6329file/mode postimages matched,zero mismatches; entire production source tree unchanged."
+    }
+  ],
+  "exact_critical_postimages": [
+    {
+      "path": "carr-library/src/carr_library/provider_ocr.py",
+      "git_blob": "1743d4d68096185900b8d1d6465faa23711c9e58",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_audio.py",
+      "git_blob": "596c5052bda46109fdda070548d234ca938ec85f",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_history.py",
+      "git_blob": "7e330ce09496d8ce7999fdb4be8a18fabc862059",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_jobs.py",
+      "git_blob": "4919ca560831d2fe887fac4a423ef7c78c9a1200",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_job_backup.py",
+      "git_blob": "31792da6c06b0e335b0fe4c06e98431d9b40ff69",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "git_blob": "4aa6ab59acaca3e1d03e2a362e1fff8c258313db",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_preferences.py",
+      "git_blob": "142e98382c806d47f67f44f3674113b41edb8673",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_preference_transfer.py",
+      "git_blob": "64acf662d7e2820fc151690fff28489a2d6337eb",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_capabilities.py",
+      "git_blob": "d72785c90b266a17227248370987c3ec28077da7",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "git_blob": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "git_blob": "93aa766b8b3ee85d30e4e6bc5b53b3f207c3480e",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+      "git_blob": "3e88b626f8ddc0f067bd39726211d76c3361b4dc",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_jobs_dialog.py",
+      "git_blob": "a962949d88fb539d6ca17829cf370a0171bfbe56",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_history_dialog.py",
+      "git_blob": "9f7d53a9b211eded656f0e71e09908030d378b53",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_request_input.py",
+      "git_blob": "fe38ae13a878c31d87b39fa0199211380a264aa5",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_job_labels.py",
+      "git_blob": "e13506e5d0a6c707ff61a2e73db8bab4c9dcc304",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_audio_tasks.py",
+      "git_blob": "2c4cd0d4a403c34df7d4f6a087696810a2e0e6ac",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_ocr_tasks.py",
+      "git_blob": "e7d6cb648d117c455a1eb85fe895abb6f3979bc8",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "git_blob": "34685b5850cb167dfc1207435593b205908c464a",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_labels.py",
+      "git_blob": "7e52c68a3808a779cabddc3562480759ba459b30",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_merge.py",
+      "git_blob": "82e4cdd480d89fbe6d1b045973a192dd8ff91418",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/backup_merge_labels.py",
+      "git_blob": "c7d3427451115978dde67cfb1b4016e80cff2fb6",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_merge_provider_history.py",
+      "git_blob": "76ee1c7fb49c5c44be16a389c9caf77c50fa38be",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_merge_provider_history_diagnostics.py",
+      "git_blob": "9953edc6f6ea036c71e6485d9db75525660939b6",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_merge_provider_preferences.py",
+      "git_blob": "53963491ac1a1fa5c392722c20dd9cf4694ce3f0",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_merge_history.py",
+      "git_blob": "ad1179715ceb5f59ba131684637f6b30ca32c85c",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_merge_pending.py",
+      "git_blob": "d97646f68c6e983afd577d56307a07892b6aab84",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+      "git_blob": "8d0b078be1e38a9edbeafd7cfbdbeba69f241791",
+      "classification": "qualified_f2_actual_native_caption_successor"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_merge_catalog.py",
+      "git_blob": "6e2f205a23a173fcb56603527c8b121b321f31bc",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/insights.py",
+      "git_blob": "ee4242c89a48ca6f777ff9fcb0e259b2c015a482",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/saved_evidence.py",
+      "git_blob": "0880029ed06b497e427a4bed1248e7448be3f113",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/span_snapshot.py",
+      "git_blob": "390b8a128026fb350d34a7e8e743b6d12a975129",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "git_blob": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_merge.py",
+      "git_blob": "b34e6f19860ed9282efdc9ccecc50d72441f0b49",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_actions.py",
+      "git_blob": "357614d529629d3c4500ee400730876964391aa6",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/catalog_insights_actions.py",
+      "git_blob": "d049eb1f8ee7cf27547f3c2241f63ef794eb0dad",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_actions.py",
+      "git_blob": "9682d04dd73f7bbd02d98ce85efc10a053ada0b7",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+      "git_blob": "50e74ee3c855934d9ec7949e51ade89bf665533b",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "git_blob": "004f847a5147fb2d7e398dba785b04cea36e23e0",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "git_blob": "0268966958746b8267530ec8c91647c69b3dd544",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_batch.py",
+      "git_blob": "5dd2fd31cc214f1928cc4317d8bb9af13415726e",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_export.py",
+      "git_blob": "c59504a00a0614b8058b84948ad5a214cb830014",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_setup.py",
+      "git_blob": "c388e89d32d18d24eb94c08c69840c61a6ff3991",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+      "git_blob": "70e1fab7e92cd3200538d24e316e4beb0ac7e718",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/portable_sync.py",
+      "git_blob": "9e376ede1cc0c3b875a5bbb80c17b8c37b2ad2b3",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/source_review.py",
+      "git_blob": "50b6c87c009baad87caff29286a1fb8797fdd1db",
+      "classification": "exact_previously_reviewed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/trust_status.py",
+      "git_blob": "4a0a42ccf0506826d7f672bbcddf44de2dd37294",
+      "classification": "exact_previously_reviewed_postimage"
+    }
+  ],
+  "qualified_receiver_delta_from_02e": {
+    "existing_14": {
+      "source": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "complete_compare_paths": 86,
+      "production_paths": [
+        "carr-library/src/carr_library/audio/book_audio.py",
+        "carr-library/src/carr_library/audio/book_batch.py",
+        "carr-library/src/carr_library/audio/book_export.py",
+        "carr-library/src/carr_library/audio/voice_profiles.py",
+        "carr-library/src/carr_library/catalog/insights.py",
+        "carr-library/src/carr_library/runtime_settings.py",
+        "carr-library/src/carr_library/transcription_setup.py",
+        "carr-library/src/carr_library/ui/academic_actions.py",
+        "carr-library/src/carr_library/ui/book_batch_dialog.py",
+        "carr-library/src/carr_library/ui/catalog_insights_actions.py",
+        "carr-library/src/carr_library/ui/portable_sync.py",
+        "carr-library/src/carr_library/ui/research_actions.py",
+        "carr-library/src/carr_library/ui/source_review.py",
+        "carr-library/src/carr_library/ui/trust_status.py"
+      ],
+      "production_path_count": 14,
+      "unclassified_production_paths": [],
+      "scope": "Four previously accepted3708 presentation paths, six qualified3713/3716/3698 receiver paths, and four already-qualified3712 dialog paths. No provider/history/preferences/OCR/core merge postimage changed."
+    },
+    "review_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/95699e79ca0d42f2f4456a700c8d60a4ad3b867f/carr-library/docs/acceptance/plan7-20261209/ACTUAL_RECEIVER_57B_SOURCE_CARRY.json",
+    "scope": [
+      {
+        "scope": "D03 and script_to_restored_scene",
+        "classification": "COMPATIBLE_WITH_TARGETED_SOURCE_PROOF",
+        "reason": "Retain original genuine episode/render source and artifacts, previous bounded audio carry and full backup union. Later managed/registered PCM publication and pure book Stop changes have their exact existing Windows/Linux source qualification; new book dialog is separately qualified without synthesis."
+      },
+      {
+        "scope": "D11 and document_to_restored_citation",
+        "classification": "COMPATIBLE_WITH_TARGETED_SOURCE_AND_DIALOG_PROOF",
+        "reason": "Keep current typed-evidence catalog6e2f and accepted storage prerequisites, original citation/restore proof and published3708 presentation bridge. New source-review presentation keeps PdfReviewSession, source identity, default refusal and explicit review authority; exact3712 native/source proof covers its changed UI. No research-model rerun or new semantic-quality result is inferred."
+      },
+      {
+        "scope": "Accepted D14-A/B and common preferences/Test/rebind/OCR",
+        "classification": "EXACT_CORE_POSTIMAGES_WITH_QUALIFIED_COMMON_NATIVE",
+        "reason": "All37 critical provider/preferences/history/backup/test postimages match. Existing allowed-provider/audio evidence and source/native scopes are carried with their original attribution. Actual02e common native succeeds in both locales."
+      },
+      {
+        "scope": "D15-B genuine retained model graphs and ordinary D15-C recovery",
+        "classification": "COMPATIBLE_WITH_TARGETED_SOURCE_AND_DIALOG_PROOF",
+        "reason": "Canonical history/full-merge backup8eec and all original typed storage contracts remain. Setup-only ASR helper pin does not rewrite existing completed ASR data. Accepted original graph and crash-recovery receipts stay attached to their execution sources; actual3712 portable snapshot UI adds labels and safe focus ordering while preserving its existing controller."
+      }
+    ],
+    "additional_brf": {
+      "executed_source": "8151cee21c89c09bfacf34845d2ee310fc1285f4",
+      "integrated_source": "fee0eb0fde16e1f22b856681c71d83d661300f19",
+      "workflow": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48364743350",
+      "job": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48364743350/job/148520560423",
+      "artifact": {
+        "id": 16314943692,
+        "sha256": "e39295e96bfaf7732d4e7cce85d1bf80da7f3173fb9745b8c1d2fc5ddba36cf4"
+      },
+      "source_cases": 336,
+      "source_modules": 9,
+      "checks_each_locale": {
+        "cases": 15,
+        "stages": 46,
+        "rows": 130,
+        "keys": 236
+      },
+      "scope": "Actual Liblouis BRF exports and the separate existing conversion-to-independent-reader Save/reopen route are accepted within the existing BRF gate. This does not claim that BRF ASCII itself was reopened as a reading project. Both changed product paths and all5qualification paths are exact qualified8151 postimages. No provider/backup/history/merge/citation authority changes. NativeDialogs fields/text/choose AST unchanged, changed labels are separately qualified.",
+      "paths": [
+        {
+          "path": ".github/workflows/res13-brf-interchange-source.yml",
+          "git_blob": "b4174acac82de69d1e438920118a93da13175487"
+        },
+        {
+          "path": "carr-library/scripts/windows_brf_export_smoke.py",
+          "git_blob": "2d4d6398177ddb29c0eb0a6b883e7bffb5679301"
+        },
+        {
+          "path": "carr-library/src/carr_library/reader/braille_export.py",
+          "git_blob": "81d3a1e97a2473c0157fd8dc92d56f4264da94aa"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/document_conversion.py",
+          "git_blob": "27143f8c5699dbb5a6619441272702c8a6b4948c"
+        },
+        {
+          "path": "carr-library/tests/reader/test_brf_export.py",
+          "git_blob": "94835390ced42d3afef800aecb00239ab6a7a1b3"
+        },
+        {
+          "path": "carr-library/tests/ui/test_brf_native_probe.py",
+          "git_blob": "517171cc189f22825feeb77eff8f9b813ec094c4"
+        },
+        {
+          "path": "carr-library/tests/ui/test_res13_braille_dialog.py",
+          "git_blob": "e04f1b3aa664ef34fb9dd941698d1cb126f78d29"
+        }
+      ],
+      "limits": [
+        "BRF probe NVDA_NOT_RUN",
+        "Physical/tactile/manual/final installation NOT_RUN"
+      ],
+      "actual_workers_each_locale": 6
+    },
+    "additional_caption_leaf": {
+      "path": "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+      "git_blob": "8d0b078be1e38a9edbeafd7cfbdbeba69f241791",
+      "native_receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ed1fd34c4b7abc8d199a5b9ebc4486acc48bb504/docs/acceptance/plan7-20261209/merge-captions-f2e-native/primary-review.json",
+      "source_receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/523325f05c83f5a88ee053fa46adcfb977ec73a5/carr-library/docs/acceptance/plan7-20261209/merge-captions-f2e-source/independent-source-review.json"
+    },
+    "total_changed_product_paths": 17,
+    "unclassified_product_paths": []
+  },
+  "qualification_only_successors": {
+    "console": {
+      "source": "933a29687393104f76f252aab0c6369b17006a67",
+      "executed_native_source": "e2aae2d1feda1aebbd555590ca341fc59ac49d9e",
+      "source_cases": 74,
+      "receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/933a29687393104f76f252aab0c6369b17006a67/carr-library/docs/acceptance/provider-jobs-console-e2a/receipt.json",
+      "review": "Entire host AST outside fail unchanged. Failure checkpoint flush/fsync precedes best-effort console output; owned bounded cleanup stays reachable. Actual4successfule2phases do not enter changed failure callback. No new native execution claimed."
+    },
+    "captions": {
+      "source": "e8f0e36494ae8a5e6411780704ea8c00f759d516",
+      "executed_native_source": "f2e5ef134db99801124128bc0b93dc827ec96394",
+      "source_cases": 79,
+      "paths": [
+        {
+          "path": ".github/workflows/res14-connections-native-source.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a4138a151c37c102a9f0d7ef6fd9c2a004923a41"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/merge-caption-synth-source/retained-event-replay.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "1966f52e744861c35000bb81f893d6e92ff24275"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/merge-caption-synth-source/source-review.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e1b41bd65b514589b26ff45996833605c9bda5f6"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/merge-caption-synth-source/source.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d775aa174951e42e38ff0582d15f6e75d3c35884"
+        },
+        {
+          "path": "carr-library/tests/ui/native_res12_merge_journey.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "5ad77995ed7c8b7ea14927fc2f0a15dad5f5a3f5"
+        },
+        {
+          "path": "carr-library/tests/ui/test_native_res12_merge_journey.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b3fa3917de74df0b1cc387681887210346192ece"
+        }
+      ],
+      "source_receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/95699e79ca0d42f2f4456a700c8d60a4ad3b867f/carr-library/docs/acceptance/plan7-20261209/merge-caption-synth-source/source-review.json",
+      "replay_receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/95699e79ca0d42f2f4456a700c8d60a4ad3b867f/carr-library/docs/acceptance/plan7-20261209/merge-caption-synth-source/retained-event-replay.json",
+      "review": "All20original native-name observations unchanged; separate exact owned synth_event proves20actual synth captions within original previews/captures. Runtime AST outside native_caption_evidence unchanged; nine original content assertions and165+165/330s bounds unchanged. No new native execution."
+    }
+  },
+  "native_execution_identity": {
+    "settings": {
+      "commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "src_tree": "a094c948d9354675c4d192a889132d9d907fc84d",
+      "receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/a37414a547af890196f53744fae931644110131e/carr-library/docs/acceptance/plan7-20261209/common-provider-native-02e/provider-common-02e-primary-review.json"
+    },
+    "original_recovery": {
+      "commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/d495400b1ffe14676e404b9aa8c585ef3159d9e2/carr-library/docs/acceptance/plan7-20261209/ORIGINAL_CRASH_02E_PRIMARY_REVIEW.json"
+    },
+    "finite_jobs": {
+      "commit": "e2aae2d1feda1aebbd555590ca341fc59ac49d9e",
+      "src_tree": "ba58d810ee2df000376692edc4e3031df8148071",
+      "receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/6504c68b9c64274e2a51ccd82516e6dbac390167/carr-library/docs/acceptance/provider-jobs-e2aa-native/independent-primary-4785.json",
+      "explicit_material_join": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/27a5c26ee78db94920b15efa0512e5d553163fdd/carr-library/docs/acceptance/plan7-20261209/finite-e2-common-source/executed-source-join.json"
+    },
+    "merge_captions": {
+      "commit": "f2e5ef134db99801124128bc0b93dc827ec96394",
+      "src_tree": "b66738fd14457697f3fc5a105e892f63c9615872",
+      "receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ed1fd34c4b7abc8d199a5b9ebc4486acc48bb504/docs/acceptance/plan7-20261209/merge-captions-f2e-native/primary-review.json"
+    }
+  },
+  "carry_to_final": {
+    "directions": [
+      3,
+      11
+    ],
+    "routes": [
+      "script_to_restored_scene",
+      "document_to_restored_citation"
+    ],
+    "source_candidate": "5c5e8d0d9b4227ea77c395d55e2741ccd22704c5",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/95699e79ca0d42f2f4456a700c8d60a4ad3b867f/carr-library/docs/acceptance/plan7-20261209/common-candidate-carry/final-source-retained-route-carry.json",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/95699e79ca0d42f2f4456a700c8d60a4ad3b867f/carr-library/docs/acceptance/plan7-20261209/ACTUAL_RECEIVER_57B_SOURCE_CARRY.json",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/95699e79ca0d42f2f4456a700c8d60a4ad3b867f/carr-library/docs/acceptance/plan7-20261209/DIALOGS_3712_PRIMARY_REVIEW.json",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48364743350"
+    ],
+    "review": "Preserve all original execution identities and existing model/audio/research limits. Full typed backup8eec and canonical merger82e4/catalog6e2f remain exact;14later qualified presentation/managedPCM/bookStop/helper/UI changes are classified in57b receipt, plus2qualifiedBRFpaths and1actualBcaption leaf. Actual managedPCM material dependency is explicitly included; no new model or quality claim."
+  },
+  "limits": [
+    "Final candidate accepted through exact integration and explicit material source carry; not claimed to have rerun prior native jobs.",
+    "Physical power-loss/manual physical acceptance and unprovided authorized live/paid vendor credentials remain conditional NOT_RUN.",
+    "Final whole-product build/install/distribution remains outside this original Plan7 source acceptance."
+  ],
+  "history": "Earlier pending completeness and failure receipts remain immutable history. This final accepted source receipt supersedes their current Plan7 integration-pending condition only."
+}
