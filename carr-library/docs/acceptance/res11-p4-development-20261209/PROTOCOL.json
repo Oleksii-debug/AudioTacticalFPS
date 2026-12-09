@@ -1,0 +1,84 @@
+{
+  "schema": "plan6-p4-atomic-development-protocol/1",
+  "status": "FROZEN_BEFORE_FIRST_P4_DEVELOPMENT_INFERENCE",
+  "production_activation": false,
+  "architecture": "Mandatory complete content atoms AND existing context-bigram coverage in the SAME first-four eligible source window. Existing P3 numeric floors, whole-query scores, source authorization and returned order stay fixed.",
+  "fixture_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+  "original_p3_prediction_sha256": "1bc92266df47ca5d301866ba9676f0570a4ee31401d7995908ee61a174260c5e",
+  "original_p3_protocol_sha256": "fe0cda91ed4770dca10691ac2839adabb6c2fcb32cd50a0470ba8ab068a0eda2",
+  "original_p3_selection_sha256": "ac72d67b4532d0af289e13c8d4df74f7ba04c1fef27f27bf381382bf979aae6b",
+  "counts": {
+    "queries": 24,
+    "editions": 16,
+    "scopes": 384,
+    "positive": 36,
+    "negative": 348,
+    "positive_per_language": 12,
+    "original_negative_pairs": 192,
+    "wrong_edition_pairs": 156
+  },
+  "atomic": {
+    "query": "Every distinct exact content token under unchanged P3 _WORD/_STOP, including uppercase function-spelled labels. No new stop words, stemming, synonyms, qualifier/number/negation removal or known-failure vocabulary.",
+    "source": "Exact content unigrams and exact raw spans between adjacent content tokens within one hard clause. Hard boundaries .?!;: CR LF; period/colon between decimal digits exempt. All atoms retained across boundaries.",
+    "query_terms_max": 25,
+    "source_supports_max": 259,
+    "matrix_rows_max": 24,
+    "matrix_columns_max": 384,
+    "score": "minimum query-atom maximum source-support normalized cosine in same window; float64 np.einsum without BLAS",
+    "future_order": "atomic first then old context gate, same anchor",
+    "native_batch": 8
+  },
+  "selection": {
+    "candidate_count": 131,
+    "grid_milli": [
+      0,
+      650,
+      5
+    ],
+    "single_shared_floor": true,
+    "fixed_selected": {
+      "hit": 0.25,
+      "query": 0.25,
+      "context": 0.21
+    },
+    "fixed_catalog": {
+      "hit": 0.25,
+      "query": 0.435,
+      "context": 0.3
+    },
+    "feasibility": "All36 positives and12 per uk/en/sk; negative pairs<=53.",
+    "objective": [
+      "minimum original-negative queries admitted in any edition",
+      "minimum admitted negative pairs",
+      "minimum original-positive queries admitted in a wrong edition",
+      "largest atomic floor among exact ties"
+    ],
+    "empty": "NO_FEASIBLE_CANDIDATE; no new search/family/relaxed retention.",
+    "no_improvement": "Explicit NOT_READY_FOR_PRODUCTION; never infer quality acceptance from a selected grid row."
+  },
+  "observation": {
+    "model": "Unchanged approved sealed MiniLM, Windows CPU2, exact untruncated128-token equality, native outbound isolation.",
+    "deadline_seconds": 1200,
+    "retries": false,
+    "overwrite": false,
+    "windows": "Require ordinary source_windows yields exactly one complete original window for each of the16 fixed sources; reject splits, never trim.",
+    "lexical": "Actual ordinary LibraryApp.thematic explicit-edition search for all384 scopes; verify exact original sources/citations.",
+    "features": "Only old public development inputs. Direct context and atomic features must reproduce every original P3 prediction bit before selection. Instrumented development is NOT product latency or P4 quality.",
+    "bindings": "Commit-bound complete runtime Python and used helper/protocol/fixture/P3 bytes; source before/after and exact model before/after."
+  },
+  "next": [
+    "Independent source/protocol review before first feature collection.",
+    "No production/default activation by this program.",
+    "Public final P4 source/protocol freeze and distinct profile identity.",
+    "Actual full384 ordinary P4 replay reports every difference from immutable P3; preserves36 positives and<=53 negative pairs.",
+    "All old legacy axes and exposedv1/v2/v3-format2/v4 must pass original gates.",
+    "Only after prerequisites pass, independently author freshv5 after final public freeze."
+  ],
+  "acceptance_policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+  "forbidden": [
+    "No exposed/fresh cohort input in selection.",
+    "No source-specific whitelist or expected-answer oracle.",
+    "No rewrite/retry of failed first outputs or changed P3 history.",
+    "No relaxed numeric quality/latency/source gate."
+  ]
+}
