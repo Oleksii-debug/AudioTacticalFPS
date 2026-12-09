@@ -1,11 +1,14 @@
 """Actual Windows native corpus review, independent providers, simulated OS keys.
-No microphone, playback, physical keyboard, NVDA speech or installed build.
+Controlled audio admission only: no microphone, content playback, physical keyboard,
+NVDA speech (unless an owned observer is supplied), or installed build.
 """
 import json
 from pathlib import Path
 import sys
 import time
 from types import SimpleNamespace
+from unittest.mock import patch
+import wave
 
 import pytest
 
@@ -38,6 +41,8 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language, speech_obser
     assert sys.platform == 'win32', 'Actual Windows is required'
     import wx
     from carr_library.audio.voiceworkshop_review import VoiceWorkshopReview
+    from carr_library.audio.player import WavePlayer
+    from carr_library.ui.operation_progress import OperationProgress
     from carr_library.ui import voice_corpus_dialog as ui
 
     assert Path(ui.__file__).resolve().is_relative_to(Path.cwd().resolve() / 'src')
@@ -62,7 +67,43 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language, speech_obser
     raw = original.read_bytes()
     review = VoiceWorkshopReview(original, audio)
     review.save(target)
-    studio = SimpleNamespace(dialog=frame, operation_progress=None)
+    # Synthetic local WAV is never allowed to start playback in this probe.
+    # The real presenter, real wx event queue and real WavePlayer stop/close
+    # are used; only the notification endpoint's readiness is controlled.
+    clip = audio / 'Original.wav'
+    with wave.open(str(clip), 'wb') as stream:
+        stream.setnchannels(1)
+        stream.setsampwidth(2)
+        stream.setframerate(16000)
+        stream.writeframes(b'\x00\x00' * 1600)
+    original_audio = clip.read_bytes()
+    progress_root = tmp_path / 'progress-library'
+    progress_root.mkdir()
+    frame.library = SimpleNamespace(root=progress_root)
+    frame_messages = []
+    frame.report = frame_messages.append
+
+    class ControlledNotificationEndpoint:
+        def __init__(self):
+            self.quiescent = True
+            self.closed = False
+
+        def configure(self, preferences):
+            self.preferences = preferences
+
+        def environment(self, **values):
+            self.environment_values = values
+
+        def close(self):
+            self.closed = True
+
+    endpoint = ControlledNotificationEndpoint()
+    clock = [0.0]
+    presenter = OperationProgress(frame, wx.Gauge(frame), wx.StaticText(frame),
+                                  wx_module=wx, notifications=endpoint,
+                                  clock=lambda: clock[0], start_timer=False)
+    studio = SimpleNamespace(dialog=frame, operation_progress=presenter)
+    play_guard = None
     names = NAMES[language]
     errors, checks, records = [], [], []
 
@@ -187,6 +228,92 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language, speech_obser
                 check(provider + ' complete localized Stop status',
                       value.get('result') == 'OBSERVED' and value.get('complete') is True
                       and value.get('value', '').replace('\r\n', '\n') == expected_stop)
+            # Actual keyboard-driven admission through the integrated presenter,
+            # first with a controlled recording reservation, then with an
+            # unavailable notification endpoint. No microphone is opened.
+            listen_button = controls[names[13]]
+
+            def verify_media_status(marker, expected, phrases, description):
+                check(description + ' exact value and focus',
+                      pump(lambda: status.GetValue() == expected and wx.Window.FindFocus() == status))
+                spoken(marker, status, phrases)
+                target = dict(control=names[5], hwnd=int(status.GetHandle()),
+                              value_pattern='multiline', expected_value=expected)
+                observed = observe(app, [target], 10)
+                records.extend(observed)
+                check(description + ' exact provider handle',
+                      len(observed) == 1 and observed[0]['hwnd'] == target['hwnd'])
+                for provider in ('uia', 'msaa'):
+                    value = observed[0][provider].get('value_observation', {})
+                    check(description + ' ' + provider + ' exact value',
+                          value.get('result') == 'OBSERVED' and value.get('complete') is True
+                          and value.get('value', '').replace('\r\n', '\n') == expected)
+                check(description + ' content playback was never admitted',
+                      play_guard.call_count == 0)
+
+            reservation = presenter.hold_audio(recording=True)
+            try:
+                action_focus(listen_button, 'Listen focused with controlled recording reservation')
+                refusal_mark = mark()
+                check('native Space on Listen during recording reservation',
+                      simulator.Char(wx.WXK_SPACE))
+                refused = ('Не вдалося відтворити зразок. Зупиніть запис із мікрофона та підтвердьте звільнення ресурсів перед початком відтворення.'
+                           if language == 'uk' else
+                           'Could not play the candidate. Stop the microphone recording and confirm cleanup before starting playback.')
+                verify_media_status(refusal_mark, refused,
+                    ['Зупиніть запис із мікрофона', 'перед початком відтворення'] if language == 'uk'
+                    else ['Stop the microphone recording', 'before starting playback'],
+                    'recording reservation refusal')
+                check('reservation remains owned; no pending content request',
+                      presenter._recording_holds == {reservation.token}
+                      and presenter._holds == {reservation.token} and not presenter._requests)
+            finally:
+                reservation.close()
+            check('recording reservation released', not presenter._recording_holds and not presenter._holds)
+
+            def queue_while_busy():
+                endpoint.quiescent = False
+                action_focus(listen_button, 'Listen focused with controlled busy notification endpoint')
+                check('native Space on Listen while endpoint busy', simulator.Char(wx.WXK_SPACE))
+                check('actual presenter owns one deferred request',
+                      pump(lambda: len(presenter._requests) == 1 and len(presenter._holds) == 1))
+                pending = next(iter(presenter._requests))
+                check('native request has live timer and no content playback',
+                      not pending.closed and pending.timer is not None and play_guard.call_count == 0)
+                return pending
+
+            pending = queue_while_busy()
+            action_focus(stop_button, 'Stop focused during pending request')
+            pending_stop_mark = mark()
+            check('native Space on Stop while request pending', simulator.Char(wx.WXK_SPACE))
+            stopped = 'Відтворення зупинено.' if language == 'uk' else 'Playback stopped.'
+            verify_media_status(pending_stop_mark, stopped, [stopped.rstrip('.')], 'pending request Stop')
+            check('Stop closes request and releases timer and hold',
+                  pending.closed and pending.timer is None and not presenter._requests and not presenter._holds)
+            endpoint.quiescent = True
+            clock[0] = pending.deadline + 1
+            wx.MilliSleep(60)
+            app.Yield()
+            check('late endpoint readiness after Stop cannot start content',
+                  play_guard.call_count == 0 and status.GetValue() == stopped)
+
+            pending = queue_while_busy()
+            timeout_mark = mark()
+            clock[0] = pending.deadline + 1
+            timed_out = ('Не вдалося відтворити зразок. Звукові повідомлення про перебіг не звільнили пристрій. Відтворення не розпочато.'
+                         if language == 'uk' else
+                         'Could not play the candidate. Progress audio has not released its device. Playback was not started.')
+            verify_media_status(timeout_mark, timed_out,
+                ['Звукові повідомлення про перебіг не звільнили пристрій', 'Відтворення не розпочато']
+                if language == 'uk' else ['Progress audio has not released its device', 'Playback was not started'],
+                'busy notification timeout')
+            check('timeout releases actual request, timer and hold',
+                  pending.closed and pending.timer is None and not presenter._requests and not presenter._holds)
+            endpoint.quiescent = True
+            wx.MilliSleep(60)
+            app.Yield()
+            check('late endpoint readiness after timeout cannot start content',
+                  play_guard.call_count == 0 and status.GetValue() == timed_out)
             # Only the transcript fixture is injected programmatically; save and close use OS keys.
             transcript.ChangeValue(changed)
             canonical_speaker = 'Speaker {user} & Україна'
@@ -330,8 +457,13 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language, speech_obser
     timer = wx.CallLater(120, inspect)
     watchdog = wx.CallLater(180000 if speech_observer is not None else 90000, abort)
     try:
-        ui.show_voice_corpus_review(studio, review)
+        with patch.object(WavePlayer, 'play', side_effect=AssertionError('Content playback must not be admitted')) as play_guard:
+            ui.show_voice_corpus_review(studio, review)
+            play_guard.assert_not_called()
         assert not errors, errors
+        assert clip.read_bytes() == original_audio
+        assert not presenter._players and not presenter._holds and not presenter._requests
+        assert not frame_messages
         assert original.read_bytes() == raw
         reopened = VoiceWorkshopReview(target, audio, continue_copy=True)
         assert reopened.row(0)['text'] == recovered_text
@@ -342,10 +474,15 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language, speech_obser
         assert pump(lambda: modal() is None)
         print(json.dumps(dict(language=language, checks=checks, providers=records,
               physical_keyboard='NOT_RUN', actual_nvda=('SPEECH_OBSERVED' if speech_observer is not None else 'NOT_RUN'),
-              audio_playback='NOT_RUN', native_file_picker='NOT_RUN'), ensure_ascii=True))
+              audio_playback='NOT_RUN', microphone='NOT_RUN', controlled_notification_readiness=True,
+              actual_presenter_media_admission='PASS', native_file_picker='NOT_RUN'), ensure_ascii=True))
     finally:
         timer.Stop()
         watchdog.Stop()
-        frame.Destroy()
-        app.Yield()
-        del activation
+        try:
+            presenter.close()
+        finally:
+            frame.Destroy()
+            app.Yield()
+            del activation
+        assert endpoint.closed
