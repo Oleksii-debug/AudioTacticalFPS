@@ -1,0 +1,74 @@
+{
+  "component": {
+    "id": "plan2-graphic-equalizer-3783",
+    "status": "DONE",
+    "scope": "Original V3-05 accessible fixed-band equalizer through existing role/master effect chain",
+    "tested_sha": "80518d6bf4e413e0eb0dd9d8bfa03cac6f07c606",
+    "merge_sha": "026fa1b2052886981584aa606cbe49e74acafcba",
+    "collected_source_cases_per_os": 161,
+    "native_numeric_checks_per_language": 16,
+    "native_languages": [
+      "en",
+      "uk"
+    ],
+    "native_event_kind": "programmatic wx events",
+    "physical_keyboard": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "whole_plan_promoted": false,
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3783",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48423582287",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/evidence/res06-three-plan-sections-20261209/equalizer-primary-review.json"
+    ]
+  },
+  "reviewed_local_donor": "94fe4fc215965f1eece496e6163ab61008cfa738",
+  "published_tree": "7ad9677499a6e8cc14113ae619f544e960915913",
+  "postimage_matches": 17,
+  "material_dependencies_unchanged": 9,
+  "receiver_comparison": "4b59f656adabd6c0e517c01a4bdbc8d7d8c53bb1",
+  "primary_artifacts": [
+    {
+      "file": "/workspace/scratch/04e260502900/eq-linux.zip",
+      "artifact": 16342893206,
+      "bytes": 5788,
+      "sha256": "5df739b4166a67cc1d105e05dbd1f4aa3dfd52c6de755c78339a2f8374187f63",
+      "source_cases": 161,
+      "native": []
+    },
+    {
+      "file": "/workspace/scratch/04e260502900/eq-windows.zip",
+      "artifact": 16342129135,
+      "bytes": 10684,
+      "sha256": "15a214fab99583cd729c61ba5b6cd6330ee403f29009737c3da2b415f2f8ab3a",
+      "source_cases": 161,
+      "native": [
+        {
+          "application_installation": "NOT_RUN",
+          "checks": 16,
+          "language": "en",
+          "native_numeric_controls": "PASS",
+          "nvda": "NOT_RUN",
+          "physical_devices": "NOT_RUN",
+          "physical_keyboard": "NOT_RUN",
+          "programmatic_key_events": "PASS",
+          "status": "PASS",
+          "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+        },
+        {
+          "application_installation": "NOT_RUN",
+          "checks": 16,
+          "language": "uk",
+          "native_numeric_controls": "PASS",
+          "nvda": "NOT_RUN",
+          "physical_devices": "NOT_RUN",
+          "physical_keyboard": "NOT_RUN",
+          "programmatic_key_events": "PASS",
+          "status": "PASS",
+          "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+        }
+      ]
+    }
+  ],
+  "original_failures_preserved": true,
+  "whole_plan_complete": false
+}
