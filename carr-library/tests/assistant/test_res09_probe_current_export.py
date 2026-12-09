@@ -211,3 +211,41 @@ def test_current_semantic_html_never_uses_historical_profile_implicitly(local_re
     verify(value)
     with pytest.raises(RuntimeError, match='inline code'):
         verify(value, html_profile='grouped-escaped')
+
+
+@pytest.mark.parametrize('case', ['missing', 'changed', 'attribute', 'nested', 'extra'])
+def test_rehashed_fenced_code_markup_corruption_is_rejected(local_ready, tmp_path, case):
+    value = exported(local_ready, tmp_path, 'Before.\n\n~~~text\nx & <y>\nsecond\n~~~\nAfter.', markdown=True)
+    page = (value.folder / 'structured-bilingual.html').read_bytes().decode('utf-8')
+    markup = '<code>x &amp; &lt;y&gt;\nsecond\n</code>'
+    assert markup in page
+    replacements = {
+        'missing': 'x &amp; &lt;y&gt;\nsecond\n',
+        'changed': '<code>x &amp; &lt;y&gt;\nchanged\n</code>',
+        'attribute': '<code onclick="bad()">x &amp; &lt;y&gt;\nsecond\n</code>',
+        'nested': '<code><code>x &amp; &lt;y&gt;\nsecond\n</code></code>',
+        'extra': markup + '<code>invented</code>',
+    }
+    rewrite_html(value, page.replace(markup, replacements[case], 1))
+    with pytest.raises(RuntimeError):
+        verify(value)
+
+
+def test_historical_inline_only_profile_requires_explicit_selection(local_ready, tmp_path):
+    source = 'Before ' + chr(96) + 'x' + chr(96) + ' now.\n\n~~~text\nline\n~~~\nAfter.'
+    value = exported(local_ready, tmp_path, source, markdown=True)
+    verify(value)
+    page = (value.folder / 'structured-bilingual.html').read_bytes().decode('utf-8')
+    grouped = ('\n<section lang=""><pre><code>line\n</code></pre>'
+               '<details lang="en"><summary>Original</summary><pre lang="">~~~text\nline\n~~~\n</pre></details></section>')
+    assert grouped in page
+    old = ''.join('\n<section lang=""><pre>' + escape(part) +
+                  '</pre><details lang="en"><summary>Original</summary><pre lang="">' +
+                  escape(part) + '</pre></details></section>'
+                  for part in ('~~~text\n', 'line\n', '~~~\n'))
+    rewrite_html(value, page.replace(grouped, old, 1))
+    with pytest.raises(RuntimeError, match='group|boundary'):
+        verify(value)
+    verify(value, html_profile='inline-code')
+    with pytest.raises(RuntimeError):
+        verify(value, html_profile='grouped-escaped')

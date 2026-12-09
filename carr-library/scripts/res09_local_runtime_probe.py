@@ -431,7 +431,7 @@ def _html_heading_group(sections, start, end, level):
         return False
 
 
-def _current_expected_html_groups(sections):
+def _current_expected_html_groups(sections, *, semantic_fences=True):
     """Derive exact display boundaries from source capture, never HTML output."""
     from carr_library.assistant.translation_structure import _blocks, _heading_body
     require(sections and all('origin' in row for row in sections),
@@ -456,25 +456,28 @@ def _current_expected_html_groups(sections):
                     'Current structured HTML has a discontinuous retained page.')
             pages.append((start, cursor))
     candidates = []
+    fence_candidates = []
     for markdown in (False, True):
-        fence, groups = None, set()
+        fence, groups, fenced = None, set(), set()
         for start, end in pages:
             rows = sections[start:end]
             source = ''.join(row['text'] for row in rows)
-            ranges = []
+            ranges, fence_ranges = [], []
             try:
                 captured, fence = _blocks(source, markdown=markdown, initial_fence=fence,
-                                           paragraph_ranges=ranges)
+                                           paragraph_ranges=ranges, fence_ranges=fence_ranges)
             except ValueError:
                 break
             signatures = lambda items: [(row['kind'], row['level'], row['text']) for row in items]
             if signatures(captured) != signatures(rows):
                 break
+            fenced.update((start + first, start + last) for first, last in fence_ranges)
             groups.update((start + first, start + last) for first, last in ranges
                           if last > first + 1
                           and {row['kind'] for row in rows[first:last]} == {'paragraph', 'literal'})
         else:
             candidates.append(groups)
+            fence_candidates.append(fenced)
     require(candidates, 'Current structured HTML source capture profile is not qualified.')
     # Exact whole-page proof determines the modes. A local OR over isolated
     # spans must not restore a group that the complete source makes ambiguous.
@@ -507,6 +510,8 @@ def _current_expected_html_groups(sections):
             stop += 1
         if stop > start and size == len(body):
             result[start] = (stop, 'h' + str(level))
+    if semantic_fences:
+        result.update({start: (end, 'pre') for start, end in set.intersection(*fence_candidates)})
     return result
 
 
@@ -584,7 +589,7 @@ def _expected_inline_code_markup(rows, translated):
     return ''.join(rendered)
 
 
-def _verify_current_export_html(folder, job, payload, *, semantic_code=True):
+def _verify_current_export_html(folder, job, payload, *, semantic_code=True, semantic_fences=True):
     """Read strict markup and bind each displayed group to saved source spans.
 
     This does not call export_structure, _html_sections, or any HTML grouping
@@ -610,7 +615,7 @@ def _verify_current_export_html(folder, job, payload, *, semantic_code=True):
         cursor += len(heading)
         sections = source['sections']
         require(len(item['sections']) == len(sections), 'Current structured HTML section inventory changed.')
-        groups = _current_expected_html_groups(sections)
+        groups = _current_expected_html_groups(sections, semantic_fences=semantic_fences)
         start = 0
         while start < len(sections):
             match = section_pattern.match(value, cursor)
@@ -628,12 +633,17 @@ def _verify_current_export_html(folder, job, payload, *, semantic_code=True):
             tag = match['tag']
             require(groups[start] == (end, tag),
                     'Current structured HTML changed a proven source group boundary.')
-            expected_markup = (_expected_inline_code_markup(rows, translated)
+            fenced = semantic_fences and tag == 'pre' and len(rows) > 2
+            expected_markup = ('<code>' + escape(''.join(row['text'] for row in rows[1:-1])) + '</code>'
+                               if fenced else _expected_inline_code_markup(rows, translated)
                                if semantic_code and tag != 'pre' else escape(''.join(translated)))
             require(match['translated'] == expected_markup,
                     'Current structured HTML derivative or source-bound inline code changed.')
             if tag == 'pre':
-                valid = len(rows) == 1 and rows[0]['kind'] == 'literal'
+                valid = (len(rows) == 1 and rows[0]['kind'] == 'literal'
+                         or fenced and _same_html_source_range(rows)
+                         and all(row['kind'] == 'literal' and row['text'] == part
+                                 for row, part in zip(rows, translated)))
             elif tag == 'p':
                 valid = (len(rows) == 1 and rows[0]['kind'] == 'paragraph'
                          or len(rows) > 1 and _html_paragraph_group(rows))
@@ -659,7 +669,8 @@ def verify_export_details(folder, job, parts, section_parts, *, html_profile='cu
     Historical untagged and pre-semantic grouped evidence must opt in to
     explicit historical profiles. Current exports never silently fall back.
     """
-    require(html_profile in ('current', 'legacy', 'grouped-escaped'), 'Unsupported structured HTML verification profile.')
+    require(html_profile in ('current', 'legacy', 'grouped-escaped', 'inline-code'),
+            'Unsupported structured HTML verification profile.')
     from html import escape
     original = job['source_text']
     receipts = job['receipts']
@@ -711,7 +722,9 @@ def verify_export_details(folder, job, parts, section_parts, *, html_profile='cu
         require((folder / 'structured-bilingual.html').read_bytes() == '\n'.join(lines).encode(),
                 'Structured HTML derivative changed.')
     else:
-        _verify_current_export_html(folder, job, payload, semantic_code=html_profile == 'current')
+        _verify_current_export_html(folder, job, payload,
+                                    semantic_code=html_profile in ('current', 'inline-code'),
+                                    semantic_fences=html_profile == 'current')
 
 
 def run(origin_url, model_label, output, *, quality_review=False):

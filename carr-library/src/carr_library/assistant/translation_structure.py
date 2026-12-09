@@ -139,7 +139,7 @@ def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lamb
 
 
 def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lambda: False,
-            initial_fence=None, paragraph_ranges=None, identifier_sentence_period=True,
+            initial_fence=None, paragraph_ranges=None, fence_ranges=None, identifier_sentence_period=True,
             identifier_sentence_marks=True, identifier_wrapped_marks=True,
             identifier_wrapped_suffix=True):
     """Return page-local source spans and the outgoing Markdown fence state."""
@@ -154,6 +154,7 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
             raise ValueError('A retained source ordinal is required.')
     rows, offset, paragraph_start, paragraph = [], 0, 0, []
     fence = initial_fence
+    local_fence_start = None
 
     def emit(kind, fragment, start, level=0):
         if not fragment:
@@ -209,9 +210,14 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
             emit('literal', line, offset)
             if fence is None:
                 fence = marker
+                local_fence_start = len(rows) - 1
             elif (marker[0] == fence[0] and len(marker) >= len(fence)
                   and not line[match.end():].rstrip('\r\n').strip(' \t')):
+                if (fence_ranges is not None and local_fence_start is not None
+                        and len(rows) > local_fence_start + 2):
+                    fence_ranges.append((local_fence_start, len(rows)))
                 fence = None
+                local_fence_start = None
         elif fence is not None:
             emit('literal', line, offset)
         elif not line.strip():
@@ -525,7 +531,7 @@ def _html_edge_paragraph(sections, start, *, cancelled):
     return None
 
 
-def _html_paragraph_ranges(sections, *, cancelled):
+def _html_paragraph_ranges(sections, *, cancelled, fenced=None):
     """Prove paragraph spans by replaying the complete capture in each mode.
 
     Only complete source-bound rows participate. A retained page is replayed
@@ -574,20 +580,24 @@ def _html_paragraph_ranges(sections, *, cancelled):
             pages.append((first, cursor))
 
     proven = []
+    proven_fences = []
     for markdown in (False, True):
         for period, marks, wrapped, suffix in ((True, True, True, True), (True, True, True, False),
                                                (True, True, False, False),
                                                (True, False, False, False), (False, False, False, False)):
             ranges = set()
+            fences = set()
             fence = None
             for first, last in pages:
                 _structure_stop(cancelled)
                 pieces = sections[first:last]
                 source = ''.join(row['text'] for row in pieces)
                 captured_ranges = []
+                captured_fences = []
                 try:
                     replay, fence = _blocks(source, markdown=markdown, cancelled=cancelled,
                         initial_fence=fence, paragraph_ranges=captured_ranges,
+                        fence_ranges=captured_fences,
                         identifier_sentence_period=period, identifier_sentence_marks=marks,
                         identifier_wrapped_marks=wrapped, identifier_wrapped_suffix=suffix)
                 except ValueError:
@@ -596,6 +606,7 @@ def _html_paragraph_ranges(sections, *, cancelled):
                 if [(row['kind'], row['level'], row['text']) for row in replay] != [
                         (row['kind'], row['level'], row['text']) for row in pieces]:
                     break
+                fences.update((first + start, first + end) for start, end in captured_fences)
                 for start, end in captured_ranges:
                     _structure_stop(cancelled)
                     kinds = {row['kind'] for row in replay[start:end]}
@@ -603,9 +614,12 @@ def _html_paragraph_ranges(sections, *, cancelled):
                         ranges.add((first + start, first + end))
             else:
                 proven.append(ranges)
+                proven_fences.append(fences)
     _structure_stop(cancelled)
     if not proven:
         return {}
+    if fenced is not None:
+        fenced.update(set.intersection(*proven_fences))
     return dict(set.intersection(*proven))
 
 
@@ -620,11 +634,24 @@ def _html_sections(sections, *, cancelled, semantic=False):
                 combined['inline_html'] = markup
         return combined
 
-    paragraphs = _html_paragraph_ranges(sections, cancelled=cancelled)
+    fenced = {}
+    paragraphs = _html_paragraph_ranges(sections, cancelled=cancelled,
+                                        fenced=fenced if semantic else None)
     cursor = 0
     while cursor < len(sections):
         _structure_stop(cancelled)
         row = sections[cursor]
+        fence_end = fenced.get(cursor)
+        if fence_end is not None:
+            pieces = sections[cursor:fence_end]
+            if all(item['kind'] == 'literal' and item['translated'] == item['text'] for item in pieces):
+                _structure_stop(cancelled)
+                source = ''.join(item['text'] for item in pieces)
+                body = ''.join(item['text'] for item in pieces[1:-1])
+                yield {'kind': 'literal', 'level': 0, 'text': source, 'translated': source,
+                       'inline_html': '<code>' + html.escape(body) + '</code>'}
+                cursor = fence_end
+                continue
         end = paragraphs.get(cursor)
         if end is not None:
             pieces = sections[cursor:end]
