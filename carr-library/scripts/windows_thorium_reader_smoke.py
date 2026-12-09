@@ -92,6 +92,21 @@ def daisy_multimedia_type(path):
     return values[0]
 
 
+def chapter_document_name(path, format_name):
+    """Derive the pinned reader's inner document name from the original ZIP.
+
+    Its audioPartText converter titles generated HTML with smilPathInZip
+    (daisy-convert-to-epub.ts:507), not the NCC publication title.
+    """
+    if format_name == 'epub':
+        return publication_title(path)
+    require(format_name == 'daisy-2.02', 'The chapter document format is not admitted.')
+    with zipfile.ZipFile(path) as book:
+        names = [name for name in book.namelist() if name.lower().endswith('.smil')]
+    require(len(names) == 1, 'The retained DAISY chapter document needs one exact original SMIL entry.')
+    return names[0]
+
+
 def caption_contract(format_name, role, multimedia_type=None):
     """Keep the original publication type and the pinned reader's actual limits.
 
@@ -303,7 +318,7 @@ def native_source_candidate(row, text, identity, ancestors, document):
                 and containing['process_id'] == document['process_id'])
 
 
-def native_chapter_candidate(row, name, identity, ancestors, title, outer):
+def native_chapter_candidate(row, name, identity, ancestors, title, outer, document_name):
     """The real destination of TOC navigation, not a toolbar or old source.
 
     Thorium's temporary r2-link-target outline expires after 1--2 seconds.
@@ -317,7 +332,7 @@ def native_chapter_candidate(row, name, identity, ancestors, title, outer):
     return bool(row['name'] == name and row['role'] == GROUP and not row['offscreen']
         and row['enabled'] and row['focusable'] and row['automation_id'] == identity
         and row['process_id'] == outer['process_id'] and document
-        and document['name'] == title and document['process_id'] == outer['process_id']
+        and document['name'] == document_name and document['process_id'] == outer['process_id']
         and document['runtime_id'] != outer['runtime_id'])
 
 
@@ -602,6 +617,7 @@ def wait_chapter_navigation(desktop):
     epub = report['format'] == 'epub'
     name = 'Closing Narrator: ' + THIRD if epub else 'Closing'
     identity, role = ('chapter-2', 'SECTION') if epub else ('par-interval-4', 'PARAGRAPH')
+    document_name = report['chapter_document_name']
     key_index = len(report['keyboard_events']) - 1
     key = report['keyboard_events'][key_index]
     require(key['vk'] == 13 and key['control'] is False and key['hwnd'] == desktop.hwnd,
@@ -610,19 +626,39 @@ def wait_chapter_navigation(desktop):
     stable_since = None
     def observed():
         nonlocal stable_since
-        require(desktop.user.GetForegroundWindow() == desktop.hwnd
-                and desktop.pid(desktop.hwnd) in desktop.process._process_ids(),
+        foreground = desktop.user.GetForegroundWindow()
+        foreground_pid = desktop.pid(desktop.hwnd)
+        inputs = dict(expected_name=name, expected_identity=identity, expected_document_name=document_name,
+            expected_nvda_role=role, expected_pid=desktop.process.pid, requested_after_ns=since,
+            hwnd=desktop.hwnd, foreground_hwnd=foreground, foreground_pid=foreground_pid,
+            outer_document=desktop.main_document, targets=[], matching_candidates=0,
+            latest_nvda_focus=None, latest_nvda_speech=None, matching_nvda=None)
+        # Keep only the latest bounded observation, including rejected inputs.
+        # Provider rows and genuine NVDA events are never synthesized here.
+        report['last_chapter_observation'] = inputs
+        require(foreground == desktop.hwnd
+                and foreground_pid in desktop.process._process_ids(),
                 'Chapter settlement lost the owned foreground reader.')
         candidates = []
         for element, row in desktop.elements():
             if row['automation_id'] != identity:
                 continue
             ancestors = desktop.caption_ancestors(element)
-            if native_chapter_candidate(row, name, identity, ancestors, report['title'], desktop.main_document):
+            valid = native_chapter_candidate(row, name, identity, ancestors, report['title'],
+                                             desktop.main_document, document_name)
+            if len(inputs['targets']) < 2:
+                inputs['targets'].append(dict(provider=row, ancestors=ancestors, candidate_valid=valid))
+            if valid:
                 candidates.append((element, row, ancestors))
+        inputs['matching_candidates'] = len(candidates)
         require(len(candidates) <= 1, 'The native chapter navigation destination is ambiguous.')
-        focus = observed_nvda_focus(desktop.support.read_events(desktop.events),
+        events = desktop.support.read_events(desktop.events)
+        inputs['latest_nvda_focus'] = next((event for event in reversed(events) if event.get('kind') == 'focus'), None)
+        inputs['latest_nvda_speech'] = next((event for event in reversed(events) if event.get('kind') == 'speech'), None)
+        focus = observed_nvda_focus(events,
             target_pid=desktop.process.pid, name=name, since_ns=since)
+        inputs['matching_nvda'] = focus
+        inputs['observed_ns'] = perf_counter_ns()
         if not candidates or focus is None or focus['focus']['focus'].get('role') != role:
             stable_since = None
             return None
@@ -633,7 +669,8 @@ def wait_chapter_navigation(desktop):
         element, before, ancestors = candidates[0]
         after = desktop.describe(element)
         if (after['runtime_id'] != before['runtime_id']
-                or not native_chapter_candidate(after, name, identity, ancestors, report['title'], desktop.main_document)):
+                or not native_chapter_candidate(after, name, identity, ancestors, report['title'],
+                                                desktop.main_document, document_name)):
             stable_since = None
             return None
         return dict(name=name, identity=identity, nvda_role=role, provider=before, after=after,
@@ -838,6 +875,8 @@ def one(executable, fixtures, row, output, receipt, runtime, support, runner_tem
                   physical_keyboard='NOT_RUN', physical_audio_device='NOT_RUN', human_listening='NOT_RUN',
                   word_alignment='NOT_RUN', speech_quality='NOT_RUN', text_audio_scope=contract['text_audio_scope'],
                   caption_contract=contract, original_daisy_multimedia_type=multimedia_type)
+    if row['role'] == 'product':
+        report['chapter_document_name'] = chapter_document_name(book, row['format'])
     output.mkdir()
     output = output.resolve(strict=True)
     reader = nvda = desktop = None

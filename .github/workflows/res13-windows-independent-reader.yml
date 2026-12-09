@@ -112,9 +112,9 @@ jobs:
           import json, pathlib, re
           log = pathlib.Path('thorium-results/source.txt').read_text(encoding='utf-8-sig')
           rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
-          assert rows == [('tests/ui/test_windows_thorium_acceptance.py', '66')], rows
+          assert rows == [('tests/ui/test_windows_thorium_acceptance.py', '68')], rows
           pathlib.Path('thorium-results/source-tests.json').write_text(
-              json.dumps(dict(status='PASS', suites={rows[0][0]: 66}, passed=66, failed=0, skipped=0)), encoding='utf-8')
+              json.dumps(dict(status='PASS', suites={rows[0][0]: 68}, passed=68, failed=0, skipped=0)), encoding='utf-8')
           '@ | & $env:THORIUM_SOURCE_PYTHON -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Admit the unchanged FFmpeg runtime for the separate audio positive control
@@ -248,7 +248,7 @@ jobs:
           results = root / 'thorium-results'
           read = lambda path: json.loads(path.read_text(encoding='utf-8-sig'))
           source = read(results / 'source-tests.json')
-          assert source == dict(status='PASS', suites={'tests/ui/test_windows_thorium_acceptance.py': 66}, passed=66, failed=0, skipped=0)
+          assert source == dict(status='PASS', suites={'tests/ui/test_windows_thorium_acceptance.py': 68}, passed=68, failed=0, skipped=0)
           data = read(results / 'native/report.json')
           runtime = read(results / 'reader-runtime.json')
           pin = read(root / 'scripts/thorium-runtime.json')
@@ -312,6 +312,10 @@ jobs:
               assert row['source_sha256'] == fixture['sha256'] and row['file'] == fixture['file']
               book = pathlib.Path(os.environ['THORIUM_FIXTURES']) / fixture['file']
               assert hashlib.sha256(book.read_bytes()).hexdigest() == fixture['sha256']
+              if row['role'] == 'product':
+                  assert row['chapter_document_name'] == analyzer.chapter_document_name(book, row['format'])
+              else:
+                  assert 'chapter_document_name' not in row
               multimedia_type = analyzer.daisy_multimedia_type(book) if row['format'] == 'daisy-2.02' else None
               assert row['original_daisy_multimedia_type'] == multimedia_type
               contract = analyzer.caption_contract(row['format'], row['role'], multimedia_type)
@@ -483,7 +487,7 @@ jobs:
                   assert chapter['outer_document']['process_id'] == reader_pid
                   for provider in (before, after):
                       assert analyzer.native_chapter_candidate(provider, name, identity, chapter['ancestors'],
-                          row['title'], chapter['outer_document'])
+                          row['title'], chapter['outer_document'], row['chapter_document_name'])
                   key = row['keyboard_events'][chapter['navigation_key_index']]
                   assert key['vk'] == 13 and key['control'] is False and key['hwnd'] == chapter['hwnd']
                   assert key['perf_counter_ns'] == chapter['requested_after_ns']
@@ -501,8 +505,21 @@ jobs:
                   assert previous['confirmed_at_ns'] <= key['perf_counter_ns']
                   assert following['name'] == 'Activate Readaloud'
                   assert observed['speech']['perf_counter_ns'] <= chapter['confirmed_at_ns'] <= following['requested_after_ns']
+                  inputs = row['last_chapter_observation']
+                  assert (inputs['expected_name'], inputs['expected_identity'], inputs['expected_nvda_role']) == (name, identity, role)
+                  assert inputs['expected_document_name'] == row['chapter_document_name']
+                  assert inputs['expected_pid'] == reader_pid and inputs['matching_candidates'] == 1
+                  assert inputs['outer_document'] == chapter['outer_document']
+                  assert inputs['targets'] == [dict(provider=before, ancestors=chapter['ancestors'], candidate_valid=True)]
+                  assert inputs['latest_nvda_focus'] == chapter['focus'] and inputs['matching_nvda'] == observed
+                  assert inputs['latest_nvda_speech'] == by_sequence[inputs['latest_nvda_speech']['sequence']]
+                  assert inputs['requested_after_ns'] == chapter['requested_after_ns']
+                  assert observed['speech']['perf_counter_ns'] <= inputs['observed_ns'] <= chapter['confirmed_at_ns']
+                  assert inputs['hwnd'] == inputs['foreground_hwnd'] == chapter['hwnd']
+                  assert any(window['hwnd'] == inputs['hwnd'] and window['pid'] == inputs['foreground_pid']
+                             for window in row['windows'])
               else:
-                  assert 'chapter_navigation_focus' not in row
+                  assert 'chapter_navigation_focus' not in row and 'last_chapter_observation' not in row
               for reentry in row.get('focus_reentries',[]):
                   before, after = reentry['before'], reentry['after_tab']
                   assert before['runtime_id'] == after['runtime_id']
@@ -548,7 +565,7 @@ jobs:
                   assert record['git_blob'] == git('rev-parse', 'HEAD:carr-library/' + record['path'])
           assert not git('status','--porcelain','--untracked-files=no','--','src','scripts','tests','packaging','../.github/workflows/res13-windows-independent-reader.yml')
           (results / 'qualified.json').write_text(json.dumps(dict(status='PASS', source_commit=data['source_commit'],
-              source_passed=66, independent_reader_cases=4, recorded_audio_phases=24,
+              source_passed=68, independent_reader_cases=4, recorded_audio_phases=24,
               additional_paused_close_boundary_checks=1,
               format_capabilities=expected_capabilities,
               physical_keyboard='NOT_RUN', physical_audio_device='NOT_RUN', human_listening='NOT_RUN',

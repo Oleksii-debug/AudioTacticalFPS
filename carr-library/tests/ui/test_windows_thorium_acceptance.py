@@ -163,7 +163,7 @@ class NativeReceiptContracts(unittest.TestCase):
         name, identity, role = ('Closing Narrator: The final line.', 'chapter-2', 'SECTION') if epub else (
             'Closing', 'par-interval-4', 'PARAGRAPH')
         outer = dict(name='Thorium - Audio project', role=probe.DOCUMENT, runtime_id=[1, 1], process_id=123)
-        document = dict(outer, name='Audio project', runtime_id=[1, 2])
+        document = dict(outer, name='Audio project' if epub else 'book.smil', runtime_id=[1, 2])
         row = dict(name=name, role=probe.GROUP, runtime_id=[1, 2, 4], process_id=123,
                    automation_id=identity, class_name='r2-link-target r2-no-focus-outline',
                    enabled=True, focusable=True, offscreen=False, focused=False)
@@ -171,7 +171,8 @@ class NativeReceiptContracts(unittest.TestCase):
         focus['focus']['role'] = speech['focus']['role'] = role
         speech['text'] = [name]
         events = [focus, speech]
-        record = dict(role='product', format=format_name, title='Audio project', keyboard_events=[
+        record = dict(role='product', format=format_name, title='Audio project',
+            chapter_document_name=document['name'], keyboard_events=[
             dict(vk=13, control=False, hwnd=456, perf_counter_ns=100)], focus_observations=[])
         def wait(action, message, seconds):
             self.assertEqual(seconds, 8)
@@ -195,11 +196,125 @@ class NativeReceiptContracts(unittest.TestCase):
             return counter[0] / 10
         return tick
 
+    def test_chapter_document_name_is_bound_to_the_original_package(self):
+        epub, daisy = self.root / 'original.epub', self.root / 'original.zip'
+        with zipfile.ZipFile(epub, 'w') as archive:
+            archive.writestr('EPUB/package.opf', '<package xmlns:dc="http://purl.org/dc/elements/1.1/">'
+                             '<dc:title>Audio project</dc:title></package>')
+        with zipfile.ZipFile(daisy, 'w') as archive:
+            archive.writestr('book.smil', '<smil/>')
+        self.assertEqual(probe.chapter_document_name(epub, 'epub'), 'Audio project')
+        self.assertEqual(probe.chapter_document_name(daisy, 'daisy-2.02'), 'book.smil')
+        for entries in ([], ['first.smil', 'second.smil']):
+            with self.subTest(entries=entries):
+                with zipfile.ZipFile(daisy, 'w') as archive:
+                    for entry in entries:
+                        archive.writestr(entry, '<smil/>')
+                with self.assertRaisesRegex(AssertionError, 'one exact original SMIL entry'):
+                    probe.chapter_document_name(daisy, 'daisy-2.02')
+        with self.assertRaisesRegex(AssertionError, 'format is not admitted'):
+            probe.chapter_document_name(daisy, 'unsupported')
+
+    def test_retained_daisy_rows_require_exact_smil_document_and_fresh_owned_focus(self):
+        # Raw values from run48366779578/artifact16313114536. The previous
+        # rejected observation did not retain target ancestry: [document]
+        # below is a modeled nearest-parent connection, not historical proof.
+        retained = {'provider': {'runtime_id': [42, 459184, 4, 7, 4, 32],
+                      'name': 'Closing',
+                      'role': 50026,
+                      'automation_id': 'par-interval-4',
+                      'class_name': 'smil-par r2-no-focus-outline',
+                      'process_id': 6528,
+                      'enabled': True,
+                      'focusable': True,
+                      'focused': True,
+                      'offscreen': False,
+                      'bounds': [272, 530, 812, 576]},
+         'document': {'runtime_id': [42, 459184, 4, 7, 4, 1],
+                      'name': 'book.smil',
+                      'role': 50030,
+                      'automation_id': 'RootWebArea',
+                      'class_name': '',
+                      'process_id': 6528,
+                      'enabled': True,
+                      'focusable': True,
+                      'focused': False,
+                      'offscreen': False,
+                      'bounds': [88, 206, 996, 631]},
+         'outer': {'runtime_id': [42, 459184, 4, 5, 1, 1],
+                   'name': 'Thorium - Audio project',
+                   'role': 50030,
+                   'automation_id': 'RootWebArea',
+                   'class_name': '',
+                   'process_id': 6528,
+                   'enabled': True,
+                   'focusable': True,
+                   'focused': False,
+                   'offscreen': False,
+                   'bounds': [38, 61, 1046, 750]},
+         'events': [{'sequence': 56,
+                     'kind': 'focus',
+                     'monotonic_ns': 466317789900,
+                     'perf_counter_ns': 466317790200,
+                     'nvda_pid': 3084,
+                     'target_pid': 6528,
+                     'focus': {'process_id': 6528,
+                               'hwnd': 459184,
+                               'name': 'Closing',
+                               'value': '',
+                               'text_info': None,
+                               'role': 'PARAGRAPH',
+                               'states': ['FOCUSABLE', 'FOCUSED']}},
+                    {'sequence': 57,
+                     'kind': 'speech',
+                     'monotonic_ns': 466324662400,
+                     'perf_counter_ns': 466324662600,
+                     'nvda_pid': 3084,
+                     'target_pid': 6528,
+                     'focus': {'process_id': 6528,
+                               'hwnd': 459184,
+                               'name': 'Closing',
+                               'value': '',
+                               'text_info': None,
+                               'role': 'PARAGRAPH',
+                               'states': ['FOCUSABLE', 'FOCUSED']},
+                     'text': ['clickable  ',
+                              'main content  ',
+                              'main landmark  ',
+                              'frame  ',
+                              '  ',
+                              'separator  ',
+                              'Closing  '],
+                     'command_types': ['LangChangeCommand', 'LangChangeCommand']}],
+         'since_ns': 465211009200}
+        row, document, outer = retained['provider'], retained['document'], retained['outer']
+        def accepted(candidate, parent, expected='book.smil'):
+            return probe.native_chapter_candidate(candidate, 'Closing', 'par-interval-4', [parent],
+                                                   'Audio project', outer, expected)
+        self.assertTrue(accepted(row, document))
+        for parent in (dict(document, name='Audio project'), dict(document, name='other.smil'),
+                       dict(document, process_id=999), outer):
+            with self.subTest(parent=parent):
+                self.assertFalse(accepted(row, parent))
+        other = self.root / 'mismatched-original.zip'
+        with zipfile.ZipFile(other, 'w') as archive:
+            archive.writestr('other.smil', '<smil/>')
+        self.assertFalse(accepted(row, document, probe.chapter_document_name(other, 'daisy-2.02')))
+        self.assertFalse(accepted(dict(row, process_id=999), document))
+        events = retained['events']
+        result = probe.observed_nvda_focus(events, target_pid=6528, name='Closing', since_ns=retained['since_ns'])
+        self.assertEqual(result, dict(focus=events[0], speech=events[1]))
+        self.assertEqual(result['focus']['focus']['role'], 'PARAGRAPH')
+        self.assertIsNone(probe.observed_nvda_focus(events, target_pid=999, name='Closing',
+                                                   since_ns=retained['since_ns']))
+        self.assertIsNone(probe.observed_nvda_focus(events, target_pid=6528, name='Closing',
+                                                   since_ns=events[1]['perf_counter_ns'] + 1))
+
     def test_chapter_target_requires_current_owned_destination_and_book_document(self):
         desktop, row, document, _ = self.chapter_fixture()
         def accepted(candidate, ancestors):
             return probe.native_chapter_candidate(candidate, row['name'], 'chapter-2', ancestors,
-                                                   'Audio project', desktop.main_document)
+                                                   'Audio project', desktop.main_document, 'Audio project')
         self.assertTrue(accepted(row, [document]))
         for delta in (dict(name='Closing'), dict(role=probe.TEXT), dict(offscreen=True), dict(enabled=False), dict(focusable=False),
                       dict(automation_id='chapter-1'), dict(process_id=456)):
@@ -234,6 +349,10 @@ class NativeReceiptContracts(unittest.TestCase):
                 self.assertEqual(result['requested_after_ns'], 100)
                 self.assertEqual(desktop.record['keyboard_events'], original_keys)
                 self.assertEqual(desktop.record['chapter_navigation_focus'], result)
+                inputs = desktop.record['last_chapter_observation']
+                self.assertEqual(inputs['targets'], [dict(provider=row, ancestors=[document], candidate_valid=True)])
+                self.assertEqual(inputs['matching_nvda'], dict(focus=good[0], speech=good[1]))
+                self.assertEqual(inputs['expected_document_name'], document['name'])
 
     def test_chapter_settlement_survives_temporary_outline_expiry_without_accepting_stale_focus(self):
         for format_name in ('epub', 'daisy-2.02'):
@@ -281,6 +400,9 @@ class NativeReceiptContracts(unittest.TestCase):
                 with self.assertRaisesRegex(TimeoutError, 'chapter destination focus'):
                     probe.wait_chapter_navigation(desktop)
                 self.assertNotIn('chapter_navigation_focus', desktop.record)
+                self.assertEqual(desktop.record['last_chapter_observation']['expected_name'], row['name'])
+                self.assertEqual(desktop.record['last_chapter_observation']['latest_nvda_focus'],
+                                 next((r for r in reversed(events) if r.get('kind') == 'focus'), None))
 
     def test_chapter_settlement_refuses_foreign_foreground_and_ambiguous_source(self):
         desktop, row, _, _ = self.chapter_fixture()
