@@ -1,0 +1,143 @@
+RUN: required suite: tests/search/test_plan6_p5_product_replay.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-6f8c-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/37269e3e0ee9/p5-runtime/carr-library
+configfile: pyproject.toml
+collecting ... collected 46 items
+
+tests/search/test_plan6_p5_product_replay.py::test_exact_original_selection_keeps_all384_bits_and_historical_differences PASSED [  2%]
+tests/search/test_plan6_p5_product_replay.py::test_each_frozen_original_is_verified_before_any_model[fixture] PASSED [  4%]
+tests/search/test_plan6_p5_product_replay.py::test_each_frozen_original_is_verified_before_any_model[p3_predictions] PASSED [  6%]
+tests/search/test_plan6_p5_product_replay.py::test_each_frozen_original_is_verified_before_any_model[p3_selection] PASSED [  8%]
+tests/search/test_plan6_p5_product_replay.py::test_each_frozen_original_is_verified_before_any_model[p3_protocol] PASSED [ 10%]
+tests/search/test_plan6_p5_product_replay.py::test_each_frozen_original_is_verified_before_any_model[p4_selection] PASSED [ 13%]
+tests/search/test_plan6_p5_product_replay.py::test_each_frozen_original_is_verified_before_any_model[p5_selection] PASSED [ 15%]
+tests/search/test_plan6_p5_product_replay.py::test_each_frozen_original_is_verified_before_any_model[p5_protocol] PASSED [ 17%]
+tests/search/test_plan6_p5_product_replay.py::test_changed_runtime_declaration_cannot_relabel_selected_predictions PASSED [ 19%]
+tests/search/test_plan6_p5_product_replay.py::test_complete_arithmetic_never_claims_independent_quality PASSED [ 21%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[missing] PASSED [ 23%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[duplicate] PASSED [ 26%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[incomplete] PASSED [ 28%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[foreign-result] PASSED [ 30%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[false-positive-bit] PASSED [ 32%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[fake-prediction] PASSED [ 34%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[old-p3-bit] PASSED [ 36%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[query-denominator] PASSED [ 39%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[profile] PASSED [ 41%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[candidate-class] PASSED [ 43%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[generation] PASSED [ 45%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[different-source] PASSED [ 47%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[source-after] PASSED [ 50%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[observer] PASSED [ 52%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[score-observer] PASSED [ 54%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[retry] PASSED [ 56%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[constructor-count] PASSED [ 58%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[boolean-count] PASSED [ 60%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[nan-time] PASSED [ 63%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[late] PASSED [ 65%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[prediction-hash] PASSED [ 67%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[selection-hash] PASSED [ 69%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[protocol] PASSED [ 71%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[p3-comparison] PASSED [ 73%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[versions] PASSED [ 76%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[quality-claim] PASSED [ 78%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[activation] PASSED [ 80%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[network-policy] PASSED [ 82%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[native-claim] PASSED [ 84%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[pair-released] PASSED [ 86%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[old-p4-bit] PASSED [ 89%]
+tests/search/test_plan6_p5_product_replay.py::test_incomplete_scope_never_becomes_a_synthetic_true_negative PASSED [ 91%]
+tests/search/test_plan6_p5_product_replay.py::test_first_failure_and_late_cleanup_never_become_match_or_trigger_retry[model-verification-False] PASSED [ 93%]
+tests/search/test_plan6_p5_product_replay.py::test_first_failure_and_late_cleanup_never_become_match_or_trigger_retry[final-binding-False] PASSED [ 95%]
+tests/search/test_plan6_p5_product_replay.py::test_first_failure_and_late_cleanup_never_become_match_or_trigger_retry[final-checkpoint-False] PASSED [ 97%]
+tests/search/test_plan6_p5_product_replay.py::test_first_failure_and_late_cleanup_never_become_match_or_trigger_retry[model-verification-True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-6oau7_z6/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.10s call     tests/search/test_plan6_p5_product_replay.py::test_complete_arithmetic_never_claims_independent_quality
+0.09s call     tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[protocol]
+0.09s call     tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[activation]
+0.09s call     tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[false-positive-bit]
+0.09s call     tests/search/test_plan6_p5_product_replay.py::test_incomplete_or_relabelled_replay_is_refused[quality-claim]
+============================== 46 passed in 3.11s ==============================
+PASS: tests/search/test_plan6_p5_product_replay.py: junit_passed=46, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.41
+RUN: required suite: tests/search/test_plan6_independent_qualification.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-6f8c-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/37269e3e0ee9/p5-runtime/carr-library
+configfile: pyproject.toml
+collecting ... collected 60 items
+
+tests/search/test_plan6_independent_qualification.py::test_frozen_policy_and_cohort_bytes_cannot_be_substituted PASSED [  1%]
+tests/search/test_plan6_independent_qualification.py::test_successful_arithmetic_does_not_claim_engine_or_plan_acceptance PASSED [  3%]
+tests/search/test_plan6_independent_qualification.py::test_fresh_registry_binds_exact_runtime_and_three_explicit_files PASSED [  5%]
+tests/search/test_plan6_independent_qualification.py::test_fresh_registry_cannot_substitute_or_relabel_an_exposed_cohort[source] PASSED [  6%]
+tests/search/test_plan6_independent_qualification.py::test_fresh_registry_cannot_substitute_or_relabel_an_exposed_cohort[missing] PASSED [  8%]
+tests/search/test_plan6_independent_qualification.py::test_fresh_registry_cannot_substitute_or_relabel_an_exposed_cohort[extra] PASSED [ 10%]
+tests/search/test_plan6_independent_qualification.py::test_fresh_registry_cannot_substitute_or_relabel_an_exposed_cohort[file] PASSED [ 11%]
+tests/search/test_plan6_independent_qualification.py::test_fresh_registry_cannot_substitute_or_relabel_an_exposed_cohort[path] PASSED [ 13%]
+tests/search/test_plan6_independent_qualification.py::test_fresh_registry_cannot_substitute_or_relabel_an_exposed_cohort[digest-type] PASSED [ 15%]
+tests/search/test_plan6_independent_qualification.py::test_fresh_registry_cannot_substitute_or_relabel_an_exposed_cohort[placeholder] PASSED [ 16%]
+tests/search/test_plan6_independent_qualification.py::test_fresh_registry_cannot_substitute_or_relabel_an_exposed_cohort[uppercase] PASSED [ 18%]
+tests/search/test_plan6_independent_qualification.py::test_fresh_registry_cannot_substitute_or_relabel_an_exposed_cohort[exposed] PASSED [ 20%]
+tests/search/test_plan6_independent_qualification.py::test_fresh_registry_cannot_substitute_or_relabel_an_exposed_cohort[exposed-v3-format2] PASSED [ 21%]
+tests/search/test_plan6_independent_qualification.py::test_fresh_registry_cannot_substitute_or_relabel_an_exposed_cohort[exposed-v3-original] PASSED [ 23%]
+tests/search/test_plan6_independent_qualification.py::test_fresh_registry_cannot_substitute_or_relabel_an_exposed_cohort[duplicate] PASSED [ 25%]
+tests/search/test_plan6_independent_qualification.py::test_pending_or_invalid_runtime_freeze_cannot_be_accepted[None] PASSED [ 26%]
+tests/search/test_plan6_independent_qualification.py::test_pending_or_invalid_runtime_freeze_cannot_be_accepted[True] PASSED [ 28%]
+tests/search/test_plan6_independent_qualification.py::test_pending_or_invalid_runtime_freeze_cannot_be_accepted[] PASSED [ 30%]
+tests/search/test_plan6_independent_qualification.py::test_pending_or_invalid_runtime_freeze_cannot_be_accepted[PENDING_PUBLIC_RUNTIME_FREEZE] PASSED [ 31%]
+tests/search/test_plan6_independent_qualification.py::test_pending_or_invalid_runtime_freeze_cannot_be_accepted[0000000000000000000000000000000000000000] PASSED [ 33%]
+tests/search/test_plan6_independent_qualification.py::test_pending_or_invalid_runtime_freeze_cannot_be_accepted[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA] PASSED [ 35%]
+tests/search/test_plan6_independent_qualification.py::test_pending_or_invalid_runtime_freeze_cannot_be_accepted[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 36%]
+tests/search/test_plan6_independent_qualification.py::test_pending_or_invalid_runtime_freeze_cannot_be_accepted[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 38%]
+tests/search/test_plan6_independent_qualification.py::test_untracked_fresh_registry_cannot_bypass_source_commit_binding PASSED [ 40%]
+tests/search/test_plan6_independent_qualification.py::test_fresh_pass_preserves_all_three_exposed_failures_without_mutating_inputs PASSED [ 41%]
+tests/search/test_plan6_independent_qualification.py::test_overall_average_cannot_hide_a_language_failure PASSED [ 43%]
+tests/search/test_plan6_independent_qualification.py::test_two_false_positives_out_of_twelve_fail_each_frozen_scope[topic] PASSED [ 45%]
+tests/search/test_plan6_independent_qualification.py::test_two_false_positives_out_of_twelve_fail_each_frozen_scope[selected] PASSED [ 46%]
+tests/search/test_plan6_independent_qualification.py::test_one_missing_selected_positive_fails_even_when_other_twenty_three_pass PASSED [ 48%]
+tests/search/test_plan6_independent_qualification.py::test_latency_and_wrong_scope_are_independent_required_gates PASSED [ 50%]
+tests/search/test_plan6_independent_qualification.py::test_exact_quote_verification_cannot_ignore_one_returned_hit PASSED [ 51%]
+tests/search/test_plan6_independent_qualification.py::test_missing_or_non_numeric_metrics_cannot_pass[True] PASSED [ 53%]
+tests/search/test_plan6_independent_qualification.py::test_missing_or_non_numeric_metrics_cannot_pass[nan] PASSED [ 55%]
+tests/search/test_plan6_independent_qualification.py::test_missing_or_non_numeric_metrics_cannot_pass[inf] PASSED [ 56%]
+tests/search/test_plan6_independent_qualification.py::test_missing_or_non_numeric_metrics_cannot_pass[None] PASSED [ 58%]
+tests/search/test_plan6_independent_qualification.py::test_isolation_inventory_order_is_irrelevant_but_cleanup_is_required PASSED [ 60%]
+tests/search/test_plan6_independent_qualification.py::test_isolation_does_not_invent_zero_attempt_measurement PASSED [ 61%]
+tests/search/test_plan6_independent_qualification.py::test_all_three_exposed_cohorts_keep_exact_bytes_and_full_frozen_layout[cohorts0] PASSED [ 63%]
+tests/search/test_plan6_independent_qualification.py::test_all_three_exposed_cohorts_keep_exact_bytes_and_full_frozen_layout[cohorts1] PASSED [ 65%]
+tests/search/test_plan6_independent_qualification.py::test_all_three_exposed_cohorts_keep_exact_bytes_and_full_frozen_layout[cohorts2] PASSED [ 66%]
+tests/search/test_plan6_independent_qualification.py::test_format2_changes_only_seventeen_previously_inadmissible_query_texts PASSED [ 68%]
+tests/search/test_plan6_independent_qualification.py::test_preflight_checks_every_query_with_the_ordinary_parser_without_model_packages PASSED [ 70%]
+tests/search/test_plan6_independent_qualification.py::test_an_overlong_query_in_any_cohort_fails_preflight_without_widening_the_limit[regression-topic] PASSED [ 71%]
+tests/search/test_plan6_independent_qualification.py::test_an_overlong_query_in_any_cohort_fails_preflight_without_widening_the_limit[regression-selected] PASSED [ 73%]
+tests/search/test_plan6_independent_qualification.py::test_an_overlong_query_in_any_cohort_fails_preflight_without_widening_the_limit[regression-v2-topic] PASSED [ 75%]
+tests/search/test_plan6_independent_qualification.py::test_an_overlong_query_in_any_cohort_fails_preflight_without_widening_the_limit[regression-v2-selected] PASSED [ 76%]
+tests/search/test_plan6_independent_qualification.py::test_an_overlong_query_in_any_cohort_fails_preflight_without_widening_the_limit[regression-v3-topic] PASSED [ 78%]
+tests/search/test_plan6_independent_qualification.py::test_an_overlong_query_in_any_cohort_fails_preflight_without_widening_the_limit[regression-v3-selected] PASSED [ 80%]
+tests/search/test_plan6_independent_qualification.py::test_an_overlong_query_in_any_cohort_fails_preflight_without_widening_the_limit[independent-topic] PASSED [ 81%]
+tests/search/test_plan6_independent_qualification.py::test_an_overlong_query_in_any_cohort_fails_preflight_without_widening_the_limit[independent-selected] PASSED [ 83%]
+tests/search/test_plan6_independent_qualification.py::test_preflight_cannot_silently_omit_or_substitute_a_cohort_scope[missing] PASSED [ 85%]
+tests/search/test_plan6_independent_qualification.py::test_preflight_cannot_silently_omit_or_substitute_a_cohort_scope[extra] PASSED [ 86%]
+tests/search/test_plan6_independent_qualification.py::test_main_requires_thirteen_default_receipts_and_preserves_a_v3_failure PASSED [ 88%]
+tests/search/test_plan6_independent_qualification.py::test_main_refuses_any_missing_v3_or_v4_report_without_fallback[regression-v3-topic] PASSED [ 90%]
+tests/search/test_plan6_independent_qualification.py::test_main_refuses_any_missing_v3_or_v4_report_without_fallback[regression-v3-selected] PASSED [ 91%]
+tests/search/test_plan6_independent_qualification.py::test_main_refuses_any_missing_v3_or_v4_report_without_fallback[independent-topic] PASSED [ 93%]
+tests/search/test_plan6_independent_qualification.py::test_main_refuses_any_missing_v3_or_v4_report_without_fallback[independent-selected] PASSED [ 95%]
+tests/search/test_plan6_independent_qualification.py::test_workflow_requires_pre_acquisition_admission_and_all_nineteen_raw_receipts PASSED [ 96%]
+tests/search/test_plan6_independent_qualification.py::test_product_query_admission_accepts_exact_bound_and_frozen_regressions PASSED [ 98%]
+tests/search/test_plan6_independent_qualification.py::test_product_query_admission_rejects_all_bad_ordinals_without_rewriting PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-psce8vfy/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.05s call     tests/search/test_plan6_independent_qualification.py::test_main_requires_thirteen_default_receipts_and_preserves_a_v3_failure
+0.04s call     tests/search/test_plan6_independent_qualification.py::test_untracked_fresh_registry_cannot_bypass_source_commit_binding
+0.03s call     tests/search/test_plan6_independent_qualification.py::test_main_refuses_any_missing_v3_or_v4_report_without_fallback[regression-v3-topic]
+0.03s call     tests/search/test_plan6_independent_qualification.py::test_main_refuses_any_missing_v3_or_v4_report_without_fallback[independent-topic]
+0.03s call     tests/search/test_plan6_independent_qualification.py::test_main_refuses_any_missing_v3_or_v4_report_without_fallback[regression-v3-selected]
+============================== 60 passed in 0.65s ==============================
+PASS: tests/search/test_plan6_independent_qualification.py: junit_passed=60, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.89
+Required suites complete: 2; passed=2; failed=0

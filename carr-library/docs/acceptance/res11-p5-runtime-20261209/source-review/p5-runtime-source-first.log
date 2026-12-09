@@ -1,0 +1,105 @@
+RUN: required suite: tests/search/test_plan6_p5_runtime.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-6f8c-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/37269e3e0ee9/p5-runtime/carr-library
+configfile: pyproject.toml
+collecting ... collected 20 items
+
+tests/search/test_plan6_p5_runtime.py::test_profiles_are_frozen_distinct_and_do_not_activate_historical_default PASSED [  5%]
+tests/search/test_plan6_p5_runtime.py::test_candidate_configuration_cannot_downgrade_before_any_native_call[minimum_similarity-0.2] PASSED [ 10%]
+tests/search/test_plan6_p5_runtime.py::test_candidate_configuration_cannot_downgrade_before_any_native_call[minimum_query_similarity-None] PASSED [ 15%]
+tests/search/test_plan6_p5_runtime.py::test_candidate_configuration_cannot_downgrade_before_any_native_call[minimum_concept_coverage-0.21] PASSED [ 20%]
+tests/search/test_plan6_p5_runtime.py::test_candidate_configuration_cannot_downgrade_before_any_native_call[minimum_similarity-True] PASSED [ 25%]
+tests/search/test_plan6_p5_runtime.py::test_candidate_configuration_cannot_downgrade_before_any_native_call[minimum_prominence-0.1] PASSED [ 30%]
+tests/search/test_plan6_p5_runtime.py::test_candidate_configuration_cannot_downgrade_before_any_native_call[diagnostic_numeric_cutoff-5] PASSED [ 35%]
+tests/search/test_plan6_p5_runtime.py::test_exact_frozen_logit_cutoff_is_inclusive[-0.0001-False] PASSED [ 40%]
+tests/search/test_plan6_p5_runtime.py::test_exact_frozen_logit_cutoff_is_inclusive[0.0-True] PASSED [ 45%]
+tests/search/test_plan6_p5_runtime.py::test_exact_frozen_logit_cutoff_is_inclusive[0.0001-True] PASSED [ 50%]
+tests/search/test_plan6_p5_runtime.py::test_existing_whole_query_scope_floor_precedes_joint_admission[False-0.4349-0] PASSED [ 55%]
+tests/search/test_plan6_p5_runtime.py::test_existing_whole_query_scope_floor_precedes_joint_admission[False-0.435-1] PASSED [ 60%]
+tests/search/test_plan6_p5_runtime.py::test_existing_whole_query_scope_floor_precedes_joint_admission[True-0.2499-0] PASSED [ 65%]
+tests/search/test_plan6_p5_runtime.py::test_existing_whole_query_scope_floor_precedes_joint_admission[True-0.25-1] PASSED [ 70%]
+tests/search/test_plan6_p5_runtime.py::test_one_joint_anchor_preserves_original_cosines_cutoffs_and_order PASSED [ 75%]
+tests/search/test_plan6_p5_runtime.py::test_fifth_window_cannot_rescue_four_failed_joint_anchors PASSED [ 80%]
+tests/search/test_plan6_p5_runtime.py::test_pair_cancellation_propagates_without_partial_ranking PASSED [ 85%]
+tests/search/test_plan6_p5_runtime.py::test_historical_default_and_p4_require_coverage_predicate_only PASSED [ 90%]
+tests/search/test_plan6_p5_runtime.py::test_actual_library_search_keeps_source_authority_and_copy[False] PASSED [ 95%]
+tests/search/test_plan6_p5_runtime.py::test_actual_library_search_keeps_source_authority_and_copy[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-rf86x4ao/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.08s call     tests/search/test_plan6_p5_runtime.py::test_actual_library_search_keeps_source_authority_and_copy[False]
+0.02s call     tests/search/test_plan6_p5_runtime.py::test_actual_library_search_keeps_source_authority_and_copy[True]
+0.00s call     tests/search/test_plan6_p5_runtime.py::test_profiles_are_frozen_distinct_and_do_not_activate_historical_default
+0.00s call     tests/search/test_plan6_p5_runtime.py::test_fifth_window_cannot_rescue_four_failed_joint_anchors
+0.00s call     tests/search/test_plan6_p5_runtime.py::test_one_joint_anchor_preserves_original_cosines_cutoffs_and_order
+============================== 20 passed in 0.34s ==============================
+PASS: tests/search/test_plan6_p5_runtime.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.68
+RUN: required suite: tests/search/test_plan6_p5_candidate_receipts.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-6f8c-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/37269e3e0ee9/p5-runtime/carr-library
+configfile: pyproject.toml
+collecting ... collected 47 items
+
+tests/search/test_plan6_p5_candidate_receipts.py::test_pure_receipt_binds_two_resources_and_every_ordinary_case_without_inference PASSED [  2%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[missing-generation] PASSED [  4%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[wrong-generation] PASSED [  6%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[old-policy] PASSED [  8%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[false-floor] PASSED [ 10%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[false-hex] PASSED [ 12%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[joint-module] PASSED [ 14%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[candidate-class] PASSED [ 17%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[parent-identity] PASSED [ 19%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[selection-hash] PASSED [ 21%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[feature-hash] PASSED [ 23%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[pair-protocol] PASSED [ 25%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[extra-call] PASSED [ 27%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[score-observer] PASSED [ 29%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[diagnostic] PASSED [ 31%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[case-policy] PASSED [ 34%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[case-edition] PASSED [ 36%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[old-context] PASSED [ 38%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[old-atoms] PASSED [ 40%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[whole-manifest] PASSED [ 42%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[whole-identity] PASSED [ 44%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[whole-after] PASSED [ 46%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[pair-manifest] PASSED [ 48%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[pair-identity] PASSED [ 51%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[pair-after] PASSED [ 53%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[pair-graph] PASSED [ 55%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[pair-graph-alternative] PASSED [ 57%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[pair-path-relative] PASSED [ 59%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[same-path] PASSED [ 61%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[missing-path] PASSED [ 63%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[ambiguous-path] PASSED [ 65%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[foreign-path-syntax] PASSED [ 68%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[unc-path] PASSED [ 70%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[runtime-version] PASSED [ 72%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[extra-runtime] PASSED [ 74%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_no_diagnostic_override_reaches_constructor[override0] PASSED [ 76%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_no_diagnostic_override_reaches_constructor[override1] PASSED [ 78%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_no_diagnostic_override_reaches_constructor[override2] PASSED [ 80%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_no_diagnostic_override_reaches_constructor[override3] PASSED [ 82%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_no_diagnostic_override_reaches_constructor[override4] PASSED [ 85%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_no_diagnostic_override_reaches_constructor[override5] PASSED [ 87%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_no_diagnostic_override_reaches_constructor[override6] PASSED [ 89%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_explicit_pair_path_only_valid_for_p5[p5-None] PASSED [ 91%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_explicit_pair_path_only_valid_for_p5[p3-pair1] PASSED [ 93%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_explicit_pair_path_only_valid_for_p5[p4-pair2] PASSED [ 95%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_actual_evaluator_forwards_ordinary_search_and_binds_both_resources[False] PASSED [ 97%]
+tests/search/test_plan6_p5_candidate_receipts.py::test_actual_evaluator_forwards_ordinary_search_and_binds_both_resources[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-9rsodb67/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.09s call     tests/search/test_plan6_p5_candidate_receipts.py::test_actual_evaluator_forwards_ordinary_search_and_binds_both_resources[False]
+0.04s call     tests/search/test_plan6_p5_candidate_receipts.py::test_actual_evaluator_forwards_ordinary_search_and_binds_both_resources[True]
+0.00s call     tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[missing-path]
+0.00s call     tests/search/test_plan6_p5_candidate_receipts.py::test_changed_execution_profiles_resources_and_paths_are_refused[same-path]
+0.00s call     tests/search/test_plan6_p5_candidate_receipts.py::test_pure_receipt_binds_two_resources_and_every_ordinary_case_without_inference
+============================== 47 passed in 0.49s ==============================
+PASS: tests/search/test_plan6_p5_candidate_receipts.py: junit_passed=47, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.70
+FAIL: missing or out-of-tree required suite: tests/search/test_plan6_p5_product_replay.py
+Required suites complete: 3; passed=2; failed=1

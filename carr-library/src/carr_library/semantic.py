@@ -376,7 +376,7 @@ class OfflineSemanticRanker:
         if query_floor is not None and max(score for _, score in scored) < query_floor:
             check()
             return []
-        if coverage_floor is not None:
+        if self._requires_admission(profile):
             from .search.semantic_coverage import (MAX_CANDIDATE_WINDOWS, PHRASE_BATCH_SIZE,
                                                    covers, phrases)
 
@@ -444,6 +444,10 @@ class OfflineSemanticRanker:
         return [key for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
                 if score >= hit_floor]
 
+
+    def _requires_admission(self, profile):
+        """Historical P3/P4 predicate; joint candidates declare their own gate."""
+        return profile.minimum_concept_coverage is not None
 
     def _admit_coverage(self, profile, query, scored, by_key, phrase_vectors, *, check):
         """Historical P3 coverage; candidate subclasses supply a separate policy."""

@@ -1,0 +1,336 @@
+{
+  "schema": "res11-p5-runtime-integration-protocol/1",
+  "role": "EXPLICIT_CANDIDATE",
+  "production_default_activation": false,
+  "selected_cutoff_hex": "-0x1.7735e60000000p+2",
+  "selected_cutoff": -5.862664699554443,
+  "development_source": "13ebb5f303ad571d7b6e1c285562437160563bf1",
+  "candidate_class": "carr_library.semantic_p5_runtime.P5OfflineSemanticRanker",
+  "ordinary_application": "carr_library.application.LibraryApp",
+  "admission_profiles": {
+    "catalog": {
+      "identity": "fbbc5b9f13e6dce47f8f4f17e5c29c7e91f06c9317d4bfb0160da0f871ea2aca",
+      "profile": {
+        "schema": "carr-semantic-admission-profile/3",
+        "scope": "catalog",
+        "minimum_similarity": 0.25,
+        "minimum_query_similarity": 0.435,
+        "minimum_concept_coverage": null,
+        "selection_sha256": "0bf7d019e2f429a5fcfb6d2648113adb317dbb62d3cdcfdf1a42ffb1895a21ae",
+        "protocol_sha256": "577c9a71f4147994bae08dbc6d7cf037b5ad0984b8679c4f308ebffa9e6cde8b",
+        "admission_generation": "p5-joint-mmarco-minilm",
+        "minimum_pair_score": -5.862664699554443,
+        "minimum_pair_score_hex": "-0x1.7735e60000000p+2",
+        "whole_query_model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+        "pair_model_identity": "7f6b158a51e1e7de0087ecd6f929c8376aeaf6bb4d1025517e93f0016f2bd6b9",
+        "joint_pair_protocol": {
+          "schema": "carr-semantic-joint-runtime/1",
+          "model_manifest_sha256": "7f6b158a51e1e7de0087ecd6f929c8376aeaf6bb4d1025517e93f0016f2bd6b9",
+          "score": "publisher single LABEL_0 raw ranking logit; identity activation",
+          "pair_order": [
+            "complete original query",
+            "one complete exact source window"
+          ],
+          "template": "<s> query </s></s> window </s>",
+          "truncation": "FORBIDDEN; reject an over-budget complete pair before inference",
+          "padding": "NONE; native batch is exactly one pair",
+          "maximum_pair_tokens_including_specials": 512,
+          "maximum_pairs_per_admission": 4,
+          "native_batch": 1,
+          "native_execution": "CPUExecutionProvider; sequential; intra_threads=2; inter_threads=1",
+          "runtime_versions": {
+            "onnxruntime": "1.32.0",
+            "tokenizers": "0.23.3",
+            "numpy": "2.3.5"
+          },
+          "pair_score_cache": "NONE; existing whole-query embedding cache remains separate",
+          "admission": "one complete query/window logit at or above the frozen inclusive cutoff",
+          "anchors": "same first4 whole-query-eligible windows, preserving original order",
+          "atomic_and_context_coverage_used": false,
+          "development_protocol_sha256": "577c9a71f4147994bae08dbc6d7cf037b5ad0984b8679c4f308ebffa9e6cde8b"
+        },
+        "features_sha256": "1bccebdca32d41e923de8ad0aa059bb16273085d190619f15e10a621447f96c5",
+        "parent_profile_identity": "0dbf2eb756ca068fd28bafc04c3156535b9fdd8d28a61c6e9af163b01565f8a9"
+      }
+    },
+    "selected_edition": {
+      "identity": "664571e3fe625fa32393f07b5c1f1f04fb933053c8adc97be7c1628200adf243",
+      "profile": {
+        "schema": "carr-semantic-admission-profile/3",
+        "scope": "selected_edition",
+        "minimum_similarity": 0.25,
+        "minimum_query_similarity": 0.25,
+        "minimum_concept_coverage": null,
+        "selection_sha256": "0bf7d019e2f429a5fcfb6d2648113adb317dbb62d3cdcfdf1a42ffb1895a21ae",
+        "protocol_sha256": "577c9a71f4147994bae08dbc6d7cf037b5ad0984b8679c4f308ebffa9e6cde8b",
+        "admission_generation": "p5-joint-mmarco-minilm",
+        "minimum_pair_score": -5.862664699554443,
+        "minimum_pair_score_hex": "-0x1.7735e60000000p+2",
+        "whole_query_model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+        "pair_model_identity": "7f6b158a51e1e7de0087ecd6f929c8376aeaf6bb4d1025517e93f0016f2bd6b9",
+        "joint_pair_protocol": {
+          "schema": "carr-semantic-joint-runtime/1",
+          "model_manifest_sha256": "7f6b158a51e1e7de0087ecd6f929c8376aeaf6bb4d1025517e93f0016f2bd6b9",
+          "score": "publisher single LABEL_0 raw ranking logit; identity activation",
+          "pair_order": [
+            "complete original query",
+            "one complete exact source window"
+          ],
+          "template": "<s> query </s></s> window </s>",
+          "truncation": "FORBIDDEN; reject an over-budget complete pair before inference",
+          "padding": "NONE; native batch is exactly one pair",
+          "maximum_pair_tokens_including_specials": 512,
+          "maximum_pairs_per_admission": 4,
+          "native_batch": 1,
+          "native_execution": "CPUExecutionProvider; sequential; intra_threads=2; inter_threads=1",
+          "runtime_versions": {
+            "onnxruntime": "1.32.0",
+            "tokenizers": "0.23.3",
+            "numpy": "2.3.5"
+          },
+          "pair_score_cache": "NONE; existing whole-query embedding cache remains separate",
+          "admission": "one complete query/window logit at or above the frozen inclusive cutoff",
+          "anchors": "same first4 whole-query-eligible windows, preserving original order",
+          "atomic_and_context_coverage_used": false,
+          "development_protocol_sha256": "577c9a71f4147994bae08dbc6d7cf037b5ad0984b8679c4f308ebffa9e6cde8b"
+        },
+        "features_sha256": "1bccebdca32d41e923de8ad0aa059bb16273085d190619f15e10a621447f96c5",
+        "parent_profile_identity": "29dc82fea3fdf9e59bc657e30adf0b4cb235d2c2f4822a6a91145f6a0d94253b"
+      }
+    }
+  },
+  "resources": {
+    "whole_query_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+    "joint_pair_identity": "7f6b158a51e1e7de0087ecd6f929c8376aeaf6bb4d1025517e93f0016f2bd6b9",
+    "required_roles": [
+      "whole_query",
+      "joint_pair"
+    ],
+    "initialization": "One exact explicit ranker constructs the two separately sealed local resources; no installation or download during ranker construction."
+  },
+  "historical_p3": {
+    "default_unchanged": true,
+    "profiles": {
+      "catalog": {
+        "identity": "96006caba2b503414ddc3ca728aa1eb008628e355e721dd5a56ec01cfed2777d",
+        "profile": {
+          "schema": "carr-semantic-admission-profile/1",
+          "scope": "catalog",
+          "minimum_similarity": 0.25,
+          "minimum_query_similarity": 0.435,
+          "minimum_concept_coverage": 0.3,
+          "selection_sha256": null,
+          "protocol_sha256": null
+        }
+      },
+      "selected_edition": {
+        "identity": "8df1306917f51fdce61552e6f17503c068d7e9bf5ef151ff4eb556f0ae1a2e0a",
+        "profile": {
+          "schema": "carr-semantic-admission-profile/1",
+          "scope": "selected_edition",
+          "minimum_similarity": 0.25,
+          "minimum_query_similarity": 0.25,
+          "minimum_concept_coverage": 0.21,
+          "selection_sha256": "ac72d67b4532d0af289e13c8d4df74f7ba04c1fef27f27bf381382bf979aae6b",
+          "protocol_sha256": "fe0cda91ed4770dca10691ac2839adabb6c2fcb32cd50a0470ba8ab068a0eda2"
+        }
+      }
+    },
+    "admitted": 89,
+    "rejected": 295
+  },
+  "historical_p4": {
+    "default_never_activated": true,
+    "profiles": {
+      "catalog": {
+        "identity": "0dbf2eb756ca068fd28bafc04c3156535b9fdd8d28a61c6e9af163b01565f8a9",
+        "profile": {
+          "schema": "carr-semantic-admission-profile/2",
+          "scope": "catalog",
+          "minimum_similarity": 0.25,
+          "minimum_query_similarity": 0.435,
+          "minimum_concept_coverage": 0.3,
+          "selection_sha256": "d163b4fc8aa04e00375fdb487d12e6ade78240c89d056a2bcb2d6245d2c8cdce",
+          "protocol_sha256": "b7aa4d47aeb1df63066e657f1982026b814d7322bf87de49bdd5be0c2173cca5",
+          "admission_generation": "p4-content-atoms-335",
+          "minimum_atomic_coverage": 0.335,
+          "atomic_coverage_protocol": {
+            "schema": "carr-semantic-atomic-runtime/1",
+            "id": "exact-content-atoms-same-window-v1",
+            "query": "all distinct exact existing content tokens",
+            "source": "exact content unigrams and same-hard-clause adjacent-content bigrams",
+            "hard_boundaries": [
+              "\n",
+              "\r",
+              "!",
+              ".",
+              ":",
+              ";",
+              "?"
+            ],
+            "decimal_period_colon_exception": true,
+            "query_terms_max": 25,
+            "source_supports_max": 259,
+            "matrix_rows_max": 24,
+            "matrix_columns_max": 384,
+            "similarity_reduction": "numpy-einsum-f64-without-blas",
+            "function_words_sha256": "8c3d088ddea0bda9923ce5c83f39ef3636edb63baad63d6a74a9116e9e4a4886",
+            "admission": "atomic-AND-context-in-the-same-anchor",
+            "atomic_before_context": true,
+            "max_candidate_windows": 4,
+            "development_protocol_sha256": "b7aa4d47aeb1df63066e657f1982026b814d7322bf87de49bdd5be0c2173cca5"
+          },
+          "features_sha256": "3f415d80e5ef7f9a9471e3f3e34b93e01906930544d0e6419c9dfc7a5da367bb",
+          "parent_profile_identity": "96006caba2b503414ddc3ca728aa1eb008628e355e721dd5a56ec01cfed2777d"
+        }
+      },
+      "selected_edition": {
+        "identity": "29dc82fea3fdf9e59bc657e30adf0b4cb235d2c2f4822a6a91145f6a0d94253b",
+        "profile": {
+          "schema": "carr-semantic-admission-profile/2",
+          "scope": "selected_edition",
+          "minimum_similarity": 0.25,
+          "minimum_query_similarity": 0.25,
+          "minimum_concept_coverage": 0.21,
+          "selection_sha256": "d163b4fc8aa04e00375fdb487d12e6ade78240c89d056a2bcb2d6245d2c8cdce",
+          "protocol_sha256": "b7aa4d47aeb1df63066e657f1982026b814d7322bf87de49bdd5be0c2173cca5",
+          "admission_generation": "p4-content-atoms-335",
+          "minimum_atomic_coverage": 0.335,
+          "atomic_coverage_protocol": {
+            "schema": "carr-semantic-atomic-runtime/1",
+            "id": "exact-content-atoms-same-window-v1",
+            "query": "all distinct exact existing content tokens",
+            "source": "exact content unigrams and same-hard-clause adjacent-content bigrams",
+            "hard_boundaries": [
+              "\n",
+              "\r",
+              "!",
+              ".",
+              ":",
+              ";",
+              "?"
+            ],
+            "decimal_period_colon_exception": true,
+            "query_terms_max": 25,
+            "source_supports_max": 259,
+            "matrix_rows_max": 24,
+            "matrix_columns_max": 384,
+            "similarity_reduction": "numpy-einsum-f64-without-blas",
+            "function_words_sha256": "8c3d088ddea0bda9923ce5c83f39ef3636edb63baad63d6a74a9116e9e4a4886",
+            "admission": "atomic-AND-context-in-the-same-anchor",
+            "atomic_before_context": true,
+            "max_candidate_windows": 4,
+            "development_protocol_sha256": "b7aa4d47aeb1df63066e657f1982026b814d7322bf87de49bdd5be0c2173cca5"
+          },
+          "features_sha256": "3f415d80e5ef7f9a9471e3f3e34b93e01906930544d0e6419c9dfc7a5da367bb",
+          "parent_profile_identity": "8df1306917f51fdce61552e6f17503c068d7e9bf5ef151ff4eb556f0ae1a2e0a"
+        }
+      }
+    },
+    "admitted": 88,
+    "rejected": 296
+  },
+  "ordinary_replay": {
+    "script": "scripts/replay_p5_selected_development.py",
+    "scope": "384 fixed original selected-edition pairs",
+    "reserved_slots": 384,
+    "expected_admitted": 65,
+    "expected_rejected": 319,
+    "retained_positive": 36,
+    "admitted_negative": 29,
+    "p3_changed_ordinals": [
+      29,
+      72,
+      73,
+      78,
+      97,
+      100,
+      115,
+      127,
+      176,
+      192,
+      196,
+      199,
+      206,
+      209,
+      266,
+      268,
+      272,
+      292,
+      294,
+      313,
+      330,
+      331,
+      332,
+      336,
+      339,
+      367
+    ],
+    "p4_changed_ordinals": [
+      29,
+      72,
+      73,
+      78,
+      97,
+      100,
+      115,
+      127,
+      176,
+      192,
+      196,
+      199,
+      206,
+      209,
+      266,
+      268,
+      292,
+      294,
+      313,
+      330,
+      331,
+      332,
+      336,
+      339,
+      367
+    ],
+    "rank_observers": 0,
+    "score_observers": 0,
+    "extra_rank_calls": 0,
+    "model_instances_after_success": 2,
+    "ranker_instances_after_success": 1,
+    "automatic_retry": false,
+    "deadline_seconds_including_cleanup": 1200,
+    "hard_process_bound_required_seconds": 1230
+  },
+  "architecture": [
+    "Preserve whole-query embeddings, gates .435 catalog/.25 selected, hit floor .25, same first four eligible windows and their ordering.",
+    "Run the frozen publisher raw joint logit on each complete original query/window pair and accept if any is at least the exact frozen tau.",
+    "Retain strict lexical OR, lexical/BM25/RRF ordering, source authorization and complete-token equality.",
+    "Do not execute the prior atom/context admission gates for P5; P3/P4 behavior and history are unchanged.",
+    "Retain one ordinary app.search per original scope with no rank/score interception.",
+    "Native pair batch1, no padding/truncation/retry/cache, CPU2/1 sequential; all pair inputs validated before native inference."
+  ],
+  "quality_regression": {
+    "legacy_axes": 5,
+    "cohorts": [
+      "exposed-v1",
+      "exposed-v2",
+      "exposed-v3-format2",
+      "exposed-v4"
+    ],
+    "scopes_per_cohort": 2,
+    "policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+    "thresholds_unchanged": true,
+    "fresh_cohort_count": 0,
+    "existing_passive_wrapper": "Existing evaluate_retrieval patch.object wraps rank; forwards exactly one ordinary call and observes only call count/explicit edition; all timing retained."
+  },
+  "next": [
+    "Both OS source gates and committed input preflight.",
+    "One ordinary384 replay matches every first P5 bit.",
+    "All old19 primary receipts/13 quality gates pass unchanged.",
+    "Independently freeze untouched freshv5 only after prerequisites pass.",
+    "Only after final quality qualification, separate production default activation."
+  ],
+  "quality_acceptance": "NOT_ASSESSED",
+  "production_readiness": "NOT_READY_FOR_PRODUCTION"
+}

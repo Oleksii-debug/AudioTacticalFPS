@@ -299,10 +299,12 @@ def bind_execution(reports, root, expected_source, *, admission_generation='p3')
                                            cwd=root, text=True).strip()
     from carr_library.semantic import APPROVED_MANIFEST, admission_policy_catalog
     from carr_library.semantic_cache import model_identity
-    if type(admission_generation) is not str or admission_generation not in ('p3', 'p4'):
+    if type(admission_generation) is not str or admission_generation not in ('p3', 'p4', 'p5'):
         raise ValueError('Unknown committed execution admission generation.')
     if admission_generation == 'p4':
         from carr_library.semantic_p4 import admission_policy_catalog
+    elif admission_generation == 'p5':
+        from carr_library.semantic_p5_runtime import admission_policy_catalog
     harness = sha256((root / 'scripts/evaluate_retrieval.py').read_bytes()).hexdigest()
     required_modules = {'carr_library.application', 'carr_library.semantic',
                         'carr_library.semantic_cache', 'carr_library.search.thematic',
@@ -310,11 +312,18 @@ def bind_execution(reports, root, expected_source, *, admission_generation='p3')
                         'carr_library.search.semantic_coverage', 'carr_library.search.question_terms'}
     if admission_generation == 'p4':
         required_modules.update(('carr_library.semantic_p4', 'carr_library.search.semantic_atomic_coverage'))
+    elif admission_generation == 'p5':
+        required_modules.update(('carr_library.semantic_p5_runtime', 'carr_library.semantic_p5',
+            'carr_library.semantic_p5_registry', 'carr_library.semantic_p4',
+            'carr_library.search.semantic_atomic_coverage'))
     identity = None
     for name, report in reports.items():
         if admission_generation == 'p4':
             from verify_retrieval_receipt import verify_p4_admission_catalog
             verify_p4_admission_catalog(report)
+        elif admission_generation == 'p5':
+            from verify_retrieval_receipt import verify_p5_admission_catalog
+            verify_p5_admission_catalog(report)
         else:
             require('admission_generation' not in report['runtime_profile'],
                     'Historical P3 execution cannot be relabelled as a candidate.')
@@ -339,6 +348,9 @@ def bind_execution(reports, root, expected_source, *, admission_generation='p3')
                     'Receipt module does not match the execution checkout: ' + module)
         current = [report[key] for key in ('model', 'model_identity', 'harness_sha256',
                                            'module_sha256', 'versions', 'runtime_profile', 'executed_modes')]
+        if admission_generation == 'p5':
+            from verify_retrieval_receipt import verify_p5_resources
+            current.append(verify_p5_resources(report))
         require(same_execution_identity(current, current)
                 and (identity is None or same_execution_identity(identity, current)),
                 'Receipt execution identities differ across old or independent cohorts.')
