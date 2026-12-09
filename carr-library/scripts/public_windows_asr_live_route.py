@@ -13,9 +13,9 @@ from runtime_language_switch import run_route, verify_route
 
 ROOT = base.ROOT
 CORPORA = {
-    'uk': (uk.CORPUS_REVISION, uk.CORPUS_PATH, uk.CORPUS_SHA256, uk.CORPUS_BYTES, [15, 16, 17]),
+    'uk': (uk.CORPUS_REVISION, uk.CORPUS_PATH, uk.CORPUS_SHA256, uk.CORPUS_BYTES, [18, 19, 20]),
     'en': ('0b98f0538af50329c9b336824d7d697c594b9c26', 'en_us/test-00000-of-00001.parquet',
-           '6428a4d04d3aac29e16b45e039bb1470a8bd7aa334cf92f7984c9c520d1f234d', 401722686, [12, 13, 14]),
+           '6428a4d04d3aac29e16b45e039bb1470a8bd7aa334cf92f7984c9c520d1f234d', 401722686, [15, 16, 17]),
 }
 
 
@@ -109,38 +109,41 @@ def target(args):
                 cases[name] = {'frames': stress.inspect_pcm(path), 'sha256': base.sha(path),
                                'reference': ref, 'transform': transform}
             base.write_json(directory / 'cases.json', cases)
-            baseline_rows = []
-            for name, languages in stress.PLAN.items():
+            baseline_rows, policy_rows = [], []
+            # Alternate execution order per paired fixture so a whole-mode
+            # warm-up or load effect cannot systematically favor one route.
+            for case_index, (name, languages) in enumerate(stress.PLAN.items()):
                 case = cases[name]
-                for selected in languages:
-                    started = time.monotonic()
-                    pcm = stress.bound_stress_pcm(directory / (name + '.wav'), case)
-                    result = stress.decode_unsplit(model.transcribe, pcm, frames=case['frames'],
-                                      selected=selected, vad_filter=False, multilingual=False)
-                    baseline_rows.append({'case': name, 'selected_language': selected, 'beam_size': stress.BEAM,
-                        'vad_filter': False, 'multilingual': False, 'vad_split': False,
-                        'condition_on_previous_text': False, 'audio_sha256': case['sha256'],
-                        'reference': case['reference'], **result,
-                        'transcript': ' '.join(x['text'].strip() for x in result['segments']).strip(),
-                        'elapsed_seconds': time.monotonic()-started})
+                for language_index, selected in enumerate(languages):
+                    order = ('baseline', 'policy') if (pair + case_index + language_index) % 2 == 0 else ('policy', 'baseline')
+                    for mode in order:
+                        started = time.monotonic()
+                        pcm = stress.bound_stress_pcm(directory / (name + '.wav'), case)
+                        if mode == 'baseline':
+                            result = stress.decode_unsplit(model.transcribe, pcm, frames=case['frames'],
+                                              selected=selected, vad_filter=False, multilingual=False)
+                            baseline_rows.append({'case': name, 'selected_language': selected, 'beam_size': stress.BEAM,
+                                'vad_filter': False, 'multilingual': False, 'vad_split': False,
+                                'condition_on_previous_text': False, 'audio_sha256': case['sha256'],
+                                'reference': case['reference'], **result,
+                                'transcript': ' '.join(x['text'].strip() for x in result['segments']).strip(),
+                                'elapsed_seconds': time.monotonic()-started})
+                        else:
+                            route = run_route(pcm, frames=case['frames'], selected=selected,
+                                decode_audio=decode_audio,
+                                detect_spans=lambda decoded: get_speech_timestamps(decoded,
+                                    VadOptions(min_silence_duration_ms=300, speech_pad_ms=100),
+                                    sampling_rate=stress.RATE),
+                                transcribe=model.transcribe, decode_unsplit=stress.decode_unsplit,
+                                helper=helper, beam_size=stress.BEAM,
+                                lazy_preflight=True)
+                            policy_rows.append({'pair': pair, 'mode': 'policy',
+                                'case': name, 'selected_language': selected, 'audio_sha256': case['sha256'],
+                                'runtime_route': route, 'elapsed_seconds': time.monotonic()-started,
+                                'execution_order': list(order)})
             for row in stress.check_observations(cases, baseline_rows):
                 report['observations'].append({'pair': pair, 'mode': 'baseline', **row})
-            for name, languages in stress.PLAN.items():
-                case = cases[name]
-                for selected in languages:
-                    started = time.monotonic()
-                    pcm = stress.bound_stress_pcm(directory / (name + '.wav'), case)
-                    route = run_route(pcm, frames=case['frames'], selected=selected,
-                        decode_audio=decode_audio,
-                        detect_spans=lambda decoded: get_speech_timestamps(decoded,
-                            VadOptions(min_silence_duration_ms=300, speech_pad_ms=100),
-                            sampling_rate=stress.RATE),
-                        transcribe=model.transcribe, decode_unsplit=stress.decode_unsplit,
-                        helper=helper, beam_size=stress.BEAM,
-                        lazy_preflight=True)
-                    report['observations'].append({'pair': pair, 'mode': 'policy',
-                        'case': name, 'selected_language': selected, 'audio_sha256': case['sha256'],
-                        'runtime_route': route, 'elapsed_seconds': time.monotonic()-started})
+            report['observations'].extend(policy_rows)
             base.write_json(output / 'inference.json', report)
         if len(report['observations']) != 54:
             raise ValueError('Incomplete holdout observations.')
@@ -231,6 +234,11 @@ def host(args):
             if key not in lookup or key in verified_policy:
                 raise ValueError('Unexpected or duplicate runtime route identity.')
             case = cases[key[0]]
+            case_index = list(stress.PLAN).index(key[0])
+            language_index = list(stress.PLAN[key[0]]).index(key[1])
+            expected_order = ['baseline', 'policy'] if (pair + case_index + language_index) % 2 == 0 else ['policy', 'baseline']
+            if row.get('execution_order') != expected_order:
+                raise ValueError('Paired execution order differs from fixed holdout policy.')
             if (row['audio_sha256'] != case['sha256']
                     or not stress.finite_number(row['elapsed_seconds']) or row['elapsed_seconds'] < 0):
                 raise ValueError('Runtime route source or duration changed.')
@@ -264,6 +272,10 @@ def host(args):
                     'word_errors': w['word_errors'], 'reference_words': w['reference_words'],
                     'character_errors': char['character_errors'], 'reference_characters': char['reference_characters'],
                     'WER': w['word_error_rate'], 'CER': char['character_error_rate'],
+                    'source_duration_seconds': case['frames']/stress.RATE,
+                    'last_segment_end_seconds': max([0.] + [x['end'] for x in rec['segments']]),
+                    'boundary_overrun_seconds': overrun,
+                    'execution_order': row['execution_order'],
                     'boundary': 'PASS' if overrun <= 0.020000001 else 'FAIL',
                     'chunk_boundary': rec.get('chunk_boundary_check'), 'elapsed_seconds': elapsed,
                     'decoder_calls': calls, 'prepared_transcribe_calls': (
@@ -285,7 +297,7 @@ def host(args):
                'runtime_unchanged': True, 'native_supplement_unchanged': True,
                'source_unchanged': True, 'native_egress': 'NOT_RUN', 'quality_acceptance': 'NOT_CLAIMED',
                'supplied_worker_execution': 'NOT_RUN', 'scores': scores, 'selected_scores': selected_scores,
-               'selection_scope': 'actual lazy metadata preparation inside pinned public model; paired full-file controls on unchanged #3575 corpus; prepared calls and consumed decoder calls overlap (do not sum); model_transcribe_calls counts unique calls; elapsed measured; not supplied-worker acceptance'}
+               'selection_scope': 'actual lazy metadata preparation inside pinned public model; paired counterbalanced full-file controls on untouched FLEURS UK18–20/EN15–17; raw end and overrun retained, unchanged boundary threshold; prepared calls and consumed decoder calls overlap (do not sum); model_transcribe_calls counts unique calls; elapsed measured; not supplied-worker acceptance'}
     base.write_json(output / 'summary.json', summary)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
