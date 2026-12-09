@@ -40,6 +40,19 @@ NVDA_VERSION = "2026.3.2"
 QUOTE = "Railway libraries support academic research."
 RAW_SOURCE = QUOTE + " Український оригінал залишається незмінним."
 DRAFT = "Unsaved NVDA research note remains separate."
+RESTORED_TARGET_EDITION = "f" * 32
+
+
+def focus_source_continuation(wx, button, press, wait):
+    """Reach an available continuation using actual keyboard navigation only."""
+    if not button.IsEnabled() or not button.IsShownOnScreen():
+        raise AssertionError("An empty source page requires an accessible continuation.")
+    for _ in range(24):
+        if wx.Window.FindFocus() == button:
+            return
+        press(wx.WXK_TAB, wx.MOD_SHIFT)
+        yield from wait(lambda: True, "native Shift+Tab to source-page continuation", 2)
+    raise AssertionError("Native keyboard navigation did not reach the source-page continuation.")
 
 
 def fresh_copy_status(before, current, language, library):
@@ -228,7 +241,7 @@ def owned_source_support():
 NativeReadAll = owned_source_support().NativeReadAll
 
 
-def import_synthetic_scan(library, workspace, root, output):
+def import_synthetic_scan(library, workspace, root, output, *, edition_id=None):
     """Actual PDF OCR; independent synthetic oracle, not human acceptance."""
     from PIL import Image, ImageDraw, ImageFont
     from reportlab.lib.utils import ImageReader
@@ -256,7 +269,8 @@ def import_synthetic_scan(library, workspace, root, output):
     config = Config(languages="eng+ukr", dpi=200, timeout=90)
     candidate = library.import_file(
         workspace, source, title="NVDA source title",
-        authors=("NVDA synthetic author",), language="en", config=config)
+        authors=("NVDA synthetic author",), language="en", config=config,
+        edition_id=edition_id)
     request_id = candidate["request_id"]
     assert candidate["state"] == "quarantined" and not candidate["verified"], candidate
     assert library.browse(workspace) == () and library.search(workspace, "Railway") == ()
@@ -499,6 +513,7 @@ def main():
             "context": "Verified original source context" if en else "Перевірений контекст оригінального джерела",
             "quote": "Copy quotation" if en else "Копіювати цитату",
             "status": "Search Center status" if en else "Стан центру пошуку",
+            "next": "Next source search page" if en else "Наступна сторінка пошуку джерел",
         }
 
         # Each yielded condition is bounded independently; modal windows run
@@ -539,11 +554,17 @@ def main():
             library_name = "NVDA synthetic library"
             workspace = library.create_workspace(library_name)
             topic = library.create_topic(workspace, "NVDA synthetic topic")
+            # Source pagination sorts immutable edition IDs. Always place the
+            # sought source beyond the first 500 inspected segments, instead
+            # of depending on a random UUID landing in the first source page.
+            target_edition = RESTORED_TARGET_EDITION if args.restored_library else None
             if args.ocr_restored_library:
-                imported, report["ocr_source"] = import_synthetic_scan(library, workspace, root, output)
+                imported, report["ocr_source"] = import_synthetic_scan(
+                    library, workspace, root, output, edition_id=target_edition)
             else:
                 imported = library.add_text(workspace, "NVDA source title", RAW_SOURCE,
-                                            authors=("NVDA synthetic author",), language="en")
+                                            authors=("NVDA synthetic author",), language="en",
+                                            edition_id=target_edition)
             hit, = library.search(workspace, "Railway")
             if args.ocr_restored_library:
                 assert hit.verified, "OCR publication did not grant reviewed quotation authority."
@@ -568,7 +589,7 @@ def main():
                     other = library.add_text(
                         workspace, f"Independent synthetic edition {index:04d}",
                         f"Restored independent archive document {index:04d}.",
-                        language="en")
+                        language="en", edition_id=f"{index + 1:032x}")
                     asset = other["asset"]
                     originals[asset] = sha256(library.assets.resolve(asset).read_bytes()).hexdigest()
                 if len(originals) != 520:
@@ -666,6 +687,7 @@ def main():
                 query = named(center, captions["query"])
                 libraries = named(center, captions["libraries"])
                 results = named(center, captions["results"])
+                next_button = named(center, captions["next"])
                 details = named(center, captions["details"])
                 status_control = named(center, captions["status"])
                 check("native accelerator opens the production Search Center", center.IsModal())
@@ -687,8 +709,27 @@ def main():
                 yield from wait(lambda: query.GetValue() == "Railway", "typed query")
                 mark("results")
                 press(wx.WXK_RETURN)
+                if args.restored_library:
+                    yield from wait(lambda: not frame.working and next_button.IsEnabled(),
+                                    "first bounded source search completes with continuation", 20)
+                    check("an empty first source page is not treated as search exhaustion",
+                          results.GetCount() == 0)
+                    yield from focus_source_continuation(wx, next_button, press, wait)
+                    check("native keyboard reaches the enabled next source page",
+                          wx.Window.FindFocus() == next_button and next_button.IsEnabled())
+                    report["native_search_pagination"] = {
+                        "initial_results": results.GetCount(), "continuation_enabled": True,
+                        "target_edition": target_edition, "native_continuation_activations": 1,
+                    }
+                    mark("results")
+                    press(wx.WXK_SPACE)
                 yield from wait(lambda: not frame.working and results.GetCount() == 1
                                 and wx.Window.FindFocus() == results, "source search and result focus", 20)
+                if args.restored_library:
+                    report["native_search_pagination"]["final_results"] = results.GetCount()
+                    report["native_search_pagination"]["exhausted"] = not next_button.IsEnabled()
+                    check("the restored source is reached after the first 500 segments",
+                          not next_button.IsEnabled())
                 yield from speech("results", ["NVDA source title", "NVDA synthetic author"], "source result identity")
                 mark("details")
                 press(wx.WXK_TAB)

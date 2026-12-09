@@ -31,6 +31,72 @@ support = load("owned_research_runtime_contract", ROOT / "scripts/windows_nvda_r
 research = load("owned_research_probe_contract", ROOT / "tests/ui/native_nvda_research_smoke.py")
 
 
+class SourceContinuationTests(unittest.TestCase):
+    def run_navigation(self, *, enabled=True, shown=True, reach_after=3):
+        target = SimpleNamespace(IsEnabled=lambda: enabled, IsShownOnScreen=lambda: shown)
+        focus = [object()]
+        events = []
+        wx = SimpleNamespace(WXK_TAB=9, MOD_SHIFT=4,
+                             Window=SimpleNamespace(FindFocus=lambda: focus[0]))
+        def press(code, modifiers):
+            events.append((code, modifiers))
+            if len(events) == reach_after:
+                focus[0] = target
+        def wait(predicate, label, timeout):
+            yield predicate, label, timeout
+        generator = research.focus_source_continuation(wx, target, press, wait)
+        return generator, target, focus, events
+
+    def test_empty_page_continuation_is_reached_only_by_native_reverse_tabs(self):
+        generator, target, focus, events = self.run_navigation()
+        waits = list(generator)
+        self.assertIs(focus[0], target)
+        self.assertEqual(events, [(9, 4)] * 3)
+        self.assertEqual(len(waits), 3)
+        self.assertTrue(all(predicate() and timeout == 2 for predicate, _, timeout in waits))
+
+    def test_absent_or_disabled_continuation_is_a_failure_without_input(self):
+        for enabled, shown in ((False, True), (True, False)):
+            generator, _, _, events = self.run_navigation(enabled=enabled, shown=shown)
+            with self.subTest(enabled=enabled, shown=shown), self.assertRaises(AssertionError):
+                list(generator)
+            self.assertEqual(events, [])
+
+    def test_keyboard_focus_that_never_reaches_next_page_cannot_pass(self):
+        generator, _, _, events = self.run_navigation(reach_after=100)
+        with self.assertRaisesRegex(AssertionError, "did not reach"):
+            list(generator)
+        self.assertEqual(events, [(9, 4)] * 24)
+
+    def test_real_source_search_finds_late_edition_only_after_empty_page(self):
+        # Exercise the actual service and ordinary edition registration. The
+        # same ordering caused the 520-edition native test to depend on UUIDs.
+        from carr_library.application import LibraryApp
+        from carr_library.search.federated import FederatedSearch
+        with TemporaryDirectory() as temporary:
+            app = LibraryApp(Path(temporary) / "library")
+            workspace = app.create_workspace("Independent bounded source fixture")
+            for index in range(3):
+                app.add_text(workspace, f"Unrelated edition {index}",
+                             f"An independent source segment {index}.",
+                             edition_id=f"{index + 1:032x}")
+            app.add_text(workspace, "NVDA source title", research.RAW_SOURCE,
+                         authors=("NVDA synthetic author",),
+                         edition_id=research.RESTORED_TARGET_EDITION)
+            service = FederatedSearch(app)
+            first = service.search_page((workspace,), "Railway", result_mode="short", page_budget=3)
+            self.assertEqual(first.session.hits, ())
+            self.assertEqual(first.scanned_segments, 3)
+            self.assertIsNotNone(first.next_cursor)
+            second = service.search_page((workspace,), "Railway", result_mode="short",
+                                         page_budget=3, cursor=first.next_cursor)
+            self.assertEqual(len(second.session.hits), 1)
+            self.assertEqual(second.session.hits[0].result.quote, research.QUOTE)
+            self.assertEqual(second.session.hits[0].result.edition_id,
+                             research.RESTORED_TARGET_EDITION)
+            self.assertIsNone(second.next_cursor)
+
+
 class OwnedOptionsTests(unittest.TestCase):
     def options(self, **changes):
         values = dict(owned_source_receipt=None, source_commit=None,
