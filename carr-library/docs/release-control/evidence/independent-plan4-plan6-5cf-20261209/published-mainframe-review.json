@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "scope": "owned NVDA native qualification support; no product acceptance promotion",
+  "base_product_source": "2de37511b2a5516031df55eef341e7e8ad292218",
+  "rejected_intermediate": {
+    "sha": "34de892ba2b64fadf38eddae658768896d7fe60f",
+    "reason": "WM_CLOSE initially targeted the wxWindowClassNR compatibility message window, not MainFrame. Mock tests did not establish native target identity.",
+    "automatic_run_id": 48419413910,
+    "acceptance": "REJECTED_BY_SOURCE_INSPECTION"
+  },
+  "corrected_candidate": {
+    "sha": "d1d2495ae6785f5ec23486475065380660afd37e",
+    "parent_sha": "34de892ba2b64fadf38eddae658768896d7fe60f",
+    "run_id": 48420260088,
+    "status": "PENDING_ACTUAL_NATIVE_QUALIFICATION",
+    "tree_sha": "d9067ccd03fad79f6a730e344f6512cc01c941eb",
+    "publication": "existing res08/native-picker-export-20261209 branch, expected-head fast-forward",
+    "published_blob_readback": {
+      "carr-library/scripts/windows_nvda_reader_smoke.py": "2b7d4634b0376d52a1c85ddca12c2792aa9631d7",
+      "carr-library/tests/ui/test_nvda_owned_research.py": "3c2d5422e402cf2445efa8925122308d5ea22470"
+    },
+    "exact_content_readback": true
+  },
+  "source_tests": {
+    "tests_passed": 122,
+    "subtests_passed": 149,
+    "failures": 0,
+    "skips": 0,
+    "complete_modules": 4,
+    "receipt": "shutdown-wmclose-tests.json",
+    "note": "Original unit receipt describes its own pre-publication state; publication is established separately by exact remote blobs."
+  },
+  "pinned_basis": {
+    "repository": "nvaccess/nvda",
+    "version": "2026.3.2",
+    "commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+    "mainframe_class": "wxWindowNR",
+    "compatibility_class": "wxWindowClassNR",
+    "message_window_blob": "3c4c40b30b2228b3554125b08d8c43162fe09bba",
+    "route": "actual MainFrame EVT_CLOSE -> onExitCommand -> triggerNVDAExit, isolated askToExit=False"
+  },
+  "retained_requirements": [
+    "exact owned PID and MainFrame HWND",
+    "15-second bounded normal exit",
+    "exit_code == 0",
+    "all original EN/UK keyboard and NVDA actions",
+    "original PCM, export manifest and reopened playback",
+    "independent retained verifier and owned endpoint cleanup"
+  ],
+  "unqualified": [
+    "actual successor native result",
+    "physical hearing",
+    "human keyboard/NVDA",
+    "whole Plan4",
+    "three whole plans"
+  ],
+  "new_ceu_done": 0,
+  "new_whole_plans_done": 0,
+  "original_retention": {
+    "library_file_id": "libfile_7eb311bc9f448191b063f97bf025bdc3",
+    "name": "Resonance_Original_Native_Evidence_20261209.zip",
+    "bytes": 47070611,
+    "sha256": "89b7f32ecb3cf617aa070cf5d104914f0ee3e8aa06a9b9720dfafd9235b8958c",
+    "contents": "three unchanged original CI ZIPs: derivative40e22 EN+UK and picker2de, plus manifest/readme/checksums",
+    "note": "No corrected-candidate native evidence is included; that qualification is pending."
+  }
+}

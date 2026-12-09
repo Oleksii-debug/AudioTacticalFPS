@@ -1,0 +1,58 @@
+{
+  "base_commit": "2de37511b2a5516031df55eef341e7e8ad292218",
+  "expected_publish_parent": "34de892ba2b64fadf38eddae658768896d7fe60f",
+  "checkout": "/workspace/scratch/5cf960cc7171/reviews/plan4/picker/shutdown-wmclose-checkout",
+  "command": [
+    "/workspace/scratch/b385f3b6c0c0/plan6-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/ui/test_nvda_owned_research.py",
+    "tests/ui/test_nvda_process_ownership.py",
+    "tests/ui/test_nvda_wasapi_binding.py",
+    "tests/ui/test_res12_native_backup_shutdown.py"
+  ],
+  "modules": [
+    "tests/ui/test_nvda_owned_research.py",
+    "tests/ui/test_nvda_process_ownership.py",
+    "tests/ui/test_nvda_wasapi_binding.py",
+    "tests/ui/test_res12_native_backup_shutdown.py"
+  ],
+  "started_utc": "2026-12-09T22:25:50.791644+00:00",
+  "elapsed_seconds": 2.473363674999746,
+  "exit_code": 0,
+  "log": "/workspace/scratch/5cf960cc7171/reviews/plan4/picker/shutdown-wmclose-tests.txt",
+  "native_validation": "NOT_RUN",
+  "supersedes_rejected_commit": "34de892ba2b64fadf38eddae658768896d7fe60f",
+  "tests_passed": 122,
+  "subtests_passed": 149,
+  "tests_failed": 0,
+  "tests_skipped": 0,
+  "source_files": [
+    {
+      "path": "carr-library/scripts/windows_nvda_reader_smoke.py",
+      "published_parent_blob": "ff07cf916d2a0ac42708de2c114cd824e51a21d1",
+      "after_blob": "2b7d4634b0376d52a1c85ddca12c2792aa9631d7",
+      "before_sha256": "35740a8b3a87a422811b3ec6aa8ce3565fc69658ebfd0309ea68b1c75a859561",
+      "after_sha256": "658d15b45e082dbdff3f15e897860579f831252638f78c2d1d63b00acd3db219"
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+      "published_parent_blob": "cb13afed3e91423ba58699d92a0c7fcb101bf527",
+      "after_blob": "3c2d5422e402cf2445efa8925122308d5ea22470",
+      "before_sha256": "38161c81098288061647e2b1e29007c7c136a6721394ce17d1953c9700254f67",
+      "after_sha256": "a224ce5c9c0bc7e306f9451ecd2cbfb83b125ecc1f9d555bbb180f6b924f837a"
+    }
+  ],
+  "patch": "/workspace/scratch/5cf960cc7171/reviews/plan4/picker/shutdown-wmclose-mainframe-correction.patch",
+  "patch_sha256": "bc62e38b9230c5835c72a640c5ffddea9e3a8097dfe7544a9e04d08976a4ef5e",
+  "combined_patch_from_2de": "/workspace/scratch/5cf960cc7171/reviews/plan4/picker/shutdown-wmclose.patch",
+  "combined_patch_sha256": "7fb9d5ea0a3f187ab3879575989737745e0316879a555dd6c424259654018936",
+  "diff_check": "PASS",
+  "scope": "Same two files; correct actual MainFrame class wxWindowNR and reject compatibility-window-only fixture.",
+  "upstream_evidence": "/workspace/scratch/5cf960cc7171/reviews/plan4/picker/shutdown-wmclose-upstream-evidence.json",
+  "message_window_evidence": "/workspace/scratch/5cf960cc7171/reviews/plan4/picker/shutdown-wmclose-message-window-evidence.json",
+  "published": false,
+  "committed": false,
+  "correction_patch_reverse_apply_check": "PASS"
+}

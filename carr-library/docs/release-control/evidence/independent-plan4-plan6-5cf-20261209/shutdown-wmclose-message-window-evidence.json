@@ -1,0 +1,15 @@
+{
+  "repository": "nvaccess/nvda",
+  "commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+  "path": "source/winAPI/messageWindow.py",
+  "url": "https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/winAPI/messageWindow.py",
+  "blob_sha": "3c4c40b30b2228b3554125b08d8c43162fe09bba",
+  "excerpts": [
+    {
+      "start_line": 73,
+      "end_line": 103,
+      "content": "class _MessageWindow(windowUtils.CustomWindow):\n\tclassName = \"wxWindowClassNR\"\n\t\"\"\"\n\t#3763: In wxPython 3, the class name of frame windows changed from wxWindowClassNR to wxWindowNR.\n\tNVDA uses the main frame to check for and quit another instance of NVDA.\n\tTo remain compatible with older versions of NVDA, create our own wxWindowClassNR.\n\tWe don't need to do anything else because wx handles WM_QUIT for all windows.\n\t\"\"\"\n\n\tdef __init__(self, windowName: str | None = None):\n\t\tsuper().__init__(windowName)\n\t\t_displayTracking.initialize()\n\t\t_powerTracking.initialize()\n\n\tdef windowProc(self, hwnd: HWNDValT, msg: int, wParam: int, lParam: int) -> None:\n\t\t\"\"\"\n\t\t@param hwnd\n\t\t@param msg: The window message.\n\t\t@param wParam: Additional message information.\n\t\t@param lParam: Additional message information.\n\t\t\"\"\"\n\t\tpre_handleWindowMessage.notify(msg=msg, wParam=wParam, lParam=lParam)\n\t\tself.handleWindowMessage(msg, wParam, lParam)\n\n\tdef handleWindowMessage(self, msg: int, wParam: int, lParam: int) -> None:\n\t\t\"\"\"\n\t\t@param msg: The window message.\n\t\t@param wParam: Additional message information.\n\t\t@param lParam: Additional message information.\n\t\t\"\"\"\n\t\tif msg == WindowMessage.POWER_BROADCAST:"
+    }
+  ],
+  "finding": "wxWindowClassNR belongs to NVDA's compatibility message window. Pinned source explicitly identifies wxWindowNR as the actual wxPython frame class. Only the latter can bind the existing MainFrame EVT_CLOSE path."
+}

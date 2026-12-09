@@ -1,0 +1,127 @@
+{
+  "source_commit": "2de37511b2a5516031df55eef341e7e8ad292218",
+  "run_id": 48416229171,
+  "job_id": 148704950737,
+  "original_zip": "/workspace/scratch/5cf960cc7171/reviews/plan4/picker/res08-native-picker-export-2de37511.zip",
+  "original_zip_sha256": "7482a22a6f4048e0e7ceb5d41982665d346367d3b3060e796001d7fc1dbcf63b",
+  "languages": [
+    {
+      "language": "en",
+      "report_status": "FAIL",
+      "same_recording_ui_status": "PASS",
+      "checks": 20,
+      "shutdown": {
+        "status": "FAIL",
+        "owned_pid": 5828,
+        "forced_termination": false,
+        "window_handle": 393312,
+        "request": "WM_QUIT to owned PID window"
+      },
+      "cleanup_errors": [
+        "AssertionError: Owned NVDA did not shut down successfully."
+      ],
+      "dump_sha256": "95aa2685659cedc7e5e06adeba8840a7ea851ef612350199cbab94b8bc8af02b",
+      "log_sha256": "9ba17576ab266e69fb7fe96f0b24182d0ebf9b637be1f244c9b27e69fec1eb3f",
+      "exception": {
+        "thread_id": 7140,
+        "code": "0xc0000005",
+        "address": "0x7ffeca140180",
+        "parameters": [
+          "0x8",
+          "0x7ffeca140180"
+        ],
+        "address_in_loaded_module": null,
+        "raw_rsp_value": "0x7ffed36eb268",
+        "raw_rsp_module": {
+          "module": "nvdaHelperLocal.dll",
+          "offset": "0xb268"
+        }
+      },
+      "observer_stopped": {
+        "sequence": 260,
+        "hook_owned": false,
+        "retired": true,
+        "in_flight_calls": 1
+      }
+    },
+    {
+      "language": "uk",
+      "report_status": "FAIL",
+      "same_recording_ui_status": "PASS",
+      "checks": 20,
+      "shutdown": {
+        "status": "FAIL",
+        "owned_pid": 7264,
+        "forced_termination": false,
+        "window_handle": 131916,
+        "request": "WM_QUIT to owned PID window"
+      },
+      "cleanup_errors": [
+        "AssertionError: Owned NVDA did not shut down successfully."
+      ],
+      "dump_sha256": "b26958ef7ba8ad8dd47c00f0d13affca6e04c12129af10b5e0f0a641ebbd0a7b",
+      "log_sha256": "6467de0b034c349852e7d40c935df7630029339552a84ff38920dd9908f387c3",
+      "exception": {
+        "thread_id": 2092,
+        "code": "0xc0000005",
+        "address": "0x7ffeca140180",
+        "parameters": [
+          "0x8",
+          "0x7ffeca140180"
+        ],
+        "address_in_loaded_module": null,
+        "raw_rsp_value": "0x7ffed7f0b268",
+        "raw_rsp_module": {
+          "module": "nvdaHelperLocal.dll",
+          "offset": "0xb268"
+        }
+      },
+      "observer_stopped": {
+        "sequence": 262,
+        "hook_owned": false,
+        "retired": true,
+        "in_flight_calls": 1
+      }
+    }
+  ],
+  "diagnosis": [
+    "Both native UI journeys passed; complete report remains FAIL due to nonzero owned NVDA exit. Old helper did not retain this actual process exit code.",
+    "Both dump ExceptionStreams show execute access violation 0xC0000005 at 0x7ffeca140180, outside modules listed in each dump. The fault is on a native worker (EN7140, UK2092), not the main Python thread.",
+    "The original logs put MainThread in comtypes 1.4.16 _shutdown line36 (CoUninitialize) and the UIA MTA in RemoveAllEventHandlers, pinned NVDA UIAHandler line584. The pinned source waits only200ms for UIA MTA termination before continuing.",
+    "The exception-context stack top contains nvdaHelperLocal.dll+0xb268 in both languages. This is a raw stored pointer, not a symbolized or fully unwound call stack; the precise faulty callback is not established.",
+    "The observer terminates, unregisters both speech/startup hooks and restores its native-feed wrapper. Stopped events show hook_owned=False and retired=True. One feed call remains in flight at that earlier observation; this alone does not establish fault causation.",
+    "The observer retains text/scalars in its transcript, not focus/UIA objects. Its feed closure retains the eSpeak module and original native function. No source evidence establishes late observer COM reference retirement as the crash cause."
+  ],
+  "gui_dispatch_alternative": {
+    "status": "SOURCE_CONFIRMED_ORDER_CAUSATION_UNPROVEN",
+    "sequence": [
+      "windows_res08_native_picker_export.py:661-666 runs original player, combined route, then extra_route before returning to shared support.run.",
+      "extra_route:255-258 reuses wx.GetApp() or creates wx.App, disables exit-on-frame-delete, and activates a manually pumped wx.GUIEventLoop.",
+      "extra_route:530-540 closes playback/control windows and desktop, pumps until the owned desktop HWND no longer exists, then deletes EventLoopActivator.",
+      "windows_nvda_player_smoke.py:805-814 substitutes that journey for support.exercise_reader; windows_nvda_reader_smoke.run invokes it before capture teardown and finish_owned_reader.",
+      "finish_owned_reader:1237 after this patch calls shutdown_owned_nvda synchronously. The helper blocks in process.wait(15) without pumping product wx events.",
+      "No explicit wx.App.Destroy is called in extra_route. Source therefore proves frame destruction and manual dispatcher retirement before NVDA shutdown, not destruction of the wx.App object itself.",
+      "Existing native_provider_runtime_smoke.py and native_nvda_backup_restore_smoke.py keep the main loop and original frame alive, run shutdown_owned_nvda on the executor, and retire the product frame after successful strict NVDA exit."
+    ],
+    "next_if_wm_close_still_fails": "Coordinate a distinct bounded lifecycle patch to keep the original product accessibility dispatcher active until NVDA exits, preserving owned process/PID, fixed timeout, exit_code==0, fresh native evidence, and actual frame-close checks. Do not change UIA globally, suppress COM failures, disable speech, or treat forced termination as PASS."
+  },
+  "patch_scope": "Only the owned main-frame close request and failure exit-code receipt were changed; this alternative remains unimplemented.",
+  "native_validation_after_patch": "NOT_RUN",
+  "candidate_history": [
+    {
+      "commit": "34de892ba2b64fadf38eddae658768896d7fe60f",
+      "status": "REJECTED_BY_SOURCE_INSPECTION",
+      "reason": "WM_CLOSE targeted wxWindowClassNR compatibility window; earlier MainFrame identification was incorrect."
+    },
+    {
+      "status": "LOCAL_SOURCE_AND_122_TESTS_PASS_NATIVE_NOT_RUN",
+      "expected_parent": "34de892ba2b64fadf38eddae658768896d7fe60f",
+      "lookup": [
+        "wxWindowNR",
+        "NVDA"
+      ],
+      "patch": "/workspace/scratch/5cf960cc7171/reviews/plan4/picker/shutdown-wmclose-mainframe-correction.patch",
+      "evidence": "/workspace/scratch/5cf960cc7171/reviews/plan4/picker/shutdown-wmclose-message-window-evidence.json"
+    }
+  ]
+}
