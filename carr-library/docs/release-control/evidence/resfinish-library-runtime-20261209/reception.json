@@ -1,0 +1,632 @@
+{
+  "schema": "resfinish-library-runtime-reception/1",
+  "observed_utc": "2026-12-09T23:19:46Z",
+  "status": "DONE_SCOPED_SOURCE_SECTIONS",
+  "receiver_before": "2001f8f5b3038dcc7679a9dbdb609114761709c0",
+  "receiver_after": "3d7eebc0b222a70e6e86fcf5dd93d0b82f5e0cc3",
+  "postmerge_readback": [
+    {
+      "path": "carr-library/src/carr_library/research/topic_tree.py",
+      "sha": "244befb2676040226d2b84d9b2e48b3a3ccdc152",
+      "verified": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "sha": "137b507dcef690adfe943b1a1c4459362200145e",
+      "verified": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/library_lifecycle_labels.py",
+      "sha": "dafd5317705048d6cce13531222074a0841a3d67",
+      "verified": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/topic_panel.py",
+      "sha": "adc1380987e5d29e36a0d6675c9822e021903f58",
+      "verified": true
+    },
+    {
+      "path": "carr-library/tests/e2e/test_notebook_research_workflow.py",
+      "sha": "2a9264ede0b8913bf5b5917c6393c92cd673d34f",
+      "verified": true
+    },
+    {
+      "path": "carr-library/tests/reader/test_topic_tree.py",
+      "sha": "6434bdf6316b3ab38c697f98c37360116827212b",
+      "verified": true
+    },
+    {
+      "path": "carr-library/tests/ui/probe_topic_panel.py",
+      "sha": "a8f4a280a7832d49947eeabc389d39ec4333bf22",
+      "verified": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "sha": "18de9d4a6c2da35086ed85a18b429a5412e795c9",
+      "verified": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_library_rename.py",
+      "sha": "37aaf657c99b4bed1f8d0fe6b1342ae22668a982",
+      "verified": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_topic_restoration.py",
+      "sha": "b4bb77a959df2a44424802d1e013ef48adb84d5b",
+      "verified": true
+    }
+  ],
+  "rename_source_review": {
+    "schema": 1,
+    "decision": "ACCEPT_SCOPED_RENAME_RECEPTION",
+    "reviewer": "/root/plan_audit_2",
+    "source_commit": "21a7ef982ed8e4bc8df443343aae8aa6ad2e87df",
+    "source_tree": "31ce98d77d68bd4fd678bc3bd63c93c304343433",
+    "receiver_commit": "2f9f3b5ca62e521c2213f4ece1bfad58238ddaee",
+    "source_pr": 3757,
+    "source_pr_observed_open_and_unmerged": true,
+    "scope": "Only original library rename guards, four localized keys, and exact new rename regression module; no packaging, installer, workflow or qualification reception.",
+    "expected_preimages": {
+      "carr-library/src/carr_library/ui/desktop_app.py": "5e0ac5be64d3a22300ad95902fd1b49bc8e3c22c",
+      "carr-library/src/carr_library/ui/library_lifecycle_labels.py": "2fa904c4d8b3b2526bd682822ced5ff816f18df9",
+      "carr-library/tests/ui/test_library_rename.py": null
+    },
+    "postimages": {
+      "carr-library/src/carr_library/ui/desktop_app.py": "863306e236f9fb0b8953461735301456aeb96dd4",
+      "carr-library/src/carr_library/ui/library_lifecycle_labels.py": "dafd5317705048d6cce13531222074a0841a3d67",
+      "carr-library/tests/ui/test_library_rename.py": "37aaf657c99b4bed1f8d0fe6b1342ae22668a982"
+    },
+    "findings": [
+      "The only desktop method change is rename_library; all other desktop AST is identical to the frozen receiver.",
+      "Capture the original LibraryApp object, root and active scope before either modal; revalidate after each returned modal and before refresh.",
+      "Reload the immutable Workspace record after each modal and refuse metadata changes or archive transitions before applying stale values.",
+      "Use the captured LibraryApp for the write; preserve explicit cancellation, dirty-note focus restoration and no modal while working/busy/closing.",
+      "Distinguish a committed rename followed by view refresh failure from a rejected rename.",
+      "Tests use real SQLite libraries and preserved saved sources/notes with synthetic modal callbacks; no native wx or NVDA claim."
+    ],
+    "unchanged_dependencies": [
+      "carr-library/src/carr_library/application.py",
+      "carr-library/src/carr_library/ui/workspace_shell.py",
+      "carr-library/tests/ui/test_library_lifecycle.py",
+      "carr-library/tests/ui/test_desktop_handlers.py"
+    ],
+    "primary_evidence": {
+      "run_id": 48425156245,
+      "job_id": 148736743521,
+      "artifact_id": 16343868202,
+      "artifact_bytes": 13680,
+      "artifact_sha256": "1e87d86dc731df5b3b6deaabb763790f7988f676f1645dc98539db3b8e099621",
+      "source_contracts_bytes": 101217,
+      "source_contracts_sha256": "647c6ba98f42a2d29acd8b447c2f25aad6cdbf9e03ba74a8dba4ee60d96f2bdf",
+      "platform": "Windows",
+      "python": "3.11.9",
+      "all_modules": 19,
+      "passing_modules": 18,
+      "passed_cases": 507,
+      "failed_cases": 2,
+      "skipped_cases": 0,
+      "overall_run": "FAIL",
+      "only_failed_module": "tests/packaging/probe_online_setup_cmd_input.py",
+      "product_modules": 13,
+      "product_passed_cases": 316,
+      "product_failed_cases": 0,
+      "product_skipped_cases": 0,
+      "rename_related_modules": [
+        {
+          "path": "tests/ui/test_library_rename.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "path": "tests/ui/test_library_lifecycle.py",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "path": "tests/ui/test_desktop_handlers.py",
+          "passed": 104,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "counts_overlap": "Rename 171 and topic 78 case populations are subsets of the 316 product cases and 507 total passed cases; do not sum overlapping populations.",
+      "additional_subtests": "18 subtests belong to unchanged test_owner_delivery_assembly.py; they are outside the product reception and not added."
+    },
+    "policy": {
+      "source": "AGENTS.md at the frozen receiver",
+      "same_as_owner": true,
+      "bounded_reception_allowed": true,
+      "basis": "Repository policy permits useful scoped fixes with adequate evidence while preserving domain requirements and external branch protections; accepted subtask does not close broader acceptance.",
+      "required_reporting": "Record this exact scoped source reception DONE only after integration; keep packaging failure, native install, manual UI and whole plans open."
+    },
+    "limits": {
+      "new_tests_or_runs_by_reviewer": false,
+      "source_edits_by_reviewer": false,
+      "remote_mutations_by_reviewer": false,
+      "current_composed_native_installation": "NOT_RUN",
+      "actual_native_ui_or_nvda": "NOT_CLAIMED",
+      "whole_pr_merged": false,
+      "whole_plan_done": false
+    },
+    "integration_guard": "Root must refresh the receiver ref and require all expected preimages before normal bounded reception. Reference donor provenance without treating the entire installer PR as integrated.",
+    "tree_elements": [
+      {
+        "path": "carr-library/src/carr_library/ui/desktop_app.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "863306e236f9fb0b8953461735301456aeb96dd4"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/library_lifecycle_labels.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "dafd5317705048d6cce13531222074a0841a3d67"
+      },
+      {
+        "path": "carr-library/tests/ui/test_library_rename.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "37aaf657c99b4bed1f8d0fe6b1342ae22668a982"
+      }
+    ],
+    "unchanged_dependency_blobs": {
+      "carr-library/src/carr_library/application.py": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "carr-library/src/carr_library/ui/workspace_shell.py": "3834fb52f0d7c9416f0c0ea716543a1929c8978a",
+      "carr-library/tests/ui/test_library_lifecycle.py": "3ef5e41dfbf2091236de31925b50fbfa6de19836",
+      "carr-library/tests/ui/test_desktop_handlers.py": "0adf6e2b427f6f78fff53da143263bc170e3aaaa"
+    }
+  },
+  "topic_source_review": {
+    "schema": "resfinish-topic-restoration-source-reception-review/1",
+    "reviewer": "/root/plan_audit_3",
+    "verdict": "ACCEPT_SIX_FILE_SOURCE_RECEPTION",
+    "source_pull_request": 3757,
+    "source": "21a7ef982ed8e4bc8df443343aae8aa6ad2e87df",
+    "source_tree": "31ce98d77d68bd4fd678bc3bd63c93c304343433",
+    "receiver": "2f9f3b5ca62e521c2213f4ece1bfad58238ddaee",
+    "proposed_tree": "860ccfa044dba4e42fb83862f6edf8d11b85e5c8",
+    "exact_files": [
+      {
+        "path": "carr-library/src/carr_library/research/topic_tree.py",
+        "preimage": "fbebc227871512e9eae6a216eb8f320c6651b6db",
+        "postimage": "244befb2676040226d2b84d9b2e48b3a3ccdc152",
+        "source_bytes_sha256": "ee626674de0e54ef3482b2e15607562336cac1b403477ec9ee9fa0e7e45f03d4"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/topic_panel.py",
+        "preimage": "95739b846ee857685fdd6a2c5a261bd488a15498",
+        "postimage": "adc1380987e5d29e36a0d6675c9822e021903f58",
+        "source_bytes_sha256": "5efdabbebcc64a56966173297fc2b0ddc6228a9cf03efc4f400c1bb64f2208b1"
+      },
+      {
+        "path": "carr-library/tests/reader/test_topic_tree.py",
+        "preimage": "0244c46e53b4010236de95ada18edd2e4e27c54c",
+        "postimage": "6434bdf6316b3ab38c697f98c37360116827212b",
+        "source_bytes_sha256": "a7c0e15a569cdb9d866100677f6f46b3f86f2ca7f5c21d0cd29ef7a25a20bf7a"
+      },
+      {
+        "path": "carr-library/tests/ui/probe_topic_panel.py",
+        "preimage": "4bb39a88a5f8e537376e43d2cc6df14a4c0ed458",
+        "postimage": "a8f4a280a7832d49947eeabc389d39ec4333bf22",
+        "source_bytes_sha256": "42143cf0342f8203f91af5b26a29af6812b79180574a6fb0193bb67d3f50d61e"
+      },
+      {
+        "path": "carr-library/tests/ui/test_topic_restoration.py",
+        "preimage": null,
+        "postimage": "b4bb77a959df2a44424802d1e013ef48adb84d5b",
+        "source_bytes_sha256": "907fea6332c10a598608514a0c6f48672b1e2656559ca1d80f88f9db878e33c3"
+      },
+      {
+        "path": "carr-library/tests/e2e/test_notebook_research_workflow.py",
+        "preimage": "99cc51378f084d99578a113084c03a9e2d486ff5",
+        "postimage": "2a9264ede0b8913bf5b5917c6393c92cd673d34f",
+        "source_bytes_sha256": "c8add7004278a96a2fba795347f776fcb0a909940f9a045fc9ef785b4fe8d80d"
+      }
+    ],
+    "receiver_preimages_match_owner_base": true,
+    "only_six_paths_changed": true,
+    "every_other_receiver_path_unchanged": true,
+    "exact_dependency_carry": [
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "blob": "4f78bfdabb6fe27626f510f181a03dbd4f038344"
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/revisions.py",
+        "blob": "9598c66df9f2e3eb8bec6565b1f410999a7a7079"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/workspace_shell.py",
+        "blob": "3834fb52f0d7c9416f0c0ea716543a1929c8978a"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+        "blob": "9471ef2375f4fe29f0f92492c98153b1d5830109"
+      },
+      {
+        "path": "carr-library/tests/ui/test_topic_reordering.py",
+        "blob": "41d732889012760ed27c8576705d2bc0346936ee"
+      }
+    ],
+    "findings": {
+      "blocking_findings": [],
+      "transaction_scope": "Reuses authorized application.write and Storage.transaction BEGIN IMMEDIATE. No migration, additional commit, source mutation or new database.",
+      "mutation": "Only the explicitly selected archived flag changes. Workspace and exact ID are bound; expected immutable Topic snapshot rejects changed selection. IDs, name, order, parent and descendant rows are preserved.",
+      "parent_rules": "A visible parent is required. Previously active descendants reappear with their parent; independently archived descendants require separate explicit restoration.",
+      "UI_authority": "One named EN/UK button in the existing Topics panel. Options bind immutable full ancestor/topic paths; the second transaction rechecks workspace, transaction callback, owning library identity/root/active scope and exact live path before mutation.",
+      "cancellation": "Cancellation and unavailable/no-choice paths leave topic data unchanged. The chooser is destroyed before admission; existing refresh/status and tree-focus handling are reused.",
+      "preserved_data": "Primary source end-to-end case reopens LibraryApp and verifies evidence/quotes, notes, tags, saved queries, foreign workspace and exact source assets.",
+      "tests": "No old topic-tree or notebook test definition changed or disappeared. The panel constructor expectation alone changes eight buttons to nine; its existing other checks remain.",
+      "dependency_boundary": "The two runtime files have no installer or qualifier imports. Existing application/storage/workspace/localization files and reordering tests match the tested source exactly."
+    },
+    "primary": {
+      "run": 48425156245,
+      "job": 148736743521,
+      "source": "21a7ef982ed8e4bc8df443343aae8aa6ad2e87df",
+      "overall_result": "FAIL",
+      "overall_failure_scope": "Separate two-case native CMD input transport probe. Installer/native acceptance is not granted.",
+      "primary_log_sha256": "d06e2f9a54ca06c3f9f1845ef9f75cd472b05063ce4c02cdca47b67a32245787",
+      "five_complete_source_modules": [
+        {
+          "module": "tests/reader/test_topic_tree.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_topic_restoration.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/probe_topic_panel.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ui/test_topic_reordering.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/e2e/test_notebook_research_workflow.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "distinct_main_cases": 78,
+      "selected_population_is_subset_of_larger_job": true,
+      "UI_display_substituted": true,
+      "source_end_to_end_reopen_executed": true,
+      "not_a_new_receiver_execution": true
+    },
+    "reception": {
+      "allowed": "Current AGENTS and COMMON permit existing source integration with exact provenance and independent review. Receive these six immutable files; preserve other receiver files and leave installer/diagnostic changes on existing PR3757.",
+      "no_new_implementation": true,
+      "no_new_source_or_native_run": true,
+      "no_remote_or_product_worktree_mutation_by_reviewer": true,
+      "expected_receiver_head_must_be_rechecked_before_writing": true
+    },
+    "limits": [
+      "Source behavior/reception only. Mocked UI tests do not establish actual Windows topic dialog display, physical keyboard or manual NVDA.",
+      "No installed application, online setup, final distribution or whole-plan/common-candidate acceptance.",
+      "This78-case subset is included in507 overall passes; do not add them. Two native CMD failures remain failures.",
+      "Execution remains exact21a; receiver integration is a separate reviewed state, not inherited runtime PASS."
+    ]
+  },
+  "composed_rename_review": {
+    "schema": "resonance-scoped-source-reception-review-v1",
+    "decision": "ACCEPT_SCOPED_FOUR_FILE_RECEPTION",
+    "receiver": "34a75d83ccba8037bb561078485613889b5c62fb",
+    "donor": "21a7ef982ed8e4bc8df443343aae8aa6ad2e87df",
+    "expected_preimages": {
+      "carr-library/src/carr_library/ui/desktop_app.py": "a88b8ac118adf85bcb07dd1238b5a6be75b52c4e",
+      "carr-library/src/carr_library/ui/library_lifecycle_labels.py": "2fa904c4d8b3b2526bd682822ced5ff816f18df9",
+      "carr-library/tests/ui/test_library_rename.py": null,
+      "carr-library/tests/ui/test_desktop_handlers.py": "0adf6e2b427f6f78fff53da143263bc170e3aaaa"
+    },
+    "postimage_blobs": {
+      "carr-library/src/carr_library/ui/desktop_app.py": "137b507dcef690adfe943b1a1c4459362200145e",
+      "carr-library/src/carr_library/ui/library_lifecycle_labels.py": "dafd5317705048d6cce13531222074a0841a3d67",
+      "carr-library/tests/ui/test_library_rename.py": "37aaf657c99b4bed1f8d0fe6b1342ae22668a982",
+      "carr-library/tests/ui/test_desktop_handlers.py": "18de9d4a6c2da35086ed85a18b429a5412e795c9"
+    },
+    "composition": {
+      "receiver": "34a75d83ccba8037bb561078485613889b5c62fb",
+      "donor": "21a7ef982ed8e4bc8df443343aae8aa6ad2e87df",
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "preimage_blob": "a88b8ac118adf85bcb07dd1238b5a6be75b52c4e",
+      "donor_full_blob": "863306e236f9fb0b8953461735301456aeb96dd4",
+      "composed_blob": "137b507dcef690adfe943b1a1c4459362200145e",
+      "composed_sha256": "e988d5b88ca6878291530e28b904782620cb4dc6fd3287c18dd5070f59ac3fa7",
+      "composed_bytes": 104448,
+      "receiver_method_lines": [
+        1291,
+        1304
+      ],
+      "composed_method_lines": [
+        1291,
+        1324
+      ],
+      "method_exact_donor": true,
+      "prefix_exact_receiver": true,
+      "suffix_exact_receiver": true,
+      "outside_method_ast_exact_receiver": true,
+      "method_sha256": "222dcc105c630a7873c477cda36485db4e99e4db5f432e8d093092a07ffb53cb",
+      "prefix_sha256": "5e2895e867857b26965d6ee8b66ee919f813aecebe58743155d5b74e669a5343",
+      "suffix_sha256": "bc8bc9908e3e9c47d1fff2293ef1e15980dc6c93e48c29e970b198d4e0c55d68"
+    },
+    "tests": {
+      "tests": 171,
+      "passed": 171,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "modules": {
+        "tests/ui/test_library_rename.py": 14,
+        "tests/ui/test_library_lifecycle.py": 53,
+        "tests/ui/test_desktop_handlers.py": 104
+      }
+    },
+    "original_assertions_preserved": 162,
+    "added_assertions": 1,
+    "evidence": {
+      "source-composition.log": {
+        "path": "/workspace/scratch/835de4b8aafc/res05-3757-runtime-review/composed-34a/source-composition.log",
+        "bytes": 260,
+        "sha256": "6d5e33c99c136c91a03197064b5af5e29920ef1aeefe1cea096ce5b7936f1c9c"
+      },
+      "source-composition.xml": {
+        "path": "/workspace/scratch/835de4b8aafc/res05-3757-runtime-review/composed-34a/source-composition.xml",
+        "bytes": 25452,
+        "sha256": "944958d307760f923dd6641bf248f2cb876fe9dbdfa77c7e93117c5ca104c45b"
+      },
+      "source-composition-first.log": {
+        "path": "/workspace/scratch/835de4b8aafc/res05-3757-runtime-review/composed-34a/source-composition-first.log",
+        "bytes": 17807,
+        "sha256": "425e3a8defa30cfcb09b7aabda95949b517d3ce6c941cd4ab21cd2369da6bbf7"
+      },
+      "source-composition-first.xml": {
+        "path": "/workspace/scratch/835de4b8aafc/res05-3757-runtime-review/composed-34a/source-composition-first.xml",
+        "bytes": 42756,
+        "sha256": "ea1b008315032babda73d33f02339664b5a4de4242a6c1f0c3b8121a8b4631c5"
+      },
+      "receiver-baseline.log": {
+        "path": "/workspace/scratch/835de4b8aafc/res05-3757-runtime-review/composed-34a/receiver-baseline.log",
+        "bytes": 17638,
+        "sha256": "56decedbb7255c8dc7fea9feac14de380ef6dadeca04fd58fb624d3fa556c700"
+      },
+      "receiver-baseline.xml": {
+        "path": "/workspace/scratch/835de4b8aafc/res05-3757-runtime-review/composed-34a/receiver-baseline.xml",
+        "bytes": 17847,
+        "sha256": "8bed6fb01545ea004b615a588484eb35f463fc18fca3de2b0e1699d49477b41b"
+      },
+      "collection-missing-bootstrap.log": {
+        "path": "/workspace/scratch/835de4b8aafc/res05-3757-runtime-review/composed-34a/collection-missing-bootstrap.log",
+        "bytes": 3242,
+        "sha256": "f34fe9e3b7fa7a7445d1bc5db5f7e12231e60253a2f57ff76249e5bd95d2cca4"
+      },
+      "collection-missing-bootstrap.xml": {
+        "path": "/workspace/scratch/835de4b8aafc/res05-3757-runtime-review/composed-34a/collection-missing-bootstrap.xml",
+        "bytes": 3303,
+        "sha256": "5c88699cdd9608e4646df2fffa2eba2bf8360d0b1f5af174d3bb768ee8b88fc8"
+      },
+      "rename-method-only.patch": {
+        "path": "/workspace/scratch/835de4b8aafc/res05-3757-runtime-review/composed-34a/rename-method-only.patch",
+        "bytes": 2881,
+        "sha256": "52179edea6b5f105b4d308b5f7e246b090d8633f1aa7f51a8818c76790921365"
+      },
+      "proposed-menu-fixture.patch": {
+        "path": "/workspace/scratch/835de4b8aafc/res05-3757-runtime-review/composed-34a/proposed-menu-fixture.patch",
+        "bytes": 1738,
+        "sha256": "44d6eecfa8ed438b3beccc46906dbb6e6ce20a85bc381138443124b0c04164ad"
+      }
+    },
+    "payload": {
+      "path": "/workspace/scratch/835de4b8aafc/res05-3757-runtime-review/composed-34a/SOURCE_RECEPTION_PAYLOAD.json",
+      "sha256": "cb19ed50bc417c733b84782e64ab90297ffe3845964e4328703651b95fc6efac"
+    },
+    "limitations": [
+      "Source/headless evidence only; no native wx, physical keyboard, NVDA or installed delivery claim.",
+      "Historical Windows owner source run remains overall FAIL: 507 pass and two separate packaging CMD probe failures.",
+      "No remote mutation performed. Root must refresh receiver and check all expected preimages before write.",
+      "Six separately accepted topic files are outside this four-file payload and remain exact donor bytes."
+    ],
+    "independent_reviews": [
+      {
+        "path": "/workspace/scratch/835de4b8aafc/res05-3757-runtime-review/composed-34a/RENAME_METHOD_RECEPTION_REVIEW.json",
+        "bytes": 3025,
+        "sha256": "71d45e586881803186924e0d5412ebec498a0912e86300f355c3f9269cd0170f"
+      },
+      {
+        "path": "/workspace/scratch/835de4b8aafc/res05-3757-runtime-review/composed-34a/METADATA_FIXTURE_REVIEW.json",
+        "bytes": 2811,
+        "sha256": "8e3269051b6c204cf55a678e1c80a78d927154fd1c19615a12d6fd6276b9bcb1"
+      }
+    ],
+    "integration_condition": "Refresh expected receiver ref and enforce all four expected preimages; combine only the separately accepted six exact topic blobs. Preserve current metadata runtime; do not receive installer/qualification changes."
+  },
+  "independent_method_review": {
+    "schema": "resfinish-rename-method-independent-review/1",
+    "reviewer": "/root/plan_audit_3",
+    "verdict": "ACCEPT_EXACT_METHOD_RECEPTION",
+    "source_pull_request": 3757,
+    "receiver": "34a75d83ccba8037bb561078485613889b5c62fb",
+    "receiver_blob": "a88b8ac118adf85bcb07dd1238b5a6be75b52c4e",
+    "donor": "21a7ef982ed8e4bc8df443343aae8aa6ad2e87df",
+    "donor_file_blob": "863306e236f9fb0b8953461735301456aeb96dd4",
+    "composed_file_blob": "137b507dcef690adfe943b1a1c4459362200145e",
+    "composed_sha256": "e988d5b88ca6878291530e28b904782620cb4dc6fd3287c18dd5070f59ac3fa7",
+    "composed_bytes": 104448,
+    "composed_file": "/workspace/scratch/835de4b8aafc/res05-3757-runtime-review/composed-34a/desktop_app.py",
+    "rename_method_byte_span_sha256": "222dcc105c630a7873c477cda36485db4e99e4db5f432e8d093092a07ffb53cb",
+    "rename_method_source_segment_sha256": "5764ea4be4682ed693b0f18f6271f96302cf998f9e57fc564f346274a5fb7273",
+    "exact_donor_method_bytes": true,
+    "entire_receiver_prefix_identical": true,
+    "entire_receiver_suffix_identical": true,
+    "metadata_lines_preserved": [
+      "from .catalog_metadata_dialog import edit_selected_book",
+      "from .media_metadata import install_media_metadata_actions",
+      "('Edit selected book metadata\\tCtrl+Shift+M',self.edit_metadata),",
+      "install_media_metadata_actions(self)",
+      "def edit_metadata(self, event):",
+      "'Ctrl+Alt+M compares saved sources in the active topic. Academic also exports filtered outlines, reviews RIS metadata and checks the catalog.\\n'",
+      "'Ctrl+Shift+M edits the book selected in Books and Collections. Saved citations keep their original metadata.\\n'",
+      "'Ctrl+Alt+F opens Research Search Center for explicitly selected libraries and source metadata filters.\\n'",
+      "'Select a book, then Bibliography, Review reference metadata to review a local RIS or CSL-JSON file.\\n'",
+      "'Use the named reference buttons to replace chosen fields, then Save metadata.\\n\\n'",
+      "'The Research menu also opens Library overview, Source metadata and indexing checklist, '"
+    ],
+    "only_method_changed": true,
+    "blocking_findings": [],
+    "dependency_methods_exact_between_donor_and_receiver": [
+      "_library_context",
+      "_require_library_context",
+      "_return_library_focus",
+      "_workspace",
+      "refresh_scopes",
+      "_library_text"
+    ],
+    "review": "The captured library/workspace and metadata row are checked after each modal before the original library service mutates. Cancellation returns without writing; post-commit refresh failure is reported truthfully; final focus uses the existing context guard. All new receiver metadata menu/action code and every other source byte remain unchanged.",
+    "scope": "Only source composition is reviewed here. Donor execution proof remains tied to21a; combined receiver runtime/native execution is NOT_RUN. Original installer/CMD failures remain separate.",
+    "actions": {
+      "product_edits_by_reviewer": false,
+      "new_tests": false,
+      "new_run": false,
+      "remote_mutation": false
+    }
+  },
+  "independent_fixture_review": {
+    "schema": "resfinish-metadata-menu-fixture-independent-review/1",
+    "reviewer": "/root/plan_audit_3",
+    "verdict": "ACCEPT_ADDITIVE_FIXTURE_UPDATE",
+    "receiver": "34a75d83ccba8037bb561078485613889b5c62fb",
+    "path": "carr-library/tests/ui/test_desktop_handlers.py",
+    "receiver_blob": "0adf6e2b427f6f78fff53da143263bc170e3aaaa",
+    "final_blob": "18de9d4a6c2da35086ed85a18b429a5412e795c9",
+    "final_sha256": "d77de5382898deb601849ec32d3683ca22bbb2ad54913865ea8e82d41078cbed",
+    "production_desktop_blob": "137b507dcef690adfe943b1a1c4459362200145e",
+    "production_transplant_unchanged": true,
+    "exact_patch": "Three edits only: add the metadata installer to constructor mocks, load the real metadata installer in the original full inventory test, assert conversion.metadata registration.",
+    "original_assertions_preserved": 162,
+    "final_assertions": 163,
+    "test_definition_names_preserved": 54,
+    "original_assertion_weakening": false,
+    "new_skips_or_xfails": false,
+    "source_review": "Constructor test now observes the actual new required hook and its existing assert_called_once loop also checks that hook. Full inventory invokes the real accepted module and retains all original shortcuts, command registration, duplicate/Options and module cleanup checks; one command binding assertion is added.",
+    "primary_runs": [
+      {
+        "file": "receiver-baseline.xml",
+        "sha256": "8bed6fb01545ea004b615a588484eb35f463fc18fca3de2b0e1699d49477b41b",
+        "counts": {
+          "tests": 2,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules": {
+          "tests.ui.test_desktop_handlers": 2
+        }
+      },
+      {
+        "file": "source-composition-first.xml",
+        "sha256": "ea1b008315032babda73d33f02339664b5a4de4242a6c1f0c3b8121a8b4631c5",
+        "counts": {
+          "tests": 171,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules": {
+          "tests.ui.test_library_rename": 14,
+          "tests.ui.test_library_lifecycle": 53,
+          "tests.ui.test_desktop_handlers": 104
+        }
+      },
+      {
+        "file": "source-composition.xml",
+        "sha256": "944958d307760f923dd6641bf248f2cb876fe9dbdfa77c7e93117c5ca104c45b",
+        "counts": {
+          "tests": 171,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules": {
+          "tests.ui.test_library_rename": 14,
+          "tests.ui.test_library_lifecycle": 53,
+          "tests.ui.test_desktop_handlers": 104
+        }
+      }
+    ],
+    "qualification": "The same three complete source modules were run by agent2 once after this patch and passed. Initial failures and exact receiver baseline are retained. This is source execution only, not Windows/native/manual acceptance.",
+    "reviewer_new_tests_or_edits": false,
+    "reviewer_remote_mutations": false
+  },
+  "raw_receipts": {
+    "file": "raw-receipts.tar.gz",
+    "bytes": 10367,
+    "sha256": "f833f12e2c5fafb2554dd3c853aea84820829897eacb3da7e7bf88d8ba0d5bf9",
+    "git_blob": "1bf2f41bb3cbda87a877ceb106041b27fe293c0a",
+    "members": [
+      {
+        "path": "collection-missing-bootstrap.log",
+        "bytes": 3242,
+        "sha256": "f34fe9e3b7fa7a7445d1bc5db5f7e12231e60253a2f57ff76249e5bd95d2cca4"
+      },
+      {
+        "path": "collection-missing-bootstrap.xml",
+        "bytes": 3303,
+        "sha256": "5c88699cdd9608e4646df2fffa2eba2bf8360d0b1f5af174d3bb768ee8b88fc8"
+      },
+      {
+        "path": "receiver-baseline.log",
+        "bytes": 17638,
+        "sha256": "56decedbb7255c8dc7fea9feac14de380ef6dadeca04fd58fb624d3fa556c700"
+      },
+      {
+        "path": "receiver-baseline.xml",
+        "bytes": 17847,
+        "sha256": "8bed6fb01545ea004b615a588484eb35f463fc18fca3de2b0e1699d49477b41b"
+      },
+      {
+        "path": "source-composition-first.log",
+        "bytes": 17807,
+        "sha256": "425e3a8defa30cfcb09b7aabda95949b517d3ce6c941cd4ab21cd2369da6bbf7"
+      },
+      {
+        "path": "source-composition-first.xml",
+        "bytes": 42756,
+        "sha256": "ea1b008315032babda73d33f02339664b5a4de4242a6c1f0c3b8121a8b4631c5"
+      },
+      {
+        "path": "source-composition.log",
+        "bytes": 260,
+        "sha256": "6d5e33c99c136c91a03197064b5af5e29920ef1aeefe1cea096ce5b7936f1c9c"
+      },
+      {
+        "path": "source-composition.xml",
+        "bytes": 25452,
+        "sha256": "944958d307760f923dd6641bf248f2cb876fe9dbdfa77c7e93117c5ca104c45b"
+      }
+    ]
+  },
+  "new_receiver_native": "NOT_RUN",
+  "new_installed_application": "NOT_RUN",
+  "whole_plan_done": false,
+  "ceu_status_changed": false
+}
