@@ -297,7 +297,10 @@ class VoiceWorkshopReview:
         with jobs.project_lock(parent, lock_name='.' + lock_name + '.lock'):
             updating = target == self.output
             if updating:
-                _, existing_hash = _rows(target)
+                try:
+                    _, existing_hash = _rows(target)
+                except FileNotFoundError as exc:
+                    raise FileNotFoundError('The reviewed copy is missing. Save to a new file.') from exc
                 if existing_hash != self._saved_hash:
                     raise ValueError('The reviewed copy changed on disk. Save to a new file.')
             if updating:
@@ -308,7 +311,10 @@ class VoiceWorkshopReview:
                 try:
                     with os.fdopen(descriptor, 'wb') as stream:
                         stream.write(raw)
-                    jobs.publish_noreplace(stage, target)
+                    try:
+                        jobs.publish_noreplace(stage, target)
+                    except FileExistsError as exc:
+                        raise FileExistsError('A reviewed copy already exists at the selected path. Choose a new file.') from exc
                 finally:
                     stage.unlink(missing_ok=True)
         self.output = target
