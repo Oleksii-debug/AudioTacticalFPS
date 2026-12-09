@@ -1,0 +1,67 @@
+{
+  "schema": "carr-retrieval-acceptance-policy/1",
+  "policy_id": "plan6-source-discovery-20261209-v1",
+  "created_utc": "2026-12-09",
+  "status": "FROZEN_BEFORE_NEW_COHORT_INFERENCE",
+  "scope": "Ordinary local source discovery, including grouped works, selected editions, Ukrainian and English queries, exact original quotations and legitimate no-topic abstention.",
+  "authority": [
+    "GATES.json D12-B: actual approved local engine, independent relevance corpus, measured relevance/MRR/recall/precision/false positives and accepted thresholds",
+    "RELEASE_PLAN_UK.md Plan 6: literal, logical, thematic, semantic and cross-language retrieval, positive and negative queries, original references",
+    "UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md V3-07: scoped hybrid retrieval and pagination; V3-08: professional academic integration, including separately verified source-grounded answers, summaries, comparisons, outlines and missing-evidence abstention"
+  ],
+  "policy_rationale": "No quantitative retrieval-quality acceptance threshold was specified by the existing D12-B gate. These engineering minima are declared before the new independent cohort is run, and must not be changed after viewing its inference results. Runtime calibration is separate from acceptance thresholds. All previous five fixture reports and failures remain available; an answer-axis score is never converted into proof that source similarity entails an answer.",
+  "required_identity": {
+    "model": "existing approved sealed multilingual MiniLM bundle",
+    "all_original_fixture_bytes_unchanged": true,
+    "source_sha_bound": true,
+    "model_inventory_hashes_bound": true,
+    "native_outbound_isolation": true,
+    "ordinary_product_entrypoint": "LibraryApp.search",
+    "automatic_download_during_inference": false
+  },
+  "independent_cohort": {
+    "minimum_works": 12,
+    "minimum_editions": 24,
+    "minimum_positive_queries_per_language": 12,
+    "minimum_negative_queries_per_language": 6,
+    "minimum_selected_edition_queries": 12,
+    "languages": [
+      "uk",
+      "en"
+    ],
+    "work_recall_at_5_minimum": 0.9,
+    "work_mrr_at_5_minimum": 0.85,
+    "precision_at_1_minimum": 0.85,
+    "per_language_work_recall_at_5_minimum": 0.9,
+    "per_language_work_mrr_at_5_minimum": 0.8,
+    "per_language_precision_at_1_minimum": 0.8,
+    "negative_false_positive_rate_maximum": 0.1,
+    "selected_edition_recall_at_5_minimum": 1.0,
+    "source_identity_and_exact_quote_success_rate": 1.0,
+    "wrong_workspace_or_edition_results_maximum": 0,
+    "p95_search_milliseconds_maximum": 2000
+  },
+  "legacy_topic_axes": {
+    "report_original_edition_metrics_without_replacement": true,
+    "report_work_metrics_on_the_same_first_five_displayed_rows": true,
+    "positive_recall_or_mrr_maximum_loss_vs_qualified_3606": 0.05,
+    "per_language_positive_recall_or_mrr_maximum_loss_vs_qualified_3606": 0.05,
+    "pooled_negative_false_positive_rate_maximum": 0.1,
+    "individual_axis_negative_false_positive_rate_maximum": 0.25
+  },
+  "metric_definitions": {
+    "edition_precision_at_k": "Retain the original number of relevant unique editions among the first k returned editions divided by k; absent ranks remain misses.",
+    "work_metrics": "Map only the SAME first k returned edition rows to their authoritative work IDs, preserving the first occurrence; do not extend the window to obtain k distinct works.",
+    "precision_at_1": "One exactly relevant source work at the first returned row scores one; a wrong first row or no row scores zero.",
+    "returned_hit_precision": "Also report relevant returned unique editions divided by actual returned unique editions within k, with zero for empty positive results. This is supplementary and never replaces precision at k.",
+    "selected_edition": "An explicit normal product edition filter, bound to the fixture edition identity, must return only that selected edition and preserve original source/citation checks.",
+    "negative": "The requested topic is absent from every source in the frozen cohort. This is distinct from a related source not containing an exact answer to a factual question."
+  },
+  "non_claims": [
+    "No independent human assessment is fabricated: the new cohort and review authorship must be declared.",
+    "No generated factual answer, entailment or missing-answer verification is inferred from retrieval success.",
+    "No live Word, professional language quality, physical keyboard, final installer or whole product release is accepted by this policy.",
+    "A failed independent cohort stays failed; changing the implementation requires a new untouched independent qualification cohort as well as regression over this one.",
+    "The V3-08 source-grounded research-answer requirement remains part of Plan 6 until independently verified; D12-B retrieval acceptance does not discharge or reassign it."
+  ]
+}

@@ -1,0 +1,379 @@
+{
+  "schema": "independent-ordinary358-audit/1",
+  "source_commit": "3587645895424e9fcd2188468f3eae6855b8f481",
+  "run_id": 48333477782,
+  "job_id": 148408012272,
+  "artifact_id": 16298638899,
+  "artifact_zip_sha256": "70bd9096e5e0e12f5fba3f81759ae10b3e07df11e3110ffc00b011fe24bcc195",
+  "status": "ORIGINAL_FIVE_ORDINARY_PREREQUISITE_PASS",
+  "metrics_recomputed_from_raw_cases": "MATCH",
+  "source_and_refinement": {
+    "source_module_checks": [
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "expected": "19d235d67d4e1b670bddfcfa2e589952a6760fe17b268fec8a194a5f47a41c13",
+        "actual": "19d235d67d4e1b670bddfcfa2e589952a6760fe17b268fec8a194a5f47a41c13",
+        "match": true
+      },
+      {
+        "path": "carr-library/src/carr_library/search/thematic.py",
+        "expected": "7adb0a3ea02af41caa5c252325760c43c511f2d349103da03ecb37a3e193ae94",
+        "actual": "7adb0a3ea02af41caa5c252325760c43c511f2d349103da03ecb37a3e193ae94",
+        "match": true
+      },
+      {
+        "path": "carr-library/src/carr_library/semantic.py",
+        "expected": "214805ca94b12e05befc20fa6ee372a66c38e6ba807a02acad4642ed7bd82bfe",
+        "actual": "214805ca94b12e05befc20fa6ee372a66c38e6ba807a02acad4642ed7bd82bfe",
+        "match": true
+      },
+      {
+        "path": "carr-library/src/carr_library/semantic_cache.py",
+        "expected": "79939044d8d8c35fb127ad89eb077f789918d348c9a6104e16a1540334e38e86",
+        "actual": "79939044d8d8c35fb127ad89eb077f789918d348c9a6104e16a1540334e38e86",
+        "match": true
+      },
+      {
+        "path": "carr-library/src/carr_library/search/semantic_windows.py",
+        "expected": "6c82c8b729cf762f2bdffa6c7486e9b724e7461bdb3fa4b94e7eedc164ce868d",
+        "actual": "6c82c8b729cf762f2bdffa6c7486e9b724e7461bdb3fa4b94e7eedc164ce868d",
+        "match": true
+      },
+      {
+        "path": "carr-library/src/carr_library/search/semantic_prominence.py",
+        "expected": "074376f45a1d064f6692410cf88d5ae6b2e7dd5e352946f95061ce01b701f642",
+        "actual": "074376f45a1d064f6692410cf88d5ae6b2e7dd5e352946f95061ce01b701f642",
+        "match": true
+      },
+      {
+        "path": "carr-library/src/carr_library/search/semantic_numeric.py",
+        "expected": "6b1cbf0889ff067b8c5f0197c48904ea74c43be96a75d28117dee2587f90dd12",
+        "actual": "6b1cbf0889ff067b8c5f0197c48904ea74c43be96a75d28117dee2587f90dd12",
+        "match": true
+      },
+      {
+        "path": "carr-library/src/carr_library/search/semantic_coverage.py",
+        "expected": "c0b7f9e99aed4721a94d45c86f8500a6510e787d1dfe58919cd8477ceddebdcb",
+        "actual": "c0b7f9e99aed4721a94d45c86f8500a6510e787d1dfe58919cd8477ceddebdcb",
+        "match": true
+      },
+      {
+        "path": "carr-library/src/carr_library/search/question_terms.py",
+        "expected": "5689d1f4bc3509ae63f60256f0afaddf5e3ce07f73585d3a33f24eec5dd4f840",
+        "actual": "5689d1f4bc3509ae63f60256f0afaddf5e3ce07f73585d3a33f24eec5dd4f840",
+        "match": true
+      }
+    ],
+    "refinement": {
+      "protocol_sha256": "2a265ba5ba7b1c2218d3cba77a650732e3cd31a3c04c33b8e5012d8f834228af",
+      "input_probe_sha256": "43d1ff09979425a93111d777a075058d29eb15adb481f6f350d08e4c5db15885",
+      "calibration_sha256": "b3210080677fddcd46289693f8b08bcbb4f552aa4400890f6b673294c494d60c",
+      "grid_match": true,
+      "selected_match": true,
+      "selected": {
+        "query_floor": 0.435,
+        "positive_queries_kept": 12,
+        "negative_queries_with_results": 3,
+        "all_positives_kept": true
+      },
+      "positive_by_language": {
+        "uk": 4,
+        "en": 4,
+        "sk": 4
+      },
+      "model_calls": 0,
+      "assessment": "Development arithmetic MATCH; ordinary Windows confirmation audited separately."
+    },
+    "source_jobs": [
+      {
+        "job_id": 148408012694,
+        "test_count": 728,
+        "suites": 16,
+        "required_suites_complete": true,
+        "log_sha256": "9408d789daccecccd68bdf535d0e6f5c5b1593347154eab6e016306cbcef2f32"
+      },
+      {
+        "job_id": 148408013020,
+        "test_count": 728,
+        "suites": 16,
+        "required_suites_complete": true,
+        "log_sha256": "0b5938e93bede55f854185f2ba5e55135813c307cd8448a0ff38710bdabc854e"
+      }
+    ]
+  },
+  "axes": [
+    {
+      "axis": "gold",
+      "fixture_sha256": "fcec3da96b0c744a10ca81f49f6737b077a4e1567e405037330e5a64c9389217",
+      "report_sha256": "8c3bdccac8960a29ba76ce8bd4046e6539527074f9769dc6d6a7d16c13f96a38",
+      "metrics": {
+        "overall": {
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.6,
+          "ndcg": 1.0,
+          "positive_queries": 18,
+          "negative_queries": 6,
+          "negative_queries_with_results": 0,
+          "negative_false_positive_rate": 0
+        },
+        "uk": {
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.6,
+          "ndcg": 1.0,
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "negative_queries_with_results": 0,
+          "negative_false_positive_rate": 0
+        },
+        "en": {
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.6,
+          "ndcg": 1.0,
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "negative_queries_with_results": 0,
+          "negative_false_positive_rate": 0
+        },
+        "sk": {
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.6,
+          "ndcg": 1.0,
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "negative_queries_with_results": 0,
+          "negative_false_positive_rate": 0
+        }
+      },
+      "elapsed_seconds": 16.3713576
+    },
+    {
+      "axis": "holdout-topic",
+      "fixture_sha256": "38105e6d93062767fea9efd87e5668a0c7f3055ddb2963bfc1846f6ea791b287",
+      "report_sha256": "84afe5b5ac3d6b8d7ac15a059cc38b67449f7c96b7d43c16cbf4fa4a60732e4c",
+      "metrics": {
+        "overall": {
+          "recall": 0.96875,
+          "mrr": 1.0,
+          "precision": 0.775,
+          "ndcg": 0.9702682343860372,
+          "positive_queries": 16,
+          "negative_queries": 8,
+          "negative_queries_with_results": 0,
+          "negative_false_positive_rate": 0
+        },
+        "uk": {
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.8,
+          "ndcg": 1.0,
+          "positive_queries": 8,
+          "negative_queries": 4,
+          "negative_queries_with_results": 0,
+          "negative_false_positive_rate": 0
+        },
+        "en": {
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.8,
+          "ndcg": 0.9719023278609408,
+          "positive_queries": 4,
+          "negative_queries": 2,
+          "negative_queries_with_results": 0,
+          "negative_false_positive_rate": 0
+        },
+        "sk": {
+          "recall": 0.875,
+          "mrr": 1.0,
+          "precision": 0.7000000000000001,
+          "ndcg": 0.909170609683208,
+          "positive_queries": 4,
+          "negative_queries": 2,
+          "negative_queries_with_results": 0,
+          "negative_false_positive_rate": 0
+        }
+      },
+      "elapsed_seconds": 15.0818536
+    },
+    {
+      "axis": "holdout-answer",
+      "fixture_sha256": "c3f17c96ebe76780e11d301d6a96109fc4cbe209bd2f295c7862856196571e2f",
+      "report_sha256": "a406780795fdc290f7173c9f171d228c38c0d585f7bff60ed4044dd4bb4ee043",
+      "metrics": {
+        "overall": {
+          "recall": 0.875,
+          "mrr": 0.8125,
+          "precision": 0.275,
+          "ndcg": 0.79790161093105,
+          "positive_queries": 8,
+          "negative_queries": 16,
+          "negative_queries_with_results": 8,
+          "negative_false_positive_rate": 0.5
+        },
+        "uk": {
+          "recall": 1.0,
+          "mrr": 0.875,
+          "precision": 0.30000000000000004,
+          "ndcg": 0.9032867981913646,
+          "positive_queries": 4,
+          "negative_queries": 8,
+          "negative_queries_with_results": 4,
+          "negative_false_positive_rate": 0.5
+        },
+        "en": {
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "ndcg": 0.885032847341471,
+          "positive_queries": 2,
+          "negative_queries": 4,
+          "negative_queries_with_results": 2,
+          "negative_false_positive_rate": 0.5
+        },
+        "sk": {
+          "recall": 0.5,
+          "mrr": 0.5,
+          "precision": 0.1,
+          "ndcg": 0.5,
+          "positive_queries": 2,
+          "negative_queries": 4,
+          "negative_queries_with_results": 2,
+          "negative_false_positive_rate": 0.5
+        }
+      },
+      "elapsed_seconds": 15.3415551
+    },
+    {
+      "axis": "frozen-topic",
+      "fixture_sha256": "6c00f0189df8bf0365fcfb952b573461800510d72a54b236bef1bf5f95994101",
+      "report_sha256": "cd2c87503bae249bba57565e67d651329253b29c3a44f474e3e7c6af1ec663f8",
+      "metrics": {
+        "overall": {
+          "recall": 0.5875,
+          "mrr": 1.0,
+          "precision": 0.47000000000000003,
+          "ndcg": 0.6094254851172688,
+          "positive_queries": 20,
+          "negative_queries": 4,
+          "negative_queries_with_results": 0,
+          "negative_false_positive_rate": 0
+        },
+        "uk": {
+          "recall": 0.5,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "ndcg": 0.5646418644334353,
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "negative_queries_with_results": 0,
+          "negative_false_positive_rate": 0
+        },
+        "en": {
+          "recall": 0.6428571428571429,
+          "mrr": 1.0,
+          "precision": 0.5142857142857143,
+          "ndcg": 0.6413386159069645,
+          "positive_queries": 7,
+          "negative_queries": 1,
+          "negative_queries_with_results": 0,
+          "negative_false_positive_rate": 0
+        },
+        "sk": {
+          "recall": 0.6071428571428571,
+          "mrr": 1.0,
+          "precision": 0.4857142857142857,
+          "ndcg": 0.6158983149137162,
+          "positive_queries": 7,
+          "negative_queries": 1,
+          "negative_queries_with_results": 0,
+          "negative_false_positive_rate": 0
+        }
+      },
+      "elapsed_seconds": 17.9370953
+    },
+    {
+      "axis": "frozen-answer",
+      "fixture_sha256": "41ff5e28c7684e63d18f1238da0a32b2a7431b0619366837f9cbfed37f0e0ebc",
+      "report_sha256": "93ce5f08527702a2e425f407d6f095099ed0d9d55648aafb4cb6467d7db83cb5",
+      "metrics": {
+        "overall": {
+          "recall": 1.0,
+          "mrr": 0.95,
+          "precision": 0.2,
+          "ndcg": 0.9616783004521589,
+          "positive_queries": 16,
+          "negative_queries": 8,
+          "negative_queries_with_results": 4,
+          "negative_false_positive_rate": 0.5
+        },
+        "uk": {
+          "recall": 1.0,
+          "mrr": 0.84,
+          "precision": 0.2,
+          "ndcg": 0.8773705614469083,
+          "positive_queries": 5,
+          "negative_queries": 3,
+          "negative_queries_with_results": 1,
+          "negative_false_positive_rate": 0.3333333333333333
+        },
+        "en": {
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "ndcg": 1.0,
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "negative_queries_with_results": 1,
+          "negative_false_positive_rate": 0.5
+        },
+        "sk": {
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "ndcg": 1.0,
+          "positive_queries": 5,
+          "negative_queries": 3,
+          "negative_queries_with_results": 2,
+          "negative_false_positive_rate": 0.6666666666666666
+        }
+      },
+      "elapsed_seconds": 18.1206064
+    }
+  ],
+  "paired_rank_identity": "MATCH",
+  "original_guard": {
+    "d12_b_acceptance": "NOT_DECIDED",
+    "factual_answer_support": "NOT_ASSESSED",
+    "failures": [],
+    "independent_cohort": "NOT_RUN",
+    "limits": {
+      "maximum_individual_topic_fpr": 0.25,
+      "maximum_pooled_topic_fpr": 0.1,
+      "maximum_recall_mrr_loss": 0.05
+    },
+    "policy_id": "plan6-source-discovery-20261209-v1",
+    "pooled_topic_negative_false_positive_rate": 0.0,
+    "pooled_topic_negative_queries": 18,
+    "pooled_topic_negative_queries_with_results": 0,
+    "reference_sha256": "444468db431c8654cf95dbf482860ead676c89bc883426f6c725c94954af9ece",
+    "reference_source_commit": "1b47041eba2482b74e3c1b48f88f49530ecb97cc",
+    "reference_workflow_run": 48290860519,
+    "schema": "carr-legacy-retrieval-gate/1",
+    "status": "PASS"
+  },
+  "native_boundary": {
+    "before": "PASS",
+    "after": "PASS",
+    "owned_cleanup": "PASS",
+    "attempt_measurement": "NOT_MEASURED"
+  },
+  "limits": [
+    "No independent cohort was run by this source.",
+    "Source discovery relevance is not factual answer support.",
+    "Answer-axis false positives remain 8/16 and 4/8.",
+    "No model inference was performed by this independent audit."
+  ]
+}
