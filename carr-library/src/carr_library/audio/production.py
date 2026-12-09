@@ -4,6 +4,7 @@ from __future__ import annotations
 from contextlib import ExitStack
 from dataclasses import asdict, replace
 import hashlib
+from html import escape
 import inspect
 import json
 import math
@@ -36,6 +37,8 @@ from .production_markers import playback_markers, retained_markers_match
 # Version 1 could seal a step before detecting a changed external input.
 PIPELINE_VERSION = 2
 DEFAULT_SPEECH_SEGMENT_LIMIT = 7000
+SUBTITLE_FORMATS_REVISION = 1
+MAX_SUBTITLE_BYTES = 128 * 1024 ** 2
 
 
 SCRIPT_HELP = '''Local audio script format
@@ -619,6 +622,81 @@ def _srt_document(subtitles, rate, *, cancelled=lambda: False):
     return '\n'.join(srt)
 
 
+def _subtitle_chunks(subtitles, rate, format, *, cancelled=lambda: False):
+    """Measured line derivatives; never infer word or phoneme timing.
+
+    WebVTT shares SRT's positive, bounded millisecond intervals. Basic LRC
+    carries only starts, rounded down to centiseconds. LRC has no portable
+    text escape, so square/angle brackets become their fullwidth counterparts
+    in that display derivative. Exact role/text/frame data stays in timeline.json.
+    """
+    if format not in ('vtt', 'lrc'):
+        raise ValueError('Choose WebVTT or measured-line LRC.')
+    check_cancelled(cancelled)
+    yield 'WEBVTT\n\n' if format == 'vtt' else '[re:Resonance measured line starts]\n'
+    prior = -1
+    for index, item in enumerate(subtitles, 1):
+        check_cancelled(cancelled)
+        start, end = item['start_frame'], item['end_frame']
+        # Also validate LRC's unrepresented end and the shared source order.
+        interval = _srt_interval(start, end, rate)
+        if start < prior:
+            raise ValueError('Measured subtitle lines must be in chronological order.')
+        prior = start
+        payload = _srt_payload(item['role'], item['text'])
+        if format == 'vtt':
+            # Source markup/timestamp tokens are literal display text.
+            yield f'{index}\n{interval.replace(",", ".")}\n{escape(payload, quote=False)}\n\n'
+        else:
+            centiseconds = start * 100 // rate
+            minutes, rest = divmod(centiseconds, 6000)
+            seconds, fraction = divmod(rest, 100)
+            payload = payload.translate(str.maketrans('[]<>', '［］＜＞'))
+            yield f'[{minutes:02d}:{seconds:02d}.{fraction:02d}]{payload}\n'
+    check_cancelled(cancelled)
+
+
+def _write_subtitle_new(path, subtitles, rate, format, *, cancelled, reserve):
+    """Admit exact bytes before creation; hold at most one bounded cue at a time."""
+    total = 0
+    admitted = hashlib.sha256()
+    for chunk in _subtitle_chunks(subtitles, rate, format, cancelled=cancelled):
+        encoded = chunk.encode('utf-8')
+        total += len(encoded)
+        if total > MAX_SUBTITLE_BYTES:
+            raise ValueError('The subtitle derivative exceeds its 128 MiB byte allowance.')
+        admitted.update(encoded)
+    check_cancelled(cancelled)
+    reserve(total)
+    check_cancelled(cancelled)
+    written = 0
+    observed = hashlib.sha256()
+    with Path(path).open('xb') as stream:
+        for chunk in _subtitle_chunks(subtitles, rate, format, cancelled=cancelled):
+            encoded = chunk.encode('utf-8')
+            written += len(encoded)
+            if written > total:
+                raise RuntimeError('The measured subtitle derivative changed during publication.')
+            observed.update(encoded)
+            stream.write(encoded)
+        if written != total or observed.digest() != admitted.digest():
+            raise RuntimeError('The measured subtitle derivative changed during publication.')
+        check_cancelled(cancelled)
+        stream.flush()
+        os.fsync(stream.fileno())
+    check_cancelled(cancelled)
+
+
+def subtitle_artifact_names(result):
+    """Retain historical SRT receipts; require both new files when versioned."""
+    if 'subtitle_formats_revision' not in result:
+        return ('subtitles.srt',)
+    revision = result['subtitle_formats_revision']
+    if type(revision) is not int or revision != SUBTITLE_FORMATS_REVISION:
+        raise ValueError('Unsupported completed subtitle format revision.')
+    return ('subtitles.srt', 'subtitles.vtt', 'subtitles.lrc')
+
+
 def _subtitle_run_revision(plan, *, cancelled=lambda: False):
     # Only invalidate completed exports whose serialized payload changes.
     # Audio cache keys and ordinary single-line export identities stay intact.
@@ -1052,7 +1130,8 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
         if (not isinstance(stems, list) or not isinstance(records, list)
                 or not _stem_inventory_matches(plan, result, cancelled)):
             return None
-        required = {expected_output, 'master.wav', 'timeline.json', 'subtitles.srt', 'chapters.ffmeta', *stems}
+        required = {expected_output, 'master.wav', 'timeline.json', 'chapters.ffmeta',
+                    *subtitle_artifact_names(result), *stems}
         for index in range(1, len(plan.scenes) + 1):
             check_cancelled(cancelled)
             required.add(f'chapter-{index:06d}.wav')
@@ -1222,6 +1301,8 @@ def _public_result(result, directory):
     return {**result, 'output': str(directory / result['output_name']),
             'manifest': str(directory / 'complete.json'),
             'subtitles': str(directory / 'subtitles.srt'),
+            'subtitle_files': {Path(name).suffix[1:]: str(directory / name)
+                               for name in subtitle_artifact_names(result)},
             'stems': [str(directory / name) for name in result['stem_names']]}
 
 
@@ -1628,6 +1709,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     subtitle_timing_revision = _subtitle_timing_revision(plan, cancelled=cancelled)
     if subtitle_timing_revision is not None:
         run_settings['subtitle_timing_revision'] = subtitle_timing_revision
+    # Add derivatives to a new completed export. Existing audio/chapter cache
+    # keys, saved typed plans and historical completion directories are unchanged.
+    run_settings['subtitle_formats_revision'] = SUBTITLE_FORMATS_REVISION
     run_settings.update(audio.limiter_cache_identity(effect for role in plan.roles for effect in role.effects))
     if plan.master_mix != 0:
         run_settings.update(audio.limiter_cache_identity(plan.master_effects))
@@ -1653,6 +1737,11 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
         recheck_assets = verify_assets()
         previous = _verified_output(output_dir, run_key, cancelled, plan=plan,
                                     reject_conflicting_plan=True, content_cancelled=content_cancelled)
+        # A newly recomputed versioned run cannot be satisfied by a downgraded
+        # receipt. Genuine old runs keep their different identity and remain
+        # readable through the historical completion/publication routes.
+        if previous and previous.get('subtitle_formats_revision') != SUBTITLE_FORMATS_REVISION:
+            previous = None
         if previous:
             source_guard()
             recheck_assets()
@@ -2157,6 +2246,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     publish_new(cache.root / item['name'], staged_output / f'music-{scene_number:06d}{suffix}', cancelled=cancelled)
             _write_text_new(staged_output / 'subtitles.srt',
                             _srt_document(subtitles, plan.sample_rate, cancelled=cancelled))
+            for format in ('vtt', 'lrc'):
+                _write_subtitle_new(staged_output / ('subtitles.' + format),
+                    subtitles, plan.sample_rate, format, cancelled=cancelled, reserve=cache.reserve)
             measured_timeline = {'schema_version': plan.schema_version, 'sample_rate': plan.sample_rate,
                 'source_sha256': plan.source_sha256, 'chapters': chapters, 'lines': subtitles, 'scenes': timeline}
             if plan.schema_version == 4:
@@ -2200,8 +2292,11 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                       'files': files, 'engines': identities, 'processor': processor,
                       'mix_revision': audio.MIX_REVISION,
                       'music_models': music_identities,
+                      'subtitle_formats_revision': SUBTITLE_FORMATS_REVISION,
                       'limitations': ['Guided script parser; arbitrary natural-language planning is not enabled.',
                           'Line timing is measured; word alignment is unavailable.',
+                          'WebVTT shares SRT millisecond intervals; LRC contains line starts rounded down to centiseconds, without ends or word alignment.',
+                          'Subtitle line breaks are flattened. LRC square/angle brackets use fullwidth punctuation; exact original text remains in timeline.json.',
                           'Music uses only the explicitly selected local engine; quality and continuity require listening assessment.',
                           'Output measurements do not replace listening or Windows/NVDA acceptance.']}
             if encoded_measurements is not None:
