@@ -194,6 +194,33 @@ def test_full_synthetic_probe_uses_current_service_exports(monkeypatch, tmp_path
             assert 'quality_review' not in row
 
 
+@pytest.mark.parametrize('change', ['changed_prefix', 'missing_prefix'])
+def test_quality_capture_rechecks_frozen_source_after_export_verification(monkeypatch, tmp_path, change):
+    from carr_library import providers
+    transport = LocalTransport()
+    monkeypatch.setattr(providers, 'DirectTransport', lambda: transport)
+    monkeypatch.syspath_prepend(str(Path(probe.__file__).parent))
+    original_verify = probe.verify_export_details
+    verified = []
+
+    def replace_prefix_after_verification(folder, *args, **kwargs):
+        original_verify(folder, *args, **kwargs)
+        verified.append(folder)
+        path = folder / 'structured-translation.json'
+        payload = json.loads(path.read_bytes())
+        section = payload['documents'][0]['sections'][0]
+        assert section['text'] and 'RES09-Q' not in section['text']
+        section['text'] = 'Changed unreviewed prefix.\n' if change == 'changed_prefix' else ''
+        path.write_text(json.dumps(payload, ensure_ascii=False), encoding='utf-8')
+
+    monkeypatch.setattr(probe, 'verify_export_details', replace_prefix_after_verification)
+    output = tmp_path / 'probe'
+    with pytest.raises(RuntimeError, match='Quality source prefix or frozen corpus changed'):
+        probe.run('http://127.0.0.1:55123', 'synthetic-only', output, quality_review=True)
+    assert verified == [output / 'en-uk']
+    assert not list(output.glob('quality-review-*.json'))
+
+
 @pytest.mark.parametrize('case', ['missing', 'changed', 'attribute', 'nested', 'invented', 'source'])
 def test_rehashed_inline_code_markup_corruption_is_rejected(local_ready, tmp_path, case):
     value = exported(local_ready, tmp_path, 'Before `code` after.', markdown=True)

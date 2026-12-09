@@ -633,17 +633,23 @@ def test_hymt_dashboard_counts_saved_versioned_parts_without_provider_constructi
 
 
 @pytest.mark.parametrize('local', [True], indirect=True)
-def test_hymt_full_ordinary_probe_uses_saved_policy_for_strict_export_validation(local, tmp_path):
+@pytest.mark.parametrize('quality_review', [False, True])
+def test_hymt_full_ordinary_probe_uses_saved_policy_for_strict_export_validation(
+        local, tmp_path, monkeypatch, quality_review):
     import importlib.util
     path = Path(__file__).resolve().parents[2] / 'scripts/res09_local_runtime_probe.py'
     spec = importlib.util.spec_from_file_location('hymt_ordinary_probe', path)
     probe = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(probe)
-    result = probe.run(local.profile.endpoint, 'hy-mt3-7b-q8_0-llama-cpu-1', tmp_path / 'hy-ordinary-probe')
+    monkeypatch.syspath_prepend(str(path.parent))
+    result = probe.run(local.profile.endpoint, 'hy-mt3-7b-q8_0-llama-cpu-1',
+                       tmp_path / 'hy-ordinary-probe', quality_review=quality_review)
     assert result['status'] == 'APPLICATION_PATH_PASS'
     assert [row['direction'] for row in result['directions']] == ['en-uk', 'uk-en']
     assert all(row['accepted_before_resume'] == 1 and len(row['files']) == 6
                and row['posts'] > 3 for row in result['directions'])
+    if quality_review:
+        assert all(row['quality_review']['cases'] == 32 for row in result['directions'])
     posts = [call for call in local.state.calls if call[0] == 'POST']
     assert len(posts) == sum(row['posts'] for row in result['directions'])
     assert all(0 < len(call[2]['q'].encode('utf-8')) <= 512 for call in posts)

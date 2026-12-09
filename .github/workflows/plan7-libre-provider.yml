@@ -34,7 +34,7 @@ jobs:
           evidence="$PWD/plan7-libre-provider-results"
           git rev-parse HEAD > "$evidence/commit.txt"
           git rev-parse HEAD:carr-library | tee "$evidence/product-tree.txt"
-          test "$(cat "$evidence/product-tree.txt")" = e004665e3bf7f7c121bbc39e475c6330d6cca71b
+          test "$(cat "$evidence/product-tree.txt")" = af267e0cf9ed9d2f18e96e7f09ffcbdd614cb40f
           stage="$RUNNER_TEMP/plan7-libre-provider"
           mkdir "$stage"
           echo "RES09_STAGE=$stage" >> "$GITHUB_ENV"
