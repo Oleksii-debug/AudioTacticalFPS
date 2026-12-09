@@ -181,11 +181,13 @@ class Probe:
 
     def target(self, control, name, *, value=None):
         text = isinstance(control, self.wx.TextCtrl)
+        rich = text and bool(control.GetWindowStyleFlag() & self.wx.TE_RICH2)
         row = dict(control=str(control.GetId()), hwnd=int(control.GetHandle()), expected_name=name,
-            expected_uia_role=50004 if text else 50000, expected_msaa_role=42 if text else 43,
+            expected_uia_role=(50030 if rich else 50004) if text else 50000, expected_msaa_role=42 if text else 43,
             expected_focus=bool(control.HasFocus()), expected_enabled=True)
         if text:
-            row.update(value_pattern='multiline', expected_value=value, expected_readonly=not control.IsEditable())
+            row.update(value_pattern='multiline', expected_value=value, expected_readonly=not control.IsEditable(),
+                       rich_document=rich)
         return row
 
     def providers(self, phase, targets):
@@ -200,8 +202,15 @@ class Probe:
                     and actual['role'] == target['expected_' + layer + '_role'], repr(row))
                 if 'expected_value' in target:
                     value = actual['value_observation']
-                    require(value['result'] == 'OBSERVED' and value['complete'] is True
-                        and value['value'].replace('\r\n', '\n') == target['expected_value'], repr(row))
+                    require(value['result'] == 'OBSERVED' and value['complete'] is True, repr(row))
+                    raw = value['value']
+                    normalized = raw.replace('\r\n', '\n')
+                    if target.get('rich_document'):
+                        normalized = normalized.replace('\r', '\n')
+                        # RichEdit MSAA can expose its mandatory terminal paragraph mark.
+                        if layer == 'msaa' and raw.endswith('\r') and normalized == target['expected_value'] + '\n':
+                            normalized = normalized[:-1]
+                    require(normalized == target['expected_value'], repr(row))
             state = row['msaa']['state']
             require(row['uia']['enabled'] is True and not state & 1
                 and row['uia']['has_focus'] is target['expected_focus']

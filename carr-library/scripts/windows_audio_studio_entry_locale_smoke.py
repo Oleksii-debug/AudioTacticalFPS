@@ -176,7 +176,9 @@ def run_native(report, timeout, persist_failure):
     def observe(phase, fields):
         targets = [dict(control=name, hwnd=int(control.GetHandle()), expected_name=name,
             expected_value=value, expected_focus=focused, expected_enabled=True, expected_readonly=readonly,
-            expected_uia_role=50004, expected_msaa_role=42, value_pattern='multiline')
+            expected_uia_role=50030 if control.GetWindowStyleFlag() & wx.TE_RICH2 else 50004,
+            expected_msaa_role=42, value_pattern='multiline',
+            rich_document=bool(control.GetWindowStyleFlag() & wx.TE_RICH2))
             for control, name, value, focused, readonly in fields]
         stage = dict(case=active['case'], phase=phase, status='FAIL', targets=targets, rows=[])
         report['provider_stages'].append(stage)
@@ -190,8 +192,14 @@ def run_native(report, timeout, persist_failure):
                 check(layer + ' exact name and text role', data['result'] == 'OBSERVED'
                       and data['name'] == target['expected_name'] and data['role'] == target['expected_' + layer + '_role'])
                 value = data['value_observation']
-                check(layer + ' complete literal value', value['result'] == 'OBSERVED'
-                      and value['complete'] is True and value['value'].replace('\r\n', '\n') == target['expected_value'])
+                require(value['result'] == 'OBSERVED' and value['complete'] is True, repr(row))
+                raw = value['value']
+                normalized = raw.replace('\r\n', '\n')
+                if target['rich_document']:
+                    normalized = normalized.replace('\r', '\n')
+                    if layer == 'msaa' and raw.endswith('\r') and normalized == target['expected_value'] + '\n':
+                        normalized = normalized[:-1]
+                check(layer + ' complete literal value', normalized == target['expected_value'])
             check('native focus enabled and readonly state remain independent',
                   row['uia']['enabled'] is True and row['uia']['has_focus'] is target['expected_focus']
                   and not bool(row['msaa']['state'] & 1)

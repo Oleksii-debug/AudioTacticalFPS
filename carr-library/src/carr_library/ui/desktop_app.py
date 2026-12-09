@@ -79,7 +79,12 @@ def show_text(parent, title, text):
         # A visible preceding label supplies the native Windows EDIT Name.
         # SetName alone is not exposed by every UIA/MSAA text provider.
         layout.Add(wx.StaticText(dialog, label=title), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        reader = wx.TextCtrl(dialog, value=text, style=wx.TE_READONLY | wx.TE_MULTILINE)
+        # Standard Windows EDIT accessibility values stop at 4096 UTF-16 units.
+        # A long report must remain a single readable document, not a truncated preview.
+        style = wx.TE_READONLY | wx.TE_MULTILINE
+        if wx.Platform == '__WXMSW__' and len(text.replace('\r\n', '\n').replace('\n', '\r\n').encode('utf-16-le', errors='surrogatepass')) // 2 > 4096:
+            style |= wx.TE_RICH2
+        reader = wx.TextCtrl(dialog, value=text, style=style)
         reader.SetName(title)
         layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)
         from .research_actions import close_dialog_button

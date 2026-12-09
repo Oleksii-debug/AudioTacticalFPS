@@ -239,3 +239,23 @@ def test_translation_templates_and_existing_supported_suffixes_are_preserved():
     raw = file_dialog_wildcard()
     assert document_wildcard(raw, desktop_dialog_translator(NS(ui_language='en'))) == raw
     assert document_wildcard(raw, desktop_dialog_translator(NS(ui_language='uk'))).split('|')[1] == raw.split('|')[1]
+
+
+@pytest.mark.parametrize('text,rich', [('a'*4096,False), ('a'*4095+'\n',True), ('Україна '+('🙂'*2050)+'\nExact {source}',True)])
+def test_long_native_report_uses_document_control_without_changing_content(text, rich, monkeypatch):
+    from carr_library.ui import research_actions
+    source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/desktop_app.py'
+    func = next(n for n in ast.parse(source.read_text(encoding='utf-8')).body if isinstance(n,ast.FunctionDef) and n.name == 'show_text')
+    observed = {}
+    def record(*args, **kwargs):
+        observed.update(kwargs)
+        return NS(SetName=lambda name: observed.update(name=name), SetInsertionPoint=lambda pos: observed.update(position=pos), SetFocus=lambda: observed.update(focus=True))
+    dialog = NS(SetSizer=lambda value: None, SetEscapeId=lambda value: None, ShowModal=lambda: observed.update(modal=True), Destroy=lambda: observed.update(destroyed=True))
+    wx = NS(Platform='__WXMSW__', VERTICAL=1, LEFT=2, RIGHT=4, TOP=8, ALL=16, EXPAND=32, ID_CANCEL=1,
+            TE_READONLY=64, TE_MULTILINE=128, TE_RICH2=256, Dialog=lambda *a,**k: dialog,
+            BoxSizer=lambda *a: NS(Add=lambda *a: None), StaticText=lambda *a,**k: None, TextCtrl=record)
+    monkeypatch.setattr(research_actions,'close_dialog_button',lambda *a: None)
+    env = dict(__package__='carr_library.ui', wx=wx)
+    exec(compile(ast.Module(body=[func],type_ignores=[]),str(source),'exec'),env)
+    env['show_text'](None,'Exact report',text)
+    assert observed == dict(value=text, style=64|128|(256 if rich else 0), name='Exact report',position=0,focus=True,modal=True,destroyed=True)
