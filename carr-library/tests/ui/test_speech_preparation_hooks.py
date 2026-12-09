@@ -22,6 +22,7 @@ def hook(harness):
 def factory(harness):
     controller, store, editor = harness.controller, harness.store, harness.editor
     dialog, preview, timer = harness.dialog, harness.preview, harness.timer
+    tr = editor_translator(dialog)
     state, speech_factory = harness.flags, harness.factory
     def capture():
         if state['text_dirty']:
