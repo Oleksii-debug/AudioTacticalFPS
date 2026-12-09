@@ -518,6 +518,8 @@ def show_recording(frame, *, on_selected=None):
 
         def complete(value):
             nonlocal content_request
+            if operation_cancelled() or generation != current_generation:
+                raise AudioCancelled('Saved recording playback cancelled before use.')
             if not selected_current():
                 return
 
@@ -540,8 +542,11 @@ def show_recording(frame, *, on_selected=None):
         generation += 1
         cancel_content_request()
         cancelled.clear()
+        current_generation = generation
         def complete(value):
             nonlocal selected_result
+            if operation_cancelled() or generation != current_generation:
+                raise AudioCancelled('Saved recording selection cancelled before use.')
             if on_selected is not None:
                 on_selected(value)
             selected_result = value

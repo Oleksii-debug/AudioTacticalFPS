@@ -106,6 +106,7 @@ def view():
         return result
     output = PlaybackDevice(1, 'Explicit headphones', 'test-output-interface', 1, 2, 3, 2)
     service = SimpleNamespace(devices=Mock(return_value=(device,)), capture=capture,
+                              get=Mock(return_value=result),
                               monitoring_outputs=Mock(return_value=(output,)))
     buttons = {name: Control() for name in ('runtime', 'refresh', 'refresh_outputs', 'start', 'pause', 'resume', 'stop', 'cancel', 'preview', 'use', 'stop_preview', 'close')}
     library = SimpleNamespace(root=Path('/synthetic-library'))
@@ -114,7 +115,7 @@ def view():
         cleanup_owner=None, cleanup_future=None, cleanup_retry=None, hold_guard=threading.RLock(), frame=frame,
         outputs=(), recording_state='idle', monitor_enabled=Control(False), monitor_output=Control(selection=-1),
         paused=threading.Event(),
-        selected_result=None, on_selected=None, controllers=(progress, parent), progress=progress, player=Mock(),
+        selected_result=None, on_selected=Mock(), controllers=(progress, parent), progress=progress, player=Mock(),
         executor=executor, service=service, cancelled=threading.Event(), stopped=threading.Event(),
         microphone=Control(selection=-1), title=Control('My recording'), minutes=Control(2),
         sample_rate=Control('24000'), channels=Control(selection=0), saved=Control(selection=-1),
@@ -219,6 +220,91 @@ def test_progress_observer_failure_cannot_turn_retained_recording_into_failed_wo
     assert view.values['saved'].items == ['My recording (2026-11-27T01:00:00)']
     assert len(view.captures) == 1 and view.progress.holds[0].closed
     assert 'Detached progress view' in view.progress.reporting_error
+
+
+@pytest.mark.parametrize('action', ['preview', 'use'])
+@pytest.mark.parametrize('interrupt', ['cancel_recording', 'close'])
+def test_cancel_after_saved_recording_verification_prevents_queued_use_or_playback(view, action, interrupt):
+    view.handlers.show_records((view.result,), view.result['id'])
+    queued = []
+    view.values['wx'].CallAfter = queued.append
+    view.progress.media_action = Mock()
+    getattr(view.handlers, action)()
+    view.executor.finish()  # Read-only verification finished; its UI callback has not run.
+    view.service.get.assert_called_once()
+    assert len(queued) == 1
+    assert view.values['buttons']['cancel'].enabled
+    getattr(view.handlers, interrupt)()
+    queued.pop(0)()
+    view.progress.media_action.assert_not_called()
+    view.values['on_selected'].assert_not_called()
+    view.values['player'].play.assert_not_called()
+    assert all(call.args != (1,) for call in view.values['dialog'].EndModal.call_args_list)
+    assert view.progress.events == ['cancelled']
+    assert view.values['buttons']['refresh'].enabled
+    assert view.values['saved'].items == ['My recording (2026-11-27T01:00:00)']
+
+
+@pytest.mark.parametrize('action', ['preview', 'use'])
+def test_saved_recording_verification_keeps_ordinary_successful_selection(view, action):
+    view.handlers.show_records((view.result,), view.result['id'])
+    queued = []
+    view.values['wx'].CallAfter = queued.append
+    view.progress.media_action = Mock()
+    getattr(view.handlers, action)()
+    view.executor.finish()
+    queued.pop(0)()
+    if action == 'preview':
+        view.progress.media_action.assert_called_once()
+        request = view.progress.media_action.call_args
+        assert request.kwargs['alive']()
+        request.args[0]()
+        view.values['player'].play.assert_called_once_with(view.result['path'])
+    else:
+        view.values['on_selected'].assert_called_once_with(view.result)
+        view.values['dialog'].EndModal.assert_called_once_with(1)
+    assert view.progress.events == ['completed']
+
+
+def test_cancel_after_committed_capture_keeps_verified_recording_visible(view):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    queued = []
+    view.values['wx'].CallAfter = queued.append
+    view.handlers.start()
+    view.executor.finish()  # Capture already published its immutable WAV and receipt.
+    view.handlers.cancel_recording()
+    for callback in queued:
+        callback()
+    assert view.values['saved'].items == ['My recording (2026-11-27T01:00:00)']
+    assert view.values['status'].value.startswith('Saved and verified.')
+    assert view.progress.events[-1] == 'completed'
+
+
+@pytest.mark.parametrize('interrupt', ['cancel_recording', 'close'])
+def test_saved_preview_rechecks_cancellation_after_native_audio_readiness(view, interrupt):
+    from carr_library.ui.operation_progress import _MediaRequest
+
+    class Notifications:
+        @property
+        def quiescent(self):
+            # A native status query may dispatch a pending user event before
+            # the real media handoff invokes its action.
+            getattr(view.handlers, interrupt)()
+            return True
+
+    presenter = SimpleNamespace(closed=False, library=view.values['library'],
+        scope_current=True, clock=time.monotonic, _requests=set(), _holds=set(),
+        _recording_holds=set(), _environment=lambda: None,
+        notifications=Notifications(), wx=view.values['wx'])
+    view.progress.media_action = lambda action, **kwargs: _MediaRequest(
+        presenter, action, timeout=5, **kwargs)
+    view.handlers.show_records((view.result,), view.result['id'])
+    view.handlers.preview()
+    view.executor.finish()
+    view.values['player'].play.assert_not_called()
+    assert not presenter._requests and not presenter._holds
+    assert view.values['saved'].items == ['My recording (2026-11-27T01:00:00)']
 
 
 class PendingOwner:
