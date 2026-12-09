@@ -1,0 +1,1013 @@
+{
+  "schema": 1,
+  "kind": "independent-original-evidence-audit",
+  "status": "PASS",
+  "scope": "Exact Windows x64 online package installation and installed application start",
+  "whole_product_acceptance": "NOT_CLAIMED",
+  "whole_plan_completion": "NOT_CLAIMED",
+  "preparation": "Records previously completed independent checks only; no new application execution, CI run, archive repacking or product tests performed while writing this file.",
+  "source": {
+    "commit": "9296acd982f4bf9dfa920cb35ec27ea9d019c8dc",
+    "tree": "9a36274f0189eb02487e5738b3a30af6f186becf",
+    "git_identity_independently_matched": true,
+    "latest_receiver_or_b289_identity": "NOT_CLAIMED"
+  },
+  "workflow": {
+    "run_id": 48430497414,
+    "job_id": 148755493422,
+    "attempt": 1,
+    "event": "push",
+    "conclusion": "success",
+    "updated_at_utc": "2026-12-09T23:36:03Z",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48430497414"
+  },
+  "artifacts": {
+    "github_user_zip": {
+      "artifact_id": 16348710144,
+      "name": "Resonance-Online-Windows-9296acd982f4bf9dfa920cb35ec27ea9d019c8dc",
+      "bytes": 660642562,
+      "sha256": "c995ecfaf3e5173b39bc020509eabf069850195c09e9cfee793a613b1d109c2e",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48430497414/artifacts/16348710144",
+      "expires_at_utc": "2027-01-08T23:35:52Z",
+      "independent_local_download": false,
+      "independent_local_rehash": false,
+      "identity_basis": [
+        "GitHub artifact API",
+        "original job upload log"
+      ],
+      "api_and_primary_upload_log_match": true,
+      "expected_top_level_files": [
+        "Resonance-Online-Windows-9296acd982f4.zip",
+        "START_HERE_UK.txt",
+        "bootstrap-delivery.json"
+      ],
+      "layout_basis": "Exact workflow upload paths; the large artifact was not opened locally"
+    },
+    "inner_product_zip": {
+      "sha256": "2a1f265aec48696ad980110e99cea2ff7ea0978beee68cb3ec5214878e4490ca",
+      "bytes": 660638524,
+      "entries": 4392,
+      "payload_bytes": 781633739,
+      "path": "Resonance-Online-Windows-9296acd982f4.zip",
+      "archive_root": "Universal-Research-Library",
+      "independent_local_download": false,
+      "independent_local_rehash": false,
+      "identity_basis": [
+        "retained original bootstrap-delivery.json",
+        "retained original qualification.json",
+        "original job qualification log"
+      ],
+      "native_ci_rehashed_before_and_after_install": true
+    },
+    "original_evidence_zip": {
+      "artifact_id": 16348630296,
+      "name": "Resonance-Online-Qualification-9296acd982f4bf9dfa920cb35ec27ea9d019c8dc",
+      "bytes": 74100,
+      "sha256": "8c0c2ed737bbaa46776a7e008e005060046cca1d9f9cf9c1cd7ca125d55613ab",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48430497414/artifacts/16348630296",
+      "local_path": "/workspace/scratch/ceedbf66f921/online-success-16348630296.zip",
+      "independent_local_download": true,
+      "independent_local_rehash": true,
+      "api_and_primary_upload_log_match": true,
+      "modified": false
+    }
+  },
+  "independent_review": {
+    "primary_qualification_json_matches_retained_json": true,
+    "source_and_tree_match_exact_git_commit": true,
+    "owned_receipts": {
+      "count": 7,
+      "retained_receipt_objects_match_qualification": 7,
+      "stdout_and_stderr_size_and_sha256_matches": 7,
+      "exit_zero": 7,
+      "family_quiescent": 7,
+      "receipts": {
+        "declined-setup": {
+          "command": [
+            "C:\\Windows\\System32\\cmd.exe",
+            "/d",
+            "/v:off",
+            "/c",
+            ".\\SetupOnThisPC.cmd",
+            "--output",
+            "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна",
+            "<",
+            "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\online-owner-results\\native\\declined-setup.stdin"
+          ],
+          "cwd": "D:\\a\\_temp\\Current Owner Setup Україна\\Extracted Україна\\Universal-Research-Library",
+          "deadline_seconds": 120,
+          "elapsed_seconds": 3.1400000000001,
+          "family_quiescent": true,
+          "pid": 7996,
+          "returncode": 0,
+          "status": "PASS",
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "bytes": 2747,
+            "sha256": "5b2c490d20b952d688a2e0a264e5393f5643918e39dc12d1923dac3c100d61ac"
+          },
+          "stream_limit_bytes": 8388608
+        },
+        "accepted-setup": {
+          "command": [
+            "C:\\Windows\\System32\\cmd.exe",
+            "/d",
+            "/v:off",
+            "/c",
+            ".\\SetupOnThisPC.cmd",
+            "--output",
+            "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна",
+            "<",
+            "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\online-owner-results\\native\\accepted-setup.stdin"
+          ],
+          "cwd": "D:\\a\\_temp\\Current Owner Setup Україна\\Extracted Україна\\Universal-Research-Library",
+          "deadline_seconds": 2100,
+          "elapsed_seconds": 67.09399999999994,
+          "family_quiescent": true,
+          "pid": 1796,
+          "returncode": 0,
+          "status": "PASS",
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "bytes": 3239,
+            "sha256": "2644b1c0fa3a230fbc522b317d05064dfdd95a9aaacb6be8a357360f08be7d35"
+          },
+          "stream_limit_bytes": 8388608
+        },
+        "desktop": {
+          "command": [
+            "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\bundle\\.venv\\Scripts\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_installed_desktop_smoke.py",
+            "--bundle",
+            "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\bundle",
+            "--source-commit",
+            "9296acd982f4bf9dfa920cb35ec27ea9d019c8dc",
+            "--report",
+            "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\online-owner-results\\native\\installed-desktop.json"
+          ],
+          "cwd": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library",
+          "deadline_seconds": 180,
+          "elapsed_seconds": 2.2189999999999372,
+          "family_quiescent": true,
+          "pid": 5556,
+          "returncode": 0,
+          "status": "PASS",
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "bytes": 34936,
+            "sha256": "e4ce84af9770a28c66efba29e2d9a32744fc324855fef794deb5ccf4c233b6e1"
+          },
+          "stream_limit_bytes": 8388608
+        },
+        "launchers": {
+          "command": [
+            "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\bundle\\.venv\\Scripts\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_installer_launchers_smoke.py",
+            "--bundle",
+            "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\bundle"
+          ],
+          "cwd": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library",
+          "deadline_seconds": 180,
+          "elapsed_seconds": 7.609000000000037,
+          "family_quiescent": true,
+          "pid": 1264,
+          "returncode": 0,
+          "status": "PASS",
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "bytes": 1006,
+            "sha256": "ebe89c546fcdc57f5a7a3110ceb547b7ca98c7db4d59fd092a1d9fde09163fe1"
+          },
+          "stream_limit_bytes": 8388608
+        },
+        "native-checks": {
+          "command": [
+            "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\bundle\\.venv\\Scripts\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "-m",
+            "carr_library.native_checks",
+            "--bundle-root",
+            "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\bundle"
+          ],
+          "cwd": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library",
+          "deadline_seconds": 180,
+          "elapsed_seconds": 0.9690000000000509,
+          "family_quiescent": true,
+          "pid": 8112,
+          "returncode": 0,
+          "status": "PASS",
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "bytes": 784,
+            "sha256": "9b87aea10e9c3f8f0c55ab72f17a88b0b9f66965944b4bd95729e9da04b81a70"
+          },
+          "stream_limit_bytes": 8388608
+        },
+        "pip-check": {
+          "command": [
+            "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\bundle\\.venv\\Scripts\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "-m",
+            "pip",
+            "check"
+          ],
+          "cwd": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library",
+          "deadline_seconds": 180,
+          "elapsed_seconds": 0.5159999999999627,
+          "family_quiescent": true,
+          "pid": 6592,
+          "returncode": 0,
+          "status": "PASS",
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "bytes": 31,
+            "sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"
+          },
+          "stream_limit_bytes": 8388608
+        },
+        "self-test": {
+          "command": [
+            "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\bundle\\.venv\\Scripts\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "-m",
+            "carr_library",
+            "--self-test"
+          ],
+          "cwd": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library",
+          "deadline_seconds": 180,
+          "elapsed_seconds": 1.5620000000000118,
+          "family_quiescent": true,
+          "pid": 6548,
+          "returncode": 0,
+          "status": "PASS",
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "bytes": 272,
+            "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc"
+          },
+          "stream_limit_bytes": 8388608
+        }
+      }
+    },
+    "literal_stdin": {
+      "declined": {
+        "literal_bytes": "NO\\r\\n\\r\\n",
+        "bytes": 6,
+        "sha256": "15b17c98d78e5b55656973c4dad4cb90f596541ef0e1b8e57704443bfcb37e81",
+        "actual_retained_bytes_match": true,
+        "outcome": "NO_DECLINED"
+      },
+      "accepted": {
+        "literal_bytes": "YES\\r\\n\\r\\n",
+        "bytes": 7,
+        "sha256": "018bc2e6e9f08163116f7bfd28a669d66fbbff76b354df3ac5d68260fa86b879",
+        "actual_retained_bytes_match": true,
+        "outcome": "YES_NOT_CANCELLED"
+      }
+    },
+    "retained_setup_text": {
+      "count": 10,
+      "size_and_sha256_matches": 10,
+      "files": {
+        "bootstrap-receipt.json": {
+          "bytes": 841,
+          "sha256": "37a01eacfec69fa7ea7cc569e2f1138458506027ccd05560384f4200b3fdbe26"
+        },
+        "install-helper-pip.log": {
+          "bytes": 352,
+          "sha256": "2e227756f127caa5ae62cb680de11c1957bd00ba06e67a8d0ced4f7361805b75"
+        },
+        "install-helper-venv.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "install-helper-wheel-install.log": {
+          "bytes": 551,
+          "sha256": "414dc7828ea68875fd71ecc32f266ca93b13850f88cea3d95ae066e0af28290f"
+        },
+        "install-local-audio.log": {
+          "bytes": 1202,
+          "sha256": "b33b1157e18e9db0bc54941c649a5c65e02980d2327404cb5b51a3513d84fc18"
+        },
+        "install-native-attach.log": {
+          "bytes": 741,
+          "sha256": "90038e3fa4f6fcdbaa5b5d8cf12730cc18cced2b237803a013eff2e22429e979"
+        },
+        "install-native-prepare.log": {
+          "bytes": 393,
+          "sha256": "bc9c4a3c389a0537146e1c777bd9d8518cb0f7605dcb6f3ead40ebc5f5eb3071"
+        },
+        "install-offline-install.log": {
+          "bytes": 32149,
+          "sha256": "ae6b35bc9f9d58bd5792aa9bc2f7a1da39bf231d9dfb1eb61fa5eddf425d2934"
+        },
+        "installed-receipt.json": {
+          "bytes": 3672,
+          "sha256": "28a8bc62dd169e8cc34f937880b1ce0d57b4beba1aff74374177d308435d62f7"
+        },
+        "owner-local-install.log": {
+          "bytes": 2504,
+          "sha256": "84e5df60cab8a4ec1edbd699fa9592f20c881391d5eb262c5bdabbf77739a026"
+        }
+      }
+    },
+    "desktop_module_bytes": {
+      "reported_modules": 296,
+      "independently_matched_to_exact_git_source": 296,
+      "missing": 0,
+      "mismatches": 0,
+      "source_root": "carr-library/src",
+      "module_source_sha256": {
+        "carr_library.offline_policy": "d185c588089aa04d102cc1e7e416723f1bc0defb3e3e21ea2b1d6f3c10162e3a",
+        "carr_library": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25",
+        "carr_library.installation_lease": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a",
+        "carr_library.__main__": "2a3b04cf906f3da60e34f6db215e325d5f4e42c03c980ec55ae909eb92f8202c",
+        "carr_library.data_paths": "e7136a7538df7b3549c87ab1b2a260dee9677c9e4073f3d0d399dea0ced285c1",
+        "carr_library.preferences": "99c20ee5ee1f79bc55413642943b6bbec96e17cfcaa2b471ac246230e0b5f026",
+        "carr_library.acquisition": "0e9f4679b7c45f3f76cf86ce7adb0b91fa28cf5cf2d3c6b774942e38d5c47977",
+        "carr_library.acquisition.cli": "5031f747d55c2d5b4ee921ecc04619b07246fae4bf7a8b3ae257af73fa31baeb",
+        "carr_library.audio_cli": "26c4d287dd7d39e676ad1037aa1c9440b92788d99691559ef91ada0d061dbeaf",
+        "carr_library.native_file_metadata": "f2b8d2b99eb55dbb2a2f8424d8da4cff08b20b6b89ddc01c8a75d6f0dcd4153c",
+        "carr_library.native_runtime": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a",
+        "carr_library.catalog._filetype.base": "76fbea563b92ab0b5b876ab23fb42799e594594b1fac7c09feb384809983419f",
+        "carr_library.catalog._filetype.archive": "2be41e49c62fb03c9e615c77f6f4ba32b545f850a65cdc884e347e2e8f65e0b3",
+        "carr_library.catalog.office_archive": "bec65582161ee463f2472f1216d98c8241b3e38660ae5f2c0078d5f30f36ad6b",
+        "carr_library.catalog.intake": "8e36c232bafb52a46b60cb521b033f30cfe28cb7babbfc01e6987ec0f8e14d72",
+        "carr_library.catalog.membership": "ba7794fded1d551c9c2fbaada7910ef122cde23d58f8acab9cbeec06dd051bc0",
+        "carr_library.catalog.read_views": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746",
+        "carr_library.catalog.registration": "d51ace5a5feba65b426ea9a2820e0f3ea852acb256b7dead1b5dabc983eb27a1",
+        "carr_library.citations.anchors": "0b006fcfaa1e0d70b5ba61f2a31a1dcf68e6597b306e0c80bd15d0362ce00535",
+        "carr_library.citations.historical": "8c07b12a41a4189519dc786aa8f007e06ba5da6fcf11b54ccc4dbc11cb753b90",
+        "carr_library.citations.text_attestation": "875c9adba171156ebd8c6c8ef6a06425c3f75febac420c3ae51998d9aa1d2192",
+        "carr_library.citations.pdf_review_attestation": "adcd3a922a218e9aa4bf7aaebc1331bef5322f807383c37dced26dafbdbe14fd",
+        "carr_library.citations.printed_label_attestation": "1b110ae47e19137045556285f2e9925696913abeb04b1e2817005fd1925bea7c",
+        "carr_library.extract.pinned_tessdata": "7d249256f8912fa8778dc008999d593b6fc37baf544b3956b621827e85e8c273",
+        "carr_library.audio": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f",
+        "carr_library.audio.paths": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308",
+        "carr_library.audio.jobs": "68867fcc835d0390ea6130269bd796689066041a4f6ebaf5e7c11d86d741c45d",
+        "carr_library.extract.ocr_languages": "8b967c15d0c69fa2ce7221e05ca7000095d6cba2febd82fdb4ae615277df28b3",
+        "carr_library.extract.ocr_runtime": "ae66e7aa566ff89410a34db4781a003b6c866a713167cae6b87f29baae5bd6b8",
+        "carr_library.extract.ocr_process": "9f7142d85bb8214a1e3c62bcbdab4e1cbc91a851b468e980d52bbd357860431e",
+        "carr_library.extract.ocr_model_catalog": "2f5d7660f7aeeb8c73f5d0a92aacfac0e81374389c0b84c99eb81c53c002ac0a",
+        "carr_library.extract.language_manager": "3abd63da47ce1d9dfce31fb782de9467566db490d0bddf25554f5389a7f38b5f",
+        "carr_library.extract.page_ocr": "922be61b5c9174d7cc17717eed269db131f4d020ea6e59982beb42a622a2d7a6",
+        "carr_library.storage.research_schema": "6aa83f731b3b85fa5da69b3edf4df410cea74ed1970d3d993e09dd9361567e90",
+        "carr_library.storage.academic_schema": "c3fcb4b45678264ab1d1863dda974cb1fc7ef95c05158f5bd6ffbbe40a2b02c0",
+        "carr_library.storage.revisions": "21fc15783f696950fd17112a0e67044142e6877d17f454ab0d4787658866f130",
+        "carr_library.ingest.publication_settlement": "46ee504fd24302997cfe73601f9bb74c3f74a19c522032e48ef805d8571b1618",
+        "carr_library.ingest.pipeline": "92baefff808a6f155bf6ba7cdd2affa11539b60bdf7cf7151f1a4d0a5710c0e9",
+        "carr_library.extract.document_formats": "ef8b90ba1a56f124cd859c1994b6db5415dc01e06d7d4281d944b396c1375b9c",
+        "carr_library.ingest.retained_assets": "a9e4ee824114981326021579d8874ea739b2f616b3e2caec1fa35aa202ea9bc7",
+        "carr_library.ingest.writer_guard": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692",
+        "carr_library.reader.context": "a0f5c24d1f67348c93eb95851d839cdc79a41450b8195ae67b1819f5c0c031e9",
+        "carr_library.research.topic_tree": "ee626674de0e54ef3482b2e15607562336cac1b403477ec9ee9fa0e7e45f03d4",
+        "carr_library.research.evidence_export": "aab0b904214507a770459b233294177a95f9cdb5dfbb473a9b953945c6184ab9",
+        "carr_library.research.anchored_export": "f0ce576d445353d5e8bed658ff956da8d3d11435f3e7ee4852e40fe38e7832cf",
+        "carr_library.research.span_snapshot": "4ed32634c1e2a2ba52a0afcfbd81baa9dfc75fc0207ff0c184a78d2bdec20f73",
+        "carr_library.research.saved_evidence": "8313862ee8d7d17c906feaf131ba990e8332129af94ee1d476ca9a28c32b9407",
+        "carr_library.research.topic_search": "989bce141cd2d19bfc95d41f5ff74ba6db0cb18cc9f0b60da10f7ad779feb085",
+        "carr_library.research.saved_topic_query": "7dab20027b312c8d9413c76b92816f83737cb616e780f56dab09fa12c032dd9e",
+        "carr_library.search.ranking": "de72e575d02a974bebe8dea1b5598168306f0f4c9b33e96b044383758e13d5d2",
+        "carr_library.search.thematic": "114dea3b7d45d88d95ad12f17628a1f13af4df43132e9768a64fe7e66c8324c7",
+        "carr_library.search.literal": "1d02402483b66ea619998ccb1fccf5a69967a2e123e97f21811d6e1e811c2fbf",
+        "carr_library.application": "767f3cf1e1671346287f1c2ab87240f4fde4f1b591a21b3bd5550ef66713a26b",
+        "carr_library.backup_files": "9ce3c55a88055a28a723ab9b99c52993463fa6c92972e3357aec0f325a64c8e0",
+        "carr_library.research.academic_library": "c7e1802626bf5c16ed2aa82609c827440a1e717e53e23c65053e1d1d3f0b727e",
+        "carr_library.ui": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "carr_library.research.export_file": "090a8dbf754abfd8d1e572fbc19990449dcfedfc9e972cf0e9ee9def9d0929d3",
+        "carr_library.ui.progress_labels": "3c9ae2864cf8a7c5e2fbdc75982eacf9ecf1ad9109008591709cc524836a8af1",
+        "carr_library.ui.studio_dialog_language": "08fc1f377df7ec65425db569c6e4928f5bbf8ff1acdf7d969a9e20d668525f3b",
+        "carr_library.ui.export_destination": "c7070aec9ef76a84c9b6b556f41e9ce07a83c5b2ee8a58c0e43162cdb0429952",
+        "carr_library.ingest.streamed_text": "3addaf5a07747285e0f3be60785c7b2ae01462b76f0ef0cbf94e2d11cdaf8f84",
+        "carr_library.reader.source_file": "38854d62307c58be91c97a346f31a0247194444ba99d1025bcd1fb6ad654188c",
+        "carr_library.ui.source_launch": "8c2e87eee3a0e0437ac8518f98f1219affd4cbfea8412a6fc954bd59939dc92d",
+        "carr_library.citations.csl": "daa1e3f88db3a61b1617fe20f81268f7e3c01a20850255d9e34c8531ba190199",
+        "carr_library.ui._vendor.wx_grid": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "carr_library.ui._vendor.wx_grid.model": "4641a35dcaf106cf5b4b14ca5be0fe6091a57e79c98c1d2f138c052f42911ace",
+        "carr_library.ui.search_labels": "72fb8d647e42d907d69117c6f74097b8dc9c43892064ff62398ced61c813fb8c",
+        "carr_library.ui.search_model": "4ea39bcc46e384b259affde54fc31439856c033d8c7681e9c76ccd11d1486c73",
+        "carr_library.ui._vendor.wx_grid.grid": "a882fbd283b30b20b139fe2e6ce7ef42f67dbabad57f9fa2f53109f4b04756ff",
+        "carr_library.ui.search_panel": "10b0c754a1feea34cd7bcfbe5511c40e01fb26baf4bd26545ad0fec937c6472a",
+        "carr_library.ui.page_context_dialog": "2c344e9eb9c7dd86b916ff851a5d57d5870c3985f0c070115cdb1882239fafd6",
+        "carr_library.ui.paged_search_panel": "57920f7e170dd43621245b856df8e60ce0519626a471da4a39db610a3aaf4db9",
+        "carr_library.ui.catalog_panel": "9782ca4502fcd9ee649ff8e9a14a550f0ed4b99829c3aec447fe475ea087e70e",
+        "carr_library.ui.topic_panel": "5efdabbebcc64a56966173297fc2b0ddc6228a9cf03efc4f400c1bb64f2208b1",
+        "carr_library.ui.evidence_panel": "fd4896a3cfec1555129a85a76e4f64a854bc3c4ed33c1a467b42fd899b1c1b28",
+        "carr_library.ui.scope_bindings": "f49c59508a7f08df4b4e8d9b898992fd1200386223cddf18a1f9c95fc96e06f8",
+        "carr_library.ui.workspace_shell": "f07253c61af0b45d6ea47ae288ec4e03a3d6f62f6c15b745b7d2bd2a7c08681a",
+        "carr_library.ui.catalog_metadata_dialog": "5c685114241e00b16021a266f7239541d30a9abaf7b69c11c100401f67eba11f",
+        "carr_library.ui.catalog_tools_dialog": "1c8f6571248c879f58faa08d50d62c7843a04f34060235dd9f6769523c5d48ce",
+        "carr_library.ui.desktop_evidence_panel": "1763f84f311da3c38ba3f9539416d9eb30b8af075a0384cc62b5c305ae8435ca",
+        "carr_library.ui.research_actions": "101b38712190e45373ff35f2362fb1cebb8f5bc7abf993dfe179305fb700c1be",
+        "carr_library.ui.source_review": "427548a35f34d1d32ceefad6da8b7576d631c908a0e149014646265720009e5a",
+        "carr_library.research._vendor_rispy.config": "ea3484cac636d44c03f7f9e5177bc90565b237c156166adecbaeca3eb6a79f73",
+        "carr_library.catalog._rispy_parser": "3d4f950a14c6830ff9eda9dbafc7cad91bb1814703b07dc4d0251e623bdd551d",
+        "carr_library.catalog.ris_preview": "9ecfa50652d157722063b2668229a521471990d47e772a1c2e3efe7b829320cf",
+        "carr_library.catalog.reference_exchange": "8e39d888998cebf4811f3e1215e07514d7f7ca696cdce0dd33cc6b4af1129cdf",
+        "carr_library.ui.academic_actions": "a777ff6172304344f064a9927ca2b37197d0341f61265620fe29456b9dabfdf1",
+        "carr_library.ui.notebook_search": "e33db7cdad41674251e6f2d68d35d7b7df4cd56b805de297523afe247610782d",
+        "carr_library.research.topic_literature_matrix": "5ca49d0bf68dbaba32e3a9569fe27aa5da07fd708715659dbf2cbc04e8f2f7cd",
+        "carr_library.research.outline_export": "44c9791cce5b0dbcf3b17f17899eea56a1eb3d28697df57aecd613b2c275e11c",
+        "carr_library.ui.literature_matrix": "70bfc59f6b082c3acd864882e353841ccde7a768797e40e40abfdf9f8e8f43a5",
+        "carr_library.ui.academic_tools": "35577518430e8062d1244b7c4887144c9f509afa708be4a677a8c816de516d40",
+        "carr_library.reader.reading_state": "1b891e02bf988f5ee7328b72d7e116fb9d84a3b86fba473e6cea67207d6058de",
+        "carr_library.reader.reading_desk": "43f96cce389a371cb2d7af694ad4c46525e2847335e0a79208391bb7e85ae15b",
+        "carr_library.ui.reader_labels": "b9cb65e5db29979d9351e84123a012705fcf721844a4d3de9aed31e48fb909fa",
+        "carr_library.ui.reading_desk": "5b9fb1d301a7f93087fb99139b41e9743bfa04fd052c3e1cb351a52ba2960690",
+        "carr_library.catalog.insights": "a18f7ad932ff6b6e27368129d76341ddcbdf69d198b43c82ab02855eba96ea39",
+        "carr_library.ui.catalog_insights_actions": "6260ac03ba6a62b574797b2fdb3c51ecff8f274f9cac7bb9bc1c75b14d42a158",
+        "carr_library.extract.epub_ordered": "61d1e23bf795b93e1c0e81db69c0a706f9d7543f0b0edcda1e4872385019208b",
+        "carr_library.reader.ebook": "762ddc70867cddb5678789d03d21022b4a8771a768ce40add215acaabed15591",
+        "carr_library.reader.ebook_contents": "775090289588bbad23a4a1ec6700da5874e1596529e0b5826fc99caae047234d",
+        "carr_library.ui.ebook_locale": "a83337c151896da6bafc6118d14ef9db85ee866295675437c14942b6b14488ec",
+        "carr_library.ui.ebook_model": "f0388e505baa9e7109720f2fac96f4a5e832d8486c65d3c0946e9cec4b0bb461",
+        "carr_library.ui.ebook_dialog": "aea57d98abbd24cd191a4f2d0199800a81b808fe6e908e5d767ca472c9d11686",
+        "carr_library.ui.ebook_reader": "fa5e1bfb9aff2ca3625805ba6d8c9d4e2c3a9f9331ba1b6a7e589a0b12803f44",
+        "carr_library.ui.ebook_actions": "35d8ecec3bee5bbd336329593e00a4961695c4556b33ff0ffa63003be15f4af7",
+        "carr_library.audio.loudness_measurement": "16543fe732e79e14131da48235fb4cbe0e4fc703713214e42ba685dd1f3422c6",
+        "carr_library.audio.models": "67a77681a9918dc3effc925e5e7e48a6fcbd8dec77cfd45087056dccb275c9d3",
+        "carr_library.audio.mp3_gapless": "5e9b6854826e8fad2218aed21b748cd335f1119af1abbe0d37aacf1fa826dfe3",
+        "carr_library.audio.pcm_peak": "793aa334d5a7c53a8755312564388123afb269eb2c8f4894960d1debca079b63",
+        "carr_library.audio.capture_types": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb",
+        "carr_library.audio.capture_process": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d",
+        "carr_library.audio.ffmpeg": "fecd5e1f385927a6190da27b6bbc58c84e8ed919854243c36a09c0e1b89a57bd",
+        "carr_library.audio.model_manifest": "df9fbdaf07da5b7265555b894404318e4938e7a928a5b4f1f985b3932dd1d9d4",
+        "carr_library.audio.playback": "5bbe15c39c0aadf1d43db38f4bc45a06f0cc9352e7632ae3002ba540f6cd1b23",
+        "carr_library.audio.player": "8df5ba3b84dc2fe5dbd7219ece8922cb3c36a47740c95a87281551b6f556cea7",
+        "carr_library.operations.models": "35fe34c16dbcfb3b5764c0f537c6152d3bb145ad0304b53917e8e8a75a2198e6",
+        "carr_library.operations._state": "1646abc27c420bcff9d6e1c2d94a6baabd1317aebd602dd5c0835e93b51d2157",
+        "carr_library.operations._locks": "019b85d516446f1ffab0e3f743d8dfb78ccaec825ff18262d908e9d6ee8a9e7a",
+        "carr_library.operations.broker": "d794c68b115d185e04ca40490c24c63cfdd7bda8cabf8aad5539835ccec615ab",
+        "carr_library.operations.facade": "72c0af4ce17ad0f723a400ce2943ba1ee81157953eb11d19849ca04d13feebcd",
+        "carr_library.operations": "ebdea3c82f21127155b3be7f6823ff75292644e9abd93857cff7660543c80bf7",
+        "carr_library.audio.runtime": "f9febdfd4d2850ca62507b5b58ee1a6c66e5064b01da3b99d067478793eb565b",
+        "carr_library.audio.playback_processing": "fe785d1e35795c18665fe0c33f1f36ff2842708aa498b97748913f673d382f07",
+        "carr_library.audio.publishing": "e7ef118c213477f3df11332445c9269b35ce6e560fab86a61e7ba6ab275f5fc3",
+        "carr_library.audio.daisy": "cd4caf7679d878ad1acbae6791b5293bbe3a5205ae8606f76a38fa2a452b8bf0",
+        "carr_library.reader.media_overlay": "53b5bb70f8df3830b49f9f3f0ffaa3384602f94834863f544736eb69337ad091",
+        "carr_library.reader.publication_state": "b98254d80a20da3318e17be461bf3a72e45cfe7d324e6e25467772e8d18a0815",
+        "carr_library.ui.publication_labels": "4f2176cb7d33aa6a49f3b53fa0b3b64876aff19b5ff7aa78edf9ca461ce26eb1",
+        "carr_library.ui.media_overlay_dialog": "a6eaad1ded465679ce5c426e2c5b4b6e96fd6d686124b4c5ace76b34a43a43f6",
+        "carr_library.search.federated": "59948cc8c14588613b9bb8adf2a53bdc90477f7587fd73340e40bfc10fcda38b",
+        "carr_library.ui.federated_search": "523e9be011b82a674410a8730c6bc03b6b20be7cc5a69e5d71d6daef008c18dc",
+        "carr_library.research.query_manager": "f92ef0c3a354499cac438a6012eaca74eb5d2d17bc0c6e41a5418e3d08ab03ca",
+        "carr_library.ui.saved_search_labels": "01aa9237ddcf3e7192267c80aa62660244cf376ddfc67730041f0a0a47edcd7c",
+        "carr_library.ui.query_manager": "b7c51f839f8f97217d265d28f0dd27a8a506fb69d9352282caa5eaff4ebecb02",
+        "carr_library.reader.narration_text": "38526185b8fce51f3be2845c0cf525eadec1ce91f1e39b82b33fa612bd59c8d4",
+        "carr_library.ui.studio_labels": "c5f608e07f405430adea6fc2774fcc458efd870e6dc43536309f7cb79a8bad01",
+        "carr_library.audio.managed": "a762af041e98ff027eb9c74bde7dd1a0f064dc5fda0daec017cade9de2de0d48",
+        "carr_library.audio.studio_document": "9856e73d4a7d3af6a5bb0931891f8349ff4167c27ee14bce887f17e2e2225414",
+        "carr_library.ui.audio_studio": "fe0506c525a06348a4926c9a1eef4e180939ce5c7b32dd58d43c5de5ebe5c91b",
+        "carr_library.reader.legacy_reading": "026fb717301f432339ee0bcbdcce667a1326cd3b0c9e5c1560143b4d9d4fad11",
+        "carr_library.reader._capture_original": "28ed744d71ff8fe4eaa9a2e12a6056ceda16364c78603c5ff232244192dc1d19",
+        "carr_library.reader.book_source": "a506dbf9cc7b7a4522d87f8e1e7ae35d9730676772386d9977eedaa4c48b3230",
+        "carr_library.audio.book_plan": "23a47812c1ca67e7343446cdcdbcb0a6dc6b1b819f5821f0e441dadb782c4cbe",
+        "carr_library.audio.book_batch": "bdb295f403f3b9be940edca06f0e848a542b82a014730d15af1b2e29b4b3aefa",
+        "carr_library.audio.book_store": "9cbeabaeabe4cf67b578165cad273e200d6a34d97f10d235e839b741a1383b29",
+        "carr_library.audio.dordiai_discovery": "80e0570a277eb7002c1b72bec019fc998034ef73241d8264f41a5dc7431f0759",
+        "carr_library.audio.dordiai_worker": "d9e0185a935e38cc2e41803e10642e1714ded4a89070241123b0c1127f5aaa13",
+        "carr_library.audio.engines": "327b79b99158e83f969086c0c05c327d8419fa779fb67d61c9638482f00b33a9",
+        "carr_library.audio.export_measurement": "ead1808fb94107a469c875db21f7037106ae4a1a05daca3290a2c9e5fe8c53e1",
+        "carr_library.audio.peak_guard": "115500f0aa477e4c7c7cbe52a5d17c7921a46a4a2130cad8f2a246fab592d0f4",
+        "carr_library.audio.media_types": "0cf95d4c1aff1e4886179d73aba365100eb09667f0ef3e67f8eb8227d6af36e9",
+        "carr_library.audio.media_worker": "af2f704f613575fd3f7dd588c1493c623d0b38afaa6c96c855d4be8ee0aa619a",
+        "carr_library.audio.media_conversion": "669cc49b240eeff9b8943a9d85645635334f99a22d9a88420ca8d5fee4a5b8df",
+        "carr_library.audio.production_markers": "54d6d9833c6fa53e95a8c4ffae371178a56d43516c1dfa93f251677991dc1c8c",
+        "carr_library.audio.production": "135e9e18ad8b10b4961c3f07ae7f09b1a6c3094b6a6574ca4d30eb2fc3fbf894",
+        "carr_library.audio.book_export": "c115e75e0c56bce165fe0f68e3811cec6187b5c2a59485a3f84cd85ec1823189",
+        "carr_library.audio.book_audio": "f2a39b69f3ba9aa3f7ec18ae27ac9a7f239ba08c21f7b5e32fc10ea0baf7742f",
+        "carr_library.ui.book_batch_dialog": "ac0f7ea005ce47d00e9adb45f606032365c39da7e4f0f53f7f024c6ff96176d1",
+        "carr_library.audio.recording": "648b3a9d384de56b2f8aa561c2acab51b8a3795d02fd411882b0ddfda4d21cf3",
+        "carr_library.progress": "0205d2ef06f0b26def5dd20410f5869d908af2cfcb4b0935b9941a977bca43b4",
+        "carr_library.progress_audio": "28f485dcfeb663327c0183a30a2b7bd3a7f21ab9b6ededfd3621182924ec515f",
+        "carr_library.ui.operation_progress": "066aa01e652708ef8c1dcbf5ddc9e583ef755c2983045ea9da824bdbf26624a5",
+        "carr_library.ui.recording_labels": "168dbb436704575250c7f9046f8522b97e5833d7c80ee12355d12daac457bcf2",
+        "carr_library.ui.recording_dialog": "2783aa24e4d6cb83193258dc3508c2bd6c1f326466dd47b39041842b96fadd4f",
+        "carr_library.provider_audio": "407a18a32b371170b88069a50323ae1e58cdf20fdd78ea60e00e6aaf9755210f",
+        "carr_library.security": "389f550afdf98ef55194cefa91b815f82b6fc21475bb4a0a1080ffbed1d8d32f",
+        "carr_library.security._files": "254d4aadd7aa20ad178b7efee91b17b129007398c2125acb5ebe7b6c8d6ca154",
+        "carr_library.provider_ocr": "3abd8f03a7ab39f64641318daeb53a2ef8672bfb37100260ca4c376224c3d9ae",
+        "carr_library.providers": "a8252c15dee2e99239fb3565cf9bc061cd29db99f962dd669538d4d1f59df487",
+        "carr_library.provider_preferences": "950bbdb6ce2c79b042485d5118b41c2ce8177b4ddf68c96917e6c7bfe4bb7ef8",
+        "carr_library.provider_capabilities": "e3d302b12d1adb6f267eb7193bfc4a41e1f2fc64b463ffb0b69175fe8938a9dc",
+        "carr_library.ui.provider_ocr_labels": "7fd1d5c8413b094aa32c688db4d48fc48f6bfbdd7ab540ff53262fd488563480",
+        "carr_library.ui.api_connection_labels": "73be50c6bbe31a1c8a7c54552deb1ff6795780f0eb167aaffac24814b2e19a70",
+        "carr_library.ui.api_connections": "c48430542be10cfe0df220c38c81bb445483d969f9d09960cd2ad6de78d1b077",
+        "carr_library.ui.acquisition_labels": "36f23156b9d3d161f0023d85a24e7d693aaaaba1c0f0f425e031a76151fbc500",
+        "carr_library.ui.acquisition_dialog": "2447b8bf95c1e96d140ed50304f45ac82e0c40bb8bc5fc2fea64f7975c5a653d",
+        "carr_library.ui.assistant_dialog": "9ef1fc93f7d55b299211ee11217da38053726e1c0a075ed47eab40706d11e878",
+        "carr_library.ui.portable_sync": "4cd87a7cc100055cec165986399e7a84a687f5cb84230cff459eac622f0a8cf1",
+        "carr_library.ingest.restore": "d5c32b90c6abb1b516bb61a737c46563f109e8c05b271c97b12847ddcbbedb6d",
+        "carr_library.ingest.bundle": "2a277135bf517dcd63b954e883ddb28a443232da2dc10db902aaf5bf6e2b2008",
+        "carr_library.ingest.catalog_asset_copy": "6bf2c048b25176dda254f6ff53fb84d5854b4a11ebbd0cc404273dc6b18208c0",
+        "carr_library.backup_merge_history": "7ed23f34d3a57ff394913b0aee167665e5dc1a9b0e9c41cc175f94dbacc0c0ee",
+        "carr_library.backup_capacity": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5",
+        "carr_library.audio.cleanup": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e",
+        "carr_library.audio.voice_profiles": "c2e54f0a39af967daea0711b219e3912df2913f6077e823fbaf040db0089c468",
+        "carr_library.audio.voice_profile_backup": "b3333e729f241d6fb837ad1cb2ec8f3b6772f2410ffaa6b7c99cb50114c49725",
+        "carr_library.backup_legacy_state": "48653ac2d6ae93bc887bd8ef00e8e6da9de284d5ebb8f4e0f82c8b9c4dbf45e8",
+        "carr_library.audio.legacy_playlist_state": "954adc6fe50385a36ae58df0de9b7b1fa22164e1786f29a28445d60f1c015f38",
+        "carr_library.backup_historical": "860658622ea83a6d5aa7f77d856ac50a3ebb81c718ca20f28216caa261da63fa",
+        "carr_library.legacy_transcription_values": "55503ace0d026b6b1017017d56b6668c94fb21ca33db9f0147849f224518da81",
+        "carr_library.legacy_transcription_schema": "2e51774766e81d9396bd6d55a6dec48365a665753551f3150bb0575e7df895b4",
+        "carr_library.legacy_transcription": "72d8794c577e02a5ff9680ea7776f2ccca778514911ca0ee45b1846130e6ac54",
+        "carr_library.operations.policy_backup": "7a5b9098bfbd1c8f23c69f9df45353ccb839dcea711c388dcd6e91cd7cc72e4c",
+        "carr_library.audio.recording_backup": "5e58a2ddd77c189f71e790bc00bc5e540bdc3a67012b4fc3eb432c5a98cc28b4",
+        "carr_library.audio.media_backup": "a17ea3b8ebb88cef27c6bf59dae64bec80a5b37444a236453dfe442d87525b62",
+        "carr_library.provider_history": "36b3187a68784a78b055004e62f512afff18bce125948379f990ae66ceb54d83",
+        "carr_library.provider_jobs": "065a5ada0631f9def32d25dad10c877b89dfb5f4622e22677d63b69a79478fca",
+        "carr_library.provider_job_backup": "1cbaf53a06fd2c3b13cc7057e41072eeb223daf752ce90976996039273012654",
+        "carr_library.storage.schema_identity": "1b695fe4e8601897d40d50b451854f0963913976b20d90726a7c7a6e161abbf0",
+        "carr_library.reader.appearance": "b157f77a420bb0640f319751378108673f77024ca00d9382d32db69f21e2b4c2",
+        "carr_library.operations.admission": "523a283dd3f5d6aa7ebd4b83b07b1cc423c21de4270a9aea588a5d7ff71b9a91",
+        "carr_library.reader.language_routing": "2f9a6771633a3bc7c24129f5318ad75d60a2a4024b3c243edad3135e4f6bbd03",
+        "carr_library.reader.live_speech": "26a32c78f178590efb0efb08729c1cc0af52e6438210d039514abc0741a95c72",
+        "carr_library.reader.narration": "915b2b7ca7254f4bf6512815b1b9a1bac9db3078eb318488f321dc2d6d685214",
+        "carr_library.keybindings": "85a4c837ccc9880b15c1e39ae1534ce5fec432a52b0bac710e603b0068399ef6",
+        "carr_library.ui.command_registry": "002ef11548d7fce9544be7fc7cfe423cfa9a9f764fe89920dd32a866b33ec414",
+        "carr_library.keyboard_preferences": "6a590dcb55318d289978468e793b6e3f4fac0311378d9801b917930f23410730",
+        "carr_library.legacy_ui_preferences": "4a75701436ac5396e4fcbf0fe12aba8dc07f546214b414e8da9eb46737194919",
+        "carr_library.provider_preference_transfer": "e99e18820878fcaadbbba58bbc682ddc8452b25e91dc9a7d4556d89e8e7cfd21",
+        "carr_library.evidence_drafts": "a2ab87f9b1fca0768b6e46dbb34cbe85fd84d584638d79d70b197dd14afb2cab",
+        "carr_library.assistant.models": "12d0bff498628255c61eb7d750fb67b22bca9706ff8f530558ed7d7f44d910f0",
+        "carr_library.assistant.planner": "cd6c55a000a5cf4cdd62427abf0e9feb8d4ea8138525afeec891e7014fa49c73",
+        "carr_library.assistant.backup_receipt": "d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336",
+        "carr_library.assistant.local_tools": "80c3c2b9c22a1556e6c658e4a184bb8187602991708048db212457a8424c48a1",
+        "carr_library.assistant.schedule_model": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e",
+        "carr_library.assistant.validation": "5f22f52bfb2fa19576acf8e8d846ad1ed70bcf0d55ac6308839975224b894fda",
+        "carr_library.assistant.state": "b65c97e25c3113457f9117e1bea5e74ff325feee00e7817fd40a4542cd68d704",
+        "carr_library.assistant.service": "0bcd11827abc774dad9b5675f11a4fa357416b6c96b2201b6241610b5395412b",
+        "carr_library.assistant": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f",
+        "carr_library.assistant.templates": "f71d71eab43c9e570029d5dc8997063b2a567ab8c3e889deeebdd36a47037ecf",
+        "carr_library.assistant.snapshots": "04264de851e9a650ece840df24ad7b1085a1130942a9f3088201d3e2a9570051",
+        "carr_library.library_backup": "daa6da07f6faaf8b616619e109cfedb05d639b94f4db2d7710919b323db09114",
+        "carr_library.ingest.batch_scan": "f017c66d1668faf96cabca43da649e3aa779fea40cd8e8bed8f950cde318e961",
+        "carr_library.ingest.worker": "497cdaef3f00ec11c488e97a9c2c92a864abf28fb1d5f1fd651612ec02a397fa",
+        "carr_library.ingest.batches": "3e933d41f7c08fc8bf9fbc1d1a4600dbfaf5d5cb884d6e0aa20ffd58264f731f",
+        "carr_library.ingest.source_profiles": "f2415185135869592d689e80c2399d50e25d2709436c2a491b88559c139aaa4b",
+        "carr_library.pending_backup": "5bf28e43a4c88da7e6ee991b10e5f2251d5d93a3a3fd228bf1530c79fdab428c",
+        "carr_library.file_publication": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3",
+        "carr_library.sync": "c07c744635107ad836290ea07ac9817383cf8c1f70e4548aff678299679ec7c9",
+        "carr_library.sync.vault": "0e391714ad1d8e88c93b8a3081e5186c36c3da8da03ffc4210c2189e5e772861",
+        "carr_library.incremental_backup": "93ff2265df0a8dad7dfd240b1dc284d9f07e24f8a737d33ea0402029a832e463",
+        "carr_library.ui.backup_dialog_labels": "68270d9b349e66817cac2add88f901cfbc203862fcfb9b757af18a34060cc33f",
+        "carr_library.ui.incremental_backup_dialog": "823f38c3a48d6269e6a7950ef335f7230e6103d9d3b1fced752318d2522e0592",
+        "carr_library.backup_merge_catalog": "279a5845da79e16a90f017561d758a476f619cc03e5c83dd65fae5d8c68860e7",
+        "carr_library.backup_merge_pending": "db5dcaca5570b383f82ee4e7e078030b22c5997a327bc2efc65b7ca01c125985",
+        "carr_library.backup_merge": "bbf0e4810db79e5c1424feffe9526d1b2c73964f9024d4a859fbc318f68362dd",
+        "carr_library.ui.backup_merge_labels": "dcfb63dae79718e6e021103a75f2c9408715f4d4e43afc0441300070c1976679",
+        "carr_library.ui.backup_merge_dialog": "c8185d4b0dc8fdd698d92b9ef730de362b1cdffe4fee419eb0a996ae55be397a",
+        "carr_library.language_qualification.catalog": "9bf7c63ddf8c58ffc6f6a0147f98d9b62876f29e7188e4151922550a3d64ae92",
+        "carr_library.language_qualification": "179c764d00373e7d0d856c22f80c2a7bc91a557cb666e79ca38b3e4faf4b0955",
+        "carr_library.ui.language_matrix_labels": "6b57cef9e6bc2d6fde340a22d9368890e46defbd4760b812c6ebaf41d966f9e1",
+        "carr_library.ui.language_matrix": "91196f8fb50209074ab99fbaa5086068b3a601df8cbcb2fdb166b79b08fcb861",
+        "carr_library.assistant.translation_state": "385b6d8e4308cf2750cc34635ade06d1ecb157547842b2487f01afc449032992",
+        "carr_library.assistant.translation_structure": "bb0439bbfc5e8c502ecef195cff92963f562555d4d41cc57881ed75a8d6b9608",
+        "carr_library.assistant.translation": "c96f56de4f60ecd3947d846ed151eb75495f4c996d4a598032176b6452676dc1",
+        "carr_library.ui.translation_terminology": "5d1f2303738bb69c1e686279e269b6939fb05e7b7a9bb09367badacb242a9e72",
+        "carr_library.ui.translation_labels": "8f817329173d14b6ba420055ea0e0dea1a1b28b09d06c807b55c17d0a11a5838",
+        "carr_library.ui.translation_dialog": "f69e93314a357e06ee810eb31566a67907c2479514642a87e1b654f930c77dff",
+        "carr_library.conversion.models": "aeab66f4e535308ffb7b69b560c4c3af2bd2cbb491438da70c5afaa8af43bf27",
+        "carr_library.conversion.office_profile": "495a8fbe4530e43eec7a9c0cf94230b648c5811d4717cc28ea34256de59b1327",
+        "carr_library.conversion.office": "002f1df757b793a41c56e5f056107045fd803b1ae608ec1e5b31f35117336bde",
+        "carr_library.conversion.calibre": "31208ff3c3320bb6e1ce662f962ed7d35ab58667f8789de878ddf38c27ed4696",
+        "carr_library.conversion.capabilities": "f72969b72764c2fe9696172687b0a60974147f3938ee51f9570d872bf8ddda80",
+        "carr_library.conversion.service": "93a8bd3c3839add413c6dfa881f969a6e38be1a5bbe731790b692b792f1e45e0",
+        "carr_library.conversion": "f03ec241d7df3697d80f4b288fdaca70125b841410d8532665c2859f3448865f",
+        "carr_library.ui.document_conversion": "cc2ae4b329bf26d33b088352b9e0a133b7120800421de8978c53d2d09d72ba1a",
+        "carr_library.transcription_receipt": "8a164070f6e498ba7cef07450a63f115efc48a50dc443161b486619052398d5e",
+        "carr_library.transcription_state": "eca24fe253008ee48dc08d5a4ece35b866a4ae2a87104d29c8ff5b5b247a08fa",
+        "carr_library.transcription_service": "3c535f71a8f535207447b55b3eaf56801af7264827e87bb4c41dc5f2f4945566",
+        "carr_library.ui.transcription_labels": "fd0202c3adf270f03665c9a42bc180770390a2889a64eb05a8e980af7e8a67ba",
+        "carr_library.ui.transcription_dialog": "c84e133f9908c47e4176b4eddcf26feecb2f74724cd816cdeaca48bebfd25fa8",
+        "carr_library.ui.media_conversion": "cf62a6373ce7d77afa8e40794282461563b9cb05bea571de84e228655a33b644",
+        "carr_library.runtime_settings": "95abc98c48d318d1721ccf892a108ad7a6ca0c1ebb3e8ceaf7b287ff73366716",
+        "carr_library.ui.engine_settings_labels": "4a69a26a6c2b12be09cd5df2f40f6552080347222a0ef7bcf8829a7e634d3607",
+        "carr_library.ui.engine_settings": "5820796513531386d9d0eda51141cd92a735fb13f7c058053b723c659e0eae60",
+        "carr_library.ui.operations_labels": "601b7c453a99b52222a50bcd3c6603788f0596d6f9f253f5c343ce816af8ddee",
+        "carr_library.ui.operations_dialog": "c28e9d19209e06c2e2fa1c73d1a8d1d124e5d83b794b092ff83921339a6b6b74",
+        "carr_library.ui.narration_editor_labels": "7daf4350c120289d1448c303f836627ff9c31a4d48e65ad550ff02b9a21404bf",
+        "carr_library.ui.narration_editor": "dc85a048084de9122f4e7c377539d4112e4190a311a6ee16f1bc59084538ea0c",
+        "carr_library.ui.reading_history_labels": "9d862d7dc9cb98c8bd2bc173a6579f9c55547ffd0ecab2756c97437b7bf91ee1",
+        "carr_library.ui.reading_import": "49fb2d736e3003fbe6a011eee41255702750dd602d25bd2dcebd3ee5fd552df3",
+        "carr_library.delivery_contract": "81e68750c679eb247e85c33adde291806202b2e7e5d1e1cf96dc4573ce9dfba9",
+        "carr_library.security.credentials": "c3bda6cd7f4d0647bf663ffae8d684faf24cae23a1f8ace77636d19e10dee77e",
+        "carr_library.security.anchors": "81d59f23da6710d654e027ec26230cb603c25581771dea09ed51da584fe6cb26",
+        "carr_library.security.entitlements": "45bb0c5669993bb2ffe33575092f011086f4427c5972b4e5c4495eecb8c7622e",
+        "carr_library.security.boundary": "60fe38d06826ed0822d565742e2c6ce744c85dbb6ebd3b2277d6990f72a579ec",
+        "carr_library.security.updates": "0fdde6aceac3bc7499baeb76e211e1a71c938cf395f545d6b327e9742f6b1f03",
+        "carr_library.security.controller": "0ecc23fbae2e033595ceae7af9334566d9054115eb8f9a5cc34bf2e045955d5e",
+        "carr_library.security.refresh": "382513d02e2b832f4ef0a7a268aa70b968efd07cc6733652f142d562c52f91b7",
+        "carr_library.ui.builtin_keyboard_commands": "41e130ea8f677a3f28e258accb9c259a2156d5507b3905272b65169337762d0a",
+        "carr_library.ui.menu_localization": "5202b2e1fef24e069d35677ad9f73130b5752534d4ca3c0eed360f5bad7f941c",
+        "carr_library.ui.keyboard_labels": "897c770aa40c60b7617e9535e03e1aced7e74cb0a35c69455e279d97d9fdec1e",
+        "carr_library.ui.keyboard_settings": "dd21db365c2a92f6c6d47b00d9cd4ba2730b86278b36027ca12769811970c930",
+        "carr_library.ui.pdfium_credits": "b32ef9fbc9dca6b0b64e66c27c425e4c2c8080113ebe6a67adc9737b1ff9e525",
+        "carr_library.ui.trust_status": "a5b0235ee53b9a0dd75464eb81a2b7ed03705d7dadabfb51b22e2879885f3098",
+        "carr_library.ui.desktop_app": "20c0a3ab2e16daf7c241ef4647076f2098598eadec7f8522ecf1a9071b65a678",
+        "carr_library.research.bibliography_file": "249874a8fc2daf36c08f24d7450b18cedcfaeab6fe0933a901df587333fc0546",
+        "carr_library.catalog.ris_apply": "f34c3fa98df9fdbb7df8200032c98c37bff3d12713394a3c437f50cb1a686203",
+        "carr_library.ui.bibliography_import": "7697ad7565bdb2db27102a2aea94cc3c787823b50f70a2e7ca524a621d8d5b8b",
+        "carr_library.catalog.quality": "e770dc72c855be43bfba8095231f81fdefd3c41b02eedcbae655c91573dd5fab",
+        "carr_library.ui.catalog_quality": "4c031ee7c1ece6d4a26e915a7e39d2511df026038840eab0d060002383d7cbe7",
+        "carr_library.ui.productivity": "d65aa06113aa46ed00f8d02dad6d3ece65db7e5c3dc18d8e2c480048ca066529",
+        "carr_library.ui.save_all": "23558680c72e8a66f28146202e2e3becd76394b4dc9c0a1c2bf68d159dc890e6",
+        "carr_library.native_checks": "80590fa9df271bd0135eb91299f7b6dcd789e9878a6181f396ff6dccd02454f2",
+        "carr_library.installed_setup": "71825ffca1e43bb680131db6ffa65f9e208d071aac59f80bf4c42a9a4dd78385"
+      }
+    }
+  },
+  "source_gate": {
+    "required_modules": 20,
+    "passed_modules": 20,
+    "failed_modules": 0,
+    "passed_cases": 545,
+    "failed_cases": 0,
+    "skipped_cases": 0,
+    "basis": "Summed original source-contracts.txt PASS records; no local rerun"
+  },
+  "consent": {
+    "status": "DECLINE_AND_YES_PASSED",
+    "decline_preceded_acceptance": true,
+    "decline_created_installation_directory": false,
+    "shipped_entrypoint": "Universal-Research-Library/SetupOnThisPC.cmd",
+    "one_explicit_yes_authorized_disclosed_pinned_downloads": true,
+    "unicode_work_and_install_paths_used": true,
+    "unicode_TEMP_matrix_for_this_package": "NOT_RUN"
+  },
+  "installation": {
+    "status": "PASS",
+    "bootstrap_status": "PASS",
+    "process_cleanup": "CONFIRMED",
+    "steps": [
+      {
+        "exit_code": 0,
+        "log": "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\.setup\\helper-venv.log",
+        "name": "helper-venv",
+        "status": "PASS"
+      },
+      {
+        "exit_code": 0,
+        "log": "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\.setup\\helper-pip.log",
+        "name": "helper-pip",
+        "status": "PASS"
+      },
+      {
+        "exit_code": 0,
+        "log": "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\.setup\\helper-wheel-install.log",
+        "name": "helper-wheel-install",
+        "status": "PASS"
+      },
+      {
+        "exit_code": 0,
+        "log": "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\.setup\\native-prepare.log",
+        "name": "native-prepare",
+        "status": "PASS"
+      },
+      {
+        "exit_code": 0,
+        "log": "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\.setup\\native-attach.log",
+        "name": "native-attach",
+        "status": "PASS"
+      },
+      {
+        "exit_code": 0,
+        "log": "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\.setup\\offline-install.log",
+        "name": "offline-install",
+        "status": "PASS"
+      },
+      {
+        "exit_code": 0,
+        "log": "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\.setup\\local-audio.log",
+        "name": "local-audio",
+        "status": "PASS"
+      }
+    ],
+    "source_bundle_manifest_sha256": "48de676a30b1bf6e3566f0aa81fd077033d8688e4c70bc3b388b25d117843758",
+    "bootstrap_manifest_sha256": "4e29378c4936b6bf490e2d3a38f53e1ccba7a8a73610b92be4fe811a96012218",
+    "installed_manifest_sha256": "bfd3b11a9e211468acaec7e80fb1b723b06469116d477f7ce75400fa4be4d659",
+    "wheel_sha256": "b33f86053ff6a5ae14d5745b2b90c321097433d456c9db69f3e798d1de041750",
+    "inputs": [
+      {
+        "bytes": 506183,
+        "name": "zstandard-0.25.0-cp311-cp311-win_amd64.whl",
+        "sha256": "daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2",
+        "url": "https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl"
+      },
+      {
+        "bytes": 836810,
+        "name": "vc14_runtime-14.52.37029-hfcedb63_45.conda",
+        "sha256": "fc56758530ae98573f0caf9a1270a4e2c77f3c53a2662bac5a6ccd0998f5c94b",
+        "url": "https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-hfcedb63_45.conda"
+      }
+    ],
+    "deferred_dependencies": [
+      {
+        "name": "numpy-2.3.5-cp311-cp311-win_amd64.whl",
+        "url": "https://files.pythonhosted.org/packages/aa/44/9fe81ae1dcc29c531843852e2874080dc441338574ccc4306b39e2ff6e59/numpy-2.3.5-cp311-cp311-win_amd64.whl",
+        "bytes": 13078442,
+        "sha256": "a414504bef8945eae5f2d7cb7be2d4af77c5d1cb5e20b296c2c25b61dff2900c"
+      },
+      {
+        "name": "pypdfium2-5.13.0-py3-none-win_amd64.whl",
+        "url": "https://files.pythonhosted.org/packages/5d/99/a37b6b902457569468ed5908c94e56cb6c4032541f02cf89f723d42a9148/pypdfium2-5.13.0-py3-none-win_amd64.whl",
+        "bytes": 3885553,
+        "sha256": "47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb"
+      }
+    ],
+    "native_supplement_transferred": false,
+    "excluded_wheels_transferred": false,
+    "ffmpeg_transferred": false
+  },
+  "installed_checks": {
+    "count": 5,
+    "names": [
+      "desktop",
+      "launchers",
+      "native-checks",
+      "pip-check",
+      "self-test"
+    ],
+    "all_passed": true,
+    "isolated_python_flags": [
+      "-I",
+      "-B",
+      "-X",
+      "utf8"
+    ],
+    "native_checks": {
+      "status": "PASS",
+      "platform": "win32",
+      "machine": "AMD64",
+      "python": "3.11.18",
+      "checks": [
+        "wx desktop extension",
+        "PDFium renderer",
+        "lxml document parser",
+        "Pillow image extension",
+        "ONNX Runtime offline initialization",
+        "tokenizers native extension",
+        "bundled OCR engine"
+      ],
+      "ocr_engine": "tesseract 5.5.4",
+      "ocr_languages": [
+        "eng",
+        "osd",
+        "slk",
+        "ukr"
+      ],
+      "ocr_synthetic_recognition": "RESEARCH",
+      "ocr_manifest_sha256": "a81c4297303078d5ca0f1ab12adee792ef97f426128140f266f8eb12428ebe8c",
+      "semantic_inference": "NOT_RUN"
+    },
+    "self_test": {
+      "status": "PASS",
+      "checks": [
+        "original import",
+        "scoped search",
+        "exact quotation",
+        "workspace isolation",
+        "saved research",
+        "reopen persistence",
+        "academic reading list",
+        "bibliography export",
+        "backup and restore"
+      ]
+    },
+    "launchers": {
+      "status": "PASS",
+      "cases": 14,
+      "actual_launcher_entrypoints": [
+        "ResearchLibrary.cmd",
+        "CheckInstallation.cmd"
+      ],
+      "ResearchLibrary_exe_direct_process_execution": "NOT_CLAIMED"
+    },
+    "desktop": {
+      "status": "PASS",
+      "source_commit": "9296acd982f4bf9dfa920cb35ec27ea9d019c8dc",
+      "checks": [
+        "EN/UK native Ukrainian voice setup command",
+        "actual shipped setup inventory verified before dispatch",
+        "localized setup command search",
+        "EN/UK native local model setup and start commands",
+        "complete shipped model helper inventory verified before dispatch",
+        "localized local model command search",
+        "EN/UK native local translator setup and start commands",
+        "complete shipped translator helper inventory verified before dispatch",
+        "localized local translator command search",
+        "EN/UK native local audio setup command",
+        "complete shipped audio setup inventory verified before dispatch",
+        "localized local audio command search",
+        "EN/UK native CPU voice setup command",
+        "complete shipped CPU voice setup inventory verified before dispatch",
+        "localized CPU voice command search",
+        "real installed main entrypoint",
+        "actual wxMSW event loop",
+        "visible Ukrainian DesktopFrame and menus",
+        "isolated SQLite data and preferences",
+        "exact installed module origins and candidate bytes",
+        "ordinary owned window shutdown",
+        "main returned zero",
+        "SQLite integrity"
+      ],
+      "nvda": "NOT_RUN",
+      "native_file_picker": "NOT_RUN",
+      "physical_devices": "NOT_RUN",
+      "manifest_sha256": "bfd3b11a9e211468acaec7e80fb1b723b06469116d477f7ce75400fa4be4d659",
+      "interpreter": "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\bundle\\.venv\\Scripts\\python.exe",
+      "window": {
+        "close_requested": true,
+        "destroy_event_id": -31994,
+        "observed_destroy_ids": [
+          -31994
+        ],
+        "id": -31994,
+        "hwnd": 393366,
+        "owner_pid": 4680,
+        "live_before_close": true,
+        "main_return_code": 0,
+        "shown": true,
+        "destroy_event_seen": true,
+        "live_after_main": false,
+        "remaining_top_level_windows": 0
+      },
+      "ukrainian_voice_setup": {
+        "status": "PASS",
+        "native_menu_languages": [
+          "en",
+          "uk"
+        ],
+        "verified_launcher": "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\bundle\\SetupUkrainianVoices.cmd",
+        "native_menu_invocations": 2,
+        "external_window": "NOT_RUN",
+        "interactive_consent": "NOT_RUN",
+        "downloads": "NOT_RUN",
+        "registration": "NOT_RUN",
+        "observation": "Only the final OS file opener was captured; product admission and native menu routing ran."
+      },
+      "local_model_commands": {
+        "status": "PASS",
+        "native_menu_languages": [
+          "en",
+          "uk"
+        ],
+        "native_menu_invocations": 4,
+        "launchers": [
+          "SetupLocalModel.cmd",
+          "StartLocalModel.cmd"
+        ],
+        "external_window": "NOT_RUN",
+        "interactive_consent": "NOT_RUN",
+        "downloads": "NOT_RUN",
+        "provider_registration": "NOT_RUN",
+        "server_start": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "observation": "Only the final OS file opener was captured; actual installed admission and native menu routing ran."
+      },
+      "local_translator_commands": {
+        "status": "PASS",
+        "native_menu_languages": [
+          "en",
+          "uk"
+        ],
+        "native_menu_invocations": 4,
+        "launchers": [
+          "SetupLocalTranslator.cmd",
+          "StartLocalTranslator.cmd"
+        ],
+        "external_window": "NOT_RUN",
+        "interactive_consent": "NOT_RUN",
+        "downloads": "NOT_RUN",
+        "provider_registration": "NOT_RUN",
+        "server_start": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "observation": "Only the final OS file opener was captured; actual installed admission and native menu routing ran."
+      },
+      "local_audio_setup": {
+        "status": "PASS",
+        "native_menu_languages": [
+          "en",
+          "uk"
+        ],
+        "verified_launcher": "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\bundle\\SetupLocalAudio.cmd",
+        "native_menu_invocations": 2,
+        "external_window": "NOT_RUN",
+        "interactive_consent": "NOT_RUN",
+        "downloads": "NOT_RUN",
+        "runtime_selection": "NOT_RUN",
+        "native_audio": "NOT_RUN",
+        "observation": "Only the final OS file opener was captured; actual installed admission and native menu routing ran."
+      },
+      "cpu_voice_setup": {
+        "status": "PASS",
+        "native_menu_languages": [
+          "en",
+          "uk"
+        ],
+        "verified_launcher": "D:\\a\\_temp\\Current Owner Setup Україна\\Installed Україна\\installed\\bundle\\SetupCpuVoice.cmd",
+        "native_menu_invocations": 2,
+        "external_window": "NOT_RUN",
+        "interactive_consent": "NOT_RUN",
+        "package_preparation": "NOT_RUN",
+        "voice_registration": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "observation": "Only the final OS file opener was captured; installed admission and native menu routing ran."
+      },
+      "installed_modules": 296
+    }
+  },
+  "integrity_after_execution": {
+    "original_installed_bundle_verifier_ran": true,
+    "transferred_extracted_bundle_admitted_before_and_after": true,
+    "source_archive_sha256_before_after_match": true,
+    "source_transfer_unchanged": true
+  },
+  "audio": {
+    "status": "PASS",
+    "scope": "Pinned FFmpeg download, extraction and integrity verification",
+    "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+    "archive_bytes": 264268459,
+    "audio_source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+    "ffmpeg_executed": "NOT_RUN",
+    "physical_audio_output": "NOT_RUN",
+    "runtime_auto_selected_in_audio_ui": "NOT_CLAIMED",
+    "selection_instruction": "Open Audio Studio, Production, Choose FFmpeg executable; select the installed audio runtime ffmpeg.exe. Detect speakers uses the same executable.",
+    "installed_relative_path": "installed/audio/runtime/ffmpeg.exe",
+    "basis": "Original install-local-audio.log explicitly states no audio program was executed."
+  },
+  "user_handoff": {
+    "platform": "Windows x64",
+    "internet_required_for_installation": true,
+    "preinstalled_python_required": false,
+    "preinstalled_git_required": false,
+    "extraction_layers": 2,
+    "setup_entrypoint": "Universal-Research-Library/SetupOnThisPC.cmd",
+    "setup_input": "YES then Enter",
+    "success_text": "Встановлення завершено",
+    "application_entrypoint": "ResearchLibrary.exe at the exact installed path printed by the setup",
+    "default_application_path": "%LOCALAPPDATA%\\Resonance\\installations\\<UTC-timestamp>-<unique-id>\\installed\\bundle\\ResearchLibrary.exe",
+    "source_payload_exe_is_not_the_installed_entrypoint": true,
+    "readme": "START_HERE_UK.txt",
+    "readme_source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/9296acd982f4bf9dfa920cb35ec27ea9d019c8dc/carr-library/packaging/create_deferred_delivery.py",
+    "keyboard_steps_uk": [
+      "У Провіднику виділіть завантажений GitHub ZIP, натисніть Shift+F10 і виберіть «Видобути все…».",
+      "Повністю розпакуйте вкладений Resonance-Online-Windows-9296acd982f4.zip у нову локальну папку.",
+      "Відкрийте Universal-Research-Library, виділіть SetupOnThisPC.cmd і натисніть Enter.",
+      "Після переліку компонентів введіть YES і натисніть Enter. Потрібен інтернет.",
+      "Після повідомлення «Встановлення завершено» відкрийте ResearchLibrary.exe саме за шляхом, який покаже майстер."
+    ]
+  },
+  "limits": {
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "native_file_picker": "NOT_RUN",
+    "physical_devices": "NOT_RUN",
+    "model_quality": "NOT_RUN",
+    "generative_model_inference": "NOT_RUN",
+    "additional_neural_voice_registration": "NOT_RUN",
+    "additional_translator_setup": "NOT_RUN",
+    "asr_model_setup": "NOT_RUN",
+    "public_signing": "NOT_PROVIDED",
+    "menu_setup_routing_scope": "Installed admission and native menu routing ran; final OS file opener was captured. External setup windows and their downloads/model inference were not exercised by the desktop smoke.",
+    "latest_first_party_controller_689fe842_or_application_b289": "NOT_QUALIFIED_BY_THIS_EVIDENCE"
+  }
+}
