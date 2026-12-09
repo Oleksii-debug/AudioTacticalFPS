@@ -182,3 +182,32 @@ def test_noneligible_query_does_not_reindex_admitted_pages(monkeypatch, query):
     assert len(hits) == 1
     assert hits[0]['raw_quote'] == p.raw_page
     assert calls == [False]
+
+
+@pytest.mark.parametrize('anchors_in_returned_window', [False, True])
+def test_question_corroboration_requires_exact_returned_window(anchors_in_returned_window):
+    from dataclasses import replace
+    from carr_library.search.semantic_windows import search_windowed
+    query = 'What alloy was used for the bronze compass?'
+    first = replace(_passage('A manual describes wooden cases.'), work_id='w1', edition_id='e1')
+    raw = ('x ' * 200 + 'semantic marker bronze compass' if anchors_in_returned_window
+           else 'bronze compass ' + 'x ' * 200 + 'semantic marker')
+    second = replace(_passage(raw), work_id='w2', edition_id='e2')
+
+    def rank(_, candidates):
+        keys = [key for key, text in candidates
+                if key[1] == 'e1' or 'semantic marker' in text]
+        assert len(keys) == 2
+        return sorted(keys, key=lambda key: key[1])
+
+    hits = search_windowed('A', [first, second], query, tokenizer=TokenizerDouble(),
+                           semantic_ranker=rank)
+    expected = ['e2', 'e1'] if anchors_in_returned_window else ['e1', 'e2']
+    assert [h['edition_id'] for h in hits] == expected
+    hit = next(h for h in hits if h['edition_id'] == 'e2')
+    assert 'semantic marker' in hit['raw_quote']
+    assert ('bronze compass' in hit['raw_quote']) is anchors_in_returned_window
+    assert hit['raw_quote'] == raw[hit['start']:hit['end']]
+    assert hit['page_sha256'] == second.page_sha256
+    assert hit['parent_passage_id'] == second.passage_id
+    assert hit['reason'] == 'hybrid RRF rank; not semantic verification'

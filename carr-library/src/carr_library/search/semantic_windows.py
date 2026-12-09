@@ -210,17 +210,18 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
         if parent not in best_semantic_window:
             semantic_parents.append(parent)
             best_semantic_window[parent] = p
-    # For explicit questions with no strict lexical hit, the existing bounded
-    # question parser can corroborate an already model-admitted page. Never
-    # admit a new page solely on partial terms, change the model threshold,
-    # or replace a cross-language semantic excerpt with a partial keyword hit.
+    # Corroboration must occur in the very window returned to the reader,
+    # not elsewhere on its source page. Keep parent IDs for stable fusion
+    # and tie-breaking, but use the exact model-admitted span for matching.
+    # This never adds a page, changes the model threshold, or substitutes
+    # a lexical excerpt for the original semantic window.
     from .question_terms import question_match
     from .thematic import _quote
     if (not lexical_keys and semantic_parents
             and question_match(query, _groups, _quote) is not None):
-        admitted = set(semantic_parents)
-        corroborated = search(workspace, [p for p, key in zip(refs, parent_keys)
-                                         if key in admitted], query, limit=100,
+        admitted_spans = [replace(best_semantic_window[key], passage_id=key[3])
+                          for key in parent_keys if key in best_semantic_window]
+        corroborated = search(workspace, admitted_spans, query, limit=100,
                               timeout=remaining(), cancelled=stopped,
                               question_fallback=True)
         lexical_keys = [(workspace, h['edition_id'], h['revision_id'], h['passage_id'])
