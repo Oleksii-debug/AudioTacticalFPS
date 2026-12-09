@@ -1,0 +1,18 @@
+{
+  "schema": "res11-unicode-source-boundary-followup/1",
+  "base_commit": "a353ed4ecd174e390a17ba35e6e8bea8305f16b1",
+  "finding": "Actual source phrases crossed unspaced 。！？ and U+2029 in the first candidate; reproduced synthetically before correction.",
+  "change": "Recognize these explicit Unicode delimiters without following whitespace; keep all existing ASCII/initial/decimal/single-newline rules.",
+  "suite": "tests/search/test_res11_concept_coverage.py",
+  "passed": 43,
+  "failed": 0,
+  "skipped": 0,
+  "source_sha256": {
+    "carr-library/src/carr_library/search/semantic_coverage.py": "9be558acc63e22568f865efe16300c861742b6bf0e0f6e245f17926eed6d119b",
+    "carr-library/tests/search/test_res11_concept_coverage.py": "b4546e01dfdf48e694fe7e6201165b333b11e7a09f055b06ff14b720d9365d39"
+  },
+  "log_sha256": "8b9901ea71503f41dc1c3da55e233d97fa211ed07b7ea6d1101f140c641a1330",
+  "actual_model": "NOT_RUN",
+  "d12_b": "IN_PROGRESS",
+  "corpus_or_threshold_changes": false
+}

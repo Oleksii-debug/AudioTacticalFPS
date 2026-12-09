@@ -119,6 +119,73 @@ def test_phrase_projection_preserves_internal_words_numbers_negation_and_upperca
     assert coverage.phrases('one two three', source=True) == ('one two', 'two three', 'one two three')
 
 
+@pytest.mark.parametrize('separator', ['. ', '? ', '! ', '.\u201d ', '。 ', '！ ', '？ ',
+                                      '。', '！', '？', '\u2029', '\n\n', '\r\n\r\n'])
+def test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries(separator):
+    original = 'Copper cools' + separator + 'Glass shatters.'
+    assert coverage.phrases(original, source=True) == ('Copper cools', 'Glass shatters')
+    # Query requirements are unchanged, including every concept either side of
+    # a boundary. Splitting the source must not silently shorten the query.
+    assert coverage.phrases('Copper' + separator + 'Glass shatters') == (
+        'Copper' + separator + 'Glass', 'Glass shatters')
+
+
+def test_source_boundary_filter_keeps_original_internal_text_and_singleton_rules():
+    for text in ('3.14 A', 'U.S. Navy', 'J. Smith', 'Ph.D. thesis',
+                 'copper, glass', 'copper\nglass', 'copper\r\nglass'):
+        assert text in coverage.phrases(text, source=True)
+    assert coverage.phrases('Copper. Glass shatters.', source=True) == ('Glass shatters',)
+    assert coverage.phrases('Copper.', source=True) == ('Copper',)
+    assert coverage.phrases('Мідь холоне. Скло тріскає.', source=True) == (
+        'Мідь холоне', 'Скло тріскає')
+
+
+def boundary_ranker(separator='. '):
+    obj, _, _ = make_ranker([{2, 3}])
+    obj.minimum_query_similarity = .435
+    query = 'cools glass'
+    source = 'Copper cools' + separator + 'Glass shatters.'
+    contiguous = 'Copper cools glass shatters.'
+    calls = []
+
+    def embed(parts, batch_size):
+        calls.append(tuple(parts))
+        for text in parts:
+            # Only the query, ordinary whole-window scores and either exact
+            # adjacency are strong. These controlled vectors prove the boundary
+            # mechanism, not what the actual MiniLM scores will be.
+            yield unit(0 if text in (query, source, contiguous, 'cools' + separator + 'Glass') else 1)
+
+    obj.engine.embed = embed
+    candidate = (('workspace', 'chosen', 'revision', 'window'), source)
+    return obj, query, candidate, contiguous, calls
+
+
+@pytest.mark.parametrize('selected', [None, 'chosen'])
+@pytest.mark.parametrize('separator', ['. ', '。', '\u2029'])
+def test_artificial_cross_sentence_concept_cannot_admit_an_ordinary_search(selected, separator):
+    obj, query, candidate, contiguous, calls = boundary_ranker(separator)
+    options = {} if selected is None else {'selected_edition_id': selected}
+    assert obj.rank(query, [candidate], **options) == []
+    assert 'cools' + separator + 'Glass' not in [text for batch in calls for text in batch]
+    assert obj.rank(query, [(candidate[0], contiguous)], **options) == [candidate[0]]
+
+
+def test_preexisting_phrase_cache_does_not_restore_removed_source_concepts(tmp_path, monkeypatch):
+    import re
+    obj, query, candidate, _, calls = boundary_ranker()
+    cache = EmbeddingCache(tmp_path / 'old-phrase-cache', model_identity(semantic.APPROVED_MANIFEST))
+    # Reproduce the old representation once with the same model/text/cache
+    # identities. No cache invalidation or deletion is needed for the correction.
+    with monkeypatch.context() as legacy:
+        legacy.setattr(coverage, '_SOURCE_BREAK', re.compile(r'(?!)'))
+        assert obj.rank(query, [candidate], cache=cache) == [candidate[0]]
+    before = len(calls)
+    assert obj.rank(query, [candidate], cache=cache) == []
+    assert len(calls) == before
+    assert obj.cache_statistics['embedded_texts'] == 0
+
+
 def test_phrase_budget_does_not_silently_truncate_a_query():
     with pytest.raises(semantic.SemanticCapacityExceeded):
         coverage.phrases(' '.join('concept' + str(i) for i in range(27)))

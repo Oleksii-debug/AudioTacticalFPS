@@ -4,6 +4,7 @@ A subject match cannot by itself substitute for every query concept. Existing
 function words delimit overlapping content phrases; raw text inside each span
 is retained. All query phrases must find a semantic neighbor in one candidate
 window. Different windows cannot contribute different parts of a passing query.
+Source phrases never cross explicit sentence or paragraph boundaries.
 """
 from hashlib import sha256
 import json
@@ -18,6 +19,13 @@ MAX_QUERY_PHRASES = 24
 MAX_SOURCE_PHRASES = 384
 MAX_CANDIDATE_WINDOWS = 4
 PHRASE_BATCH_SIZE = 8
+# Use search presentation's terminal-punctuation/blank-paragraph grammar, with
+# CRLF blank paragraphs retained too. Single-letter initials are not terminal
+# periods. This is not a language-aware sentence tokenizer: another spaced
+# abbreviation can still end a source phrase. The
+# source-only filter removes candidates; it never creates singleton substitutes
+# or drops requirements from the query. A single wrapped newline stays internal.
+_SOURCE_BREAK = re.compile(r'''[。！？\u2029]|(?:(?<!\b[^\W\d_])\.|[!?])["'”’»)]*(?:\s+|$)|\r?\n[ \t]*\r?\n''')
 
 
 def validate_coverage(value):
@@ -26,10 +34,12 @@ def validate_coverage(value):
 
 
 def protocol():
-    return {'id': 'minilm-content-bigrams-same-window-v1',
+    return {'id': 'minilm-content-bigrams-source-boundaries-v2',
             'query_content_word_sizes': [2], 'source_content_word_sizes': [2, 3, 4],
             'single_content_word': 'retain the word',
             'internal_text': 'original contiguous substring; no reordered words',
+            'source_phrase_boundary_pattern': _SOURCE_BREAK.pattern,
+            'query_phrase_boundaries': 'unchanged; no query concept removed',
             'score': 'minimum query-phrase maximum source-phrase cosine in one window',
             'similarity_reduction': 'numpy-einsum-f64-without-blas',
             'max_query_phrases': MAX_QUERY_PHRASES,
@@ -62,6 +72,8 @@ def phrases(text, *, source=False, check=lambda: None):
         for i in range(len(words) - size + 1):
             check()
             phrase = text[words[i].start():words[i + size - 1].end()]
+            if source and _SOURCE_BREAK.search(phrase):
+                continue
             if phrase not in seen:
                 seen.add(phrase)
                 result.append(phrase)

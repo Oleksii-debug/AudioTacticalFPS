@@ -1,0 +1,341 @@
+{
+  "schema": "res11-source-phrase-boundary-review/1",
+  "base_commit": "b150ed467eb089052532aebd58e7695b360a7a9a",
+  "remote_pr": 3652,
+  "expected_remote_branch": "res11/plan6-semantic-completion-20261209",
+  "expected_remote_sha": "b150ed467eb089052532aebd58e7695b360a7a9a",
+  "status": "SOURCE_VALIDATED_ACTUAL_MODEL_NOT_RUN",
+  "d12_b": "IN_PROGRESS",
+  "production_files": [
+    "carr-library/src/carr_library/search/semantic_coverage.py"
+  ],
+  "change": "Remove source-only phrase candidates spanning explicit punctuation or blank-paragraph boundaries; preserve query phrases and every numeric profile.",
+  "controlled_before": {
+    "module": "tests/search/test_res11_concept_coverage.py",
+    "passed": 22,
+    "failed": 10,
+    "skipped": 0,
+    "note": "Nine concrete assertions fail against unchanged b150, including both catalog/selected false admission; one cache regression requires the new boundary hook. Three Unicode separator cases were added after this red run."
+  },
+  "validation": {
+    "runner": "scripts/ci_check.py --jobs 2",
+    "suite_selection": "Exact 29-module source list from unchanged .github/workflows/res11-receiver-minilm-evidence.yml",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "interpreter": "/workspace/scratch/b385f3b6c0c0/plan6-venv/bin/python",
+    "passed": 1641,
+    "failed": 0,
+    "skipped": 0,
+    "complete_suites": 29,
+    "exit_code": 0,
+    "suites": [
+      {
+        "suite": "tests/search/test_res11_query_admission.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.4
+      },
+      {
+        "suite": "tests/search/test_retrieval_evaluation.py",
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.8
+      },
+      {
+        "suite": "tests/search/test_res11_quality_contract.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.77
+      },
+      {
+        "suite": "tests/search/test_plan6_independent_qualification.py",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.86
+      },
+      {
+        "suite": "tests/search/test_res11_selected_scope_intent.py",
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.86
+      },
+      {
+        "suite": "tests/search/test_selected_policy_receipts.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.31
+      },
+      {
+        "suite": "tests/search/test_res11_selected_admission_policy.py",
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.84
+      },
+      {
+        "suite": "tests/search/test_selected_product_replay.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.49
+      },
+      {
+        "suite": "tests/search/test_selected_replay_binding.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 1.53
+      },
+      {
+        "suite": "tests/search/test_res11_window_join_controls.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.32
+      },
+      {
+        "suite": "tests/search/test_res11_concept_coverage.py",
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 1.65
+      },
+      {
+        "suite": "tests/search/test_thematic_semantic_windows.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.33
+      },
+      {
+        "suite": "tests/search/test_res11_retrieval_metrics.py",
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.47
+      },
+      {
+        "suite": "tests/search/test_thematic_hybrid_fusion.py",
+        "passed": 359,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 1.08
+      },
+      {
+        "suite": "tests/search/test_res11_semantic_admission.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.41
+      },
+      {
+        "suite": "tests/search/test_res11_semantic_source_id.py",
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.36
+      },
+      {
+        "suite": "tests/search/test_res11_semantic_token_admission.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.27
+      },
+      {
+        "suite": "tests/search/test_semantic_bundle_integrity.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.35
+      },
+      {
+        "suite": "tests/search/test_res11_semantic_snapshot_bounds.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 1.09
+      },
+      {
+        "suite": "tests/search/test_semantic_cache.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 1.07
+      },
+      {
+        "suite": "tests/search/test_semantic_cache_boundary.py",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 1.81
+      },
+      {
+        "suite": "tests/search/test_res11_ranking_choice.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 1.57
+      },
+      {
+        "suite": "tests/search/test_res11_rank_receipt.py",
+        "passed": 275,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.75
+      },
+      {
+        "suite": "tests/search/test_res11_intent_analysis.py",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 1.58
+      },
+      {
+        "suite": "tests/search/test_federated_pagination.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 1.19
+      },
+      {
+        "suite": "tests/ui/test_federated_labels.py",
+        "passed": 71,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 1.87
+      },
+      {
+        "suite": "tests/search/test_federated.py",
+        "passed": 90,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 9.77
+      },
+      {
+        "suite": "tests/packaging/test_model_bundle.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.9
+      },
+      {
+        "suite": "tests/ui/test_federated_search.py",
+        "passed": 198,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 7.21
+      }
+    ]
+  },
+  "dependencies": {
+    "pytest": "9.0.2",
+    "numpy": "2.3.5",
+    "reportlab": "4.4.9",
+    "pypdf": "7.1.1",
+    "pypdfium2": "5.13.0",
+    "Pillow": "13.0.0",
+    "huggingface-hub": "1.16.1",
+    "defusedxml": "0.7.1",
+    "filelock": "3.29.0"
+  },
+  "dependency_sources": [
+    "Dedicated test venv",
+    "Existing primary runtime (including exact NumPy2.3.5)",
+    "Existing shared Plan6 test environment"
+  ],
+  "setup_failures_preserved": [
+    "Initial pinned NumPy installation hit workspace ENOSPC; removed partial package, reused exact primary runtime2.3.5.",
+    "First full29 run:26 complete suites passed; three failed only from missing reportlab/huggingface_hub.",
+    "Second dependency install hit ENOSPC; removed only interrupted duplicate dependencies and reused existing pinned runtimes.",
+    "Initial boundary implementation split U.S. Navy; added generic single-letter-initial guard before any actual-model experiment."
+  ],
+  "unchanged_protected_paths": {
+    "carr-library/tests/search/fixtures": "66f72bbcef9818b6a89a560e8d518619d3101f8e",
+    "carr-library/src/carr_library/semantic.py": "7c8f7a9c0e865fdb0dc5863ed6e62e02133ca42d",
+    "carr-library/scripts/qualify_independent_retrieval.py": "0a85fe5f380c44568d5d9534d7db3d7acae7af4f",
+    "carr-library/scripts/replay_selected_query_development.py": "64f1542471f1dd2ad3d7625bf2b486ecf2dd6c16",
+    "carr-library/docs/acceptance/evidence/res11-selected-scope-calibration-20261209": "63cfdb0f6d42a5e20d4fd98e03738f4c2eb9fa26",
+    "carr-library/docs/acceptance/evidence/res11-query-floor-refinement-20261209": "c85873ffe7bf3b9c23c4b05d8c2f392bb35782a5"
+  },
+  "admission_policy_catalog": {
+    "catalog": {
+      "identity": "96006caba2b503414ddc3ca728aa1eb008628e355e721dd5a56ec01cfed2777d",
+      "profile": {
+        "schema": "carr-semantic-admission-profile/1",
+        "scope": "catalog",
+        "minimum_similarity": 0.25,
+        "minimum_query_similarity": 0.435,
+        "minimum_concept_coverage": 0.3,
+        "selection_sha256": null,
+        "protocol_sha256": null
+      }
+    },
+    "selected_edition": {
+      "identity": "8df1306917f51fdce61552e6f17503c068d7e9bf5ef151ff4eb556f0ae1a2e0a",
+      "profile": {
+        "schema": "carr-semantic-admission-profile/1",
+        "scope": "selected_edition",
+        "minimum_similarity": 0.25,
+        "minimum_query_similarity": 0.25,
+        "minimum_concept_coverage": 0.21,
+        "selection_sha256": "ac72d67b4532d0af289e13c8d4df74f7ba04c1fef27f27bf381382bf979aae6b",
+        "protocol_sha256": "fe0cda91ed4770dca10691ac2839adabb6c2fcb32cd50a0470ba8ab068a0eda2"
+      }
+    }
+  },
+  "concept_protocol": {
+    "id": "minilm-content-bigrams-source-boundaries-v2",
+    "query_content_word_sizes": [
+      2
+    ],
+    "source_content_word_sizes": [
+      2,
+      3,
+      4
+    ],
+    "single_content_word": "retain the word",
+    "internal_text": "original contiguous substring; no reordered words",
+    "source_phrase_boundary_pattern": "(?:(?<!\\b[^\\W\\d_])\\.|[!?。！？])[\"'”’»)]*(?:\\s+|$)|\\r?\\n[ \\t]*\\r?\\n",
+    "query_phrase_boundaries": "unchanged; no query concept removed",
+    "score": "minimum query-phrase maximum source-phrase cosine in one window",
+    "similarity_reduction": "numpy-einsum-f64-without-blas",
+    "max_query_phrases": 24,
+    "max_source_phrases_per_window": 384,
+    "max_candidate_windows": 4,
+    "phrase_batch_size": 8,
+    "function_words_sha256": "8c3d088ddea0bda9923ce5c83f39ef3636edb63baad63d6a74a9116e9e4a4886"
+  },
+  "fresh_cohort_authored_or_read": false,
+  "actual_model_run": false,
+  "native_run": false,
+  "compiled_or_installed_app": false,
+  "known_limits": [
+    "Actual semantic FPR/recall/latency remain unqualified.",
+    "No attribution of the27 original b150 false positives to the boundary defect.",
+    "Spaced multi-letter abbreviations can be treated as sentence boundaries; unchanged real-model recall gates remain mandatory.",
+    "Historical P3 equality replay is not a qualification protocol for this changed representation; no historical predictions or workflow changed."
+  ],
+  "input_hashes": {
+    "carr-library/src/carr_library/search/semantic_coverage.py": "d66ff70a827f8c30ac4a2781b34669f99efff4e6393dee5e493d885b9ee87a4f",
+    "carr-library/tests/search/test_res11_concept_coverage.py": "0e888a0053ee4abff948cee52871fcc58ec99a485b5ee31c7edbeaf022052e62",
+    "carr-library/docs/acceptance/RES11_SOURCE_PHRASE_BOUNDARIES_20261209.md": "2c54ac94b533d640c7a2e8f773f25b20d93c28ffc9031a6384899b47c0fff4ed"
+  },
+  "log_hashes": {
+    "source-validation.log": "84d6a25f5b6dabc1d3d485ca464190601f8e3538d0ebae57a04da24369858333",
+    "dependency-limited-source.log": "1a6d15d36bba5d72bf914a1e64fd3589cc38227ecd0899c89f43f86bdcef49f3",
+    "initial-boundary-regression.log": "4432392d106d09ad2e30d68209f1e65b5b49d91549edd9f523ff0e51093929b8",
+    "regression-before.log.gz": "8c6d4fcb9b57ccb45f623d4beecd0f9763f003bab91bc0ae4107f44e96e03db7"
+  },
+  "original_regression_log": {
+    "file": "regression-before.log.gz",
+    "compression": "gzip; original bytes unchanged",
+    "original_sha256": "3775210b65dab177b55d7005c964231a959deb438506f20aee7da76d1f964425",
+    "original_size": 22892
+  }
+}

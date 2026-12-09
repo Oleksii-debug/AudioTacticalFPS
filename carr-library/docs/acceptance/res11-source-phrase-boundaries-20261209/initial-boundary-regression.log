@@ -1,0 +1,164 @@
+RUN: required suite: tests/search/test_res11_concept_coverage.py
+RUN: required suite: tests/search/test_res11_query_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/b385f3b6c0c0/plan6-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/b385f3b6c0c0/plan6-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 28 items
+
+tests/search/test_res11_query_admission.py::test_query_gate_abstains_without_changing_the_document_threshold PASSED [  3%]
+tests/search/test_res11_query_admission.py::test_admitted_query_preserves_lower_scoring_cross_language_candidates_and_order PASSED [  7%]
+tests/search/test_res11_query_admission.py::test_omitted_query_gate_preserves_existing_ranker_behavior PASSED [ 10%]
+tests/search/test_res11_query_admission.py::test_admission_does_not_depend_on_background_median_or_small_scope_bypass[background0] PASSED [ 14%]
+tests/search/test_res11_query_admission.py::test_admission_does_not_depend_on_background_median_or_small_scope_bypass[background1] PASSED [ 17%]
+tests/search/test_res11_query_admission.py::test_admission_does_not_depend_on_background_median_or_small_scope_bypass[background2] PASSED [ 21%]
+tests/search/test_res11_query_admission.py::test_admission_does_not_depend_on_background_median_or_small_scope_bypass[background3] PASSED [ 25%]
+tests/search/test_res11_query_admission.py::test_exact_boundary_is_inclusive PASSED [ 28%]
+tests/search/test_res11_query_admission.py::test_product_default_is_the_predeclared_calibration_selection PASSED [ 32%]
+tests/search/test_res11_query_admission.py::test_cosine_observation_preserves_actual_rank_order_and_values PASSED [ 35%]
+tests/search/test_res11_query_admission.py::test_invalid_query_floor_refused_before_model_loading_and_inference[bool] PASSED [ 39%]
+tests/search/test_res11_query_admission.py::test_invalid_query_floor_refused_before_model_loading_and_inference[negative] PASSED [ 42%]
+tests/search/test_res11_query_admission.py::test_invalid_query_floor_refused_before_model_loading_and_inference[large] PASSED [ 46%]
+tests/search/test_res11_query_admission.py::test_invalid_query_floor_refused_before_model_loading_and_inference[str] PASSED [ 50%]
+tests/search/test_res11_query_admission.py::test_invalid_query_floor_refused_before_model_loading_and_inference[nan] PASSED [ 53%]
+tests/search/test_res11_query_admission.py::test_invalid_query_floor_refused_before_model_loading_and_inference[inf] PASSED [ 57%]
+tests/search/test_res11_query_admission.py::test_thematic_mode_cannot_claim_query_floor_execution PASSED [ 60%]
+tests/search/test_res11_query_admission.py::test_calibration_rejects_noncalibration_bytes_before_inference PASSED [ 64%]
+tests/search/test_res11_query_admission.py::test_calibration_only_changes_query_gate_and_does_not_reselect_on_other_data PASSED [ 67%]
+tests/search/test_res11_query_admission.py::test_invalid_query_floor_cli_rejected_before_io PASSED [ 71%]
+tests/search/test_res11_query_admission.py::test_original_qualified_baseline_still_fails_new_topic_gate PASSED [ 75%]
+tests/search/test_res11_query_admission.py::test_topic_gate_preserves_answer_failures_and_exact_query_weighting PASSED [ 78%]
+tests/search/test_res11_query_admission.py::test_topic_gate_enforces_per_language_loss_even_when_overall_is_unchanged PASSED [ 82%]
+tests/search/test_res11_query_admission.py::test_reference_cannot_silently_change_counts_or_thresholds PASSED [ 85%]
+tests/search/test_res11_query_admission.py::test_topic_gate_rejects_non_metrics[True] PASSED [ 89%]
+tests/search/test_res11_query_admission.py::test_topic_gate_rejects_non_metrics[nan] PASSED [ 92%]
+tests/search/test_res11_query_admission.py::test_topic_gate_rejects_non_metrics[-1] PASSED [ 96%]
+tests/search/test_res11_query_admission.py::test_score_observation_cannot_be_requested_without_an_actual_model PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-o1uatwjc/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/search/test_res11_query_admission.py::test_calibration_only_changes_query_gate_and_does_not_reselect_on_other_data
+0.00s call     tests/search/test_res11_query_admission.py::test_admission_does_not_depend_on_background_median_or_small_scope_bypass[background2]
+0.00s call     tests/search/test_res11_query_admission.py::test_admission_does_not_depend_on_background_median_or_small_scope_bypass[background3]
+0.00s setup    tests/search/test_res11_query_admission.py::test_query_gate_abstains_without_changing_the_document_threshold
+0.00s call     tests/search/test_res11_query_admission.py::test_invalid_query_floor_cli_rejected_before_io
+============================== 28 passed in 0.22s ==============================
+PASS: tests/search/test_res11_query_admission.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.57
+RUN: required suite: tests/search/test_res11_selected_admission_policy.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/b385f3b6c0c0/plan6-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/b385f3b6c0c0/plan6-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 33 items
+
+tests/search/test_res11_selected_admission_policy.py::test_committed_catalog_is_pure_immutable_and_binds_the_frozen_selection PASSED [  3%]
+tests/search/test_res11_selected_admission_policy.py::test_effective_global_descriptor_preserves_direct_diagnostic_configuration PASSED [  6%]
+tests/search/test_res11_selected_admission_policy.py::test_profile_resolver_requires_a_valid_explicit_identity[True] PASSED [  9%]
+tests/search/test_res11_selected_admission_policy.py::test_profile_resolver_requires_a_valid_explicit_identity[] PASSED [ 12%]
+tests/search/test_res11_selected_admission_policy.py::test_profile_resolver_requires_a_valid_explicit_identity[\x00] PASSED [ 15%]
+tests/search/test_res11_selected_admission_policy.py::test_profile_resolver_requires_a_valid_explicit_identity[\ud800] PASSED [ 18%]
+tests/search/test_res11_selected_admission_policy.py::test_profile_resolver_requires_a_valid_explicit_identity[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED [ 21%]
+tests/search/test_res11_selected_admission_policy.py::test_selected_query_floor_is_inclusive_and_precedes_phrase_work[0.2499-False] PASSED [ 24%]
+tests/search/test_res11_selected_admission_policy.py::test_selected_query_floor_is_inclusive_and_precedes_phrase_work[0.25-True] PASSED [ 27%]
+tests/search/test_res11_selected_admission_policy.py::test_selected_query_floor_is_inclusive_and_precedes_phrase_work[0.26-True] PASSED [ 30%]
+tests/search/test_res11_selected_admission_policy.py::test_selected_coverage_floor_is_inclusive[0.2099-False] PASSED [ 33%]
+tests/search/test_res11_selected_admission_policy.py::test_selected_coverage_floor_is_inclusive[0.21-True] PASSED [ 36%]
+tests/search/test_res11_selected_admission_policy.py::test_selected_coverage_floor_is_inclusive[0.22-True] PASSED [ 39%]
+tests/search/test_res11_selected_admission_policy.py::test_one_complete_selected_window_keeps_original_hit_floor_and_cosine_order PASSED [ 42%]
+tests/search/test_res11_selected_admission_policy.py::test_selected_coverage_still_cannot_join_different_windows PASSED [ 45%]
+tests/search/test_res11_selected_admission_policy.py::test_selected_policy_still_checks_only_four_strongest_eligible_windows PASSED [ 48%]
+tests/search/test_res11_selected_admission_policy.py::test_selected_fixed_hit_policy_preserves_independent_global_configuration PASSED [ 51%]
+tests/search/test_res11_selected_admission_policy.py::test_selected_and_unscoped_calls_share_vectors_without_sharing_admission PASSED [ 54%]
+tests/search/test_res11_selected_admission_policy.py::test_selected_phrase_work_honors_cancellation_and_does_not_change_next_call PASSED [ 57%]
+tests/search/test_res11_selected_admission_policy.py::test_actual_search_routes_apply_only_explicit_numeric_policy[False-False] PASSED [ 60%]
+tests/search/test_res11_selected_admission_policy.py::test_actual_search_routes_apply_only_explicit_numeric_policy[False-True] PASSED [ 63%]
+tests/search/test_res11_selected_admission_policy.py::test_actual_search_routes_apply_only_explicit_numeric_policy[True-False] PASSED [ 66%]
+tests/search/test_res11_selected_admission_policy.py::test_actual_search_routes_apply_only_explicit_numeric_policy[True-True] PASSED [ 69%]
+tests/search/test_res11_selected_admission_policy.py::test_only_selected_semantic_continuations_bind_numeric_profile[False-phrase] PASSED [ 72%]
+tests/search/test_res11_selected_admission_policy.py::test_only_selected_semantic_continuations_bind_numeric_profile[False-thematic] PASSED [ 75%]
+tests/search/test_res11_selected_admission_policy.py::test_only_selected_semantic_continuations_bind_numeric_profile[False-semantic] PASSED [ 78%]
+tests/search/test_res11_selected_admission_policy.py::test_only_selected_semantic_continuations_bind_numeric_profile[True-phrase] PASSED [ 81%]
+tests/search/test_res11_selected_admission_policy.py::test_only_selected_semantic_continuations_bind_numeric_profile[True-thematic] PASSED [ 84%]
+tests/search/test_res11_selected_admission_policy.py::test_only_selected_semantic_continuations_bind_numeric_profile[True-semantic] PASSED [ 87%]
+tests/search/test_res11_selected_admission_policy.py::test_selected_semantic_page_refuses_changed_or_unbound_policy[profile] PASSED [ 90%]
+tests/search/test_res11_selected_admission_policy.py::test_selected_semantic_page_refuses_changed_or_unbound_policy[legacy_cursor] PASSED [ 93%]
+tests/search/test_res11_selected_admission_policy.py::test_selected_semantic_page_refuses_changed_or_unbound_policy[model_unavailable] PASSED [ 96%]
+tests/search/test_res11_selected_admission_policy.py::test_unscoped_continuation_does_not_depend_on_selected_policy PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-1i2hgosw/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.07s call     tests/search/test_res11_selected_admission_policy.py::test_selected_query_floor_is_inclusive_and_precedes_phrase_work[0.25-True]
+0.07s call     tests/search/test_res11_selected_admission_policy.py::test_actual_search_routes_apply_only_explicit_numeric_policy[False-False]
+0.03s call     tests/search/test_res11_selected_admission_policy.py::test_unscoped_continuation_does_not_depend_on_selected_policy
+0.03s call     tests/search/test_res11_selected_admission_policy.py::test_actual_search_routes_apply_only_explicit_numeric_policy[True-True]
+0.03s call     tests/search/test_res11_selected_admission_policy.py::test_only_selected_semantic_continuations_bind_numeric_profile[False-phrase]
+============================== 33 passed in 0.77s ==============================
+PASS: tests/search/test_res11_selected_admission_policy.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.16
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/b385f3b6c0c0/plan6-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/b385f3b6c0c0/plan6-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 32 items
+
+tests/search/test_res11_concept_coverage.py::test_query_concepts_cannot_be_assembled_from_different_source_windows PASSED [  3%]
+tests/search/test_res11_concept_coverage.py::test_one_complete_window_admits_the_original_full_ranking_without_reordering PASSED [  6%]
+tests/search/test_res11_concept_coverage.py::test_single_window_scope_does_not_bypass_missing_concepts PASSED [  9%]
+tests/search/test_res11_concept_coverage.py::test_only_four_strongest_whole_query_windows_are_inspected PASSED [ 12%]
+tests/search/test_res11_concept_coverage.py::test_weak_whole_query_does_not_start_phrase_inference PASSED [ 15%]
+tests/search/test_res11_concept_coverage.py::test_phrase_cache_reuses_only_exact_text_and_authorized_window_keys PASSED [ 18%]
+tests/search/test_res11_concept_coverage.py::test_cancellation_during_additional_embeddings_returns_no_partial_ranking PASSED [ 21%]
+tests/search/test_res11_concept_coverage.py::test_phrase_projection_preserves_internal_words_numbers_negation_and_uppercase_ids PASSED [ 25%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[. ] PASSED [ 28%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[? ] PASSED [ 31%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[! ] PASSED [ 34%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[.\u201d ] PASSED [ 37%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[\n\n] PASSED [ 40%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[\r\n\r\n] PASSED [ 43%]
+tests/search/test_res11_concept_coverage.py::test_source_boundary_filter_keeps_original_internal_text_and_singleton_rules FAILED [ 46%]
+tests/search/test_res11_concept_coverage.py::test_artificial_cross_sentence_concept_cannot_admit_an_ordinary_search[None] PASSED [ 50%]
+tests/search/test_res11_concept_coverage.py::test_artificial_cross_sentence_concept_cannot_admit_an_ordinary_search[chosen] PASSED [ 53%]
+tests/search/test_res11_concept_coverage.py::test_preexisting_phrase_cache_does_not_restore_removed_source_concepts PASSED [ 56%]
+tests/search/test_res11_concept_coverage.py::test_phrase_budget_does_not_silently_truncate_a_query PASSED [ 59%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[True] PASSED [ 62%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[-0.1] PASSED [ 65%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[1.1] PASSED [ 68%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[0.3] PASSED [ 71%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[nan] PASSED [ 75%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[inf] PASSED [ 78%]
+tests/search/test_res11_concept_coverage.py::test_frozen_default_and_protocol_identify_every_bound PASSED [ 81%]
+tests/search/test_res11_concept_coverage.py::test_same_window_matrix_is_bounded_and_finite PASSED [ 84%]
+tests/search/test_res11_concept_coverage.py::test_complete_phrase_groups_keep_native_batches_results_and_persisted_bytes PASSED [ 87%]
+tests/search/test_res11_concept_coverage.py::test_whole_candidate_group_honors_501_bound_without_changing_native16_calls PASSED [ 90%]
+tests/search/test_res11_concept_coverage.py::test_cancelled_group_does_not_persist_its_partial_native_batches[2] PASSED [ 93%]
+tests/search/test_res11_concept_coverage.py::test_cancelled_group_does_not_persist_its_partial_native_batches[6] PASSED [ 96%]
+tests/search/test_res11_concept_coverage.py::test_cancellation_after_group_commit_returns_no_result_but_keeps_complete_cache PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_source_boundary_filter_keeps_original_internal_text_and_singleton_rules _
+
+    def test_source_boundary_filter_keeps_original_internal_text_and_singleton_rules():
+        for text in ('3.14 A', 'U.S. Navy', 'copper, glass', 'copper\nglass', 'copper\r\nglass'):
+>           assert text in coverage.phrases(text, source=True)
+E           AssertionError: assert 'U.S. Navy' in ('U.S',)
+E            +  where ('U.S',) = <function phrases at 0x7f8a308cf600>('U.S. Navy', source=True)
+E            +    where <function phrases at 0x7f8a308cf600> = coverage.phrases
+
+tests/search/test_res11_concept_coverage.py:134: AssertionError
+------------- generated xml file: /tmp/carr-ci-x5_c_aqk/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.90s call     tests/search/test_res11_concept_coverage.py::test_complete_phrase_groups_keep_native_batches_results_and_persisted_bytes
+0.28s call     tests/search/test_res11_concept_coverage.py::test_whole_candidate_group_honors_501_bound_without_changing_native16_calls
+0.24s call     tests/search/test_res11_concept_coverage.py::test_cancellation_after_group_commit_returns_no_result_but_keeps_complete_cache
+0.07s call     tests/search/test_res11_concept_coverage.py::test_query_concepts_cannot_be_assembled_from_different_source_windows
+0.02s call     tests/search/test_res11_concept_coverage.py::test_phrase_cache_reuses_only_exact_text_and_authorized_window_keys
+=========================== short test summary info ============================
+FAILED tests/search/test_res11_concept_coverage.py::test_source_boundary_filter_keeps_original_internal_text_and_singleton_rules - AssertionError: assert 'U.S. Navy' in ('U.S',)
+ +  where ('U.S',) = <function phrases at 0x7f8a308cf600>('U.S. Navy', source=True)
+ +    where <function phrases at 0x7f8a308cf600> = coverage.phrases
+========================= 1 failed, 31 passed in 1.74s =========================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/search/test_res11_concept_coverage.py: junit_passed=31, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=2.17
+Required suites complete: 3; passed=2; failed=1
