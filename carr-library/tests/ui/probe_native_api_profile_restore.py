@@ -8,12 +8,14 @@ input. This does not cover typing a path, NVDA, a real account or model executio
 A skipped desktop case is NOT_RUN, never native acceptance evidence.
 """
 from dataclasses import asdict, replace
+import ctypes
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 from time import monotonic
+from threading import Event, Lock, Thread
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -35,8 +37,96 @@ def _require_owned(state, handle, *, owner=None, title=None, control=None):
 def _press_owned(desktop, simulator, handle, key, *, owner=None, title=None,
                  control=None, modifiers=0):
     """Check the exact native target immediately before every simulated key."""
-    _require_owned(desktop.snapshot(), handle, owner=owner, title=title, control=control)
-    assert simulator.Char(key, modifiers), 'Windows did not accept the simulated key.'
+    def require_target():
+        _require_owned(desktop.snapshot(), handle, owner=owner, title=title, control=control)
+
+    require_target()
+    assert simulator.Char(key, modifiers, before_send=require_target), \
+        'Windows did not accept the simulated key.'
+
+
+def _send_key_chord(send, key, *, alt=False, extended=False):
+    """Queue both edges in one native call, before any nested modal can run.
+
+    wx UIActionSimulator can yield between key edges. In a modal-producing
+    handler that can defer the release until the child dialog returns. SendInput
+    inserts one complete batch serially; no wx yield occurs inside this helper.
+    """
+    flags = 1 if extended else 0  # KEYEVENTF_EXTENDEDKEY
+    down = [(0x12, 0)] if alt else []  # VK_MENU (Alt)
+    down.append((key, flags))
+    releases = [(vk, flag | 2) for vk, flag in reversed(down)]  # KEYEVENTF_KEYUP
+    batch = down + releases
+    try:
+        sent = send(batch)
+        if sent != len(batch):
+            raise RuntimeError(f'Native keyboard accepted {sent} of {len(batch)} events.')
+    except BaseException as error:
+        # A partial submission must not strand a modifier. Cleanup sends only
+        # releases for this attempted chord, never a new key-down or a click.
+        try:
+            released = send(releases)
+            if released != len(releases):
+                error.add_note('Native keyboard could not release every attempted key.')
+        except BaseException as release_error:
+            error.add_note('Native key release failed: ' + type(release_error).__name__
+                           + ': ' + str(release_error))
+        raise
+    return True
+
+
+def _input_type():
+    """Win32 INPUT union, including mouse size/alignment on both 32/64 bits."""
+    class Mouse(ctypes.Structure):
+        _fields_ = [('dx', ctypes.c_int32), ('dy', ctypes.c_int32),
+                    ('mouseData', ctypes.c_uint32), ('dwFlags', ctypes.c_uint32),
+                    ('time', ctypes.c_uint32), ('dwExtraInfo', ctypes.c_size_t)]
+
+    class Keyboard(ctypes.Structure):
+        _fields_ = [('wVk', ctypes.c_uint16), ('wScan', ctypes.c_uint16),
+                    ('dwFlags', ctypes.c_uint32), ('time', ctypes.c_uint32),
+                    ('dwExtraInfo', ctypes.c_size_t)]
+
+    class Hardware(ctypes.Structure):
+        _fields_ = [('uMsg', ctypes.c_uint32), ('wParamL', ctypes.c_uint16),
+                    ('wParamH', ctypes.c_uint16)]
+
+    class Payload(ctypes.Union):
+        _fields_ = [('mi', Mouse), ('ki', Keyboard), ('hi', Hardware)]
+
+    class Input(ctypes.Structure):
+        _fields_ = [('type', ctypes.c_uint32), ('payload', Payload)]
+
+    return Input
+
+
+class _WindowsKeyboard:
+    def __init__(self, desktop, wx):
+        self.api = desktop.api
+        self.input_type = _input_type()
+        self.api.SendInput.argtypes = [ctypes.c_uint32,
+            ctypes.POINTER(self.input_type), ctypes.c_int]
+        self.api.SendInput.restype = ctypes.c_uint32
+        self.alt = wx.MOD_ALT
+        self.keys = {ord('I'): (0x49, False), wx.WXK_RETURN: (0x0D, False),
+                     wx.WXK_ESCAPE: (0x1B, False), wx.WXK_LEFT: (0x25, True)}
+
+    def _send(self, edges, before_send):
+        inputs = (self.input_type * len(edges))()
+        for item, (key, flags) in zip(inputs, edges):
+            item.type = 1  # INPUT_KEYBOARD
+            item.payload.ki.wVk = key
+            item.payload.ki.dwFlags = flags
+        # A partial submission can return after foreground ownership changed.
+        # Revalidate here for every native call, including release-only cleanup.
+        before_send()
+        return self.api.SendInput(len(inputs), inputs, ctypes.sizeof(self.input_type))
+
+    def Char(self, key, modifiers=0, *, before_send):
+        assert modifiers in (0, self.alt) and key in self.keys
+        native_key, extended = self.keys[key]
+        return _send_key_chord(lambda edges: self._send(edges, before_send), native_key,
+                               alt=modifiers == self.alt, extended=extended)
 
 
 @pytest.mark.parametrize('changed', [
@@ -58,7 +148,10 @@ def test_native_input_guard_never_sends_to_an_unowned_target(changed):
     else:
         _press_owned(desktop, simulator, 10, 13, owner=20,
                      title='Owned review', control=7)
-        simulator.Char.assert_called_once_with(13, 0)
+        simulator.Char.assert_called_once()
+        assert simulator.Char.call_args.args == (13, 0)
+        assert set(simulator.Char.call_args.kwargs) == {'before_send'}
+        simulator.Char.call_args.kwargs['before_send']()
 
 
 class _WindowsDesktop:
@@ -89,6 +182,8 @@ class _WindowsDesktop:
         api.SetForegroundWindow.restype = wintypes.BOOL
         api.GetDlgCtrlID.argtypes = [wintypes.HWND]
         api.GetDlgCtrlID.restype = ctypes.c_int
+        api.GetAsyncKeyState.argtypes = [ctypes.c_int]
+        api.GetAsyncKeyState.restype = ctypes.c_int16
         api.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT,
                                     wintypes.WPARAM, wintypes.LPARAM]
         api.PostMessageW.restype = wintypes.BOOL
@@ -138,7 +233,7 @@ class _WindowsDesktop:
         self.api.GetWindowTextW(handle, value, len(value))
         return value.value
 
-    def snapshot(self):
+    def snapshot(self, *, include_title=True):
         handle = self.api.GetForegroundWindow()
         thread, pid = self.process(handle)
         info = self.info_type()
@@ -146,9 +241,13 @@ class _WindowsDesktop:
         ok = thread and self.api.GetGUIThreadInfo(thread, self.ctypes.byref(info))
         focus = info.hwndFocus if ok else None
         return dict(foreground=handle, pid=pid, owners=self.owners(handle),
-                    title=self.text(handle),
+                    title=(self.text(handle) if pid == os.getpid() else '<foreign process>')
+                        if include_title else '<watchdog: no cross-thread text request>',
                     focus_inside=bool(focus and (focus == handle or self.api.IsChild(handle, focus))),
-                    control=self.api.GetDlgCtrlID(focus) if focus else None)
+                    control=self.api.GetDlgCtrlID(focus) if focus else None,
+                    held_keys=[name for name, key in (('Alt', 0x12), ('I', 0x49),
+                        ('Enter', 0x0D), ('Escape', 0x1B), ('Left', 0x25))
+                        if self.api.GetAsyncKeyState(key) & 0x8000])
 
     def child_text(self, handle):
         values = []
@@ -221,9 +320,15 @@ def test_native_profile_import_keeps_separate_task_approval(tmp_path, source_chi
     pytest.importorskip('wx', reason='Native profile import requires the desktop runtime.')
     # A native modal loop must not hold the entire pytest worker after a broken
     # cleanup path. Only this owned child process can be terminated at 40 seconds.
-    result = subprocess.run([sys.executable, str(Path(__file__).resolve()),
-        str(tmp_path), language, decision], env={**source_child_env, 'PYTHONIOENCODING': 'utf-8'},
-        capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=40)
+    try:
+        result = subprocess.run([sys.executable, str(Path(__file__).resolve()),
+            str(tmp_path), language, decision], env={**source_child_env, 'PYTHONIOENCODING': 'utf-8'},
+            capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=40)
+    except subprocess.TimeoutExpired as error:
+        progress = tmp_path / 'native-profile-restore-progress.jsonl'
+        details = progress.read_text(encoding='utf-8') if progress.exists() else 'No child progress was written.'
+        raise AssertionError('Owned native child exceeded 40 seconds. Bounded progress:\n'
+                             + details[-24000:]) from error
     assert result.returncode == 0, result.stdout + '\n' + result.stderr
     receipt = json.loads((tmp_path / 'native-profile-restore-receipt.json').read_text(encoding='utf-8'))
     assert receipt == {'status': 'PASS', 'language': language, 'decision': decision,
@@ -269,16 +374,49 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
     host.Show()
     host.Raise()
     desktop = _WindowsDesktop()
-    simulator = wx.UIActionSimulator()
+    simulator = _WindowsKeyboard(desktop, wx)
     label = lambda value: UK.get(value, value) if language == 'uk' else value
     outer_title = label('AI and API connections')
     file_title = label('Import profiles without API keys')
     review_title = label('Review imported connection profiles')
     state = {'phase': 'outer', 'active': True, 'outer': None, 'timer': None,
-             'review_seen': False, 'file_receipts': []}
+             'review_seen': False, 'file_receipts': [], 'ticks': 0}
     errors, cleanup_timers = [], []
-    deadline = monotonic() + 25
+    started = monotonic()
+    deadline = started + 25
     original_file_dialog = wx.FileDialog
+    diagnostic_lock, diagnostic_done = Lock(), Event()
+    progress_path = tmp_path / 'native-profile-restore-progress.jsonl'
+    progress_count = [0]
+
+    def journal(event, **details):
+        # Written before a modal-producing key and by an independent watchdog.
+        # A stopped wx timer is distinguishable from a wrong native window or
+        # stuck modifier even when the parent must terminate the child.
+        # A watchdog must not send synchronous WM_GETTEXT to a stalled GUI
+        # thread, nor hold the journal lock while observing native state.
+        native = desktop.snapshot(include_title=event != 'watchdog')
+        with diagnostic_lock:
+            if progress_count[0] >= 60:
+                return
+            progress_count[0] += 1
+            record = dict(event=event, elapsed_ms=int((monotonic() - started) * 1000),
+                phase=state['phase'], ticks=state['ticks'], native=native, **details)
+            line = json.dumps(record, ensure_ascii=False)
+            with progress_path.open('a', encoding='utf-8') as stream:
+                stream.write(line + '\n')
+                stream.flush()
+            print(line, file=sys.stderr, flush=True)
+
+    def watch_progress():
+        previous = 0
+        for at in (12, 24, 32):
+            if diagnostic_done.wait(at - previous):
+                return
+            journal('watchdog')
+            previous = at
+
+    watcher = Thread(target=watch_progress, name='owned-native-progress', daemon=True)
 
     class PreparedNativeFileDialog(original_file_dialog):
         def __init__(self, *args, **kwargs):
@@ -288,8 +426,10 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
 
         def ShowModal(self):
             # The real native modal runs and returns its real keyboard result.
+            journal('file-before-modal', prepared_path=self.GetPath() == str(selected_file))
             result = super().ShowModal()
             state['file_receipts'].append((result, self.GetPath()))
+            journal('file-returned', modal_result=result)
             return result
 
     monkeypatch.setattr(wx, 'FileDialog', PreparedNativeFileDialog)
@@ -305,6 +445,7 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
         outer = outer_dialog()
         if outer is None:
             return
+        journal('cleanup')
         children = desktop.visible_owned(outer.GetHandle())
         if children:
             inner = max(children, key=lambda handle: len(desktop.owners(handle)))
@@ -314,8 +455,10 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
         cleanup_timers.append(wx.CallLater(50, cleanup))
 
     def press(handle, key, *, owner=None, title=None, control=None, modifiers=0):
+        journal('key-before', expected_handle=handle, key=key, modifiers=modifiers)
         _press_owned(desktop, simulator, handle, key, owner=owner, title=title,
                      control=control, modifiers=modifiers)
+        journal('key-submitted', expected_handle=handle, key=key, modifiers=modifiers)
 
     def finish(outer):
         rows = store.profiles()
@@ -354,6 +497,7 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
     def drive():
         if not state['active']:
             return
+        state['ticks'] += 1
         # Schedule before dispatching a key: its handler can enter a nested real
         # modal loop before returning, which still needs the next timer.
         state['timer'] = wx.CallLater(100, drive)
@@ -367,6 +511,7 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
             phase = state['phase']
             if phase == 'outer':
                 state['outer'] = outer
+                journal('outer-ready', expected_handle=handle)
                 button = wx.FindWindowByName(accessible_caption(label('&Import profiles')), outer)
                 assert isinstance(button, wx.Button) and button.AcceptsFocusFromKeyboard()
                 assert button.GetLabel() == label('&Import profiles') and button.IsShownOnScreen()
@@ -392,6 +537,7 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
                 target = desktop.snapshot()
                 if target['title'] != file_title:
                     return
+                journal('file-ready')
                 state['phase'] = 'file_closed' if decision == 'file_cancel' else 'review'
                 press(target['foreground'], wx.WXK_ESCAPE if decision == 'file_cancel' else wx.WXK_RETURN,
                       owner=handle, title=file_title)
@@ -405,6 +551,7 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
                 target = desktop.snapshot()
                 if target['title'] != review_title:
                     return
+                journal('review-ready')
                 _require_owned(target, target['foreground'], owner=handle, title=review_title, control=7)
                 assert state['file_receipts'] == [(wx.ID_OK, str(selected_file))]
                 content = desktop.child_text(target['foreground'])
@@ -434,13 +581,17 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
                 finish(outer)
         except BaseException as exc:
             errors.append(exc)
+            journal('failure', error=type(exc).__name__ + ': ' + str(exc))
             state['active'] = False
             state['timer'].Stop()
             cleanup_timers.append(wx.CallLater(50, cleanup))
 
     state['timer'] = wx.CallLater(100, drive)
+    watcher.start()
     try:
+        journal('open-settings')
         api_connections.show_api_connections(host)
+        journal('settings-returned')
         state['active'] = False
         state['timer'].Stop()
         if errors:
@@ -452,12 +603,14 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
             'status': 'PASS', 'language': language, 'decision': decision,
             'provider_requests': 0, 'task_approval_inherited': False}), encoding='utf-8')
     finally:
+        diagnostic_done.set()
         state['active'] = False
         state['timer'].Stop()
         for timer in cleanup_timers:
             timer.Stop()
         host.Destroy()
         app.ProcessPendingEvents()
+        watcher.join(timeout=1)
 
 
 if __name__ == '__main__':

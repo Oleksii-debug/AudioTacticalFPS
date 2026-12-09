@@ -94,6 +94,7 @@ jobs:
               'tests/e2e/test_res14_provider_composition.py',
               'tests/e2e/test_provider_gateway.py', 'tests/ui/test_api_connections.py',
               'tests/ui/test_api_connections_locale.py',
+              'tests/ui/test_native_api_profile_input.py',
               'tests/e2e/test_semantic_fallback_status.py',
               'tests/search/test_source_pagination.py', 'tests/search/test_federated_pagination.py',
               'tests/ui/test_search_panel_accessibility.py', 'tests/ui/test_federated_search.py',
@@ -118,7 +119,7 @@ jobs:
               'tests/ingest/test_res10_extended_preflight_matrix.py',
               'tests/ingest/test_application_atomic_docx_gate.py',
               'tests/e2e/test_extended_document_workflows.py', 'tests/ui/test_desktop_handlers.py']
-          assert len(modules) == len(set(modules)) == 47
+          assert len(modules) == len(set(modules)) == 48
           report = results / 'source.xml'
           command = [sys.executable, '-B', 'scripts/res15_check_junit.py', '--pytest', '-q',
               '--junitxml=' + str(report), *modules]

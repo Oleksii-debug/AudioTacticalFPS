@@ -65,3 +65,52 @@ python -m pytest -q tests/ui/probe_native_api_profile_restore.py --junitxml=nati
 Цей probe не засвідчує NVDA, фізичний пристрій, якість моделі, reconnect
 реального зовнішнього акаунта або приймання остаточної встановленої збірки.
 Статус повного плану цим документом не змінюється.
+
+
+## Перше фактичне виконання та виправлення вводу
+
+Run `48311898388`, head `0500adcf4c92814091435c6b9923671c441d5b3b`:
+Linux і Windows пройшли по 1986 source cases та 56 subtests.
+Windows job `148331958380` зберігає native **20 PASS / 4 FAIL**:
+перший decline-en child перевищив 40 секунд, а наступні три review cases
+не отримали очікуваний foreground. File-cancel обома мовами пройшов.
+Цей результат не переписується й не є прийманням повного маршруту.
+Наявний первинний журнал не доводить конкретну причину першого timeout.
+
+Виправлення harness `8a206d0961087bc79c43df2c5aef9d5f169614b5` і незалежно
+перевірений successor `3e43820d31ef6c72b29ca3cab83935b150015a34` передають
+повний key-down/key-up chord однією Win32 SendInput batch, без wx yield
+між клавішними edges. Точний HWND/PID/owner/title/focus/control повторно
+перевіряється безпосередньо перед кожним native викликом, включно з
+release-only recovery. Якщо ownership втрачено, release не надсилається
+в інше вікно; початкова помилка та причина відмови зберігаються.
+
+Доданий обмежений журнал перед кожною дією та незалежний read-only watchdog
+на 12/24/32 секунді. Watchdog не запитує cross-thread WM_GETTEXT. Сценарії,
+production handler, умови PASS і межі 25/40 секунд незмінні. Фізичне
+натискання або NVDA цим не засвідчуються.
+
+Незалежна локальна strict перевірка root: **24 PASS, 0 FAIL/SKIP** —
+17 portable input cases та всі 7 попередніх ownership guards. Для цієї
+точної локальної перевірки вибрано весь helper module і конкретний
+parametrized guard test; шість Windows сценаріїв тут NOT_RUN. Попередня
+локальна спроба через `-k` дала 24 PASS / 6 deselected і була правильно
+відхилена strict checker; вона не використовується як acceptance.
+
+Workflow зберігає всі 24 Windows native cases і додає helper module до
+повного source gate (тепер 48 модулів). Виправлення очікує фактичного
+повторного Windows виконання; цим записом статус плану не змінюється.
+
+
+Перед публікацією наступного кандидата в цю саму гілку надійшло незалежне
+виправлення `b04f403f1d28aa52181e6e6466ce4157284f6ebe`: запит foreground
+лише для видимого власного HWND та очікування його активації в тій самій
+25-секундній межі, без раннього Alt+I. Воно сумісне з повною SendInput batch
+і об'єднане без втрати жодної перевірки. Шість нових activation guards
+дають **30 native cases** сукупно: 12 фактичних сценаріїв і 18 guards.
+Початкове очікування 13 cases для одного profile probe є історичним;
+об'єднаний profile probe тепер має 19 cases. Окремий input helper містить17.
+
+Root перевірив об'єднані portable admission suites: **30 PASS, 0 FAIL/SKIP**.
+Це 17 input cases, сім input guards та шість activation guards. Нове
+фактичне Windows виконання лишається обов'язковим.

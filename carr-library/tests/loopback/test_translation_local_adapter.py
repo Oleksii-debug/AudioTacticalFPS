@@ -544,6 +544,18 @@ def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports
     baseline = tmp_path / 'hy-baseline-export'
     local.service.export(complete, baseline)
     exports = {path.name: path.read_bytes() for path in baseline.iterdir()}
+    # A complete backup preserves the exact saved receipts, but intentionally
+    # excludes the original operation ledger. The offline manifest must state
+    # checkpoint authority truthfully while every exported content byte and
+    # every other provenance field remain unchanged.
+    receipts = json.loads(before[complete])['receipts']
+    provenance = json.loads(exports['translation-provenance.json'])
+    assert provenance['decoded_receipt_evidence'] == [
+        'literal' if row['operation_id'] is None else 'ledger-bound' for row in receipts]
+    offline_provenance = dict(provenance, decoded_receipt_evidence=[
+        'literal' if row['operation_id'] is None else 'checkpoint-only' for row in receipts])
+    expected_offline = dict(exports)
+    expected_offline['translation-provenance.json'] = (canonical(offline_provenance) + '\n').encode('utf-8')
     local.app.update_metadata(workspace, book['edition'], title='Later title')
     local.app.archive_workspace(workspace)
     backup = tmp_path / 'hy-complete-backup'
@@ -559,7 +571,7 @@ def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports
     output = tmp_path / 'hy-offline-export'
     calls = list(local.state.calls)
     assert restored.export(complete, output)['status'] == 'complete'
-    assert {path.name: path.read_bytes() for path in output.iterdir()} == exports
+    assert {path.name: path.read_bytes() for path in output.iterdir()} == expected_offline
     with pytest.raises(PermissionError, match='moved/restored'):
         restored.resume(queued)
     assert local.state.calls == calls
@@ -621,17 +633,23 @@ def test_hymt_dashboard_counts_saved_versioned_parts_without_provider_constructi
 
 
 @pytest.mark.parametrize('local', [True], indirect=True)
-def test_hymt_full_ordinary_probe_uses_saved_policy_for_strict_export_validation(local, tmp_path):
+@pytest.mark.parametrize('quality_review', [False, True])
+def test_hymt_full_ordinary_probe_uses_saved_policy_for_strict_export_validation(
+        local, tmp_path, monkeypatch, quality_review):
     import importlib.util
     path = Path(__file__).resolve().parents[2] / 'scripts/res09_local_runtime_probe.py'
     spec = importlib.util.spec_from_file_location('hymt_ordinary_probe', path)
     probe = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(probe)
-    result = probe.run(local.profile.endpoint, 'hy-mt3-7b-q8_0-llama-cpu-1', tmp_path / 'hy-ordinary-probe')
+    monkeypatch.syspath_prepend(str(path.parent))
+    result = probe.run(local.profile.endpoint, 'hy-mt3-7b-q8_0-llama-cpu-1',
+                       tmp_path / 'hy-ordinary-probe', quality_review=quality_review)
     assert result['status'] == 'APPLICATION_PATH_PASS'
     assert [row['direction'] for row in result['directions']] == ['en-uk', 'uk-en']
     assert all(row['accepted_before_resume'] == 1 and len(row['files']) == 6
                and row['posts'] > 3 for row in result['directions'])
+    if quality_review:
+        assert all(row['quality_review']['cases'] == 32 for row in result['directions'])
     posts = [call for call in local.state.calls if call[0] == 'POST']
     assert len(posts) == sum(row['posts'] for row in result['directions'])
     assert all(0 < len(call[2]['q'].encode('utf-8')) <= 512 for call in posts)
