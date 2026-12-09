@@ -1,0 +1,162 @@
+name: RES-08 actual WinMM device route
+
+on:
+  push:
+    branches:
+      - 'resonance/res08-native-winmm-route-20261209'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res08-native-winmm-route-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  windows-source:
+    name: Windows / actual WinMM bounded playback
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare source dependencies and record the exact input revision
+        id: dependencies
+        run: |
+          New-Item -ItemType Directory -Force res08-source-results | Out-Null
+          git rev-parse HEAD | Set-Content res08-source-results/tested-commit.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $source = (Join-Path $PWD 'src') + ';' + $PWD
+          "PYTHONPATH=$source" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content res08-source-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise actual supported Windows output; unavailable is BLOCKED, never PASS
+        timeout-minutes: 10
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Wrong candidate' }
+          @'
+          import json
+          import math
+          import struct
+          import tempfile
+          import time
+          import wave
+          from pathlib import Path
+          from carr_library.audio.playback import playback_capabilities, native_playback_probe
+          from carr_library.audio.player import WavePlayer
+          
+          receipt = dict(status="FAIL", actual_native="NOT_RUN", physical_listening="NOT_RUN",
+                         physical_keyboard="NOT_RUN", nvda="NOT_RUN", cases=[])
+          out = Path("res08-source-results/winmm-route.json")
+          def require(value, message):
+              if not value:
+                  raise AssertionError(message)
+          
+          def wait(player, predicate):
+              until = time.monotonic() + 6
+              while time.monotonic() < until:
+                  s = player.status()
+                  if s.state in ("error", "unavailable"):
+                      raise RuntimeError(s.state + ": " + str(s.error))
+                  if predicate(s):
+                      return s
+                  time.sleep(.01)
+              raise TimeoutError(str(player.status().to_dict()))
+          
+          try:
+              capability = playback_capabilities()
+              receipt["capability"] = capability
+              if not capability["available"]:
+                  receipt["status"] = "BLOCKED"
+                  raise SystemExit(2)
+              receipt["baseline"] = native_playback_probe()
+              require(receipt["baseline"]["status"] == "PASS", "Production native probe did not pass")
+              rate = 44100
+              with tempfile.TemporaryDirectory(prefix="carr-winmm-") as tmp:
+                  path = Path(tmp) / "generated.wav"
+                  with wave.open(str(path), "wb") as w:
+                      w.setparams((1, 2, rate, 2 * rate, "NONE", "PCM"))
+                      w.writeframes(b"".join(struct.pack("<h", int(1200 * math.sin(2 * math.pi * 440 * i / rate))) for i in range(2 * rate)))
+                  # Every enumerated device, plus system default. No mock or virtual device installation.
+                  for device_id in [None] + [d["id"] for d in capability["devices"]]:
+                      p = WavePlayer()
+                      case = {"requested_device": device_id, "checks": []}
+                      receipt["cases"].append(case)
+                      try:
+                          require(p.backend == "Windows WinMM waveOut", "Wrong backend")
+                          p.play(path, start_seconds=.1, end_seconds=1.5, device_id=device_id,
+                                 segment_frames=((rate // 2, "Chapter"),))
+                          active = wait(p, lambda s: s.state == "playing" and s.position_frames >= rate // 10)
+                          case["active"] = active.to_dict()
+                          require(active.device_id is not None and (device_id is None or active.device_id == device_id), "Device identity mismatch")
+                          require(p.pause(), "Pause refused")
+                          paused = wait(p, lambda s: s.state == "paused")
+                          case["paused"] = paused.to_dict()
+                          require(p.seek_segment(0) == "Chapter", "Segment label mismatch")
+                          sought = wait(p, lambda s: s.state == "paused" and s.position_frames == rate // 2)
+                          case["sought"] = sought.to_dict()
+                          require(p.resume(), "Resume refused")
+                          completed = wait(p, lambda s: s.state == "completed")
+                          require(completed.position_frames == rate * 3 // 2 and completed.buffered_bytes == 0, "Wrong bounded completion")
+                          case["completed"] = completed.to_dict()
+                          # Replay two bounded A-B ranges through the actual device.
+                          p.play(path, start_seconds=.25, end_seconds=.8, device_id=device_id)
+                          wait(p, lambda s: s.state == "playing")
+                          p.set_ab_loop(.25, .75)
+                          for _ in range(2):
+                              end = wait(p, lambda s: s.state == "completed")
+                              require(end.position_frames == rate * 3 // 4, "A-B endpoint mismatch")
+                              require(p.poll() == "repeat", "A-B repeat did not restart")
+                          p.stop()
+                          require(p.poll() is None and p.status().state == "stopped", "Stop allowed replay")
+                          case["checks"] = ["explicit_device", "play_pause", "exact_paused_segment", "bounded_resume_completion", "two_actual_ab_ranges", "stop_disarms_repeat"]
+                      finally:
+                          p.close()
+                          case["closed"] = p.status().to_dict()
+                          require(p.status().state == "closed", "Native cleanup did not close")
+              receipt["actual_native"] = "PASS"
+              receipt["status"] = "PASS"
+          except SystemExit:
+              raise
+          except Exception as exc:
+              receipt["error"] = repr(exc)
+              raise
+          finally:
+              payload = json.dumps(receipt, ensure_ascii=True, indent=2)
+              out.write_text(payload, encoding="utf-8")
+              print(payload, flush=True)
+          '@ | Set-Content -Encoding utf8 res08-source-results/winmm-route.py
+          python -B res08-source-results/winmm-route.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve exact native source receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res08-native-winmm-route-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res08-source-results/
+          if-no-files-found: error
+          retention-days: 7
