@@ -383,13 +383,35 @@ def verify_export_details(folder, job, parts, section_parts):
         'Narration derivative or its source history changed.')
     payload = json.loads((folder / 'structured-translation.json').read_text(encoding='utf-8'))
     cursor = 0
-    lines = ['<!doctype html><html><head><meta charset="utf-8"><title>Translation derivative</title>'
+    def language(value):
+        return ' lang="' + escape(value, quote=True) + '"'
+
+    def html_sections(sections):
+        # This probe owns one exact closed fenced-code fixture. Its semantic
+        # HTML has one code block; receipts and JSON retain all three source
+        # lines. Derive these expected bytes independently of the renderer.
+        fence = ('```text\n', 'KEEP_LITERAL_42 &amp;\n', '```\n')
+        cursor = 0
+        while cursor < len(sections):
+            rows = sections[cursor:cursor + len(fence)]
+            if tuple(row['text'] for row in rows) == fence:
+                require(all(row['kind'] == 'literal' and row['translated'] == row['text']
+                            for row in rows), 'Owned fenced literal changed.')
+                yield dict(kind='literal', level=0, text=''.join(fence),
+                           translated=''.join(fence), code=escape(fence[1]))
+                cursor += len(fence)
+            else:
+                yield sections[cursor]
+                cursor += 1
+
+    lines = ['<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Translation derivative</title>'
              '</head><body><p>Machine translation derivative; original source retained.</p>']
     for index, (item, source) in enumerate(zip(payload['documents'], job['structure']['documents'])):
         if index:
             require(parts[cursor] == '\n\n' and receipts[cursor]['text'] == '\n\n', 'Document separator changed.')
             cursor += 1
-        lines.append('<article><h1>' + escape(source['title']) + '</h1>')
+        lines.append('<article><h1 lang="">' + escape(source['title']) + '</h1>')
+        verified_sections = []
         for row, section in zip(item['sections'], source['sections']):
             chunks = tuple(section_parts(section))
             end = cursor + len(chunks)
@@ -399,9 +421,17 @@ def verify_export_details(folder, job, parts, section_parts):
             require(row['translated'] == expected,
                     'Structured derivative moved across section boundaries.')
             cursor = end
+            verified_sections.append(dict(section, translated=expected))
+        for section in html_sections(verified_sections):
             tag = 'pre' if section['kind'] == 'literal' else 'h' + str(section['level']) if section['kind'] == 'heading' else 'p'
-            lines.append('<section><' + tag + '>' + escape(row['translated']) + '</' + tag +
-                '><details><summary>Original</summary><pre>' + escape(section['text']) + '</pre></details></section>')
+            literal = section['kind'] == 'literal'
+            translated_language = '' if literal else job['target_language']
+            original_language = '' if literal or job['source_language'] == 'auto' else job['source_language']
+            body = ('<code>' + section['code'] + '</code>' if 'code' in section
+                    else escape(section['translated']))
+            lines.append('<section' + language(translated_language) + '><' + tag + '>' + body + '</' + tag +
+                '><details lang="en"><summary>Original</summary><pre' + language(original_language) + '>' +
+                escape(section['text']) + '</pre></details></section>')
         lines.append('</article>')
     require(cursor == len(receipts), 'Unaccounted export receipts.')
     lines.append('</body></html>')

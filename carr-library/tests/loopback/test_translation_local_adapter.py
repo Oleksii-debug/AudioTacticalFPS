@@ -544,6 +544,12 @@ def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports
     baseline = tmp_path / 'hy-baseline-export'
     local.service.export(complete, baseline)
     exports = {path.name: path.read_bytes() for path in baseline.iterdir()}
+    marker = 'translation-provenance.json'
+    expected_manifest = json.loads(exports[marker])
+    receipts = json.loads(before[complete])['receipts']
+    assert all(row.get('decoded_sha256') for row in receipts if row['operation_id'] is not None)
+    assert expected_manifest['decoded_receipt_evidence'] == [
+        'literal' if row['operation_id'] is None else 'ledger-bound' for row in receipts]
     local.app.update_metadata(workspace, book['edition'], title='Later title')
     local.app.archive_workspace(workspace)
     backup = tmp_path / 'hy-complete-backup'
@@ -559,6 +565,12 @@ def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports
     output = tmp_path / 'hy-offline-export'
     calls = list(local.state.calls)
     assert restored.export(complete, output)['status'] == 'complete'
+    # The original provider ledger is intentionally absent after restore. Its
+    # authority must not survive as a claim in an otherwise identical export.
+    expected_manifest['decoded_receipt_evidence'] = [
+        'literal' if row['operation_id'] is None else 'checkpoint-only' for row in receipts]
+    exports[marker] = (json.dumps(expected_manifest, ensure_ascii=False, sort_keys=True,
+                                 separators=(',', ':'), allow_nan=False) + '\n').encode('utf-8')
     assert {path.name: path.read_bytes() for path in output.iterdir()} == exports
     with pytest.raises(PermissionError, match='moved/restored'):
         restored.resume(queued)
