@@ -213,7 +213,8 @@ def show_api_connections(frame):
                                 'http://127.0.0.1:18089'))
             elif provider == LOCAL_TRANSLATION_PROVIDER:
                 if hymt3:
-                    fields['model'] = 'hy-mt3-7b-q8_0-llama-cpu-1'
+                    from ..providers import HYMT_CONTEXT_MODEL
+                    fields['model'] = HYMT_CONTEXT_MODEL
                     prompts.append(('endpoint', 'Address shown by your local translator',
                                     'http://127.0.0.1:18090'))
                 else:
@@ -225,8 +226,14 @@ def show_api_connections(frame):
                     ('endpoint', 'API base URL (loopback IP for local service)',
                      'http://127.0.0.1:8080/v1' if provider_index == 0 else 'https://api.elevenlabs.io/v1'),
                     ('model', 'Installed model ID or provider model ID', '')])
+            unchanged_adapter = previous is not None and previous.provider == provider
+            if unchanged_adapter and provider == LOCAL_TRANSLATION_PROVIDER:
+                # The generic and Hy-MT3 choices share a provider ID but not
+                # their default endpoint or model. Retain the old values only
+                # when the selected local runtime is unchanged.
+                from ..providers import HYMT_CONTEXT_MODEL
+                unchanged_adapter = (previous.model == HYMT_CONTEXT_MODEL) == hymt3
             for key, label, default in prompts:
-                unchanged_adapter = previous is not None and previous.provider == provider
                 value = self.prompt('Connection profile', label,
                     getattr(previous, key, default) if unchanged_adapter or key == 'name' else default)
                 if value is None:

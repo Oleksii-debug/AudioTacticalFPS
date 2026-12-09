@@ -18,7 +18,11 @@ from carr_library.assistant.translation_state import rendered_translation
 def handlers():
     default = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/translation_dialog.py'
     tree = ast.parse(Path(os.environ.get('RES15_TRANSLATION_SOURCE', default)).read_text(encoding='utf-8'))
+    # Extract the real scope helper when present, not a permissive mock.
+    # The baseline handlers predate this helper.
     names = ('begin', 'jobs')
+    if any(isinstance(n, ast.FunctionDef) and n.name == 'scope_current' for n in ast.walk(tree)):
+        names = ('scope_current', *names)
     found = {name: [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name] for name in names}
     assert all(len(v) == 1 for v in found.values())
     wrapper = ast.parse('''def factory():
@@ -46,7 +50,7 @@ def ui(tmp_path):
     frame = NS(library=library, working=False, _closing=False, run_job=Mock())
     cancel = Event()
     controller = NS(reviewed='old approval')
-    controls = {n: Mock() for n in ('source', 'target', 'provider', 'job_title', 'glossary', 'selected', 'result_view', 'budget', 'rate')}
+    controls = {n: Mock() for n in ('source', 'target', 'provider', 'job_title', 'glossary', 'selected', 'result_view', 'budget', 'rate', 'background')}
     env = dict(frame=frame, scoped_library=library, service=service, cancel=cancel, controller=controller,
                dialog=object(), wx=NS(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser)),
                profiles=[NS(fingerprint='p')], controls=Mock(), report=Mock(),
