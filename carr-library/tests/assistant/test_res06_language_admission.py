@@ -110,3 +110,23 @@ def test_invalid_unused_role_default_does_not_override_valid_line(tmp_path, monk
     args = args_for('[role Actor voice=fixture:voice language=uk-]\n[language uk]\nActor: Текст.')
     assert adapter.review_audio_choices(args, max_bytes=2 * MIB, render=True) == args
     assert engine.reads == 1 and not list(output.iterdir())
+
+
+@pytest.mark.parametrize('availability', [None, 0, 1, 'false', 'true', [], {}])
+def test_review_rejects_nonboolean_voice_availability(availability):
+    row = SimpleNamespace(id=VOICE, available=availability)
+    with pytest.raises(ValueError, match='available, unambiguous local voice'):
+        p._review_voice([row], VOICE)
+
+
+def test_review_retains_legacy_missing_availability_and_true():
+    for row in (SimpleNamespace(id=VOICE), SimpleNamespace(id=VOICE, available=True)):
+        assert p._review_voice([row], VOICE) is row
+
+
+@pytest.mark.parametrize('languages', [('uk-',), ('uk-abc!',), ('uk-123456789',), ('uk', None)])
+def test_review_rejects_malformed_legacy_language_inventory(languages):
+    plan = parse_script('Narrator: Текст.', voice=VOICE, language='uk')
+    row = SimpleNamespace(id=VOICE, languages=languages, available=True)
+    with pytest.raises(ValueError, match='advertise.*language'):
+        p._review_synthesis_languages(plan, {VOICE: row}, lambda: False)
