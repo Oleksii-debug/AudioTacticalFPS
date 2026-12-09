@@ -1,0 +1,95 @@
+name: RES-04 native microphone disk reserve
+
+on:
+  push:
+    branches:
+      - res04/native-recording-disk-reserve-4eda-20261209
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res04-native-recording-reserve-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  recording-source:
+    name: Recording source / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare the source test runner and identify the tested code
+        run: |
+          set -euo pipefail
+          mkdir recording-reserve-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > recording-reserve-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > recording-reserve-results/source-tree.txt
+          python -m pip install --only-binary=:all: pytest==9.0.2
+          python -m pip check
+          python -m pip list --format=json > recording-reserve-results/dependencies.json
+          python - <<'PY'
+          import json, os, platform, sys
+          from pathlib import Path
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          Path('recording-reserve-results/environment.json').write_text(json.dumps({
+              'python': sys.version, 'platform': platform.platform(),
+              'scope': 'WinMM ownership and disk reserve using deterministic input buffers; ordinary recording service recovery; bilingual failure captions',
+              'physical_microphone': 'NOT_RUN', 'physical_listening': 'NOT_RUN',
+              'nvda': 'NOT_RUN', 'application_build_or_installation': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+      - name: Require complete capture, cleanup, retained PCM and caption regressions
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import carr_library.audio.windows_recording as capture
+          import carr_library.audio.recording as service
+          import carr_library.ui.progress_labels as labels
+          for module, leaf in ((capture, 'audio/windows_recording.py'), (service, 'audio/recording.py'), (labels, 'ui/progress_labels.py')):
+              assert Path(module.__file__).resolve() == (Path('src/carr_library') / leaf).resolve()
+          PY
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/audio/test_recording_native_input.py \
+            tests/audio/test_recording_monitor.py \
+            tests/audio/test_res04_monitor_acquisition.py \
+            tests/audio/test_res04_recording_boundaries.py \
+            tests/ui/test_progress_labels.py \
+            2>&1 | tee recording-reserve-results/source-tests.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code -- src tests scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: recording-reserve-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/recording-reserve-results/
+          if-no-files-found: error
+          retention-days: 7
