@@ -1,0 +1,270 @@
+name: RES-02 nine bilingual native reading entry routes
+'on':
+  push:
+    branches:
+    - res02/reading-entry-locale-20261209
+permissions:
+  contents: read
+jobs:
+  source-native-windows:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTHONPATH: ${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.11'
+        architecture: x64
+    - name: Pinned source environment and exact source identity
+      id: source_setup
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Force res02-reading-entry-results | Out-Null
+        python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip install --only-binary=:all: pytest==9.0.2
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip check
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip list --format=json | Set-Content -Encoding utf8 res02-reading-entry-results/dependencies.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        @'
+        import hashlib, importlib, importlib.metadata as md, json, os, pathlib, subprocess, sys
+        root = pathlib.Path.cwd().resolve()
+        commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+        tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()
+        assert commit == os.environ['GITHUB_SHA']
+        assert md.version('wxPython') == '4.2.4'
+        assert md.version('comtypes') == '1.5.0'
+        assert md.version('defusedxml') == '0.7.1'
+        assert md.version('filelock') == '3.29.0'
+        try:
+            md.distribution('universal-research-library')
+        except md.PackageNotFoundError:
+            pass
+        else:
+            raise SystemExit('The application must remain uninstalled for this source gate.')
+        names = ('ui.productivity', 'ui.ebook_reader', 'ui.reading_desk', 'ui.research_actions',
+            'reader.reading_state', 'reader.narration', 'ui.narration_editor', 'ui.desktop_app',
+            'ui.save_all', 'application')
+        modules = {}
+        for name in names:
+            module = importlib.import_module('carr_library.' + name)
+            path = pathlib.Path(module.__file__).resolve(strict=True)
+            expected = root / 'src/carr_library' / (name.replace('.', '/') + '.py')
+            assert path == expected.resolve(strict=True)
+            modules['carr_library.' + name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        save_blobs = {
+            'carr-library/src/carr_library/ui/save_all.py': '0d67c4f8226f11effce089b5480b15a5083e72d2',
+            'carr-library/tests/ui/test_save_all.py': '3888e65e924761f2cd61fb44978b9cf1310903e0',
+            'carr-library/tests/ui/native_save_all_smoke.py': '340f09853a35434bca1bf5e78c36573d6c6212e6',
+        }
+        for name, blob in save_blobs.items():
+            assert subprocess.check_output(['git', 'rev-parse', 'HEAD:' + name], text=True).strip() == blob
+        receipt = dict(commit=commit, tree=tree, modules=modules, python=sys.version,
+            wx=md.version('wxPython'), comtypes=md.version('comtypes'),
+            save_all_committed_blobs=save_blobs,
+            source_lock_sha256=hashlib.sha256(pathlib.Path('packaging/windows-cp311.lock').read_bytes()).hexdigest(),
+            application_installed=False, application_build='NOT_RUN', application_install='NOT_RUN',
+            physical_keyboard='NOT_RUN', nvda='NOT_RUN', human_listening='NOT_RUN', actual_voice_inference='NOT_RUN')
+        pathlib.Path('res02-reading-entry-results/source.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
+        print(json.dumps(receipt))
+        '@ | python -B -
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Complete thirteen source suites including eighteen actual Windows menu cases
+      id: source
+      run: |
+        $suites = @(
+          'tests/ui/test_productivity.py',
+          'tests/ui/test_ebook_reader.py',
+          'tests/ui/test_res13_epub_navigation.py',
+          'tests/ui/test_ebook_dialog.py',
+          'tests/reader/test_ebook_reader.py',
+          'tests/e2e/test_epub_import.py',
+          'tests/ui/test_save_all.py',
+          'tests/ui/test_narration_editor.py',
+          'tests/ui/test_reading_desk_actions.py',
+          'tests/reader/test_reading_state.py',
+          'tests/ui/test_res13_rename_scope_locale.py',
+          'tests/ui/test_research_actions.py',
+          'tests/ui/test_main_menu_language.py'
+        )
+        python -I -B -X utf8 scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res02-reading-entry-results/source.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        @'
+        import json, pathlib, re
+        expected = {'tests/ui/test_productivity.py': 51, 'tests/ui/test_ebook_reader.py': 27, 'tests/ui/test_res13_epub_navigation.py': 13, 'tests/ui/test_ebook_dialog.py': 44, 'tests/reader/test_ebook_reader.py': 13, 'tests/e2e/test_epub_import.py': 13, 'tests/ui/test_save_all.py': 59, 'tests/ui/test_narration_editor.py': 22, 'tests/ui/test_reading_desk_actions.py': 33, 'tests/reader/test_reading_state.py': 32, 'tests/ui/test_res13_rename_scope_locale.py': 20, 'tests/ui/test_research_actions.py': 31, 'tests/ui/test_main_menu_language.py': 18}
+        log = pathlib.Path('res02-reading-entry-results/source.txt').read_text(encoding='utf-8-sig')
+        rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+        assert len(rows) == len(expected) == 13 and {path: int(count) for path, count in rows} == expected
+        assert sum(expected.values()) == 376
+        pathlib.Path('res02-reading-entry-results/source-tests.json').write_text(
+            json.dumps(dict(status='PASS', suites=expected, passed=376, failed=0, skipped=0), indent=2), encoding='utf-8')
+        '@ | python -I -B -X utf8 -
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      timeout-minutes: 5
+    - name: Twenty-two actual EN cases for all nine declared entry routes
+      id: native_en
+      if: ${{ always() && steps.source_setup.outcome == 'success' }}
+      timeout-minutes: 6
+      run: |
+        python -I -B -X utf8 scripts/windows_reading_entry_locale_smoke.py --language en --source-commit $env:GITHUB_SHA --report res02-reading-entry-results/native-en.json --timeout 240 2>&1 | Tee-Object res02-reading-entry-results/native-en.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Twenty-two actual UK cases for all nine declared entry routes
+      id: native_uk
+      if: ${{ always() && steps.source_setup.outcome == 'success' }}
+      timeout-minutes: 6
+      run: |
+        python -I -B -X utf8 scripts/windows_reading_entry_locale_smoke.py --language uk --source-commit $env:GITHUB_SHA --report res02-reading-entry-results/native-uk.json --timeout 240 2>&1 | Tee-Object res02-reading-entry-results/native-uk.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Independently verify both exact native receipts and complete source results
+      if: always()
+      env:
+        SOURCE_OUTCOME: ${{ steps.source.outcome }}
+        NATIVE_EN_OUTCOME: ${{ steps.native_en.outcome }}
+        NATIVE_UK_OUTCOME: ${{ steps.native_uk.outcome }}
+      run: |
+        @'
+        import hashlib, json, os, pathlib, sys
+        from collections import Counter
+        root = pathlib.Path.cwd().resolve()
+        output = root / 'res02-reading-entry-results'
+        errors, accepted = [], []
+        def verify(name, action):
+            try:
+                action()
+            except Exception as exc:
+                errors.append(dict(scope=name, error=type(exc).__name__ + ': ' + str(exc)))
+            else:
+                accepted.append(name)
+        def sources():
+            assert os.environ['SOURCE_OUTCOME'] == 'success'
+            data = json.loads((output / 'source-tests.json').read_text(encoding='utf-8'))
+            assert data == dict(status='PASS', suites={'tests/ui/test_productivity.py': 51, 'tests/ui/test_ebook_reader.py': 27, 'tests/ui/test_res13_epub_navigation.py': 13, 'tests/ui/test_ebook_dialog.py': 44, 'tests/reader/test_ebook_reader.py': 13, 'tests/e2e/test_epub_import.py': 13, 'tests/ui/test_save_all.py': 59, 'tests/ui/test_narration_editor.py': 22, 'tests/ui/test_reading_desk_actions.py': 33, 'tests/reader/test_reading_state.py': 32, 'tests/ui/test_res13_rename_scope_locale.py': 20, 'tests/ui/test_research_actions.py': 31, 'tests/ui/test_main_menu_language.py': 18}, passed=376, failed=0, skipped=0)
+        def native(language):
+            assert os.environ['NATIVE_' + language.upper() + '_OUTCOME'] == 'success'
+            source = json.loads((output / 'source.json').read_text(encoding='utf-8'))
+            data = json.loads((output / ('native-' + language + '.json')).read_text(encoding='utf-8'))
+            assert data['status'] == 'PASS' and data['language'] == language
+            assert source['commit'] == data['source_commit'] == os.environ['GITHUB_SHA']
+            assert data['source_tree'] == source['tree'] and data['application_installed'] is False
+            for key in ('physical_keyboard', 'nvda', 'human_language_acceptance', 'application_build', 'application_install'):
+                assert data[key] == 'NOT_RUN'
+            assert data['native_keyboard'] == 'EXECUTED' and data['keyboard_events']
+            assert data['menu_dispatch'] == 'REAL_BOUND_WX_MENU_EVENTS'
+            assert data['busy_dispatch'] == 'DIRECT_PRODUCTION_HANDLERS_DURING_REAL_HELD_WORKER'
+            cases = ['new_file', 'new_reading', 'reopen_file_cancel', 'reopen_reading_cancel',
+                     'reopen_file', 'reopen_reading', 'import_cancel', 'import_valid',
+                     'import_invalid', 'epub_empty', 'epub_cancel', 'epub_open',
+                     'export_cancel', 'export_save', 'export_keep_existing', 'positions_cancel',
+                     'positions_merge', 'positions_repeat', 'rename_cancel', 'rename_save',
+                     'busy_narration', 'busy_epub']
+            assert [row['id'] for row in data['cases']] == cases
+            assert [row['projects'] for row in data['cases']] == [1] + [2] * 6 + [3] * 15
+            assert all(row['status'] == 'PASS' for row in data['cases'])
+            commands = {
+                'menu.feeac543b93705faa3396004': 1, 'menu.4e270820c507c987ee926df4': 1,
+                'menu.2f292261ae9e7cdddc9a34af': 2, 'menu.81713d40d1a8ab5ef1b918e7': 2,
+                'menu.8cd8849f960fa2531830f7b7': 3, 'library.epub_reader': 3,
+                'reading.export_positions': 3, 'reading.import_positions': 3, 'library.rename': 2}
+            assert len(data['menu_events']) == 20
+            assert Counter(row['command'] for row in data['menu_events']) == commands
+            assert [row['case'] for row in data['menu_events']] == cases[:20]
+            for key in ('original_sha256',):
+                assert len(data[key]) == 3 and all(len(value) == 64 for value in data[key].values())
+            assert len(data['epub_section_sha256']) == 2 and len(set(data['epub_section_sha256'])) == 2
+            for key in ('incoming_state_sha256', 'exported_state_sha256'):
+                assert len(data[key]) == 64 and int(data[key], 16) >= 0
+            assert hashlib.sha256((root / 'scripts/windows_reading_entry_locale_smoke.py').read_bytes()).hexdigest() == data['probe_sha256']
+            helpers = {'scripts/windows_narration_editor_locale_smoke.py', 'tests/reader/test_ebook_reader.py',
+                       'tests/ui/probe_literature_matrix_providers.py', 'tests/ui/probe_catalog_quality_providers.py'}
+            assert set(data['helper_sha256']) == helpers
+            for path, digest in data['helper_sha256'].items():
+                assert hashlib.sha256((root / path).read_bytes()).hexdigest() == digest
+            modules = data['source_modules']
+            assert {'carr_library.ui.productivity', 'carr_library.ui.ebook_reader', 'carr_library.ui.reading_desk',
+                    'carr_library.ui.research_actions', 'carr_library.reader.reading_state', 'carr_library.reader.narration',
+                    'carr_library.ui.narration_editor', 'carr_library.ui.desktop_app'} <= set(modules)
+            for record in modules.values():
+                path = (root / record['path']).resolve(strict=True)
+                assert path.is_relative_to(root / 'src/carr_library')
+                if record['kind'] == 'namespace-package':
+                    assert path.is_dir()
+                else:
+                    assert record['kind'] == 'python-source' and path.suffix == '.py'
+                    raw = path.read_bytes()
+                    assert hashlib.sha256(raw).hexdigest() == record['sha256']
+                    assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == record['git_blob']
+            phases = ['new_file', 'new_reading', 'reopen_file', 'reopen_reading', 'import_valid',
+                      'import_invalid', 'epub_empty', 'epub_open', 'export_save', 'positions_merge',
+                      'positions_repeat', 'rename_cancel', 'rename_save', 'busy_narration',
+                      'busy_narration', 'busy_narration', 'busy_epub']
+            assert [stage['case'] for stage in data['provider_stages']] == phases
+            for stage in data['provider_stages']:
+                assert stage['status'] == 'PASS' and len(stage['targets']) == len(stage['rows']) == 1
+                target, row = stage['targets'][0], stage['rows'][0]
+                assert target['control'] == row['control'] == 'text' and row['hwnd'] == target['hwnd']
+                assert type(target['hwnd']) is int and target['hwnd'] > 0
+                assert target['expected_focus'] is True and target['value_pattern'] == 'multiline'
+                assert type(target['expected_value']) is str
+                for layer, role in (('uia', 50004), ('msaa', 42)):
+                    observation = row[layer]
+                    assert observation['result'] == 'OBSERVED' and observation['role'] == role
+                    assert isinstance(observation['name'], str)
+                    if 'expected_name' in target:
+                        assert observation['name'] == target['expected_name']
+                    value = observation['value_observation']
+                    assert value['result'] == 'OBSERVED' and value['complete'] is True
+                    assert value['value'].replace('\r\n', '\n') == target['expected_value']
+                assert row['uia']['has_focus'] is True
+                assert type(row['msaa']['state']) is int and row['msaa']['state'] & 4
+            required_checks = ('all nine registered menu routes executed', 'exact twenty-two complete entry cases',
+                               'three distinct saved source-preserving projects')
+            for message in required_checks:
+                assert sum(row['check'] == message for row in data['checks']) == 1
+        verify('thirteen complete source suites: 376', sources)
+        for language in ('en', 'uk'):
+            verify('nine declared native entry routes ' + language, lambda language=language: native(language))
+        receipt = dict(status='FAIL' if errors else 'PASS', source_commit=os.environ['GITHUB_SHA'],
+            accepted=accepted, errors=errors, physical_keyboard='NOT_RUN', nvda='NOT_RUN',
+            human_language_acceptance='NOT_RUN', application_build='NOT_RUN', application_install='NOT_RUN',
+            whole_plan_acceptance='NOT_CLAIMED')
+        output.mkdir(exist_ok=True)
+        (output / 'verdict.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding='utf-8')
+        print(json.dumps(receipt, ensure_ascii=True))
+        sys.exit(bool(errors))
+        '@ | python -I -B -X utf8 -
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Retain the unchanged exact source boundary
+      if: ${{ always() && steps.source_setup.outcome == 'success' }}
+      run: |
+        git -C .. diff --exit-code HEAD -- carr-library/src carr-library/bootstrap carr-library/scripts carr-library/tests carr-library/packaging carr-library/pyproject.toml .github/workflows/res02-reading-entry-locale.yml
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Preserve complete source native and failure receipts
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: res02-reading-entry-${{ github.sha }}
+        path: carr-library/res02-reading-entry-results/
+        if-no-files-found: error
+        retention-days: 7
