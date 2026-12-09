@@ -217,7 +217,9 @@ def test_native_language_voice_modal_has_localized_controls_and_preserves_focus(
                 event = wx.CommandEvent(wx.EVT_BUTTON.typeId, identity)
                 event.SetEventObject(button)
                 assert button.GetEventHandler().ProcessEvent(event)
-                assert not dialog.IsModal()
+                # EndModal requests loop exit; IsModal stays true until the
+                # nested ShowModal event loop has unwound after this callback.
+                assert dialog.GetReturnCode() == identity
                 if accept:
                     assert tuple(dialog.GetSelections()) == (1,)
             except BaseException as exc:
