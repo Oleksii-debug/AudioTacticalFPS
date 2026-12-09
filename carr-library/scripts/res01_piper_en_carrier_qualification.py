@@ -101,7 +101,7 @@ def prepare(output):
         license_accepted=True, trusted_weights=True, files=files,
         settings=dict(executable='piper.exe', model=MODEL, config=CONFIG,
                       language='en-US', name='Public English diagnostic carrier',
-                      speaker_ids=[0], cli='standalone'))
+                      cli='standalone'))
     manifest_path = pack / 'manifest.json'
     manifest_path.write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
     from carr_library.audio.model_manifest import LocalModelManifest
@@ -132,10 +132,9 @@ def qualify(output, product, commit):
     profile = EngineProfileStore(library).register(manifest_path,
                   expected_sha256=manifest.manifest_sha256)
     registry = configured_voice_registry(library)
-    voice = choose_carrier(registry.voices(), profile.id, 'en', speaker_id=0,
-                           manifest_sha256=manifest.manifest_sha256)
+    voice = choose_carrier(registry.voices(), profile.id, 'en', manifest_sha256=manifest.manifest_sha256)
     identity = registry.cache_identity(voice)
-    require(identity['speaker_id'] == 0 and identity['manifest_sha256'] == manifest.manifest_sha256
+    require('speaker_id' not in identity and identity['manifest_sha256'] == manifest.manifest_sha256
             and identity['local_profile_id'] == profile.id, 'Wrong carrier binding.')
     wav = output / 'reference.wav'
     registry.synthesize(TEXT, wav, voice=voice, language='en')
@@ -154,7 +153,7 @@ def qualify(output, product, commit):
             'Registry or asset identity changed.')
     result = dict(status='PASS', source_commit=commit, source_tree=subprocess.check_output(
         ['git', 'rev-parse', 'HEAD:carr-library'], cwd=root, text=True, timeout=10).strip(),
-        manifest_sha256=manifest.manifest_sha256, voice=voice, speaker_id=0,
+        manifest_sha256=manifest.manifest_sha256, voice=voice, speaker_id=None,
         reference_sha256=sha(wav), reference_frames=frames, sample_rate=22050,
         duration_seconds=frames/22050, peak_pcm=max(map(abs, samples)),
         clipped_samples=sum(x in (-32768, 32767) for x in samples),
