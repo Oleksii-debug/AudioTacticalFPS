@@ -33,9 +33,10 @@ jobs:
       HF_HUB_DISABLE_TELEMETRY: '1'
       DO_NOT_TRACK: '1'
       MOZ_CRASHREPORTER_DISABLE: '1'
-      RESONANCE_INTEROP_DIR: ${{ runner.temp }}/res11-zotero/evidence
       ZOTERO_SOURCE: 0bb71e3d9a14b5f1ccfe71c71f246c7b310de948
     steps:
+      - name: Set the isolated qualification directory on the assigned runner
+        run: printf 'RESONANCE_INTEROP_DIR=%s/res11-zotero/evidence\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - name: Check out the exact Resonance source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
