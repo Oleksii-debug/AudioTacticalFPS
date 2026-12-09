@@ -708,9 +708,12 @@ def run(args):
                             # virtualenv redirector with the GUI interpreter.
                             process._capture_members(deadline)
                             sleep(.1)
-                        require(process.poll() is not None, 'Owned application phase exceeded its 165-second process bound.')
+                        observed_exit = process.poll()
+                        phase_result['observed_launcher_exit_code'] = observed_exit
+                        require(observed_exit is not None, 'Owned application phase exceeded its 165-second process bound.')
                         phase_path = args.output / (phase + '.json')
-                        require(phase_path.is_file(), 'Native application exited without its complete phase receipt.')
+                        require(phase_path.is_file(),
+                                f'Native application exited with {observed_exit} without its complete phase receipt.')
                         row = json.loads(phase_path.read_text(encoding='utf-8'))
                         phase_result['child_status'] = row.get('status')
                         phase_result['child_failures'] = row.get('failures')
@@ -804,5 +807,10 @@ def main():
 
 if __name__ == '__main__':
     import faulthandler
-    faulthandler.enable()
+    # COM can raise a handled native exception while another Python worker is
+    # changing frames. Asynchronous all-thread traceback traversal can itself
+    # crash CPython (https://github.com/python/cpython/issues/116008). Retain
+    # fatal diagnostics for the faulting thread without reading other live
+    # stacks. Actual native process exits remain independently required above.
+    faulthandler.enable(all_threads=False)
     raise SystemExit(main())
