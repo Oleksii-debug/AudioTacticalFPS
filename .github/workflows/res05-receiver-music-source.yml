@@ -253,6 +253,46 @@ jobs:
               'physical_keyboard': 'NOT_RUN', 'human_listening': 'NOT_RUN'
           }, indent=2) + '\n', encoding='utf-8')
           PY
+      - name: Verify the separate pinned Windows audio runtime
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res05-favorite-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination res05-favorite-results/ffmpeg-runtime.json
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Admit local FFmpeg and FFprobe on Linux
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+      - name: Record actual native processor identity
+        run: |
+          set -euo pipefail
+          ffmpeg -version > res05-favorite-results/ffmpeg-version.txt
+          python - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+          path = Path(shutil.which('ffmpeg')).resolve(strict=True)
+          assert path == Path(os.environ['CARR_FFMPEG']).resolve(strict=True)
+          with path.open('rb') as stream:
+              digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+          if os.name == 'nt':
+              from carr_library.audio.runtime import FFMPEG_WINDOWS_SHA256
+              assert digest == FFMPEG_WINDOWS_SHA256
+          Path('res05-favorite-results/processor.json').write_text(json.dumps({
+              'path': str(path), 'sha256': digest}, indent=2) + '\n', encoding='utf-8')
+          PY
       - name: Require complete saved-audio and affected Studio contracts
         run: |
           set -euo pipefail

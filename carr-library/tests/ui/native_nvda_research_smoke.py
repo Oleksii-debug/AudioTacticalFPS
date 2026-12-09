@@ -1447,9 +1447,14 @@ def main():
                         check(stage + " exact unique fixture choice", len(matches_at) == 1)
                         index, = matches_at
                         yield from walk(control, stage)
-                        press(wx.WXK_HOME)
-                        for _ in range(index):
-                            press(wx.WXK_DOWN)
+                        # Home on an already selected first item cancels NVDA's
+                        # queued focus utterance without emitting a new selection
+                        # announcement. Keep that real utterance intact and send
+                        # selection keys only when the target differs.
+                        if control.GetSelection() != index:
+                            press(wx.WXK_HOME)
+                            for _ in range(index):
+                                press(wx.WXK_DOWN)
                         yield from wait(lambda: control.GetSelection() == index, stage + " selected by keyboard")
                         if assertion:
                             yield from speech(stage, [control.GetString(index)], assertion)

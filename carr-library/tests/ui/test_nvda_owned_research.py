@@ -1546,9 +1546,9 @@ class DirectorFavoriteChoiceTests(unittest.TestCase):
                 predicate = eval(compile(ast.Expression(wait_call.args[0]), research.__file__, "eval"), namespace)
                 self.assertEqual(predicate(), enabled and not busy)
 
-    def fixture(self, values):
+    def fixture(self, values, *, selected=-1):
         class ListBox:
-            def __init__(self): self.selected = -1
+            def __init__(self): self.selected = selected
             def GetCount(self): return len(values)
             def GetString(self, index): return values[index]
             def GetSelection(self): return self.selected
@@ -1593,6 +1593,37 @@ class DirectorFavoriteChoiceTests(unittest.TestCase):
         self.assertEqual(keys, [1, 2, 3])
         self.assertEqual(control.GetSelection(), 1)
         self.assertEqual(observations[-1], ("speech", "fixture", [research.FAVORITE_NAME], "favorite remove choice"))
+
+    def test_selected_default_waits_for_fresh_synth_before_any_redundant_key_or_submit(self):
+        # Native SingleChoiceDialog already selects its first entry. The real
+        # UK failure recorded focus speech intent, then Home cancelled the
+        # pending synth utterance without changing that selection.
+        for values in ([research.FAVORITE_NAME], [research.FAVORITE_NAME, "Cancel"]):
+            with self.subTest(values=values):
+                choice, control, keys, observations = self.fixture(values, selected=0)
+                generator = choice("Choose", lambda value: value == research.FAVORITE_NAME,
+                                   "fresh-consent", "favorite explicit use")
+                for predicate, label, timeout in generator:
+                    self.assertTrue(predicate(), label)
+                    if label == "synthetic speech boundary; not native acceptance":
+                        self.assertEqual(timeout, 12)
+                        self.assertEqual(keys, [])
+                        self.assertEqual(control.GetSelection(), 0)
+                        break
+                else:
+                    self.fail("The fresh synth-speech gate must run before Enter.")
+                self.drive(generator)
+                self.assertEqual(keys, [3])
+                self.assertEqual(observations[-1], ("speech", "fresh-consent",
+                    [research.FAVORITE_NAME], "favorite explicit use"))
+
+    def test_first_choice_still_uses_home_when_another_item_is_selected(self):
+        choice, control, keys, observations = self.fixture([research.FAVORITE_NAME, "Other"], selected=1)
+        self.drive(choice("Choose", lambda value: value == research.FAVORITE_NAME,
+                          "fixture", "favorite explicit use"))
+        self.assertEqual(keys, [1, 3])
+        self.assertEqual(control.GetSelection(), 0)
+        self.assertEqual(observations[-1], ("speech", "fixture", [research.FAVORITE_NAME], "favorite explicit use"))
 
     def test_empty_oversized_absent_or_ambiguous_choice_cannot_send_input(self):
         for values in ([], [research.FAVORITE_NAME] * 9, ["Other"], [research.FAVORITE_NAME] * 2):
