@@ -122,9 +122,14 @@ def owned_provider(tmp_path, monkeypatch):
                     self.send_header('Content-Length', str(len(raw)))
                     self.end_headers()
                     self.wfile.write(raw)
-                except (BrokenPipeError, ConnectionResetError):
+                except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError) as error:
                     # The real client closes the socket on tested cancellation.
-                    pass
+                    # Windows reports WSAECONNABORTED where POSIX reports a
+                    # broken pipe/reset. Admit it only for the held response
+                    # released after the cancellation assertions completed.
+                    if not (state.hold and state.release.is_set()):
+                        state.errors.append(error)
+                    self.close_connection = True
                 except BaseException as error:
                     state.errors.append(error)
                     self.close_connection = True

@@ -9,6 +9,7 @@ human listening, inference quality and real remote accounts remain NOT_RUN.
 from argparse import ArgumentParser
 from contextlib import ExitStack
 import ctypes
+import faulthandler
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
@@ -162,6 +163,37 @@ def consent_button(rows, *, affirmative):
     return matches[0]["hwnd"]
 
 
+def retire_desktop(wx, gui, frame):
+    """Complete the production Close lifetime before reopening another root."""
+    retired = {"destroyed": False}
+
+    def observe_destroy(event):
+        if event.GetEventObject() is frame:
+            retired["destroyed"] = True
+        event.Skip()
+
+    frame.Bind(wx.EVT_WINDOW_DESTROY, observe_destroy)
+    gui.SetTopWindow(None)
+    require(frame.Close(), "The source desktop refused normal close.")
+    progress = frame.operation_progress
+    progress_closed = bool(progress.closed)
+    progress_timer_stopped = not progress.timer.IsRunning()
+    require(frame._closing and progress_closed and progress_timer_stopped,
+            "The source desktop did not stop progress callbacks before destruction.")
+    yield (lambda: retired["destroyed"], "source desktop completed native retirement", 20)
+    lifetime = {"source_destroyed": retired["destroyed"],
+                "progress_closed": progress_closed,
+                "progress_timer_stopped": progress_timer_stopped,
+                "main_loop_running": bool(gui.IsMainLoopRunning()),
+                "exit_on_frame_delete": bool(gui.GetExitOnFrameDelete()),
+                "initiation": "production_close_handler"}
+    require(all(lifetime[key] for key in ("source_destroyed", "progress_closed",
+                                         "progress_timer_stopped", "main_loop_running"))
+            and not lifetime["exit_on_frame_delete"],
+            "The source desktop did not finish bounded native retirement.")
+    return lifetime
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--nvda-receipt", type=Path, required=True)
@@ -183,6 +215,8 @@ def main():
     timers, actions, marks = [], [], {}
     state = {}
     try:
+        fault_log = resources.enter_context((output / "native-fault.log").open("w", encoding="utf-8"))
+        faulthandler.enable(file=fault_log, all_threads=True)
         require(sys.platform == "win32", "Actual Windows is required.")
         require(sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode,
                 "Run the native probe with -I -B -X utf8.")
@@ -249,9 +283,17 @@ def main():
         report["native_credential_vault"] = {"roundtrip": "PASS", "reopened": "PASS",
                                              "material": "synthetic_only"}
 
+        def checkpoint(stage):
+            # Retain evidence if the native event loop exits before Python's
+            # finally. A partial checkpoint never serves as a PASS verdict.
+            report["last_stage"] = stage
+            (output / "partial-result.json").write_text(json.dumps(
+                {**report, "status": "IN_PROGRESS"}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
         def check(name, condition):
             require(condition, name)
             report["checks"].append(name)
+            checkpoint(name)
             print("PASS: " + name, flush=True)
 
         def fail(reason):
@@ -640,8 +682,13 @@ def main():
             yield from wait(future.done, "actual independent library backup and restore", 20)
             recovered, manifest = future.result()
             check("restored offline search remains available", len(recovered.search(workspace, "Offline")) == 1)
+            frame.cancel_event.set()
             frame.executor.shutdown(wait=True, cancel_futures=True)
-            frame.Destroy()
+            checkpoint("retiring source through the production close handler")
+            report["source_desktop_retirement"] = yield from retire_desktop(wx, gui, frame)
+            frame = None
+            check("source native close stopped progress callbacks and completed destruction",
+                  report["source_desktop_retirement"]["source_destroyed"])
             frame = DesktopFrame(recovered, ui_language=args.language)
             gui.SetTopWindow(frame)
             frame.Show()
@@ -710,9 +757,15 @@ def main():
             try:
                 frame.cancel_event.set()
                 frame.executor.shutdown(wait=True, cancel_futures=True)
-                frame.Destroy()
+                # Closing through EVT_CLOSE retires the production progress
+                # timer; raw Destroy bypasses that lifetime boundary.
+                require(frame.Close(force=True), "The final desktop refused owned cleanup.")
+                require(frame.operation_progress.closed
+                        and not frame.operation_progress.timer.IsRunning(),
+                        "Final desktop progress callbacks remained active.")
                 if gui is not None:
                     gui.Yield()
+                report["final_desktop_cleanup"] = "PASS"
             except BaseException:
                 report["failures"].append(traceback.format_exc())
         if capture is not None:
@@ -778,6 +831,7 @@ def main():
             report["failures"].append(traceback.format_exc())
         finally:
             try:
+                faulthandler.disable()
                 resources.close()
             except BaseException:
                 report["failures"].append(traceback.format_exc())

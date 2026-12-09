@@ -233,3 +233,47 @@ def test_preflight_seals_the_selected_pack_even_with_both_installed(
     assert data['settings']['runtime'] == runtime_sha
     assert row.manifest_sha256 == digest_file(Path(row.manifest_path))
     assert omni.OmniVoiceEngine(store, row).voices()[0].languages == ('ja', 'pl')
+
+
+@pytest.mark.parametrize('operation', ['register', 'reopen'])
+@pytest.mark.parametrize('asset', ['manifest.json', 'sample.wav', 'sample.txt'])
+def test_private_profile_admission_rejects_identical_hardlinks(runtime, tmp_path, operation, asset):
+    import os
+
+    source, root, library = runtime
+    path, receipt = prepare(source, root, tmp_path / 'profile')
+    store = EngineProfileStore(library)
+    previous = store.register(path, expected_sha256=receipt) if operation == 'reopen' else None
+    target = path.parent / asset
+    external = tmp_path / 'external-asset'
+    external.write_bytes(target.read_bytes())
+    target.unlink()
+    os.link(external, target)
+    assert target.stat().st_nlink == 2
+    with pytest.raises(ModelManifestError, match='without hard links'):
+        if previous is None:
+            store.register(path, expected_sha256=receipt)
+        else:
+            EngineProfileStore(library).admit(previous.id)
+    assert store.snapshot().profiles == (() if previous is None else (previous,))
+    assert external.read_bytes() == target.read_bytes()
+    assert external.stat().st_nlink == 2
+
+
+@pytest.mark.parametrize('operation', ['register', 'reopen'])
+@pytest.mark.parametrize('asset', ['sample.wav', 'sample.txt'])
+def test_private_profile_admission_bounds_asset_verification(runtime, tmp_path, operation, asset):
+    source, root, library = runtime
+    path, receipt = prepare(source, root, tmp_path / 'profile')
+    store = EngineProfileStore(library)
+    previous = store.register(path, expected_sha256=receipt) if operation == 'reopen' else None
+    target = path.parent / asset
+    with target.open('r+b') as stream:
+        stream.truncate(omni._REF_BYTES + 16001)
+    with pytest.raises(ModelManifestError, match='verification budget'):
+        if previous is None:
+            store.register(path, expected_sha256=receipt)
+        else:
+            EngineProfileStore(library).admit(previous.id)
+    assert store.snapshot().profiles == (() if previous is None else (previous,))
+    assert target.stat().st_size == omni._REF_BYTES + 16001

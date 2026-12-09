@@ -116,8 +116,12 @@ jobs:
         id: native
         timeout-minutes: 6
         run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
           & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 tests/ui/native_res14_connections_smoke.py --nvda-receipt res14-native-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --language $env:ACCEPTANCE_LANGUAGE --output res14-native-results/scenario 2>&1 | Tee-Object res14-native-results/native-console.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $nativeCode = $LASTEXITCODE
+          [ordered]@{ source_commit = $env:EXPECTED_SOURCE; process_exit_code = $nativeCode; final_receipt_exists = (Test-Path -LiteralPath 'res14-native-results/scenario/result.json') } | ConvertTo-Json | Set-Content -Encoding utf8 res14-native-results/native-process-exit.json
+          if ($nativeCode -ne 0) { exit $nativeCode }
       - name: Remove only this attempt's owned temporary audio endpoint
         id: cleanup
         if: ${{ always() && steps.identity.outcome == 'success' }}
@@ -214,6 +218,11 @@ jobs:
               assert assertion['events'] and all(row in events and row['kind'] == 'synth_speech' and row['focus']['process_id'] == report['product_pid'] for row in assertion['events'])
           assert report['native_credential_vault']['owned_record_cleanup'] == 'PASS'
           assert report['local_peer_cleanup'] == 'PASS'
+          assert report['final_desktop_cleanup'] == 'PASS'
+          retirement = report['source_desktop_retirement']
+          assert retirement['initiation'] == 'production_close_handler'
+          assert all(retirement[key] for key in ('source_destroyed', 'progress_closed', 'progress_timer_stopped', 'main_loop_running'))
+          assert retirement['exit_on_frame_delete'] is False
           assert report['profile_export']['usable_credentials'] is False
           assert report['backup_restore_initiation'] == 'application_api'
           assert report['restored_offline_route']['status'] == 'PASS'

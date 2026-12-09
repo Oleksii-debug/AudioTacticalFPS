@@ -2,6 +2,7 @@
 import importlib.util
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -108,3 +109,59 @@ def test_native_process_audit_accepts_only_exact_numeric_loopback(probe):
     assert peer.connections == [{'allowed': True}]
     with pytest.raises(AssertionError, match='name resolution'):
         peer.audit('socket.getaddrinfo', ('localhost', 1234, 0, 0, 0))
+
+
+def retirement_fixture(fault=None):
+    observed = {'closed': False, 'top': object(), 'skipped': 0}
+    frame = SimpleNamespace(_closing=False)
+    frame.operation_progress = SimpleNamespace(closed=False,
+        timer=SimpleNamespace(IsRunning=lambda: fault == 'timer_live' or not observed['closed']))
+
+    def close():
+        observed['closed'] = True
+        frame._closing = True
+        frame.operation_progress.closed = fault != 'progress_live'
+        return fault != 'close_refused'
+
+    frame.Close = close
+    frame.Bind = lambda kind, callback: observed.update(callback=callback)
+    gui = SimpleNamespace(SetTopWindow=lambda window: observed.update(top=window),
+        IsMainLoopRunning=lambda: fault != 'main_loop_exited',
+        GetExitOnFrameDelete=lambda: fault == 'auto_exit_enabled')
+    wx = SimpleNamespace(EVT_WINDOW_DESTROY=object())
+
+    def event(owner):
+        return SimpleNamespace(GetEventObject=lambda: owner,
+            Skip=lambda: observed.update(skipped=observed['skipped'] + 1))
+
+    return wx, gui, frame, observed, event
+
+
+def test_retirement_requires_exact_destroy_after_production_close(probe):
+    wx, gui, frame, observed, event = retirement_fixture()
+    driver = probe.retire_desktop(wx, gui, frame)
+    predicate, label, timeout = next(driver)
+    assert observed['closed'] and observed['top'] is None
+    assert timeout == 20 and 'native retirement' in label
+    assert not predicate()
+    observed['callback'](event(object()))
+    assert not predicate()  # A child window does not retire the desktop.
+    observed['callback'](event(frame))
+    assert predicate() and observed['skipped'] == 2
+    with pytest.raises(StopIteration) as finished:
+        next(driver)
+    assert finished.value.value == {'source_destroyed': True, 'progress_closed': True,
+        'progress_timer_stopped': True, 'main_loop_running': True,
+        'exit_on_frame_delete': False, 'initiation': 'production_close_handler'}
+
+
+@pytest.mark.parametrize('fault', ['close_refused', 'progress_live', 'timer_live',
+                                  'main_loop_exited', 'auto_exit_enabled', 'destroy_not_observed'])
+def test_retirement_refuses_incomplete_native_lifetime(probe, fault):
+    wx, gui, frame, observed, event = retirement_fixture(fault)
+    driver = probe.retire_desktop(wx, gui, frame)
+    with pytest.raises(AssertionError):
+        next(driver)
+        if fault != 'destroy_not_observed':
+            observed['callback'](event(frame))
+        next(driver)
