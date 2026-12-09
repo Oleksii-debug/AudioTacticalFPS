@@ -412,6 +412,10 @@ jobs:
                   assert rows[-1]['kind'] == 'observer_stopped' and all(row['pid'] == report['nvda']['pid'] for row in rows)
                   assert rows[-1]['configured_output_device'] == endpoint['endpoint_id']
                   assert report['nvda_shutdown']['status'] == 'PASS'
+                  assert report['nvda_shutdown_dispatch'] == 'native_main_loop'
+                  assert not report['nvda_shutdown']['forced_termination'] and report['nvda_shutdown']['exit_code'] == 0
+                  assert report['desktop_close'] == 'ORDINARY_NATIVE_ALT_F4'
+                  assert report['desktop_retirement']['native_destroyed'] and report['desktop_retirement']['production_progress_closed']
           print('PASS: both locales, actual local model, native consent, exact restored offline outputs, bound WASAPI, owned cleanup')
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/final-verification.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

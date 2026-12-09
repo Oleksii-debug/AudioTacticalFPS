@@ -92,6 +92,17 @@ def owned_member(process, pid):
     return dict(pid=pid, launcher_pid=process.pid, ownership='LIVE_VERIFIED_PRIVATE_JOB_MEMBER')
 
 
+def consent_button(rows, *, affirmative):
+    """Use the exact native caption/owner; observed TaskDialog IDs can be zero."""
+    captions = {'Yes', '&Yes', 'Так', '&Так'} if affirmative else {'No', '&No', 'Ні', '&Ні'}
+    identifiers = {0, 6, 5103} if affirmative else {0, 7, 5104}
+    matches = [row for row in rows if row['caption'] in captions and row['class'].lower() == 'button'
+               and row['owned'] and row['visible'] and row['enabled']]
+    require(len(matches) == 1 and matches[0]['id'] in identifiers,
+            'Native consent button is ambiguous, disabled, unowned or contradictory.')
+    return matches[0]['hwnd']
+
+
 class NativeKeys:
     """Foreground ownership helper shared in design with native desktop recovery."""
     def __init__(self, wx, actions):
@@ -101,8 +112,12 @@ class NativeKeys:
         self.native.GetForegroundWindow.restype = wintypes.HWND
         self.native.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
         self.native.GetWindowThreadProcessId.restype = wintypes.DWORD
-        self.native.GetDlgItem.argtypes = [wintypes.HWND, ctypes.c_int]
-        self.native.GetDlgItem.restype = wintypes.HWND
+        self.native.GetDlgCtrlID.argtypes = [wintypes.HWND]
+        self.native.GetDlgCtrlID.restype = ctypes.c_int
+        for name in ('IsWindowVisible', 'IsWindowEnabled'):
+            fn = getattr(self.native, name)
+            fn.argtypes = [wintypes.HWND]
+            fn.restype = wintypes.BOOL
         self.native.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
         self.native.GetWindowTextW.restype = ctypes.c_int
         self.native.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
@@ -148,6 +163,32 @@ class NativeKeys:
         require(self.simulator.Text(value.encode('ascii')), 'Windows refused the synthetic text.')
         self.actions.append(dict(typed_ascii=value, pid=os.getpid()))
 
+    def buttons(self, parent):
+        from ctypes import wintypes
+        require(self.foreground()[0] == parent, 'The observed consent no longer owns foreground input.')
+        rows, errors = [], []
+        callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+        def observe(hwnd, unused):
+            try:
+                require(len(rows) < 128, 'Native consent controls exceed the observation bound.')
+                pid = wintypes.DWORD()
+                self.native.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+                rows.append(dict(hwnd=int(hwnd), id=self.native.GetDlgCtrlID(hwnd),
+                    caption=self.text(hwnd), **{'class': self.text(hwnd, kind=True)},
+                    owned=pid.value == os.getpid(), visible=bool(self.native.IsWindowVisible(hwnd)),
+                    enabled=bool(self.native.IsWindowEnabled(hwnd))))
+                return True
+            except BaseException as error:
+                errors.append(str(error))
+                return False
+        callback = callback_type(observe)
+        self.native.EnumChildWindows.argtypes = [wintypes.HWND, callback_type, wintypes.LPARAM]
+        self.native.EnumChildWindows.restype = wintypes.BOOL
+        self.native.EnumChildWindows(parent, callback, 0)
+        require(not errors and self.foreground()[0] == parent,
+                'Owned consent observation failed or lost its native foreground.')
+        return rows
+
 
 def native_worker(args):
     research, support, receipt, runner_temp, executable, setup = support_modules(args)
@@ -173,7 +214,7 @@ def native_worker(args):
                   paid_remote_requests='NOT_RUN', mode='source', speech_output='espeak')
     record(output / 'worker-ready.json', dict(schema=SCHEMA, pid=os.getpid(), parent_pid=os.getppid(),
            source_commit=args.source_commit, challenge=args.challenge))
-    process = frame = gui = capture = sampler = events_path = None
+    process = frame = gui = keys = capture = sampler = events_path = shutdown_future = None
     capture_started = False
     timers, pending = [], [None]
     endpoint = support.selected_render_endpoint(receipt)
@@ -211,11 +252,24 @@ def native_worker(args):
             if report['failures']:
                 return
             report['failures'].append(reason)
+            print('NATIVE_FAILURE: ' + reason, flush=True)
             for timer in timers:
                 timer.Stop()
+            # A native TaskDialog has its own modal loop and need not be a wx
+            # top-level object. Escape only our exact foreground process before
+            # asking the outer wx loop to exit; never type into a foreign app.
+            try:
+                hwnd = native.GetForegroundWindow()
+                if keys is not None and hwnd and support.window_pid(native, hwnd) == os.getpid():
+                    keys.press(wx.WXK_ESCAPE)
+            except BaseException:
+                report['failures'].append('Owned modal keyboard cleanup: ' + traceback.format_exc())
             for window in list(wx.GetTopLevelWindows()):
-                if isinstance(window, wx.Dialog) and window.IsModal():
-                    window.EndModal(wx.ID_CANCEL)
+                try:
+                    if isinstance(window, wx.Dialog) and window.IsModal():
+                        window.EndModal(wx.ID_CANCEL)
+                except BaseException:
+                    report['failures'].append('Owned wx modal cleanup: ' + traceback.format_exc())
             outer = gui.GetMainLoop()
             if outer:
                 outer.ScheduleExit()
@@ -350,10 +404,12 @@ def native_worker(args):
             title = t('Approve task data and estimated cost')
             yield from wait(lambda: keys.text(keys.foreground()[0]) == title, 'real native task consent')
             hwnd, _ = keys.foreground()
-            no_button = keys.native.GetDlgItem(hwnd, 7)
-            yes_button = keys.native.GetDlgItem(hwnd, 6)
-            require(no_button and yes_button and keys.focus() == no_button,
+            observed_buttons = keys.buttons(hwnd)
+            no_button = consent_button(observed_buttons, affirmative=False)
+            yes_button = consent_button(observed_buttons, affirmative=True)
+            require(keys.focus() == no_button,
                     'Native task consent must initially focus No.')
+            report.setdefault('native_consent_observations', []).append(observed_buttons)
             heard = {}
             def announced():
                 rows = [r for r in support.read_events(events_path)[speech_start:]
@@ -368,7 +424,11 @@ def native_worker(args):
                 sequences=[r['sequence'] for r in heard['rows']], actual_text=[r['text'] for r in heard['rows']]))
             report.setdefault('native_consents', []).append(dict(title=title, default='No', approved=approve))
             if approve:
-                keys.press(wx.WXK_LEFT)
+                for _ in range(4):
+                    if keys.focus() == yes_button:
+                        break
+                    keys.press(wx.WXK_TAB)
+                    yield from tick()
                 yield from wait(lambda: keys.focus() == yes_button, 'native consent explicitly selects Yes')
             keys.press(wx.WXK_RETURN)
             yield from wait(lambda: keys.native.GetForegroundWindow() != hwnd, 'native consent closes')
@@ -391,7 +451,7 @@ def native_worker(args):
         frame.Show()
         frame.Raise()
         def sequence():
-            nonlocal frame
+            nonlocal frame, shutdown_future
             yield from wait(lambda: not frame.working and frame.evidence is not None
                             and frame.evidence.displayed is not None, 'initial saved source load')
             frame.evidence.note.SetFocus()  # One initial anchor; later actions are native keys.
@@ -454,17 +514,46 @@ def native_worker(args):
                 check('restored native session made no provider request', not report['provider_calls'])
             check('NVDA saw actual native product focus', any(row['kind'] == 'focus'
                 and row.get('process_id') == os.getpid() for row in support.read_events(events_path)))
+            # NVDA can call this accessibility provider while shutting down.
+            # Keep the original wx dispatcher alive for those COM/UIA calls;
+            # the shared shutdown helper retains its unchanged 15s bound.
+            require(gui.IsMainLoopRunning(), 'Owned NVDA shutdown needs the live native dispatcher.')
+            if sampler is not None:
+                # Settle its original absolute 16s diagnostic window first;
+                # keep the distinct 15s reader-exit budget unchanged.
+                sampling_future = frame.executor.submit(sampler.collect)
+                yield from wait(sampling_future.done, 'owned read-only audio sampler settlement', 17)
+                sampling_future.result()
+            report['audio_session_diagnostics']['before_shutdown'] = support.observe_owned_audio(endpoint['endpoint_id'], process)
+            report['nvda_shutdown'] = {}
+            shutdown_future = frame.executor.submit(support.shutdown_owned_nvda,
+                process, native, report['nvda_shutdown'])
+            yield from wait(shutdown_future.done, 'owned NVDA shutdown with native GUI dispatch', 27)
+            shutdown_future.result()
+            check('NVDA exits normally while the original native dispatcher remains active',
+                  gui.IsMainLoopRunning() and report['nvda_shutdown']['status'] == 'PASS'
+                  and not report['nvda_shutdown']['forced_termination'] and process.returncode == 0)
+            report['nvda_shutdown_dispatch'] = 'native_main_loop'
             # Retire production presenters/timers through EVT_CLOSE. Raw
             # Destroy after a completed provider task bypasses that lifecycle.
             gui.SetExitOnFrameDelete(False)
             closing_frame, retired = frame, [False]
+            closing_progress = closing_frame.operation_progress
+            closing_hwnd = int(closing_frame.GetHandle())
+            require(native.IsWindow(closing_hwnd) and support.window_pid(native, closing_hwnd) == os.getpid(),
+                    'The exact owned native desktop must be live before close.')
             def observed_destroy(event):
                 if event.GetEventObject() is closing_frame:
                     retired[0] = True
                 event.Skip()
             closing_frame.Bind(wx.EVT_WINDOW_DESTROY, observed_destroy)
+            gui.SetTopWindow(None)
+            yield from wait(lambda: native.GetForegroundWindow() == closing_hwnd, 'desktop foreground after NVDA shutdown')
             keys.press(wx.WXK_F4, wx.MOD_ALT)
-            yield from wait(lambda: retired[0], 'ordinary native desktop close')
+            yield from wait(lambda: not native.IsWindow(closing_hwnd), 'ordinary exact native desktop close')
+            check('ordinary native close retired the production progress presenter', closing_progress.closed)
+            report['desktop_retirement'] = dict(hwnd=closing_hwnd, native_destroyed=True,
+                wx_identity_observed=retired[0], production_progress_closed=True)
             frame = None
             report['desktop_close'] = 'ORDINARY_NATIVE_ALT_F4'
             report['status'] = 'PASS'
@@ -530,9 +619,12 @@ def native_worker(args):
                 report['failures'].append(traceback.format_exc())
         if process is not None:
             try:
-                report['audio_session_diagnostics']['before_shutdown'] = support.observe_owned_audio(endpoint['endpoint_id'], process)
-                report['nvda_shutdown'] = {}
-                support.shutdown_owned_nvda(process, native, report['nvda_shutdown'])
+                if shutdown_future is None:
+                    report['audio_session_diagnostics']['before_shutdown'] = support.observe_owned_audio(endpoint['endpoint_id'], process)
+                    report['nvda_shutdown'] = {}
+                    support.shutdown_owned_nvda(process, native, report['nvda_shutdown'])
+                else:
+                    shutdown_future.result()
             except BaseException:
                 report['failures'].append(traceback.format_exc())
             finally:
