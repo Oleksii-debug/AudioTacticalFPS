@@ -7,16 +7,16 @@
   },
   "source_components": {
     "prompt": {
-      "commit": "c3f5eaf46ce5095a2490ff3f3dfd0d3a46d75f26",
-      "tree": "a50d7096c9c36c8af285b511c0c40d59f19edaa5",
+      "commit": "64e57f893d030e3ca08582b21b50f3e8e807317d",
+      "tree": "70ab21af1cf0a28640e561e657a4e5a5596bea20",
       "files": {
         "src/carr_library/research/local_answers.py": {
           "sha256": "78f1e8322a3bcb6a7ff741126815bf368941afe0f3b701fd5da63f41c04c079b",
           "git_blob": "46c5e63c6ad9002d170d2d144c1367dec79124b2"
         },
         "tests/research/test_local_answers.py": {
-          "sha256": "be61d61d5c5d10e24aced4fd6199ac7abf9aead7090821cd0d79df96a9829911",
-          "git_blob": "2c06e88677dfd58cdd5878623cd7cd9bf151c487"
+          "sha256": "62497672a4baeb0cc8a731d8594bd265f4f7c0ba3dff16d3f9e14c09318b35f8",
+          "git_blob": "0e6f6348448b06b082f46a2410de4fbfdc92d8dd"
         },
         "src/carr_library/providers.py": {
           "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
@@ -304,6 +304,18 @@
       "path": "docs/evidence/res11-local-research-answers-20261209/v8/prior-first70-independent-acceptance.json",
       "sha256": "1c7773127f502bc7a0d41ce7d3a88e516558034637f6c8fa36a1e60647aee51e",
       "git_blob": "3e1af42bb34289fe580621cdaca267d5064b3ce2"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v8/first-c181/failure.json",
+      "sha256": "ef26cff64d1ffe54c23f6bfdb725c1b48bfca976d2085851db76e92921bc5f05"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v8/first-c181/source-job.log",
+      "sha256": "bb2457bd1e1c494e87de5e10a2f815b322b687c145c1de01765a21437465ced0"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v8/first-c181/native-job.log",
+      "sha256": "fe83dc4d38e6e5a8e51b70a0c69d2daf6c5667c929beda864110c4f2d1b757c7"
     }
   ],
   "acceptance": "Prerequisite only. All 70 original exposed cases must pass the unchanged automatic criteria and separate independent generated-claim review, with exact requests, responses and 7 actual backup/restore receipts. These exposed cases never establish untouched or product acceptance. All original first failures and per-case outcomes remain immutable.",
@@ -332,7 +344,7 @@
     "scope": "This research qualification only; no generic production gateway or unrelated server setting changes."
   },
   "template_notes": [
-    "Source-group wire4 final service is c3f5 with exact service SHA256 78f1e8322a3bcb6a7ff741126815bf368941afe0f3b701fd5da63f41c04c079b. This manifest does not add facts, labels or expected prose to production source.",
+    "Wire4 service remains exact c3f5 SHA256 78f1e8322a3bcb6a7ff741126815bf368941afe0f3b701fd5da63f41c04c079b. Component64e57 changes only the independently reviewed restore test. Its original c181 source gate failed before any actual model acquisition; both first failures and native PASS are retained.",
     "All seven original ten-case corpora are already exposed and retained byte-exact. Original v7 provenance/obligations are historical evidence, not a new untouched claim.",
     "Original first70 campaign remains FAIL with 51 independently accepted cases, 17 material meaning failures and 2 protocol rejections; all individual original outcomes and raw bytes are preserved.",
     "All source/parser/orchestration/auditor tests and both native synthetic entrypoint locales must pass before Qwen acquisition. Native transport is SYNTHETIC_NO_NETWORK and does not establish model quality or physical NVDA use.",
@@ -379,5 +391,16 @@
       "path": "docs/evidence/res11-local-research-answers-20261209/v7/frozen-case-obligations.json",
       "sha256": "60f9fdf2a45849cfd5b7fbc5036fd2fc571662b80b23555ac2aed0820b264c0b"
     }
-  }
+  },
+  "prior_source_gate_attempts": [
+    {
+      "source_commit": "c181a58e745e8f98e4638621dcfaa0e32ce79478",
+      "run_id": 48406398817,
+      "status": "FAIL",
+      "actual_model_calls": 0,
+      "first70_model_outputs_created": 0,
+      "provenance_path": "docs/evidence/res11-local-research-answers-20261209/v8/first-c181/failure.json",
+      "original_outputs_replaced": false
+    }
+  ]
 }
