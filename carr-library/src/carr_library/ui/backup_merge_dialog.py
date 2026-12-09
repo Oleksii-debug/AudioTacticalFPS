@@ -253,12 +253,13 @@ def show_merge_backups(frame, event=None):
                 if stopped():
                     raise InterruptedError(tr('The selected library changed. Start the merge review again.'))
                 return merge_backups(*values, review_sha256=review['review_sha256'], decisions=decisions,
-                                     capacity_profile=profile, cancelled=stopped)
+                                     capacity_profile=profile, cancelled=stopped, content_cancelled=stopped)
             return frame.run_job(tr('Merging reviewed backups'), work,
                 lambda receipt: _complete(frame, receipt) if current() else None)
 
         return frame.run_job(tr('Reviewing backup conflicts'),
-            lambda: preview_merge(*values, capacity_profile=profile, cancelled=stopped), reviewed)
+            lambda: preview_merge(*values, capacity_profile=profile, cancelled=stopped,
+                                  content_cancelled=stopped), reviewed)
     except (OSError, ValueError, RuntimeError) as error:
         if current():
             frame.report(tr(str(error)))

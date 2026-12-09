@@ -164,6 +164,52 @@ def display_context(db, table, row):
 
 
 
+def _stable_unique_names(db, other, table, active_only, side, cancelled):
+    # These are the two canonical natural uniqueness rules, not a discovery of
+    # arbitrary schemas. Ambiguous editable names remain explicit decisions;
+    # only a name present for every available version can be a fixed blocker.
+    where = ' WHERE archived=0' if active_only else ''
+    query = ('SELECT workspace,id,name FROM ' + table + where
+             + ' ORDER BY workspace,name,id')
+    columns = 'name,archived' if active_only else 'name'
+    for row in db.execute(query):
+        check_stop(cancelled)
+        peer = other.execute('SELECT ' + columns + ' FROM ' + table
+            + ' WHERE workspace=? AND id=?', (row['workspace'], row['id'])).fetchone()
+        if peer is not None and (peer['name'] != row['name']
+                or active_only and peer['archived'] != 0):
+            continue
+        yield row['workspace'], row['name'], row['id'], side
+
+
+def natural_unique_blockers(first, second, cancelled):
+    # Each input independently obeys these unique rules, so a streamed name
+    # can have at most one owner per input. No full catalog is held in memory.
+    from heapq import merge as merge_sorted
+    for table, active_only in (('catalog_collection', True), ('research_tag', False)):
+        previous = None
+        streams = (_stable_unique_names(first, second, table, active_only, 'first', cancelled),
+                   _stable_unique_names(second, first, table, active_only, 'second', cancelled))
+        for row in merge_sorted(*streams):
+            check_stop(cancelled)
+            if previous is not None and previous[:2] == row[:2] and previous[2] != row[2]:
+                values = {item[3]: {'workspace': item[0], 'id': item[2], 'name': item[1]}
+                          for item in (previous, row)}
+                # Different owners of one fixed name necessarily originate in
+                # opposite inputs; same-input duplicates were already refused.
+                if set(values) != {'first', 'second'}:
+                    raise ValueError('Canonical unique-name inventory is contradictory.')
+                workspace = first.execute('SELECT name FROM workspace_meta WHERE workspace=?',
+                                          (row[0],)).fetchone()
+                yield {'id': conflict_id('unique-name', table, (*row[:2], previous[2], row[2])),
+                       'kind': 'catalog', 'label': table + ': ' + row[0] + ' / ' + row[1],
+                       'reason': 'Distinct logical identities share one unique workspace name.',
+                       'display_type': DISPLAY_TYPES[table], 'display_name': row[1],
+                       'workspace_name': workspace[0] if workspace else '', 'source_name': '',
+                       'first_preview': values['first'], 'second_preview': values['second']}
+            previous = row
+
+
 def preview(first, second, *, cancelled=lambda: False):
     conflicts, blockers, counts = [], [], {}
     identities = [sha256(), sha256()]
@@ -194,6 +240,10 @@ def preview(first, second, *, cancelled=lambda: False):
                     item['second_preview'] = {name: display_value(right[name]) for name in table.mutable if left[name] != right[name]}
                     conflicts.append(item)
             counts[table.name] = {'first': first_count, 'second': second_count, 'merged': merged_count}
+        for item in natural_unique_blockers(a, b, cancelled):
+            if len(conflicts) + len(blockers) >= MAX_CONFLICTS:
+                raise ValueError('Too many conflicts for one explicit merge review.')
+            blockers.append(item)
         # A sealed revision cannot acquire extra pages merely because their
         # surrogate keys do not collide. Preserve the complete revision graph.
         pages = dict(revision_pages(a, cancelled))

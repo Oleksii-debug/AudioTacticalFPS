@@ -18,6 +18,7 @@ from . import library_backup as backup
 from . import pending_backup
 from .application import LibraryApp
 from .audio.jobs import _close_stage_resource, file_identity, sha256_file
+from .audio.media_conversion import _cancellation_queries
 from .backup_capacity import capacity
 from .backup_files import local_path, optional_present, regular
 from .backup_merge_history import canonical, check_stop, copy_checked, write_history
@@ -41,7 +42,7 @@ def _arguments(first, first_sha256, second, second_sha256, destination, capacity
 
 
 @contextmanager
-def _prepared(inputs, hashes, destination, capacity_profile, cancelled, *, completion=None):
+def _prepared(inputs, hashes, destination, capacity_profile, cancelled, content_cancelled, *, completion=None):
     def cleanup(value):
         try:
             value.cleanup()
@@ -63,6 +64,7 @@ def _prepared(inputs, hashes, destination, capacity_profile, cancelled, *, compl
             check_stop(cancelled)
             root = stage / ('first' if index == 0 else 'second')
             backup.restore_backup(source, root, checksum, cancelled=cancelled,
+                                  content_cancelled=content_cancelled,
                                   _pending_destination=merged)
             manifest = backup._read_manifest(source, checksum, cancelled=cancelled)
             if manifest.get('capacity_profile') is not None and capacity_profile is None:
@@ -305,11 +307,13 @@ def _review(inputs, hashes, destination, capacity_profile, roots, binding, cance
 
 
 def preview_merge(first, first_sha256, second, second_sha256, destination, *,
-                  capacity_profile=None, cancelled=lambda: False):
+                  capacity_profile=None, cancelled=lambda: False, content_cancelled=None):
     """Verify both backups and return explicit conflicts; publish nothing."""
     inputs, destination = _arguments(first, first_sha256, second, second_sha256, destination, capacity_profile)
     hashes = (first_sha256, second_sha256)
-    with _prepared(inputs, hashes, destination, capacity_profile, cancelled) as (_, binding, roots, _):
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
+    with _prepared(inputs, hashes, destination, capacity_profile, cancelled,
+                   content_cancelled) as (_, binding, roots, _):
         review, _ = _review(inputs, hashes, destination, capacity_profile, roots, binding, cancelled)
         return review
 
@@ -349,14 +353,19 @@ def _copy_components(roots, groups, destination, decisions, cancelled):
 
 
 def merge_backups(first, first_sha256, second, second_sha256, destination, *,
-                   review_sha256, decisions, capacity_profile=None, cancelled=lambda: False):
+                   review_sha256, decisions, capacity_profile=None, cancelled=lambda: False,
+                   content_cancelled=None):
     """Reverify the exact review and publish one complete new merged library."""
     inputs, destination = _arguments(first, first_sha256, second, second_sha256, destination, capacity_profile)
     if not isinstance(review_sha256, str) or not _HEX.fullmatch(review_sha256) or type(decisions) is not dict:
         raise ValueError('A retained merge review and an explicit conflict decision map are required.')
+    # Callbacks and concurrent UI changes may still mutate the caller-owned map.
+    # The reviewed operation must use the exact choices submitted at entry.
+    decisions = dict(decisions)
     hashes = (first_sha256, second_sha256)
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
     completion = {}
-    with _prepared(inputs, hashes, destination, capacity_profile, cancelled,
+    with _prepared(inputs, hashes, destination, capacity_profile, cancelled, content_cancelled,
                    completion=completion) as (stage, merged, roots, manifests):
         review, groups = _review(inputs, hashes, destination, capacity_profile, roots, merged, cancelled)
         if review['review_sha256'] != review_sha256:
@@ -383,11 +392,13 @@ def merge_backups(first, first_sha256, second, second_sha256, destination, *,
         check_stop(cancelled)
         app = LibraryApp(merged)
         verified = stage / 'complete-merged-backup'
-        digest = backup.create_backup(app, verified, capacity_profile=capacity_profile, cancelled=cancelled)
-        backup.verify_backup(verified, digest, cancelled=cancelled)
+        digest = backup.create_backup(app, verified, capacity_profile=capacity_profile,
+            cancelled=cancelled, content_cancelled=content_cancelled)
+        backup.verify_backup(verified, digest, cancelled=cancelled, content_cancelled=content_cancelled)
         # No user-visible destination exists before the canonical typed graph
         # and all source snapshots have passed the same complete-backup gate.
-        restored = backup.restore_backup(verified, destination, digest, cancelled=cancelled)
+        restored = backup.restore_backup(verified, destination, digest,
+            cancelled=cancelled, content_cancelled=content_cancelled)
         receipt = {'kind': 'carr-backup-merge-receipt', 'version': 1, 'root': str(restored),
             'input_manifest_sha256': list(hashes), 'review_sha256': review_sha256,
             'decisions': dict(decisions), 'history_sha256': history,
