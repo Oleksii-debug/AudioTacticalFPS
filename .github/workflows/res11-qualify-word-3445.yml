@@ -1,0 +1,104 @@
+name: RES-11 exact passive Word markup qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - '.github/workflows/res11-qualify-word-3445.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event.pull_request.head.ref == 'resonance/res11-qualify-word-3445'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONPATH: 'src'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 9783a351ce573626923f18d3b11973575a2a93f6
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record exact source and install only test dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res11-word-results
+          test "$(git rev-parse HEAD)" = "9783a351ce573626923f18d3b11973575a2a93f6"
+          test "$(git hash-object src/carr_library/citations/word_transport.py)" = "3a6a8e31fd20feb7d6b72c76c4fb20bdf6ca71c0"
+          test "$(git hash-object tests/citations/test_res11_word_markup.py)" = "843fd4b713b322410dbefa4c523a32e1686af1d7"
+          test "$(git hash-object tests/citations/test_res11_word_rawtext.py)" = "62cbdbbf1d722f5b1325a2348dd85be3a6693d90"
+          test "$(git hash-object tests/citations/test_nonvisible_word_markup.py)" = "3bac6e3847d1ed6a915cea453967dc481fdedf0d"
+          python -c "import sys, html.parser; print(sys.version); print(html.parser.HTMLParser.CDATA_CONTENT_ELEMENTS)"
+          git rev-parse HEAD | tee res11-word-results/commit.txt
+          git rev-parse HEAD^{tree} | tee res11-word-results/tree.txt
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+                                 *project['dependencies'], *project['optional-dependencies']['test']])
+          try:
+              m.distribution(project['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application must remain uninstalled.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res11-word-results/dependencies.json
+      - name: Exact forty-one Word markup cases
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/citations/test_res11_word_markup.py tests/citations/test_res11_word_rawtext.py tests/citations/test_nonvisible_word_markup.py --junitxml=res11-word-results/path.xml 2>&1 | tee res11-word-results/path.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res11-word-results/path.xml').getroot().iter('testcase'))
+          names = [c.get('name', '') for c in cases]
+          assert len(names) == len(set(names)) == 41
+          assert not any(c.find(t) is not None for c in cases for t in ('failure', 'error', 'skipped'))
+          print('41 actual source cases PASS, 0 failures/skips.')
+          PY
+      - name: Strict related Word citation source tests
+        run: |
+          set -euo pipefail
+          python - <<'PY' 2>&1 | tee res11-word-results/source.txt
+          import json, pathlib, subprocess, sys
+          terms = ('word', 'csl', 'anchor')
+          suites = sorted({p.as_posix() for root in ('tests/citations',)
+                           for p in pathlib.Path(root).rglob('test_*.py')
+                           if any(term in p.stem for term in terms)})
+          assert 'tests/citations/test_res11_word_markup.py' in suites and len(suites) >= 2
+          pathlib.Path('res11-word-results/suites.json').write_text(
+              json.dumps(suites, indent=2), encoding='utf-8')
+          subprocess.check_call([sys.executable, 'scripts/ci_check.py', '--jobs', '2', *suites])
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res11-word-${{ matrix.os }}-9783a351ce573626923f18d3b11973575a2a93f6
+          path: carr-library/res11-word-results/
+          if-no-files-found: error
+          retention-days: 7
