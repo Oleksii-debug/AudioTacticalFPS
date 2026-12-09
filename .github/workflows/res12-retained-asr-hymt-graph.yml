@@ -229,9 +229,9 @@ jobs:
             dpkg-query -W ffmpeg espeak-ng espeak-ng-data > res12-source-results/native-packages.txt
             echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
           fi
-          test "$(git rev-parse HEAD:carr-library/scripts/prepare_piper_studio_runtime.py)" = e7a5da286fb1e5ba07b8cf6472544b4ddf193db3
+          test "$(git rev-parse HEAD:carr-library/scripts/prepare_piper_studio_runtime.py)" = f1bb1c27c77ad9a74883d77462a43b6fda9d60c1
           test "$(git rev-parse HEAD:carr-library/scripts/qualify_piper_studio.py)" = 0da02a58a39276a8f4f8c388b79c23cee009c8f0
-          python -B scripts/prepare_piper_studio_runtime.py --destination "$RUNNER_TEMP/res12-public-piper" 2>&1 | tee res12-source-results/piper-preparation.txt
+          python -B scripts/prepare_piper_studio_runtime.py --language uk --destination "$RUNNER_TEMP/res12-public-piper" 2>&1 | tee res12-source-results/piper-preparation.txt
           cp "$RUNNER_TEMP/res12-public-piper/manifest.json" res12-source-results/piper-manifest.json
           python -B - <<'PY'
           import os
@@ -253,7 +253,7 @@ jobs:
           "RES12_HYMT_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "RES12_HYMT_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           $project = Join-Path $env:GITHUB_WORKSPACE 'carr-library'
-          if ((git rev-parse HEAD:carr-library/packaging/setup_local_translation.py) -cne '5a96f641bae479e15194b4c5df375ff6761cdcb3' -or (git rev-parse HEAD:carr-library/packaging/hymt3-setup/source-lock.json) -cne '66ab06fcd18ba7bf1c7f7a0e28a9b86744b55a04') { throw 'Unexpected reviewed translator source or lock.' }
+          if ((git rev-parse HEAD:carr-library/packaging/setup_local_translation.py) -cne 'f7cc8a7ea7f6c3029ea1be1040fe26013ed8c34b' -or (git rev-parse HEAD:carr-library/packaging/hymt3-setup/source-lock.json) -cne '66ab06fcd18ba7bf1c7f7a0e28a9b86744b55a04') { throw 'Unexpected reviewed translator source or lock.' }
           $prep = @'
           import importlib.util, json, pathlib, sys
           root = pathlib.Path(sys.argv[1])
