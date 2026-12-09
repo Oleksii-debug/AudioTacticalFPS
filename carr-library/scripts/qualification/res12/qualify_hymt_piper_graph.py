@@ -185,12 +185,18 @@ def create_actual_translation(app, workspace, info, route, tmp_path):
 
 @pytest.mark.parametrize('route', ['direct', 'protected'])
 def test_hymt_piper_ocr_same_library_restore(combined, tmp_path, monkeypatch, route, local_bridge):
+    qualify_hymt_graph(combined, tmp_path, monkeypatch, route, local_bridge)
+
+
+def qualify_hymt_graph(combined, tmp_path, monkeypatch, route, local_bridge, *,
+                       before_snapshot=None, before_restore=None):
     original = load_module('res12_public_piper_graph', Path(__file__).with_name('qualify_public_piper_graph.py'))
     app, _, page, *_ = combined
     identity, unfinished, complete, partial, hashes, calls, before, source, target = create_actual_translation(
         app, page.location.workspace, local_bridge, route, tmp_path)
     # Keep every existing Piper/OCR/typed graph check, including source detach.
-    original.test_public_piper_and_ocr_in_complete_library(combined, tmp_path, monkeypatch, route)
+    original.qualify_public_graph(combined, tmp_path, monkeypatch, route,
+                                  before_snapshot=before_snapshot, before_restore=before_restore)
     assert not app.root.exists()
     restored_root = tmp_path / 'new-library'
     assert not (restored_root / 'api-connections.json').exists()
