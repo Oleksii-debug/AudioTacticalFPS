@@ -652,6 +652,29 @@ class CountingRegistry:
         return result
 
 
+def cancel_after_first_chapter(render, registry, project, first_call):
+    """Stop at a sealed first chapter, without publishing an incomplete scene."""
+    from carr_library.audio.jobs import RenderCancelled
+    stop = False
+
+    def progress(message):
+        nonlocal stop
+        if message.startswith('Chapter 1 is complete'):
+            stop = True
+
+    try:
+        render(cancelled=lambda: stop, on_status=progress)
+    except (RenderCancelled, InterruptedError):
+        require(stop and registry.calls == [first_call],
+                'Unexpected cancellation point or first-language synthesis.')
+    else:
+        raise ValueError('Expected checkpoint cancellation.')
+    require(not list((project / 'renders').glob('*/complete.json')),
+            'Cancelled render published completion.')
+    require(read_json(project / 'render-journal.json')['state'] == 'cancelled',
+            'Missing cancelled journal.')
+
+
 def select_runtime_pack(omni, device, toolkit, *, require_cpu_pack=False, require_avx2_pack=False):
     """Require an exact dedicated CPU variant without changing product selection."""
     require(not (require_cpu_pack and require_avx2_pack),
@@ -669,7 +692,6 @@ def select_runtime_pack(omni, device, toolkit, *, require_cpu_pack=False, requir
 
 def run(args):
     from carr_library.audio import kx47_omnivoice as omni
-    from carr_library.audio.jobs import RenderCancelled
     from carr_library.audio.model_manifest import local_path
     from carr_library.audio.production import render_project, speech_segments
     from carr_library.operations import ResourceBroker
@@ -763,26 +785,11 @@ def run(args):
     saved = studio.save(project / 'project.json')
     studio.open(saved)
     broker = ResourceBroker.for_app(private)
-    stop = False
-
-    def progress(message):
-        nonlocal stop
-        if message.startswith('Chapter 1 is complete'):
-            stop = True
-
     def render(**kwargs):
         return render_project(studio.plan(), project, engine=registry, ffmpeg=ffmpeg,
                               broker=broker, **kwargs)
 
-    try:
-        render(cancelled=lambda: stop, on_status=progress)
-    except (RenderCancelled, InterruptedError):
-        require(stop and registry.calls == [(voice, languages[0], CASES[languages[0]][0])],
-                'Unexpected cancellation point or first-language synthesis.')
-    else:
-        raise ValueError('Expected checkpoint cancellation.')
-    require(not list((project / 'renders').glob('*/complete.json')), 'Cancelled render published completion.')
-    require(read_json(project / 'render-journal.json')['state'] == 'cancelled', 'Missing cancelled journal.')
+    cancel_after_first_chapter(render, registry, project, (voice, languages[0], CASES[languages[0]][0]))
     studio = StudioController(private_root=private, ffmpeg=ffmpeg)
     studio.open(saved)
     registry = open_registry()

@@ -254,3 +254,61 @@ def test_shared_scene_verifier_passes_explicit_title(shared_probe, monkeypatch):
     assert shared_probe.verify_scene_render({}, [], plan, 'ffmpeg', None,
                                            expected_title=probe.PROGRAMME_TITLE) == ['event']
     assert seen == [probe.PROGRAMME_TITLE, probe.PROGRAMME_TITLE]
+
+
+@pytest.mark.parametrize('fault', [
+    None, 'interrupted', 'early', 'wrong-voice', 'wrong-language', 'wrong-text',
+    'extra-synthesis', 'returned', 'completion', 'missing-journal', 'wrong-journal',
+    'wrong-chapter', 'wrong-exception',
+])
+def test_shared_first_chapter_checkpoint(shared_probe, tmp_path, monkeypatch, fault):
+    """Physical journal/completion files; the callback models the real renderer contract."""
+    import json
+    import sys
+    from types import ModuleType, SimpleNamespace
+
+    class RenderCancelled(RuntimeError):
+        pass
+
+    jobs = ModuleType('carr_library.audio.jobs')
+    jobs.RenderCancelled = RenderCancelled
+    monkeypatch.setitem(sys.modules, 'carr_library.audio.jobs', jobs)
+    project = tmp_path / 'project'
+    project.mkdir()
+    folder = project / 'renders' / 'probe'
+    folder.mkdir(parents=True)
+    expected = ('local-profile:voice', 'en', 'English first line')
+    registry = SimpleNamespace(calls=[])
+
+    def render(*, cancelled, on_status):
+        assert not cancelled()
+        if fault == 'early':
+            raise RenderCancelled('early')
+        row = {'wrong-voice': ('other', expected[1], expected[2]),
+               'wrong-language': (expected[0], 'uk', expected[2]),
+               'wrong-text': (expected[0], expected[1], 'other')}.get(fault, expected)
+        registry.calls.append(row)
+        if fault == 'extra-synthesis':
+            registry.calls.append(expected)
+        on_status('Chapter 2 is complete and saved.' if fault == 'wrong-chapter'
+                  else 'Chapter 1 is complete and saved.')
+        assert cancelled() == (fault != 'wrong-chapter')
+        if fault != 'missing-journal':
+            (project / 'render-journal.json').write_text(json.dumps({
+                'state': 'failed' if fault == 'wrong-journal' else 'cancelled'}), encoding='utf-8')
+        if fault == 'completion':
+            (folder / 'complete.json').write_text('{}', encoding='utf-8')
+        if fault == 'returned':
+            return {}
+        if fault == 'wrong-exception':
+            raise OSError('render failure')
+        if fault == 'interrupted':
+            raise InterruptedError('cancelled')
+        raise RenderCancelled('cancelled')
+
+    if fault in (None, 'interrupted'):
+        shared_probe.cancel_after_first_chapter(render, registry, project, expected)
+    else:
+        failure = FileNotFoundError if fault == 'missing-journal' else OSError if fault == 'wrong-exception' else ValueError
+        with pytest.raises(failure):
+            shared_probe.cancel_after_first_chapter(render, registry, project, expected)

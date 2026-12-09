@@ -113,19 +113,27 @@ def run(args):
     studio.open(saved)
     broker = ResourceBroker.for_app(library)
 
-    def render():
-        return render_project(studio.plan(), project, engine=registry, ffmpeg=ffmpeg, broker=broker)
+    def render(**kwargs):
+        return render_project(studio.plan(), project, engine=registry, ffmpeg=ffmpeg, broker=broker, **kwargs)
 
+    # Reuse the OmniVoice checkpoint contract through the ordinary product renderer.
+    from res01_omnivoice_acceptance import cancel_after_first_chapter
+    cancel_after_first_chapter(render, registry, project, (voice, languages[0], CASES[languages[0]][0]))
+    studio = StudioController(private_root=library, ffmpeg=ffmpeg)
+    studio.open(saved)
+    registry = reopened()
     expected = [CASES[lang][0] for lang in languages]
     if args.extended:
         expected.append(' '.join(f'{i}. {CASES[languages[1]][0]}' for i in range(1, 41)))
     first = render()
     old = verify_scene_render(first, expected, studio.plan(), ffmpeg, project, expected_title=PROGRAMME_TITLE)
-    calls = [(voice, lang, CASES[lang][0]) for lang in languages]
+    initial_signal_diagnostics = measure_scene_signal(first)
+    calls = [(voice, languages[1], CASES[languages[1]][0])]
     if args.extended:
         calls.extend((voice, languages[1], piece) for piece in speech_segments(expected[2], registry.segment_limit(voice)))
-    require(registry.calls == calls, 'Unexpected voice, language or exact segment text in render.')
-    first_calls = len(registry.calls)
+    require(registry.calls == calls, 'Unexpected resumed voice, language or exact segment text.')
+    resume_calls = len(registry.calls)
+    first_calls = 1 + resume_calls
     studio = StudioController(private_root=library, ffmpeg=ffmpeg)
     studio.open(saved)
     registry = reopened()
@@ -148,8 +156,10 @@ def run(args):
             'Original source or reviewed inputs changed during acceptance.')
     receipt('acceptance.json', {**base, 'status': 'PASS', 'inference': 'EXECUTED',
         'rendered_languages': list(languages), 'profile_manifest_sha256': intended,
-        'profile_reopened': True, 'first_render_calls': first_calls, 'edited_calls': 1,
+        'profile_reopened': True, 'checkpoint_cancelled': True, 'first_chapter_calls': 1,
+        'resume_calls': resume_calls, 'first_render_calls': first_calls, 'edited_calls': 1,
         'exact_replay_calls': 0, 'extended': args.extended, 'frames': second['frames'],
+        'initial_frames': first['frames'], 'initial_signal_diagnostics': initial_signal_diagnostics,
         'signal_diagnostics': measure_scene_signal(second), 'elapsed_seconds': round(time.monotonic()-start, 3),
         'listening_quality': 'NOT_RUN', 'network_isolation': 'NOT_RUN', 'native_keyboard': 'NOT_RUN',
         'NVDA': 'NOT_RUN', 'LoRA': 'NOT_RUN', 'distribution_clearance': 'NOT_RUN'})
