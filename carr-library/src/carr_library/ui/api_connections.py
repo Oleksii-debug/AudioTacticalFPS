@@ -129,6 +129,7 @@ def show_api_connections(frame):
             self.profiles = wx.ListBox(self)
             self.profiles.SetName(t('Saved provider accounts'))
             self.layout.Add(self.profiles, 1, wx.EXPAND | wx.ALL, 8)
+            self.layout.Add(wx.StaticText(self, label=t('Connection status')), 0, wx.ALL, 8)
             self.status = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
             self.status.SetName(t('Connection status'))
             self.layout.Add(self.status, 1, wx.EXPAND | wx.ALL, 8)
