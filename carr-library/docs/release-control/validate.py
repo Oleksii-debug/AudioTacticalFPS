@@ -3,6 +3,10 @@
 import json,re,sys
 from pathlib import Path
 from collections import Counter,defaultdict
+def complete_plans(accepted, byplan, release):
+    scopes=release.get("original_plan_requirements", {})
+    return {p for p,ds in byplan.items() if ds<=accepted and
+            (str(p) not in scopes or scopes[str(p)].get("status")=="DONE")}
 def validate(root):
     root=Path(root)
     manifest=json.loads((root/"GATES.json").read_text(encoding="utf-8"))
@@ -34,6 +38,24 @@ def validate(root):
     release=json.loads((root/"RELEASE.json").read_text(encoding="utf-8"))
     candidate=release.get("candidate_sha")
     if candidate is not None and (not sha_ok(candidate) or not links_ok(release.get("candidate_evidence_urls"))): errors.append("invalid elected candidate proof")
+    scopes=release.get("original_plan_requirements", {})
+    if not isinstance(scopes,dict):
+        errors.append("original plan requirements must be an object")
+        scopes={}
+    for plan,row in scopes.items():
+        if plan not in {str(p) for p in byplan} or not isinstance(row,dict):
+            errors.append(f"plan {plan}: invalid original requirement record"); continue
+        if row.get("status") not in {"OPEN","IN_PROGRESS","BLOCKED","DONE"}:
+            errors.append(f"plan {plan}: invalid original requirement status")
+        if not links_ok(row.get("source_urls")):
+            errors.append(f"plan {plan}: missing original requirement sources")
+        remaining=row.get("remaining")
+        if not isinstance(remaining,list) or any(not isinstance(item,str) or not item.strip() for item in remaining):
+            errors.append(f"plan {plan}: invalid remaining original requirements")
+        if row.get("status")=="DONE" and (remaining!=[] or not sha_ok(candidate)
+                or row.get("candidate_sha")!=candidate or not links_ok(row.get("evidence_urls"))
+                or not row.get("verified_scope")):
+            errors.append(f"plan {plan}: DONE lacks original-scope common-candidate proof")
     accepted=set()
     for row in release["accepted_directions"]:
         n=row.get("direction")
@@ -46,6 +68,8 @@ def validate(root):
         if row.get("status")=="DONE" and (not sha_ok(candidate) or row.get("candidate_sha")!=candidate or not links_ok(row.get("evidence_urls"))): errors.append(f"{name}: unsupported route acceptance")
     if release.get("release_status") not in {"OPEN","IN_PROGRESS","BLOCKED","DONE"}: errors.append("invalid release status")
     if release.get("release_status")=="DONE" and (accepted!=set(range(1,19)) or any(x.get("status")!="DONE" for x in release["routes"].values()) or not links_ok(release.get("release_evidence_urls"))): errors.append("release DONE lacks common-candidate direction/route/artifact proof")
+    if release.get("release_status")=="DONE" and any(row.get("status")!="DONE" for row in scopes.values() if isinstance(row,dict)):
+        errors.append("release DONE has unfinished original plan requirements")
     if errors: raise ValueError("; ".join(errors))
     return counts,recorded,accepted,byplan,release,states,gates
 def main():
@@ -53,10 +77,12 @@ def main():
     counts,recorded,accepted,byplan,release,states,gates=validate(root)
     print(f"Recorded CEU DONE {counts['DONE']}/54; remaining {54-counts['DONE']}; state counts {dict(counts)}")
     print(f"Directions with 3/3 recorded DONE: {len(recorded)}/18")
-    print(f"Common candidate directions: {len(accepted)}/18; plans: {sum(v<=accepted for v in byplan.values())}/8; release: {release['release_status']}")
+    print(f"Common candidate directions: {len(accepted)}/18; plans: {len(complete_plans(accepted,byplan,release))}/8; release: {release['release_status']}")
     for p,ds in sorted(byplan.items()):
         ids=[k for k,g in gates.items() if g["direction"] in ds]
-        print(f"Plan {p}: {sum(states[k]['status']=='DONE' for k in ids)}/{len(ids)} CEU; {len(ds&accepted)}/{len(ds)} compatible directions")
+        scope=release.get("original_plan_requirements",{}).get(str(p),{})
+        suffix=f"; original requirements: {scope['status']}" if scope else ""
+        print(f"Plan {p}: {sum(states[k]['status']=='DONE' for k in ids)}/{len(ids)} CEU; {len(ds&accepted)}/{len(ds)} compatible directions{suffix}")
     print("Structural validation only; primary evidence and compatibility require engineering review.")
 if __name__=="__main__":
     try: main()
