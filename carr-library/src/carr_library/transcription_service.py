@@ -20,7 +20,8 @@ import unicodedata
 from uuid import uuid4
 
 from .audio.jobs import (atomic_json, checked_directory, file_identity, project_lock,
-                         publish_new, publish_noreplace, verified_reader)
+                         publish_new, publish_noreplace, verified_reader, RenderCancelled,
+                         _sync_directory)
 from .audio.model_manifest import (LocalModelManifest, _read_json_snapshot, digest_file,
                                    local_path, offline_environment)
 from .audio.models import canonical
@@ -33,6 +34,156 @@ from .transcription_state import (
 )
 
 _STATES = frozenset(('queued', 'verifying', 'running', 'paused', 'cancelled', 'failed', 'complete'))
+
+
+_ARCHIVE_NAMES = ('job_config.json', 'job_status.json', 'execution.json',
+                  'settings_live.json', 'logs/completion-v1.json')
+_ARCHIVE_INTENT = '.archive-intent.json'
+_ARCHIVE_INTENT_LIMIT = 65536
+
+
+def _archive_owner(path):
+    info = checked_directory(path).lstat()
+    return info.st_dev, info.st_ino
+
+
+def _archive_pair(value):
+    if (type(value) is not list or len(value) != 2
+            or any(type(item) is not int or item < 0 for item in value)
+            or not value[1]):
+        raise ValueError('Invalid transcription archival ownership.')
+    return tuple(value)
+
+
+def _archive_marker(job):
+    """Read only the bounded local transaction; never adopt an archived runtime."""
+    marker = job / _ARCHIVE_INTENT
+    if not os.path.lexists(marker):
+        return None
+    before = file_identity(regular(marker))
+    value, checksum = _read_json_snapshot(marker, max_bytes=_ARCHIVE_INTENT_LIMIT)
+    if (file_identity(regular(marker)) != before
+            or digest_file(marker, max_bytes=_ARCHIVE_INTENT_LIMIT) != checksum):
+        raise ValueError('Transcription archival intent changed during admission.')
+    if (type(value) is not dict or set(value) !=
+            {'schema', 'target', 'target_owner', 'records', 'next_run_id'}
+            or type(value['schema']) is not int or value['schema'] != 1
+            or type(value['target']) is not str or not JOB_ID.fullmatch(value['target'])
+            or (value['next_run_id'] is not None and
+                (type(value['next_run_id']) is not str or not JOB_ID.fullmatch(value['next_run_id'])))
+            or type(value['records']) is not list or not 1 <= len(value['records']) <= len(_ARCHIVE_NAMES)):
+        raise ValueError('Invalid transcription archival intent.')
+    _archive_pair(value['target_owner'])
+    names = set()
+    for row in value['records']:
+        if (type(row) is not dict or set(row) != {'name', 'owner', 'parent', 'sha256'}
+                or type(row['name']) is not str or row['name'] not in _ARCHIVE_NAMES
+                or row['name'] in names):
+            raise ValueError('Invalid transcription archival record.')
+        names.add(row['name'])
+        _archive_pair(row['owner'])
+        _archive_pair(row['parent'])
+        content_hash(row['sha256'])
+    return value, before
+
+
+def _clear_archive_marker(job, before):
+    marker = job / _ARCHIVE_INTENT
+    if file_identity(regular(marker)) != before:
+        raise ValueError('Transcription archival intent changed before settlement.')
+    marker.unlink()
+    _sync_directory(job)
+
+
+def _archive_record(path, row):
+    info = regular(path)
+    if ((info.st_dev, info.st_ino) != _archive_pair(row['owner'])
+            or info.st_size > MAX_JSON_BYTES
+            or digest_file(path, max_bytes=MAX_JSON_BYTES) != row['sha256']
+            or file_identity(regular(path)) != file_identity(info)):
+        raise ValueError('Transcription archival record identity or bytes changed.')
+    return info
+
+
+def _recover_archival(job, *, cancelled=lambda: False):
+    """Settle an interrupted archival under the namespace and worker locks.
+
+    Until the next run's verifying state is published, restore the previous
+    live records. A durable new state is the explicit handoff to the new run.
+    The intent is never included in a portable snapshot or used to launch ASR.
+    """
+    check_cancelled(cancelled)
+    captured = _archive_marker(job)
+    if captured is None:
+        return False
+    intent, marker_identity = captured
+    target = checked_directory(job / 'history' / intent['target'])
+    target_owner = _archive_pair(intent['target_owner'])
+    if _archive_owner(target) != target_owner:
+        raise ValueError('Transcription history directory changed during archival recovery.')
+    rows = {row['name']: row for row in intent['records']}
+    allowed = {Path(name).name for name in rows}
+    with os.scandir(target) as children:
+        for child in children:
+            check_cancelled(cancelled)
+            if child.name not in allowed:
+                raise ValueError('Unexpected file in transcription archival target.')
+    execution = job / 'execution.json'
+    committed = False
+    # A new verifying state may coexist only with a completely archived old
+    # generation. It is not evidence that the worker ran or completed.
+    if intent['next_run_id'] is not None and os.path.lexists(execution):
+        old = rows.get('execution.json')
+        info = regular(execution)
+        if old is None or (info.st_dev, info.st_ino) != _archive_pair(old['owner']):
+            state, _ = _read_json_snapshot(execution, max_bytes=65536)
+            committed = (type(state) is dict
+                         and set(state) == {'schema', 'state', 'run_id', 'exit_code', 'updated'}
+                         and state['schema'] == SCHEMA and state['state'] == 'verifying'
+                         and state['run_id'] == intent['next_run_id']
+                         and state['exit_code'] is None and type(state['updated']) is str)
+    pending = []
+    # Preflight the complete bounded set before changing any path. An
+    # unrelated live file, altered archive, or missing record is a conflict,
+    # not permission to overwrite or infer a completed execution.
+    for name in _ARCHIVE_NAMES:
+        check_cancelled(cancelled)
+        path = job / name
+        archived = target / Path(name).name
+        row = rows.get(name)
+        live_present, archived_present = os.path.lexists(path), os.path.lexists(archived)
+        if row is None:
+            if archived_present or (live_present and not (committed and name == 'execution.json')):
+                raise ValueError('Unexpected transcription record during archival recovery.')
+            continue
+        if _archive_owner(path.parent) != _archive_pair(row['parent']):
+            raise ValueError('Transcription live directory changed during archival recovery.')
+        if committed:
+            if not archived_present or (live_present and name != 'execution.json'):
+                raise ValueError('Incomplete prior generation at transcription handoff.')
+            _archive_record(archived, row)
+        else:
+            if live_present == archived_present:
+                raise ValueError('Conflicting or missing transcription archival record.')
+            info = _archive_record(path if live_present else archived, row)
+            if archived_present:
+                pending.append((archived, path, row, info))
+    if not committed:
+        for archived, path, row, info in reversed(pending):
+            check_cancelled(cancelled)
+            if _archive_owner(target) != target_owner:
+                raise ValueError('Transcription history changed before archival recovery.')
+            publish_noreplace(archived, path,
+                              expected_stage_identity=(*file_identity(info), info.st_mode, info.st_nlink),
+                              expected_parent_identity=_archive_pair(row['parent']))
+        for name, row in rows.items():
+            _archive_record(job / name, row)
+    _clear_archive_marker(job, marker_identity)
+    if not committed:
+        # The marker is cleared only after all old bytes are back. A crash
+        # before this optional empty-directory cleanup leaves harmless history.
+        target.rmdir()
+    return committed
 
 
 def _now():
@@ -139,6 +290,27 @@ def selected_inputs(sources, *, cancelled=lambda: False):
     return tuple(selected)
 
 
+def _observed_progress(status, run_id, input_count, last_status):
+    """Project only typed, monotonic observations; never certify worker success."""
+    if (type(status) is not dict or status.get('run_id') != run_id
+            or status.get('protocol') != PROTOCOL):
+        return None
+    done, total, state = status.get('done'), status.get('total'), status.get('state')
+    if (type(done) is not int or type(total) is not int
+            or not 0 <= done <= total == input_count or type(state) is not str):
+        return None
+    if state in ('completed', 'завершено'):
+        if done != total:
+            return None
+        state = 'verifying'
+    elif state not in ('running', 'processing', 'paused'):
+        return None
+    pair = done, total, state
+    if last_status is not None and (pair == last_status or done < last_status[0]):
+        return None
+    return pair
+
+
 class TranscriptionService:
     def __init__(self, library_root, *, broker=None):
         self.library_root = checked_directory(library_root)
@@ -173,8 +345,10 @@ class TranscriptionService:
                     or broker.policy_path != self.library_root / 'state' / 'operations' / 'resources.json'):
                 raise ResourceStateError('The resource coordinator belongs to another library directory.')
             self._broker = broker
-            definition = self.definition(identity, verify_inputs=False, cancelled=cancelled)
+            definition = self.definition(identity, verify_inputs=False, cancelled=admission_cancelled)
+            check_cancelled(admission_cancelled)
             request = transcription_request(definition, job, broker.limits)
+            check_cancelled(admission_cancelled)
             with broker.reserve(request, operation_id='asr:' + identity,
                                 cancelled=admission_cancelled, timeout=60) as lease:
                 yield lease
@@ -192,21 +366,78 @@ class TranscriptionService:
         job = self._job(identity)
         if verify_inputs:
             return read_definition(job, cancelled=cancelled)
-        regular(job / 'job.json')
-        value, _ = _read_json_snapshot(job / 'job.json', max_bytes=MAX_JSON_BYTES)
-        result = validate_definition(value, identity=identity)
+        # The metadata-only route omits media hashing, not definition integrity.
+        path = job / 'job.json'
+        before = file_identity(regular(path))
+        check_cancelled(cancelled)
+        value, checksum = _read_json_snapshot(path, max_bytes=MAX_JSON_BYTES)
+        check_cancelled(cancelled)
+        if file_identity(regular(path)) != before:
+            raise ValueError('The transcription definition changed during verification.')
+        result = validate_definition(value, identity=identity, cancelled=cancelled)
+        check_cancelled(cancelled)
+        if digest_file(path, cancelled=cancelled, max_bytes=MAX_JSON_BYTES) != checksum:
+            raise ValueError('The transcription definition changed during verification.')
+        if file_identity(regular(path)) != before:
+            raise ValueError('The transcription definition changed during verification.')
         check_cancelled(cancelled)
         return result
 
+    def media_batches(self, *, cancelled=lambda: False):
+        from .transcription_media import list_media_batches
+        return list_media_batches(self.library_root, cancelled=cancelled)
+
+    def review_media_batch(self, job_id, *, cancelled=lambda: False):
+        from .transcription_media import review_media_batch
+        return review_media_batch(self.library_root, job_id, cancelled=cancelled)
+
+    def prepare_media_batch(self, batch, runtime_manifest, settings, *, title='Local transcription',
+                            expected_manifest_sha256=None, cancelled=lambda: False):
+        from .transcription_media import MediaBatch
+        if type(batch) is not MediaBatch:
+            raise ValueError('Review an exact converted-audio batch first.')
+        current = self.review_media_batch(batch.job, cancelled=cancelled)
+        if current != batch:
+            raise ValueError('The reviewed media conversion batch changed; select it again.')
+        return self._prepare(tuple(track.path for track in current.tracks), runtime_manifest, settings,
+            title=title, expected_manifest_sha256=expected_manifest_sha256, cancelled=cancelled,
+            media_receipts={track.path: track.receipt() for track in current.tracks})
+
     def prepare(self, sources, runtime_manifest, settings, *, title='Local transcription',
-                expected_manifest_sha256=None, cancelled=lambda: False, job_id=None):
+                expected_manifest_sha256=None, cancelled=lambda: False, job_id=None,
+                retained_job_id=None):
+        return self._prepare(sources, runtime_manifest, settings, title=title,
+            expected_manifest_sha256=expected_manifest_sha256, cancelled=cancelled,
+            job_id=job_id, retained_job_id=retained_job_id)
+
+    def _prepare(self, sources, runtime_manifest, settings, *, title, expected_manifest_sha256,
+                 cancelled, job_id=None, retained_job_id=None, media_receipts=None):
         # A workflow may preallocate an ID before preparation. It grants no
         # permission to adopt or overwrite an existing job.
         if job_id is not None and (type(job_id) is not str or not JOB_ID.fullmatch(job_id)):
             raise ValueError('A supplied transcription job identity must be 32 lowercase hex characters.')
         runtime = review_runtime(runtime_manifest, settings, expected_sha256=expected_manifest_sha256,
                                  cancelled=cancelled)
-        selected = selected_inputs(sources, cancelled=cancelled)
+        previous = None
+        if retained_job_id is None:
+            selected = selected_inputs(sources, cancelled=cancelled)
+        else:
+            if sources is not None:
+                raise ValueError('Choose new sources or one retained transcription job, not both.')
+            previous = self.definition(retained_job_id, cancelled=cancelled)
+            job = self._job(retained_job_id)
+            selected = []
+            for row in previous['inputs']:
+                check_cancelled(cancelled)
+                path = job.joinpath(*relative_path(row['path']).parts)
+                info = regular(path)
+                if info.st_size != row['bytes']:
+                    raise ValueError('A retained transcription input changed before copying.')
+                selected.append((path, job / row['root'], row['relative'],
+                                 row['bytes'], file_identity(info)))
+        if media_receipts is not None and (previous is not None or
+                set(media_receipts) != {row[0] for row in selected}):
+            raise ValueError('The retained selection differs from the reviewed media batch.')
         identity = uuid4().hex if job_id is None else job_id
         # Match complete-backup lock order. No partially published job is visible.
         with exclusive_writer(self.library_root), project_lock(self.root):
@@ -214,30 +445,54 @@ class TranscriptionService:
             if optional_present(self.root / identity):
                 raise FileExistsError('The selected transcription job identity already exists.')
             for count, _ in enumerate(self.root.iterdir(), 1):
+                check_cancelled(cancelled)
                 if count > MAX_INPUTS:
                     raise ValueError('The retained transcription job-count budget is full.')
             if shutil.disk_usage(self.root).free < sum(row[3] for row in selected) + sum(sorted((row[3] for row in selected), reverse=True)[:runtime.settings['parallel_files']]) + 32 * 1024**2:
                 raise OSError('Not enough space to retain the selected transcription inputs.')
+            check_cancelled(cancelled)
             stage = Path(tempfile.mkdtemp(prefix='.prepare-', dir=self.root))
             try:
                 inputs, origins, roots = [], [], {}
-                for path, source_root, relative, size, snapshot in selected:
+                for index, (path, source_root, relative, size, snapshot) in enumerate(selected):
                     check_cancelled(cancelled)
-                    root = roots.setdefault(str(source_root), 'inputs/root-' + str(len(roots)))
-                    owned = root + '/' + relative
+                    if previous is None:
+                        root = roots.setdefault(str(source_root), 'inputs/root-' + str(len(roots)))
+                        owned = root + '/' + relative
+                    else:
+                        root = previous['inputs'][index]['root']
+                        owned = previous['inputs'][index]['path']
                     target = stage.joinpath(*relative_path(owned).parts)
                     checked_directory(target.parent, create=True)
                     publish_new(path, target, cancelled=cancelled, expected_identity=snapshot)
                     checksum = digest_file(target, cancelled=cancelled, max_bytes=size)
                     inputs.append(dict(path=owned, root=root, relative=relative, bytes=size, sha256=checksum))
-                    origins.append(dict(path=str(path), root=str(source_root), relative=relative, bytes=size, sha256=checksum))
+                    if previous is None:
+                        origin = dict(path=str(path), root=str(source_root), relative=relative,
+                                      bytes=size, sha256=checksum)
+                        if media_receipts is not None:
+                            from .transcription_media import validate_media_provenance, verify_retained_pcm
+                            receipt = media_receipts[path]
+                            validate_media_provenance(receipt, inputs[-1])
+                            verify_retained_pcm(target, receipt)
+                            origin['media_conversion'] = receipt
+                        origins.append(origin)
+                    else:
+                        if inputs[-1] != previous['inputs'][index]:
+                            raise ValueError('A retained transcription input changed during copying.')
+                        # Keep original provenance inert; never reopen historical paths.
+                        origins.append(dict(previous['source_provenance'][index]))
                 value = dict(schema=SCHEMA, id=identity, title=title, created=_now(),
                              settings=runtime.settings, runtime_manifest_sha256=runtime.manifest.manifest_sha256,
                              model_sha256=runtime.model_sha256, inputs=inputs, source_provenance=origins)
-                validate_definition(value)
-                atomic_json(stage / 'job.json', value)
+                validate_definition(value, cancelled=cancelled)
                 check_cancelled(cancelled)
-                publish_noreplace(stage, self.root / identity)
+                atomic_json(stage / 'job.json', value, limit=MAX_JSON_BYTES)
+                check_cancelled(cancelled)
+                # Reuse the publisher's final pre-rename cancellation checks.
+                publish_noreplace(stage, self.root / identity, cancelled=cancelled)
+            except RenderCancelled as error:
+                raise InterruptedError('Transcription preparation stopped before publication.') from error
             finally:
                 if stage.exists():
                     shutil.rmtree(stage)
@@ -298,18 +553,77 @@ class TranscriptionService:
         except BaseException as state_error:
             error.add_note('Could not persist the terminal transcription state: ' + type(state_error).__name__)
 
-    def _archive_execution(self, job):
-        """Retain old absolute bindings as history, including after a restore."""
-        names = ('job_config.json', 'job_status.json', 'execution.json', 'settings_live.json', 'logs/completion-v1.json')
-        paths = [(name, job / name) for name in names if os.path.lexists(job / name)]
+    def _archive_execution(self, job, *, next_run_id=None):
+        """Retain old bindings with a durable, bounded recovery intent."""
+        paths = [(name, job / name) for name in _ARCHIVE_NAMES if os.path.lexists(job / name)]
         if not paths:
             return
-        for _, path in paths:
-            if regular(path).st_size > MAX_JSON_BYTES:
-                raise ValueError('A previous execution record exceeds its archival budget.')
-        target = checked_directory(job / 'history' / uuid4().hex, create=True)
+        def owner(path):
+            info = checked_directory(path).lstat()
+            return info.st_dev, info.st_ino
+        admitted = []
         for name, path in paths:
-            publish_noreplace(path, target / Path(name).name)
+            info = regular(path)
+            if info.st_size > MAX_JSON_BYTES:
+                raise ValueError('A previous execution record exceeds its archival budget.')
+            checksum = digest_file(path, max_bytes=MAX_JSON_BYTES)
+            if file_identity(regular(path)) != file_identity(info):
+                raise ValueError('A previous execution record changed before archival.')
+            admitted.append((name, path, info, checksum, owner(path.parent)))
+        target = checked_directory(job / 'history' / uuid4().hex, create=True)
+        target_owner = owner(target)
+        intent = dict(schema=1, target=target.name, target_owner=list(target_owner),
+                      next_run_id=next_run_id,
+                      records=[dict(name=name, owner=[info.st_dev, info.st_ino],
+                                    parent=list(parent_owner), sha256=checksum)
+                               for name, _, info, checksum, parent_owner in admitted])
+        try:
+            atomic_json(job / _ARCHIVE_INTENT, intent, create_only=True, limit=_ARCHIVE_INTENT_LIMIT)
+        except BaseException as error:
+            # Publication may raise after rename; retain a visible intent for
+            # recovery, even though no old record has yet moved.
+            if not os.path.lexists(job / _ARCHIVE_INTENT):
+                try:
+                    target.rmdir()
+                except BaseException as cleanup_error:
+                    error.add_note('Transcription archival preparation cleanup failed: ' + type(cleanup_error).__name__)
+            raise
+        attempted = []
+        try:
+            for name, path, info, checksum, parent_owner in admitted:
+                archived = target / Path(name).name
+                attempted.append((path, archived, info, checksum, parent_owner))
+                publish_noreplace(path, archived,
+                                  expected_stage_identity=(*file_identity(info), info.st_mode, info.st_nlink),
+                                  expected_parent_identity=target_owner)
+        except BaseException as error:
+            for path, archived, info, checksum, parent_owner in reversed(attempted):
+                try:
+                    if owner(target) != target_owner:
+                        raise ValueError('Transcription history directory changed during archival.')
+                    if not os.path.lexists(archived):
+                        continue
+                    if os.path.lexists(path):
+                        raise FileExistsError('A live transcription record already exists; archival copy retained.')
+                    current = regular(archived)
+                    if (current.st_dev, current.st_ino) != (info.st_dev, info.st_ino):
+                        raise ValueError('Transcription archival ownership changed.')
+                    if digest_file(archived, max_bytes=MAX_JSON_BYTES) != checksum:
+                        raise ValueError('Transcription archival bytes changed.')
+                    publish_noreplace(archived, path,
+                                      expected_stage_identity=(*file_identity(current), current.st_mode, current.st_nlink),
+                                      expected_parent_identity=parent_owner)
+                except BaseException as rollback_error:
+                    error.add_note('Transcription archival rollback also failed: ' + type(rollback_error).__name__)
+            try:
+                _recover_archival(job)
+            except BaseException as cleanup_error:
+                error.add_note('Transcription history retained after archival failure: ' + type(cleanup_error).__name__)
+            raise
+        if next_run_id is None:
+            # Direct internal archival has no subsequent state transition.
+            _, marker_identity = _archive_marker(job)
+            _clear_archive_marker(job, marker_identity)
 
     def run(self, identity, runtime_manifest, *, cancelled=lambda: False, progress=None, timeout=24 * 3600,
             expected_definition_sha256=None):
@@ -324,6 +638,7 @@ class TranscriptionService:
             # preparation/admission mutation, using its existing byte-zero lock.
             logs = checked_directory(job / 'logs', create=True)
             preparation.enter_context(project_lock(logs, lock_name='.worker-v5.lock'))
+            _recover_archival(job, cancelled=cancelled)
             with self._admission(identity, cancelled=cancelled):
                 def run_cancelled():
                     requested = cancelled()
@@ -351,12 +666,27 @@ class TranscriptionService:
                 if shutil.disk_usage(job).free < sum(sorted((row['bytes'] for row in definition['inputs']), reverse=True)[:definition['settings']['parallel_files']]) + 32 * 1024**2:
                     raise OSError('Not enough space for the worker to capture the selected concurrent inputs and their results.')
                 check_cancelled(run_cancelled)
-                self._archive_execution(job)
                 run_id = uuid4().hex
+                self._archive_execution(job, next_run_id=run_id)
                 phase, reason = 'prelaunch', None
                 exit_code, exit_observation = None, 'unavailable'
                 try:
                     self._state(job, 'verifying', run_id)
+                except BaseException as error:
+                    if os.path.lexists(job / _ARCHIVE_INTENT):
+                        try:
+                            committed = _recover_archival(job)
+                        except BaseException as recovery_error:
+                            error.add_note('Transcription archival settlement failed: ' + type(recovery_error).__name__)
+                            raise error
+                        if not committed:
+                            raise
+                    self._record_failed_run(job, run_id, error)
+                    raise
+                # Do not publish a new config or launch while the old
+                # generation's transaction remains unsettled.
+                _recover_archival(job)
+                try:
                     inputs = [dict(row, path=str(job / row['path']), root=str(job / row['root']))
                               for row in definition['inputs']]
                     results = checked_directory(job / 'results', create=True)
@@ -389,9 +719,15 @@ class TranscriptionService:
                         preparation.close()
                         check_cancelled(run_cancelled)
                         phase = 'launch'
+                        # CreateProcessW reserves a trailing separator and a null
+                        # in its MAX_PATH-sized current directory. The supplied
+                        # worker reads and writes through the absolute --job-dir.
+                        working_directory = job
+                        if os.name == 'nt' and len(str(job).encode('utf-16-le')) // 2 >= 259:
+                            working_directory = Path(job.anchor)
                         process = start_owned_process([str(runtime.interpreter), '-B', '-I', '-X', 'utf8', str(runtime.worker),
                                                        '--job-dir', str(job)], stdout=output, stderr=output,
-                                                      cwd=job, env=environment)
+                                                      cwd=working_directory, env=environment)
                         execution.callback(stop_owned_process, process)
                         phase = 'running'
                         while True:
@@ -411,19 +747,16 @@ class TranscriptionService:
                                     status, _ = _read_json_snapshot(status_path, max_bytes=1024 * 1024)
                                 except (OSError, ValueError):
                                     status = None
-                                if (type(status) is dict and status.get('run_id') == run_id
-                                        and status.get('protocol') == PROTOCOL):
-                                    pair = status.get('done'), status.get('total'), status.get('state')
-                                    if (pair != last_status and type(pair[0]) is int and type(pair[1]) is int
-                                            and 0 <= pair[0] <= pair[1] == len(inputs)):
-                                        if progress is not None:
-                                            try:
-                                                progress(pair[0], pair[1], str(pair[2])[:100])
-                                            except Exception:
-                                                # Observers cannot revoke accepted output.
-                                                # Cancellation has its separate checked signal.
-                                                pass
-                                        last_status = pair
+                                pair = _observed_progress(status, run_id, len(inputs), last_status)
+                                if pair is not None:
+                                    if progress is not None:
+                                        try:
+                                            progress(*pair)
+                                        except Exception:
+                                            # Observers cannot revoke accepted output.
+                                            # Cancellation has its separate checked signal.
+                                            pass
+                                    last_status = pair
                             exit_code = process.poll()
                             if exit_code is not None:
                                 exit_observation = 'before_cleanup'
@@ -500,8 +833,13 @@ class TranscriptionService:
         It does not grant launch permission or establish new ASR inference.
         """
         job = self._job(identity)
-        definition = read_definition(job, cancelled=cancelled)
         from .transcription_backup import verify_saved_completion
+        if os.path.lexists(job / _ARCHIVE_INTENT):
+            with project_lock(self.root), project_lock(job), project_lock(job / 'logs', lock_name='.worker-v5.lock'):
+                _recover_archival(job, cancelled=cancelled)
+                definition = read_definition(job, cancelled=cancelled)
+                return verify_saved_completion(job, definition, cancelled=cancelled)
+        definition = read_definition(job, cancelled=cancelled)
         return verify_saved_completion(job, definition, cancelled=cancelled)
 
     def reading_copy(self, identity, output_relative, *, cancelled=lambda: False):

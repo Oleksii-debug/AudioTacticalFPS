@@ -274,6 +274,19 @@ def real_protocol_child(monkeypatch):
     return calls
 
 
+def test_owned_worker_completes_and_reopens_a_deep_unicode_job(prepared_environment, real_protocol_child, tmp_path):
+    _, manifest, source, settings = prepared_environment()
+    library = tmp_path / ('Бібліотека ' + 'я' * 64) / ('Аудіопроєкти ' + 'и' * 64) / ('Матеріали ' + 'і' * 64)
+    library.mkdir(parents=True)
+    app = service.TranscriptionService(library)
+    identity = app.prepare([source], manifest, settings)
+    job = app._job(identity)
+    assert len(str(job).encode('utf-16-le')) // 2 >= 260
+    result = app.run(identity, manifest, timeout=15)
+    assert result['outputs'] == app.completed(identity)['outputs']
+    assert any(row['format'] == 'txt' for row in result['outputs'])
+
+
 def test_standalone_status_peer_matches_native_path_and_handle_binding(tmp_path):
     from carr_library.native_file_metadata import identity_timestamp_ns
     namespace = {}
@@ -483,8 +496,8 @@ def test_post_move_sync_failure_retains_recoverable_published_job(prepared_envir
     app, manifest, source, settings = prepared_environment()
     publish = service.publish_noreplace
 
-    def moved_then_failed(stage, target):
-        publish(stage, target)
+    def moved_then_failed(stage, target, **kwargs):
+        publish(stage, target, **kwargs)
         if target.parent == app.root and target.is_dir():
             raise OSError('Synthetic directory sync failure')
 
@@ -831,3 +844,374 @@ def test_standalone_worker_lock_preserves_live_controls_and_execution_before_adm
         except subprocess.TimeoutExpired:
             holder.kill()
             holder.communicate(timeout=5)
+
+
+def test_metadata_read_honors_stop_before_definition_validation(prepared_environment, monkeypatch):
+    app, manifest, source, settings = prepared_environment()
+    identity = app.prepare([source], manifest, settings)
+    stopped = threading.Event()
+    snapshot = service._read_json_snapshot
+
+    def read_then_stop(*args, **kwargs):
+        result = snapshot(*args, **kwargs)
+        stopped.set()
+        return result
+
+    def must_not_validate(*args, **kwargs):
+        pytest.fail('A stopped metadata read entered definition validation.')
+
+    monkeypatch.setattr(service, '_read_json_snapshot', read_then_stop)
+    monkeypatch.setattr(service, 'validate_definition', must_not_validate)
+    with pytest.raises(InterruptedError):
+        app.definition(identity, verify_inputs=False, cancelled=stopped.is_set)
+
+
+def test_metadata_read_propagates_stop_to_validation(prepared_environment, monkeypatch):
+    app, manifest, source, settings = prepared_environment()
+    identity = app.prepare([source], manifest, settings)
+    stopped = threading.Event()
+    validate = service.validate_definition
+    observed = []
+
+    def validate_after_stop(value, **kwargs):
+        stopped.set()
+        observed.append(kwargs.get('cancelled', lambda: False)())
+        return validate(value, **kwargs)
+
+    monkeypatch.setattr(service, 'validate_definition', validate_after_stop)
+    with pytest.raises(InterruptedError):
+        app.definition(identity, verify_inputs=False, cancelled=stopped.is_set)
+    assert observed == [True]
+
+
+def test_metadata_read_rejects_replaced_definition(prepared_environment, monkeypatch):
+    app, manifest, source, settings = prepared_environment()
+    identity = app.prepare([source], manifest, settings)
+    path = app._job(identity) / 'job.json'
+    validate = service.validate_definition
+    original = path.read_bytes()
+
+    def replace_after_validation(value, **kwargs):
+        result = validate(value, **kwargs)
+        atomic_json(path, dict(value, title='X' * len(value['title'])))
+        assert path.stat().st_size == len(original)
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(service, 'validate_definition', replace_after_validation)
+        with pytest.raises(ValueError, match='definition changed'):
+            app.definition(identity, verify_inputs=False)
+    assert app.definition(identity, verify_inputs=False)['title'] == 'X' * len('Local transcription')
+
+
+def test_metadata_read_does_not_require_retained_audio(prepared_environment):
+    app, manifest, source, settings = prepared_environment()
+    identity = app.prepare([source], manifest, settings)
+    definition = app.definition(identity, verify_inputs=False)
+    (app._job(identity) / definition['inputs'][0]['path']).unlink()
+    assert app.definition(identity, verify_inputs=False) == definition
+    assert app.jobs() == (dict(id=identity, title=definition['title'], inputs=1),)
+
+
+def test_prepare_stop_during_inventory_never_allocates_stage(prepared_environment, monkeypatch):
+    app, manifest, source, settings = prepared_environment()
+    retained = app.prepare([source], manifest, settings)
+    stopped = threading.Event()
+    iterdir = Path.iterdir
+
+    def stop_during_inventory(path):
+        for entry in iterdir(path):
+            if path == app.root:
+                stopped.set()
+            yield entry
+
+    def must_not_stage(*args, **kwargs):
+        pytest.fail('A cancelled inventory allocated a preparation stage.')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, 'iterdir', stop_during_inventory)
+        patch.setattr(service.tempfile, 'mkdtemp', must_not_stage)
+        with pytest.raises(InterruptedError):
+            app.prepare([source], manifest, settings, cancelled=stopped.is_set)
+    assert [row['id'] for row in app.jobs()] == [retained]
+    assert not list(app.root.glob('.prepare-*'))
+
+
+def test_prepare_stop_in_validation_never_writes_definition(prepared_environment, monkeypatch):
+    app, manifest, source, settings = prepared_environment()
+    original = source.read_bytes()
+    stopped = threading.Event()
+    validate = service.validate_definition
+    identity = 'd' * 32
+
+    def stop_during_validation(value, **kwargs):
+        stopped.set()
+        return validate(value, **kwargs)
+
+    def must_not_write(*args, **kwargs):
+        pytest.fail('A stopped preparation wrote its job definition.')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(service, 'validate_definition', stop_during_validation)
+        patch.setattr(service, 'atomic_json', must_not_write)
+        with pytest.raises(InterruptedError):
+            app.prepare([source], manifest, settings, cancelled=stopped.is_set, job_id=identity)
+    assert app.jobs() == ()
+    assert not list(app.root.glob('.prepare-*'))
+    assert source.read_bytes() == original
+    assert app.prepare([source], manifest, settings, job_id=identity) == identity
+
+
+def test_prepare_stop_at_publisher_keeps_original_and_allows_retry(prepared_environment, monkeypatch):
+    app, manifest, source, settings = prepared_environment()
+    original = source.read_bytes()
+    stopped = threading.Event()
+    publish = service.publish_noreplace
+    identity = 'e' * 32
+
+    def stop_at_publication(stage, target, **kwargs):
+        stopped.set()
+        return publish(stage, target, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(service, 'publish_noreplace', stop_at_publication)
+        with pytest.raises(InterruptedError):
+            app.prepare([source], manifest, settings, cancelled=stopped.is_set, job_id=identity)
+    assert not (app.root / identity).exists()
+    assert not list(app.root.glob('.prepare-*'))
+    assert source.read_bytes() == original
+    assert app.prepare([source], manifest, settings, job_id=identity) == identity
+
+
+def test_stop_marker_during_admission_validation_never_reserves(prepared_environment, monkeypatch):
+    from types import SimpleNamespace
+    from carr_library.operations import admission
+
+    app, manifest, source, settings = prepared_environment()
+    identity = app.prepare([source], manifest, settings)
+    validate = service.validate_definition
+    job = app._job(identity)
+
+    def stop_during_validation(value, **kwargs):
+        (job / 'stop.flag').write_bytes(b'')
+        return validate(value, **kwargs)
+
+    def must_not_reserve(*args, **kwargs):
+        pytest.fail('A stop during metadata validation reached resource admission.')
+
+    app._broker = SimpleNamespace(root=app.library_root / 'runtime' / 'resources',
+        policy_path=app.library_root / 'state' / 'operations' / 'resources.json',
+        limits=None, reserve=must_not_reserve)
+    monkeypatch.setattr(service, 'validate_definition', stop_during_validation)
+    monkeypatch.setattr(admission, 'transcription_request', must_not_reserve)
+    with pytest.raises(InterruptedError):
+        with app._admission(identity, cancelled=lambda: False):
+            pytest.fail('A stopped job acquired a resource lease.')
+    assert (job / 'stop.flag').is_file()
+
+
+@pytest.mark.parametrize('changes', [
+    {'state': None}, {'state': False}, {'state': 42}, {'state': {'private': 'text'}},
+    {'state': ['private text']}, {'state': 'unreviewed free text'}, {'state': 'running\nsecret'},
+    {'state': 'completed'}, {'state': 'завершено'}, {'state': 'verifying'},
+    {'done': True}, {'total': 3.0}, {'done': -1}, {'done': 4}, {'total': 4},
+    {'protocol': 'wrong'}, {'run_id': 'stale'},
+])
+def test_progress_projection_rejects_invalid_worker_status(changes):
+    status = dict(dict(protocol=PROTOCOL, run_id='current', done=1, total=3, state='running'), **changes)
+    assert service._observed_progress(status, 'current', 3, None) is None
+
+
+@pytest.mark.parametrize('phase', ['completed', 'завершено'])
+def test_progress_projection_defers_worker_completion(phase):
+    status = dict(protocol=PROTOCOL, run_id='current', done=3, total=3, state=phase)
+    assert service._observed_progress(status, 'current', 3, None) == (3, 3, 'verifying')
+    assert service._observed_progress(status, 'current', 3, (3, 3, 'verifying')) is None
+
+
+def test_progress_projection_preserves_pause_resume_without_rewinding():
+    status = dict(protocol=PROTOCOL, run_id='current', done=2, total=3, state='running')
+    running = service._observed_progress(status, 'current', 3, None)
+    assert running == (2, 3, 'running')
+    assert service._observed_progress(status, 'current', 3, running) is None
+    assert service._observed_progress(dict(status, done=1), 'current', 3, running) is None
+    paused = service._observed_progress(dict(status, state='paused'), 'current', 3, running)
+    assert paused == (2, 3, 'paused')
+    assert service._observed_progress(status, 'current', 3, paused) == running
+    assert service._observed_progress(dict(status, done=3), 'current', 3, running) == (3, 3, 'running')
+
+
+def test_supervisor_does_not_forward_untyped_worker_phase(prepared_environment, real_protocol_child, monkeypatch):
+    app, manifest, source, settings = prepared_environment('status_race')
+    identity = app.prepare([source], manifest, settings)
+    snapshot, injected, seen = service._read_json_snapshot, [], []
+
+    def malformed_observation(path, **kwargs):
+        value, checksum = snapshot(path, **kwargs)
+        if Path(path).name == 'job_status.json' and value.get('state') == 'processing':
+            injected.append(True)
+            return dict(value, state={'private': 'synthetic diagnostic'}), checksum
+        return value, checksum
+
+    monkeypatch.setattr(service, '_read_json_snapshot', malformed_observation)
+    result = app.run(identity, manifest, timeout=10, progress=lambda *pair: seen.append(pair))
+    assert injected
+    assert all(phase == 'verifying' for _, _, phase in seen)
+    assert app.completed(identity)['completion_sha256'] == result['completion_sha256']
+
+
+def test_reprepare_rejects_same_size_retained_mutation_after_definition_check(
+        prepared_environment, monkeypatch):
+    service, manifest, source, settings = prepared_environment()
+    old = service.prepare([source], manifest, settings)
+    original_definition = service.definition
+    before = original_definition(old)
+    retained = service._job(old) / before['inputs'][0]['path']
+    original = retained.read_bytes()
+
+    def changed_after_verification(identity, **kwargs):
+        result = original_definition(identity, **kwargs)
+        retained.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+        return result
+
+    monkeypatch.setattr(service, 'definition', changed_after_verification)
+    with pytest.raises(ValueError, match='changed during copying'):
+        service.prepare(None, manifest, settings, retained_job_id=old)
+    assert {path.name for path in service.root.iterdir() if path.is_dir()} == {old}
+    retained.write_bytes(original)
+    assert original_definition(old) == before
+
+def _converted_batch_fixture(app, tmp_path, *, count=2):
+    """Synthetic converter receipts over real PCM WAV files, no fake inference."""
+    import wave
+    from carr_library.audio import media_types as mt
+    from carr_library.audio.media_conversion import MediaConversionService
+    job_id = 'e' * 32
+    job = app.library_root / mt.DIRECTORY / job_id
+    (job / 'inputs').mkdir(parents=True)
+    (job / 'results').mkdir()
+    preset = mt.ConversionPreset(sample_rate=16000, channels=1).to_dict()
+    processor = dict(ffmpeg_sha256='1' * 64, ffprobe_sha256='2' * 64)
+    rows = []
+    for index in range(1, count + 1):
+        name = f'Доріжка-{index}.mov'
+        original = b'Synthetic container identity ' + bytes([index])
+        retained = f'inputs/{index:06d}.media'
+        (job / retained).write_bytes(original)
+        rows.append(dict(index=index, name=name, origin=str(tmp_path / name), retained=retained,
+            bytes=len(original), sha256=checksum(original), container='mov', has_video=True,
+            streams=[mt.AudioStream(i, 'aac', 16000, 1).to_dict() for i in (1, 2)],
+            stream_index=index, preset=preset))
+    definition = dict(schema='carr-media-conversion/1', id=job_id, title='Selected streams',
+        created='2026-12-07T00:00:00+00:00', processor=processor,
+        allowance=mt.ConversionAllowance().to_dict(), inputs=rows)
+    atomic_json(job / 'definition.json', mt.validate_definition(definition))
+    conversion = MediaConversionService(app.library_root)
+    conversion._save(job, definition, 'complete', count, 'f' * 32, 'Verified synthetic fixtures')
+    for row in rows:
+        directory = job / 'results' / f"{row['index']:06d}"
+        directory.mkdir()
+        target = directory / mt.output_name(row)
+        with wave.open(str(target), 'wb') as stream:
+            stream.setnchannels(1)
+            stream.setsampwidth(2)
+            stream.setframerate(16000)
+            stream.writeframes(bytes([row['index'], 0]) * 160)
+        raw = target.read_bytes()
+        receipt = dict(schema='carr-media-output/1', job=job_id,
+            definition_sha256=mt.digest(definition), index=row['index'],
+            source={name: row[name] for name in ('name', 'bytes', 'sha256')},
+            stream_index=row['stream_index'], preset=preset, processor=processor,
+            output=dict(path=target.name, bytes=len(raw), sha256=checksum(raw), codec='pcm_s16le',
+                        sample_rate=16000, channels=1, pcm_bits=16, decoded_frames=160))
+        atomic_json(directory / 'receipt.json', mt.validate_receipt(receipt, definition, row))
+    return job_id, job
+
+
+def test_converted_batch_retains_selected_streams_and_runs_existing_protocol(
+        prepared_environment, real_protocol_child, tmp_path):
+    app, manifest, _, settings = prepared_environment()
+    job_id, media_job = _converted_batch_fixture(app, tmp_path)
+    assert [row['id'] for row in app.media_batches()] == [job_id]
+    batch = app.review_media_batch(job_id)
+    assert [track.receipt()['stream_index'] for track in batch.tracks] == [1, 2]
+    identity = app.prepare_media_batch(batch, manifest, settings)
+    job = app._job(identity)
+    definition = read_definition(job)
+    assert [row['media_conversion']['stream_index'] for row in definition['source_provenance']] == [1, 2]
+    for track, row in zip(batch.tracks, definition['inputs']):
+        assert (job / row['path']).read_bytes() == track.path.read_bytes()
+        assert row['sha256'] == track.receipt()['output']['sha256']
+    # The converter and its original files are not needed to run or reopen ASR.
+    shutil.rmtree(media_job)
+    assert read_definition(job) == definition
+    result = app.run(identity, manifest)
+    assert result['input_count'] == 2 and result['output_count'] == 2
+    assert app.completed(identity)['output_count'] == 2
+
+
+@pytest.mark.parametrize('change', ['output', 'receipt', 'frames', 'state'])
+def test_converted_batch_refuses_changed_or_unverified_material(
+        prepared_environment, tmp_path, change):
+    app, manifest, _, settings = prepared_environment()
+    job_id, media_job = _converted_batch_fixture(app, tmp_path, count=1)
+    batch = app.review_media_batch(job_id)
+    track = batch.tracks[0]
+    receipt_path = track.path.parent / 'receipt.json'
+    if change == 'output':
+        track.path.write_bytes(track.path.read_bytes() + b'changed')
+    elif change in ('receipt', 'frames'):
+        receipt = read_json(receipt_path)
+        if change == 'receipt':
+            receipt['stream_index'] = 2
+        else:
+            receipt['output']['decoded_frames'] += 1
+        atomic_json(receipt_path, receipt)
+    else:
+        state = read_json(media_job / 'job.json')
+        state['status'] = 'paused'
+        atomic_json(media_job / 'job.json', state)
+    with pytest.raises(ValueError):
+        app.prepare_media_batch(batch, manifest, settings)
+    assert not app.root.exists() or not app.jobs()
+
+
+def test_converted_provenance_is_bound_to_retained_pcm(prepared_environment, tmp_path):
+    app, manifest, _, settings = prepared_environment()
+    job_id, _ = _converted_batch_fixture(app, tmp_path, count=1)
+    identity = app.prepare_media_batch(app.review_media_batch(job_id), manifest, settings)
+    value = app.definition(identity)
+    value['source_provenance'][0]['media_conversion']['output']['sha256'] = '0' * 64
+    with pytest.raises(ValueError, match='retained input'):
+        validate_definition(value)
+
+
+def test_reprepare_converted_batch_preserves_receipts_after_converter_removal(
+        prepared_environment, tmp_path):
+    app, manifest, _, settings = prepared_environment()
+    job_id, media_job = _converted_batch_fixture(app, tmp_path)
+    original = app.prepare_media_batch(app.review_media_batch(job_id), manifest, settings)
+    previous = app.definition(original)
+    shutil.rmtree(media_job)
+    repeated = app.prepare(None, manifest, settings, retained_job_id=original)
+    current = app.definition(repeated)
+    assert current['inputs'] == previous['inputs']
+    assert current['source_provenance'] == previous['source_provenance']
+    assert app.definition(original) == previous
+
+
+@pytest.mark.parametrize('frames', [161, 182, 2**63 - 1])
+def test_converted_provenance_rejects_impossible_pcm_frame_extent_without_io(
+        prepared_environment, tmp_path, frames):
+    app, manifest, _, settings = prepared_environment()
+    job_id, _ = _converted_batch_fixture(app, tmp_path, count=1)
+    identity = app.prepare_media_batch(app.review_media_batch(job_id), manifest, settings)
+    value = app.definition(identity)
+    receipt = value['source_provenance'][0]['media_conversion']
+    assert receipt['output']['decoded_frames'] == 160
+    assert receipt['output']['bytes'] == 364
+    validate_definition(value)
+    receipt['output']['decoded_frames'] = frames
+    # Metadata-only admission must reject an impossible claim even before PCM read.
+    with pytest.raises(ValueError, match='cannot fit in the retained WAV byte count'):
+        validate_definition(value)
