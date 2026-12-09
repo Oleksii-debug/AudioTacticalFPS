@@ -54,6 +54,7 @@ jobs:
             python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
             python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
             python -m pip install --only-binary=:all: reportlab==4.4.9
+            python -m pip --isolated install --only-binary=:all: -r packaging/supplied-asr-build-requirements.txt uv==0.13.9
           else
             python - <<'PY'
           import subprocess
