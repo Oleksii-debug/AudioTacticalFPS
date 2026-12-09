@@ -73,14 +73,23 @@ def qualify(args):
         output = args.work / 'Installed Україна'
         cmd = str(Path(os.environ['SystemRoot']) / 'System32/cmd.exe')
         command = [cmd, '/d', '/c', '.\\SetupOnThisPC.cmd', '--output', str(output)]
+        # CMD opens the retained input file explicitly: inherited stdin reached
+        # EOF in the original Windows run despite correct retained NO/YES bytes.
         # Decline the actual shipped consent prompt first; no output is allowed.
-        report['decline'] = support.run_owned(command, root, args.evidence,
-            'declined-setup', 120, deadline, owner, input_bytes=b'NO\r\n\r\n')
+        report['decline'] = support.run_owned(
+            [*command, '<', str(args.evidence / 'declined-setup.stdin')],
+            root, args.evidence, 'declined-setup', 120, deadline, owner,
+            input_bytes=b'NO\r\n\r\n')
+        declined_text = (args.evidence / 'declined-setup.stdout.log').read_text(encoding='utf-8-sig')
+        require('Скасовано. Наявні файли збережено.' in declined_text,
+                'The ordinary setup did not read and reject the explicit NO response.')
         require(not output.exists(), 'Declining setup created an installation directory.')
         setup.admit(root)
         # One explicit YES authorizes these disclosed, pinned local downloads.
-        report['setup'] = support.run_owned(command, root, args.evidence,
-            'accepted-setup', 2100, deadline, owner, input_bytes=b'YES\r\n\r\n')
+        report['setup'] = support.run_owned(
+            [*command, '<', str(args.evidence / 'accepted-setup.stdin')],
+            root, args.evidence, 'accepted-setup', 2100, deadline, owner,
+            input_bytes=b'YES\r\n\r\n')
         bootstrap_receipt = json.loads((output / 'owner-bootstrap-receipt.json').read_text(encoding='utf-8'))
         install_receipt = json.loads((output / 'installed/local-install-receipt.json').read_text(encoding='utf-8'))
         require(bootstrap_receipt['status'] == 'PASS' and install_receipt['status'] == 'PASS'
