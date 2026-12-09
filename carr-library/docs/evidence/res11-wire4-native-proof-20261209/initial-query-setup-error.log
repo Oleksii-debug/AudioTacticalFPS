@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "[REPOSITORY]/carr-library/docs/evidence/res11-wire4-native-proof-20261209/prove_wire4.py", line 242, in <module>
+    main()
+  File "[REPOSITORY]/carr-library/docs/evidence/res11-wire4-native-proof-20261209/prove_wire4.py", line 115, in main
+    hit, = app.search(workspace, original)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[REPOSITORY]/carr-library/src/carr_library/application.py", line 1063, in search
+    hits = literal.search(db, workspace, query, edition_ids=tuple(allowed),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[REPOSITORY]/carr-library/src/carr_library/search/literal.py", line 192, in search
+    raise ValueError('invalid query')
+ValueError: invalid query
