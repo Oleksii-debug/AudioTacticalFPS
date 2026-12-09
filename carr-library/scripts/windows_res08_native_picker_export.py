@@ -51,9 +51,15 @@ def retire_reader_with_dispatch(wx, gui, frame, process, native, support, report
     finished = False
     driver = retirement.retire_owned_reader(gui, frame, process, native, support, report, state)
 
+    def require_pending_deadline():
+        if pending[0] is not None:
+            _, label, deadline = pending[0]
+            require(monotonic() < deadline, 'Native retirement timed out: ' + label)
+
     def step():
         nonlocal finished
         try:
+            require_pending_deadline()
             if 'nvda_shutdown_future' not in state:
                 endpoint = report.get('selected_render_endpoint')
                 if endpoint is not None:
@@ -61,16 +67,21 @@ def retire_reader_with_dispatch(wx, gui, frame, process, native, support, report
                         support.observe_owned_audio(endpoint['endpoint_id'], process))
             if pending[0] is not None:
                 predicate, label, deadline = pending[0]
-                if not predicate():
-                    require(monotonic() < deadline, 'Native retirement timed out: ' + label)
+                ready = predicate()
+                require_pending_deadline()
+                if not ready:
                     wx.CallLater(20, step)
                     return
-            predicate, label, seconds = next(driver)
+            try:
+                predicate, label, seconds = next(driver)
+            except StopIteration:
+                require_pending_deadline()
+                finished = True
+                gui.ExitMainLoop()
+                return
+            require_pending_deadline()
             pending[0] = predicate, label, monotonic() + seconds
             wx.CallLater(20, step)
-        except StopIteration:
-            finished = True
-            gui.ExitMainLoop()
         except BaseException as error:
             failures.append(error)
             gui.ExitMainLoop()

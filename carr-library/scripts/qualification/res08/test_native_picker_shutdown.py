@@ -153,6 +153,91 @@ def test_nonzero_native_exit_remains_failure_and_records_numeric_code(lifetime):
     assert 'desktop_retirement' not in f.report
 
 
+def completed_retirement_fixture(f, monkeypatch):
+    """Settle the synthetic worker before its delayed GUI callback arrives."""
+    clock = [0.0]
+    future = SimpleNamespace(done=lambda: True, result=lambda: None)
+
+    def submit(function, process, native, observation):
+        assert function is reader.shutdown_owned_nvda and process is f.process
+        observation.update(status='PASS', owned_pid=process.pid,
+                           forced_termination=False, exit_code=0)
+        process.returncode = 0
+        return future
+
+    monkeypatch.setattr(f.frame.executor, 'submit', submit)
+    monkeypatch.setattr(route, 'monotonic', lambda: clock[0])
+    later = f.wx.CallLater
+
+    def callbacks_at(*times):
+        planned = iter(times)
+
+        def delayed(milliseconds, callback):
+            when = next(planned)
+
+            def dispatch():
+                clock[0] = when
+                callback()
+
+            later(milliseconds, dispatch)
+
+        f.wx.CallLater = delayed
+
+    return clock, future, callbacks_at
+
+
+@pytest.mark.parametrize('callback_time', [27.0, 28.0])
+def test_completed_shutdown_cannot_pass_at_or_after_its_dispatch_deadline(
+        lifetime, monkeypatch, callback_time):
+    f = lifetime
+    _, future, callbacks_at = completed_retirement_fixture(f, monkeypatch)
+    future.done = Mock(return_value=True)
+    callbacks_at(callback_time)
+    with pytest.raises(AssertionError, match='Native retirement timed out: owned NVDA shutdown'):
+        retire(f)
+    future.done.assert_not_called()
+    assert not f.frame._closing and 'desktop_retirement' not in f.report
+
+
+def test_completed_predicate_cannot_cross_the_shutdown_deadline(lifetime, monkeypatch):
+    f = lifetime
+    clock, future, callbacks_at = completed_retirement_fixture(f, monkeypatch)
+
+    def ready_too_late():
+        clock[0] = 28.0
+        return True
+
+    future.done = ready_too_late
+    callbacks_at(26.0)
+    with pytest.raises(AssertionError, match='Native retirement timed out: owned NVDA shutdown'):
+        retire(f)
+    assert not f.frame._closing and 'desktop_retirement' not in f.report
+
+
+def test_destroyed_frame_cannot_pass_after_its_retirement_deadline(lifetime, monkeypatch):
+    f = lifetime
+    _, _, callbacks_at = completed_retirement_fixture(f, monkeypatch)
+    callbacks_at(1.0, 22.0)
+    with pytest.raises(AssertionError, match='Native retirement timed out: desktop completed'):
+        retire(f)
+    assert not f.state.live and 'desktop_retirement' not in f.report
+
+
+def test_final_success_cannot_cross_the_retirement_deadline(lifetime, monkeypatch):
+    f = lifetime
+    clock, _, callbacks_at = completed_retirement_fixture(f, monkeypatch)
+    callbacks_at(1.0, 20.0)
+
+    def checked_too_late():
+        clock[0] = 22.0
+        return False
+
+    f.gui.GetExitOnFrameDelete = checked_too_late
+    with pytest.raises(AssertionError, match='Native retirement timed out: desktop completed'):
+        retire(f)
+    assert not f.state.live and not f.state.running
+
+
 @pytest.mark.parametrize('fault', ['status', 'pid', 'forced', 'receipt-exit', 'actual-exit',
                                   'dispatcher', 'destroyed', 'progress', 'timer',
                                   'native-loop', 'auto-exit', 'initiation', 'live-hwnd'])
