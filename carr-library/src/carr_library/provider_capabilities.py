@@ -229,39 +229,9 @@ def _translation(profile, result):
 
 
 def _selected_media(profile, capability, result):
-    """Describe only the installed gateway's admitted typed media requests.
-
-    File suffix and byte limits do not establish audio duration, decoding,
-    recognition quality or a usable cloned voice. This lookup never reads a
-    selected file, constructs a request, opens a credential or contacts a host.
-    """
-    if profile.provider == 'openai-compatible' and capability == 'stt':
-        media = import_module('.provider_transcription', __package__)
-        request_type = media.TranscriptionRequest
-        result['adapter_protocol'] = 'carr-file-transcription/1'
-        result['operations'] = [_operation('transcribe', 'POST', '/audio/transcriptions',
-            request_type, response={'format': 'UTF-8 JSON with complete text string; empty no-speech text allowed',
-                'timing_or_diarization_verified': False},
-            capability='stt', maximum_files=1, immutable_selected_bytes=True,
-            format_enum=sorted(media.AUDIO_TYPES), audio_bytes={'minimum': 1, 'maximum': media.MAX_TRANSCRIPTION_AUDIO},
-            audio_container_or_duration_validated=False)]
-        result['limits'].update(request_bytes=media.MAX_TRANSCRIPTION_REQUEST,
-            response_bytes=media.MAX_TRANSCRIPTION_RESPONSE, audio_bytes=media.MAX_TRANSCRIPTION_AUDIO,
-            duration_seconds=None, total_seconds_by_operation={'transcribe': 120})
-        result['parameters'] = {'model': {'selection': 'exact saved profile', 'value': profile.model},
-            'response_format': {'fixed': 'json'}, 'stream': {'fixed': False},
-            'formats': deepcopy(media.AUDIO_TYPES), 'maximum_files': 1,
-            'language_selection': 'not sent by this adapter',
-            'audio_admission': 'selected immutable bytes and supported suffix/MIME; no decoded audio geometry or duration claim'}
-        result['languages'].update(source_detection=None, selection='provider/model result; no language hint sent',
-                                   detected_language_metadata_required=False,
-                                   detected_language_metadata_verified=False,
-                                   supported=None, quality_verified=False)
-        result['privacy']['transfer'] = 'only the exact approved selected audio bytes, generic audio.<format> name and model; embedded file metadata is not stripped'
-        result['documentation'] = [
-            'https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create',
-            'https://developers.openai.com/api/docs/guides/speech-to-text']
-    elif profile.provider == 'openai-compatible' and capability == 'ocr':
+    """Describe the installed selected-image owner; canonical audio stays owned
+    by ProviderAudioRequest and its existing versioned adapter manifest."""
+    if profile.provider == 'openai-compatible' and capability == 'ocr':
         media = import_module('.provider_media', __package__)
         request_type = media.OcrRequest
         result['adapter_protocol'] = 'carr-image-text-request/1'
@@ -287,42 +257,12 @@ def _selected_media(profile, capability, result):
         result['documentation'] = [
             'https://developers.openai.com/api/docs/guides/images-vision?api-mode=chat',
             'https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create']
-    elif profile.provider == 'elevenlabs' and capability == 'voice_clone':
-        media = import_module('.provider_media', __package__)
-        request_type = media.VoiceCloneRequest
-        result['adapter_protocol'] = 'carr-voice-clone-request/1'
-        result['operations'] = [_operation('register-voice', 'POST', '/voices/add',
-            request_type, response={'format': 'UTF-8 JSON with voice_id and requires_verification',
-                'library_voice_match': 'optional provider verification metadata',
-                'usable_voice_or_synthesis_verified': False},
-            capability='voice_clone', minimum_files=1, maximum_files=10,
-            immutable_selected_bytes=True, rights_confirmed=True,
-            sample_validator=media.VoiceSample.__module__ + '.' + media.VoiceSample.__qualname__,
-            suffixes=sorted(media.VOICE_TYPES), total_audio_bytes=media.MAX_CLONE_AUDIO,
-            name_characters={'minimum': 1, 'maximum': 200},
-            audio_container_or_duration_validated=False)]
-        result['limits'].update(request_bytes=media.MAX_CLONE_REQUEST,
-            response_bytes=media.MAX_CLONE_RESPONSE, audio_bytes=media.MAX_CLONE_AUDIO,
-            duration_seconds=None, total_seconds_by_operation={'register-voice': 120})
-        result['parameters'] = {'model': {'value': profile.model,
-                'selection': 'saved profile label; not sent to the instant voice-registration route'},
-            'name': {'required': True, 'maximum_characters': 200},
-            'formats': deepcopy(media.VOICE_TYPES), 'minimum_files': 1, 'maximum_files': 10,
-            'rights_confirmed': {'required': True},
-            'audio_admission': 'immutable selected bytes and suffix/MIME; no decoded audio geometry or duration claim'}
-        result['voices'] = {'status': 'new-provider-registration-only', 'supported': None,
-            'discovery_operation': None, 'automatic_synthesis': False,
-            'verification_may_be_required': True, 'usable_voice_verified': False}
-        result['rights']['input'] = 'explicit ownership or speaker permission and consent to clone and upload every selected sample; this acknowledgement is separate from network/budget approval'
-        result['privacy']['transfer'] = 'only exact approved sample bytes under generic sample-N filenames plus reviewed voice name; embedded file metadata is not stripped'
-        result['documentation'] = [
-            'https://elevenlabs.io/docs/api-reference/voices/ivc/create',
-            'https://elevenlabs.io/docs/eleven-api/guides/how-to/voices/instant-voice-cloning']
     else:
         return False
     if request_type.capability != capability:
-        raise providers.ProviderError('The media capability manifest does not match the installed typed request.')
+        raise providers.ProviderError('The image capability manifest does not match the installed typed request.')
     return True
+
 
 
 def _audio_extension(profile, capability, result):
@@ -340,6 +280,7 @@ def _audio_extension(profile, capability, result):
     if not entry or entry.get('provider') != profile.provider:
         return False
     result['adapter_manifest'] = deepcopy(manifest)
+    result['adapter_protocol'] = 'carr-provider-audio-task/1'
     result['operations'] = [_operation('generate', entry['method'], entry['route'], request_type,
         response={'format': entry['result']}, capability=capability, rights_confirmed=True,
         maximum_files=entry.get('maximum_files', manifest['maximum_files']))]
@@ -349,13 +290,21 @@ def _audio_extension(profile, capability, result):
     result['parameters'] = {'formats': manifest['formats'], 'sample_rates': manifest['sample_rates'],
         'channels': manifest['channels'], 'sample_width_bytes': manifest['sample_width_bytes'],
         'maximum_files': entry.get('maximum_files', manifest['maximum_files'])}
-    result['privacy']['transfer'] = 'only the exact approved immutable PCM WAV snapshots with generic upload names; no source paths on wire'
+    result['privacy']['transfer'] = 'only the exact approved immutable PCM WAV snapshots with generic upload names; no source paths on wire; embedded RIFF metadata is not stripped'
+    result['parameters']['model'] = {'value': profile.model,
+        'selection': ('fixed instant-voice-cloning profile label; not sent to the registration route'
+                      if capability == 'voice_cloning' else 'exact selected model sent with this request')}
+    result['limits']['duration_seconds'] = {'minimum_exclusive': 0, 'explicit_maximum': None,
+        'bounded_by_audio_bytes_and_pcm_geometry': True}
     if capability == 'transcription':
-        result['languages'].update(source_detection=True, selection=entry['language_hint'])
+        result['languages'].update(source_detection=True, selection=entry['language_hint'],
+                                   detected_language_metadata_required=False,
+                                   detected_language_metadata_verified=False)
     else:
         result['voices'] = {'status': 'new-provider-registration-only', 'supported': None,
             'discovery_operation': None, 'automatic_synthesis': False,
-            'verification_may_be_required': entry['verification_may_be_required']}
+            'verification_may_be_required': entry['verification_may_be_required'],
+            'usable_voice_verified': False}
         result['rights']['input'] = 'explicit ownership or speaker permission and permission to upload the selected recordings are required'
     return True
 
@@ -429,9 +378,8 @@ def _admitted_templates():
         ('openai-compatible', 'llm', 'selected-model', 'https://example.com/v1', False),
         ('openai-compatible', 'llm', 'selected-model', 'http://127.0.0.1:8080/v1', True),
         *[('openai-compatible', item, 'selected-model', endpoint, local)
-          for item in ('stt', 'ocr') for endpoint, local in (
+          for item in ('ocr',) for endpoint, local in (
               ('https://example.com/v1', False), ('http://127.0.0.1:8080/v1', True))],
-        ('elevenlabs', 'voice_clone', 'selected-registration-label', 'https://api.elevenlabs.io/v1', False),
         *[('elevenlabs', item, 'selected-model', 'https://api.elevenlabs.io/v1', False)
           for item in ('tts', 'music', 'sound_effects')],
         ('google-translation-v2', 'translation', 'nmt', providers.GOOGLE_TRANSLATION_ENDPOINT, False),
