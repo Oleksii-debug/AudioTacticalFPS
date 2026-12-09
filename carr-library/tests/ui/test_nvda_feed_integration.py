@@ -17,6 +17,7 @@ from pathlib import Path
 import shutil
 import sys
 from tempfile import TemporaryDirectory
+import traceback
 from types import ModuleType, SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -414,7 +415,8 @@ class NativeFeedIntegrationTests(unittest.TestCase):
             record_capture_boundary=lambda report, phase: order.append(phase), require=reader.require,
             start_audio_sampler=lambda *args: order.append('sampler'))
         namespace = dict(support=support, capture=None, capture_started=False, receipt={},
-            output=Path('output'), process=None, endpoint=None, private=None, report={'failures': []})
+            output=Path('output'), process=None, endpoint=None, private=None, traceback=traceback,
+            report={'failures': []})
         execute = lambda node: exec(compile(ast.Module(body=[node], type_ignores=[]),
                                             '<actual research capture block>', 'exec'), namespace)
         execute(start)
