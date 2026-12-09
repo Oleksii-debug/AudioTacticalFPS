@@ -120,6 +120,29 @@ allocation. Restore copies to private staging and checks cancellation at each
 1 MiB copy block. Snapshot source acquisition remains one bounded input at a
 time, with cooperative cancellation between those operations.
 
+## Reconnecting optional providers
+
+Connection profiles and credentials are deliberately separate from a library
+backup. Before moving computers, open **Settings, AI and API connections**, then
+choose **Export profiles**. Keep the resulting JSON with your recovery materials.
+It contains profile names, endpoints, models and capabilities, without API keys
+or usable credential references.
+
+In the restored library, open the same settings dialog and choose **Import
+profiles** (Alt+I inside the dialog). Select the exported JSON and review the
+listed endpoints, models and whether each service is local or remote. The
+confirmation defaults to No. Confirming adds new copies while retaining all
+existing accounts; it does not send requests, retrieve credentials, or activate
+saved jobs. Cancel leaves the settings unchanged.
+
+Imported profiles have new identities. Old task approvals cannot authorize them.
+Use **Edit profile** to reconnect each external account, then review the exact
+task data and estimated cost again. Local profiles also need approval before
+any request, and their matching local service must already be installed and
+running. Import does not download or start a model. Repeating an import adds
+another set of copies, so reopen the settings list before retrying an operation
+whose save status was uncertain.
+
 ## Historical state from alternate schemas
 
 An alternate canonical backup's state files are preserved under

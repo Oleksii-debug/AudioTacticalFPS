@@ -113,6 +113,7 @@ def show_api_connections(frame):
             buttons = wx.WrapSizer(wx.HORIZONTAL)
             for label, action in [('&Add profile', self.add), ('&Edit profile', self.edit),
                                   ('&Remove profile and key', self.remove), ('E&xport profiles', self.export),
+                                  ('&Import profiles', self.import_profiles),
                                   ('Run a re&viewed task', self.run)]:
                 caption = t(label)
                 button = wx.Button(self, label=caption)
@@ -328,6 +329,39 @@ def show_api_connections(frame):
                 self.status.SetValue(t('Profiles exported without keys or credential references. Reconnect on the destination computer.'))
             except Exception as exc:
                 self.status.SetValue(t(str(exc)))
+
+        def import_profiles(self, event):
+            dialog = wx.FileDialog(self, t('Import profiles without API keys'),
+                wildcard=t('JSON files (*.json)|*.json'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+            try:
+                if dialog.ShowModal() != wx.ID_OK:
+                    return
+                path = Path(dialog.GetPath())
+            finally:
+                dialog.Destroy()
+            try:
+                reviewed = controller.store.preview_import(path)
+                profiles = '\n\n'.join(t('{name}\nEndpoint: {endpoint}\nModel: {model}\n'
+                    'Capabilities: {capabilities}\nLocation: {scope}',
+                    name=p.name, endpoint=p.endpoint, model=p.model,
+                    capabilities=', '.join(p.capabilities),
+                    scope=t('local service' if p.local else 'remote, approval required'))
+                    for p in reviewed)
+                notice = t('Add {count} connection profiles?\n\n{profiles}\n\n'
+                    'Existing profiles will be kept. Keys and task approvals are not imported. '
+                    'Reconnect external accounts before use. Every task still needs separate approval.',
+                    count=len(reviewed), profiles=profiles)
+                if wx.MessageBox(notice, t('Review imported connection profiles'),
+                    wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
+                    return
+                imported = controller.store.import_profiles(reviewed, approved=True)
+                self.refresh()
+                self.status.SetValue(t('Imported {count} profiles. No requests were sent. '
+                    'Reconnect external accounts and review each task before running it.', count=len(imported))
+                    + (' ' + t(controller.store.warning) if controller.store.warning else ''))
+            except Exception as exc:
+                self.status.SetValue(t(str(exc)))
+            self.status.SetFocus()
 
         def run(self, event):
             try:
