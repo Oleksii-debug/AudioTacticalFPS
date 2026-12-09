@@ -8,8 +8,10 @@ data created here are synthetic and live in a fresh RUNNER_TEMP directory.
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import importlib
+import importlib.metadata
 import json
 import os
 from pathlib import Path
@@ -31,6 +33,65 @@ def require(condition, message):
 
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
+
+
+def installed_checks(checkout):
+    """Compose the current canonical installed checks without source injection."""
+    desktop = runpy.run_path(str(checkout / 'scripts/windows_installed_desktop_smoke.py'))
+    origin = runpy.run_path(str(checkout / 'scripts/windows_automatic_ocr_smoke.py'))
+    imported = runpy.run_path(str(checkout / 'scripts/windows_nvda_reader_smoke.py'))
+    checker = runpy.run_path(str(checkout / 'scripts/ci_check.py'))
+    identity = {}
+    exec(compile(checker['INSTALLED_IDENTITY'], str(checkout / 'scripts/ci_check.py'), 'exec'), identity)
+
+    def admit(bundle, commit):
+        selected_bundle, manifest_digest = desktop['admit'](
+            argparse.Namespace(bundle=bundle, source_commit=commit))
+        selected = {name: Path(importlib.import_module(name).__file__).resolve(strict=True).parent
+                    for name in ('carr_library', 'bootstrap')}
+        package = origin['_installed_package_root'](
+            importlib.metadata.distributions(), sys.modules['carr_library'].__file__, checkout)
+        site = (selected_bundle / '.venv/Lib/site-packages').resolve(strict=True)
+        require(package == selected['carr_library'] == site / 'carr_library'
+                and selected['bootstrap'] == site / 'bootstrap',
+                'The imported application packages belong to another installation.')
+        checked = identity['verify_packaged_python'](checkout, selected)
+        require(type(checked) is int and checked > 0, 'No installed Python files were verified.')
+        return package, dict(bundle=str(selected_bundle), manifest_sha256=manifest_digest,
+                            interpreter=str(Path(sys.executable).resolve(strict=True)),
+                            package_root=str(package), source_commit=commit, python_files=checked)
+
+    def modules(package, *, required=()):
+        hashes = imported['module_origins']('installed', required_modules=('carr_library', *required))
+        owners = []
+        for distribution in importlib.metadata.distributions():
+            members = tuple(distribution.files or ())
+            for member in members:
+                if (str(member).replace('\\', '/') == 'carr_library/__init__.py'
+                        and Path(distribution.locate_file(member)).resolve() == package / '__init__.py'):
+                    owners.append((distribution, members))
+        require(len(owners) == 1, 'Exactly one wheel RECORD must own the installed application.')
+        distribution, members = owners[0]
+        records = {}
+        for member in members:
+            relative = str(member).replace('\\', '/')
+            if relative.split('/', 1)[0] in ('carr_library', 'bootstrap'):
+                require(relative not in records, 'Duplicate installed application RECORD row: ' + relative)
+                records[relative] = member
+        for name, digest in hashes.items():
+            actual = Path(sys.modules[name].__file__).resolve(strict=True)
+            relative = actual.relative_to(package.parent).as_posix()
+            member = records.get(relative)
+            require(member is not None and Path(distribution.locate_file(member)).resolve(strict=True) == actual,
+                    'The wheel RECORD does not own the imported application module: ' + name)
+            raw = actual.read_bytes()
+            encoded = base64.urlsafe_b64encode(hashlib.sha256(raw).digest()).rstrip(b'=').decode('ascii')
+            require(sha(raw) == digest and type(member.size) is int and member.size == len(raw)
+                    and member.hash is not None and member.hash.mode == 'sha256' and member.hash.value == encoded,
+                    'Installed module differs from its wheel RECORD or selected source: ' + name)
+        return hashes
+
+    return admit, modules
 
 
 def exercise(receipt_path):
@@ -63,13 +124,11 @@ def exercise(receipt_path):
     require(bundle == output / 'bundle',
             'The owner receipt must name the exact nested installed bundle.')
     require(not temporary.is_relative_to(bundle), 'Synthetic data must be outside the installation.')
-    qualification = runpy.run_path(str(checkout / 'scripts/installed_qualification.py'))
-    admit = qualification['admit_installed']
-    modules = qualification['installed_modules']
-    package, binding = admit(bundle, commit, checkout)
+    admit, modules = installed_checks(checkout)
+    package, binding = admit(bundle, commit)
     require(binding['manifest_sha256'] == receipt['installed_manifest_sha256'],
             'The owner receipt names another installed manifest.')
-    modules(package, checkout)
+    modules(package)
 
     verifier = runpy.run_path(str(checkout / 'packaging/install_windows.py'))
     manifest_raw = read(bundle / 'bundle-manifest.json', verifier['MAX_MANIFEST'])
@@ -118,7 +177,7 @@ def exercise(receipt_path):
                 'The installed process did not enforce its offline model policy.')
         required = ('carr_library.__main__', 'carr_library.application', 'carr_library.semantic',
                     'carr_library.native_runtime', 'carr_library.audio.capture_process')
-        modules(package, checkout, required=required)
+        modules(package, required=required)
         system_root = os.environ.get('SystemRoot')
         require(system_root, 'The native Windows command interpreter is unavailable.')
         cmd = (Path(system_root) / 'System32/cmd.exe').resolve(strict=True)
@@ -181,9 +240,9 @@ def exercise(receipt_path):
         verifier['verify'](bundle, manifest_bytes=manifest_raw)
         require(read(model_manifest, 64 * 1024) == model_raw, 'The external model manifest changed.')
         verify_model_bundle(model, model_manifest)
-        final_package, final_binding = admit(bundle, commit, checkout)
+        final_package, final_binding = admit(bundle, commit)
         require(final_package == package and final_binding == binding, 'The installed source binding changed.')
-        origins = modules(package, checkout, required=required)
+        origins = modules(package, required=required)
         return {'schema': 1, 'status': 'PASS', 'source_commit': commit,
                 'bundle_manifest_sha256': sha(manifest_raw), 'launcher_sha256': sha(launcher_raw),
                 'model_manifest_sha256': sha(model_raw), 'model_revision': APPROVED_MANIFEST['revision'],
