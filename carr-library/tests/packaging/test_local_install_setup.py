@@ -544,6 +544,74 @@ def test_source_change_after_confirmation_stops_before_output(composition):
     assert not composition.output.exists()
 
 
+def test_helper_environment_replaces_hostile_python_encoding_without_relaxing_isolation(monkeypatch):
+    inherited = {
+        "PYTHONUTF8": "0", "PYTHONIOENCODING": "ascii:strict",
+        "PYTHONPATH": "untrusted-python-path", "PYTHONHOME": "untrusted-python-home",
+        "PIP_INDEX_URL": "https://untrusted.invalid/simple", "PIP_TRUSTED_HOST": "untrusted.invalid",
+        "PIP_CONFIG_FILE": "untrusted-pip.ini", "VIRTUAL_ENV": "untrusted-venv",
+        "SSLKEYLOGFILE": "untrusted-keylog.txt",
+        "HTTPS_PROXY": "http://existing-proxy.invalid", "SSL_CERT_FILE": "existing-ca.pem",
+    }
+    for key, value in inherited.items():
+        monkeypatch.setenv(key, value)
+    environment = setup._clean_environment()
+    assert environment["PYTHONUTF8"] == "1"
+    for key in ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PIP_INDEX_URL",
+                "PIP_TRUSTED_HOST", "VIRTUAL_ENV", "SSLKEYLOGFILE"):
+        assert key not in environment
+    assert environment["PIP_NO_INDEX"] == "1"
+    assert environment["PIP_CONFIG_FILE"] == os.devnull
+    assert environment["PYTHONNOUSERSITE"] == environment["PYTHONSAFEPATH"] == "1"
+    assert environment["HTTPS_PROXY"] == inherited["HTTPS_PROXY"]
+    assert environment["SSL_CERT_FILE"] == inherited["SSL_CERT_FILE"]
+    assert {key: os.environ[key] for key in inherited} == inherited
+
+
+def test_owned_helper_nested_python_keeps_unicode_without_forwarded_utf8_flag(tmp_path, monkeypatch):
+    from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+
+    monkeypatch.setenv("PYTHONUTF8", "0")
+    monkeypatch.setenv("PYTHONIOENCODING", "ascii:strict")
+    work = tmp_path / "Резонанс temporary Ω"
+    work.mkdir()
+    monkeypatch.setenv("TEMP", str(work))
+    monkeypatch.setenv("TMP", str(work))
+    monkeypatch.setenv("TMPDIR", str(work))
+
+    class Process:
+        def __init__(self, arguments, **kwargs):
+            self.child = start_owned_process(arguments, **kwargs)
+
+        def wait(self, *, timeout):
+            return self.child.wait(timeout=timeout)
+
+        def close(self):
+            stop_owned_process(self.child)
+
+    nested = """import os, pathlib, sys, tempfile
+assert sys.flags.utf8_mode == 1
+assert 'PYTHONIOENCODING' not in os.environ
+folder = pathlib.Path(tempfile.gettempdir())
+assert folder == pathlib.Path.cwd()
+path = folder / 'Вкладений Ω.txt'
+with path.open('x', encoding='utf-8') as stream:
+    stream.write('Резонанс Ω')
+print(path.read_text(encoding='utf-8'))
+print(path)
+"""
+    # Match ensurepip's child boundary: the parent has -X utf8, its child does not.
+    parent = "import subprocess, sys; subprocess.run([sys.executable, '-c', sys.argv[1]], check=True, timeout=10)"
+    report = {"steps": [], "process_cleanup": "CONFIRMED"}
+    setup._run([sys.executable, "-B", "-X", "utf8", "-s", "-P", "-c", parent, nested],
+               stage="nested-helper", work=work, factory=Process, receipt=report, timeout=20)
+    output = (work / "nested-helper.log").read_bytes().decode("utf-8")
+    assert "Резонанс Ω" in output and str(work / "Вкладений Ω.txt") in output
+    assert (work / "Вкладений Ω.txt").read_text(encoding="utf-8") == "Резонанс Ω"
+    assert report["steps"][0]["status"] == "PASS"
+    assert report["process_cleanup"] == "CONFIRMED" and not setup._RETAINED_PROCESSES
+
+
 def test_uncertain_process_cleanup_is_not_success(tmp_path):
     report = {"steps": [], "process_cleanup": "CONFIRMED"}
 
