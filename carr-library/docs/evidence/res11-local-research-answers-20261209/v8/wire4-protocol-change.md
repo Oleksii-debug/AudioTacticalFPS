@@ -2,7 +2,9 @@
 
 This change addresses the original first70 output failures without changing,
 replacing or relabelling them. The original campaign source remains
-0aabd47d669eb08b510648dc3fe7056c9815f007. Its 70 first responses remain FAIL;
+0aabd47d669eb08b510648dc3fe7056c9815f007. Its original 70-case campaign remains
+FAIL with 51 independently accepted cases, 17 material meaning failures and
+2 protocol rejections. Every original per-case outcome and response is retained;
 mechanical provenance is separate from semantic acceptance.
 
 The model first fills one exact application-keyed evidence group for every
