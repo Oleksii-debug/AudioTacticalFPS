@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "kind": "preserved_original_failure_evidence",
+  "status": "FAIL",
+  "source_commit": "86dd75ccb737ea3c41a58180de31f1f963db47a9",
+  "run": {
+    "id": 48424213607,
+    "run_attempt": 1,
+    "head_sha": "86dd75ccb737ea3c41a58180de31f1f963db47a9",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "failure",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48424213607",
+    "workflow_id": 445770257,
+    "path": ".github/workflows/res06-nvda-director-source.yml",
+    "created_at": "2026-12-09T22:49:09Z",
+    "updated_at": "2026-12-09T22:51:41Z"
+  },
+  "uk_job_id": 148733334499,
+  "uk_artifact": {
+    "id": 16342299024,
+    "name": "res06-director-nvda-uk-1",
+    "size_in_bytes": 2474675,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16342299024",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16342299024/zip",
+    "expired": false,
+    "created_at": "2026-12-09T22:51:37Z",
+    "expires_at": "2026-12-16T22:51:35Z",
+    "updated_at": "2026-12-09T22:51:37Z",
+    "digest": "sha256:73018fa5c651dafdc130f300ee9ee757f01a8517b0e3e15573d1ab36da956c2a",
+    "workflow_run": {
+      "id": 48424213607,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resfinish/usability-7d77-20261209",
+      "head_sha": "86dd75ccb737ea3c41a58180de31f1f963db47a9"
+    }
+  },
+  "uk_result": {
+    "status": "FAIL",
+    "completed_checks": 59,
+    "last_completed_check": "actual editable detached script",
+    "failures": [
+      "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 1498, in step\n    raise TimeoutError(label)\nTimeoutError: Studio voice discovery settled\n"
+    ],
+    "application_installed": false,
+    "mode": "source",
+    "nvda_shutdown": {
+      "status": "PASS",
+      "owned_pid": 6332,
+      "forced_termination": false,
+      "window_handle": 459246,
+      "request": "WM_QUIT to owned PID window",
+      "exit_code": 0
+    }
+  },
+  "primary_files": [
+    {
+      "path": "result-uk.json.gz",
+      "stored": {
+        "bytes": 131357,
+        "sha256": "875ce869b8670371e2a5155d72e04d8b96259bb25bf21aec636de066a04b81cf"
+      },
+      "decoded": {
+        "bytes": 1430009,
+        "sha256": "91741fe0795dd48061e0c7c22e373bdceb3de65c97254178c9d96bf0d569349a"
+      },
+      "origin": {
+        "kind": "original_artifact_member",
+        "artifact_id": 16342299024,
+        "archive_member": "director-uk/result.json",
+        "job_id": 148733334499
+      }
+    },
+    {
+      "path": "job-uk.log.gz",
+      "stored": {
+        "bytes": 63380,
+        "sha256": "b45f679c104214d5d349f633b842dafba875c124ae5e5e5d4d83d89adfcf3fdb"
+      },
+      "decoded": {
+        "bytes": 339342,
+        "sha256": "375f16ca00e313e5526e8b2d621881c41c0d8563f9c60476fa6d4c11f8d0bc79"
+      },
+      "origin": {
+        "kind": "original_workflow_job_log",
+        "artifact_id": null,
+        "archive_member": null,
+        "job_id": 148733334499
+      }
+    }
+  ],
+  "retained_metadata_and_review": {
+    "failure-review.json": {
+      "bytes": 14459,
+      "sha256": "fc39fffababc3b5d1ae6c7c0be3c705d875315caab6cd82c615f89873f412f6b"
+    },
+    "artifacts-original.json": {
+      "bytes": 1412,
+      "sha256": "2aeb16fc4e9af2cc80d837bffb65c94e10d2520dbab5d0ba8ccea02625da4775"
+    },
+    "jobs-original.json": {
+      "bytes": 4445,
+      "sha256": "82cca25f85c5767d7652d74d4e77cb5bb10f1af0cefc96661cdd975560a0845c"
+    }
+  },
+  "retention_checks": [
+    "Original artifact ZIP size and SHA256 match retained GitHub metadata; ZIP CRC verified.",
+    "Decoded result-uk.json.gz is byte-identical to original director-uk/result.json archive member.",
+    "Decoded job-uk.log.gz is byte-identical to the originally fetched UK job log; no log lines omitted.",
+    "Gzip timestamp fixed to zero; round-trip verified; primary decoded hashes remain independently checkable."
+  ],
+  "derived_diagnostic_limits": [
+    "failure-review.json is the retained read-only derived review, not a second execution.",
+    "Worker snapshot shows the SAPI discovery path waiting on its owned child; child-process internals are absent, so its underlying cause is unresolved.",
+    "EN job 148733334970 passed 288 checks on the same source; earlier 313c411 EN/UK PASS does not replace this UK FAIL.",
+    "No retries, changed deadlines, product edits, test edits or release-control status changes are part of this receipt."
+  ],
+  "next_action": "Separately review a bounded SAPI inventory deadline with owned-child cleanup and existing fallback, then qualify the changed exact source; preserve synthesis allowance and the native 30-second gate."
+}

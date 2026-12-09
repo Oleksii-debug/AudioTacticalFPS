@@ -206,12 +206,14 @@ def test_initial_voice_notice_localizes_only_owned_caption_and_keeps_details_and
     def voices(**kwargs):
         assert kwargs['reload'] is False and callable(kwargs['cancelled'])
         return rows
-    def run(label, action, done):
+    def run(label, action, done, *, allow_draft_edits=False):
+        assert allow_draft_edits
         jobs.append(label)
         done(action())
     view = SimpleNamespace(parent=SimpleNamespace(ui_language=language),
         controller=SimpleNamespace(voice='voice:{1}&Ω', voices=voices, voice_status=lambda: detail),
-        voice=SimpleNamespace(SetItems=items.extend, SetSelection=selected.append),
+        voice=SimpleNamespace(SetItems=items.extend, SetSelection=selected.append, GetSelection=lambda: -1),
+        voice_rows=[],
         cancelled=Event(), wx=SimpleNamespace(NOT_FOUND=-1), _run=run,
         _message=lambda text, **kwargs: messages.append((text, kwargs)))
     AudioStudioDialog.reload_voices(view)
@@ -221,7 +223,7 @@ def test_initial_voice_notice_localizes_only_owned_caption_and_keeps_details_and
         ('uk', True): 'Локальні голоси завантажено. Виберіть голос для цього проєкту.',
         ('uk', False): 'Немає доступного локального голосу. Установіть або налаштуйте підтримуваний локальний голос і оновіть список.',
     }[language, available]
-    assert messages == [(prefix + '\n' + detail, {'focus': True})]
+    assert messages == [(prefix + '\n' + detail, {'focus': False})]
     assert jobs == ['Discovering installed local voices'] and view.voice_rows == rows
     assert items == (['Назва {voice}& — uk, sk — voice:{1}&Ω'] if available else [])
     assert selected == ([0] if available else [])

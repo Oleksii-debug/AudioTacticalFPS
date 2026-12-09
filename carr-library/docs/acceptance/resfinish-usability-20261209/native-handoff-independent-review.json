@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "reviewer": "upstream_inventory",
+  "source_commit": "9d220980ad2fba72e385a86e79afa7c5ffc426fe",
+  "verdict": "ACCEPT_SCOPED_FOR_CI_EXECUTION",
+  "review_basis": "Independent inspection of exact new workflow/probe git objects, source_checkout/source_module_proof helper and production narration-editor handoff and cleanup paths. Native execution is NOT_RUN in this review.",
+  "files": [
+    {
+      "path": ".github/workflows/resfinish-usability-7d77.yml",
+      "blob": "3654d0488c74230b4cf6d8652fe552688188be65",
+      "sha256": "ce22fd509642956b76549f486668024264e41af6e157de1d61d17b3a0d5bfb4e",
+      "bytes": 9219
+    },
+    {
+      "path": "carr-library/tests/ui/native_narration_source_handoff.py",
+      "blob": "2a30e67e076a5b6446b14f9e0aa23600eb8e3c84",
+      "sha256": "4d016b32fccb4609ae32b017ac7b9d7b2f3aba8762c7b8cc6e770069b1458b9c",
+      "bytes": 16244
+    }
+  ],
+  "findings": [
+    {
+      "topic": "Actual native action",
+      "result": "PASS_BY_SOURCE",
+      "details": "Real Windows wx multiline controls and owned native button receive simulated Space key input. Recorded EVT_BUTTON ownership/id and actual production handoff are required exactly once per case. Only show_live_reader is replaced with a passive observer; speech, NVDA, installation and physical input remain explicitly NOT_RUN."
+    },
+    {
+      "topic": "Exact source and offsets",
+      "result": "PASS_BY_SOURCE",
+      "details": "Unchanged and explicitly edited cases contain CRLF plus a supplementary Unicode character before the Ukrainian selection. Native XY positions and GetStringSelection are checked, then exact Python source selection/cursor and source-location retention only for unchanged text. Production validate_input is called. Persisted project bytes/digest and library asset/page text are checked unchanged."
+    },
+    {
+      "topic": "Revision binding",
+      "result": "PASS_BY_SOURCE",
+      "details": "Checkout ref and EXPECTED_SOURCE use github.sha. Native source_checkout requires full40-hex exact HEAD, no tracked product changes, committed helper/probe blobs and source-only imported modules before/after. Workflow separately hashes tracked execution inputs before/after and checks probe receipt hash, expected language, status and source identity."
+    },
+    {
+      "topic": "Checks and cleanup",
+      "result": "PASS_BY_SOURCE",
+      "details": "Exactly4 fixed checks +16 per case =36 unique checks. Native work and cleanup share a30-second monotonic deadline; callbacks have case ownership; outer native workflow steps have3-minute limits if UI event pumping hangs. Timers stop, parent destroys and all remaining process-owned wx top-level windows must drain to zero before PASS. Probe intentionally ends its synthetic modal without claiming user save/close acceptance."
+    },
+    {
+      "topic": "Workflow scope",
+      "result": "PASS_BY_SOURCE",
+      "details": "Only the dedicated usability branch triggers pushes, with optional workflow_dispatch. Contents read permission only; credential persistence disabled; action versions are immutable SHAs. Two explicit OS jobs,20-minute overall job bound,15 named source suites, artifacts always preserved. No package install/build, release, write token, model download or external publication step."
+    },
+    {
+      "topic": "Dependency closure",
+      "result": "LIMITATION",
+      "details": "Windows uses complete binary-only requirements with --require-hashes and asserts wxPython4.2.4. Ubuntu pins direct pyproject requirements and pytest9.0.2, but permits resolver-selected unpinned/unhashed transitive wheels. dependencies.json records actual resolution. Do not describe the Ubuntu lane as fully hash-locked or a hermetic/reproducible package qualification. A Linux closure lock would be needed for that stronger claim."
+    }
+  ],
+  "blocking_native_findings": [],
+  "native_execution": "NOT_RUN",
+  "allowed_claim": "The probe/workflow are suitable to execute for bounded source and actual-native-editor handoff evidence. A successful future run would not establish speech/NVDA, physical keyboard/listening, installer or full-plan acceptance."
+}

@@ -61,6 +61,13 @@ def _voice_dict(voice):
     return {name: getattr(voice, name, '') for name in ('id', 'name', 'languages', 'engine', 'available', 'reason')}
 
 
+def _draft_edit_blocked(view):
+    # Only the current read-only discovery may coexist with draft editing.
+    # A previous discovery token cannot admit a save during a later render.
+    token = getattr(view, '_discovery_edit_token', None)
+    return view.busy and (token is None or token is not getattr(view, '_job_token', None))
+
+
 def _runtime_description(selected):
     try:
         return 'FFmpeg: ' + str(resolve_ffmpeg(selected) or 'not found')
@@ -305,11 +312,17 @@ class StudioController:
     def voices(self, *, reload=False, cancelled=None):
         if reload:
             from ..runtime_settings import configured_voice_registry
-            self.registry = configured_voice_registry(self.private_root, ffmpeg=resolve_ffmpeg(self.ffmpeg))
-            self._owns_registry = True
-        registry = self._registry()
+            registry = configured_voice_registry(self.private_root, ffmpeg=resolve_ffmpeg(self.ffmpeg))
+        else:
+            registry = self._registry()
         voices = registry.voices() if cancelled is None else registry.voices(cancelled=cancelled)
-        return tuple(_voice_dict(voice) for voice in voices)
+        rows = tuple(_voice_dict(voice) for voice in voices)
+        if cancelled is not None and cancelled():
+            raise InterruptedError('Local voice discovery cancelled.')
+        if reload:
+            self.registry = registry
+            self._owns_registry = True
+        return rows
 
     def voice_status(self):
         registry = self._registry()
@@ -868,6 +881,7 @@ class AudioStudioDialog:
             if self.operation_progress is not None else lambda: None)
         self.voice_rows = []
         self.controls = []
+        self._draft_controls = []
         self.windows_playback_controls = []
         self._loading = True
         outer = wx.BoxSizer(wx.VERTICAL)
@@ -901,6 +915,7 @@ class AudioStudioDialog:
         self.script = wx.TextCtrl(script_page, value=controller.script, style=wx.TE_MULTILINE | wx.TE_RICH2)
         self.script.SetName(_studio_text(self, 'Editable narration or dialogue script'))
         self.controls.append(self.script)
+        self._draft_controls.extend((self.title, self.input_kind, self.language, self.script))
         script_layout.Add(self.script, 1, wx.EXPAND | wx.ALL, 5)
         script_buttons = wx.WrapSizer(wx.HORIZONTAL)
         self._button(script_page, script_buttons, 'Import text', self.import_text)
@@ -950,7 +965,7 @@ class AudioStudioDialog:
         self.plan_text.SetName(plan_label)
         prod_layout.Add(self.plan_text, 1, wx.EXPAND | wx.ALL, 5)
         production_buttons = wx.WrapSizer(wx.HORIZONTAL)
-        self._button(production_page, production_buttons, 'Preview plan', self.preview)
+        self._draft_controls.append(self._button(production_page, production_buttons, 'Preview plan', self.preview))
         self._button(production_page, production_buttons, 'Edit chapter clips', self.edit_clips)
         self._button(production_page, production_buttons, 'Edit scene markers...', self.edit_markers)
         from .dialogue_take import (export_rendered_line, play_rendered_line,
@@ -1074,7 +1089,9 @@ class AudioStudioDialog:
                                ('Open project', self.open), ('Save project', self.save),
                                ('Save project as', self.save_as), ('Recover draft', self.recover),
                                ('Back up audio project', self.backup), ('Restore audio snapshot', self.restore)):
-            self._button(self.dialog, file_buttons, label, handler)
+            button = self._button(self.dialog, file_buttons, label, handler)
+            if label in ('Save project', 'Save project as'):
+                self._draft_controls.append(button)
         self._button(self.dialog, file_buttons, 'Save all open drafts', self.save_all, busy_safe=True)
         close_button = wx.Button(self.dialog, wx.ID_CANCEL, _studio_text(self, 'Close Audio Studio'))
         close_button.SetName(_studio_text(self, 'Close Audio Studio'))
@@ -1165,7 +1182,7 @@ class AudioStudioDialog:
         self._message(_studio_text(self, str(exc)), focus=True)
 
     def _capture(self):
-        if self.busy:
+        if _draft_edit_blocked(self):
             raise ValueError('Wait for the current operation or choose Cancel render.')
         index = self.voice.GetSelection()
         voice = self.voice_rows[index]['id'] if 0 <= index < len(self.voice_rows) else self.controller.voice
@@ -1206,7 +1223,7 @@ class AudioStudioDialog:
             self.queue_state.bind()
 
     def _run(self, label, action, done, *, failed=None, stop_playback=True, quiet=False,
-             still_current=None):
+             allow_draft_edits=False, still_current=None):
         if self.busy or self.closed:
             if failed is not None:
                 failed(RuntimeError('Audio Studio is busy or closed.'))
@@ -1224,9 +1241,12 @@ class AudioStudioDialog:
             return False
         self.busy = True
         job_token = self._job_token = object()
+        self._discovery_edit_token = job_token if allow_draft_edits else None
         self.cancelled.clear()
+        editable = getattr(self, '_draft_controls', ()) if allow_draft_edits else ()
         for control in self.controls:
-            control.Disable()
+            if control not in editable:
+                control.Disable()
         self.cancel_button.Enable()
         if not quiet:
             self._message(_studio_text(self, label))
@@ -1251,6 +1271,7 @@ class AudioStudioDialog:
             accepted[0] = True
         except Exception as exc:
             self.busy = False
+            self._discovery_edit_token = None
             for control in self.controls:
                 control.Enable(self.playback.native is not None or control not in self.windows_playback_controls)
             self.cancel_button.Disable()
@@ -1285,12 +1306,14 @@ class AudioStudioDialog:
                     # controls or clearing a newer operation's busy state.
                     if current:
                         self.busy = False
+                        self._discovery_edit_token = None
                     if failed is not None:
                         failed(InterruptedError('The Audio Studio window changed before the worker result '
                                                 'could be accepted. The worker has finished; reopen the '
                                                 'saved project to review any committed changes.'))
                     return
                 self.busy = False
+                self._discovery_edit_token = None
                 try:
                     for control in self.controls:
                         control.Enable(self.playback.native is not None or control not in self.windows_playback_controls)
@@ -1319,13 +1342,26 @@ class AudioStudioDialog:
         return True
 
     def reload_voices(self, event=None):
+        controller = self.controller
+        generation = getattr(self, '_save_edit_generation', 0)
+        selected_voice = controller.voice
+        index = self.voice.GetSelection()
+        if 0 <= index < len(self.voice_rows):
+            selected_voice = self.voice_rows[index]['id']
+        previous_voice = controller.voice
+
         def loaded(value):
+            if self.cancelled.is_set() or self.controller is not controller:
+                return
             rows, details = value
             self.voice_rows = [item for item in rows if item.get('available', True)]
             self.voice.SetItems([f"{item['name']} — {', '.join(item.get('languages') or ())} — {item['id']}"
                                  for item in self.voice_rows])
+            # Saving during discovery can commit the user's current selection.
+            # Discovery itself never replaces the saved voice or editable text.
+            desired = controller.voice if controller.voice != previous_voice else selected_voice
             chosen = next((index for index, item in enumerate(self.voice_rows)
-                           if item['id'] == self.controller.voice), None)
+                           if item['id'] == desired), None)
             if chosen is not None:
                 self.voice.SetSelection(chosen)
             elif self.voice_rows:
@@ -1334,10 +1370,12 @@ class AudioStudioDialog:
                 self.voice.SetSelection(self.wx.NOT_FOUND)
             self._message(_studio_text(self, 'Local voices loaded. Choose a voice for this project.' if rows else
                            'No local voice is available. Install/configure a supported local voice and reload.') +
-                          ('\n' + details if details else ''), focus=True)
+                          ('\n' + details if details else ''),
+                          focus=event is not None and generation == getattr(self, '_save_edit_generation', 0))
         self._run('Discovering installed local voices',
-                  lambda: (self.controller.voices(reload=event is not None,
-                      cancelled=self.cancelled.is_set), self.controller.voice_status()), loaded)
+                  lambda: (controller.voices(reload=event is not None,
+                      cancelled=self.cancelled.is_set), controller.voice_status()), loaded,
+                  allow_draft_edits=True)
 
     def _file(self, title, *, save=False, text=False):
         wx = self.wx
@@ -1368,7 +1406,7 @@ class AudioStudioDialog:
         from .save_all import SaveResult
         if self.closed:
             completed(SaveResult(False, 'The Audio Studio window is closed.'))
-        elif self.busy:
+        elif _draft_edit_blocked(self):
             completed(SaveResult(False, 'An Audio Studio operation is running; the draft remains open.'))
         else:
             saved = self.save()
@@ -1429,7 +1467,7 @@ class AudioStudioDialog:
             self._error(exc)
 
     def save(self, event=None):
-        if self.busy:
+        if _draft_edit_blocked(self):
             return False
         try:
             self._capture()
@@ -1476,7 +1514,7 @@ class AudioStudioDialog:
             self._error(exc)
 
     def save_as(self, event=None):
-        if self.busy:
+        if _draft_edit_blocked(self):
             return False
         try:
             self._capture()
@@ -1589,7 +1627,7 @@ class AudioStudioDialog:
     def autosave(self, event=None):
         if not self.closed and getattr(self, 'queue_state', None) is not None:
             self.queue_state.autosave()
-        if self.busy or self.closed or not self.editing_dirty:
+        if _draft_edit_blocked(self) or self.closed or not self.editing_dirty:
             return
         try:
             self._capture()
