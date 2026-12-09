@@ -263,51 +263,7 @@ jobs:
         if (!(Test-Path -LiteralPath $pp)) { exit 0 }
         if (Test-Path -LiteralPath $rp) {
           $names = @(Get-Content -LiteralPath $rp -Raw | ConvertFrom-Json)
-          if ($names.Count -ne 2 -or @($names | Where-Object { $_ -cnotmatch '^RES11-minilm-job-[0-9a-f]{32}-[01]      timeout-minutes: 3
-      run: |
-        & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture res11-model-results/holdout-topic.json --report res11-model-results/retrieval-holdout-topic.json --other-fixture res11-model-results/holdout-answer.json --other-report res11-model-results/retrieval-holdout-answer.json | Tee-Object res11-model-results/paired-receipt-audit.json
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture tests/search/fixtures/retrieval_edition_unseen_topic_uk_en_sk.json --report res11-model-results/retrieval-frozen-topic.json --other-fixture tests/search/fixtures/retrieval_edition_unseen_answer_uk_en_sk.json --other-report res11-model-results/retrieval-frozen-answer.json | Tee-Object res11-model-results/frozen-paired-receipt-audit.json
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        $identity = @'
-        import hashlib, json, os, pathlib, subprocess
-        from carr_library.semantic import APPROVED_MANIFEST
-        from carr_library.semantic_cache import model_identity
-        root = pathlib.Path('.')
-        source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
-        assert source == os.environ['EXPECTED_SOURCE']
-        harness = hashlib.sha256((root / 'scripts/evaluate_retrieval.py').read_bytes()).hexdigest()
-        reports = []
-        for name in ('gold', 'holdout-topic', 'holdout-answer', 'frozen-topic', 'frozen-answer'):
-            report = json.loads((root / 'res11-model-results' / ('retrieval-' + name + '.json')).read_text(encoding='utf-8-sig'))
-            assert report['harness_sha256'] == harness
-            assert report['model'] == APPROVED_MANIFEST
-            assert report['model_identity'] == model_identity(APPROVED_MANIFEST)
-            assert report['executed_modes'] == ['thematic', 'semantic'] and report['semantic_status'] == 'EXECUTED'
-            profile = report['runtime_profile']
-            assert profile['requested_provider'] == 'CPUExecutionProvider' and profile['threads'] == 2
-            assert profile['minimum_similarity'] == 0.25 and profile['diagnostic_threshold_override'] is False
-            assert profile['minimum_prominence'] is None
-            for module, expected in report['module_sha256'].items():
-                path = root.joinpath('src', *module.split('.')).with_suffix('.py')
-                assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
-            reports.append({'fixture': name, 'source_evidence': report['source_evidence'],
-                            'aggregate_source_checks': report['source_checks']})
-        print(json.dumps({'source_commit': source, 'report_identity': 'MATCH',
-                          'harness_sha256': harness, 'reports': reports,
-                          'quality_qualification': 'NOT_DECIDED', 'native_egress': 'NOT_MEASURED'}, sort_keys=True))
-        '@
-        $identity | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-model-results/report-identity-audit.json
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    - name: Preserve textual evaluation evidence
-      if: always()
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-      with:
-        name: res11-model-evaluation-${{ github.sha }}
-        path: carr-library/res11-model-results/
-        if-no-files-found: error
-        retention-days: 7
- }).Count -ne 0) { throw 'Refusing unrelated firewall cleanup' }
+          if ($names.Count -ne 2 -or @($names | Where-Object { $_ -cnotmatch '^RES11-minilm-job-[0-9a-f]{32}-[01]$' }).Count -ne 0) { throw 'Refusing unrelated firewall cleanup' }
           foreach ($name in $names) { Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule }
           if (@($names | ForEach-Object { Get-NetFirewallRule -Name $_ -ErrorAction SilentlyContinue }).Count -ne 0) { throw 'Owned firewall rule remains' }
         }
