@@ -213,6 +213,7 @@ def main(argv=None):
     parser.add_argument('--destination', type=Path, required=True)
     parser.add_argument('--evidence', type=Path, required=True)
     parser.add_argument('--source-commit', required=True)
+    parser.add_argument('--asr-only', action='store_true', help='Do not acquire unrelated Qwen assets.')
     args = parser.parse_args(argv)
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     if head != args.source_commit:
@@ -224,10 +225,11 @@ def main(argv=None):
     asr_root = root / 'asr'
     asr_root.mkdir()
     manifest = asr(asr_root, evidence, head)
-    server, model = qwen(root / 'qwen', evidence)
     values = {'CARR_RES12_PUBLIC_ASR_MANIFEST': str(manifest),
-        'CARR_RES12_PUBLIC_ASR_MANIFEST_SHA256': public.sha(manifest),
-        'CARR_RES12_QWEN_SERVER': str(server), 'CARR_RES12_QWEN_MODEL': str(model)}
+        'CARR_RES12_PUBLIC_ASR_MANIFEST_SHA256': public.sha(manifest)}
+    if not args.asr_only:
+        server, model = qwen(root / 'qwen', evidence)
+        values.update(CARR_RES12_QWEN_SERVER=str(server), CARR_RES12_QWEN_MODEL=str(model))
     if os.environ.get('GITHUB_ENV'):
         with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
             for key, value in values.items():
