@@ -365,3 +365,435 @@ def test_composed_registry_binding_borrows_base_without_recursive_alias_discover
     assert rebound['voice_id'] == voice and composed._voices is None and not composed.notices
     assert {row.id for row in composed.voices()} == {'fixture:installed', voice}
     assert engine.calls == [] and original.is_file()
+
+
+@pytest.mark.parametrize('change', ['valid-other-pcm', 'invalid-bytes', 'removed', 'unchanged'])
+def test_managed_voice_publishes_only_the_validated_take(tmp_path, monkeypatch, change):
+    from carr_library.audio import jobs
+    store, original, saved = prepared(tmp_path)
+    engine, base, registry, voice = bound(store, saved)
+    output = tmp_path / 'managed-result.wav'
+    before = original.read_bytes()
+    actual_publish = jobs.publish_noreplace
+    attempts = []
+
+    def late_change(source, target, **kwargs):
+        if Path(target) == output:
+            attempts.append(True)
+            if change == 'valid-other-pcm':
+                replacement = wav(Path(source).with_name('replacement.wav'), sample=-4096)
+                os.replace(replacement, source)
+            elif change == 'invalid-bytes':
+                Path(source).write_bytes(b'Not a WAV')
+            elif change == 'removed':
+                Path(source).unlink()
+        return actual_publish(source, target, **kwargs)
+
+    monkeypatch.setattr(jobs, 'publish_noreplace', late_change)
+    if change == 'unchanged':
+        registry.synthesize('Reviewed take.', output, voice=voice, language='en')
+        assert output.read_bytes() == before
+    else:
+        with pytest.raises((OSError, ValueError, RuntimeError)):
+            registry.synthesize('Reviewed take.', output, voice=voice, language='en')
+        assert not output.exists()
+    assert attempts == [True]
+    assert original.read_bytes() == before
+    assert len(engine.calls) == 1
+    assert not list(tmp_path.glob('.managed-voice-*'))
+
+
+@pytest.mark.parametrize('change', ['audio-after-get', 'receipt-after-get', 'receipt-after-review'])
+def test_recording_reference_rejects_split_receipt_and_pcm_authority(tmp_path, monkeypatch, change):
+    from carr_library.application import LibraryApp
+    from carr_library.audio.recording import RecordingService
+    from tests.storage.test_recording_backup import retained
+    import wave
+
+    app = LibraryApp(tmp_path / 'library')
+    recorder, record = retained(app)
+    store = VoiceProfileStore(app.root)
+    path = Path(record['path'])
+    receipt = recorder.root / (record['id'] + '.json')
+    get = RecordingService.get
+    inspect = store.inspect_reference
+
+    def change_receipt():
+        value = json.loads(receipt.read_text(encoding='utf-8'))
+        value['title'] = 'Changed title'
+        receipt.write_text(json.dumps(value), encoding='utf-8')
+
+    def after_get(self, *args, **kwargs):
+        result = get(self, *args, **kwargs)
+        if change == 'audio-after-get':
+            with wave.open(str(path), 'wb') as stream:
+                stream.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+                stream.writeframes(b'\x02\x00' * 24000)
+        elif change == 'receipt-after-get':
+            change_receipt()
+        return result
+
+    def after_review(*args, **kwargs):
+        result = inspect(*args, **kwargs)
+        if change == 'receipt-after-review':
+            change_receipt()
+        return result
+
+    monkeypatch.setattr(RecordingService, 'get', after_get)
+    monkeypatch.setattr(store, 'inspect_reference', after_review)
+    # Windows may refuse the adversarial write at the verified reader fence;
+    # POSIX must independently reject the changed bytes.
+    with pytest.raises((OSError, ValueError, RuntimeError)):
+        store.inspect_recording(record['id'])
+    assert store.snapshot().profiles == ()
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX parent-directory exchange; Windows payload sharing may refuse renames')
+@pytest.mark.parametrize('change', ['unchanged', 'measurement-swap', 'header-swap'])
+def test_reference_review_keeps_one_pcm_identity_across_measurement_and_digest(tmp_path, monkeypatch, change):
+    from carr_library.audio import ffmpeg, voice_profiles
+    from carr_library.audio.jobs import file_identity
+
+    library = tmp_path / 'library'
+    library.mkdir()
+    store = VoiceProfileStore(library)
+    selected, decoy, parked = (tmp_path / name for name in ('selected', 'decoy', 'parked'))
+    selected.mkdir()
+    decoy.mkdir()
+    original = wav(selected / 'reference.wav', frames=48000, sample=4096, channels=1)
+    wav(decoy / original.name, frames=24000, sample=16384, channels=2)
+    identity = file_identity(original.stat())
+    digest = sha256(original.read_bytes()).hexdigest()
+    calls = []
+
+    def exchange(call, *args, **kwargs):
+        calls.append(True)
+        selected.rename(parked)
+        try:
+            decoy.rename(selected)
+            try:
+                return call(*args, **kwargs)
+            finally:
+                selected.rename(decoy)
+        finally:
+            parked.rename(selected)
+
+    if change == 'measurement-swap':
+        actual = voice_profiles.measure_peak
+        monkeypatch.setattr(voice_profiles, 'measure_peak',
+            lambda *args, **kwargs: exchange(actual, *args, **kwargs))
+    elif change == 'header-swap':
+        actual = ffmpeg.wav_info
+        monkeypatch.setattr(ffmpeg, 'wav_info',
+            lambda *args, **kwargs: exchange(actual, *args, **kwargs))
+
+    if change == 'unchanged':
+        review = store.inspect_reference(original)
+        assert review.sha256 == digest and review.identity == identity
+        assert review.audio['channels'] == 1 and review.audio['frames'] == 48000
+        assert review.audio['peak'] == 0.125
+        assert calls == []
+    else:
+        with pytest.raises(RuntimeError, match='changed'):
+            store.inspect_reference(original)
+        assert calls == [True]
+    assert file_identity(original.stat()) == identity
+    assert sha256(original.read_bytes()).hexdigest() == digest
+    assert store.snapshot().profiles == ()
+
+
+@pytest.mark.parametrize('carrier_engine,operation', [
+    ('piper', 'voices'), ('piper', 'cache_identity'), ('piper', 'review_voice'),
+    ('dordiai-voices', 'voices'), ('dordiai-voices', 'cache_identity'),
+    ('sapi4', 'voices'), ('sapi4', 'cache_identity'),
+])
+@pytest.mark.parametrize('change', ['unchanged', 'disable', 'remove', 'revision', 'engine', 'cancel'])
+def test_registered_carrier_rechecks_authority_after_delegate(tmp_path, monkeypatch, carrier_engine, operation, change):
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from carr_library.audio.engines import Voice
+    from carr_library.runtime_settings import EngineProfile, EngineProfileStore, _ProfileSpeechEngine
+    from carr_library.audio.model_manifest import ModelManifestError
+
+    library = tmp_path / 'library'
+    library.mkdir()
+    store = EngineProfileStore(library)
+    profile = EngineProfile('1' * 32, 'Carrier', carrier_engine,
+                            str(tmp_path / 'manifest.json'), '2' * 64, True)
+    with store._writer():
+        store._save(store.snapshot(), (profile,))
+    engine = _ProfileSpeechEngine(store, profile)
+    voice = Voice(carrier_engine + ':carrier', 'Carrier', ('uk',), carrier_engine)
+    manifest = SimpleNamespace(manifest_sha256=profile.manifest_sha256)
+    identity = {'manifest_sha256': manifest.manifest_sha256}
+    calls = []
+    stopped = False
+
+    def mutate():
+        nonlocal stopped
+        calls.append(operation)
+        if change == 'disable':
+            store.set_enabled(profile.id, False)
+        elif change == 'remove':
+            store.remove(profile.id)
+        elif change in ('revision', 'engine'):
+            altered = (replace(profile, manifest_sha256='3' * 64) if change == 'revision'
+                       else replace(profile, engine='piper' if carrier_engine != 'piper' else 'sapi4'))
+            with store._writer():
+                store._save(store.snapshot(), (altered,))
+        elif change == 'cancel':
+            stopped = True
+
+    def voices(**kwargs):
+        mutate()
+        return (voice,)
+
+    def cache_identity(*args, **kwargs):
+        mutate()
+        return identity
+
+    def review_voice(*args, **kwargs):
+        mutate()
+        return voice, identity
+
+    adapter = SimpleNamespace(manifest=manifest, voices=voices,
+                              cache_identity=cache_identity, review_voice=review_voice)
+    # Isolate only delegate inference/discovery; all registration writes and
+    # final authority reads use the real local EngineProfileStore.
+    monkeypatch.setattr(engine, '_admit', lambda cancelled: adapter)
+    registered_id = engine.id + ':carrier'
+    args = () if operation == 'voices' else (registered_id,)
+    invoke = lambda: getattr(engine, operation)(*args, cancelled=lambda: stopped)
+    if change == 'unchanged':
+        result = invoke()
+        if operation == 'voices':
+            assert len(result) == 1 and result[0].id == registered_id
+        elif operation == 'cache_identity':
+            assert result == {**identity, 'local_profile_id': profile.id}
+        else:
+            assert result[0].id == registered_id
+            assert result[1] == {**identity, 'local_profile_id': profile.id}
+    elif change == 'cancel':
+        with pytest.raises(InterruptedError):
+            invoke()
+    else:
+        with pytest.raises(ModelManifestError, match='changed'):
+            invoke()
+    assert calls == [operation]
+
+
+@pytest.mark.parametrize('operation', ['voices', 'cache', 'limit', 'publish'])
+@pytest.mark.parametrize('change', ['unchanged', 'revision', 'removed', 'stop'])
+def test_managed_voice_rechecks_installed_carrier_after_initial_admission(
+        tmp_path, monkeypatch, operation, change):
+    store, original, saved = prepared(tmp_path)
+    engine, base, registry, voice = bound(store, saved)
+    managed = registry.engines['managed-profile']
+    native_identity = base.cache_identity
+    calls = []
+    stopped = [False]
+    output = tmp_path / 'managed-carrier.wav'
+    before = original.read_bytes()
+
+    def change_after_identity(*args, **kwargs):
+        result = native_identity(*args, **kwargs)
+        calls.append(True)
+        if len(calls) == 1:
+            if change == 'revision':
+                engine.revision = 'fixture-v2'
+            elif change == 'removed':
+                del base.engines['fixture']
+            elif change == 'stop':
+                stopped[0] = True
+        return result
+
+    monkeypatch.setattr(base, 'cache_identity', change_after_identity)
+
+    def invoke():
+        cancelled = lambda: stopped[0]
+        if operation == 'voices':
+            return managed.voices(cancelled=cancelled)
+        if operation == 'cache':
+            return managed.cache_identity(voice, cancelled=cancelled)
+        if operation == 'limit':
+            return managed.segment_limit(voice, cancelled=cancelled)
+        return managed.synthesize('Reviewed carrier.', output, voice=voice,
+                                  language='en', cancelled=cancelled)
+
+    if change == 'stop':
+        with pytest.raises(InterruptedError):
+            invoke()
+    elif change == 'unchanged':
+        result = invoke()
+        if operation == 'voices':
+            assert tuple(row.id for row in result) == (voice,)
+        elif operation == 'cache':
+            assert result['installed_voice']['revision'] == 'fixture-v1'
+        elif operation == 'limit':
+            assert result is None
+        else:
+            assert output.read_bytes() == before
+        assert len(calls) == 2
+    elif operation == 'voices':
+        assert invoke() == ()
+    else:
+        with pytest.raises(EngineUnavailable):
+            invoke()
+    assert calls and original.read_bytes() == before
+    if operation != 'publish' or change != 'unchanged':
+        assert not output.exists()
+
+
+def test_managed_voice_segment_limit_refuses_carrier_changed_by_delegate(tmp_path, monkeypatch):
+    store, original, saved = prepared(tmp_path)
+    engine, base, registry, voice = bound(store, saved)
+    before = original.read_bytes()
+
+    def change_during_limit(*args, **kwargs):
+        engine.revision = 'fixture-v2'
+        return 400
+
+    monkeypatch.setattr(base, 'segment_limit', change_during_limit)
+    with pytest.raises(EngineUnavailable, match='changed during use'):
+        registry.segment_limit(voice)
+    assert original.read_bytes() == before
+
+
+@pytest.mark.parametrize('carrier_engine', ['piper', 'dordiai-voices', 'sapi4'])
+@pytest.mark.parametrize('phase', ['delegate', 'publication-first', 'publication-commit'])
+@pytest.mark.parametrize('change', ['unchanged', 'disable', 'remove', 'revision', 'engine', 'cancel'])
+def test_registered_carrier_pcm_publication_authority(
+        tmp_path, monkeypatch, carrier_engine, phase, change):
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from carr_library.audio import jobs
+    from carr_library.audio.model_manifest import ModelManifestError
+    from carr_library.runtime_settings import EngineProfile, EngineProfileStore, _ProfileSpeechEngine
+
+    library = tmp_path / 'library'
+    library.mkdir()
+    store = EngineProfileStore(library)
+    profile = EngineProfile('1' * 32, 'Carrier', carrier_engine,
+                            str(tmp_path / 'manifest.json'), '2' * 64, True)
+    with store._writer():
+        store._save(store.snapshot(), (profile,))
+    engine = _ProfileSpeechEngine(store, profile)
+    output = tmp_path / 'registered-carrier.wav'
+    stopped = False
+    calls = []
+
+    def mutate():
+        nonlocal stopped
+        if change == 'disable':
+            store.set_enabled(profile.id, False)
+        elif change == 'remove':
+            store.remove(profile.id)
+        elif change in ('revision', 'engine'):
+            altered = (replace(profile, manifest_sha256='3' * 64) if change == 'revision'
+                       else replace(profile, engine='piper' if carrier_engine != 'piper' else 'sapi4'))
+            with store._writer():
+                store._save(store.snapshot(), (altered,))
+        elif change == 'cancel':
+            stopped = True
+
+    def synthesize(text, target, *, voice, cancelled, **settings):
+        assert voice == carrier_engine + ':carrier'
+        assert settings == {'language': 'uk', 'rate': 0, 'volume': .5}
+        calls.append(text)
+        result = wav(target)
+        if phase == 'delegate':
+            mutate()
+        return result
+
+    adapter = SimpleNamespace(manifest=SimpleNamespace(manifest_sha256=profile.manifest_sha256),
+                              synthesize=synthesize)
+    monkeypatch.setattr(engine, '_admit', lambda cancelled: adapter)
+    native_publish = jobs.publish_noreplace
+
+    def publish(source, target, *, cancelled, **kwargs):
+        probes = 0
+
+        def late_change():
+            nonlocal probes
+            probes += 1
+            if (phase, probes) in (('publication-first', 1), ('publication-commit', 2)):
+                mutate()
+            return cancelled()
+
+        return native_publish(source, target, cancelled=late_change, **kwargs)
+
+    monkeypatch.setattr(jobs, 'publish_noreplace', publish)
+    invoke = lambda: engine.synthesize('Reviewed carrier.', output, voice=engine.id + ':carrier',
+                                      language='uk', rate=0, volume=.5, cancelled=lambda: stopped)
+    if change == 'unchanged':
+        assert invoke() == output
+        assert output.read_bytes() == wav(tmp_path / 'expected.wav').read_bytes()
+    elif change == 'cancel':
+        with pytest.raises(InterruptedError):
+            invoke()
+    else:
+        with pytest.raises(ModelManifestError, match='changed'):
+            invoke()
+    assert calls == ['Reviewed carrier.']
+    if change != 'unchanged':
+        assert not output.exists()
+    assert not list(tmp_path.glob('.registered-speech-*'))
+
+
+@pytest.mark.parametrize('fault', ['invalid-pcm', 'replaced-pcm', 'cleanup-pending'])
+def test_registered_carrier_pcm_stage_is_validated_or_retained(tmp_path, monkeypatch, fault):
+    from types import SimpleNamespace
+    from carr_library.audio import jobs
+    from carr_library.audio.cleanup import AudioCleanupPending, CleanupOwner
+    from carr_library.runtime_settings import EngineProfile, EngineProfileStore, _ProfileSpeechEngine
+
+    library = tmp_path / 'library'
+    library.mkdir()
+    store = EngineProfileStore(library)
+    profile = EngineProfile('1' * 32, 'Carrier', 'piper',
+                            str(tmp_path / 'manifest.json'), '2' * 64, True)
+    with store._writer():
+        store._save(store.snapshot(), (profile,))
+    engine = _ProfileSpeechEngine(store, profile)
+    output = tmp_path / 'registered-carrier.wav'
+    quiet = [False]
+    owner = CleanupOwner(lambda: quiet[0])
+    stage_paths = []
+
+    def synthesize(text, target, **settings):
+        stage_paths.append(Path(target))
+        if fault == 'invalid-pcm':
+            Path(target).write_bytes(b'Not a WAV')
+        else:
+            wav(target)
+        if fault == 'cleanup-pending':
+            raise AudioCleanupPending('Synthetic pending owner.', cleanup_owner=owner)
+        return Path(target)
+
+    adapter = SimpleNamespace(manifest=SimpleNamespace(manifest_sha256=profile.manifest_sha256),
+                              synthesize=synthesize)
+    monkeypatch.setattr(engine, '_admit', lambda cancelled: adapter)
+    native_publish = jobs.publish_noreplace
+
+    def publish(source, target, **kwargs):
+        if fault == 'replaced-pcm':
+            replacement = wav(Path(source).with_name('replacement.wav'), sample=-4096)
+            os.replace(replacement, source)
+        return native_publish(source, target, **kwargs)
+
+    monkeypatch.setattr(jobs, 'publish_noreplace', publish)
+    invoke = lambda: engine.synthesize('Reviewed carrier.', output, voice=engine.id + ':carrier')
+    if fault == 'cleanup-pending':
+        with pytest.raises(AudioCleanupPending) as caught:
+            invoke()
+        assert caught.value.cleanup_owner is owner and stage_paths[0].is_file()
+        assert not owner.close()
+        assert stage_paths[0].is_file()
+        quiet[0] = True
+        assert owner.close()
+    else:
+        with pytest.raises((OSError, ValueError, RuntimeError)):
+            invoke()
+    assert not output.exists()
+    assert not stage_paths[0].parent.exists()
+    assert not list(tmp_path.glob('.registered-speech-*'))

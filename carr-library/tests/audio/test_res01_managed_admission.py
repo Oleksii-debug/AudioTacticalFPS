@@ -19,7 +19,7 @@ class Carrier:
         return (Voice('fixture:one', 'Synthetic', self.languages, self.id),)
 
 
-@pytest.mark.parametrize('languages', [None, 42, 'uk', {'uk': True},
+@pytest.mark.parametrize('languages', [None, 42, 'uk', {'uk': True}, ['uk', 'ja', 'pl'],
     ('uk', None), ('uk', 2), ('uk', 'uK'), ('uK',), ('uk', 'en--US'),
     ('uk', 'a' * 65), ('uk',) * 1025])
 def test_malformed_carrier_catalogue_cannot_authorize_binding(languages):
@@ -30,7 +30,7 @@ def test_malformed_carrier_catalogue_cannot_authorize_binding(languages):
 
 @pytest.mark.parametrize('languages,requested', [
     (('UK', 'en_US'), ['uk', 'en-us']),
-    (['uk', 'ja', 'pl'], ['ja', 'pl']),
+    (('uk', 'ja', 'pl'), ['ja', 'pl']),
     (('uk', 'UK'), ['uk']),
     (tuple(f'aa-{i:04d}' for i in range(1024)), ['aa-1023']),
 ])
@@ -105,3 +105,22 @@ def test_direct_alias_honors_cancellation_before_delegation(tmp_path):
         engine.synthesize('Text', tmp_path / 'unused.wav', voice='managed-profile:fixture:1',
                           language='uk', cancelled=lambda: True)
     assert not calls
+
+
+def test_admitted_alias_preserves_existing_resource_lease(tmp_path):
+    engine, calls = alias()
+    lease = object()
+    delegated = []
+
+    def admitted(text, output, *, resource_lease, **kwargs):
+        delegated.append(resource_lease)
+        return engine.registry.synthesize(text, output, **kwargs)
+
+    engine.registry.synthesize_admitted = admitted
+    target = tmp_path / 'admitted.wav'
+    assert engine.synthesize_admitted('Text', target, resource_lease=lease,
+        voice='managed-profile:fixture:1', language='uk') == target
+    assert delegated == [lease]
+    assert len(calls) == 1 and calls[0][1]['language'] == 'uk'
+    with wave.open(str(target), 'rb') as stream:
+        assert stream.getnframes() == 240

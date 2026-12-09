@@ -359,19 +359,37 @@ class VoiceProfileStore:
         if not 0 < info.st_size <= MAX_REFERENCE_BYTES:
             raise ValueError('Reference PCM exceeds its byte allowance.')
         identity = file_identity(info)
-        audio = _audio(measure_peak(path, cancelled=cancelled))
-        digest = sha256_file(path, cancelled=cancelled, expected_identity=identity)
+        with verified_reader(path, expected_identity=identity):
+            audio = _audio(measure_peak(path, cancelled=cancelled, expected_identity=identity))
+            digest = sha256_file(path, cancelled=cancelled, expected_identity=identity)
+            if file_identity(_regular(path)) != identity:
+                raise RuntimeError('The reference changed during voice review.')
+        _cancel(cancelled)
         return ReferenceReview(path, identity, digest, info.st_size, audio,
             dict(kind='file', name=_text(path.name, 255)))
 
     def inspect_recording(self, identity, *, cancelled=lambda: False):
         from .recording import RecordingService
+        _cancel(cancelled)
+        if not isinstance(identity, str) or _ID.fullmatch(identity) is None:
+            raise ValueError('Invalid recording identity.')
         service = RecordingService(self.library_root)
-        record = service.get(identity, cancelled=cancelled)
-        review = self.inspect_reference(record['path'], cancelled=cancelled)
         receipt = service.root / (identity + '.json')
+        with verified_reader(receipt):
+            saved, receipt_sha = _read_json_snapshot(receipt, max_bytes=65536)
+            record = service.get(identity, cancelled=cancelled)
+            if saved != {key: value for key, value in record.items() if key != 'path'}:
+                raise ValueError('The recording receipt changed during voice reference review.')
+            review = self.inspect_reference(record['path'], cancelled=cancelled)
+            if (review.sha256 != record['audio']['sha256']
+                    or review.size_bytes != record['audio']['size_bytes']):
+                raise ValueError('The recording audio changed during voice reference review.')
+            _cancel(cancelled)
+            _, current_sha = _read_json_snapshot(receipt, max_bytes=65536)
+            if current_sha != receipt_sha:
+                raise ValueError('The recording receipt changed during voice reference review.')
         return replace(review, source=dict(kind='recording', name=_text(record['title'], 255),
-            recording_id=identity, receipt_sha256=sha256_file(receipt, cancelled=cancelled)))
+            recording_id=identity, receipt_sha256=receipt_sha))
 
     def _fresh(self, review, cancelled):
         if not isinstance(review, ReferenceReview):
@@ -669,9 +687,9 @@ class ManagedVoiceEngine:
             with verified_reader(review.path, expected_identity=review.identity):
                 _cancel(cancelled)
                 yield profile, row, binding, installed, identity
-                if publish is not None and _identity(self.registry.cache_identity(
+                if _identity(self.registry.cache_identity(
                         binding['voice_id'], cancelled=cancelled)) != binding['engine_sha256']:
-                    raise EngineUnavailable('The installed voice changed during synthesis.')
+                    raise EngineUnavailable('The installed voice changed during use.')
             _cancel(cancelled)
             if (self.store.snapshot().sha256 != snapshot.sha256
                     or self.store._bindings().get(profile['id']) != binding):
@@ -726,7 +744,8 @@ class ManagedVoiceEngine:
         if type(language) is not str or len(language) > 64 or not language.isascii():
             raise ValueError('Use an explicit language code such as uk or en-US.')
         normalized = _languages([language], output=True)[0]
-        from .engines import _output, _publish, _wave_info, synthesize_with_resources
+        from .engines import _output, _wave_info, synthesize_with_resources
+        from .jobs import _replacement_identity, publish_noreplace
         from tempfile import TemporaryDirectory
 
         _cancel(cancelled)
@@ -736,11 +755,18 @@ class ManagedVoiceEngine:
         retained = False
         try:
             ready = Path(stage.name) / 'speech.wav'
+            output_identity = None
 
             def publish():
+                # Publish only the exact stage admitted by the PCM check,
+                # not a replacement supplied during final voice review or Stop.
+                if output_identity is None:
+                    raise RuntimeError('The managed voice output was not validated.')
                 if not os.path.samestat(parent, checked_directory(output.parent).stat()):
                     raise RuntimeError('The selected voice output directory changed during synthesis.')
-                _publish(ready, output, cancelled=cancelled)
+                publish_noreplace(ready, output, cancelled=cancelled,
+                    expected_stage_identity=output_identity,
+                    expected_parent_identity=(parent.st_dev, parent.st_ino))
 
             with self._admitted(voice, cancelled, publish=publish) as (_, _, binding, _, _):
                 _cancel(cancelled)
@@ -748,7 +774,10 @@ class ManagedVoiceEngine:
                     raise ValueError('This profile has no reviewed binding for that language; no fallback was used.')
                 synthesize_with_resources(self.registry, text, ready, resource_lease=resource_lease,
                     voice=binding['voice_id'], language=language, cancelled=cancelled, **settings)
-                _wave_info(ready, cancelled=cancelled)
+                info = regular_file(ready)
+                with verified_reader(ready, expected_identity=file_identity(info)):
+                    _wave_info(ready, cancelled=cancelled)
+                    output_identity = _replacement_identity(info)
             return output
         except AudioCleanupPending as exc:
             retained = True
