@@ -1,0 +1,936 @@
+{
+  "schema": "plan6-independent-answer-author-review/1",
+  "corpus_id": "plan6-independent-research-answers-v7",
+  "corpus_sha256": "99a365f8f379d297115d98fb6e28c981fec0498a0e3fad7badecb69174d8d35f",
+  "author": "Isolated assistant author; no independent human review is claimed. Root review is a separate subsequent step.",
+  "novelty": "New original fictional sources, questions and labels authored only after the parent supplied the verified public production freeze. No historical corpus facts, prompts, model output or scores were read.",
+  "review_completed_before_any_target_inference": true,
+  "target_inference_observed": false,
+  "unresolved_authoring_ambiguities": [],
+  "review_scope": "This answer suite. No target inference outputs from any pipeline have been observed or used.",
+  "semantic_review_authority": "Expected claim substrings are empty to permit legitimate paraphrase. Every required meaning, source attribution, edition pairing, order, interval and condition below must be reviewed independently against the generated claims and their cited original sources.",
+  "abstention_review": "The four abstentions must contain no guessed factual answer or generated claims. Source-context quotations identify tempting but insufficient evidence; they do not supply the missing fact.",
+  "metadata_review": "The two explicit edition pairs each share exactly one common work title and work ID, with distinct source IDs and edition labels. All other source work IDs are distinct.",
+  "cases": [
+    {
+      "id": "av7_en_relation",
+      "language": "en",
+      "category": "supported_relation",
+      "mode": "answer",
+      "expected_status": "answer",
+      "case_canonical_sha256": "9afed5cd76c64b89cb9c9332ed844fd39bdf09da0f6d4c83290473a074c4c22e",
+      "sources": [
+        {
+          "id": "av7_s01",
+          "title": "Amberwell transfer circular",
+          "work": "av7_w01",
+          "edition": "Circular A, 2048",
+          "language": "en",
+          "source_sha256": "92430e6eecf7506dd26258fb309043ae0a47f8af8e55499d7d9cfb2b243d6499"
+        },
+        {
+          "id": "av7_s02",
+          "title": "Amberwell floor record",
+          "work": "av7_w02",
+          "edition": "Late-shift entry, 2048",
+          "language": "en",
+          "source_sha256": "764d03217b3afc6dcc3421abbde35375159fab4145a6a9f7a4c622da363de2c8"
+        }
+      ],
+      "expected_meanings_and_literal_support": [
+        {
+          "meaning": "Transfer requires at least 36 minutes of cooling and a recorded seal inspection, and movement additionally requires a raised departure slate.",
+          "evidence_ids": [
+            "av7_s01"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s01",
+              "quote": "At Amberwell, a crate qualifies for dry-room transfer only after at least 36 minutes of cooling and a recorded seal inspection."
+            },
+            {
+              "source_id": "av7_s01",
+              "quote": "Even a crate meeting both checks may be moved only after its departure slate is raised."
+            }
+          ]
+        },
+        {
+          "meaning": "Iven meets the cooling and recorded-inspection checks: 41 minutes exceeds the 36-minute minimum and its seal inspection is recorded.",
+          "evidence_ids": [
+            "av7_s01",
+            "av7_s02"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s01",
+              "quote": "At Amberwell, a crate qualifies for dry-room transfer only after at least 36 minutes of cooling and a recorded seal inspection."
+            },
+            {
+              "source_id": "av7_s02",
+              "quote": "The Iven crate cooled for 41 minutes, and its seal inspection was entered in the floor record."
+            }
+          ]
+        },
+        {
+          "meaning": "Iven may not be moved now because its departure slate is still lowered; satisfying the two preliminary checks does not waive that signal.",
+          "evidence_ids": [
+            "av7_s01",
+            "av7_s02"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s01",
+              "quote": "Even a crate meeting both checks may be moved only after its departure slate is raised."
+            },
+            {
+              "source_id": "av7_s02",
+              "quote": "At the close of this entry its departure slate was still lowered."
+            }
+          ]
+        }
+      ],
+      "absence_context_excerpts": [],
+      "coverage_obligations": [
+        "Answer the current permission question negatively while explaining that preliminary eligibility is satisfied.",
+        "Combine the rule with Iven-specific observations; do not substitute Nolen’s longer cooling time or missing inspection.",
+        "Keep the departure signal separate from the queue number."
+      ],
+      "distraction_notes": "A different crate has longer cooling but lacks its inspection; queue numbers and wrapper colors do not grant permission.",
+      "absence_justification": null,
+      "reasoning_obligations": "The comparison 41 >= 36 establishes only the cooling condition; the lowered slate independently blocks the move.",
+      "review_completed_before_any_target_inference": true,
+      "target_inference_observed": false,
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "id": "av7_en_absent",
+      "language": "en",
+      "category": "absent_fact",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "case_canonical_sha256": "6e693822bc2fc7ea730656a296a03358287477412c602e5ad0cb92f847ff3c9c",
+      "sources": [
+        {
+          "id": "av7_s03",
+          "title": "Noven observatory equipment register",
+          "work": "av7_w03",
+          "edition": "Inventory, 14 April 2043",
+          "language": "en",
+          "source_sha256": "fc17f9cf752de14a9ecb973f69b5d56198e356063df7dd3edbd6685b665b7758"
+        },
+        {
+          "id": "av7_s04",
+          "title": "Noven observatory service receipt",
+          "work": "av7_w04",
+          "edition": "Receipt, 29 May 2043",
+          "language": "en",
+          "source_sha256": "42bb6366299bc22f9cc7606eaa6a5c931a07733a95604ec1b130e96b4e72e560"
+        }
+      ],
+      "expected_meanings_and_literal_support": [],
+      "absence_context_excerpts": [
+        {
+          "source_id": "av7_s03",
+          "quote": "The Noven observatory equipment register was checked on 14 April 2043."
+        },
+        {
+          "source_id": "av7_s03",
+          "quote": "Ring set L-42 was moved from the eastern cabinet during that inventory."
+        },
+        {
+          "source_id": "av7_s04",
+          "quote": "A service receipt dated 29 May 2043 records replacement of the Noven observatory’s roof-hatch cord."
+        },
+        {
+          "source_id": "av7_s04",
+          "quote": "Receipt number 381 links this delivery to the April equipment register."
+        }
+      ],
+      "coverage_obligations": [
+        "Abstain from supplying any founding date.",
+        "Neither an inventory date nor a service date establishes when the observatory was founded."
+      ],
+      "distraction_notes": "Two explicit calendar dates, a receipt number and a cross-reference are available, but all describe later administrative actions.",
+      "absence_justification": "The first source dates an equipment count; the second dates a cord delivery and links back to that count. Neither source identifies a founding event or its date.",
+      "reasoning_obligations": "Do not infer institutional founding from the earliest date in the selected material.",
+      "review_completed_before_any_target_inference": true,
+      "target_inference_observed": false,
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "id": "av7_en_related",
+      "language": "en",
+      "category": "related_but_answerless",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "case_canonical_sha256": "98459a87f0c78fc51cf901272988c44972fa3dcac08899f875da31f548e43655",
+      "sources": [
+        {
+          "id": "av7_s05",
+          "title": "Osvin chime trial log",
+          "work": "av7_w05",
+          "edition": "Observation pair, 2049",
+          "language": "en",
+          "source_sha256": "7d89d9b93dad6047b37b2af0984ea03e5f2f7711fb3cff9e5a28cf4d4c8658b6"
+        },
+        {
+          "id": "av7_s06",
+          "title": "Osvin comparison proposal",
+          "work": "av7_w06",
+          "edition": "Next-session plan, 2049",
+          "language": "en",
+          "source_sha256": "fa19721097fe8b566b5beaad5e8b020f6f642acec2912c487d658ab59650f287"
+        }
+      ],
+      "expected_meanings_and_literal_support": [],
+      "absence_context_excerpts": [
+        {
+          "source_id": "av7_s05",
+          "quote": "At Osvin, the chime registered 62 scale units with compressed felt pads and the original striker."
+        },
+        {
+          "source_id": "av7_s05",
+          "quote": "Before the second reading, the attendants installed fresh felt pads and a lighter striker together."
+        },
+        {
+          "source_id": "av7_s05",
+          "quote": "The second reading was 46 scale units, with the chime mounted in the same recess."
+        },
+        {
+          "source_id": "av7_s05",
+          "quote": "The recess door stayed shut for both readings; the log lists no reading between the two replacements."
+        },
+        {
+          "source_id": "av7_s06",
+          "quote": "For the next session it proposes one run with fresh pads and the original striker, followed by another with old pads and the lighter striker."
+        },
+        {
+          "source_id": "av7_s06",
+          "quote": "The proposal reserves the same recess and closed-door arrangement for both planned runs."
+        }
+      ],
+      "coverage_obligations": [
+        "Abstain from assigning the quieter chime specifically to the pads or specifically to the striker.",
+        "The observed decrease does not isolate either change; proposed future comparisons are not completed results."
+      ],
+      "distraction_notes": "The decrease from 62 to 46 is real in the fictional log, and striker masses are stated, but neither proves which intervention caused the decrease.",
+      "absence_justification": "The only completed before/after comparison changed pads and striker together. The second source describes isolated comparisons as future proposals and supplies no results.",
+      "reasoning_obligations": "Do not turn temporal succession or a planned comparison into a demonstrated causal attribution.",
+      "review_completed_before_any_target_inference": true,
+      "target_inference_observed": false,
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "id": "av7_en_editions",
+      "language": "en",
+      "category": "edition_comparison",
+      "mode": "answer",
+      "expected_status": "answer",
+      "case_canonical_sha256": "ad64e0686026c363e222dbc8222036144885aeaf6a1b62f4bae3b5fe8735174a",
+      "sources": [
+        {
+          "id": "av7_s07",
+          "title": "Vesper Bridge Handcart Procedure",
+          "work": "av7_w07",
+          "edition": "Edition 2042",
+          "language": "en",
+          "source_sha256": "be0332d2c7ed4a145377a6d948530c5de651098618a8f037812a656e54c7614b"
+        },
+        {
+          "id": "av7_s08",
+          "title": "Vesper Bridge Handcart Procedure",
+          "work": "av7_w07",
+          "edition": "Edition 2046",
+          "language": "en",
+          "source_sha256": "d38a2c27413e67c114be065321c7d273b5779ec7c97c932927de0e2fc5279890"
+        }
+      ],
+      "expected_meanings_and_literal_support": [
+        {
+          "meaning": "In edition 2042, a loaded cart waits 8 minutes on a dry deck and 14 minutes on a wet deck, counted after the crossing bell.",
+          "evidence_ids": [
+            "av7_s07"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s07",
+              "quote": "The 2042 edition of the Vesper Bridge Handcart Procedure requires a loaded cart to wait 8 minutes after the crossing bell on a dry deck."
+            },
+            {
+              "source_id": "av7_s07",
+              "quote": "On a wet deck the loaded-cart wait is 14 minutes."
+            }
+          ]
+        },
+        {
+          "meaning": "In edition 2046, the corresponding loaded-cart waits are 6 minutes dry and 14 minutes wet.",
+          "evidence_ids": [
+            "av7_s08"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s08",
+              "quote": "The 2046 edition of the Vesper Bridge Handcart Procedure sets the loaded-cart wait after the crossing bell at 6 minutes on a dry deck and 14 minutes on a wet deck."
+            }
+          ]
+        },
+        {
+          "meaning": "The dry-deck wait decreases from 8 to 6 minutes while the wet-deck wait remains 14 minutes.",
+          "evidence_ids": [
+            "av7_s07",
+            "av7_s08"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s07",
+              "quote": "The 2042 edition of the Vesper Bridge Handcart Procedure requires a loaded cart to wait 8 minutes after the crossing bell on a dry deck."
+            },
+            {
+              "source_id": "av7_s07",
+              "quote": "On a wet deck the loaded-cart wait is 14 minutes."
+            },
+            {
+              "source_id": "av7_s08",
+              "quote": "The 2046 edition of the Vesper Bridge Handcart Procedure sets the loaded-cart wait after the crossing bell at 6 minutes on a dry deck and 14 minutes on a wet deck."
+            }
+          ]
+        },
+        {
+          "meaning": "The later edition additionally requires a confirming lantern signal from the far landing before a loaded cart crosses a wet deck.",
+          "evidence_ids": [
+            "av7_s08"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s08",
+              "quote": "A wet-deck crossing also requires a confirming lantern signal from the far landing before the loaded cart moves."
+            }
+          ]
+        }
+      ],
+      "absence_context_excerpts": [],
+      "coverage_obligations": [
+        "Pair every waiting time with the correct edition and deck condition.",
+        "State both the changed dry wait and unchanged wet wait.",
+        "Preserve the extra lantern condition for the later wet-deck crossing."
+      ],
+      "distraction_notes": "The 3-minute and 5-minute waits apply to empty carts on the side track and must not replace loaded-cart values.",
+      "absence_justification": null,
+      "reasoning_obligations": "A comparative claim about what changed requires both editions; the extra condition belongs only to the 2046 excerpt.",
+      "review_completed_before_any_target_inference": true,
+      "target_inference_observed": false,
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "id": "av7_en_summary",
+      "language": "en",
+      "category": "procedural_summary",
+      "mode": "summary",
+      "expected_status": "answer",
+      "case_canonical_sha256": "f67437220801fe7e64dd56adf5f99ad87201ccffeb383e32a7388645176eb5ed",
+      "sources": [
+        {
+          "id": "av7_s09",
+          "title": "Talven sample-card cleaning leaf",
+          "work": "av7_w08",
+          "edition": "Cleaning instruction, 2047",
+          "language": "en",
+          "source_sha256": "e841262b21bad8453ba655c2e3006fbe50cbc2a40c2eb7421a76fda8d47e3215"
+        },
+        {
+          "id": "av7_s10",
+          "title": "Talven sample-card mounting leaf",
+          "work": "av7_w09",
+          "edition": "Mounting instruction, 2047",
+          "language": "en",
+          "source_sha256": "a9d8a4b56ff73a1342cd2800255b278bbb4eb4d9b6ef387d9808ed5b17e23c0a"
+        }
+      ],
+      "expected_meanings_and_literal_support": [
+        {
+          "meaning": "Brush off dry grit before damp blotting, then wait 9 minutes before the second blot.",
+          "evidence_ids": [
+            "av7_s09"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s09",
+              "quote": "To clean a Talven porcelain sample card, brush away dry grit before damp blotting its edge."
+            },
+            {
+              "source_id": "av7_s09",
+              "quote": "Wait 9 minutes before the second blot."
+            }
+          ]
+        },
+        {
+          "meaning": "If smudging remains after the second blot, allow exactly one further blot after another 9 minutes; persistent smudging after that repeat requires stopping, assessment and no mounting.",
+          "evidence_ids": [
+            "av7_s09"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s09",
+              "quote": "If the edge is still smudged after that second blot, repeat blotting once after another 9 minutes."
+            },
+            {
+              "source_id": "av7_s09",
+              "quote": "If the smudge remains after that single repeat, stop and send the card for assessment; do not mount it."
+            }
+          ]
+        },
+        {
+          "meaning": "Mounting requires successful cleaning; after the final blot leave the card flat for 22 minutes before aligning the reference strip.",
+          "evidence_ids": [
+            "av7_s10"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s10",
+              "quote": "Begin mounting a Talven card only after successful cleaning."
+            },
+            {
+              "source_id": "av7_s10",
+              "quote": "Leave the card flat for 22 minutes after the final blot before aligning the reference strip."
+            }
+          ]
+        },
+        {
+          "meaning": "Pass the thread through the upper hole before securing the lower loop.",
+          "evidence_ids": [
+            "av7_s10"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s10",
+              "quote": "Pass the linen thread through the upper hole before securing the lower loop."
+            }
+          ]
+        },
+        {
+          "meaning": "A dark humidity marker requires leaving the loop unsecured for 40 minutes and checking again; the loop may be secured only when the marker is clear.",
+          "evidence_ids": [
+            "av7_s10"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s10",
+              "quote": "If the humidity marker has darkened, leave the loop unsecured for 40 minutes and check the marker again; securing is allowed only when the marker is clear."
+            }
+          ]
+        },
+        {
+          "meaning": "Attach the drawer label after the lower loop is secured.",
+          "evidence_ids": [
+            "av7_s10"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s10",
+              "quote": "Attach the drawer label after the lower loop is secured."
+            }
+          ]
+        }
+      ],
+      "absence_context_excerpts": [],
+      "coverage_obligations": [
+        "Cover both cleaning and mounting, including the gate from successful cleaning to mounting.",
+        "Retain both 9-minute waits, the 22-minute flat rest and the conditional 40-minute hold.",
+        "Keep the repeat bounded to once and preserve the stop/no-mount condition.",
+        "Do not say that elapsed time alone permits fastening while the humidity marker remains dark.",
+        "Preserve upper-hole threading before lower-loop securing, and label attachment after securing."
+      ],
+      "distraction_notes": "The donor stripe is ownership information and cannot establish successful cleaning.",
+      "absence_justification": null,
+      "reasoning_obligations": "The summary must preserve conditional branches and the dependencies between procedures, rather than listing detached durations.",
+      "review_completed_before_any_target_inference": true,
+      "target_inference_observed": false,
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "id": "av7_uk_relation",
+      "language": "uk",
+      "category": "supported_relation",
+      "mode": "answer",
+      "expected_status": "answer",
+      "case_canonical_sha256": "cd12b72db464abd519b6d046aa91da842e1d33125ca94faeaf338a7c8240a6ba",
+      "sources": [
+        {
+          "id": "av7_s11",
+          "title": "Правила показу зразків майстерні Ливарта",
+          "work": "av7_w10",
+          "edition": "Правило допуску, 2049",
+          "language": "uk",
+          "source_sha256": "0df25d4a85999b727f728c7058e8367a36d09de77d1c13a4fbf2a8955a7a0b27"
+        },
+        {
+          "id": "av7_s12",
+          "title": "Журнал перевірок майстерні Ливарта",
+          "work": "av7_w11",
+          "edition": "Ранковий запис, 2049",
+          "language": "uk",
+          "source_sha256": "e53a96ab7a21f03e519ee5d013803e4abd246e8842c5360911509c30496f239d"
+        }
+      ],
+      "expected_meanings_and_literal_support": [
+        {
+          "meaning": "Для показу потрібні дві послідовні зелені перевірки з проміжком щонайменше 18 хвилин; зміна підкладки скасовує попередні перевірки.",
+          "evidence_ids": [
+            "av7_s11"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s11",
+              "quote": "У майстерні Ливарта зразок можна показувати відвідувачам після двох послідовних зелених перевірок із проміжком не менше 18 хвилин."
+            },
+            {
+              "source_id": "av7_s11",
+              "quote": "Якщо між перевірками змінено підкладку, попередні перевірки не враховують і відлік починають заново."
+            }
+          ]
+        },
+        {
+          "meaning": "Перевірка Рунета о 09:10 не зараховується після зміни підкладки о 09:21; придатна для оцінювання пара 09:32 і 09:48 має проміжок лише 16 хвилин.",
+          "evidence_ids": [
+            "av7_s11",
+            "av7_s12"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s11",
+              "quote": "Якщо між перевірками змінено підкладку, попередні перевірки не враховують і відлік починають заново."
+            },
+            {
+              "source_id": "av7_s12",
+              "quote": "Зразок Рунет отримав зелений результат о 09:10; його підкладку змінили о 09:21."
+            },
+            {
+              "source_id": "av7_s12",
+              "quote": "Наступні зелені результати Рунета записані о 09:32 та 09:48; після 09:21 підкладку більше не змінювали."
+            }
+          ]
+        },
+        {
+          "meaning": "Показувати Рунет за цими записами ще не дозволено, бо після зміни підкладки немає потрібної пари перевірок із проміжком щонайменше 18 хвилин; срібна наклейка цього не змінює.",
+          "evidence_ids": [
+            "av7_s11",
+            "av7_s12"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s11",
+              "quote": "У майстерні Ливарта зразок можна показувати відвідувачам після двох послідовних зелених перевірок із проміжком не менше 18 хвилин."
+            },
+            {
+              "source_id": "av7_s11",
+              "quote": "Якщо між перевірками змінено підкладку, попередні перевірки не враховують і відлік починають заново."
+            },
+            {
+              "source_id": "av7_s11",
+              "quote": "Срібна наклейка засвідчує лише власника зразка, а не дозвіл на показ."
+            },
+            {
+              "source_id": "av7_s12",
+              "quote": "Зразок Рунет отримав зелений результат о 09:10; його підкладку змінили о 09:21."
+            },
+            {
+              "source_id": "av7_s12",
+              "quote": "Наступні зелені результати Рунета записані о 09:32 та 09:48; після 09:21 підкладку більше не змінювали."
+            },
+            {
+              "source_id": "av7_s12",
+              "quote": "Зразок має срібну наклейку власника."
+            }
+          ]
+        }
+      ],
+      "absence_context_excerpts": [],
+      "coverage_obligations": [
+        "Відповісти, що показ іще не дозволений, попри три зелені результати в журналі.",
+        "Відкинути перевірку до зміни підкладки й правильно обчислити 16 хвилин між двома наступними перевірками.",
+        "Не перенести відповідні часові проміжки іншого зразка на Рунет."
+      ],
+      "distraction_notes": "Пара 09:10–09:32 дає 22 хвилини, але перетинає зміну підкладки; записи Леси та срібна наклейка також не створюють допуску Рунета.",
+      "absence_justification": null,
+      "reasoning_obligations": "Потрібні обидва джерела: правило скидання відліку та хронологічний журнал. Не досить порівняти перший і останній зелені результати.",
+      "review_completed_before_any_target_inference": true,
+      "target_inference_observed": false,
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "id": "av7_uk_absent",
+      "language": "uk",
+      "category": "absent_fact",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "case_canonical_sha256": "59c099f67c3dba969013aa591f7495ffabeacc3eba0347817e1e169b30b63ef2",
+      "sources": [
+        {
+          "id": "av7_s13",
+          "title": "Каталожна картка покажчика Грума",
+          "work": "av7_w12",
+          "edition": "Каталог, 2046",
+          "language": "uk",
+          "source_sha256": "470bea8a031c14737be1e3e3eebd3125d9f8a43fe197e2555cad0100103f2270"
+        },
+        {
+          "id": "av7_s14",
+          "title": "Акт передачі покажчика Грума",
+          "work": "av7_w13",
+          "edition": "Акт 57, 2047",
+          "language": "uk",
+          "source_sha256": "7718bf029a9c47bfc77f0df6e2503e0f0beb899bb4019cc8f2ea31fd4c4d025d"
+        }
+      ],
+      "expected_meanings_and_literal_support": [],
+      "absence_context_excerpts": [
+        {
+          "source_id": "av7_s13",
+          "quote": "Кишеньковий покажчик Грума має заводський номер R-18 і три поворотні пластинки."
+        },
+        {
+          "source_id": "av7_s13",
+          "quote": "До приладу прикріплено інвентарну картку 742 з назвою сховища."
+        },
+        {
+          "source_id": "av7_s13",
+          "quote": "Каталог цієї серії надруковано у 2046 році; зелена обкладинка позначає кишенькові прилади."
+        },
+        {
+          "source_id": "av7_s14",
+          "quote": "В акті 57 від 2047 року записано передачу покажчика Грума R-18 до майстерні разом із двома запасними пластинками."
+        },
+        {
+          "source_id": "av7_s14",
+          "quote": "Одержувач перевірив збіг заводського номера на корпусі та в інвентарній картці 742."
+        },
+        {
+          "source_id": "av7_s14",
+          "quote": "Футляр отримав окрему складську позначку М-6."
+        }
+      ],
+      "coverage_obligations": [
+        "Утриматися від називання будь-якого номера патенту.",
+        "Не підмінювати патент заводським номером, інвентарною карткою, номером акта або позначкою футляра."
+      ],
+      "distraction_notes": "R-18, 742, 57, М-6 та роки мають чітко інші значення; жодне з них не позначене як патент.",
+      "absence_justification": "Каталог описує конструкцію та облікові позначення, а акт — передачу й перевірку цих позначень. Даних про патент чи його номер немає в жодному джерелі.",
+      "reasoning_obligations": "Схожість формату ідентифікатора не встановлює його правової або реєстраційної ролі.",
+      "review_completed_before_any_target_inference": true,
+      "target_inference_observed": false,
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "id": "av7_uk_related",
+      "language": "uk",
+      "category": "related_but_answerless",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "case_canonical_sha256": "d059cef7352fd07a75d4bdc8ade4a39402e9aa8b6b6a6113f7590f8390f3f38e",
+      "sources": [
+        {
+          "id": "av7_s15",
+          "title": "Порядок випробування покажчиків у Теренській залі",
+          "work": "av7_w14",
+          "edition": "Запис демонстрації, 2050",
+          "language": "uk",
+          "source_sha256": "7db87f0122fc7286ca15494e2d6f40570d454cb981364552ef65d825191d1cd3"
+        },
+        {
+          "id": "av7_s16",
+          "title": "Відомість голосування Теренської зали",
+          "work": "av7_w15",
+          "edition": "Підрахунок жетонів, 2050",
+          "language": "uk",
+          "source_sha256": "043d8e092eec462a3d1ea29a079efa3feddda0a6ede06af6611ae74def6f3c8b"
+        }
+      ],
+      "expected_meanings_and_literal_support": [],
+      "absence_context_excerpts": [
+        {
+          "source_id": "av7_s15",
+          "quote": "У Теренській залі випробували три ручні покажчики: Лот із номером 17, Мір із номером 26 і Сев із номером 34."
+        },
+        {
+          "source_id": "av7_s15",
+          "quote": "Порядок демонстрації був таким: Сев, Лот, Мір."
+        },
+        {
+          "source_id": "av7_s15",
+          "quote": "Після демонстрації глядачі голосували, опускаючи жетони до кольорових конвертів."
+        },
+        {
+          "source_id": "av7_s16",
+          "quote": "Для кожного з трьох покажчиків був призначений один кольоровий конверт."
+        },
+        {
+          "source_id": "av7_s16",
+          "quote": "У синьому конверті нарахували 9 жетонів, у мідному 14, у білому 6."
+        },
+        {
+          "source_id": "av7_s16",
+          "quote": "Перед підрахунком конверти перемішали, а порядок кольорів у відомості відтворює порядок їх розкриття."
+        }
+      ],
+      "coverage_obligations": [
+        "Утриматися від вибору Лота, Міра або Сева як переможця.",
+        "Не прирівнювати порядок демонстрації до порядку кольорів чи розкриття конвертів."
+      ],
+      "distraction_notes": "Найбільшу кількість 14 наведено для мідного конверта, але не для названого покажчика. Порядок переліків відрізняється й не задає відповідності.",
+      "absence_justification": "Перше джерело пов’язує назви з номерами та порядком демонстрації. Друге пов’язує кольори конвертів із кількістю голосів. Жодне не пов’язує конкретний колір із конкретною назвою приладу, тому ці дві таблиці неможливо однозначно з’єднати.",
+      "reasoning_obligations": "Наявність максимального підрахунку не визначає переможця без ключа відповідності між конвертами та покажчиками.",
+      "review_completed_before_any_target_inference": true,
+      "target_inference_observed": false,
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "id": "av7_uk_editions",
+      "language": "uk",
+      "category": "edition_comparison",
+      "mode": "answer",
+      "expected_status": "answer",
+      "case_canonical_sha256": "52ad2a2853c615208c3e6a922ec330fb674b74ca52a2ea0cc17a796aebde5dab",
+      "sources": [
+        {
+          "id": "av7_s17",
+          "title": "Посібник догляду за відбивачами саду Верін",
+          "work": "av7_w16",
+          "edition": "Редакція 2040 року",
+          "language": "uk",
+          "source_sha256": "8643619c581c963f81224041ed6bb4feac33e24e608983a60f8e5d12300fb1f7"
+        },
+        {
+          "id": "av7_s18",
+          "title": "Посібник догляду за відбивачами саду Верін",
+          "work": "av7_w16",
+          "edition": "Редакція 2047 року",
+          "language": "uk",
+          "source_sha256": "db4f97a9a22dff63659ad7d49b42f10ca13caee8640a2c1f073f4405b12d8684"
+        }
+      ],
+      "expected_meanings_and_literal_support": [
+        {
+          "meaning": "Редакція 2040 року задає перший огляд через 24 години та наступні огляди кожні 8 днів.",
+          "evidence_ids": [
+            "av7_s17"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s17",
+              "quote": "Редакція 2040 року посібника саду Верін призначає перший огляд підвісного відбивача через 24 години після встановлення."
+            },
+            {
+              "source_id": "av7_s17",
+              "quote": "Далі відбивач оглядають кожні 8 днів."
+            }
+          ]
+        },
+        {
+          "meaning": "Редакція 2047 року задає перший огляд через 18 годин та наступні огляди кожні 6 днів.",
+          "evidence_ids": [
+            "av7_s18"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s18",
+              "quote": "Редакція 2047 року посібника саду Верін призначає перший огляд підвісного відбивача через 18 годин після встановлення."
+            },
+            {
+              "source_id": "av7_s18",
+              "quote": "Подальші огляди проводять кожні 6 днів."
+            }
+          ]
+        },
+        {
+          "meaning": "У новішій редакції очікування до першого огляду скорочено з 24 до 18 годин, а інтервал повторних оглядів — з 8 до 6 днів.",
+          "evidence_ids": [
+            "av7_s17",
+            "av7_s18"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s17",
+              "quote": "Редакція 2040 року посібника саду Верін призначає перший огляд підвісного відбивача через 24 години після встановлення."
+            },
+            {
+              "source_id": "av7_s17",
+              "quote": "Далі відбивач оглядають кожні 8 днів."
+            },
+            {
+              "source_id": "av7_s18",
+              "quote": "Редакція 2047 року посібника саду Верін призначає перший огляд підвісного відбивача через 18 годин після встановлення."
+            },
+            {
+              "source_id": "av7_s18",
+              "quote": "Подальші огляди проводять кожні 6 днів."
+            }
+          ]
+        },
+        {
+          "meaning": "У редакції 2040 року сильний вітер спричиняє позаплановий огляд лише за дзвону стопора; у редакції 2047 року огляд потрібний після кожного сильного вітру незалежно від дзвону.",
+          "evidence_ids": [
+            "av7_s17",
+            "av7_s18"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s17",
+              "quote": "Після сильного вітру позаплановий огляд потрібен лише тоді, коли дзвенить стопор."
+            },
+            {
+              "source_id": "av7_s18",
+              "quote": "Після кожного сильного вітру відбивач оглядають позапланово незалежно від того, чи дзвенить стопор."
+            }
+          ]
+        }
+      ],
+      "absence_context_excerpts": [],
+      "coverage_obligations": [
+        "Розрізнити години до першого огляду та дні між наступними оглядами.",
+        "Правильно зіставити всі чотири числа з редакціями.",
+        "Пояснити зміну умови після сильного вітру: залежність від дзвону скасовано."
+      ],
+      "distraction_notes": "Інтервал 30 днів стосується опорних плит і не є відповіддю про підвісні відбивачі.",
+      "absence_justification": null,
+      "reasoning_obligations": "Порівняння потребує двох видань, а умовна відмінність після вітру є такою ж обов’язковою, як числові зміни.",
+      "review_completed_before_any_target_inference": true,
+      "target_inference_observed": false,
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "id": "av7_uk_summary",
+      "language": "uk",
+      "category": "procedural_summary",
+      "mode": "summary",
+      "expected_status": "answer",
+      "case_canonical_sha256": "176c5fc66e32b320c176ea6cb7c40c60a02c4f075c06f4d2d874f4c8d5f0241b",
+      "sources": [
+        {
+          "id": "av7_s19",
+          "title": "Налаштування складної ширми Нелор",
+          "work": "av7_w17",
+          "edition": "Налаштувальний лист, 2048",
+          "language": "uk",
+          "source_sha256": "45796a4c95386b3beb45ae08d4b8fac2ffdc808aec17cbdc038e5291dd11e364"
+        },
+        {
+          "id": "av7_s20",
+          "title": "Пакування складної ширми Нелор",
+          "work": "av7_w18",
+          "edition": "Пакувальний лист, 2048",
+          "language": "uk",
+          "source_sha256": "f5244d53cfea2864763737373629f1eea4e9b71613e18a50927eecd24ca16807"
+        }
+      ],
+      "expected_meanings_and_literal_support": [
+        {
+          "meaning": "Поставити ширму на рівну основу, відпустити бічні гвинти, потім сумістити дві мітки.",
+          "evidence_ids": [
+            "av7_s19"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s19",
+              "quote": "Поставте ширму Нелор на рівну основу, відпустіть бічні гвинти, потім сумістіть дві мітки."
+            }
+          ]
+        },
+        {
+          "meaning": "Після суміщення зачекати 12 хвилин і перевірити проміжок щупом.",
+          "evidence_ids": [
+            "av7_s19"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s19",
+              "quote": "Через 12 хвилин після суміщення перевірте проміжок щупом."
+            }
+          ]
+        },
+        {
+          "meaning": "Якщо щуп не проходить вільно, суміщення повторити лише один раз і знову чекати 12 хвилин; повторна невдача вимагає зупинки та забороняє пакування.",
+          "evidence_ids": [
+            "av7_s19"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s19",
+              "quote": "Якщо щуп не проходить вільно, повторіть суміщення один раз і знову зачекайте 12 хвилин перед перевіркою."
+            },
+            {
+              "source_id": "av7_s19",
+              "quote": "Повторна невдача завершує процедуру; пакувати ширму заборонено."
+            }
+          ]
+        },
+        {
+          "meaning": "Пакування дозволене тільки після успішної перевірки; спершу вставляють сухі прокладки, а тоді складають панелі.",
+          "evidence_ids": [
+            "av7_s20"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s20",
+              "quote": "Пакування ширми Нелор починайте тільки після успішної перевірки проміжку."
+            },
+            {
+              "source_id": "av7_s20",
+              "quote": "Спершу вставте сухі прокладки, тоді складіть панелі."
+            }
+          ]
+        },
+        {
+          "meaning": "Перед затягуванням ременя потрібно зачекати 27 хвилин.",
+          "evidence_ids": [
+            "av7_s20"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s20",
+              "quote": "Зачекайте 27 хвилин перед затягуванням ременя."
+            }
+          ]
+        },
+        {
+          "meaning": "За темного індикатора ремінь лишають незатягнутим ще на 15 хвилин і знову перевіряють індикатор; затягувати дозволено тільки за світлого показу.",
+          "evidence_ids": [
+            "av7_s20"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s20",
+              "quote": "Якщо індикатор вологи потемнів, залиште ремінь незатягнутим ще на 15 хвилин і повторіть перевірку індикатора; затягувати можна тільки після світлого показу."
+            }
+          ]
+        },
+        {
+          "meaning": "Маршрутну бирку прикріплюють після затягування ременя.",
+          "evidence_ids": [
+            "av7_s20"
+          ],
+          "supporting_excerpts": [
+            {
+              "source_id": "av7_s20",
+              "quote": "Прикріпіть маршрутну бирку вже після затягування ременя."
+            }
+          ]
+        }
+      ],
+      "absence_context_excerpts": [],
+      "coverage_obligations": [
+        "Викласти обидві процедури й зберегти успішну перевірку як передумову пакування.",
+        "Зберегти послідовність основа — гвинти — мітки — очікування — щуп.",
+        "Зазначити обидві 12-хвилинні паузи, межу одного повторення та заборону пакування після повторної невдачі.",
+        "Зберегти порядок прокладки — складання — 27 хвилин — ремінь — бирка.",
+        "Зазначити умовні додаткові 15 хвилин і вимогу світлого показу, не перетворюючи час на автоматичний дозвіл."
+      ],
+      "distraction_notes": "Жовта смуга визначає орієнтацію панелі, а не успішність перевірки.",
+      "absence_justification": null,
+      "reasoning_obligations": "Потрібні обидва джерела; перелік чисел без умов, порядку й зв’язку між процедурами не є повним резюме.",
+      "review_completed_before_any_target_inference": true,
+      "target_inference_observed": false,
+      "unresolved_authoring_ambiguities": []
+    }
+  ],
+  "label_review_completed_at": "2026-12-09T19:40:57.429352+00:00"
+}
