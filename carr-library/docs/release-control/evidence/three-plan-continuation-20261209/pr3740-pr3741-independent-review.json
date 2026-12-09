@@ -1,0 +1,166 @@
+{
+  "schema": "resonance-independent-source-review/1",
+  "reviewer": "plan3_acceptance",
+  "reviewed_on_utc": "2026-12-09",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "review_method": [
+    "Read full exact-head patches and affected source/test flows",
+    "Read complete original primary workflow job logs and strict output summaries",
+    "Verify exact head, per-OS results, native locale results, artifact IDs, and merged readback"
+  ],
+  "log_index": "logs/pr3740-pr3741-original-log-index.json",
+  "work_performed": {
+    "new_test_runs": 0,
+    "source_edits": 0,
+    "remote_writes": 0,
+    "release_state_edits": 0
+  },
+  "reviews": [
+    {
+      "pr": 3740,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3740",
+      "head": "8f8d66c5b76fad96dc0e73e3d73b762746f72b05",
+      "merge_commit": "08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1",
+      "already_merged": true,
+      "decision": "PASS_FOR_NARROW_SOURCE_AND_AUTOMATED_SCENE_SCOPE",
+      "changed_files": [
+        {
+          "path": "carr-library/tests/audio/test_res05_generated_cue_scene.py",
+          "blob": "268c52261fcf34de2e2315db77dd17d7bd3528fc",
+          "role": "additive actual FFmpeg scene regressions"
+        },
+        {
+          "path": ".github/workflows/res05-receiver-cue-scenes.yml",
+          "blob": "7c8cfb6b1dd6e3eac9185d71b2e6963cd9bbfa90",
+          "role": "exact source Windows and Linux fixture qualification"
+        }
+      ],
+      "findings": [
+        "Eight synthetic generated-cue fixtures exercise door, click, chime, and noise scenes at 24000 and 48000 Hz through the production FFmpeg renderer.",
+        "Four checks measure actual PCM channel energy for equal-power pan; two content-replacement checks preserve size and mtime while invalidating the cue render cache.",
+        "Replacement checks preserve the previous publication and do not resynthesize unchanged speech; chapter PCM concatenation, master, stems, loudness, and immutable completion receipt assertions remain enforced.",
+        "No product source changed and no existing acceptance requirement was relaxed."
+      ],
+      "evidence": [
+        {
+          "run": 48408272333,
+          "job": 148676465030,
+          "platform": "windows-2022",
+          "passed": 14,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "artifact": 16337445151
+        },
+        {
+          "run": 48408272333,
+          "job": 148676465940,
+          "platform": "ubuntu-24.04",
+          "passed": 14,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "artifact": 16335533692
+        }
+      ],
+      "limits": [
+        "Speech/cue fixture generation is synthetic; this does not demonstrate multi-hour neural generation or independent subjective quality acceptance.",
+        "Automated scene passes do not constitute physical keyboard/NVDA operator acceptance or rights review."
+      ]
+    },
+    {
+      "pr": 3741,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3741",
+      "head": "cd6963c5f26923b6273a8d1849c017cfb17a4829",
+      "merge_commit": "bfb0d137b8216c0b10f02b008afe234ab0776949",
+      "already_merged": true,
+      "decision": "PASS_FOR_DRAFT_SETTINGS_MODAL_OWNERSHIP_SOURCE_SCOPE",
+      "changed_files": [
+        {
+          "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+          "blob": "93b053c2bf92cea17e5d4d73e0d5f088598d1afb",
+          "role": "draft_settings ownership guard"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_res06_proposal_modal_ownership.py",
+          "blob": "210311461fa724020fb3efe376efecfb90f7adee",
+          "role": "20 additional actual-closure ownership cases"
+        }
+      ],
+      "findings": [
+        "The existing proposal modal lock blocks reentrant opens; revision and plan, job, and result object identity identify the modal's original review.",
+        "Stale, newer, closed, and busy completions cannot overwrite review state or steal focus from a newer owner.",
+        "An owned failure invalidates the review and disables Run, Schedule, and Studio; cancel and unchanged results preserve the existing review.",
+        "Finally releases the modal lock; focus restoration is limited to the owned completion.",
+        "New tests execute the extracted production closure, not a copied implementation; 20 added cases join 17 existing cases.",
+        "The patch does not change model dispatch, authorization, consent, or inference."
+      ],
+      "evidence": [
+        {
+          "run": 48408534376,
+          "job": 148677411295,
+          "platform": "ubuntu-24.04",
+          "strict_modules": 33,
+          "strict_passed": 1196,
+          "numeric_loopback_passed": 19,
+          "all_modules": 34,
+          "all_passed": 1215,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "artifact": 16335039884
+        },
+        {
+          "run": 48408534376,
+          "job": 148677412132,
+          "platform": "windows-2022",
+          "strict_modules": 33,
+          "strict_passed": 1196,
+          "numeric_loopback_passed": 19,
+          "all_modules": 34,
+          "all_passed": 1215,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "artifact": 16338390002
+        },
+        {
+          "run": 48408534356,
+          "job": 148677410388,
+          "platform": "windows-2022",
+          "locale": "en",
+          "source_contract_tests": 491,
+          "native_checks": 318,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "artifact": 16337051211
+        },
+        {
+          "run": 48408534356,
+          "job": 148677411243,
+          "platform": "windows-2022",
+          "locale": "uk",
+          "source_contract_tests": 491,
+          "native_checks": 318,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "artifact": 16337521057
+        }
+      ],
+      "limits": [
+        "Native evidence is an automated full director regression with real NVDA/eSpeak/WASAPI and owned cleanup, not independent human operator acceptance.",
+        "The 20 new source tests prove stale draft-settings modal behavior; the broad native run does not independently claim the same targeted race scenario.",
+        "No professional listening or complete original-plan acceptance is implied."
+      ]
+    }
+  ],
+  "original_plan3_acceptance": {
+    "full_plan": "NOT_CLOSED",
+    "D05_B": "BLOCKED: actual required multi-hour neural generation remains unqualified; the scene fixtures and persistent harness do not substitute for the execution.",
+    "D05_C": "BLOCKED: independent listening, physical keyboard/NVDA operation, rights and elected common-candidate acceptance remain outstanding.",
+    "D06_C": "BLOCKED: independent acoustic/professional assessment, physical operator and elected common-candidate acceptance remain outstanding.",
+    "state_rule": "Mark only the exact accepted source subtask DONE. Keep broad original-plan sections open until their own primary criteria are met."
+  }
+}

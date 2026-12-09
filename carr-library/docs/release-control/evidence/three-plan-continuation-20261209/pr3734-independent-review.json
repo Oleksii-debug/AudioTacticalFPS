@@ -1,0 +1,319 @@
+{
+  "schema": "resonance.independent-scoped-source-review/1",
+  "reviewer": "/root/plan2_acceptance",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "pull_request": 3734,
+  "verdict": "ACCEPT_SCOPED_SOURCE_INTEGRATION",
+  "qualified_sha": "a6ec7181780cc489ab84cf5c359cc2e269e43ab7",
+  "donor_sha": "bbfd5c2c889d81347121333b834bb786b64bbda4",
+  "original_base_sha": "4c343a11c6f58a41ec6dd8eda68230e550b5abba",
+  "reviewed_receiver_sha": "08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1",
+  "integrated_sha": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+  "merged_readback": {
+    "state": "closed",
+    "merged": true,
+    "all_nine_git_blobs_equal_qualified": true,
+    "all_nine_contents_equal_qualified": true,
+    "files": [
+      {
+        "path": ".github/workflows/res04-receiver-book-modal-authority.yml",
+        "qualified_blob": "6ce085f2b9d08e3994403e83273589608056d905",
+        "merged_blob": "6ce085f2b9d08e3994403e83273589608056d905",
+        "identical": true,
+        "content_equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/book_plan.py",
+        "qualified_blob": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+        "merged_blob": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+        "identical": true,
+        "content_equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/book_store.py",
+        "qualified_blob": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+        "merged_blob": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+        "identical": true,
+        "content_equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_markers.py",
+        "qualified_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+        "merged_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+        "identical": true,
+        "content_equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_publication.py",
+        "qualified_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+        "merged_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+        "identical": true,
+        "content_equal": true
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_book_split_linear.py",
+        "qualified_blob": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20",
+        "merged_blob": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20",
+        "identical": true,
+        "content_equal": true
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_book_store_cancel.py",
+        "qualified_blob": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70",
+        "merged_blob": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70",
+        "identical": true,
+        "content_equal": true
+      },
+      {
+        "path": "carr-library/tests/test_res13_publication_dialog.py",
+        "qualified_blob": "17914cd052f88e25ceba26436f296be042979d48",
+        "merged_blob": "17914cd052f88e25ceba26436f296be042979d48",
+        "identical": true,
+        "content_equal": true
+      },
+      {
+        "path": "carr-library/tests/ui/test_res13_marker_publication.py",
+        "qualified_blob": "fb82b995357181913267f62e4d96193f4c2d19d1",
+        "merged_blob": "fb82b995357181913267f62e4d96193f4c2d19d1",
+        "identical": true,
+        "content_equal": true
+      }
+    ]
+  },
+  "donor_readback": {
+    "source_test_paths": 8,
+    "all_equal_to_handoff": true,
+    "workflow_blob": "6ce085f2b9d08e3994403e83273589608056d905"
+  },
+  "primary_evidence": {
+    "run_id": 48406877667,
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48406877667",
+    "exact_source": true,
+    "jobs": [
+      {
+        "platform": "Windows",
+        "job_id": 148671457774,
+        "status": "completed",
+        "conclusion": "success",
+        "test_cases_passed": 277,
+        "failed": 0,
+        "skipped": 0,
+        "completed_suites": 7,
+        "all_pytest_exit_zero": true
+      },
+      {
+        "platform": "Linux",
+        "job_id": 148671458477,
+        "status": "completed",
+        "conclusion": "success",
+        "test_cases_passed": 277,
+        "failed": 0,
+        "skipped": 0,
+        "completed_suites": 7,
+        "all_pytest_exit_zero": true
+      }
+    ],
+    "unique_test_case_count": 277,
+    "platform_repetitions_are_not_unique_cases": true,
+    "original_decoded_logs_manifest": "pr3734-primary-log-manifest.json",
+    "failed_original_run_retained": 48395745400,
+    "failed_original_jobs": [
+      148631532556,
+      148631533116
+    ],
+    "failed_original_per_os": {
+      "passed": 264,
+      "failed": 13,
+      "skipped": 0,
+      "reason": "Strict selected real FFmpeg admission /missing-ffmpeg; fixed by workflow-only runtime setup, no test/runtime change."
+    }
+  },
+  "suites": [
+    {
+      "path": "tests/audio/test_res03_book_split_linear.py",
+      "passed_on_each_os": 15
+    },
+    {
+      "path": "tests/audio/test_res03_book_store_cancel.py",
+      "passed_on_each_os": 32
+    },
+    {
+      "path": "tests/audio/test_book_plans.py",
+      "passed_on_each_os": 16
+    },
+    {
+      "path": "tests/ui/test_res13_marker_publication.py",
+      "passed_on_each_os": 141
+    },
+    {
+      "path": "tests/test_res13_publication_dialog.py",
+      "passed_on_each_os": 34
+    },
+    {
+      "path": "tests/ui/test_audio_publication.py",
+      "passed_on_each_os": 6
+    },
+    {
+      "path": "tests/audio/test_book_batch.py",
+      "passed_on_each_os": 33
+    }
+  ],
+  "test_preservation": {
+    "baseline_sha": "c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a",
+    "method": "Independent AST comparison of every pre-existing top-level test function including decorators, no location attributes; all eight Python files parsed.",
+    "prior_test_functions": 34,
+    "unchanged_test_functions": 34,
+    "removed_or_changed_test_functions": [],
+    "cases": [
+      {
+        "path": "tests/audio/test_res03_book_store_cancel.py",
+        "prior_unchanged_functions": 10,
+        "new_functions": 1
+      },
+      {
+        "path": "tests/test_res13_publication_dialog.py",
+        "prior_unchanged_functions": 6,
+        "new_functions": 3
+      },
+      {
+        "path": "tests/ui/test_res13_marker_publication.py",
+        "prior_unchanged_functions": 18,
+        "new_functions": 12
+      }
+    ],
+    "new_module": "tests/audio/test_res03_book_split_linear.py",
+    "fixture_change": "Models MSW hidden-before-modal-unwind behavior; all prior test bodies/assertions preserved."
+  },
+  "runtime_review": [
+    {
+      "path": "audio/book_plan.py",
+      "effect": "Atomic CRLF/CR/LF alternatives preserve exact source boundaries. Scanned offset visits each new whitespace slice once; original cursor retains all whitespace/source geometry. Existing boundary/part caps and cancellation remain. Python >=3.11 supports atomic groups."
+    },
+    {
+      "path": "audio/book_store.py",
+      "effect": "Checks Stop after inventory/load and during bounded size scan, before staging; checks guard and Stop after retained retry durability sync. Immutable conflict and byte budgets preserved. Post-publication completion remains acknowledged, not relabeled cancelled."
+    },
+    {
+      "path": "ui/audio_markers.py",
+      "effect": "Live-modal predicate requires unsettled, modal and shown. Queued actions and callbacks cannot settle hidden windows twice or steal focus. Ordinary initialization and final owned cleanup preserved."
+    },
+    {
+      "path": "ui/audio_publication.py",
+      "effect": "Existing try/finally now covers setup so owned dialogs are destroyed on setup failure. Original setup errors propagate; language/creator/publisher validation retained. Hidden cancellation cannot settle again or change error focus."
+    }
+  ],
+  "impact_review": {
+    "original_base_to_reviewed_receiver": {
+      "ahead_by": 36,
+      "behind_by": 0,
+      "other_changed_paths": 29,
+      "patch_path_overlap": [],
+      "book_runtime_dependency_changes": [],
+      "studio_marker_publication_dependency_changes": []
+    },
+    "reviewed_receiver_to_merge": {
+      "repository_full_name": "Oleksii-debug/AudioTacticalFPS",
+      "base": "08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1",
+      "head": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+      "status": "ahead",
+      "ahead_by": 3,
+      "behind_by": 0,
+      "total_commits": 3,
+      "too_large": null,
+      "base_commit": {
+        "sha": "08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1",
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/commits/08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1",
+        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1"
+      },
+      "merge_base_commit": {
+        "sha": "08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1",
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/commits/08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1",
+        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1"
+      },
+      "files": [
+        {
+          "filename": ".github/workflows/res04-receiver-book-modal-authority.yml",
+          "status": "added",
+          "additions": 140,
+          "deletions": 0,
+          "changes": 140,
+          "previous_filename": null
+        },
+        {
+          "filename": "carr-library/src/carr_library/audio/book_plan.py",
+          "status": "modified",
+          "additions": 8,
+          "deletions": 4,
+          "changes": 12,
+          "previous_filename": null
+        },
+        {
+          "filename": "carr-library/src/carr_library/audio/book_store.py",
+          "status": "modified",
+          "additions": 17,
+          "deletions": 2,
+          "changes": 19,
+          "previous_filename": null
+        },
+        {
+          "filename": "carr-library/src/carr_library/ui/audio_markers.py",
+          "status": "modified",
+          "additions": 13,
+          "deletions": 8,
+          "changes": 21,
+          "previous_filename": null
+        },
+        {
+          "filename": "carr-library/src/carr_library/ui/audio_publication.py",
+          "status": "modified",
+          "additions": 66,
+          "deletions": 56,
+          "changes": 122,
+          "previous_filename": null
+        },
+        {
+          "filename": "carr-library/tests/audio/test_res03_book_split_linear.py",
+          "status": "added",
+          "additions": 60,
+          "deletions": 0,
+          "changes": 60,
+          "previous_filename": null
+        },
+        {
+          "filename": "carr-library/tests/audio/test_res03_book_store_cancel.py",
+          "status": "modified",
+          "additions": 102,
+          "deletions": 0,
+          "changes": 102,
+          "previous_filename": null
+        },
+        {
+          "filename": "carr-library/tests/test_res13_publication_dialog.py",
+          "status": "modified",
+          "additions": 77,
+          "deletions": 12,
+          "changes": 89,
+          "previous_filename": null
+        },
+        {
+          "filename": "carr-library/tests/ui/test_res13_marker_publication.py",
+          "status": "modified",
+          "additions": 283,
+          "deletions": 0,
+          "changes": 283,
+          "previous_filename": null
+        }
+      ]
+    },
+    "conclusion": "Qualified patch blobs and dependent book/audio/Studio contracts preserved; no repeat complete source run needed for this bounded integration.",
+    "whole_elected_candidate_requalification": false
+  },
+  "limits": [
+    "Source and actual FFmpeg synthetic-PCM acceptance only; no human listening, physical microphone/output or complete native keyboard/NVDA recording/mixing acceptance.",
+    "D03-A/B/C and D04-A prior accepted functional scopes remain; no new CEU claimed.",
+    "D04-B and D04-C physical/human prerequisites remain BLOCKED; whole Plan2 is not DONE.",
+    "No final application build, installation, canonical/main merge or release authorization inferred.",
+    "Original decoded job logs preserved directly; GitHub ZIP artifacts were not separately downloaded.",
+    "Common elected candidate 95699e7 is not changed by this scoped integration record."
+  ]
+}
