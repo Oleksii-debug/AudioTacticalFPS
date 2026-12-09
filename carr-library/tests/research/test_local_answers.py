@@ -114,14 +114,14 @@ def test_prompt_requires_all_four_fields_and_uses_only_selected_locale_examples(
 
 
 @pytest.mark.parametrize(('language', 'expected_sha256'), [
-    ('en', '6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a'),
-    ('uk', 'd05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae'),
+    ('en', '9392c120b7951a4cdfab729b4d12dcc4d0ac42f908342f6628de9c38b583b858'),
+    ('uk', '396b8c5ae562d278928f0d38aea4d127d3e6d7088deb7d6444e8ac2ea252b4f5'),
 ])
-def test_answer_prefix_preserves_the_qualified_7ac_bytes(language, expected_sha256):
-    # Independent immutable baseline: research_prompt(language) at commit
-    # 7ac6ecfae8117b86adb05da9df8b6c996070bf21, before summary-only rules.
-    prompt = research_prompt(language, 'answer')
-    assert prompt == research_prompt(language)
+def test_answer_repair_preserves_the_05a_summary_bytes(language, expected_sha256):
+    # Independent immutable baseline: research_prompt(language, 'summary') at
+    # 05a24527e66c6368f1269e797f97c03a8765038f, executed unchanged at first68.
+    prompt = research_prompt(language, 'summary')
+    assert research_prompt(language, 'answer') == research_prompt(language)
     assert sha256(prompt.encode('utf-8')).hexdigest() == expected_sha256
 
 
