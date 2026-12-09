@@ -109,15 +109,22 @@ def _require_transferable_planned_profile():
     delivery._require_transferable_wheel_projects(pins)
 
 
-def assemble(work: Path, commit: str, *, local_only=False):
+def assemble(work: Path, commit: str, *, local_only=False, defer_dependencies=False):
     if type(local_only) is not bool:
         raise ValueError("Explicit local-only mode must be a boolean.")
+    if type(defer_dependencies) is not bool:
+        raise ValueError("Explicit deferred-dependency mode must be a boolean.")
+    if local_only and defer_dependencies:
+        raise ValueError("Choose either local-only assembly or the deferred-dependency bootstrap.")
     if local_only and (os.environ.get("GITHUB_ACTIONS") or os.environ.get("CI")):
         raise RuntimeError("Local-only assembly must run on the owner's PC, not CI.")
     if sys.platform != "win32":
         raise RuntimeError("Build and qualify this owner-install base on Windows x64.")
     if local_only:
         work = _local_preflight(work, commit)
+    elif defer_dependencies:
+        deferred = load("owner_deferred_delivery", HERE / "create_deferred_delivery.py")
+        deferred.require_profile()
     else:
         _require_transferable_planned_profile()
     existing = load("owner_existing_profile", HERE / "res10_private_package.py")
@@ -181,7 +188,8 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
     spelling_wheel = spelling / repacker.OUTPUT_NAME
     repacker.repack(upstream, spelling_wheel)
 
-    base = work / ("local-only-base" if local_only else "transfer-base")
+    base = work / ("local-only-base" if local_only else
+                   "deferred-local-base" if defer_dependencies else "transfer-base")
     existing.tool("build_windows_bundle.py", "--wheel", wheels[0],
                   "--wheelhouse", inputs / "wheelhouse", "--lock", HERE / "windows-semantic-cp311.lock",
                   "--sbom", HERE / "windows-semantic-sbom.cdx.json",
@@ -190,11 +198,18 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
                   "--ocr-dir", inputs / "ocr", "--ocr-source-archive", inputs / "ocr-corresponding-source.tar",
                   "--launcher-dir", launcher, "--spellcheck-wheel", spelling_wheel,
                   "--source-commit", commit, "--output", base)
-    _admit_base(base, commit, local_only=local_only)
+    if defer_dependencies:
+        # This complete intermediate is local build material, never a transfer
+        # input. The separate builder physically omits the two reviewed wheels
+        # and reuses the unchanged redistribution gate for all retained bytes.
+        deferred.validate_base(base, commit)
+    else:
+        _admit_base(base, commit, local_only=local_only)
     receipt = {"schema": 1,
                "status": ("LOCAL_ONLY_ASSEMBLED_NOT_QUALIFIED" if local_only else
                           "ASSEMBLED_NOT_QUALIFIED"),
-               "distribution": ("PROHIBITED_LOCAL_ONLY" if local_only else "TRANSFER_GATE_PASSED"),
+               "distribution": ("PROHIBITED_LOCAL_ONLY" if local_only else
+                                "DEFERRED_BOOTSTRAP_REQUIRED" if defer_dependencies else "TRANSFER_GATE_PASSED"),
                "source_commit": commit,
                "bundle": str(base), "manifest_sha256": existing.digest(base / "bundle-manifest.json"),
                "installation_route": "owner-local", "setup_entrypoint": "SetupOnThisPC.cmd",
@@ -210,8 +225,13 @@ def main(argv=None):
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--local-only", action="store_true",
                         help="After build authorization, acquire and assemble on the owner's PC only; never transfer the resulting bundle.")
+    parser.add_argument("--defer-dependencies", action="store_true",
+                        help="Build a local intermediate for create_deferred_delivery.py; never transfer the complete intermediate.")
     args = parser.parse_args(argv)
-    print(json.dumps(assemble(args.work, args.source_commit, local_only=args.local_only), sort_keys=True))
+    options = dict(local_only=args.local_only)
+    if args.defer_dependencies:
+        options["defer_dependencies"] = True
+    print(json.dumps(assemble(args.work, args.source_commit, **options), sort_keys=True))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,718 @@
+RUN: required suite: tests/packaging/test_deferred_owner_delivery.py
+RUN: required suite: tests/packaging/test_owner_delivery_assembly.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 23 items
+
+tests/packaging/test_owner_delivery_assembly.py::OwnerCompilerExtractionTests::test_archive_link_is_rejected PASSED [  4%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerCompilerExtractionTests::test_complete_pinned_compiler_and_headers_are_extracted PASSED [  8%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerCompilerExtractionTests::test_duplicate_and_windows_case_aliases_are_rejected 
+tests/packaging/test_owner_delivery_assembly.py::OwnerCompilerExtractionTests::test_duplicate_and_windows_case_aliases_are_rejected PASSED [ 13%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerCompilerExtractionTests::test_existing_output_is_preserved PASSED [ 17%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerCompilerExtractionTests::test_unsafe_names_are_rejected_before_any_file_is_written 
+tests/packaging/test_owner_delivery_assembly.py::OwnerCompilerExtractionTests::test_unsafe_names_are_rejected_before_any_file_is_written PASSED [ 21%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerCompilerExtractionTests::test_wrong_digest_creates_no_output PASSED [ 26%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerCompilerExtractionTests::test_wrong_size_creates_no_output PASSED [ 30%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalAdmissionTests::test_actual_locked_transfer_route_refuses_before_work_or_acquisition PASSED [ 34%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalAdmissionTests::test_cli_local_mode_is_explicit PASSED [ 39%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalAdmissionTests::test_default_transfer_rejects_unreviewed_local_wheel PASSED [ 43%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalAdmissionTests::test_local_base_retains_payload_and_setup_verification PASSED [ 47%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalAdmissionTests::test_local_mode_does_not_override_invalid_payload PASSED [ 52%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalAdmissionTests::test_local_mode_refuses_ci_before_acquisition PASSED [ 56%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalAdmissionTests::test_local_mode_requires_strict_boolean PASSED [ 60%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalAdmissionTests::test_planned_project_policy_matches_archive_names_and_keeps_other_projects 
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalAdmissionTests::test_planned_project_policy_matches_archive_names_and_keeps_other_projects PASSED [ 65%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalCheckoutTests::test_changed_tracked_input_rejected PASSED [ 69%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalCheckoutTests::test_dirty_local_mode_never_loads_builder_or_creates_output PASSED [ 73%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalCheckoutTests::test_exact_clean_checkout_outside_repository PASSED [ 78%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalCheckoutTests::test_ignored_input_rejected PASSED [ 82%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalCheckoutTests::test_mismatched_and_abbreviated_source_rejected 
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalCheckoutTests::test_mismatched_and_abbreviated_source_rejected PASSED [ 86%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalCheckoutTests::test_staged_input_rejected PASSED [ 91%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalCheckoutTests::test_untracked_packaging_input_rejected PASSED [ 95%]
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalCheckoutTests::test_work_inside_checkout_rejected_before_creation 
+tests/packaging/test_owner_delivery_assembly.py::OwnerLocalCheckoutTests::test_work_inside_checkout_rejected_before_creation PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-48d28_5z/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/packaging/test_owner_delivery_assembly.py::OwnerLocalAdmissionTests::test_actual_locked_transfer_route_refuses_before_work_or_acquisition
+0.02s call     tests/packaging/test_owner_delivery_assembly.py::OwnerLocalCheckoutTests::test_ignored_input_rejected
+0.02s call     tests/packaging/test_owner_delivery_assembly.py::OwnerLocalCheckoutTests::test_work_inside_checkout_rejected_before_creation
+0.02s call     tests/packaging/test_owner_delivery_assembly.py::OwnerLocalCheckoutTests::test_staged_input_rejected
+0.02s call     tests/packaging/test_owner_delivery_assembly.py::OwnerLocalCheckoutTests::test_dirty_local_mode_never_loads_builder_or_creates_output
+==================== 23 passed, 18 subtests passed in 0.31s ====================
+PASS: tests/packaging/test_owner_delivery_assembly.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.63
+RUN: required suite: tests/packaging/test_res14_runtime_transfer_rights.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 66 items
+
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields0-None] PASSED [  1%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields1-None] PASSED [  3%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields2-None] PASSED [  4%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields3-None] PASSED [  6%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields4-None] PASSED [  7%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields5-None] PASSED [  9%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields6-None] PASSED [ 10%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields7-None] PASSED [ 12%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields8-native-runtime/bin/msvcp140.dll] PASSED [ 13%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields9-Native-Runtime/bin/msvcp140_1.dll] PASSED [ 15%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields10-NATIVE-RUNTIME/LICENSE.TXT] PASSED [ 16%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields11-native-runtime] PASSED [ 18%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields12-None] PASSED [ 19%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields0-None] PASSED [ 21%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields1-None] PASSED [ 22%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields2-None] PASSED [ 24%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields3-None] PASSED [ 25%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields4-None] PASSED [ 27%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields5-None] PASSED [ 28%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields6-None] PASSED [ 30%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields7-None] PASSED [ 31%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields8-native-runtime/bin/msvcp140.dll] PASSED [ 33%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields9-Native-Runtime/bin/msvcp140_1.dll] PASSED [ 34%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields10-NATIVE-RUNTIME/LICENSE.TXT] PASSED [ 36%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields11-native-runtime] PASSED [ 37%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields12-None] PASSED [ 39%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_gate_does_not_confuse_host_or_other_namespaces[runtime/python.exe-fields0] PASSED [ 40%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_gate_does_not_confuse_host_or_other_namespaces[runtime/python.exe-fields1] PASSED [ 42%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_gate_does_not_confuse_host_or_other_namespaces[native-runtime-extra/readme.txt-fields0] PASSED [ 43%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_gate_does_not_confuse_host_or_other_namespaces[native-runtime-extra/readme.txt-fields1] PASSED [ 45%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_gate_does_not_confuse_host_or_other_namespaces[docs/native-runtime/readme.txt-fields0] PASSED [ 46%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_gate_does_not_confuse_host_or_other_namespaces[docs/native-runtime/readme.txt-fields1] PASSED [ 48%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_gate_does_not_confuse_host_or_other_namespaces[README.txt-fields0] PASSED [ 50%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_gate_does_not_confuse_host_or_other_namespaces[README.txt-fields1] PASSED [ 51%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_shared_gate_retains_audio_refusal[audio/bin/ffmpeg.exe] PASSED [ 53%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_shared_gate_retains_audio_refusal[audio-runtime/bin/ffprobe.exe] PASSED [ 54%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields0-wheelhouse/numpy-2.4.6-cp311-cp311-win_amd64.whl-delivery] PASSED [ 56%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields0-wheelhouse/numpy-2.4.6-cp311-cp311-win_amd64.whl-update] PASSED [ 57%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields0-wheelhouse/numpy-2.3.5-cp311-cp311-win_amd64.whl-delivery] PASSED [ 59%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields0-wheelhouse/numpy-2.3.5-cp311-cp311-win_amd64.whl-update] PASSED [ 60%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields0-wheelhouse/pypdfium2-5.13.0-py3-none-win_amd64.whl-delivery] PASSED [ 62%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields0-wheelhouse/pypdfium2-5.13.0-py3-none-win_amd64.whl-update] PASSED [ 63%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields0-WheelHouse/NumPy-2.3.5-cp311-cp311-win_amd64.WHL-delivery] PASSED [ 65%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields0-WheelHouse/NumPy-2.3.5-cp311-cp311-win_amd64.WHL-update] PASSED [ 66%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields0-nested/PYPDFIUM2-5.13.0-py3-none-win_amd64.whl-delivery] PASSED [ 68%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields0-nested/PYPDFIUM2-5.13.0-py3-none-win_amd64.whl-update] PASSED [ 69%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields1-wheelhouse/numpy-2.4.6-cp311-cp311-win_amd64.whl-delivery] PASSED [ 71%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields1-wheelhouse/numpy-2.4.6-cp311-cp311-win_amd64.whl-update] PASSED [ 72%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields1-wheelhouse/numpy-2.3.5-cp311-cp311-win_amd64.whl-delivery] PASSED [ 74%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields1-wheelhouse/numpy-2.3.5-cp311-cp311-win_amd64.whl-update] PASSED [ 75%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields1-wheelhouse/pypdfium2-5.13.0-py3-none-win_amd64.whl-delivery] PASSED [ 77%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields1-wheelhouse/pypdfium2-5.13.0-py3-none-win_amd64.whl-update] PASSED [ 78%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields1-WheelHouse/NumPy-2.3.5-cp311-cp311-win_amd64.WHL-delivery] PASSED [ 80%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields1-WheelHouse/NumPy-2.3.5-cp311-cp311-win_amd64.WHL-update] PASSED [ 81%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields1-nested/PYPDFIUM2-5.13.0-py3-none-win_amd64.whl-delivery] PASSED [ 83%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields1-nested/PYPDFIUM2-5.13.0-py3-none-win_amd64.whl-update] PASSED [ 84%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_wheel_refusal_does_not_match_unrelated_filenames[wheelhouse/universal_research_library-1.0-py3-none-any.whl] PASSED [ 86%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_wheel_refusal_does_not_match_unrelated_filenames[wheelhouse/numpy_financial-1.0.0-py3-none-any.whl] PASSED [ 87%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_wheel_refusal_does_not_match_unrelated_filenames[wheelhouse/pypdfium2_raw-1.0-py3-none-any.whl] PASSED [ 89%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_wheel_refusal_does_not_match_unrelated_filenames[docs/numpy-2.3.5.txt] PASSED [ 90%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_selected_uncleared_digest_cannot_be_renamed_for_transfer[wheelhouse/renamed-1.0-py3-none-any.whl-1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147] PASSED [ 92%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_selected_uncleared_digest_cannot_be_renamed_for_transfer[wheelhouse/renamed-1.0-py3-none-any.whl-a414504bef8945eae5f2d7cb7be2d4af77c5d1cb5e20b296c2c25b61dff2900c] PASSED [ 93%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_selected_uncleared_digest_cannot_be_renamed_for_transfer[wheelhouse/renamed-1.0-py3-none-any.whl-47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb] PASSED [ 95%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_selected_uncleared_digest_cannot_be_renamed_for_transfer[docs/renamed.bin-1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147] PASSED [ 96%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_selected_uncleared_digest_cannot_be_renamed_for_transfer[docs/renamed.bin-a414504bef8945eae5f2d7cb7be2d4af77c5d1cb5e20b296c2c25b61dff2900c] PASSED [ 98%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_selected_uncleared_digest_cannot_be_renamed_for_transfer[docs/renamed.bin-47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-7ldqg4is/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields6-None]
+0.01s call     tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields7-None]
+0.01s call     tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields0-None]
+0.01s call     tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields8-native-runtime/bin/msvcp140.dll]
+0.01s call     tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer[fields1-wheelhouse/pypdfium2-5.13.0-py3-none-win_amd64.whl-delivery]
+============================== 66 passed in 0.46s ==============================
+PASS: tests/packaging/test_res14_runtime_transfer_rights.py: junit_passed=66, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.69
+RUN: required suite: tests/ui/test_library_rename.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 14 items
+
+tests/ui/test_library_rename.py::test_rename_keeps_literal_values_and_preserves_saved_content[en] PASSED [  7%]
+tests/ui/test_library_rename.py::test_rename_keeps_literal_values_and_preserves_saved_content[uk] PASSED [ 14%]
+tests/ui/test_library_rename.py::test_rename_cannot_change_same_identity_in_a_different_library_folder[name] PASSED [ 21%]
+tests/ui/test_library_rename.py::test_rename_cannot_change_same_identity_in_a_different_library_folder[description] PASSED [ 28%]
+tests/ui/test_library_rename.py::test_rename_preserves_a_concurrent_library_change[metadata-name] PASSED [ 35%]
+tests/ui/test_library_rename.py::test_rename_preserves_a_concurrent_library_change[metadata-description] PASSED [ 42%]
+tests/ui/test_library_rename.py::test_rename_preserves_a_concurrent_library_change[archived-name] PASSED [ 50%]
+tests/ui/test_library_rename.py::test_rename_preserves_a_concurrent_library_change[archived-description] PASSED [ 57%]
+tests/ui/test_library_rename.py::test_rename_does_not_open_a_modal_while_working_or_closing[working] PASSED [ 64%]
+tests/ui/test_library_rename.py::test_rename_does_not_open_a_modal_while_working_or_closing[busy] PASSED [ 71%]
+tests/ui/test_library_rename.py::test_rename_does_not_open_a_modal_while_working_or_closing[_closing] PASSED [ 78%]
+tests/ui/test_library_rename.py::test_rename_cancel_preserves_dirty_note_and_returns_its_focus[name] PASSED [ 85%]
+tests/ui/test_library_rename.py::test_rename_cancel_preserves_dirty_note_and_returns_its_focus[description] PASSED [ 92%]
+tests/ui/test_library_rename.py::test_rename_view_failure_reports_the_committed_change PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-jo5yacqp/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.09s setup    tests/ui/test_library_rename.py::test_rename_keeps_literal_values_and_preserves_saved_content[en]
+0.06s setup    tests/ui/test_library_rename.py::test_rename_keeps_literal_values_and_preserves_saved_content[uk]
+0.05s setup    tests/ui/test_library_rename.py::test_rename_cancel_preserves_dirty_note_and_returns_its_focus[description]
+0.05s call     tests/ui/test_library_rename.py::test_rename_keeps_literal_values_and_preserves_saved_content[en]
+0.04s setup    tests/ui/test_library_rename.py::test_rename_cannot_change_same_identity_in_a_different_library_folder[description]
+============================== 14 passed in 1.24s ==============================
+PASS: tests/ui/test_library_rename.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.46
+RUN: required suite: tests/ui/test_library_lifecycle.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 23 items
+
+tests/packaging/test_deferred_owner_delivery.py::test_actual_profile_uses_exact_existing_lock_and_publisher_hashes PASSED [  4%]
+tests/packaging/test_deferred_owner_delivery.py::test_archive_omits_local_only_wheels_and_rehydrates_exact_original PASSED [  8%]
+tests/packaging/test_deferred_owner_delivery.py::test_read_only_plan_and_declined_consent_create_no_destination PASSED [ 13%]
+tests/packaging/test_deferred_owner_delivery.py::test_partial_or_changed_transfer_refused_before_loading_helpers[extra] PASSED [ 17%]
+tests/packaging/test_deferred_owner_delivery.py::test_partial_or_changed_transfer_refused_before_loading_helpers[changed] PASSED [ 21%]
+tests/packaging/test_deferred_owner_delivery.py::test_partial_or_changed_transfer_refused_before_loading_helpers[missing] PASSED [ 26%]
+tests/packaging/test_deferred_owner_delivery.py::test_partial_or_changed_transfer_refused_before_loading_helpers[included-deferred] PASSED [ 30%]
+tests/packaging/test_deferred_owner_delivery.py::test_corrupt_local_download_fails_original_complete_verifier PASSED [ 34%]
+tests/packaging/test_deferred_owner_delivery.py::test_changed_application_during_consent_cannot_reach_process_factory PASSED [ 39%]
+tests/packaging/test_deferred_owner_delivery.py::test_extra_native_payload_is_not_admitted_as_deferred PASSED [ 43%]
+tests/packaging/test_deferred_owner_delivery.py::test_existing_installation_and_input_tree_are_preserved PASSED [ 47%]
+tests/packaging/test_deferred_owner_delivery.py::test_replaced_output_is_detected_before_next_write PASSED [ 52%]
+tests/packaging/test_deferred_owner_delivery.py::test_dependency_redirect_keeps_publisher_boundary[http://files.pythonhosted.org/packages/file.whl] PASSED [ 56%]
+tests/packaging/test_deferred_owner_delivery.py::test_dependency_redirect_keeps_publisher_boundary[https://example.invalid/packages/file.whl] PASSED [ 60%]
+tests/packaging/test_deferred_owner_delivery.py::test_dependency_redirect_keeps_publisher_boundary[https://user:secret@files.pythonhosted.org/packages/file.whl] PASSED [ 65%]
+tests/packaging/test_deferred_owner_delivery.py::test_dependency_redirect_keeps_publisher_boundary[https://files.pythonhosted.org/packages/file.whl?redirect=1] PASSED [ 69%]
+tests/packaging/test_deferred_owner_delivery.py::test_download_publishes_only_exact_complete_publisher_bytes[exact] PASSED [ 73%]
+tests/packaging/test_deferred_owner_delivery.py::test_download_publishes_only_exact_complete_publisher_bytes[short] PASSED [ 78%]
+tests/packaging/test_deferred_owner_delivery.py::test_download_publishes_only_exact_complete_publisher_bytes[corrupt] PASSED [ 82%]
+tests/packaging/test_deferred_owner_delivery.py::test_download_publishes_only_exact_complete_publisher_bytes[oversized] PASSED [ 86%]
+tests/packaging/test_deferred_owner_delivery.py::test_late_delivery_changes_are_rejected_before_publication[archive] PASSED [ 91%]
+tests/packaging/test_deferred_owner_delivery.py::test_late_delivery_changes_are_rejected_before_publication[extra-file] PASSED [ 95%]
+tests/packaging/test_deferred_owner_delivery.py::test_deferred_cli_does_not_change_default_or_local_only_guards PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-akdawoiy/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.20s call     tests/packaging/test_deferred_owner_delivery.py::test_corrupt_local_download_fails_original_complete_verifier
+0.19s call     tests/packaging/test_deferred_owner_delivery.py::test_changed_application_during_consent_cannot_reach_process_factory
+0.18s call     tests/packaging/test_deferred_owner_delivery.py::test_archive_omits_local_only_wheels_and_rehydrates_exact_original
+0.16s call     tests/packaging/test_deferred_owner_delivery.py::test_replaced_output_is_detected_before_next_write
+0.15s call     tests/packaging/test_deferred_owner_delivery.py::test_read_only_plan_and_declined_consent_create_no_destination
+============================== 23 passed in 3.01s ==============================
+PASS: tests/packaging/test_deferred_owner_delivery.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.39
+RUN: required suite: tests/ui/test_desktop_handlers.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 53 items
+
+tests/ui/test_library_lifecycle.py::test_create_archive_restore_reopen_preserves_original_source_and_saved_note[en] PASSED [  1%]
+tests/ui/test_library_lifecycle.py::test_create_archive_restore_reopen_preserves_original_source_and_saved_note[uk] PASSED [  3%]
+tests/ui/test_library_lifecycle.py::test_duplicate_restore_announces_identity_and_restores_exact_chosen_row[en] PASSED [  5%]
+tests/ui/test_library_lifecycle.py::test_duplicate_restore_announces_identity_and_restores_exact_chosen_row[uk] PASSED [  7%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[-1] PASSED [  9%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[2] PASSED [ 11%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[True] PASSED [ 13%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[0.0] PASSED [ 15%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[0] PASSED [ 16%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[None] PASSED [ 18%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[library-name] PASSED [ 20%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[library-description] PASSED [ 22%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[root-name] PASSED [ 24%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[root-description] PASSED [ 26%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[topic-name] PASSED [ 28%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[topic-description] PASSED [ 30%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[busy-name] PASSED [ 32%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[busy-description] PASSED [ 33%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[closing-name] PASSED [ 35%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[closing-description] PASSED [ 37%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[working-new_library] PASSED [ 39%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[working-archive_library] PASSED [ 41%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[working-unarchive_library] PASSED [ 43%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[working-open_library_folder] PASSED [ 45%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[busy-new_library] PASSED [ 47%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[busy-archive_library] PASSED [ 49%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[busy-unarchive_library] PASSED [ 50%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[busy-open_library_folder] PASSED [ 52%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-new_library] PASSED [ 54%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-archive_library] PASSED [ 56%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-unarchive_library] PASSED [ 58%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-open_library_folder] PASSED [ 60%]
+tests/ui/test_library_lifecycle.py::test_cancel_returns_to_unsaved_note_without_writing[new_library] PASSED [ 62%]
+tests/ui/test_library_lifecycle.py::test_cancel_returns_to_unsaved_note_without_writing[archive_library] PASSED [ 64%]
+tests/ui/test_library_lifecycle.py::test_cancel_returns_to_unsaved_note_without_writing[unarchive_library] PASSED [ 66%]
+tests/ui/test_library_lifecycle.py::test_cancel_returns_to_unsaved_note_without_writing[open_library_folder] PASSED [ 67%]
+tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[scope-archive-question] PASSED [ 69%]
+tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[scope-unsaved-note-question] PASSED [ 71%]
+tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[metadata-archive-question] PASSED [ 73%]
+tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[metadata-unsaved-note-question] PASSED [ 75%]
+tests/ui/test_library_lifecycle.py::test_archive_refusal_preserves_dirty_note_and_live_scope PASSED [ 77%]
+tests/ui/test_library_lifecycle.py::test_committed_result_is_retained_when_dirty_note_prevents_open[new_library] PASSED [ 79%]
+tests/ui/test_library_lifecycle.py::test_committed_result_is_retained_when_dirty_note_prevents_open[unarchive_library] PASSED [ 81%]
+tests/ui/test_library_lifecycle.py::test_postcommit_view_failure_is_not_reported_as_failed_write[new_library-created] PASSED [ 83%]
+tests/ui/test_library_lifecycle.py::test_postcommit_view_failure_is_not_reported_as_failed_write[archive_library-archived] PASSED [ 84%]
+tests/ui/test_library_lifecycle.py::test_postcommit_view_failure_is_not_reported_as_failed_write[unarchive_library-restored] PASSED [ 86%]
+tests/ui/test_library_lifecycle.py::test_restore_revalidates_chosen_archived_row_after_dialog[scope] PASSED [ 88%]
+tests/ui/test_library_lifecycle.py::test_restore_revalidates_chosen_archived_row_after_dialog[metadata] PASSED [ 90%]
+tests/ui/test_library_lifecycle.py::test_restore_revalidates_chosen_archived_row_after_dialog[already-restored] PASSED [ 92%]
+tests/ui/test_library_lifecycle.py::test_folder_picker_rejects_context_change_before_any_validation PASSED [ 94%]
+tests/ui/test_library_lifecycle.py::test_folder_worker_cannot_replace_scope_changed_after_validation PASSED [ 96%]
+tests/ui/test_library_lifecycle.py::test_existing_folder_dialog_and_completed_open_are_localized[en] PASSED [ 98%]
+tests/ui/test_library_lifecycle.py::test_existing_folder_dialog_and_completed_open_are_localized[uk] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-tx87b0ig/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.15s setup    tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[0.0]
+0.09s setup    tests/ui/test_library_lifecycle.py::test_archive_refusal_preserves_dirty_note_and_live_scope
+0.08s setup    tests/ui/test_library_lifecycle.py::test_create_archive_restore_reopen_preserves_original_source_and_saved_note[en]
+0.07s setup    tests/ui/test_library_lifecycle.py::test_existing_folder_dialog_and_completed_open_are_localized[uk]
+0.07s call     tests/ui/test_library_lifecycle.py::test_create_archive_restore_reopen_preserves_original_source_and_saved_note[en]
+============================== 53 passed in 3.80s ==============================
+PASS: tests/ui/test_library_lifecycle.py: junit_passed=53, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.12
+RUN: required suite: tests/ui/test_res13_desktop_status_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 23 items
+
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[en-ocr_language_models-busy] PASSED [  4%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[en-build_advanced_query-busy] PASSED [  8%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[en-build_advanced_query-empty] PASSED [ 13%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[en-_open_data_root-busy] PASSED [ 17%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[en-unarchive_library-empty] PASSED [ 21%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[en-import_books-cancel] PASSED [ 26%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[en-resume_import-empty] PASSED [ 30%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[en-review_pending_import-empty] PASSED [ 34%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[en-review_pending_import-no-page] PASSED [ 39%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[en-edit_tags-saved] PASSED [ 43%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[en-on_close-busy] PASSED [ 47%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[uk-ocr_language_models-busy] PASSED [ 52%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[uk-build_advanced_query-busy] PASSED [ 56%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[uk-build_advanced_query-empty] PASSED [ 60%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[uk-_open_data_root-busy] PASSED [ 65%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[uk-unarchive_library-empty] PASSED [ 69%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[uk-import_books-cancel] PASSED [ 73%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[uk-resume_import-empty] PASSED [ 78%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[uk-review_pending_import-empty] PASSED [ 82%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[uk-review_pending_import-no-page] PASSED [ 86%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[uk-edit_tags-saved] PASSED [ 91%]
+tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[uk-on_close-busy] PASSED [ 95%]
+tests/ui/test_res13_desktop_status_locale.py::test_missing_locale_defaults_to_english PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-3_d4bbyk/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.03s setup    tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[en-import_books-cancel]
+0.03s setup    tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[en-review_pending_import-empty]
+0.03s setup    tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[uk-build_advanced_query-empty]
+0.02s setup    tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[en-ocr_language_models-busy]
+0.02s setup    tests/ui/test_res13_desktop_status_locale.py::test_dispatch_reports_localized_fixed_message[en-edit_tags-saved]
+============================== 23 passed in 0.58s ==============================
+PASS: tests/ui/test_res13_desktop_status_locale.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.85
+RUN: required suite: tests/reader/test_topic_tree.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/reader/test_topic_tree.py::TopicTreeTests::test_archive_hides_subtree_without_deleting PASSED [  9%]
+tests/reader/test_topic_tree.py::TopicTreeTests::test_cycles_and_reparent PASSED [ 18%]
+tests/reader/test_topic_tree.py::TopicTreeTests::test_fk_and_read_uncommitted_guard PASSED [ 27%]
+tests/reader/test_topic_tree.py::TopicTreeTests::test_persistent_order_and_rename PASSED [ 36%]
+tests/reader/test_topic_tree.py::TopicTreeTests::test_reject_invalid_data_and_unknown_workspace PASSED [ 45%]
+tests/reader/test_topic_tree.py::TopicTreeTests::test_restore_keeps_descendants_own_archives_and_order PASSED [ 54%]
+tests/reader/test_topic_tree.py::TopicTreeTests::test_restore_preserves_same_id_in_other_workspace_and_rolls_back PASSED [ 63%]
+tests/reader/test_topic_tree.py::TopicTreeTests::test_restore_rejects_hidden_parent_stale_selection_and_foreign_id PASSED [ 72%]
+tests/reader/test_topic_tree.py::TopicTreeTests::test_rollback_and_no_implicit_commit PASSED [ 81%]
+tests/reader/test_topic_tree.py::TopicTreeTests::test_sql_metacharacters_are_data PASSED [ 90%]
+tests/reader/test_topic_tree.py::TopicTreeTests::test_workspace_same_id_and_cross_scope PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-uf16ks1x/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/reader/test_topic_tree.py::TopicTreeTests::test_cycles_and_reparent
+0.00s call     tests/reader/test_topic_tree.py::TopicTreeTests::test_archive_hides_subtree_without_deleting
+0.00s call     tests/reader/test_topic_tree.py::TopicTreeTests::test_restore_rejects_hidden_parent_stale_selection_and_foreign_id
+0.00s call     tests/reader/test_topic_tree.py::TopicTreeTests::test_restore_keeps_descendants_own_archives_and_order
+0.00s call     tests/reader/test_topic_tree.py::TopicTreeTests::test_persistent_order_and_rename
+============================== 11 passed in 0.08s ==============================
+PASS: tests/reader/test_topic_tree.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.37
+RUN: required suite: tests/ui/test_topic_restoration.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/ui/test_topic_restoration.py::test_restore_archived_section_selects_original_id_and_reports_in_language[en] PASSED [  7%]
+tests/ui/test_topic_restoration.py::test_restore_archived_section_selects_original_id_and_reports_in_language[uk] PASSED [ 15%]
+tests/ui/test_topic_restoration.py::test_restore_chooser_omits_children_of_archived_parent_until_parent_is_restored PASSED [ 23%]
+tests/ui/test_topic_restoration.py::test_same_named_archived_topics_are_chosen_by_id_not_name PASSED [ 30%]
+tests/ui/test_topic_restoration.py::test_restore_revalidates_chooser_context_before_mutation[parent_rename] PASSED [ 38%]
+tests/ui/test_topic_restoration.py::test_restore_revalidates_chooser_context_before_mutation[parent_archive] PASSED [ 46%]
+tests/ui/test_topic_restoration.py::test_restore_revalidates_chooser_context_before_mutation[topic_rename] PASSED [ 53%]
+tests/ui/test_topic_restoration.py::test_restore_revalidates_chooser_context_before_mutation[already_restored] PASSED [ 61%]
+tests/ui/test_topic_restoration.py::test_restore_revalidates_chooser_context_before_mutation[workspace] PASSED [ 69%]
+tests/ui/test_topic_restoration.py::test_restore_revalidates_chooser_context_before_mutation[owner_library] PASSED [ 76%]
+tests/ui/test_topic_restoration.py::test_restore_revalidates_chooser_context_before_mutation[owner_root] PASSED [ 84%]
+tests/ui/test_topic_restoration.py::test_restore_cancel_and_empty_list_do_not_change_database PASSED [ 92%]
+tests/ui/test_topic_restoration.py::test_archived_active_scope_explains_how_to_open_library_for_restore PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-4hovq49x/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s setup    tests/ui/test_topic_restoration.py::test_restore_archived_section_selects_original_id_and_reports_in_language[en]
+0.01s setup    tests/ui/test_topic_restoration.py::test_same_named_archived_topics_are_chosen_by_id_not_name
+0.01s setup    tests/ui/test_topic_restoration.py::test_restore_archived_section_selects_original_id_and_reports_in_language[uk]
+0.01s setup    tests/ui/test_topic_restoration.py::test_restore_revalidates_chooser_context_before_mutation[topic_rename]
+0.01s setup    tests/ui/test_topic_restoration.py::test_restore_revalidates_chooser_context_before_mutation[parent_archive]
+============================== 13 passed in 0.34s ==============================
+PASS: tests/ui/test_topic_restoration.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.59
+RUN: required suite: tests/ui/test_topic_reordering.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 35 items
+
+tests/ui/test_topic_reordering.py::test_root_reordering_handles_tied_sparse_positions_and_persists PASSED [  2%]
+tests/ui/test_topic_reordering.py::test_nested_reordering_preserves_parent_descendants_archives_and_other_workspace PASSED [  5%]
+tests/ui/test_topic_reordering.py::test_first_last_and_only_sibling_are_noops_with_selection_and_focus[root-a-move_up-first] PASSED [  8%]
+tests/ui/test_topic_reordering.py::test_first_last_and_only_sibling_are_noops_with_selection_and_focus[root-c-move_down-last] PASSED [ 11%]
+tests/ui/test_topic_reordering.py::test_first_last_and_only_sibling_are_noops_with_selection_and_focus[grandchild-move_up-first] PASSED [ 14%]
+tests/ui/test_topic_reordering.py::test_first_last_and_only_sibling_are_noops_with_selection_and_focus[grandchild-move_down-last] PASSED [ 17%]
+tests/ui/test_topic_reordering.py::test_stale_or_archived_topic_cannot_be_reordered[renamed] PASSED [ 20%]
+tests/ui/test_topic_reordering.py::test_stale_or_archived_topic_cannot_be_reordered[archived] PASSED [ 22%]
+tests/ui/test_topic_reordering.py::test_stale_or_archived_topic_cannot_be_reordered[parent_archived] PASSED [ 25%]
+tests/ui/test_topic_reordering.py::test_workspace_authorization_is_rechecked_before_reordering[other_workspace] PASSED [ 28%]
+tests/ui/test_topic_reordering.py::test_workspace_authorization_is_rechecked_before_reordering[archived_workspace] PASSED [ 31%]
+tests/ui/test_topic_reordering.py::test_partial_reorder_failure_rolls_back_the_existing_transaction PASSED [ 34%]
+tests/ui/test_topic_reordering.py::test_no_selected_topic_does_not_write PASSED [ 37%]
+tests/ui/test_topic_reordering.py::test_locale_switch_preserves_authorized_tree_selection_and_user_names PASSED [ 40%]
+tests/ui/test_topic_reordering.py::test_locale_switch_preserves_unrelated_status_and_empty_tree PASSED [ 42%]
+tests/ui/test_topic_reordering.py::test_localized_reorder_status[move_up-root-a-\u0426\u044f \u0442\u0435\u043c\u0430 \u0432\u0436\u0435 \u043f\u0435\u0440\u0448\u0430 \u0443 \u0441\u0432\u043e\u0454\u043c\u0443 \u0440\u043e\u0437\u0434\u0456\u043b\u0456.] PASSED [ 45%]
+tests/ui/test_topic_reordering.py::test_localized_reorder_status[move_down-root-c-\u0426\u044f \u0442\u0435\u043c\u0430 \u0432\u0436\u0435 \u043e\u0441\u0442\u0430\u043d\u043d\u044f \u0443 \u0441\u0432\u043e\u0454\u043c\u0443 \u0440\u043e\u0437\u0434\u0456\u043b\u0456.] PASSED [ 48%]
+tests/ui/test_topic_reordering.py::test_localized_reorder_status[move_up-root-b-\u0422\u0435\u043c\u0443 \u043f\u0435\u0440\u0435\u043c\u0456\u0449\u0435\u043d\u043e \u0432\u0433\u043e\u0440\u0443.] PASSED [ 51%]
+tests/ui/test_topic_reordering.py::test_localized_reorder_status[move_down-root-b-\u0422\u0435\u043c\u0443 \u043f\u0435\u0440\u0435\u043c\u0456\u0449\u0435\u043d\u043e \u0432\u043d\u0438\u0437.] PASSED [ 54%]
+tests/ui/test_topic_reordering.py::test_archive_confirmation_localized_with_safe_default[en-False] PASSED [ 57%]
+tests/ui/test_topic_reordering.py::test_archive_confirmation_localized_with_safe_default[uk-False] PASSED [ 60%]
+tests/ui/test_topic_reordering.py::test_archive_confirmation_localized_with_safe_default[uk-True] PASSED [ 62%]
+tests/ui/test_topic_reordering.py::test_archive_selection_change_is_rejected_after_modal PASSED [ 65%]
+tests/ui/test_topic_reordering.py::test_topic_status_tab_only_bridges_the_intended_edge[refresh-9-0-True-status] PASSED [ 68%]
+tests/ui/test_topic_reordering.py::test_topic_status_tab_only_bridges_the_intended_edge[status-9-4-True-refresh] PASSED [ 71%]
+tests/ui/test_topic_reordering.py::test_topic_status_tab_only_bridges_the_intended_edge[status-9-0-True-None] PASSED [ 74%]
+tests/ui/test_topic_reordering.py::test_topic_status_tab_only_bridges_the_intended_edge[refresh-9-4-True-None] PASSED [ 77%]
+tests/ui/test_topic_reordering.py::test_topic_status_tab_only_bridges_the_intended_edge[refresh-9-2-True-None] PASSED [ 80%]
+tests/ui/test_topic_reordering.py::test_topic_status_tab_only_bridges_the_intended_edge[status-9-6-True-None] PASSED [ 82%]
+tests/ui/test_topic_reordering.py::test_topic_status_tab_only_bridges_the_intended_edge[refresh-32-0-True-None] PASSED [ 85%]
+tests/ui/test_topic_reordering.py::test_topic_status_tab_only_bridges_the_intended_edge[other-9-0-True-None] PASSED [ 88%]
+tests/ui/test_topic_reordering.py::test_topic_status_tab_only_bridges_the_intended_edge[refresh-9-0-False-None] PASSED [ 91%]
+tests/ui/test_topic_reordering.py::test_topic_status_tab_only_bridges_the_intended_edge[status-9-4-False-None] PASSED [ 94%]
+tests/ui/test_topic_reordering.py::test_archive_rejects_same_id_changed_during_confirmation[False] PASSED [ 97%]
+tests/ui/test_topic_reordering.py::test_archive_rejects_same_id_changed_during_confirmation[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-o5c8cfmz/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s setup    tests/ui/test_topic_reordering.py::test_archive_confirmation_localized_with_safe_default[uk-True]
+0.01s setup    tests/ui/test_topic_reordering.py::test_archive_confirmation_localized_with_safe_default[uk-False]
+0.01s setup    tests/ui/test_topic_reordering.py::test_archive_confirmation_localized_with_safe_default[en-False]
+0.01s setup    tests/ui/test_topic_reordering.py::test_stale_or_archived_topic_cannot_be_reordered[archived]
+0.01s setup    tests/ui/test_topic_reordering.py::test_topic_status_tab_only_bridges_the_intended_edge[refresh-32-0-True-None]
+============================== 35 passed in 0.48s ==============================
+PASS: tests/ui/test_topic_reordering.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.70
+RUN: required suite: tests/ui/probe_topic_panel.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/ui/probe_topic_panel.py::TopicPanelTest::test_archive PASSED       [ 14%]
+tests/ui/probe_topic_panel.py::TopicPanelTest::test_create_and_rename PASSED [ 28%]
+tests/ui/probe_topic_panel.py::TopicPanelTest::test_empty_name PASSED    [ 42%]
+tests/ui/probe_topic_panel.py::TopicPanelTest::test_move_and_cycle PASSED [ 57%]
+tests/ui/probe_topic_panel.py::TopicPanelTest::test_stale_selection PASSED [ 71%]
+tests/ui/probe_topic_panel.py::TopicPanelTest::test_uk_constructor_names_and_readable_status PASSED [ 85%]
+tests/ui/probe_topic_panel.py::TopicPanelTest::test_workspace_change PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ab54xr8q/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/ui/probe_topic_panel.py::TopicPanelTest::test_archive
+0.00s call     tests/ui/probe_topic_panel.py::TopicPanelTest::test_move_and_cycle
+0.00s call     tests/ui/probe_topic_panel.py::TopicPanelTest::test_create_and_rename
+0.00s call     tests/ui/probe_topic_panel.py::TopicPanelTest::test_empty_name
+0.00s call     tests/ui/probe_topic_panel.py::TopicPanelTest::test_uk_constructor_names_and_readable_status
+============================== 7 passed in 0.08s ===============================
+PASS: tests/ui/probe_topic_panel.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30
+RUN: required suite: tests/e2e/test_notebook_research_workflow.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 104 items
+
+tests/ui/test_desktop_handlers.py::test_combined_menus_keep_import_and_academic_actions_without_shortcut_collision PASSED [  0%]
+tests/ui/test_desktop_handlers.py::test_repeated_enter_does_not_clear_an_active_search PASSED [  1%]
+tests/ui/test_desktop_handlers.py::test_actual_menu_installers_compose_before_keyboard_inventory PASSED [  2%]
+tests/ui/test_desktop_handlers.py::test_async_result_cannot_repopulate_changed_scope PASSED [  3%]
+tests/ui/test_desktop_handlers.py::test_refresh_collections_clears_revoked_results_and_keeps_explicit_scope PASSED [  4%]
+tests/ui/test_desktop_handlers.py::test_job_disables_mutable_controls_and_restores_them_on_completion PASSED [  5%]
+tests/ui/test_desktop_handlers.py::test_failed_submit_does_not_leave_application_disabled PASSED [  6%]
+tests/ui/test_desktop_handlers.py::test_running_job_vetoes_normal_close PASSED [  7%]
+tests/ui/test_desktop_handlers.py::test_forced_close_blocks_late_ui_callbacks[False] PASSED [  8%]
+tests/ui/test_desktop_handlers.py::test_forced_close_blocks_late_ui_callbacks[True] PASSED [  9%]
+tests/ui/test_desktop_handlers.py::test_saved_query_results_use_human_readable_source_and_notes PASSED [ 10%]
+tests/ui/test_desktop_handlers.py::test_pdf_review_delegates_to_the_source_review_controller PASSED [ 11%]
+tests/ui/test_desktop_handlers.py::test_unverified_preview_keeps_the_bound_topic_authorization PASSED [ 12%]
+tests/ui/test_desktop_handlers.py::test_save_quotation_keeps_the_bound_topic_authorization PASSED [ 13%]
+tests/ui/test_desktop_handlers.py::test_save_quotation_distinguishes_same_name_topics_without_retargeting[False] PASSED [ 14%]
+tests/ui/test_desktop_handlers.py::test_save_quotation_distinguishes_same_name_topics_without_retargeting[True] PASSED [ 15%]
+tests/ui/test_desktop_handlers.py::test_save_quotation_cancel_does_not_save_or_start_job PASSED [ 16%]
+tests/ui/test_desktop_handlers.py::test_save_quotation_rejects_missing_or_invalid_topic_choice[-1] PASSED [ 17%]
+tests/ui/test_desktop_handlers.py::test_save_quotation_rejects_missing_or_invalid_topic_choice[2] PASSED [ 18%]
+tests/ui/test_desktop_handlers.py::test_verified_context_loads_in_job_before_opening_page_dialog PASSED [ 19%]
+tests/ui/test_desktop_handlers.py::test_late_verified_copy_cannot_write_clipboard_after_selection_changes[scope] PASSED [ 20%]
+tests/ui/test_desktop_handlers.py::test_late_verified_copy_cannot_write_clipboard_after_selection_changes[selection] PASSED [ 21%]
+tests/ui/test_desktop_handlers.py::test_late_verified_copy_cannot_write_clipboard_after_selection_changes[epoch] PASSED [ 22%]
+tests/ui/test_desktop_handlers.py::test_copy_clipboard_work_happens_only_in_ui_completion PASSED [ 23%]
+tests/ui/test_desktop_handlers.py::test_cancelled_copy_does_not_publish_verified_text PASSED [ 24%]
+tests/ui/test_desktop_handlers.py::test_copy_cancelled_after_verification_keeps_clipboard_unchanged PASSED [ 25%]
+tests/ui/test_desktop_handlers.py::test_scanned_pdf_import_reuses_canonical_recognition_config[installed-eng] PASSED [ 25%]
+tests/ui/test_desktop_handlers.py::test_scanned_pdf_import_reuses_canonical_recognition_config[installed-ukr] PASSED [ 26%]
+tests/ui/test_desktop_handlers.py::test_scanned_pdf_import_reuses_canonical_recognition_config[fast-eng+script/Latin] PASSED [ 27%]
+tests/ui/test_desktop_handlers.py::test_scanned_pdf_import_reuses_canonical_recognition_config[best-ukr+slk] PASSED [ 28%]
+tests/ui/test_desktop_handlers.py::test_cancelled_recognition_choice_imports_nothing PASSED [ 29%]
+tests/ui/test_desktop_handlers.py::test_text_and_docx_import_reuse_helper_config_without_language_dialog PASSED [ 30%]
+tests/ui/test_desktop_handlers.py::test_recognition_configuration_error_prevents_import_and_is_readable PASSED [ 31%]
+tests/ui/test_desktop_handlers.py::test_pending_import_review_requires_explicit_approval_of_displayed_page[False-Person] PASSED [ 32%]
+tests/ui/test_desktop_handlers.py::test_pending_import_review_requires_explicit_approval_of_displayed_page[True-None] PASSED [ 33%]
+tests/ui/test_desktop_handlers.py::test_pending_import_review_requires_explicit_approval_of_displayed_page[True-Person] PASSED [ 34%]
+tests/ui/test_desktop_handlers.py::test_changed_pending_page_cannot_resume_after_failed_review PASSED [ 35%]
+tests/ui/test_desktop_handlers.py::test_no_pending_review_starts_no_approval PASSED [ 36%]
+tests/ui/test_desktop_handlers.py::test_failed_open_retains_current_library_and_draft PASSED [ 37%]
+tests/ui/test_desktop_handlers.py::test_folder_switch_remembers_only_valid_opened_library PASSED [ 38%]
+tests/ui/test_desktop_handlers.py::test_bound_services_recheck_topic_in_the_source_transaction PASSED [ 39%]
+tests/ui/test_desktop_handlers.py::test_import_uses_the_chosen_recognition_configuration PASSED [ 40%]
+tests/ui/test_desktop_handlers.py::test_cancelled_canonical_config_starts_no_import PASSED [ 41%]
+tests/ui/test_desktop_handlers.py::test_save_duplicate_topic_labels_route_by_original_id PASSED [ 42%]
+tests/ui/test_desktop_handlers.py::test_save_topic_dialog_cancel_or_invalid_selection_never_saves[0-0] PASSED [ 43%]
+tests/ui/test_desktop_handlers.py::test_save_topic_dialog_cancel_or_invalid_selection_never_saves[1--1] PASSED [ 44%]
+tests/ui/test_desktop_handlers.py::test_save_topic_dialog_cancel_or_invalid_selection_never_saves[1-2] PASSED [ 45%]
+tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[0-names0] PASSED [ 46%]
+tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[0-names1] PASSED [ 47%]
+tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[0-names2] PASSED [ 48%]
+tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[1-names0] PASSED [ 49%]
+tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[1-names1] PASSED [ 50%]
+tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[1-names2] PASSED [ 50%]
+tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names0] PASSED [ 51%]
+tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names1] PASSED [ 52%]
+tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names2] PASSED [ 53%]
+tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names3] PASSED [ 54%]
+tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names4] PASSED [ 55%]
+tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names5] PASSED [ 56%]
+tests/ui/test_desktop_handlers.py::test_main_close_waits_for_save_all_and_only_retries_after_durable_success PASSED [ 57%]
+tests/ui/test_desktop_handlers.py::test_failed_save_all_cancels_main_close_without_shutting_down_workers PASSED [ 58%]
+tests/ui/test_desktop_handlers.py::test_frame_progress_retains_durable_success_after_late_cancel PASSED [ 59%]
+tests/ui/test_desktop_handlers.py::test_frame_progress_keeps_real_failure_after_cancel_request PASSED [ 60%]
+tests/ui/test_desktop_handlers.py::test_old_library_job_callback_cannot_touch_new_window_state PASSED [ 61%]
+tests/ui/test_desktop_handlers.py::test_progress_start_failure_does_not_cancel_actual_publication PASSED [ 62%]
+tests/ui/test_desktop_handlers.py::test_progress_completion_observer_failure_preserves_actual_publication[finish_result] PASSED [ 63%]
+tests/ui/test_desktop_handlers.py::test_progress_completion_observer_failure_preserves_actual_publication[tick] PASSED [ 64%]
+tests/ui/test_desktop_handlers.py::test_progress_failure_observer_cannot_hide_actual_service_error[service-error] PASSED [ 65%]
+tests/ui/test_desktop_handlers.py::test_progress_failure_observer_cannot_hide_actual_service_error[acknowledged-cancellation] PASSED [ 66%]
+tests/ui/test_desktop_handlers.py::test_progress_binding_failure_runs_operation_once_without_masking_result[success-enter] PASSED [ 67%]
+tests/ui/test_desktop_handlers.py::test_progress_binding_failure_runs_operation_once_without_masking_result[success-exit] PASSED [ 68%]
+tests/ui/test_desktop_handlers.py::test_progress_binding_failure_runs_operation_once_without_masking_result[failure-enter] PASSED [ 69%]
+tests/ui/test_desktop_handlers.py::test_progress_binding_failure_runs_operation_once_without_masking_result[failure-exit] PASSED [ 70%]
+tests/ui/test_desktop_handlers.py::test_terminal_presentation_cannot_hide_a_returned_result[status] PASSED [ 71%]
+tests/ui/test_desktop_handlers.py::test_terminal_presentation_cannot_hide_a_returned_result[report] PASSED [ 72%]
+tests/ui/test_desktop_handlers.py::test_terminal_presentation_cannot_hide_a_returned_result[report-without-callback] PASSED [ 73%]
+tests/ui/test_desktop_handlers.py::test_terminal_reporting_cannot_mask_the_original_worker_failure[error0] PASSED [ 74%]
+tests/ui/test_desktop_handlers.py::test_terminal_reporting_cannot_mask_the_original_worker_failure[error1] PASSED [ 75%]
+tests/ui/test_desktop_handlers.py::test_terminal_reporting_cannot_mask_original_submission_failure PASSED [ 75%]
+tests/ui/test_desktop_handlers.py::test_semantic_completion_error_still_reaches_failure_handler[False] PASSED [ 76%]
+tests/ui/test_desktop_handlers.py::test_semantic_completion_error_still_reaches_failure_handler[True] PASSED [ 77%]
+tests/ui/test_desktop_handlers.py::test_retained_import_refuses_invalid_explicit_selection[-1-resume_import-en] PASSED [ 78%]
+tests/ui/test_desktop_handlers.py::test_retained_import_refuses_invalid_explicit_selection[-1-resume_import-uk] PASSED [ 79%]
+tests/ui/test_desktop_handlers.py::test_retained_import_refuses_invalid_explicit_selection[-1-review_pending_import-en] PASSED [ 80%]
+tests/ui/test_desktop_handlers.py::test_retained_import_refuses_invalid_explicit_selection[-1-review_pending_import-uk] PASSED [ 81%]
+tests/ui/test_desktop_handlers.py::test_retained_import_refuses_invalid_explicit_selection[1-resume_import-en] PASSED [ 82%]
+tests/ui/test_desktop_handlers.py::test_retained_import_refuses_invalid_explicit_selection[1-resume_import-uk] PASSED [ 83%]
+tests/ui/test_desktop_handlers.py::test_retained_import_refuses_invalid_explicit_selection[1-review_pending_import-en] PASSED [ 84%]
+tests/ui/test_desktop_handlers.py::test_retained_import_refuses_invalid_explicit_selection[1-review_pending_import-uk] PASSED [ 85%]
+tests/ui/test_desktop_handlers.py::test_retained_import_refuses_invalid_explicit_selection[None-resume_import-en] PASSED [ 86%]
+tests/ui/test_desktop_handlers.py::test_retained_import_refuses_invalid_explicit_selection[None-resume_import-uk] PASSED [ 87%]
+tests/ui/test_desktop_handlers.py::test_retained_import_refuses_invalid_explicit_selection[None-review_pending_import-en] PASSED [ 88%]
+tests/ui/test_desktop_handlers.py::test_retained_import_refuses_invalid_explicit_selection[None-review_pending_import-uk] PASSED [ 89%]
+tests/ui/test_desktop_handlers.py::test_retained_import_refuses_invalid_explicit_selection[True-resume_import-en] PASSED [ 90%]
+tests/ui/test_desktop_handlers.py::test_retained_import_refuses_invalid_explicit_selection[True-resume_import-uk] PASSED [ 91%]
+tests/ui/test_desktop_handlers.py::test_retained_import_refuses_invalid_explicit_selection[True-review_pending_import-en] PASSED [ 92%]
+tests/ui/test_desktop_handlers.py::test_retained_import_refuses_invalid_explicit_selection[True-review_pending_import-uk] PASSED [ 93%]
+tests/ui/test_desktop_handlers.py::test_retained_import_localized_chooser_preserves_literal_source_and_cancellation[resume_import-en] PASSED [ 94%]
+tests/ui/test_desktop_handlers.py::test_retained_import_localized_chooser_preserves_literal_source_and_cancellation[resume_import-uk] PASSED [ 95%]
+tests/ui/test_desktop_handlers.py::test_retained_import_localized_chooser_preserves_literal_source_and_cancellation[review_pending_import-en] PASSED [ 96%]
+tests/ui/test_desktop_handlers.py::test_retained_import_localized_chooser_preserves_literal_source_and_cancellation[review_pending_import-uk] PASSED [ 97%]
+tests/ui/test_desktop_handlers.py::test_retained_import_resume_preserves_exact_request_and_literal_diagnostic[en] PASSED [ 98%]
+tests/ui/test_desktop_handlers.py::test_retained_import_resume_preserves_exact_request_and_literal_diagnostic[uk] PASSED [ 99%]
+tests/ui/test_desktop_handlers.py::test_pending_import_uk_review_preserves_source_and_explicit_checksum_authority PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-wonn3687/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.79s call     tests/ui/test_desktop_handlers.py::test_actual_menu_installers_compose_before_keyboard_inventory
+0.30s call     tests/ui/test_desktop_handlers.py::test_combined_menus_keep_import_and_academic_actions_without_shortcut_collision
+0.11s setup    tests/ui/test_desktop_handlers.py::test_cancelled_copy_does_not_publish_verified_text
+0.07s setup    tests/ui/test_desktop_handlers.py::test_terminal_reporting_cannot_mask_the_original_worker_failure[error1]
+0.06s setup    tests/ui/test_desktop_handlers.py::test_frame_progress_retains_durable_success_after_late_cancel
+============================= 104 passed in 6.32s ==============================
+PASS: tests/ui/test_desktop_handlers.py: junit_passed=104, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.71
+RUN: required suite: tests/e2e/test_academic_workflow.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/e2e/test_academic_workflow.py::test_academic_reference_roundtrip_preserves_source_evidence PASSED [ 16%]
+tests/e2e/test_academic_workflow.py::test_academic_import_is_atomic_and_exports_preserve_metadata PASSED [ 33%]
+tests/e2e/test_academic_workflow.py::test_reading_views_paginate_without_losing_exported_records PASSED [ 50%]
+tests/e2e/test_academic_workflow.py::test_duplicate_review_and_stale_edit_never_erase_research PASSED [ 66%]
+tests/e2e/test_academic_workflow.py::test_linked_document_opens_without_search_or_quotation_authority PASSED [ 83%]
+tests/e2e/test_academic_workflow.py::test_linked_document_checks_library_and_retained_bytes_again PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-647df1sw/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.16s call     tests/e2e/test_academic_workflow.py::test_academic_reference_roundtrip_preserves_source_evidence
+0.05s call     tests/e2e/test_academic_workflow.py::test_reading_views_paginate_without_losing_exported_records
+0.04s call     tests/e2e/test_academic_workflow.py::test_linked_document_opens_without_search_or_quotation_authority
+0.02s call     tests/e2e/test_academic_workflow.py::test_academic_import_is_atomic_and_exports_preserve_metadata
+0.02s call     tests/e2e/test_academic_workflow.py::test_linked_document_checks_library_and_retained_bytes_again
+============================== 6 passed in 0.92s ===============================
+PASS: tests/e2e/test_academic_workflow.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.36
+RUN: required suite: tests/e2e/test_epub_reading_desk.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/e2e/test_epub_reading_desk.py::test_epub_desk_bookmark_resume_round_trip_keeps_logical_source_unverified PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-u14lf1ec/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.60s call     tests/e2e/test_epub_reading_desk.py::test_epub_desk_bookmark_resume_round_trip_keeps_logical_source_unverified
+0.00s setup    tests/e2e/test_epub_reading_desk.py::test_epub_desk_bookmark_resume_round_trip_keeps_logical_source_unverified
+0.00s teardown tests/e2e/test_epub_reading_desk.py::test_epub_desk_bookmark_resume_round_trip_keeps_logical_source_unverified
+============================== 1 passed in 1.15s ===============================
+PASS: tests/e2e/test_epub_reading_desk.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.42
+RUN: required suite: tests/e2e/test_research_workflow_roundtrip.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/e2e/test_research_workflow_roundtrip.py::test_result_modes_metadata_tags_and_backup_keep_the_same_historical_quote PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-hg42cbwv/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.28s call     tests/e2e/test_research_workflow_roundtrip.py::test_result_modes_metadata_tags_and_backup_keep_the_same_historical_quote
+0.00s setup    tests/e2e/test_research_workflow_roundtrip.py::test_result_modes_metadata_tags_and_backup_keep_the_same_historical_quote
+0.00s teardown tests/e2e/test_research_workflow_roundtrip.py::test_result_modes_metadata_tags_and_backup_keep_the_same_historical_quote
+============================== 1 passed in 0.95s ===============================
+PASS: tests/e2e/test_research_workflow_roundtrip.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.31
+RUN: required suite: tests/e2e/test_extended_document_workflows.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/e2e/test_notebook_research_workflow.py::test_notebook_search_fresh_navigation_and_backup_restore PASSED [  8%]
+tests/e2e/test_notebook_research_workflow.py::test_archived_topic_restore_reopens_original_quotes_notes_tags_and_searches PASSED [ 16%]
+tests/e2e/test_notebook_research_workflow.py::test_phrase_fields_and_exact_tag_only_search_stay_in_one_library PASSED [ 25%]
+tests/e2e/test_notebook_research_workflow.py::test_equal_evidence_ids_in_different_topics_remain_distinct PASSED [ 33%]
+tests/e2e/test_notebook_research_workflow.py::test_archived_parent_hides_descendants_until_explicitly_included PASSED [ 41%]
+tests/e2e/test_notebook_research_workflow.py::test_fresh_navigation_reloads_note_tags_path_and_archive_authorization PASSED [ 50%]
+tests/e2e/test_notebook_research_workflow.py::test_current_metadata_edits_preserve_historical_notebook_citations PASSED [ 58%]
+tests/e2e/test_notebook_research_workflow.py::test_cancellation_and_finite_deadlines_apply_to_search_and_fresh_navigation PASSED [ 66%]
+tests/e2e/test_notebook_research_workflow.py::test_source_corruption_fails_instead_of_returning_a_partial_notebook PASSED [ 75%]
+tests/e2e/test_notebook_research_workflow.py::test_revoked_pdf_review_blocks_full_and_fresh_notebook_results PASSED [ 83%]
+tests/e2e/test_notebook_research_workflow.py::test_saved_span_never_creates_a_phrase_across_source_pages PASSED [ 91%]
+tests/e2e/test_notebook_research_workflow.py::test_archived_library_is_not_enabled_by_the_archived_topic_option PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-80svm0ik/junit.xml --------------
+============================= slowest 5 durations ==============================
+4.96s call     tests/e2e/test_notebook_research_workflow.py::test_saved_span_never_creates_a_phrase_across_source_pages
+1.97s call     tests/e2e/test_notebook_research_workflow.py::test_revoked_pdf_review_blocks_full_and_fresh_notebook_results
+0.17s setup    tests/e2e/test_notebook_research_workflow.py::test_archived_library_is_not_enabled_by_the_archived_topic_option
+0.15s call     tests/e2e/test_notebook_research_workflow.py::test_notebook_search_fresh_navigation_and_backup_restore
+0.10s setup    tests/e2e/test_notebook_research_workflow.py::test_notebook_search_fresh_navigation_and_backup_restore
+============================== 12 passed in 9.00s ==============================
+PASS: tests/e2e/test_notebook_research_workflow.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.32
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 36 items
+
+tests/e2e/test_extended_document_workflows.py::test_format_listing_rejects_another_operation_before_opening_any_runtime[arguments0] PASSED [  2%]
+tests/e2e/test_extended_document_workflows.py::test_format_listing_rejects_another_operation_before_opening_any_runtime[arguments1] PASSED [  5%]
+tests/e2e/test_extended_document_workflows.py::test_format_listing_rejects_another_operation_before_opening_any_runtime[arguments2] PASSED [  8%]
+tests/e2e/test_extended_document_workflows.py::test_format_listing_rejects_another_operation_before_opening_any_runtime[arguments3] PASSED [ 11%]
+tests/e2e/test_extended_document_workflows.py::test_format_listing_does_not_open_a_library_or_native_runtime PASSED [ 13%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.html] PASSED [ 16%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.md] PASSED [ 19%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.eml] PASSED [ 22%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.fb2] PASSED [ 25%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.fb3] PASSED [ 27%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.odt] PASSED [ 30%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.ods] PASSED [ 33%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.odp] PASSED [ 36%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.pptx] PASSED [ 38%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.xlsx] PASSED [ 41%]
+tests/e2e/test_extended_document_workflows.py::test_html_declared_encoding_is_preserved_through_intake_and_worker[utf-16] PASSED [ 44%]
+tests/e2e/test_extended_document_workflows.py::test_html_declared_encoding_is_preserved_through_intake_and_worker[utf-32] PASSED [ 47%]
+tests/e2e/test_extended_document_workflows.py::test_html_declared_encoding_is_preserved_through_intake_and_worker[cp1251] PASSED [ 50%]
+tests/e2e/test_extended_document_workflows.py::test_long_xml_paragraph_import_is_readable_without_character_loss PASSED [ 52%]
+tests/e2e/test_extended_document_workflows.py::test_source_extension_alias_retains_canonical_format_after_original_is_removed[.htm] PASSED [ 55%]
+tests/e2e/test_extended_document_workflows.py::test_source_extension_alias_retains_canonical_format_after_original_is_removed[.xhtml] PASSED [ 58%]
+tests/e2e/test_extended_document_workflows.py::test_source_extension_alias_retains_canonical_format_after_original_is_removed[.markdown] PASSED [ 61%]
+tests/e2e/test_extended_document_workflows.py::test_mixed_document_batch_pause_reopen_and_backup_preserve_exact_sources PASSED [ 63%]
+tests/e2e/test_extended_document_workflows.py::test_exact_reimport_adds_membership_and_conflicting_metadata_does_not_publish PASSED [ 66%]
+tests/e2e/test_extended_document_workflows.py::test_changed_planned_document_is_rejected_before_retention PASSED [ 69%]
+tests/e2e/test_extended_document_workflows.py::test_damaged_retained_original_invalidates_existing_preview_and_reader PASSED [ 72%]
+tests/e2e/test_extended_document_workflows.py::test_unsafe_archive_does_not_publish_searchable_text PASSED [ 75%]
+tests/e2e/test_extended_document_workflows.py::test_cancelled_extended_import_can_resume_same_identity PASSED [ 77%]
+tests/e2e/test_extended_document_workflows.py::test_untrusted_active_source_formats_never_launch_default_viewer[.html] PASSED [ 80%]
+tests/e2e/test_extended_document_workflows.py::test_untrusted_active_source_formats_never_launch_default_viewer[.eml] PASSED [ 83%]
+tests/e2e/test_extended_document_workflows.py::test_untrusted_active_source_formats_never_launch_default_viewer[.pptx] PASSED [ 86%]
+tests/e2e/test_extended_document_workflows.py::test_untrusted_active_source_formats_never_launch_default_viewer[.xlsx] PASSED [ 88%]
+tests/e2e/test_extended_document_workflows.py::test_untrusted_active_source_formats_never_launch_default_viewer[.odt] PASSED [ 91%]
+tests/e2e/test_extended_document_workflows.py::test_malformed_primary_relationship_or_text_leaf_does_not_publish[.fb3] PASSED [ 94%]
+tests/e2e/test_extended_document_workflows.py::test_malformed_primary_relationship_or_text_leaf_does_not_publish[.pptx] PASSED [ 97%]
+tests/e2e/test_extended_document_workflows.py::test_malformed_primary_relationship_or_text_leaf_does_not_publish[.xlsx] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-km978_xz/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.86s call     tests/e2e/test_extended_document_workflows.py::test_mixed_document_batch_pause_reopen_and_backup_preserve_exact_sources
+1.04s call     tests/e2e/test_extended_document_workflows.py::test_exact_reimport_adds_membership_and_conflicting_metadata_does_not_publish
+0.61s call     tests/e2e/test_extended_document_workflows.py::test_changed_planned_document_is_rejected_before_retention
+0.57s call     tests/e2e/test_extended_document_workflows.py::test_untrusted_active_source_formats_never_launch_default_viewer[.odt]
+0.57s call     tests/e2e/test_extended_document_workflows.py::test_long_xml_paragraph_import_is_readable_without_character_loss
+============================= 36 passed in 15.59s ==============================
+PASS: tests/e2e/test_extended_document_workflows.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=15.97
+Required suites complete: 16; passed=16; failed=0
