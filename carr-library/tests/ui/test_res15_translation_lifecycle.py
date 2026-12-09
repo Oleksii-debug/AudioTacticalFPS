@@ -27,6 +27,7 @@ def handlers():
     assert all(len(v) == 1 for v in found.values())
     wrapper = ast.parse('''def factory():
     busy, alive = False, True
+    policy_admission_failed = False
     current_job, source_codes, target_codes, structured_source = 'old', [], [], None
     def state(**changes):
         nonlocal busy, alive
@@ -49,11 +50,12 @@ def ui(tmp_path):
     chooser = NS(ShowModal=Mock(return_value=1), GetSelection=Mock(return_value=0), Destroy=Mock())
     frame = NS(library=library, working=False, _closing=False, run_job=Mock())
     cancel = Event()
-    controller = NS(reviewed='old approval')
+    controller = NS(reviewed='old approval', task_policy=None)
     controls = {n: Mock() for n in ('source', 'target', 'provider', 'job_title', 'glossary', 'selected', 'result_view', 'budget', 'rate', 'background')}
     env = dict(frame=frame, scoped_library=library, service=service, cancel=cancel, controller=controller,
                dialog=object(), wx=NS(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser)),
                profiles=[NS(fingerprint='p')], controls=Mock(), report=Mock(),
+               preference_store=None, preference_project='library',
                t=lambda s, **kw: 'UK:' + s.format(**kw), Path=Path, Decimal=Decimal, json=json,
                rendered_translation=rendered_translation, **controls)
     exec(handlers(), env)
