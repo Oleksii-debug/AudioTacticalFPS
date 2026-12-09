@@ -232,16 +232,22 @@ def run(args):
 
 
 def run_cohorts(args):
-    """One regression and one untouched cohort; a failed case never triggers retry."""
+    """Retained regressions and one untouched cohort, with no case retries."""
     policy_raw = args.policy.read_bytes()
     _require(sha256(policy_raw).hexdigest() == args.policy_sha256, 'The frozen acceptance policy hash changed.')
     policy = json.loads(policy_raw)
-    definitions = [('REGRESSION', args.regression_fixture, args.regression_fixture_sha256),
-                   ('UNTOUCHED', args.fixture, args.fixture_sha256)]
-    _require(args.fixture_sha256 != args.regression_fixture_sha256,
-             'The untouched cohort must differ from the previously exposed regression cohort.')
-    # Validate both immutable inputs before either can start a model request.
-    for role, fixture, expected in definitions:
+    definitions = [('REGRESSION', 'regression', args.regression_fixture, args.regression_fixture_sha256)]
+    second = getattr(args, 'second_regression_fixture', None)
+    second_hash = getattr(args, 'second_regression_fixture_sha256', None)
+    _require(bool(second) == bool(second_hash), 'The second regression requires its exact frozen SHA256.')
+    if second is not None:
+        definitions[0] = ('REGRESSION', 'regression-v1', args.regression_fixture, args.regression_fixture_sha256)
+        definitions.append(('REGRESSION', 'regression-v2', second, second_hash))
+    definitions.append(('UNTOUCHED', 'untouched', args.fixture, args.fixture_sha256))
+    _require(len({row[3] for row in definitions}) == len(definitions),
+             'Every retained and untouched cohort must have a distinct frozen identity.')
+    # Validate every immutable input before any cohort can start a model request.
+    for role, output, fixture, expected in definitions:
         raw = fixture.read_bytes()
         _require(sha256(raw).hexdigest() == expected, 'The frozen ' + role + ' cohort hash changed.')
         cases = json.loads(raw)['cases']
@@ -254,17 +260,17 @@ def run_cohorts(args):
     report = dict(schema='carr-local-research-cohorts/1', status='RUNNING',
         source_commit=args.source_commit, module_sha256=args.service_sha256,
         policy_sha256=args.policy_sha256, automatic_retry=False, model_calls=0,
-        maximum_model_calls=2 * policy['required_case_count'], cohorts=[], errors=[],
+        maximum_model_calls=len(definitions) * policy['required_case_count'], cohorts=[], errors=[],
         independent_claim_review='PENDING', first_failed_attempt_replaced=False)
     try:
-        for role, fixture, expected in definitions:
+        for role, output, fixture, expected in definitions:
             _require(monotonic() < deadline, 'The shared cohort time budget expired.')
             selected = argparse.Namespace(**vars(args))
             selected.fixture, selected.fixture_sha256 = fixture, expected
-            selected.output = args.output / role.lower()
+            selected.output = args.output / output
             selected.timeout = deadline - monotonic()
             result = run(selected)
-            report['cohorts'].append(dict(role=role, output=role.lower(), result=result))
+            report['cohorts'].append(dict(role=role, output=output, result=result))
             report['model_calls'] += result['model_calls']
             _require(report['model_calls'] <= report['maximum_model_calls'], 'The fixed model-call budget was exceeded.')
             _json(args.output / 'result.json', report)
@@ -289,6 +295,8 @@ def main():
     parser.add_argument('--fixture-sha256', required=True)
     parser.add_argument('--regression-fixture', type=Path)
     parser.add_argument('--regression-fixture-sha256')
+    parser.add_argument('--second-regression-fixture', type=Path)
+    parser.add_argument('--second-regression-fixture-sha256')
     parser.add_argument('--policy', type=Path, required=True)
     parser.add_argument('--policy-sha256', required=True)
     parser.add_argument('--source-commit', required=True)
@@ -301,6 +309,9 @@ def main():
     args = parser.parse_args()
     if bool(args.regression_fixture) != bool(args.regression_fixture_sha256):
         parser.error('A regression fixture requires its exact frozen SHA256.')
+    if (bool(args.second_regression_fixture) != bool(args.second_regression_fixture_sha256)
+            or args.second_regression_fixture and not args.regression_fixture):
+        parser.error('The second regression requires its exact SHA256 and the first regression cohort.')
     report = run_cohorts(args) if args.regression_fixture else run(args)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return int(report['status'] == 'FAIL')

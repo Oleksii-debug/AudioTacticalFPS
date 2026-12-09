@@ -88,3 +88,34 @@ def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, 
     for role in ('regression', 'untouched'):
         assert json.loads((paired.output / role / 'result.json').read_text())['status'] == 'FAIL'
         assert (paired.output / role / 'case-02' / 'input.json').is_file()
+
+    # Once that second cohort has been exposed, it must stay a regression in
+    # a subsequent qualification. All three first outputs remain distinct.
+    third = tmp_path / 'third.json'
+    third.write_text(json.dumps(dict(corpus_id='THIRD_SYNTHETIC_PLUMBING_COHORT',
+        cases=[dict(case, id=case['id'] + '-third') for case in cases])), encoding='utf-8')
+    expanded = Namespace(**vars(paired))
+    expanded.second_regression_fixture = untouched
+    expanded.second_regression_fixture_sha256 = paired.fixture_sha256
+    expanded.fixture, expanded.fixture_sha256 = third, sha256(third.read_bytes()).hexdigest()
+    expanded.output = tmp_path / 'expanded'
+    three = qualification.run_cohorts(expanded)
+    assert three['status'] == 'FAIL' and three['model_calls'] == three['maximum_model_calls'] == 6
+    assert [row['role'] for row in three['cohorts']] == ['REGRESSION', 'REGRESSION', 'UNTOUCHED']
+    assert [row['output'] for row in three['cohorts']] == ['regression-v1', 'regression-v2', 'untouched']
+    assert all(row['result']['automatic_passes'] == 1 and row['result']['model_calls'] == 2
+               for row in three['cohorts'])
+    assert three['first_failed_attempt_replaced'] is False and len(calls) == 12
+    for folder in ('regression-v1', 'regression-v2', 'untouched'):
+        assert json.loads((expanded.output / folder / 'result.json').read_text())['status'] == 'FAIL'
+        assert (expanded.output / folder / 'case-02' / 'response.json').is_file()
+
+    # A duplicate frozen cohort is rejected before creating output or dispatch.
+    duplicate = Namespace(**vars(expanded))
+    duplicate.output = tmp_path / 'duplicate'
+    duplicate.second_regression_fixture = third
+    duplicate.second_regression_fixture_sha256 = expanded.fixture_sha256
+    import pytest
+    with pytest.raises(AssertionError, match='distinct frozen identity'):
+        qualification.run_cohorts(duplicate)
+    assert len(calls) == 12 and not duplicate.output.exists()

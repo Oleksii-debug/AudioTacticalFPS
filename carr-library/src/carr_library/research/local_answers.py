@@ -43,8 +43,16 @@ use the complete abstention object supplied below in the requested language.
 Do not invent a missing fact or
 infer an exact value from general discussion. If excerpts conflict, describe
 the conflict with both source IDs; never silently combine different editions.
-For mode summary, summarize only what the supplied excerpts actually state,
-with a source ID on every claim. At most eight short claims. Each evidence list
+For mode summary, cover the distinct source-supported facts relevant to the
+request. When summarizing a procedure, keep its concrete action and object
+together with any stated comparator, condition, interval or value. Preserve the source's technical
+verb when source and output languages match; otherwise translate its meaning
+faithfully. Do not reduce a procedure to a number or vague activity, replace it
+with a different action, or omit its defining object merely to make it short.
+Keep facts from different sources or editions separate. Before returning,
+check each summary claim against its source for the action, object, comparator,
+condition and quantity. Include only facts the excerpts actually state, with
+a source ID on every claim. At most eight short claims. Each evidence list
 must be nonempty and contain only supplied IDs. Do not include quotations,
 quotation marks, page numbers, footnotes, bibliographic citations or source IDs
 inside claim text; the application supplies authentic quotations and citations
