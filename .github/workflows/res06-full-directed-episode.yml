@@ -1,8 +1,16 @@
 name: RES-06 actual directed full authored episode
 on:
-  push:
-    branches: ['resonance/res06-full-directed-episode-*']
-    paths: ['carr-library/**', '.github/workflows/res06-full-directed-episode.yml']
+  pull_request:
+    branches: ['res14/receive-product-privacy-https-20261208']
+    paths:
+      - '.github/workflows/res06-full-directed-episode.yml'
+      - 'carr-library/src/carr_library/assistant/**'
+      - 'carr-library/src/carr_library/audio/production.py'
+      - 'carr-library/src/carr_library/native_file_metadata.py'
+      - 'carr-library/scripts/res06_directed_episode.py'
+      - 'carr-library/scripts/qualify_res03_full_episode.py'
+      - 'carr-library/scripts/prepare_piper_studio_runtime.py'
+      - 'carr-library/scripts/qualify_piper_studio.py'
   workflow_dispatch:
 
 permissions:
@@ -14,6 +22,7 @@ concurrency:
 
 jobs:
   full-directed-episode:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     defaults:
@@ -21,7 +30,7 @@ jobs:
         shell: bash
         working-directory: carr-library
     env:
-      EXPECTED_SOURCE: ${{ github.sha }}
+      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -40,7 +49,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
