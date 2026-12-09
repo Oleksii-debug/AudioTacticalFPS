@@ -1,0 +1,165 @@
+{
+  "schema": "resfinish-terminology-source-integration/1",
+  "observed_utc": "2026-12-09T22:43:50Z",
+  "decision": "DONE_SCOPED_SOURCE_SECTION",
+  "review": {
+    "pr": 3760,
+    "source": "c3dba5d0e7952159fdf8fe6e41fa57a889c09d58",
+    "verdict": "READY_FOR_SCOPED_SOURCE_INTEGRATION",
+    "scope": "Four-file terminology mnemonic correction and local operator documentation. No blocking source finding.",
+    "changed_source_blobs": {
+      "carr-library/src/carr_library/ui/translation_labels.py": "3de80ec88bb1cd67745f2b2cdf8e151a6b9ac13a",
+      "carr-library/src/carr_library/ui/translation_terminology.py": "15e49d65a8d82f51c947ce66551d42a31ef76109",
+      "carr-library/tests/ui/test_translation_advanced.py": "5ba23d7193e0538c1e1b767d806e004da549e905",
+      "carr-library/docs/STRUCTURED_TRANSLATION.md": "7f904725d9a6b374db7c75d51e7b614f01dea401"
+    },
+    "source_checks": {
+      "product_behavior_ast_unchanged_except_ampersands": true,
+      "control_captions": 11,
+      "mnemonic_controls": 8,
+      "unique_mnemonics": {
+        "en": [
+          "f",
+          "s",
+          "t",
+          "m",
+          "a",
+          "r",
+          "l",
+          "p"
+        ],
+        "uk": [
+          "ф",
+          "д",
+          "ц",
+          "т",
+          "о",
+          "в",
+          "и",
+          "п"
+        ]
+      },
+      "spoken_captions_unchanged": true,
+      "cli_flags_checked": [
+        "--selection",
+        "--terminology-file",
+        "--list-fragments",
+        "--approve-job-sha256"
+      ],
+      "provider_model_schema_network_policy_changed": false
+    },
+    "context_source_run": {
+      "run": 48418777001,
+      "source": "c3dba5d0e7952159fdf8fe6e41fa57a889c09d58",
+      "windows_job": 148714014577,
+      "linux_job": 148714015013,
+      "per_platform_modules": 9,
+      "per_platform_main_cases": 209,
+      "failures": 0,
+      "skipped": 0,
+      "notes": "Both primary logs include the new terminology mnemonic/name assertion. This source test inspects control definitions, not actual mnemonic key delivery.",
+      "additional_subtests_per_platform": 50
+    },
+    "selected_provider_run": {
+      "run": 48418777055,
+      "windows_job": 148714015385,
+      "linux_job": 148714015855,
+      "per_platform_modules": 24,
+      "per_platform_main_cases": 697,
+      "failed": 0,
+      "skipped": 0,
+      "notes": "Source/controlled-loopback cases overlap the context workflow; do not sum them as unique tests."
+    },
+    "windows_primary_artifact": {
+      "artifact": 16343485345,
+      "artifact_sha256": "b19ead9c14fda7fb4307001806fc16e6eada5b8152abaf42af9cdd7f7db90187",
+      "artifact_bytes": 36820,
+      "source_tree": "978150c59b52fa1b460bf19928e0dbf7a44ca61b",
+      "source_tree_scope": "carr-library/src",
+      "all_imported_file_hashes_match": 82,
+      "namespace_modules": 9,
+      "changed_ui_modules_imported": [
+        "carr_library.ui.translation_labels",
+        "carr_library.ui.translation_terminology"
+      ],
+      "native_handoff_cases": [
+        {
+          "language": "en",
+          "scenario": "unchanged",
+          "status": "PASS",
+          "background_jobs": 0
+        },
+        {
+          "language": "en",
+          "scenario": "changed",
+          "status": "PASS",
+          "background_jobs": 0
+        },
+        {
+          "language": "en",
+          "scenario": "removed",
+          "status": "PASS",
+          "background_jobs": 0
+        },
+        {
+          "language": "en",
+          "scenario": "library_changed",
+          "status": "PASS",
+          "background_jobs": 0
+        },
+        {
+          "language": "uk",
+          "scenario": "unchanged",
+          "status": "PASS",
+          "background_jobs": 0
+        },
+        {
+          "language": "uk",
+          "scenario": "changed",
+          "status": "PASS",
+          "background_jobs": 0
+        },
+        {
+          "language": "uk",
+          "scenario": "removed",
+          "status": "PASS",
+          "background_jobs": 0
+        },
+        {
+          "language": "uk",
+          "scenario": "library_changed",
+          "status": "PASS",
+          "background_jobs": 0
+        }
+      ],
+      "input_method": "programmatic native selection and button events",
+      "other_junit": {
+        "credentials.xml": {
+          "tests": 45,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "native-vault.xml": {
+          "tests": 29,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "actual_native_limit": "Eight EN/UK native selected-provider handoff cases passed via programmatic native selection/button events. They do not open and press the terminology mnemonic route. Physical keyboard, NVDA and real model inference are explicitly NOT_RUN.",
+    "integration_note": "Receive the four exact files with normal current-receiver conflict/expected-head checks. Preserve independent linguistic and physical review boundaries. These runs qualify c3dba5d0 source; they do not relabel later receiver/Qwen changes as newly tested."
+  },
+  "receiver_before_merge": "b6f1e38ba4230348d784867d112ebb730e77c780",
+  "merge": "235b228ae20c5bae0553f7e2d350a1e040db86c8",
+  "postmerge_blobs": {
+    "carr-library/docs/STRUCTURED_TRANSLATION.md": "7f904725d9a6b374db7c75d51e7b614f01dea401",
+    "carr-library/src/carr_library/ui/translation_labels.py": "3de80ec88bb1cd67745f2b2cdf8e151a6b9ac13a",
+    "carr-library/src/carr_library/ui/translation_terminology.py": "15e49d65a8d82f51c947ce66551d42a31ef76109",
+    "carr-library/tests/ui/test_translation_advanced.py": "5ba23d7193e0538c1e1b767d806e004da549e905"
+  },
+  "all_four_merged_blobs_exact": true,
+  "whole_plan_done": false,
+  "ceu_status_changed": false
+}
