@@ -1210,7 +1210,9 @@ class PublicationService:
         with project_lock(self.root):
             check()
             path, _, info, start, end = self._reviewed_dialogue_range(run_key, line_id, check)
-            return path, start / info.rate, end / info.rate
+            result = path, start / info.rate, end / info.rate
+        check()
+        return result
 
     def export_dialogue_line(self, run_key, line_id, destination, *, approval=None,
                              cancelled=lambda: False):
