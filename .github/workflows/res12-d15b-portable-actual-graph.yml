@@ -4,6 +4,9 @@ on:
     branches: [res12/graph-public-asr-20261209]
 permissions:
   contents: read
+concurrency:
+  group: res12-actual-graph-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   graph:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
