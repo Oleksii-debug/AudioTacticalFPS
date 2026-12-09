@@ -342,6 +342,11 @@ jobs:
           )
           python -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res10-reading-publication-results/strict-source.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Recheck the owned native Save As default in Ukrainian and English
+        timeout-minutes: 4
+        run: |
+          python -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/ui/probe_native_voice_corpus_picker.py 2>&1 | Tee-Object res10-reading-publication-results/native-save-as-default.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require actual source import and reading controls for PDF DOCX EPUB TXT HTML and Markdown
         timeout-minutes: 4
         run: |
