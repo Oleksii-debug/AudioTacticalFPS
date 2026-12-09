@@ -17,6 +17,60 @@ probe = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(probe)
 
 
+def test_native_input_waits_for_deferred_value_focus_and_foreground():
+    state = dict(value=1.0, intended_focus=False, owned_foreground=True)
+    receipt, accepted = {}, []
+
+    def pump(predicate):
+        for value, focus, foreground in ((1.0, False, True), (1.25, False, True),
+                                         (1.25, True, False), (1.25, True, True)):
+            state.update(value=value, intended_focus=focus, owned_foreground=foreground)
+            accepted.append(predicate())
+            if accepted[-1]:
+                return True
+        return False
+
+    probe.wait_native_input(pump, lambda: dict(state), 1.25, receipt)
+    assert accepted == [False, False, False, True]
+    assert receipt['before'] == dict(value=1.0, intended_focus=False, owned_foreground=True)
+    assert receipt['after'] == dict(value=1.25, intended_focus=True, owned_foreground=True)
+    assert receipt['settled'] is True and receipt['expected'] == 1.25
+
+
+@pytest.mark.parametrize('value,focus,foreground', [(1.0, True, True), ('1.25', True, True),
+                                                  (1.25, False, True), (1.25, True, False)])
+def test_native_input_timeout_retains_exact_observed_refusal(value, focus, foreground):
+    state = dict(value=value, intended_focus=focus, owned_foreground=foreground)
+    receipt = {}
+    with pytest.raises(AssertionError, match='exact value and intended owned focus'):
+        probe.wait_native_input(lambda predicate: predicate(), lambda: dict(state), 1.25, receipt)
+    assert receipt['before'] == receipt['after'] == state
+    assert receipt['settled'] is False
+
+
+def test_native_input_wait_cannot_pass_without_a_delivered_observation():
+    receipt = {}
+    with pytest.raises(AssertionError, match='exact value and intended owned focus'):
+        probe.wait_native_input(lambda predicate: True,
+                                lambda: dict(value=1.25, intended_focus=True, owned_foreground=True),
+                                1.25, receipt)
+    assert receipt['after'] is None and receipt['settled'] is False
+
+
+@pytest.mark.parametrize('literal', ['12.5', '12,5'])
+def test_native_source_time_input_retains_the_exact_typed_locale_literal(literal):
+    state = dict(value='', intended_focus=False, owned_foreground=True)
+    receipt = {}
+
+    def pump(predicate):
+        state.update(value=literal, intended_focus=True)
+        return predicate()
+
+    probe.wait_native_input(pump, lambda: dict(state), literal, receipt)
+    assert receipt['expected'] == receipt['after']['value'] == literal
+    assert receipt['settled'] is True
+
+
 def signal(frequencies=(523, 733, 997, 1423, 1877, 2333), *, cycles=3, speed=1.25, amplitude=.18):
     # Independent generator with no production fixture/matcher calls.
     rate = 8000

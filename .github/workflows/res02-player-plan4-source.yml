@@ -429,6 +429,16 @@ jobs:
               assert player["player_paused"]["state"] == "paused"
               assert player["player_stopped"]["state"] == "stopped"
               assert player["player_original_unchanged"] is True
+              native_inputs = player["native_input_commits"]
+              assert set(native_inputs) == {"speed", "source_time"}
+              for key, expected_value in (("speed", 1.25),
+                                           ("source_time", "12,5" if language == "uk" else "12.5")):
+                  entry = native_inputs[key]
+                  assert entry["expected"] == expected_value and entry["settled"] is True
+                  assert entry["after"]["value"] == expected_value
+                  assert entry["after"]["intended_focus"] is True
+                  assert entry["after"]["owned_foreground"] is True
+                  assert entry["after"]["foreground_window"] > 0 and entry["after"]["focused_window"] > 0
               for name, leaf, frames, channels in (
                   ("player_source", "player-synthetic-source.wav", 1440000, 1),
                   ("player_prepared", "player-prepared-copy.wav", 1152000, 2),

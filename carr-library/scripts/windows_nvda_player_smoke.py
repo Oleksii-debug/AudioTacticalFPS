@@ -68,6 +68,22 @@ def require(condition, message):
         raise AssertionError(message)
 
 
+def wait_native_input(pump, observe, expected, receipt):
+    """Await delivered native text and Tab using the caller's existing deadline."""
+    receipt.update(expected=expected, before=observe(), after=None, settled=False)
+
+    def settled():
+        value = receipt['after'] = observe()
+        receipt['settled'] = (value['value'] == expected
+                              and value['intended_focus'] is True
+                              and value['owned_foreground'] is True)
+        return receipt['settled']
+
+    require(pump(settled) and receipt['settled'],
+            'Native input did not settle at its exact value and intended owned focus: '
+            + json.dumps(receipt, ensure_ascii=False))
+
+
 def load_reader_support():
     path = CHECKOUT / 'scripts/windows_nvda_reader_smoke.py'
     spec = importlib.util.spec_from_file_location('player_owned_reader_support', path)
@@ -491,6 +507,21 @@ def exercise_player(private, events, nvda, native, report, *, support):
         require(simulator.Text(text.encode('ascii')), 'Windows refused actual text input.')
         keyboard.append(dict(text=text, wx_accepted=True, native_window=int(control.GetHandle())))
 
+    def committed_input(key, control, expected, next_control):
+        receipt = dict(control=control.GetName(), intended_control=next_control.GetName())
+        report.setdefault('native_input_commits', {})[key] = receipt
+
+        def observe():
+            foreground = int(native.GetForegroundWindow())
+            current = wx.Window.FindFocus()
+            return dict(value=control.GetValue(), intended_focus=focused(next_control),
+                        owned_foreground=(foreground == window.dialog.GetHandle()
+                            and support.window_pid(native, foreground) == own_pid),
+                        foreground_window=foreground,
+                        focused_window=int(current.GetHandle()) if current is not None else None)
+
+        wait_native_input(pump, observe, expected, receipt)
+
     try:
         frame = DesktopFrame(library, ui_language=language)
         gui.SetTopWindow(frame)
@@ -512,8 +543,7 @@ def exercise_player(private, events, nvda, native, report, *, support):
                             'The actual localized player modal does not own its parent.')
                     enter_text(window.fields['speed'], '1.25')
                     press(wx.WXK_TAB)
-                    require(window.fields['speed'].GetValue() == SPEED,
-                            'Native speed input was not accepted.')
+                    committed_input('speed', window.fields['speed'], SPEED, window.fields['pitch'])
                     focus_button('prepare')
                     require(pump(lambda: not window.busy and workspace.selection is not None, 25),
                             'Real FFmpeg preparation did not finish: ' + window.status.GetValue())
@@ -563,10 +593,11 @@ def exercise_player(private, events, nvda, native, report, *, support):
                     require(window.position.GetName() == labels['position'] and pump(lambda: focused(window.position)),
                             'The source-time input lacks its expected localized focus.')
                     speech('NVDA source-time input', before, labels['position'], labels['position'])
-                    enter_text(window.position, '12,5' if language == 'uk' else '12.5')
+                    typed_position = '12,5' if language == 'uk' else '12.5'
+                    enter_text(window.position, typed_position)
                     before = mark()
                     press(wx.WXK_TAB)
-                    require(pump(lambda: focused(window.buttons['play'])), 'Actual Tab did not reach Play.')
+                    committed_input('source_time', window.position, typed_position, window.buttons['play'])
                     speech('NVDA Tab reaches Play', before, *labels['play'])
                     before = mark()
                     press(wx.WXK_TAB, wx.MOD_SHIFT)
