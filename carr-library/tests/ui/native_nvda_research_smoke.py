@@ -516,6 +516,8 @@ def main():
             "quote": "Copy quotation" if en else "Копіювати цитату",
             "status": "Search Center status" if en else "Стан центру пошуку",
             "next": "Next source search page" if en else "Наступна сторінка пошуку джерел",
+            # Native buttons expose their visible label through MSAA, not wx.GetName().
+            "next_speech": "Next source page" if en else "Наступна сторінка джерел",
         }
 
         # Each yielded condition is bounded independently; modal windows run
@@ -720,7 +722,7 @@ def main():
                     yield from focus_source_continuation(wx, next_button, press, wait)
                     check("native keyboard reaches the enabled next source page",
                           wx.Window.FindFocus() == next_button and next_button.IsEnabled())
-                    yield from speech("continuation", [captions["next"]], "source-page continuation")
+                    yield from speech("continuation", [captions["next_speech"]], "source-page continuation")
                     report["native_search_pagination"] = {
                         "initial_results": results.GetCount(), "continuation_enabled": True,
                         "target_edition": target_edition, "native_continuation_activations": 1,
