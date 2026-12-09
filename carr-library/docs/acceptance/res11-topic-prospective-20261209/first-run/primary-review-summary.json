@@ -190,7 +190,7 @@
     "review_file_sha256": "bf062bc3f304514c482d1b3de2a5348d9b7aebe0eb7e7eee20a5fc8f456048f0",
     "review_file_bytes": 40620,
     "review_file_included_in_this_commit": false,
-    "review_file_note": "The reviewer generated and hash-checked the full local review before the executor became offline. This smaller summary records the delivered findings, not a byte-identical copy of that review.",
+    "review_file_note": "The reviewer generated and hash-checked the full local review before the executor disconnect. Its temporary file was lost during reconnection and is not included here. This summary records the delivered independent findings; all original run artifacts are now copied byte-for-byte.",
     "evidence_checks": [
       "All 16 original ZIP members byte-match extracted files and pass CRC.",
       "Nine frozen input/review bindings and ten runtime bindings verified.",
@@ -240,8 +240,10 @@
     "correction_requirement": "Address edition ranking and semantic admission separately; preserve this first FAIL. A corrected runtime requires new untouched prospective data or a separately frozen untouched holdout under the accepted protocol."
   },
   "accompanying_copy": {
-    "path": "qualification-parsed-copy.json",
-    "representation": "Complete parsed qualification object retained in root tool state and reserialized as JSON. It is not a byte-identical copy of the original artifact member; all original hash bindings remain in the object.",
-    "original_artifact_is_authoritative": true
+    "path": "original-artifact/",
+    "representation": "All 16 exact UTF-8 members of the original ZIP; independently compared to the ZIP and original extracted files. The superseded parsed copy remains available in parent commit 24391e5fe268031268fdd25879b571cde582a331.",
+    "original_artifact_is_authoritative": true,
+    "copy_integrity": "BYTE_IDENTICAL",
+    "inventory": "artifact-inventory.json"
   }
 }
