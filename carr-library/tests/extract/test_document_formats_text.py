@@ -392,3 +392,256 @@ def test_error_messages_never_include_private_source_values():
     with pytest.raises(ValueError) as caught:
         extract(b'<meta charset="PRIVATE-SECRET"><p>private</p>')
     assert 'PRIVATE' not in str(caught.value)
+
+
+
+@pytest.mark.parametrize('suffix', ['.html', '.htm', '.xhtml'])
+@pytest.mark.parametrize('placement', ['bom', 'late', 'early'])
+@pytest.mark.parametrize('meta', [
+    '<meta charset="utf-8" http-equiv="content-type" content="text/html; charset=cp1251" />',
+    '<meta http-equiv="content-type" content="text/html; charset=utf-8; charset=cp1251" />',
+])
+def test_conflicting_meta_encodings_rejected(suffix, placement, meta):
+    # Void meta accepts this syntax in both HTML and XHTML. Late metadata is
+    # deliberately beyond the bounded preamble and must still be validated.
+    prefix = '<!--' + 'x' * 65000 + '-->' + '<!--' + 'y' * 1024 + '-->' if placement == 'late' else ''
+    data = (prefix + meta + '<p>Ґрунт та Žilina</p>').encode()
+    if placement == 'bom':
+        data = codecs.BOM_UTF8 + data
+    with pytest.raises(ValueError, match='encoding declarations conflict'):
+        extract(data, suffix)
+
+
+@pytest.mark.parametrize('meta', [
+    '<meta charset="utf-8" http-equiv="content-type" content="text/html; charset=cp1251">',
+    '<meta http-equiv="content-type" content="text/html; charset=utf-8; charset=cp1251">',
+])
+def test_mime_html_checks_every_meta_charset(meta):
+    source = b'Content-Type: text/html; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n'
+    with pytest.raises(ValueError, match='encoding declarations conflict'):
+        extract(source + (meta + '<p>Ґрунт та Žilina</p>').encode(), '.eml')
+
+
+@pytest.mark.parametrize('placement', ['early', 'bom', 'late', 'mime'])
+def test_matching_meta_charsets_preserve_source(placement):
+    source = ('<meta charset="utf8" http-equiv="Content-Type" '
+              'content="text/html; charset=UTF-8; charset=utf8"><p>Ґрунт та Žilina</p>').encode()
+    suffix = '.html'
+    if placement == 'bom':
+        source = codecs.BOM_UTF8 + source
+    elif placement == 'late':
+        source = b'<!--' + b'x' * 65000 + b'--><!--' + b'y' * 1024 + b'-->' + source
+    elif placement == 'mime':
+        suffix = '.eml'
+        source = b'Content-Type: text/html; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n' + source
+    result = extract(source, suffix)
+    assert texts(result) == ['Ґрунт та Žilina']
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
+    assert result['records'][0]['text_sha256'] == sha256('Ґрунт та Žilina'.encode()).hexdigest()
+    assert result['status'] == 'review_required'
+    assert result['records'][0]['printed_label_verified'] is False
+
+
+@pytest.mark.parametrize('content', [
+    'text/html; x-charset=cp1251',
+    'text/html; note="charset=cp1251"',
+    'text/html; note="label; charset=cp1251"; charset=utf-8',
+    'text/html; note="label; charset=cp1251"; charset="utf-8"',
+])
+@pytest.mark.parametrize('placement', ['early', 'bom', 'mime'])
+def test_legacy_charset_ignores_unrelated_parameters(content, placement):
+    from html import escape
+    source = ('<meta http-equiv="content-type" content="' + escape(content, quote=True)
+              + '"><p>Ґрунт та Žilina</p>').encode()
+    suffix = '.html'
+    if placement == 'bom':
+        source = codecs.BOM_UTF8 + source
+    elif placement == 'mime':
+        suffix = '.eml'
+        source = b'Content-Type: text/html; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n' + source
+    result = extract(source, suffix)
+    assert texts(result) == ['Ґрунт та Žilina']
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
+
+
+@pytest.mark.parametrize('content', ['text/html; charset=', 'text/html; charset=""',
+                                    'text/html; charset="utf-8"junk'])
+def test_malformed_legacy_charset_is_not_ignored(content):
+    from html import escape
+    source = ('<meta http-equiv="content-type" content="' + escape(content, quote=True)
+              + '"><p>Ґрунт та Žilina</p>').encode()
+    with pytest.raises(ValueError):
+        extract(source)
+
+
+@pytest.mark.parametrize('suffix', ['.html', '.htm', '.xhtml'])
+@pytest.mark.parametrize('codec', ['cp1251', 'cp1250', 'utf-8'])
+def test_xml_declared_encoding_governs_document_bytes(suffix, codec):
+    value = 'Žilina' if codec == 'cp1250' else 'Київ Ґрунт'
+    data = (f'<?xml version="1.0" encoding="{codec}"?><html><body>'
+            f'<p>{value}</p></body></html>').encode(codec)
+    result = extract(data, suffix)
+    assert texts(result) == [value]
+    assert result['provenance']['encoding'] == codec
+    assert result['provenance']['asset_sha256'] == sha256(data).hexdigest()
+    assert result['records'][0]['text_sha256'] == sha256(value.encode()).hexdigest()
+
+
+@pytest.mark.parametrize('declared,actual', [('cp1251', 'utf-8-sig'),
+    ('utf-16-be', 'utf-16-le'), ('utf-32-be', 'utf-32-le')])
+def test_xml_declared_encoding_conflicts_with_bom(declared, actual):
+    data = (f'<?xml version="1.0" encoding="{declared}"?><p>Київ</p>').encode(actual)
+    if actual == 'utf-16-le':
+        data = codecs.BOM_UTF16_LE + data
+    elif actual == 'utf-32-le':
+        data = codecs.BOM_UTF32_LE + data
+    with pytest.raises(ValueError, match='encoding declarations conflict'):
+        extract(data, '.xhtml')
+
+
+def test_xml_and_html_meta_encoding_conflict():
+    source = ('<?xml version="1.0" encoding="cp1251"?>'
+              '<meta charset="utf-8" /><p>Київ</p>')
+    with pytest.raises(ValueError, match='encoding declarations conflict'):
+        extract(source, '.xhtml')
+
+
+def test_xml_and_mime_encoding_conflict():
+    data = (b'Content-Type: text/html; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n'
+            + '<?xml version="1.0" encoding="cp1251"?><p>Київ</p>'.encode())
+    with pytest.raises(ValueError, match='encoding declarations conflict'):
+        extract(data, '.eml')
+
+
+@pytest.mark.parametrize('declaration', ['<?xml version="1.0" encoding=""?>',
+    '<?xml version="1.0" encoding="utf-8" encoding="cp1251"?>',
+    '<?xml version="1.0" encoding="utf-8">',
+    '<?xml version="1.0" encoding="rot13"?>',
+    ' <?xml version="1.0" encoding="utf-8"?>',
+    '<?xml version="1.0"?><?xml version="1.0"?>'])
+def test_malformed_or_misplaced_xml_declaration_is_rejected(declaration):
+    with pytest.raises(ValueError):
+        extract(declaration + '<p>Київ</p>', '.xhtml')
+
+
+@pytest.mark.parametrize('declaration', ['<?xml version="1.0"?>',
+    "<?xml\tversion='1.0' encoding='utf-8' standalone='yes'?>"])
+def test_valid_xml_declaration_preserves_text(declaration):
+    result = extract(declaration + '<p>Київ Ґрунт</p>', '.xhtml')
+    assert texts(result) == ['Київ Ґрунт']
+    assert 'html_xml_declaration_not_rendered' in result['warnings']
+
+# Raster OCR may conflate visually identical apostrophes, but text-bearing
+# documents have exact Unicode authority. Do not apply OCR normalization here.
+_APOSTROPHE_TEXT = "Ґанок, ґрунт, зв'язок, п’ять, обʼєкт, Žilina."
+_APOSTROPHE_HTML = '<p>' + _APOSTROPHE_TEXT + '</p>'
+_APOSTROPHE_REFS = ('<p>&#x490;анок, &#x491;рунт, зв&#39;язок, '
+                    'п&#8217;ять, об&#x02BC;єкт, Žilina.</p>')
+
+
+def _assert_apostrophe_authority(data, suffix, locator):
+    out = extract(data, suffix)
+    record, = out['records']
+    assert record['raw_text'] == _APOSTROPHE_TEXT
+    assert record['logical_locator'] == locator
+    assert record['text_sha256'] == sha256(_APOSTROPHE_TEXT.encode()).hexdigest()
+    assert out['provenance']['asset_sha256'] == sha256(data).hexdigest()
+    assert record['printed_label_verified'] is False
+
+
+@pytest.mark.parametrize('suffix,body', [
+    ('.md', _APOSTROPHE_TEXT), ('.markdown', _APOSTROPHE_TEXT),
+    ('.html', _APOSTROPHE_HTML), ('.htm', _APOSTROPHE_REFS),
+    ('.xhtml', _APOSTROPHE_REFS),
+])
+def test_text_document_preserves_distinct_apostrophe_codepoints(suffix, body):
+    _assert_apostrophe_authority(body.encode('utf-8'), suffix, [1])
+
+
+@pytest.mark.parametrize('mime_type,body', [
+    ('text/plain', _APOSTROPHE_TEXT), ('text/html', _APOSTROPHE_HTML),
+    ('text/html', _APOSTROPHE_REFS),
+])
+@pytest.mark.parametrize('transfer', ['8bit', 'base64', 'quoted-printable'])
+def test_mime_preserves_distinct_apostrophe_codepoints(mime_type, body, transfer):
+    import base64
+    import quopri
+    payload = body.encode('utf-8')
+    if transfer == 'base64':
+        payload = base64.b64encode(payload)
+    elif transfer == 'quoted-printable':
+        payload = quopri.encodestring(payload)
+    data = (f'Content-Type: {mime_type}; charset=utf-8\r\n'
+            f'Content-Transfer-Encoding: {transfer}\r\n\r\n'.encode() + payload)
+    _assert_apostrophe_authority(data, '.eml', [1, 1])
+
+
+@pytest.mark.parametrize('encoding,bom', [
+    ('utf-16-le', codecs.BOM_UTF16_LE),
+    ('utf-16-be', codecs.BOM_UTF16_BE),
+    ('utf-32-le', codecs.BOM_UTF32_LE),
+    ('utf-32-be', codecs.BOM_UTF32_BE),
+])
+@pytest.mark.parametrize('newline', [b'\r\n', b'\n'])
+def test_eml_binary_unicode_body_passes_preflight_and_preserves_identity(encoding, bom, newline):
+    from carr_library.extract.document_formats import classify_extended, extract_document
+
+    body = 'Ґрунт, Žilina; п’ять'
+    source = newline.join([
+        ('Content-Type: text/plain; charset=' + encoding).encode('ascii'),
+        b'Content-Transfer-Encoding: binary', b'', b'',
+    ]) + bom + body.encode(encoding)
+    assert classify_extended(source, '.eml') == 'message/rfc822'
+    result = extract_document(source, '.eml')
+    assert result['status'] == 'review_required'
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
+    assert result['provenance']['encoding'] == encoding
+    record, = result['records']
+    assert record['raw_text'] == body
+    assert record['logical_locator'] == [1, 1]
+    assert record['text_sha256'] == sha256(body.encode('utf-8')).hexdigest()
+    assert record['physical_index'] is None
+    assert record['printed_label_verified'] is False
+
+
+@pytest.mark.parametrize('source', [
+    b'Subject: bad\x00header\r\n\r\nBody',
+    b'Not a header\r\n\r\nBody: false header',
+    b'Not a header\n\nBody: false header',
+    b'MZ\r\nSubject: Body\r\n\r\nText',
+])
+def test_eml_preflight_rejects_malformed_envelopes(source):
+    from carr_library.extract.document_formats import classify_extended
+
+    with pytest.raises(ValueError):
+        classify_extended(source, '.eml')
+
+
+@pytest.mark.parametrize('charset,body', [
+    ('utf-8', b'Bad\x00body'),
+    ('utf-16-be', codecs.BOM_UTF16_LE + 'Ґрунт'.encode('utf-16-le')),
+    ('utf-32-le', codecs.BOM_UTF32_LE + b'A'),
+])
+def test_eml_binary_preflight_does_not_override_strict_body_validation(charset, body):
+    from carr_library.extract.document_formats import classify_extended, extract_document
+
+    source = (('Content-Type: text/plain; charset=' + charset + '\r\n'
+               'Content-Transfer-Encoding: binary\r\n\r\n').encode('ascii') + body)
+    assert classify_extended(source, '.eml') == 'message/rfc822'
+    with pytest.raises(ValueError):
+        extract_document(source, '.eml')
+
+
+@pytest.mark.parametrize('bad_header', [
+    b'Subject: bad\x00header',
+    b'X-Research-Note: bad\x00header',
+])
+def test_eml_binary_admission_does_not_allow_nul_in_nested_headers(bad_header):
+    from carr_library.extract.document_formats import classify_extended, extract_document
+
+    source = (b'Content-Type: multipart/mixed; boundary=b\r\n\r\n'
+              b'--b\r\nContent-Type: text/plain; charset=utf-8\r\n'
+              + bad_header + b'\r\n\r\nBody\r\n--b--\r\n')
+    assert classify_extended(source, '.eml') == 'message/rfc822'
+    with pytest.raises(ValueError, match='structural headers'):
+        extract_document(source, '.eml')

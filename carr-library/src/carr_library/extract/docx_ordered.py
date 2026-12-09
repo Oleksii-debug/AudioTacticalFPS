@@ -7,21 +7,29 @@ from carr_library.catalog.office_archive import validate_office
 
 
 def _require_visible_text_paths(root, qn):
-    """Reject literal body text omitted by python-docx's ordered iterators."""
+    """Reject text-bearing body content omitted by ordered iterators."""
     bodies = root.iter(qn('w:body'))
     body = next(bodies, None)
     if body is None or body.getparent() is not root or next(bodies, None) is not None:
         raise ValueError('unsupported body structure requires review')
     run, paragraph, hyperlink = (qn(name) for name in ('w:r', 'w:p', 'w:hyperlink'))
     cell, row, table = (qn(name) for name in ('w:tc', 'w:tr', 'w:tbl'))
-    text_tag = qn('w:t')
+    # python-docx 1.2.0 CT_R.text also emits these structural characters.
+    # A control-only run can otherwise disappear without any w:t to check.
+    text_tags = {qn(name) for name in ('w:t', 'w:tab', 'w:ptab',
+                                       'w:br', 'w:cr', 'w:noBreakHyphen')}
     unsupported = {qn(name) for name in ('w:instrText', 'w:delInstrText', 'w:delText')}
     for element in root.iter():
         if element.tag in unsupported:
             raise ValueError('unsupported body structure requires review')
-        if element.tag != text_tag:
+        if element.tag not in text_tags:
             continue
         owner = element.getparent()
+        # w:tab also names a paragraph tab-stop property, not run content.
+        if (element.tag == qn('w:tab') and owner is not None
+                and owner.tag == qn('w:tabs') and owner.getparent() is not None
+                and owner.getparent().tag == qn('w:pPr')):
+            continue
         if owner is None or owner.tag != run:
             raise ValueError('unsupported body text path requires review')
         owner = owner.getparent()
@@ -38,6 +46,45 @@ def _require_visible_text_paths(root, qn):
             owner = owner.getparent()
         if owner is not body:
             raise ValueError('unsupported body text path requires review')
+
+
+def _normalize_text_leaves(root, qn):
+    """Preserve XML character data split by non-content markup in w:t."""
+    from lxml import etree
+    for element in root.iter(qn('w:t')):
+        if not len(element):
+            continue
+        # XML comments and processing instructions do not contribute text,
+        # but their tails are character data. python-docx reads only .text.
+        if any(child.tag not in (etree.Comment, etree.ProcessingInstruction)
+               for child in element):
+            raise ValueError('unsupported body text content requires review')
+        value = (element.text or '') + ''.join(child.tail or '' for child in element)
+        for child in list(element):
+            element.remove(child)
+        element.text = value
+
+
+def _require_element_only_character_data(root, qn):
+    """Reject non-whitespace XML character data outside text-bearing leaves."""
+    from lxml import etree
+    containers = {qn(name) for name in (
+        'w:document', 'w:body', 'w:p', 'w:r', 'w:hyperlink',
+        'w:tbl', 'w:tr', 'w:tc',
+    )}
+    controls = {qn(name) for name in (
+        'w:tab', 'w:ptab', 'w:br', 'w:cr', 'w:noBreakHyphen',
+    )}
+    # XML whitespace may be indentation; Unicode spaces are character data.
+    for element in root.iter():
+        if element.tag not in containers and element.tag not in controls:
+            continue
+        if ((etree._Element.text.__get__(element) or '').strip(' \t\r\n')
+                or any((child.tail or '').strip(' \t\r\n') for child in element)
+                or (element.tag in controls and any(
+                    child.tag not in (etree.Comment, etree.ProcessingInstruction)
+                    for child in element))):
+            raise ValueError('unsupported body structural character data requires review')
 
 
 def extract_docx(data: bytes):
@@ -65,6 +112,10 @@ def extract_docx(data: bytes):
         # Table cell revisions are not w:ins/w:del wrappers. The row/cell
         # iterators do not choose an accepted or rejected revision view.
         'w:cellIns', 'w:cellDel', 'w:cellMerge',
+        # Property revisions retain a prior view that the preview does not
+        # resolve. In particular table/grid revisions affect logical locators.
+        'w:pPrChange', 'w:rPrChange', 'w:tblPrChange', 'w:tblGridChange',
+        'w:trPrChange', 'w:tcPrChange', 'w:tblPrExChange', 'w:sectPrChange',
         'w:drawing', 'w:pict', 'w:object', 'w:fldSimple', 'w:fldChar',
         'w:footnoteReference', 'w:endnoteReference', 'w:vanish',
         'w:webHidden', 'w:specVanish',
@@ -96,6 +147,9 @@ def extract_docx(data: bytes):
             raise ValueError('external styles require review')
         if any(element.tag in hidden for element in parse_xml(rel.target_part.blob).iter()):
             raise ValueError('unsupported hidden text style requires review')
+    # Normalize only the parsed in-memory DOM; original bytes remain authoritative.
+    _require_element_only_character_data(doc.element, qn)
+    _normalize_text_leaves(doc.element, qn)
     _require_visible_text_paths(doc.element, qn)
     records = []
     total = 0
@@ -115,7 +169,7 @@ def extract_docx(data: bytes):
         if isinstance(block, Paragraph):
             add(block, [i])
         elif isinstance(block, Table):
-            if block._tbl.xpath('.//w:gridSpan | .//w:vMerge | .//w:tbl'):
+            if block._tbl.xpath('.//w:gridSpan | .//w:vMerge | .//w:hMerge | .//w:tbl'):
                 raise ValueError('complex table requires review')
             # A row's cell iterator does not enforce the declared table grid.
             # Without this check a ragged row can acquire misleading locators.
@@ -133,7 +187,12 @@ def extract_docx(data: bytes):
                         or len(row._tr.tc_lst) != columns):
                     raise ValueError('nonrectangular table requires review')
                 for k, cell in enumerate(row.cells, 1):
-                    for n, paragraph in enumerate(cell.paragraphs, 1):
+                    paragraphs = cell.paragraphs
+                    # A blank cell still contains a paragraph. A missing
+                    # paragraph or repeated cell properties is malformed.
+                    if not paragraphs or len(cell._tc.xpath('./w:tcPr')) > 1:
+                        raise ValueError('nonrectangular table requires review')
+                    for n, paragraph in enumerate(paragraphs, 1):
                         add(paragraph, [i, j, k, n])
         else:
             raise ValueError('unknown block type')
