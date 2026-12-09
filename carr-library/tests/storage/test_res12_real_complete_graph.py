@@ -53,6 +53,10 @@ def sidecar_hashes(folder, manifest):
 
 @pytest.mark.parametrize('route', ['direct', 'protected'])
 def test_all_typed_components_share_one_real_library_restore(combined, tmp_path, route):
+    _check_complete_graph(combined, tmp_path, route)
+
+
+def _check_complete_graph(combined, tmp_path, route, *, before_restore=None):
     app, studio_root, page, bookmark, reading, reading_draft = combined
     workspace = page.location.workspace
     edition = page.location.edition
@@ -143,6 +147,8 @@ def test_all_typed_components_share_one_real_library_restore(combined, tmp_path,
     originals = {p.name: sha256(p.read_bytes()).hexdigest()
                  for p in (backup / 'originals').iterdir()}
     target = tmp_path / 'new-library'
+    if before_restore is not None:
+        before_restore(backup, digest)
     if route == 'protected':
         sync = SyncService(app)
         password = 'Synthetic protected complete graph 2026 Ω'
