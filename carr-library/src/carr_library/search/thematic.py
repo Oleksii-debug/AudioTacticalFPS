@@ -95,28 +95,42 @@ def _quote(value):
     return '"' + value.replace('"', '""') + '"'
 
 
-def _diverse_ranked(ranked, identity, check=lambda: None):
-    """Keep rank/score inside each tier: work, new edition, repeated edition."""
-    first, deferred, second, rest = [], [], [], []
+def _diverse_ranked(ranked, identity, check=lambda: None, *, preferred=None):
+    """Diversify work/edition representatives, keeping repeated editions last.
+
+    An optional preferred tier is exhausted before other representatives.
+    Work and edition identities remain shared across tiers so repeated pages
+    never crowd out an as-yet-unrepresented edition.
+    """
+    tiers = (ranked,)
+    if preferred is not None:
+        supported, remaining = [], []
+        for pair in ranked:
+            check()
+            (supported if preferred(pair) else remaining).append(pair)
+        tiers = (supported, remaining)
+    selected, rest = [], []
     works, editions = set(), set()
-    for pair in ranked:
-        check()
-        work, edition = identity(pair)
-        if work in works:
-            deferred.append(pair)
-        else:
-            works.add(work)
-            editions.add(edition)
-            first.append(pair)
-    for pair in deferred:
-        check()
-        _, edition = identity(pair)
-        if edition in editions:
-            rest.append(pair)
-        else:
-            editions.add(edition)
-            second.append(pair)
-    return first + second + rest
+    for tier in tiers:
+        deferred = []
+        for pair in tier:
+            check()
+            work, edition = identity(pair)
+            if work in works:
+                deferred.append(pair)
+            else:
+                works.add(work)
+                editions.add(edition)
+                selected.append(pair)
+        for pair in deferred:
+            check()
+            _, edition = identity(pair)
+            if edition in editions:
+                rest.append(pair)
+            else:
+                editions.add(edition)
+                selected.append(pair)
+    return selected + rest
 
 
 def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambda: False,
@@ -550,8 +564,12 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
     must authorize active source spans in one storage snapshot before fusion
     and re-resolve selected keys from that same snapshot. A missing semantic
     backend is represented by an empty ranking, not synthetic vectors.
-    Optional trusted work_ids diversify the entire fused ranking before the
-    result cap: one per work, then one per unused edition, then repeats.
+    Optional trusted work_ids diversify edition representatives before the
+    result cap. Keys admitted by both rankers form the first tier; within each
+    tier, new works precede further editions of represented works. Repeated
+    editions follow all representatives. Corroboration is an ordering hint,
+    not proof of relevance or factual support. Candidates and scores remain
+    unchanged before the result cap.
     """
     from ._vendor.rifflux.rrf import rrf_fuse
 
@@ -587,7 +605,9 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
     ranked.sort(key=lambda pair: (-pair[1], pair[0]))
     if work_ids is None:
         return ranked[:limit]
-    return _diverse_ranked(ranked, lambda pair: (work_ids[pair[0]], pair[0][1]))[:limit]
+    corroborated = set(lexical).intersection(semantic)
+    return _diverse_ranked(ranked, lambda pair: (work_ids[pair[0]], pair[0][1]),
+                          preferred=lambda pair: pair[0] in corroborated)[:limit]
 
 
 def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,

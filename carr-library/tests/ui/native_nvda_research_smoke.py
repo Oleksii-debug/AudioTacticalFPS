@@ -71,6 +71,63 @@ def focus_initial_library(wx, libraries, mark, press, wait, speech):
     yield from speech("libraries", ["NVDA synthetic library"], "selected source library")
 
 
+def search_source_pages(wx, frame, results, next_page, status, press, wait, report,
+                        *, timeout=20, clock=monotonic):
+    """Use native continuation when the source lies beyond the first window.
+
+    The restored fixture has 520 editions, while each literal
+    request inspects at most 500 segments. An empty intermediate page is valid.
+    All native requests and final result focus share the original time limit.
+    A fresh progress token distinguishes a fast completed request from an input
+    event that has not yet reached the application's actual handler.
+    """
+    deadline = clock() + timeout
+    label = "source search and result focus"
+    pages = report["source_search_pages"] = []
+
+    def token():
+        event = frame.operation_progress.event
+        return event.token if event is not None else None
+
+    def remaining():
+        seconds = deadline - clock()
+        if seconds <= 0:
+            raise TimeoutError(label)
+        return seconds
+
+    def completed(previous):
+        focus = wx.Window.FindFocus()
+        report["source_search_observation"] = {
+            "previous_operation": previous, "operation": token(),
+            "working": bool(frame.working), "results": results.GetCount(),
+            "next_enabled": bool(next_page.IsEnabled()),
+            "focus_name": focus.GetName() if focus is not None else None,
+            "status": status.GetValue(),
+        }
+        return (clock() < deadline and token() is not None
+                and token() != previous and not frame.working)
+
+    previous = token()
+    press(wx.WXK_RETURN)
+    while True:
+        yield from wait(lambda: completed(previous), label, remaining())
+        count = results.GetCount()
+        pages.append(dict(report["source_search_observation"]))
+        if count:
+            if count != 1:
+                raise AssertionError("Expected exactly one immutable source search result.")
+            yield from wait(lambda: completed(previous) and results.GetCount() == 1
+                            and wx.Window.FindFocus() == results, label, remaining())
+            return
+        if not next_page.IsEnabled():
+            raise AssertionError("Source search exhausted every page without its exact result.")
+        remaining()
+        previous = token()
+        # Both supported UI locales expose the native &P mnemonic on this
+        # named, enabled button. No result, focus, or handler is synthesized.
+        press(ord("P"), wx.MOD_ALT)
+
+
 def read_events(path):
     if not path.is_file():
         return []
@@ -499,6 +556,7 @@ def main():
             "context": "Verified original source context" if en else "Перевірений контекст оригінального джерела",
             "quote": "Copy quotation" if en else "Копіювати цитату",
             "status": "Search Center status" if en else "Стан центру пошуку",
+            "next_page": "Next source search page" if en else "Наступна сторінка пошуку джерел",
         }
 
         # Each yielded condition is bounded independently; modal windows run
@@ -543,7 +601,8 @@ def main():
                 imported, report["ocr_source"] = import_synthetic_scan(library, workspace, root, output)
             else:
                 imported = library.add_text(workspace, "NVDA source title", RAW_SOURCE,
-                                            authors=("NVDA synthetic author",), language="en")
+                                            authors=("NVDA synthetic author",), language="en",
+                                            edition_id="zz-native-source" if args.restored_library else None)
             hit, = library.search(workspace, "Railway")
             if args.ocr_restored_library:
                 assert hit.verified, "OCR publication did not grant reviewed quotation authority."
@@ -564,11 +623,14 @@ def main():
                         or before_copy != hit.quote + '\n\nCitation: ' + hit.citation):
                     raise AssertionError("Original context or copy does not match the independent source.")
                 originals = {imported["asset"]: sha256(before_source).hexdigest()}
+                # Put the TXT quotation after the first 500-source window so
+                # every restored native run exercises real page continuation.
+                # Random UUID ordering previously made this coverage intermittent.
                 for index in range(519):
                     other = library.add_text(
                         workspace, f"Independent synthetic edition {index:04d}",
                         f"Restored independent archive document {index:04d}.",
-                        language="en")
+                        language="en", edition_id=f"aa-native-{index:04d}")
                     asset = other["asset"]
                     originals[asset] = sha256(library.assets.resolve(asset).read_bytes()).hexdigest()
                 if len(originals) != 520:
@@ -668,6 +730,7 @@ def main():
                 results = named(center, captions["results"])
                 details = named(center, captions["details"])
                 status_control = named(center, captions["status"])
+                next_page = named(center, captions["next_page"])
                 check("native accelerator opens the production Search Center", center.IsModal())
                 yield from wait(lambda: wx.Window.FindFocus() == query, "initial query focus")
                 yield from speech("open", [captions["center"], captions["query"]], "dialog and search input")
@@ -686,9 +749,8 @@ def main():
                 type_query("Railway")
                 yield from wait(lambda: query.GetValue() == "Railway", "typed query")
                 mark("results")
-                press(wx.WXK_RETURN)
-                yield from wait(lambda: not frame.working and results.GetCount() == 1
-                                and wx.Window.FindFocus() == results, "source search and result focus", 20)
+                yield from search_source_pages(wx, frame, results, next_page, status_control,
+                                               press, wait, report)
                 yield from speech("results", ["NVDA source title", "NVDA synthetic author"], "source result identity")
                 mark("details")
                 press(wx.WXK_TAB)

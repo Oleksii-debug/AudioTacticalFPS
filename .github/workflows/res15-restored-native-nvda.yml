@@ -2,7 +2,7 @@ name: RES-15 actual NVDA on restored 520-edition library
 
 on:
   push:
-    branches: ['resonance/res15-restored-native-nvda-20261209']
+    branches: ['resonance/res15-restored-native-nvda-20261209', 'resonance/res15-plan6-streamed-recovery-20261209']
 permissions:
   contents: read
 
@@ -310,6 +310,11 @@ jobs:
               report = json.loads((directory / "result.json").read_text(encoding="utf-8"))
               assert report["status"] == "PASS" and not report["failures"]
               assert report["ui_language"] == language and report["mode"] == "source"
+              pages = report["source_search_pages"]
+              assert [page["results"] for page in pages] == [0, 1]
+              assert [page["next_enabled"] for page in pages] == [True, False]
+              assert all(not page["working"] and page["operation"] != page["previous_operation"] for page in pages)
+              assert pages[1]["previous_operation"] == pages[0]["operation"]
               assert report["source_commit"] == expected
               assert report["application_installed"] is False and report["source_uninstalled_required"] is True
               assert report["owned_source_contract"] is True and report["speech_output"] == "espeak"

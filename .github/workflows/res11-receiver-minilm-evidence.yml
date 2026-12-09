@@ -1,7 +1,7 @@
 name: RES-11 receiver MiniLM evidence and exact model
 on:
   push:
-    branches: ['resonance/res11-receiver-minilm-evidence-20261209', 'resonance/res11-semantic-question-support-20261209']
+    branches: ['resonance/res11-receiver-minilm-evidence-20261209', 'resonance/res11-semantic-question-support-20261209', 'resonance/res15-plan6-streamed-recovery-20261209']
     paths: ['carr-library/**', '.github/workflows/res11-receiver-minilm-evidence.yml']
 permissions:
   contents: read
@@ -75,6 +75,7 @@ jobs:
             tests/search/test_res11_window_join_controls.py \
             tests/search/test_thematic_semantic_windows.py \
             tests/search/test_thematic_hybrid_fusion.py \
+            tests/search/test_thematic_work_diversity.py \
             tests/search/test_res11_retrieval_metrics.py \
             tests/search/test_res11_semantic_admission.py \
             tests/search/test_res11_semantic_snapshot_bounds.py \

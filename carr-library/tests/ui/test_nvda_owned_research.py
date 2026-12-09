@@ -336,6 +336,130 @@ class NativeFailureRegressionTests(unittest.TestCase):
         self.assertNotIn('later watchdog', failures)
 
 
+class NativeSearchPageTests(unittest.TestCase):
+    """Native input boundary fixtures; these do not claim NVDA execution."""
+
+    def fixture(self):
+        state = SimpleNamespace(now=0.0, count=0, next_enabled=False, status='old result')
+        query = SimpleNamespace(GetName=lambda: 'query')
+        results = SimpleNamespace(GetCount=lambda: state.count, GetName=lambda: 'results')
+        next_page = SimpleNamespace(IsEnabled=lambda: state.next_enabled)
+        status = SimpleNamespace(GetValue=lambda: state.status, GetName=lambda: 'status')
+        state.focus = query
+        frame = SimpleNamespace(working=False,
+            operation_progress=SimpleNamespace(event=SimpleNamespace(token='old')))
+        wx = SimpleNamespace(WXK_RETURN=13, MOD_ALT=1,
+                             Window=SimpleNamespace(FindFocus=lambda: state.focus))
+        keys, report = [], {}
+
+        def wait(predicate, label, timeout):
+            yield predicate, label, timeout
+
+        driver = research.search_source_pages(wx, frame, results, next_page, status,
+            lambda key, modifiers=0: keys.append((key, modifiers)), wait, report,
+            clock=lambda: state.now)
+        return SimpleNamespace(state=state, frame=frame, results=results, status=status,
+                               driver=driver, keys=keys, report=report)
+
+    def publish(self, f, token, *, count, more, focused=True):
+        f.frame.operation_progress.event = SimpleNamespace(token=token)
+        f.state.count, f.state.next_enabled = count, more
+        f.state.status = 'complete page'
+        f.state.focus = f.results if count and focused else f.status
+        f.frame.working = False
+
+    def test_empty_window_uses_native_next_mnemonic_and_one_shared_deadline(self):
+        f = self.fixture()
+        ready, _, timeout = next(f.driver)
+        self.assertEqual(f.keys, [(13, 0)])
+        self.assertEqual(timeout, 20)
+        self.assertFalse(ready())  # The old completed job is not the new search.
+        f.state.now = 7
+        self.publish(f, 'first', count=0, more=True)
+        self.assertTrue(ready())
+        second, _, timeout = next(f.driver)
+        self.assertEqual(f.keys, [(13, 0), (ord('P'), 1)])
+        self.assertEqual(timeout, 13)
+        self.assertFalse(second())  # Do not send Next twice before input arrives.
+        f.state.now = 11
+        self.publish(f, 'second', count=1, more=False, focused=False)
+        self.assertTrue(second())
+        focused, _, timeout = next(f.driver)
+        self.assertEqual(timeout, 9)
+        self.assertFalse(focused())  # A found row does not replace native focus.
+        f.state.focus = f.results
+        self.assertTrue(focused())
+        with self.assertRaises(StopIteration):
+            next(f.driver)
+        self.assertEqual([page['results'] for page in f.report['source_search_pages']], [0, 1])
+
+    def test_first_page_result_keeps_exact_single_result_and_focus_requirement(self):
+        for count in (1, 2):
+            with self.subTest(count=count):
+                f = self.fixture()
+                ready, _, _ = next(f.driver)
+                self.publish(f, 'first', count=count, more=True)
+                self.assertTrue(ready())
+                if count == 1:
+                    focused, _, _ = next(f.driver)
+                    self.assertTrue(focused())
+                    with self.assertRaises(StopIteration):
+                        next(f.driver)
+                else:
+                    with self.assertRaisesRegex(AssertionError, 'exactly one'):
+                        next(f.driver)
+                self.assertEqual(f.keys, [(13, 0)])
+
+    def test_exhausted_empty_search_is_failure_not_an_unbounded_retry(self):
+        f = self.fixture()
+        ready, _, _ = next(f.driver)
+        self.publish(f, 'first', count=0, more=False)
+        self.assertTrue(ready())
+        with self.assertRaisesRegex(AssertionError, 'exhausted every page'):
+            next(f.driver)
+        self.assertEqual(f.keys, [(13, 0)])
+        self.assertEqual(f.report['source_search_observation']['results'], 0)
+        self.assertEqual(f.report['source_search_observation']['focus_name'], 'status')
+
+    def test_expired_total_deadline_never_accepts_late_results_or_sends_another_key(self):
+        f = self.fixture()
+        ready, _, _ = next(f.driver)
+        self.publish(f, 'first', count=0, more=True)
+        self.assertTrue(ready())
+        f.state.now = 20
+        self.assertFalse(ready())
+        with self.assertRaisesRegex(TimeoutError, 'source search and result focus'):
+            next(f.driver)
+        self.assertEqual(f.keys, [(13, 0)])
+
+    def test_actual_520_source_window_requires_continuation_for_last_edition(self):
+        # Reproduce the failed harness assumption with real imports and search.
+        # Explicit source IDs make the formerly random last-window case stable.
+        from carr_library.application import LibraryApp
+        from carr_library.search.federated import FederatedSearch
+        with TemporaryDirectory() as temporary:
+            app = LibraryApp(Path(temporary) / 'library')
+            workspace = app.create_workspace('Native pagination regression')
+            app.add_text(workspace, 'NVDA source title', research.RAW_SOURCE,
+                         language='en', edition_id='zz-native-source')
+            for index in range(519):
+                app.add_text(workspace, f'Independent edition {index:04d}',
+                    f'Restored independent archive document {index:04d}.',
+                    language='en', edition_id=f'aa-native-{index:04d}')
+            service = FederatedSearch(app)
+            first = service.search_page((workspace,), 'Railway', result_mode='short')
+            self.assertEqual(first.scanned_segments, 500)
+            self.assertEqual(first.session.hits, ())
+            self.assertIsNotNone(first.next_cursor)
+            second = service.search_page((workspace,), 'Railway', result_mode='short',
+                                         cursor=first.next_cursor)
+            self.assertEqual(second.scanned_segments, 20)
+            self.assertIsNone(second.next_cursor)
+            hit, = second.session.hits
+            self.assertEqual(hit.result.quote, research.QUOTE)
+            self.assertTrue(hit.result.verified)
+
+
 class VoiceObservationTests(unittest.TestCase):
     def test_passive_observers_read_voice_identity_from_actual_driver(self):
         for path, method in ((ROOT / 'scripts/nvda_acceptance_observer.py', 'on_started'),
