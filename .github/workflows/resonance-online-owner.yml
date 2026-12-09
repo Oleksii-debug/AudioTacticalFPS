@@ -101,6 +101,10 @@ jobs:
         timeout-minutes: 42
         run: |
           $ErrorActionPreference = 'Stop'
+          $setupTemp = Join-Path $env:RUNNER_TEMP ('Резонанс temporary ' + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $setupTemp | Out-Null
+          $env:TEMP = $setupTemp
+          $env:TMP = $setupTemp
           $work = Join-Path $env:RUNNER_TEMP 'Current Owner Setup Україна'
           $evidence = Join-Path (Resolve-Path 'online-owner-results').Path 'native'
           python -B scripts/qualify_deferred_owner_setup.py --delivery $env:RESONANCE_ONLINE_DELIVERY --work $work --evidence $evidence --source-commit $env:GITHUB_SHA 2>&1 | Tee-Object 'online-owner-results/native-setup.txt'

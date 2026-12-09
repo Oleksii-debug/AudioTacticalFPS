@@ -309,7 +309,9 @@ def _clean_environment():
     env = {key: value for key, value in os.environ.items()
            if not key.upper().startswith(("PYTHON", "PIP_", "CARR_"))
            and key.upper() not in ("SSLKEYLOGFILE", "VIRTUAL_ENV")}
-    env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", PYTHONSAFEPATH="1",
+    # ensurepip starts another interpreter without forwarding our -X utf8 flag.
+    # Set our own UTF-8 policy after removing inherited Python overrides.
+    env.update(PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", PYTHONSAFEPATH="1",
                PIP_NO_INDEX="1", PIP_CONFIG_FILE=os.devnull, ORT_DISABLE_TELEMETRY="1",
                HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", TRANSFORMERS_OFFLINE="1",
                DO_NOT_TRACK="1")
