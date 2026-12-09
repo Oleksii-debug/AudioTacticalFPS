@@ -12,6 +12,7 @@ from time import monotonic
 from unicodedata import category, normalize
 
 from ..citations.anchors import Locator
+from .ranking import validate_ranking
 
 
 _MAX_SCOPE_CHARS = 10_000_000
@@ -120,7 +121,7 @@ def _diverse_ranked(ranked, identity, check=lambda: None):
 
 
 def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambda: False,
-           question_fallback=False):
+           question_fallback=False, ranking='diverse'):
     """Rank active, authorized source spans supplied by the caller.
 
     The caller must resolve active revisions and collection/topic memberships
@@ -132,6 +133,7 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
     Cancellation is cooperative; a blocking caller iterator or native operation
     may exceed the deadline, but a stopped search never returns partial results.
     """
+    validate_ranking(ranking)
     if (not _source_id(workspace) or type(limit) is not int
             or not 1 <= limit <= 100 or type(timeout) not in (int, float)
             or not 0 < timeout <= 60 or not callable(cancelled)
@@ -252,7 +254,8 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
             p = refs[pair[0]-1]
             return p.work_id, p.edition_id
 
-        ranked = _diverse_ranked(ranked, identity, check)
+        if ranking == 'diverse':
+            ranked = _diverse_ranked(ranked, identity, check)
         result = []
         for rowid, rank in ranked[:limit]:
             check()
@@ -297,7 +300,7 @@ def _close_owned(resource, primary, label):
 
 
 def search_active(db, workspace, edition_to_work, query, *, limit=20,
-                  timeout=5.0, cancelled=lambda: False):
+                  timeout=5.0, cancelled=lambda: False, ranking='diverse'):
     """Candidate handoff for the PR21 active_page view and PR23 locator V2.
 
     The caller supplies a catalog-authorized edition-to-work mapping for this
@@ -306,6 +309,7 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
     This additive candidate does not change the legacy physical search response.
     Full contiguous pages/segments are ranked; no inferred printed page labels.
     """
+    validate_ranking(ranking)
     if (not _source_id(workspace) or
             not isinstance(edition_to_work, dict) or len(edition_to_work) > 500 or
             any(not _source_id(v) for pair in edition_to_work.items() for v in pair) or
@@ -394,7 +398,7 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
     primary = None
     try:
         hits = search(workspace, source, query, limit=limit, timeout=timeout, cancelled=stopped,
-                      question_fallback=True)
+                      question_fallback=True, ranking=ranking)
     except BaseException as exc:
         primary = exc
         # Do not call the cancellation callback again after a source failure.
@@ -417,7 +421,7 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
 
 
 def search_catalog(db, workspace, query, *, collection=None, limit=20,
-                   timeout=5.0, cancelled=lambda: False):
+                   timeout=5.0, cancelled=lambda: False, ranking='diverse'):
     """Candidate PR53/PR21 handoff on a caller-owned SQLite read snapshot.
 
     Catalog memberships authorize editions; the active revision must reference
@@ -426,6 +430,7 @@ def search_catalog(db, workspace, query, *, collection=None, limit=20,
     """
     from carr_library.catalog.membership import Catalog
 
+    validate_ranking(ranking)
     if (not db.in_transaction or not _source_id(workspace)
             or type(limit) is not int or not 1 <= limit <= 100
             or type(timeout) not in (int, float) or not 0 < timeout <= 60
@@ -480,7 +485,7 @@ def search_catalog(db, workspace, query, *, collection=None, limit=20,
     if remaining <= 0:
         raise TimeoutError('catalog thematic search cancelled or timed out')
     hits = search_active(db, workspace, allowed, query, limit=limit,
-                         timeout=remaining, cancelled=stopped)
+                         timeout=remaining, cancelled=stopped, ranking=ranking)
     for hit in hits:
         check()
         if assets.get(hit['edition_id']) != hit['asset_sha256']:
@@ -543,7 +548,8 @@ def extract_query_terms(query: str) -> list[str]:
 # SOFTWARE.
 
 
-def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, work_ids=None):
+def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, work_ids=None,
+                         ranking='diverse'):
     """Fuse already-authorized locator keys; never construct or resolve quotes.
 
     Each key is (workspace, edition, revision, passage). The trusted caller
@@ -552,9 +558,11 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
     backend is represented by an empty ranking, not synthetic vectors.
     Optional trusted work_ids diversify the entire fused ranking before the
     result cap: one per work, then one per unused edition, then repeats.
+    Relevance ordering preserves the fused rank before the same result cap.
     """
     from ._vendor.rifflux.rrf import rrf_fuse
 
+    validate_ranking(ranking)
     if (not _source_id(workspace) or len(workspace) > 256 or type(limit) is not int or not 1 <= limit <= 100):
         raise ValueError('explicit workspace and bounded fusion limit required')
 
@@ -572,8 +580,8 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
         return seen
 
     allowed = validated(authorized)
-    for ranking in (lexical, semantic):
-        if not validated(ranking) <= allowed:
+    for candidate_ranking in (lexical, semantic):
+        if not validated(candidate_ranking) <= allowed:
             raise ValueError('ranking contains unauthorized locator key')
     if work_ids is not None and (not isinstance(work_ids, dict) or set(work_ids) != allowed
             or any(not _source_id(work) or len(work) > 256 for work in work_ids.values())):
@@ -585,13 +593,13 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
                        'semantic': [tokens[key] for key in semantic]})
     ranked = [(keys[int(token)], score) for token, score in scores.items()]
     ranked.sort(key=lambda pair: (-pair[1], pair[0]))
-    if work_ids is None:
+    if work_ids is None or ranking == 'relevance':
         return ranked[:limit]
     return _diverse_ranked(ranked, lambda pair: (work_ids[pair[0]], pair[0][1]))[:limit]
 
 
 def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
-                  timeout=5.0, cancelled=lambda: False):
+                  timeout=5.0, cancelled=lambda: False, ranking='diverse'):
     """Candidate hybrid handoff over one caller-authorized active snapshot.
 
     The optional local ranker receives (query, ((locator_key, exact_text), ...))
@@ -601,9 +609,10 @@ def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
     hybrid mode are RRF ranks, not probabilities of relevance. The bounded
     synchronous ranker must cooperate with the caller's runtime budget.
     """
+    validate_ranking(ranking)
     if semantic_ranker is None:
         return search(workspace, passages, query, limit=limit, timeout=timeout,
-                      cancelled=cancelled)
+                      cancelled=cancelled, ranking=ranking)
     if (not callable(semantic_ranker) or not _source_id(workspace)
             or type(limit) is not int or not 1 <= limit <= 100
             or type(timeout) not in (int, float) or not 0 < timeout <= 60
@@ -644,7 +653,7 @@ def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
         raise TimeoutError('hybrid search cancelled or timed out')
     # Native BM25 also verifies every source anchor before the model sees text.
     lexical = search(workspace, refs, query, limit=100, timeout=remaining,
-                     cancelled=stopped)
+                     cancelled=stopped, ranking=ranking)
     check()
     by_key = {(p.workspace, p.edition_id, p.revision_id, p.passage_id): p for p in refs}
     keys = list(by_key)
@@ -656,7 +665,8 @@ def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
                                             for key, p in by_key.items()))
     check()
     fused = fuse_scoped_rankings(workspace, keys, lex_keys, semantic, limit=limit,
-                                  work_ids={key: p.work_id for key, p in by_key.items()})
+                                  work_ids={key: p.work_id for key, p in by_key.items()},
+                                  ranking=ranking)
     check()
     if not semantic:
         return lexical[:limit]

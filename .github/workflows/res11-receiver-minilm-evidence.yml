@@ -1,8 +1,19 @@
 name: RES-11 receiver MiniLM evidence and exact model
 on:
   push:
-    branches: ['resonance/res11-receiver-minilm-evidence-20261209', 'resonance/res11-semantic-question-support-20261209']
-    paths: ['carr-library/**', '.github/workflows/res11-receiver-minilm-evidence.yml']
+    branches: ['resonance/res11-receiver-minilm-evidence-20261209', 'resonance/res11-semantic-question-support-20261209', 'resonance/res11-plan6-completion-20261209']
+    paths:
+      - 'carr-library/src/carr_library/search/**'
+      - 'carr-library/src/carr_library/semantic*.py'
+      - 'carr-library/src/carr_library/application.py'
+      - 'carr-library/src/carr_library/ui/federated_search.py'
+      - 'carr-library/src/carr_library/ui/search_labels.py'
+      - 'carr-library/scripts/evaluate_retrieval.py'
+      - 'carr-library/scripts/verify_retrieval_receipt.py'
+      - 'carr-library/scripts/analyze_retrieval_intents.py'
+      - 'carr-library/tests/search/**'
+      - 'carr-library/tests/ui/test_federated*.py'
+      - '.github/workflows/res11-receiver-minilm-evidence.yml'
 permissions:
   contents: read
 concurrency:
@@ -83,6 +94,13 @@ jobs:
             tests/search/test_semantic_bundle_integrity.py \
             tests/search/test_semantic_cache.py \
             tests/search/test_semantic_cache_boundary.py \
+            tests/search/test_res11_ranking_choice.py \
+            tests/search/test_res11_rank_receipt.py \
+            tests/search/test_res11_intent_analysis.py \
+            tests/search/test_federated.py \
+            tests/search/test_federated_pagination.py \
+            tests/ui/test_federated_labels.py \
+            tests/ui/test_federated_search.py \
             tests/packaging/test_model_bundle.py \
             2>&1 | tee res11-minilm-source-results/strict-source.txt
       - if: always()
@@ -139,6 +157,8 @@ jobs:
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         $python = Join-Path $venv 'Scripts/python.exe'
         & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         & $python -B -m pip check
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -210,8 +230,13 @@ jobs:
         $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
         if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
         @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
-    - name: Evaluate gold and both holdout axes sequentially
-      timeout-minutes: 20
+    - name: Require actual pinned tokenizer window boundaries
+      timeout-minutes: 3
+      run: |
+        & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/search/test_semantic_window_page_ranking.py 2>&1 | Tee-Object res11-model-results/tokenizer-boundary-contracts.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Evaluate both explicit ranking policies on the unchanged gold and holdout axes
+      timeout-minutes: 30
       run: |
         $evaluations = @(
           @{ Name = 'gold'; Fixture = 'tests/search/fixtures/res11_retrieval_gold_v1.json' },
@@ -221,16 +246,18 @@ jobs:
           @{ Name = 'frozen-answer'; Fixture = 'tests/search/fixtures/retrieval_edition_unseen_answer_uk_en_sk.json' }
         )
         $records = @()
-        foreach ($evaluation in $evaluations) {
+        foreach ($ranking in @('diverse', 'relevance')) {
+          foreach ($evaluation in $evaluations) {
           $fixture = $evaluation.Fixture
-          $report = Join-Path 'res11-model-results' ('retrieval-' + $evaluation.Name + '.json')
-          $audit = Join-Path 'res11-model-results' ('retrieval-' + $evaluation.Name + '-receipt-audit.json')
+          $report = Join-Path 'res11-model-results' ('retrieval-' + $evaluation.Name + '-' + $ranking + '.json')
+          $audit = Join-Path 'res11-model-results' ('retrieval-' + $evaluation.Name + '-' + $ranking + '-receipt-audit.json')
           $timer = [System.Diagnostics.Stopwatch]::StartNew()
-          & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture $fixture --model-dir $env:CARR_TEST_MODEL_DIR --k 5 | Tee-Object $report
+          & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture $fixture --model-dir $env:CARR_TEST_MODEL_DIR --k 5 --ranking $ranking | Tee-Object $report
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $timer.Stop()
           $records += [ordered]@{
             fixture = $evaluation.Name
+            ranking = $ranking
             fixture_sha256 = (Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash.ToLowerInvariant()
             report_sha256 = (Get-FileHash -LiteralPath $report -Algorithm SHA256).Hash.ToLowerInvariant()
             exit_code = 0
@@ -239,6 +266,7 @@ jobs:
           [ordered]@{ source_commit = $env:EXPECTED_SOURCE; records = $records } | ConvertTo-Json -Depth 8 | Set-Content 'res11-model-results/evaluation-run-receipt.json'
           & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture $fixture --report $report | Tee-Object $audit
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
         }
     - name: Verify native outbound rules remained active through actual evaluation
       timeout-minutes: 3
@@ -275,10 +303,22 @@ jobs:
     - name: Audit paired rankings and exact report identity
       timeout-minutes: 3
       run: |
-        & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture res11-model-results/holdout-topic.json --report res11-model-results/retrieval-holdout-topic.json --other-fixture res11-model-results/holdout-answer.json --other-report res11-model-results/retrieval-holdout-answer.json | Tee-Object res11-model-results/paired-receipt-audit.json
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture tests/search/fixtures/retrieval_edition_unseen_topic_uk_en_sk.json --report res11-model-results/retrieval-frozen-topic.json --other-fixture tests/search/fixtures/retrieval_edition_unseen_answer_uk_en_sk.json --other-report res11-model-results/retrieval-frozen-answer.json | Tee-Object res11-model-results/frozen-paired-receipt-audit.json
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        foreach ($ranking in @('diverse', 'relevance')) {
+          $pairs = @(
+            @{ Name = 'holdout'; Topic = 'res11-model-results/holdout-topic.json'; Answer = 'res11-model-results/holdout-answer.json' },
+            @{ Name = 'frozen'; Topic = 'tests/search/fixtures/retrieval_edition_unseen_topic_uk_en_sk.json'; Answer = 'tests/search/fixtures/retrieval_edition_unseen_answer_uk_en_sk.json' }
+          )
+          foreach ($pair in $pairs) {
+            $topicReport = 'res11-model-results/retrieval-' + $pair.Name + '-topic-' + $ranking + '.json'
+            $answerReport = 'res11-model-results/retrieval-' + $pair.Name + '-answer-' + $ranking + '.json'
+            $audit = 'res11-model-results/' + $pair.Name + '-' + $ranking + '-paired-receipt-audit.json'
+            $intent = 'res11-model-results/' + $pair.Name + '-' + $ranking + '-intent-analysis.json'
+            & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture $pair.Topic --report $topicReport --other-fixture $pair.Answer --other-report $answerReport | Tee-Object $audit
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $env:CARR_SOURCE_PYTHON -B scripts/analyze_retrieval_intents.py --topic-fixture $pair.Topic --topic-report $topicReport --answer-fixture $pair.Answer --answer-report $answerReport | Tee-Object $intent
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+        }
         $identity = @'
         import hashlib, json, os, pathlib, subprocess
         from carr_library.semantic import APPROVED_MANIFEST
@@ -288,8 +328,10 @@ jobs:
         assert source == os.environ['EXPECTED_SOURCE']
         harness = hashlib.sha256((root / 'scripts/evaluate_retrieval.py').read_bytes()).hexdigest()
         reports = []
-        for name in ('gold', 'holdout-topic', 'holdout-answer', 'frozen-topic', 'frozen-answer'):
-            report = json.loads((root / 'res11-model-results' / ('retrieval-' + name + '.json')).read_text(encoding='utf-8-sig'))
+        for ranking, name in ((ranking, name) for ranking in ('diverse', 'relevance')
+                              for name in ('gold', 'holdout-topic', 'holdout-answer', 'frozen-topic', 'frozen-answer')):
+            report = json.loads((root / 'res11-model-results' / ('retrieval-' + name + '-' + ranking + '.json')).read_text(encoding='utf-8-sig'))
+            assert report['ranking'] == ranking
             assert report['harness_sha256'] == harness
             assert report['model'] == APPROVED_MANIFEST
             assert report['model_identity'] == model_identity(APPROVED_MANIFEST)
@@ -301,7 +343,7 @@ jobs:
             for module, expected in report['module_sha256'].items():
                 path = root.joinpath('src', *module.split('.')).with_suffix('.py')
                 assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
-            reports.append({'fixture': name, 'source_evidence': report['source_evidence'],
+            reports.append({'fixture': name, 'ranking': ranking, 'source_evidence': report['source_evidence'],
                             'aggregate_source_checks': report['source_checks']})
         print(json.dumps({'source_commit': source, 'report_identity': 'MATCH',
                           'harness_sha256': harness, 'reports': reports,

@@ -32,7 +32,7 @@ def dialog_fixture(project, tmp_path):
     dialog.dialog = object()
     dialog.fields = {key: Control('') for key in ('start', 'end', 'speakers', 'text', 'find')}
     dialog.cues, dialog.status = CueList(), Control('')
-    dialog.buttons = {key: Control() for key in ('apply', 'split', 'merge', 'undo', 'redo', 'find', 'previous', 'next',
+    dialog.buttons = {key: Control() for key in ('apply', 'split', 'merge', 'undo', 'redo', 'find', 'find_previous', 'previous', 'next',
         'save', 'copy', 'open', 'import', 'detect', 'export', 'stop', 'close')}
     dialog.wx = SimpleNamespace(YES=1, NO=2, YES_NO=4, NO_DEFAULT=8, ICON_QUESTION=16,
                                MessageBox=Mock(return_value=1))
@@ -236,3 +236,62 @@ def test_merge_last_cue_is_disabled_and_selected_draft_is_preserved(project, tmp
     dialog.merge()
     assert dialog.controller.project == project and not dialog.controller.undo_stack
     assert dialog.fields['text'].GetValue() == 'Last draft.'
+
+
+def test_selection_refreshes_merge_availability_in_both_directions(project, tmp_path):
+    dialog, _, _, _ = dialog_fixture(project, tmp_path)
+    dialog.cues.SetSelection(2)
+    dialog.select()
+    assert dialog.index == 2 and not dialog.buttons['merge'].enabled
+    dialog.cues.SetSelection(0)
+    dialog.select()
+    assert dialog.index == 0 and dialog.buttons['merge'].enabled
+    assert dialog.controller.project == project and not dialog.controller.undo_stack
+
+
+def test_queued_selection_and_find_cannot_apply_draft_while_busy(project, tmp_path, monkeypatch):
+    dialog, _, _, _ = dialog_fixture(project, tmp_path)
+    assert dialog.session.submit('Synthetic save', lambda: None, lambda result: None, kind='save')
+    monkeypatch.setattr(dialog, '_apply', Mock(side_effect=AssertionError('Busy draft applied')))
+    dialog.cues.SetSelection(2)
+    dialog.select()
+    dialog.find(backwards=True)
+    dialog._apply.assert_not_called()
+    assert dialog.index == dialog.cues.GetSelection() == 0
+    assert dialog.controller.project == project and not dialog.controller.undo_stack
+
+
+@pytest.mark.parametrize('shift,expected', [(False, 1), (True, 2)])
+def test_f3_search_direction_selects_global_cue(project, tmp_path, shift, expected):
+    for cue in project['cues']:
+        cue['speakers'] = ['Спільний мовець']
+    dialog, _, _, _ = dialog_fixture(project, tmp_path)
+    dialog.fields['find'].SetValue('СПІЛЬНИЙ')
+    dialog.wx.WXK_F3 = 342
+    event = SimpleNamespace(ControlDown=lambda: False, GetKeyCode=lambda: 342,
+                            ShiftDown=lambda: shift, Skip=Mock())
+    dialog.keyboard(event)
+    assert dialog.index == dialog.cues.GetSelection() == expected
+    event.Skip.assert_not_called()
+    assert dialog.controller.project == project and not dialog.controller.undo_stack
+
+
+@pytest.mark.parametrize('action', ['apply', 'undo', 'redo'])
+@pytest.mark.parametrize('kind', ['save', 'import'])
+def test_queued_edit_commands_preserve_snapshot_until_worker_settles(
+        project, tmp_path, action, kind):
+    dialog, _, _, _ = dialog_fixture(project, tmp_path)
+    dialog.fields['text'].SetValue('First retained edit.')
+    dialog.apply()
+    dialog.controller.undo()
+    dialog.refresh()
+    dialog.fields['text'].SetValue('Pending draft stays in the editor.')
+    before = deepcopy(dialog.controller.project)
+    history = (list(dialog.controller.undo_stack), list(dialog.controller.redo_stack))
+    fields = {key: field.GetValue() for key, field in dialog.fields.items()}
+    assert dialog.session.submit('Synthetic operation', lambda: None, lambda result: None, kind=kind)
+    getattr(dialog, action)()
+    assert dialog.controller.project == before
+    assert (dialog.controller.undo_stack, dialog.controller.redo_stack) == history
+    assert {key: field.GetValue() for key, field in dialog.fields.items()} == fields
+    assert dialog.session.busy

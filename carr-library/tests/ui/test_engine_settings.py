@@ -8,7 +8,12 @@ import pytest
 
 from carr_library.ui import engine_settings as ui
 from carr_library.ui.transcription_dialog import TranscriptionSession
-from tests.ui.test_transcription_dialog import Control, Frame
+from tests.ui.test_transcription_dialog import Control as TranscriptionControl, Frame
+
+
+class Control(TranscriptionControl):
+    def HasFocus(self):
+        return False
 
 
 def view_fixture(tmp_path):

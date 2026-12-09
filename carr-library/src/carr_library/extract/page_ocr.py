@@ -1,6 +1,6 @@
 """Page-preserving adapter over pypdf, PDFium and Tesseract; trusted inputs only."""
 from dataclasses import asdict, dataclass
-from contextlib import closing
+from contextlib import ExitStack, closing
 from hashlib import sha256
 from io import BytesIO, StringIO
 from pathlib import Path
@@ -99,6 +99,7 @@ class Config:
     model_pack_sha256: str | None = None
     model_profile: str = 'installed'
     automatic_languages: bool = False
+    rotation_clockwise: int = 0
 
     def __post_init__(self):
         from .language_manager import validate_pack_selection
@@ -115,6 +116,8 @@ class Config:
             raise ValueError('orientation must be boolean')
         if type(self.automatic_languages) is not bool:
             raise ValueError('automatic language selection must be boolean')
+        if type(self.rotation_clockwise) is not int or self.rotation_clockwise not in (0, 90, 180, 270):
+            raise ValueError('Choose an OCR rotation of 0, 90, 180 or 270 clockwise degrees.')
         selected = model_ids(self.languages)
         if self.automatic_languages and len(selected) > 8:
             raise ValueError('Automatic OCR supports at most eight reviewed bootstrap models.')
@@ -137,7 +140,61 @@ def config_dict(config):
     value = asdict(config)
     if not config.automatic_languages:
         value.pop('automatic_languages')
+    if not config.rotation_clockwise:
+        value.pop('rotation_clockwise')
     return value
+
+
+def _manual_ocr_raster(image, clockwise, remaining):
+    """Apply one explicit right-angle choice to a disposable, bounded raster.
+
+    This is user intent, not OSD evidence. Keep the original frame and digest
+    alongside the derived frame; no PDF bytes or existing checkpoint changes.
+    """
+    if type(clockwise) is not int or clockwise not in (0, 90, 180, 270):
+        raise ValueError('Choose an OCR rotation of 0, 90, 180 or 270 clockwise degrees.')
+    if clockwise == 0:
+        return image, None
+    from PIL import Image
+
+    def fingerprint(raster):
+        # The caller already enforces max_pixels. Hash bounded row strips/raw
+        # byte chunks and observe the job budget between them.
+        digest = sha256()
+        width, height = raster.size
+        pixels = 1024 * 1024 // 3
+        if width <= pixels:
+            rows = max(1, pixels // width)
+            for top in range(0, height, rows):
+                remaining()
+                with raster.crop((0, top, width, min(height, top + rows))) as part:
+                    digest.update(part.tobytes())
+        else:
+            for top in range(height):
+                for left in range(0, width, pixels):
+                    remaining()
+                    with raster.crop((left, top, min(width, left + pixels), top + 1)) as part:
+                        digest.update(part.tobytes())
+        remaining()
+        return digest.hexdigest()
+
+    remaining()
+    original_digest = fingerprint(image)
+    transform = {90: Image.Transpose.ROTATE_270, 180: Image.Transpose.ROTATE_180,
+                 270: Image.Transpose.ROTATE_90}[clockwise]
+    rotated = image.transpose(transform)
+    try:
+        remaining()
+        evidence = dict(authority='explicit_user_selection', clockwise_degrees=clockwise,
+                        source_size=image.size, source_rgb_sha256=original_digest,
+                        transformed_size=rotated.size,
+                        transformed_rgb_sha256=fingerprint(rotated),
+                        coordinate_frame='manual_rotation_pixels_top_left')
+        remaining()
+        return rotated, evidence
+    except BaseException:
+        rotated.close()
+        raise
 
 
 def extract_page(asset, physical_index, config=Config()):
@@ -206,8 +263,10 @@ def _extract_page_document(reader, doc, physical_index, config, asset_digest, *,
             result['status'] = 'review_required'
             result['warnings'].append('render_limit')
             return result
-        with closing(page.render(scale=scale)) as bitmap:
-            image = bitmap.to_pil().convert('RGB')
+        with (closing(page.render(scale=scale)) as bitmap,
+              ExitStack() as original_scope, ExitStack() as rotated_scope):
+            # Close the owned PIL copy even when an exception traceback retains it.
+            image = original_scope.enter_context(closing(bitmap.to_pil().convert('RGB')))
             provenance['render_size'] = image.size
             # Near-white marks can still contain source text. Only an
             # entirely white raster is eligible for automatic blank status.
@@ -221,6 +280,15 @@ def _extract_page_document(reader, doc, physical_index, config, asset_digest, *,
                     if seconds <= 0:
                         raise subprocess.TimeoutExpired('tesseract', config.timeout)
                     return seconds
+
+                if config.rotation_clockwise:
+                    image, rotation = _manual_ocr_raster(image, config.rotation_clockwise, remaining)
+                    rotated_scope.enter_context(closing(image))
+                    # Release the original before recognition, without losing
+                    # ownership of the rotated image if later work fails.
+                    original_scope.close()
+                    provenance['manual_rotation'] = rotation
+                    provenance['render_size'] = image.size
 
                 profile_options = ({'model_profile': config.model_profile}
                                    if config.model_profile != 'installed' else {})
@@ -274,22 +342,25 @@ def _extract_page_document(reader, doc, physical_index, config, asset_digest, *,
 
                     provenance['ocr_engine'] = run([exe, '--version']).stdout.decode('utf-8', 'replace').splitlines()[0]
                     raw, tsv = recognize(image, 'baseline')
+                    coordinate_frame = ('manual_rotation_pixels_top_left'
+                        if config.rotation_clockwise else 'source_render_pixels_top_left')
                     if config.automatic_languages:
                         from .ocr_regions import language_candidates
                         observations, candidate = language_candidates(
-                            image, raw, tsv, config, remaining, recognize)
+                            image, raw, tsv, config, remaining, recognize, coordinate_frame=coordinate_frame)
                         provenance['language_detection'] = observations
                         result['warnings'].append('automatic_language_candidates_require_review')
                         if candidate is not None:
                             raw, tsv = candidate
                         else:
                             result['warnings'].append('automatic_language_baseline_retained:' + observations['status'])
-                    provenance['ocr_coordinate_frame'] = 'source_render_pixels_top_left'
+                    provenance['ocr_coordinate_frame'] = coordinate_frame
                     if config.orientation:
                         from .ocr_orientation_bridge import orientation_candidate
                         provenance['orientation'] = orientation_candidate(
                             image, config, exe, remaining, run, recognize,
-                            native_cli=runtime.portable or bool(config.model_pack_path) or getattr(runtime, 'managed', False))
+                            native_cli=runtime.portable or bool(config.model_pack_path) or getattr(runtime, 'managed', False),
+                            source_coordinate_frame=coordinate_frame)
                     runtime.assert_unchanged(remaining)
             except _OcrOutputLimit:
                 result['status'] = 'review_required'

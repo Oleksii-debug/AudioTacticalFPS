@@ -7,7 +7,7 @@ from pathlib import PurePosixPath, PureWindowsPath
 import re
 from uuid import NAMESPACE_URL, uuid5
 
-from .models import Step, canonical, text, valid_time_budget
+from .models import Step, canonical, text, valid_time_budget, is_nonlocal_path
 from .backup_receipt import BackupReceipt
 from .local_tools import LOCAL_TOOLS, INDEPENDENT_TOOLS, validate_arguments as validate_local_arguments
 from .schedule_model import validate_schedule
@@ -19,7 +19,7 @@ _KEYS = {
     'library.catalog': (set(), {'after', 'limit', 'title', 'author', 'language'}),
     'library.import': ({'path'}, set()),
     'library.import_folder': ({'path'}, set()),
-    'library.search': ({'query'}, {'mode', 'limit', 'title', 'author', 'language'}),
+    'library.search': ({'query'}, {'mode', 'limit', 'title', 'author', 'language', 'cursor'}),
     'library.extract': ({'edition', 'name'}, set()),
     'library.backup': ({'name'}, set()),
     'audio.produce': (set(), {'text', 'script', 'voice_ids', 'title', 'format', 'stems', 'language', 'input_kind'}),
@@ -59,11 +59,16 @@ def validate_arguments(step):
         raise ValueError('Choose literal narration or an explicit structured script.')
     if 'mode' in step.arguments and step.arguments['mode'] not in ('word', 'phrase', 'terms', 'thematic', 'semantic'):
         raise ValueError('Unsupported search mode.')
+    if step.tool == 'library.search' and 'cursor' in step.arguments:
+        # A continuation is bounded inert metadata, never a library selection
+        # or permission. The service rechecks its binding and current sources.
+        from ..search.pagination import decode_cursor
+        decode_cursor(step.arguments['cursor'])
 
 
 def _path(value):
     text(value, 'saved local path', maximum=32768)
-    if value.startswith(('\\\\', '//')) or '://' in value or not (
+    if is_nonlocal_path(value) or not (
             PurePosixPath(value).is_absolute() or PureWindowsPath(value).is_absolute()):
         raise ValueError('Checkpoint paths must remain absolute local paths.')
     if '..' in PurePosixPath(value).parts or '..' in PureWindowsPath(value).parts:

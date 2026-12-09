@@ -61,7 +61,17 @@ _UNSAFE_CONTROL = re.compile('[\x00-\x08\x0b\x0e-\x1f\x7f]')
 _HIDDEN_STYLE = re.compile(r'(?:^|;)\s*(?:display\s*:\s*none|'
                            r'visibility\s*:\s*(?:hidden|collapse))'
                            r'\s*(?:!important\s*)?(?:;|$)', re.I)
-_CHARSET = re.compile(r'charset\s*=\s*[\"\']?([A-Za-z0-9_.:+-]{1,64})', re.I)
+# Consume whole semicolon-delimited parameters, including quoted values, so
+# extension names and text inside another parameter cannot select a codec.
+_CONTENT_PARAMETER = re.compile(
+    r""";\s*+([^=;\s]++)\s*+=\s*+(?:"((?:\\.|[^"\\])*+)"|'([^']*+)'|([^;'"\s]*+))\s*+(?=;|$)""")
+_CHARSET_VALUE = re.compile(r'[A-Za-z0-9_.:+-]{1,64}')
+# XML declarations are admitted as metadata, never executed. Their declared
+# codec must still govern the retained bytes and agree with any BOM/meta hint.
+_XML_DECLARATION = re.compile(
+    r"""xml[ \t\r\n]+version[ \t\r\n]*=[ \t\r\n]*(['"])(1\.[01])\1"""
+    r"""(?:[ \t\r\n]+encoding[ \t\r\n]*=[ \t\r\n]*(['"])([A-Za-z][A-Za-z0-9._-]{0,63})\3)?"""
+    r"""(?:[ \t\r\n]+standalone[ \t\r\n]*=[ \t\r\n]*(['"])(yes|no)\5)?[ \t\r\n]*\?""")
 _CODECS = frozenset((
     'ascii', 'utf-8', 'utf-8-sig', 'utf-16', 'utf-16-le', 'utf-16-be',
     'utf-32', 'utf-32-le', 'utf-32-be', 'cp1250', 'cp1251', 'cp1252',
@@ -132,7 +142,7 @@ def _codec(name):
     return result
 
 
-def _decode(data, budget, declared=None):
+def _decode(data, budget, declared=None, *, return_encoding=False):
     budget.check()
     bom = None
     bom_endian = None
@@ -163,15 +173,56 @@ def _decode(data, budget, declared=None):
         value = data.decode(encoding, errors='strict')
     except UnicodeError:
         raise ValueError('Document bytes do not match the character encoding.') from None
-    budget.encodings.add(bom_endian or encoding)
+    effective_encoding = bom_endian or encoding
+    budget.encodings.add(effective_encoding)
     budget.check()
-    return value
+    return (value, effective_encoding) if return_encoding else value
 
 
 def _literal_blocks(text, budget, prefix=()):
     """Retain every character, including original line endings, in order."""
     for number, start in enumerate(range(0, len(text), _SEGMENT), 1):
         budget.add(text[start:start + _SEGMENT], (*prefix, number), keep_whitespace=True)
+
+
+def _meta_charsets(values):
+    """Collect every recognized declaration, including legacy parameters."""
+    declared = set()
+    # An explicit empty/bare declaration is invalid, not an absent hint.
+    if 'charset' in values:
+        declared.add(_codec(values['charset']))
+    if (values.get('content')
+            and (values.get('http-equiv') or '').lower() == 'content-type'):
+        content = values['content']
+        position = content.find(';')
+        while position != -1 and position < len(content):
+            match = _CONTENT_PARAMETER.match(content, position)
+            if match is None:
+                if not content[position + 1:].strip():
+                    break
+                raise ValueError('Document content-type parameters are malformed.')
+            if match.group(1).lower() == 'charset':
+                value = next(group for group in match.groups()[1:] if group is not None)
+                if not _CHARSET_VALUE.fullmatch(value):
+                    raise ValueError('Document character encoding is unsupported.')
+                declared.add(_codec(value))
+            position = match.end()
+    return declared
+
+
+def _xml_declaration_encoding(data, position):
+    match = _XML_DECLARATION.fullmatch(data)
+    if position != (1, 0) or match is None:
+        raise ValueError('Document XML declaration is malformed or misplaced.')
+    return _codec(match.group(4)) if match.group(4) else None
+
+
+def _check_declared_encoding(actual, expected):
+    if actual and expected:
+        actual = actual.replace('-sig', '')
+        if (actual != expected and not actual.startswith(expected + '-')
+                and not expected.startswith(actual + '-')):
+            raise ValueError('Document character encoding declarations conflict.')
 
 
 class _EncodingHint(HTMLParser):
@@ -183,17 +234,15 @@ class _EncodingHint(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag != 'meta':
             return
-        values = dict(attrs)
-        for key, value in attrs:
-            if key == 'charset' and value:
-                self.values.add(_codec(value))
-            elif (key == 'content' and value
-                  and (values.get('http-equiv') or '').lower() == 'content-type'):
-                match = _CHARSET.search(value)
-                if match:
-                    self.values.add(_codec(match.group(1)))
+        self.values.update(_meta_charsets(dict(attrs)))
 
     handle_startendtag = handle_starttag
+
+    def handle_pi(self, data):
+        if data.lower().startswith(('xml ', 'xml\t', 'xml\r', 'xml\n')):
+            declared = _xml_declaration_encoding(data, self.getpos())
+            if declared:
+                self.values.add(declared)
 
 
 def _html_encoding(data):
@@ -211,11 +260,15 @@ def _html_encoding(data):
 
 
 class _HTMLPreview(HTMLParser):
-    def __init__(self, budget, prefix=(), *, encoding=None):
+    def __init__(self, budget, source, prefix=(), *, encoding=None, allow_nonvoid_self_closing=False):
         # Inspect numeric references before the stdlib's HTML replacement rule
         # could silently erase invalid characters or turn them into U+FFFD.
         super().__init__(convert_charrefs=False)
         self.budget, self.prefix, self.encoding = budget, prefix, encoding
+        self.allow_nonvoid_self_closing = allow_nonvoid_self_closing
+        self.source = source
+        self.source_line = 1
+        self.source_line_start = 0
         self.stack = []
         self.current = []
         self.current_chars = 0
@@ -224,6 +277,7 @@ class _HTMLPreview(HTMLParser):
         self.block_has_text = False
         self.title = []
         self.title_chars = 0
+        self.document_title_seen = False
         self.has_markup = False
         budget.warnings.update(('html_text_preview', 'html_styles_not_applied',
                                 'html_images_and_media_not_transcribed'))
@@ -258,9 +312,36 @@ class _HTMLPreview(HTMLParser):
             self.current.append(piece)
             self.current_chars += len(piece)
 
+    def _document_title(self):
+        return tuple(name for name, _ in self.stack) in (
+            ('title',), ('head', 'title'), ('html', 'title'),
+            ('html', 'head', 'title'))
+
+    def _text_context(self):
+        if self._document_title():
+            return 'title'
+        if (not self.allow_nonvoid_self_closing and self.stack
+                and self.stack[-1][0] in ('textarea', 'iframe')
+                and not any(name in ('svg', 'math') for name, _ in self.stack)):
+            return self.stack[-1][0]
+        return None
+
     def handle_starttag(self, tag, attrs):
         self.budget.node()
         self.has_markup = True
+        if self._text_context():
+            raise ValueError('HTML text context requires separate review.')
+        if (not self.allow_nonvoid_self_closing
+                and tag in ('xmp', 'plaintext', 'noembed', 'noframes')):
+            raise ValueError('HTML text context requires separate review.')
+        if tag == 'title':
+            parents = tuple(name for name, _ in self.stack)
+            if parents in ((), ('head',), ('html',), ('html', 'head')):
+                if self.document_title_seen:
+                    raise ValueError('HTML document title is ambiguous.')
+                self.document_title_seen = True
+            elif not self.stack[-1][1]:
+                raise ValueError('HTML document title is misplaced.')
         raw = self.get_starttag_text()
         if len(raw) > _MAX_TOKEN or len(attrs) > 256 or len(tag) > 128:
             raise ValueError('HTML token budget exceeded.')
@@ -285,17 +366,8 @@ class _HTMLPreview(HTMLParser):
                 self._flush()
                 del self.stack[position:]
         if tag == 'meta':
-            declared = values.get('charset')
-            if (not declared and values.get('content')
-                    and (values.get('http-equiv') or '').lower() == 'content-type'):
-                match = _CHARSET.search(values['content'])
-                declared = match.group(1) if match else None
-            if declared and self.encoding:
-                actual = self.encoding.replace('-sig', '')
-                expected = _codec(declared)
-                if (actual != expected and not actual.startswith(expected + '-')
-                        and not expected.startswith(actual + '-')):
-                    raise ValueError('Document character encoding declarations conflict.')
+            for expected in _meta_charsets(values):
+                _check_declared_encoding(self.encoding, expected)
         if tag in _BLOCKS or tag in _OMITTED:
             self._flush()
         hidden = ('hidden' in values or (values.get('aria-hidden') or '').lower() == 'true'
@@ -326,12 +398,23 @@ class _HTMLPreview(HTMLParser):
             raise ValueError('HTML nesting budget exceeded.')
 
     def handle_startendtag(self, tag, attrs):
+        # HTML ignores a self-closing slash on non-void elements. Treating
+        # it as an end tag can expose text from a hidden or raw-text element.
+        # Explicit XHTML and wholly omitted SVG/MathML foreign content
+        # admit this XML-style syntax without publishing its contents.
+        foreign = tag in ('svg', 'math') or any(
+            name in ('svg', 'math') for name, _ in self.stack)
+        if tag not in _VOID and not (self.allow_nonvoid_self_closing or foreign):
+            raise ValueError('HTML non-void self-closing element requires review.')
         self.handle_starttag(tag, attrs)
         if tag not in _VOID:
             self.handle_endtag(tag)
 
     def handle_endtag(self, tag):
         self.budget.node()
+        context = self._text_context()
+        if context and tag != context:
+            raise ValueError('HTML text context requires separate review.')
         if tag in _VOID:
             return
         positions = [i for i, item in enumerate(self.stack) if item[0] == tag]
@@ -345,8 +428,16 @@ class _HTMLPreview(HTMLParser):
             self._flush()
 
     def handle_data(self, data):
+        # Patched Python HTMLParser versions deliver RCDATA/RAWTEXT markup
+        # as data rather than start/end/comment callbacks. Reject literal
+        # opening delimiters consistently, but not decoded character references.
+        if self._text_context() and "<" in data:
+            raise ValueError('HTML text context requires separate review.')
+        self._accept_data(data)
+
+    def _accept_data(self, data):
         self.budget.check()
-        if any(tag == 'title' for tag, _ in self.stack):
+        if self._document_title():
             self.title_chars += len(data)
             if self.title_chars > 4096:
                 raise ValueError('HTML metadata budget exceeded.')
@@ -360,7 +451,26 @@ class _HTMLPreview(HTMLParser):
 
     def handle_entityref(self, name):
         self.budget.node()
-        self.handle_data(unescape('&' + name + ';'))
+        # HTMLParser reports the name but drops the optional semicolon. Adding
+        # one unconditionally changes unknown names and legacy partial matches.
+        # getpos() is a public, LF-based source coordinate; advance a bounded-
+        # memory cursor monotonically rather than indexing every source line.
+        line, column = self.getpos()
+        while self.source_line < line:
+            end = self.source.find('\n', self.source_line_start)
+            if end < 0:
+                raise ValueError('HTML reference source position is invalid.')
+            self.source_line_start = end + 1
+            self.source_line += 1
+            if self.source_line % 1024 == 0:
+                self.budget.check()
+        start = self.source_line_start + column
+        end = start + len(name) + 1
+        if self.source_line != line or self.source[start:end] != '&' + name:
+            raise ValueError('HTML reference source position is invalid.')
+        if self.source[end:end + 1] == ';':
+            end += 1
+        self._accept_data(unescape(self.source[start:end]))
 
     def handle_charref(self, name):
         self.budget.node()
@@ -377,11 +487,21 @@ class _HTMLPreview(HTMLParser):
                 or value < 32 and value not in (9, 10, 12, 13)):
             raise ValueError('HTML character reference is invalid.')
         rendered = unescape('&#' + name + ';')
+        if not rendered:
+            # The HTML decoder deletes some invalid code points (e.g. DEL).
+            # Never silently remove characters from a retained-source preview.
+            raise ValueError('HTML character reference is invalid.')
         if rendered != chr(value):
             self.budget.warnings.add('html_legacy_character_reference_mapped')
-        self.handle_data(rendered)
+        self._accept_data(rendered)
+
+    def handle_comment(self, data):
+        if self._text_context():
+            raise ValueError('HTML text context requires separate review.')
 
     def handle_decl(self, decl):
+        if self._text_context():
+            raise ValueError('HTML text context requires separate review.')
         if decl.strip().lower() != 'doctype html':
             raise ValueError('HTML external or complex document type is unsupported.')
 
@@ -389,9 +509,13 @@ class _HTMLPreview(HTMLParser):
         raise ValueError('HTML declaration is unsupported.')
 
     def handle_pi(self, data):
+        if self._text_context():
+            raise ValueError('HTML text context requires separate review.')
         # Do not interpret PHP, template instructions, XML stylesheet PIs, etc.
-        if not data.lower().startswith('xml '):
+        if not data.lower().startswith(('xml ', 'xml\t', 'xml\r', 'xml\n')):
             raise ValueError('HTML processing instruction is unsupported.')
+        declared = _xml_declaration_encoding(data, self.getpos())
+        _check_declared_encoding(self.encoding, declared)
         self.budget.warnings.add('html_xml_declaration_not_rendered')
 
     def finish(self):
@@ -405,8 +529,9 @@ class _HTMLPreview(HTMLParser):
         return title
 
 
-def _html(text, budget, prefix=(), *, encoding=None):
-    parser = _HTMLPreview(budget, prefix, encoding=encoding)
+def _html(text, budget, prefix=(), *, encoding=None, allow_nonvoid_self_closing=False):
+    parser = _HTMLPreview(budget, text, prefix, encoding=encoding,
+                          allow_nonvoid_self_closing=allow_nonvoid_self_closing)
     for start in range(0, len(text), _CHUNK):
         budget.check()
         parser.feed(text[start:start + _CHUNK])
@@ -415,6 +540,16 @@ def _html(text, budget, prefix=(), *, encoding=None):
     title = parser.finish()
     budget.check()
     return title
+
+
+def _mail_header_operation(operation, *args):
+    # CPython's RFC 2231 parameter parser can raise IndexError on malformed
+    # empty extended values before it can expose a structured header defect.
+    # Normalize only the stdlib parser/header calls, not body extraction.
+    try:
+        return operation(*args)
+    except IndexError:
+        raise ValueError('Email structural headers are malformed.') from None
 
 
 def _mail(data, budget):
@@ -433,6 +568,10 @@ def _mail(data, budget):
 
         def set_raw(self, name, value):
             budget.check()
+            # Binary transfer encodings are supported in the body, not in
+            # envelope headers. Enforce this for every nested MIME part.
+            if '\x00' in name or '\x00' in value:
+                raise ValueError('Email structural headers are malformed.')
             self._carr_header_chars += len(name) + len(value)
             self._carr_header_count += 1
             if (self._carr_header_count > _MAX_MAIL_HEADERS
@@ -445,8 +584,8 @@ def _mail(data, budget):
                                  policy=policy.default.clone(raise_on_defect=True))
         for start in range(0, len(data), _CHUNK):
             budget.check()
-            parser.feed(data[start:start + _CHUNK])
-        root = parser.close()
+            _mail_header_operation(parser.feed, data[start:start + _CHUNK])
+        root = _mail_header_operation(parser.close)
         budget.check()
         pending = [(root, 1)]
         while pending:
@@ -457,17 +596,29 @@ def _mail(data, budget):
             if item.defects:
                 raise ValueError('Email structure is malformed.')
             for name in ('Content-Type', 'Content-Transfer-Encoding',
-                         'Content-Disposition', 'MIME-Version'):
-                headers = item.get_all(name, [])
+                         'Content-Disposition', 'MIME-Version', 'Content-ID'):
+                headers = _mail_header_operation(item.get_all, name, [])
                 if len(headers) > 1 or any(getattr(v, 'defects', ()) for v in headers):
                     raise ValueError('Email structural headers are ambiguous or malformed.')
+                if headers and name in ('Content-Type', 'Content-Disposition'):
+                    # MIME parameter names are case-insensitive. Some Python
+                    # versions do not flag case-variant duplicates as defects;
+                    # get_params preserves those pairs instead of collapsing
+                    # them into a dict or silently choosing the first value.
+                    params = _mail_header_operation(item.get_params, [], name)
+                    names = [key.casefold() for key, _ in params[1:]]
+                    if len(names) != len(set(names)):
+                        raise ValueError('Email structural parameters are ambiguous.')
             if item.is_multipart():
                 pending.extend((child, depth + 1) for child in item.iter_parts())
         budget.warnings.update(('email_body_only', 'email_headers_not_authenticated'))
         _mail_parts(root, budget, ())
         metadata = {}
-        subject = root.get('Subject')
-        if subject is not None:
+        subjects = root.get_all('Subject', [])
+        if len(subjects) > 1:
+            budget.warnings.add('email_subject_ambiguous_omitted')
+        elif subjects:
+            subject = subjects[0]
             value = str(subject).strip()
             if (not getattr(subject, 'defects', ()) and len(value) <= 512
                     and not _UNSAFE_CONTROL.search(value)):
@@ -513,7 +664,9 @@ def _mail_parts(part, budget, path):
             return
         if subtype == 'related':
             start = part.get_param('start')
-            if start:
+            if start is not None:
+                if not start.strip():
+                    raise ValueError('Email related root identifier is empty.')
                 matches = [(i, child) for i, child in enumerate(children, 1)
                            if str(child.get('Content-ID', '')) == start]
                 if len(matches) != 1:
@@ -523,6 +676,10 @@ def _mail_parts(part, budget, path):
                 i, child = 1, children[0]
             else:
                 raise ValueError('Email related body is empty.')
+            declared_type = part.get_param('type')
+            if (declared_type is not None
+                    and declared_type.lower() != child.get_content_type()):
+                raise ValueError('Email related root type conflicts with its declaration.')
             budget.warnings.add('email_related_resources_omitted')
             _mail_parts(child, budget, (*path, i))
             return
@@ -565,20 +722,28 @@ def _mail_parts(part, budget, path):
             raise ValueError('Email base64 payload has invalid padding.')
         raw = base64.b64decode(encoded, validate=True)
     elif transfer == 'quoted-printable':
-        if re.search(br'=(?![0-9A-Fa-f]{2}|\r?\n|\r)', raw):
+        # quopri silently discards bytes after a bare CR soft break.
+        # Admit LF/CRLF only, or an explicit hex escape such as =0D.
+        if re.search(br'=(?![0-9A-Fa-f]{2}|\r?\n)', raw):
             raise ValueError('Email quoted-printable payload is malformed.')
         raw = quopri.decodestring(raw)
     elif transfer == '7bit':
         if not raw.isascii():
             raise ValueError('Email 7-bit payload contains non-ASCII bytes.')
     budget.check()
-    charset = part.get_content_charset()
-    if not charset:
+    declared_charset = part.get_param('charset')
+    if declared_charset is None:
         charset = 'ascii' if transfer == '7bit' else 'utf-8'
         budget.warnings.add('email_charset_default_used')
-    text = _decode(raw, budget, charset)
+    else:
+        charset = part.get_content_charset()
+        if not charset:
+            raise ValueError('Email declared character encoding is unsupported.')
+    text, effective_encoding = _decode(raw, budget, charset, return_encoding=True)
     if content_type == 'text/html':
-        _html(text, budget, path or (1,), encoding=_codec(charset))
+        # The MIME charset may name a generic UTF family. Compare embedded
+        # declarations against the actual byte order, not that generic name.
+        _html(text, budget, path or (1,), encoding=effective_encoding)
     else:
         if str(part.get_param('format', '')).lower() == 'flowed':
             budget.warnings.add('email_flowed_text_not_rewrapped')
@@ -616,7 +781,8 @@ def extract_text_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 102
         engine = 'python.codecs'
     else:
         text = _decode(data, budget, _html_encoding(data))
-        title = _html(text, budget, encoding=next(iter(budget.encodings)))
+        title = _html(text, budget, encoding=next(iter(budget.encodings)),
+                      allow_nonvoid_self_closing=suffix == '.xhtml')
         if title:
             metadata['title'] = title
         engine = 'python.html.parser'
@@ -631,6 +797,19 @@ def extract_text_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 102
     # HTML previews can also be embedded in EML. Distinguish older extraction
     # settings so resumed jobs cannot mix pre-fix and post-fix segments.
     if suffix in ('.html', '.htm', '.xhtml', '.eml'):
+        provenance['html_admission_revision'] = 1
+        provenance['html_named_reference_revision'] = 1
+        provenance['html_charset_admission_revision'] = 4
+        provenance['html_text_context_revision'] = 1
+    if suffix == '.eml':
+        provenance['mime_charset_admission_revision'] = 1
+        provenance['mime_parameter_admission_revision'] = 1
+        # MIME HTML now validates declarations against each part's actual BOM.
+        provenance['html_preview_revision'] = 3
+        # Bind the MIME admission contract separately from embedded HTML.
+        provenance['mime_preview_revision'] = 1
+        provenance['mime_root_authority_revision'] = 1
+    elif suffix in ('.html', '.htm', '.xhtml'):
         provenance['html_preview_revision'] = 2
     return dict(status='review_required', records=budget.records,
                 warnings=sorted(budget.warnings), metadata=metadata,

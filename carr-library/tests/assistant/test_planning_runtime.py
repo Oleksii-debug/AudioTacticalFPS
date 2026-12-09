@@ -77,6 +77,7 @@ def test_only_default_renderer_uses_shared_resource_and_music_admission(tmp_path
     binary.write_text('Never executed in this handler fixture.', encoding='utf-8')
     identity = uuid4().hex
     cancelled = lambda: False
+    pure_stop = lambda: False
     progress = lambda message: None
     registry = SimpleNamespace(voices=lambda: ())
     admitted, model = object(), object()
@@ -92,20 +93,35 @@ def test_only_default_renderer_uses_shared_resource_and_music_admission(tmp_path
     monkeypatch.setattr(ResourceBroker, 'for_app', admit)
     monkeypatch.setattr(runtime_settings, 'EngineProfileStore',
                         lambda root: SimpleNamespace(music_manifest=resolve))
-    def publish(folder):
-        folder.mkdir()
+    def publish(folder, plan=None):
+        run_key = 'a' * 64
+        if plan is not None:
+            folder = folder / 'renders' / run_key
+        folder.mkdir(parents=True)
         master = folder / 'master.wav'
         raw = b'Synthetic checked artifact; no WAV or voice qualification.'
         master.write_bytes(raw)
-        return {'status': 'complete', 'output': str(master),
-                'files': [{'name': master.name, 'size': len(raw), 'sha256': sha256(raw).hexdigest()}]}
+        files = [{'name': master.name, 'size': len(raw), 'sha256': sha256(raw).hexdigest()}]
+        if plan is None:
+            return {'status': 'complete', 'output': str(master), 'files': files}
+        from carr_library.audio.jobs import atomic_json
+        from carr_library.audio.models import digest
+        from carr_library.audio.production import _public_result
+        published = {'schema_version': 1, 'status': 'complete', 'run_key': run_key,
+                     'output_name': master.name, 'stem_names': [], 'duration_seconds': 1.0,
+                     'source_sha256': plan.source_sha256, 'plan_sha256': digest(plan.to_dict()),
+                     'input_kind': plan.input_kind, 'files': files}
+        atomic_json(folder / 'complete.json', published)
+        return _public_result(published, folder)
     def managed(plan, folder, *, engine, ffmpeg, cancelled, on_status,
-                broker, operation_id, music_manifest_resolver):
+                broker, operation_id, music_manifest_resolver, content_cancelled):
+        assert content_cancelled is pure_stop
+        assert cancelled is admissions[0] and callable(cancelled) and not cancelled()
         assert broker is admitted and operation_id == 'assistant:' + identity
         assert engine is registry and ffmpeg == binary and on_status is progress
         assert music_manifest_resolver('profiles/' + 'a' * 32 + '.json', 'fluidsynth',
                                        cancelled=cancelled) is model
-        return publish(folder)
+        return publish(folder, plan)
     def legacy(plan, folder, *, engine, ffmpeg, cancelled, on_status):
         assert engine is registry and ffmpeg == binary
         return publish(folder)
@@ -114,10 +130,10 @@ def test_only_default_renderer_uses_shared_resource_and_music_admission(tmp_path
     producer = LocalProduction(app.root, registry=registry, ffmpeg=binary,
                                **({} if default else {'renderer': legacy}))
     result = producer({'operation_id': identity, '_artifact_budget_bytes': 2 * 1024**2,
-                       'text': 'Literal fixture', 'language': 'en', 'voice_ids': ['fixture:voice']}, output, cancelled, progress)
+                       'text': 'Literal fixture', 'language': 'en', 'voice_ids': ['fixture:voice']}, output, cancelled, progress, content_cancelled=pure_stop)
     assert result['operation_id'] == identity and len(result['artifacts']) == 1
-    assert admissions == ([cancelled] if default else [])
-    assert resolutions == ([('profiles/' + 'a' * 32 + '.json', 'fluidsynth', cancelled)] if default else [])
+    assert len(admissions) == (1 if default else 0)
+    assert resolutions == ([('profiles/' + 'a' * 32 + '.json', 'fluidsynth', admissions[0])] if default else [])
 
 
 

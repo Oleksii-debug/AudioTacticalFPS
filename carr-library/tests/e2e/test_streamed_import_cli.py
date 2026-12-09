@@ -45,13 +45,17 @@ def test_cli_import_and_reopened_resume_keep_profile_and_original(tmp_path):
     workspace = app.create_workspace('CLI source')
     source = tmp_path / 'Свідчення.txt'
     source.write_bytes('railway exact source\r\n\fДругий фрагмент'.encode())
-    result = json.loads(invoke(app.root, '--workspace', workspace, '--file', source,
-                               '--max-mib', 70, '--title', 'Original CLI source').stdout)
+    run = invoke(app.root, '--workspace', workspace, '--file', source,
+                 '--max-mib', 70, '--title', 'Original CLI source')
+    result = json.loads(run.stdout)
+    assert json.loads(run.stderr.splitlines()[0]) == dict(state='prepared', request_id=result['request_id'])
     assert result['state'] == 'complete' and result['isolated'] and result['verified']
     request = load_request(app.root, result['request_id'])
     assert request['source_profile']['maximum_bytes'] == 70 * 1024**2
     source.unlink()
-    repeated = json.loads(invoke(app.root, '--workspace', workspace, '--resume-request', result['request_id']).stdout)
+    resumed = invoke(app.root, '--workspace', workspace, '--resume-request', result['request_id'])
+    repeated = json.loads(resumed.stdout)
+    assert json.loads(resumed.stderr.splitlines()[0]) == dict(state='prepared', request_id=result['request_id'])
     assert repeated['id'] == result['id'] and repeated['state'] == 'complete'
     assert app.search(workspace, 'railway exact source')[0].verified
 
@@ -80,3 +84,50 @@ def test_streamed_cli_refuses_a_saved_request_from_another_library(tmp_path):
     rejected = invoke(app.root, '--workspace', other, '--resume-request', result['request_id'], status=2)
     assert json.loads(rejected.stdout)['state'] == 'failed'
     assert (app.root / 'import-requests' / (result['request_id'] + '.json')).read_bytes() == before
+
+
+def test_existing_database_name_alone_does_not_authorize_creation(tmp_path):
+    root = tmp_path / 'not a library Україна'
+    root.mkdir()
+    database = root / 'library.sqlite'
+    database.write_bytes(b'')
+    source = tmp_path / 'selected.txt'
+    source.write_text('Source must not be imported', encoding='utf-8')
+    result = invoke(root, '--workspace', 'missing', '--file', source, status=2)
+    assert json.loads(result.stdout)['state'] == 'failed'
+    assert not result.stderr
+    assert database.read_bytes() == b''
+    assert set(root.iterdir()) == {database}
+
+
+def test_prepared_receipt_precedes_worker_failure_and_remains_resumable(tmp_path, monkeypatch, capsys):
+    from carr_library import streamed_import_cli
+    from carr_library.ingest import worker
+
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Source')
+    source = tmp_path / 'Свідчення.txt'
+    source.write_text('Exact source', encoding='utf-8')
+    original_run = worker.run_request
+    seen = []
+
+    def interrupted(root, selected_workspace, selected_source, metadata, config, **kwargs):
+        receipt = json.loads(capsys.readouterr().err)
+        assert receipt == dict(state='prepared', request_id=kwargs['request_id'])
+        request = load_request(root, receipt['request_id'])
+        assert request['version'] == 2 and request['workspace'] == selected_workspace == workspace
+        assert request['source_profile']['maximum_bytes'] == 1 * 1024**2
+        seen.append(receipt['request_id'])
+        raise TimeoutError('synthetic worker timeout')
+
+    monkeypatch.setattr(worker, 'run_request', interrupted)
+    common = ['--data-dir', str(app.root), '--workspace', workspace]
+    assert streamed_import_cli.main([*common, '--file', str(source), '--max-mib', '1']) == 2
+    assert json.loads(capsys.readouterr().out)['state'] == 'failed'
+    assert len(seen) == 1
+    monkeypatch.setattr(worker, 'run_request', original_run)
+    assert streamed_import_cli.main([*common, '--resume-request', seen[0]]) == 0
+    captured = capsys.readouterr()
+    assert json.loads(captured.err.splitlines()[0]) == dict(state='prepared', request_id=seen[0])
+    assert json.loads(captured.out)['request_id'] == seen[0]
+    assert app.search(workspace, 'Exact source')[0].verified

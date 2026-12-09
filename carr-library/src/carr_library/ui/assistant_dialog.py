@@ -66,6 +66,9 @@ _UK = {
     "The selected job or scope changed during review. Nothing was scheduled.": "Вибране завдання або область дозволів змінилися під час перегляду. Нічого не заплановано.",
     "The library changed. All foreground schedules were disarmed.": "Бібліотека змінилася. Автоматичний запуск усіх розкладів цього вікна вимкнено.",
     "The library location changed. Reopen the assistant.": "Розташування бібліотеки змінилося. Відкрийте асистента повторно.",
+    "Restored plan requires review and a new approval; its original paths were preserved.": "Відновлений план потребує перегляду й нового дозволу; його початкові шляхи збережено.",
+    "Original approved scope and steps:": "Початкова затверджена область дозволів і кроки:",
+    "The goal field contains an unapproved copy of the original steps. Choose the current library and input/output folders, edit path arguments if necessary, then choose Preview and Run to approve a new job. The saved job and its original permissions remain unchanged.": "Поле мети містить незатверджену копію початкових кроків. Виберіть поточну бібліотеку та вхідну й вихідну папки, за потреби змініть шляхи, потім виберіть «Переглянути план» і «Запустити», щоб дозволити нове завдання. Збережене завдання та його початкові дозволи залишаються незмінними.",
     "The current plan changed. Preview it again before opening workflow templates.": "Поточний план змінився. Перегляньте його повторно перед відкриттям шаблонів.",
 }
 
@@ -799,7 +802,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 if stopped():
                     raise InterruptedError('Assistant stopped before submitting its reviewed plan.')
                 if scheduled:
-                    result = schedule_session.tick(cancelled=stopped, progress=advanced)
+                    result = schedule_session.tick(cancelled=stopped,
+                        content_cancelled=stopped, progress=advanced)
                     if result is None:
                         raise InterruptedError('No armed schedule is due. Nothing was dispatched.')
                     return result
@@ -809,7 +813,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     # runtimes or durable state; it belongs on the worker too.
                     identity = service.submit(selected_plan)
                     job_id = identity
-                return service.resume(identity, cancelled=stopped, progress=advanced)
+                return service.resume(identity, cancelled=stopped,
+                    content_cancelled=stopped, progress=advanced)
             future = submit_checked(work)
         except Exception as exc:
             change_busy(None)
@@ -1057,12 +1062,12 @@ def show_assistant(frame, *, production=None, on_ready=None):
                         if not library_current():
                             raise ValueError('The library location changed. Reopen the assistant.')
                         instruction.ChangeValue(draft)
-                        report(row.message + '\nOriginal approved scope and steps:\n' +
+                        report(_(row.message) + '\n' + _('Original approved scope and steps:') + '\n' +
                                json.dumps(record['plan'], ensure_ascii=False, indent=2) +
-                               '\n\nThe goal field contains an unapproved copy of the original steps. '
+                               '\n\n' + _('The goal field contains an unapproved copy of the original steps. '
                                'Choose the current library and input/output folders, edit path arguments '
                                'if necessary, then choose Preview and Run to approve a new job. '
-                               'The saved job and its original permissions remain unchanged.')
+                               'The saved job and its original permissions remain unchanged.'))
                         review.SetFocus()
                         return
                     # Do not expose a completed Studio result from the list
@@ -1164,6 +1169,9 @@ def show_assistant(frame, *, production=None, on_ready=None):
                                'schedule': schedule_current, 'schedules': schedules, 'disarm': disarm,
                                'templates': templates, 'studio': open_studio_result}.items():
         buttons[identity].Bind(wx.EVT_BUTTON, callback)
+    # The custom Close button has no stock wx ID. Escape must dispatch its
+    # existing cancellation/late-callback guard instead of leaving this modal open.
+    dialog.SetEscapeId(buttons['close'].GetId())
     settings_button.Bind(wx.EVT_BUTTON, draft_settings)
     for control in (input_folder, output_folder, instruction, budget, file_budget, deadline):
         control.Bind(wx.EVT_TEXT, invalidate)

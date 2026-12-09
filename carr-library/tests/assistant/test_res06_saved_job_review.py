@@ -156,6 +156,49 @@ def test_restored_job_is_only_an_unapproved_draft():
     assert e['instruction'].value == '{}'
 
 
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('authority', ['requires_reapproval', 'moved_directory'])
+def test_restored_permission_notice_is_localized_without_rewriting_original_authority(language, authority):
+    e = handler()
+    e['frame'].ui_language = language
+    e['_'] = assistant_dialog.dialog_translator(e['frame'], assistant_dialog._UK)
+    if authority == 'requires_reapproval':
+        e['record']['requires_reapproval'] = True
+    else:
+        e['record']['data_dir'] = 'another-root'
+    e['record']['plan']['scope'] = {'output_root': 'C:/Original {scope}/Україна', 'allow_full_backup': False}
+    e['record']['plan']['steps'] = [{'op': 'library.extract', 'args': {'name': 'exact.txt'}}]
+    e['row'].message = 'Restored plan requires review and a new approval; its original paths were preserved.'
+    before = json.dumps(e['record'], ensure_ascii=False, sort_keys=True)
+    original_plan = json.dumps(e['record']['plan'], ensure_ascii=False, indent=2)
+    e['jobs']()
+    no_authority(e)
+    assert e['instruction'].value == '{}'
+    assert json.dumps(e['record'], ensure_ascii=False, sort_keys=True) == before
+    assert original_plan in e['reports'][-1]
+    if language == 'uk':
+        assert e['reports'][-1].startswith('Відновлений план потребує перегляду й нового дозволу;')
+        assert 'Початкова затверджена область дозволів і кроки:' in e['reports'][-1]
+        assert 'Збережене завдання та його початкові дозволи залишаються незмінними.' in e['reports'][-1]
+        assert 'Original approved scope' not in e['reports'][-1]
+    else:
+        assert e['reports'][-1].startswith(e['row'].message)
+        assert 'Original approved scope and steps:' in e['reports'][-1]
+        assert 'The saved job and its original permissions remain unchanged.' in e['reports'][-1]
+
+
+def test_unknown_saved_job_diagnostic_retains_literal_braces_and_paths():
+    e = handler()
+    e['frame'].ui_language = 'uk'
+    e['_'] = assistant_dialog.dialog_translator(e['frame'], assistant_dialog._UK)
+    e['record']['requires_reapproval'] = True
+    message = 'Unrecognised {diagnostic}: C:/record/{library}/точні байти'
+    e['row'].message = message
+    e['jobs']()
+    no_authority(e)
+    assert e['reports'][-1].startswith(message + '\n')
+
+
 def test_scheduled_run_started_in_modal_keeps_active_authority():
     e = handler()
     e['modal'] = lambda: e.update(busy=True)

@@ -7,6 +7,7 @@ Native wx controls are imported only when the desktop command is opened.
 from dataclasses import dataclass
 
 from ..search.federated import FEDERATED_MODES, FederatedSearch
+from ..search.ranking import RANKINGS, RANKED_MODES, validate_ranking
 from .research_actions import NativeDialogs
 from .scope_bindings import scope_labels
 from .search_labels import search_caption, search_accessible_name
@@ -28,6 +29,7 @@ class SearchOptions:
     language: str | None = None
     edition: str | None = None
     limit_per_library: int = 50
+    ranking: str = 'diverse'
 
     def validate(self, *, paged=False):
         maximum = 10000 if paged else 20
@@ -38,6 +40,7 @@ class SearchOptions:
             raise ValueError('Enter a search query.')
         if self.mode not in MODES or self.result_mode not in PRESENTATIONS:
             raise ValueError('Choose a retrieval method and result presentation.')
+        validate_ranking(self.ranking, mode=self.mode)
         if type(self.limit_per_library) is not int or not 1 <= self.limit_per_library <= 100:
             raise ValueError('Choose between 1 and 100 results per library.')
         return self
@@ -76,7 +79,8 @@ def result_details(hit, language='en'):
         caption('Retrieval information') + ':\n' + (retrieval_reason_notice(row.reason, language) or caption('Source match'))))
 
 
-def result_summary(session, names, limit, page, notices, language='en', *, mode=None):
+def result_summary(session, names, limit, page, notices, language='en', *, mode=None,
+                   ranking='diverse'):
     """Localize only presentation templates, never source names or service notices."""
     def label(text):
         return search_caption(text, language)
@@ -93,6 +97,10 @@ def result_summary(session, names, limit, page, notices, language='en', *, mode=
                       if page.next_cursor else 'All selected source windows have been searched.')
     if any(hit.result.verified is not True for hit in session.hits):
         text += label(' Unverified extraction is labelled and cannot be saved as a quotation.')
+    if mode in RANKED_MODES:
+        text += label(' Ranking: work diversity first; other works appear before additional editions.'
+                      if ranking == 'diverse' else
+                      ' Ranking: relevance first; editions of the same work may appear together.')
     # Empty intermediate pages have a continuation; do not suggest abandoning
     # the current query until its bounded source windows are exhausted.
     if not session.hits and (page is None or not page.next_cursor):
@@ -351,7 +359,7 @@ class SearchCenter:
                     f'{number}. {result_label(hit, names[hit.workspace], language)}'
                     for number, hit in enumerate(self.rows, 1)))
                 text = result_summary(session, names, options.limit_per_library, page, notices, language,
-                                      mode=options.mode)
+                                      mode=options.mode, ranking=options.ranking)
                 self.view.report(text, focus=not self.rows)
                 if self.rows:
                     self.view.select(0)
@@ -365,7 +373,8 @@ class SearchCenter:
                 result_mode=options.result_mode, title=options.title, author=options.author,
                 language=options.language, edition=options.edition,
                 limit_per_library=options.limit_per_library,
-                cancelled=self._cancelled, on_status=notices.append, **continuation), done, epoch=epoch)
+                cancelled=self._cancelled, on_status=notices.append,
+                ranking=options.ranking, **continuation), done, epoch=epoch)
         except Exception as exc:
             self._report_error(exc)
 
@@ -598,11 +607,16 @@ class NativeSearchCenter:
             caption('Exact phrase'), caption('Whole word'), caption('All words on one page'),
             caption('Thematic (local keywords)'), caption('Semantic (local model)'),
             caption('Advanced (Boolean and proximity)')]))
+        self.ranking = field('Ranking for thematic and semantic search',
+            lambda: wx.Choice(self.window, choices=[caption('Work diversity first'),
+                                                   caption('Relevance first')]))
         self.presentation = field('Result presentation', lambda: wx.Choice(self.window,
             choices=[caption('Short quotations'), caption('Thematic excerpts')]))
         self.limit = field('Maximum results per library', lambda: wx.Choice(self.window,
             choices=[str(value) for value in LIMITS]))
         self.retrieval.SetSelection(0)
+        self.ranking.SetSelection(0)
+        self._update_ranking()
         self.presentation.SetSelection(0)
         self.limit.SetSelection(2)
         self.filters = {key: field(label, lambda: wx.TextCtrl(self.window)) for key, label in (
@@ -680,12 +694,21 @@ class NativeSearchCenter:
         self.libraries_control.Bind(wx.EVT_CHECKLISTBOX, self._libraries_changed)
         for control in (self.query, *self.filters.values()):
             control.Bind(wx.EVT_TEXT, lambda event: controller.options_changed())
-        for control in (self.retrieval, self.presentation, self.limit):
+        self.retrieval.Bind(wx.EVT_CHOICE, self._retrieval_changed)
+        for control in (self.ranking, self.presentation, self.limit):
             control.Bind(wx.EVT_CHOICE, lambda event: controller.options_changed())
         self.close_button.Bind(wx.EVT_BUTTON, self._close)
         self.window.Bind(wx.EVT_CLOSE, self._close)
         self.window.Bind(wx.EVT_CHAR_HOOK, self._key)
         self.window.Bind(wx.EVT_WINDOW_DESTROY, self._destroyed)
+
+    def _update_ranking(self, *, busy=False):
+        self.ranking.Enable(not busy and self.retrieval.GetSelection() in
+                            tuple(MODES.index(mode) for mode in RANKED_MODES))
+
+    def _retrieval_changed(self, event):
+        self._update_ranking()
+        self.controller.options_changed()
 
     def _libraries_changed(self, event):
         self.controller.options_changed()
@@ -707,15 +730,17 @@ class NativeSearchCenter:
         if not self._window_alive:
             return
         try:
-            indices = (self.retrieval.GetSelection(), self.presentation.GetSelection(), self.limit.GetSelection())
+            indices = (self.retrieval.GetSelection(), self.presentation.GetSelection(),
+                       self.limit.GetSelection(), self.ranking.GetSelection())
             if not all(0 <= index < len(values) for index, values in
-                       zip(indices, (MODES, PRESENTATIONS, LIMITS))):
-                raise ValueError('Choose retrieval, presentation, and result limit before searching.')
+                       zip(indices, (MODES, PRESENTATIONS, LIMITS, RANKINGS))):
+                raise ValueError('Choose retrieval, ranking, presentation, and result limit before searching.')
             options = SearchOptions(
                 tuple(row.id for index, row in enumerate(self.libraries)
                       if self.libraries_control.IsChecked(index)), self.query.GetValue(),
                 mode=MODES[indices[0]], result_mode=PRESENTATIONS[indices[1]],
                 limit_per_library=LIMITS[indices[2]],
+                ranking=RANKINGS[indices[3]] if MODES[indices[0]] in RANKED_MODES else 'diverse',
                 **{key: control.GetValue().strip() or None for key, control in self.filters.items()})
             self.controller.search_page(options)
         except Exception as exc:
@@ -740,6 +765,7 @@ class NativeSearchCenter:
                         self.limit, *self.filters.values(), self.search_button, self.results,
                         self.builder_button, self.close_button):
             control.Enable(not busy)
+        self._update_ranking(busy=busy)
         self.cancel_button.Enable(busy)
         self.next_button.Enable(not busy and self.controller.next_cursor is not None)
         if busy:
@@ -754,6 +780,7 @@ class NativeSearchCenter:
     def set_advanced_query(self, query):
         self.query.ChangeValue(query)
         self.retrieval.SetSelection(MODES.index('advanced'))
+        self._update_ranking()
 
     def focus_query(self):
         self.query.SetFocus()

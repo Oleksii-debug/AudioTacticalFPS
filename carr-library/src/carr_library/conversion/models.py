@@ -39,8 +39,8 @@ class ConversionBudget:
                 raise ValueError('Conversion resource limits must fit the existing reader budgets.')
         if self.pandoc_memory_bytes < 64 * 1024 * 1024:
             raise ValueError('Pandoc memory allowance must be at least 64 MiB.')
-        if (type(self.timeout) not in (int, float) or not math.isfinite(self.timeout)
-                or not 0.1 <= self.timeout <= 600):
+        if (type(self.timeout) not in (int, float) or not 0.1 <= self.timeout <= 600
+                or not math.isfinite(self.timeout)):
             raise ValueError('Choose a conversion time limit between 0.1 and 600 seconds.')
 
 

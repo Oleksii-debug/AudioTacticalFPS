@@ -171,8 +171,13 @@ def test_stage_mutation_during_final_input_recheck_is_refused(tmp_path, target, 
     changed = []
 
     def input_guard():
-        def recheck_inputs():
+        def recheck_inputs(*, _observe=True):
             nonlocal calls
+            # Keep the original mutation at each observer boundary. The new
+            # final content pass explicitly excludes arbitrary observers.
+            if not _observe:
+                assert calls < boundary
+                return
             calls += 1
             if calls == boundary:
                 path = stage / target
@@ -197,14 +202,20 @@ def test_stage_mutation_during_final_input_recheck_is_refused(tmp_path, target, 
 def test_unchanged_stage_with_final_input_recheck_publishes(tmp_path):
     stage, output, _, _, snapshots = stage_output(tmp_path)
     calls = []
+    rechecks = []
     before = {p.name: p.read_bytes() for p in stage.iterdir()}
 
     def input_guard():
-        return lambda: calls.append(True)
+        def recheck_inputs(*, _observe=True):
+            rechecks.append(_observe)
+            if _observe:
+                calls.append(True)
+        return recheck_inputs
 
     production._publish_verified_output(stage, output, snapshots, cancelled=lambda: False,
         source_guard=lambda: None, input_guard=input_guard)
     assert calls == [True, True]
+    assert rechecks == [True, False, True, False]
     assert not stage.exists()
     assert {p.name: p.read_bytes() for p in output.iterdir()} == before
 
@@ -216,8 +227,11 @@ def test_cancel_during_final_input_recheck_retains_stage(tmp_path, boundary):
     stopped = False
 
     def input_guard():
-        def recheck_inputs():
+        def recheck_inputs(*, _observe=True):
             nonlocal calls, stopped
+            if not _observe:
+                assert not stopped
+                return
             calls += 1
             if calls == boundary:
                 stopped = True

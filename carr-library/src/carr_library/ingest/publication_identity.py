@@ -70,9 +70,14 @@ def validate_configuration(value):
     """Read the released manual shapes and the explicit automatic mode."""
     from ..extract.page_ocr import Config, config_dict
     current = set(config_dict(Config()))
+    current_shapes = (current, current | {'automatic_languages'})
+    allowed = (_LEGACY_CONFIG_FIELDS, *current_shapes,
+               *(shape | {'rotation_clockwise'} for shape in current_shapes))
     if (not isinstance(value, dict)
-            or set(value) not in (current, _LEGACY_CONFIG_FIELDS, current | {'automatic_languages'})
-            or ('automatic_languages' in value and value['automatic_languages'] is not True)):
+            or set(value) not in allowed
+            or ('automatic_languages' in value and value['automatic_languages'] is not True)
+            or ('rotation_clockwise' in value and (type(value['rotation_clockwise']) is not int
+                or value['rotation_clockwise'] not in (90, 180, 270)))):
         raise ValueError('Invalid publication configuration fields.')
     if any(type(value[key]) is not int for key in ('dpi', 'timeout', 'max_pixels')):
         raise ValueError('Invalid publication configuration resource limits.')

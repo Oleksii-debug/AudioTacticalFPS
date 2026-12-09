@@ -221,3 +221,55 @@ def test_failed_thread_start_cannot_replay_a_retained_mutation_on_a_later_submis
         e.finish()  # The newly accepted read-only preview still works.
         assert e.controls['run'].enabled and AssistantService(e.app).jobs() == ()
     env.show(scenario)
+
+
+@pytest.mark.parametrize('scheduled', [False, True], ids=['ordinary', 'scheduled'])
+@pytest.mark.parametrize('action', ['pause', 'close', 'library-change'])
+def test_actual_assistant_handlers_stop_retained_media_read(
+        scheduling_handlers, tmp_path, monkeypatch, scheduled, action):
+    from carr_library.application import LibraryApp
+    from tests.storage.test_incremental_media_cancellation import (
+        add_completed_media, media_bytes, stop_during_content_read,
+    )
+    env = scheduling_handlers
+    add_completed_media(env.app, tmp_path)
+    output = tmp_path / 'output'
+    output.mkdir()
+    before = media_bytes(env.app.root)
+
+    def scenario(env):
+        env.controls['output'].ChangeValue(str(output))
+        env.controls['full_backup'].ChangeValue(True)
+        env.controls['instruction'].ChangeValue('Backup "stopped-media"')
+        env.press('preview')
+        env.finish()
+        assert env.controls['run'].enabled
+        if scheduled:
+            env.press('schedule')
+            env.finish()
+            env.finish()
+            arm_saved(env)
+            env.clock[0] += timedelta(seconds=2)
+            env.tick()
+        else:
+            env.press('run')
+        assert len(env.executor.pending) == 1
+
+        def signal_stop():
+            if action == 'library-change':
+                env.frame.library = LibraryApp(tmp_path / 'other-library')
+            else:
+                env.press(action)
+
+        _, visits, reads = stop_during_content_read(monkeypatch, signal_stop)
+        env.finish()
+        job, = AssistantService(env.app).jobs()
+        assert job.status == 'paused' and job.completed == 0, job.message
+        assert len(visits) == 1 and reads == [1024**2]
+        assert not (output / 'stopped-media').exists()
+        assert not list(output.glob('.assistant-backup-*'))
+        assert media_bytes(env.app.root) == before
+        saved = AssistantService(env.app).store.load(job.id)
+        assert saved['steps'][0]['result'] is None
+
+    env.show(scenario)

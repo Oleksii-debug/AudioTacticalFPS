@@ -259,8 +259,11 @@ class OfflineSemanticRanker:
 
 
 def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
-                    timeout=60.0, cancelled=lambda: False, on_status=None, cache=None):
+                    timeout=60.0, cancelled=lambda: False, on_status=None, cache=None,
+                    ranking='diverse'):
     """Read active pages and rank windows inside the caller's authorized snapshot."""
+    from .search.ranking import validate_ranking
+    validate_ranking(ranking)
     if (not db.in_transaction or db.execute('PRAGMA read_uncommitted').fetchone()[0]
             or not _source_id(workspace) or len(workspace) > 256
             or not isinstance(allowed, dict) or len(allowed) > 500
@@ -303,7 +306,7 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
             on_status('The local model\'s text limit was reached. Keyword search used. '
                       'Shorten the query or narrow the source filters to use the local model.')
         hits = search_active(db, workspace, allowed, query, limit=limit,
-                             timeout=remaining(), cancelled=stopped)
+                             timeout=remaining(), cancelled=stopped, ranking=ranking)
         for hit in hits:
             hit['reason'] = 'Semantic window limit reached; using lexical thematic search. ' + reason
         check()
@@ -378,7 +381,7 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
     try:
         hits = search_windowed(workspace, passages, query, tokenizer=ranker.tokenizer,
                                semantic_ranker=rank, limit=limit, timeout=remaining(),
-                               cancelled=stopped)
+                               cancelled=stopped, ranking=ranking)
     except SemanticCapacityExceeded as exc:
         return fallback(str(exc))
     except sqlite3.OperationalError as exc:

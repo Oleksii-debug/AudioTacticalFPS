@@ -150,3 +150,33 @@ def test_queued_conversion_cannot_adopt_a_changed_selected_converter(tmp_path, m
         service.extract(source, 'reading.txt')
     assert source.read_bytes() == before
     assert list(output.iterdir()) == []
+
+
+@pytest.mark.parametrize('timeout', [
+    10**1000, -10**1000, float('inf'), float('-inf'), float('nan'), True,
+    0.0999, 600.001, '120', None,
+], ids=['huge-positive', 'huge-negative', 'inf', 'negative-inf', 'nan',
+        'bool', 'too-short', 'too-long', 'string', 'none'])
+def test_conversion_timeout_rejects_all_invalid_values_as_value_error(timeout):
+    with pytest.raises(ValueError, match='time limit'):
+        ConversionBudget(timeout=timeout)
+
+
+@pytest.mark.parametrize('timeout', [0.1, 1, 120.0, 600])
+def test_conversion_timeout_preserves_valid_boundaries(timeout):
+    assert ConversionBudget(timeout=timeout).timeout == timeout
+
+
+@pytest.mark.parametrize('color,raw,expected', [
+    ('white', '', ['ocr_blank_frame']), ('white', ' \n', ['ocr_blank_frame']),
+    ('black', '', None), ((254, 255, 255), ' \t', None),
+    ('black', 'Reading', []), ('white', 'Reading', []),
+])
+def test_raster_empty_result_requires_entirely_white_composited_frame(color, raw, expected):
+    from carr_library.conversion.adapters import _raster_empty_warnings
+    with Image.new('RGB', (20, 10), color) as frame:
+        if expected is None:
+            with pytest.raises(ConversionError, match='nonblank frame'):
+                _raster_empty_warnings(frame, raw)
+        else:
+            assert _raster_empty_warnings(frame, raw) == expected

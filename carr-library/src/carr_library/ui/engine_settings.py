@@ -38,17 +38,25 @@ class EngineSettingsDialog:
         layout.Add(wx.StaticText(window, label=self._text(
             'Choose an already installed, reviewed manifest. Registration stays on this computer; '
             'portable projects and backups cannot configure executables.')), 0, wx.EXPAND | wx.ALL, 6)
+        # Native Windows providers derive these names from the preceding HWND.
+        self.list_label = wx.StaticText(window, label=self._text('Saved local engine profiles and enabled state'))
+        layout.Add(self.list_label, 0, wx.EXPAND | wx.ALL, 4)
         self.list = wx.ListBox(window, style=wx.LB_SINGLE, size=(-1, 140))
         self.list.SetName(self._text('Saved local engine profiles and enabled state'))
         layout.Add(self.list, 0, wx.EXPAND | wx.ALL, 5)
-        layout.Add(wx.StaticText(window, label=self._text('Local profile &name')), 0, wx.ALL, 4)
+        self.name_label = wx.StaticText(window, label=self._text('Local profile &name'))
+        layout.Add(self.name_label, 0, wx.ALL, 4)
         self.name = wx.TextCtrl(window)
         self.name.SetName(self._text('Local profile name'))
         self.name.SetMaxLength(128)
         layout.Add(self.name, 0, wx.EXPAND | wx.ALL, 4)
+        self.details_label = wx.StaticText(window, label=self._text('Selected manifest identity, license and registration status'))
+        layout.Add(self.details_label, 0, wx.EXPAND | wx.ALL, 4)
         self.details = wx.TextCtrl(window, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.details.SetName(self._text('Selected manifest identity, license and registration status'))
         layout.Add(self.details, 1, wx.EXPAND | wx.ALL, 5)
+        self.status_label = wx.StaticText(window, label=self._text('Local engine operation progress and errors'))
+        layout.Add(self.status_label, 0, wx.EXPAND | wx.ALL, 4)
         self.status = wx.TextCtrl(window, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 80))
         self.status.SetName(self._text('Local engine operation progress and errors'))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 5)
@@ -90,13 +98,19 @@ class EngineSettingsDialog:
             return
         idle = self._idle()
         selected = 0 <= self.list.GetSelection() < len(self.profiles)
-        self.list.Enable(idle)
-        self.name.Enable(idle)
-        for key in ('choose', 'refresh', 'references', 'sapi4'):
-            self.buttons[key].Enable(idle)
-        self.buttons['register'].Enable(idle and self.reviewed is not None)
-        for key in ('review', 'toggle', 'remove'):
-            self.buttons[key].Enable(idle and selected)
+        states = [(self.list, idle), (self.name, idle)]
+        states.extend((self.buttons[key], idle) for key in ('choose', 'refresh', 'references', 'sapi4'))
+        states.append((self.buttons['register'], idle and self.reviewed is not None))
+        states.extend((self.buttons[key], idle and selected) for key in ('review', 'toggle', 'remove'))
+        losing_focus = any(not enabled and control.HasFocus() for control, enabled in states)
+        for control, enabled in states:
+            if enabled:
+                control.Enable(True)
+        if losing_focus:
+            (self.list if idle else self.status).SetFocus()
+        for control, enabled in states:
+            if not enabled:
+                control.Enable(False)
 
     def refresh(self, event=None):
         if not self._idle():

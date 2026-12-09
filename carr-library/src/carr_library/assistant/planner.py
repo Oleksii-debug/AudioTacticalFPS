@@ -9,6 +9,10 @@ Create library "History" / Створи бібліотеку "Історія"
 Import "C:/Books/source.txt" / Імпортуй "C:/Books/source.txt"
 Import folder "C:/Books" / Імпортуй папку "C:/Books"
 Search "railway transport" / Знайди "залізничний транспорт"
+Search returns one bounded source page. If next_cursor is present, more sources remain,
+even for an empty page. Use a reviewed JSON library.search step with that value as cursor
+and the same query, mode, filters and selected library to continue. Only complete=true
+means the search is exhausted; thematic/semantic relevance is local to each source window.
 List books / Покажи книги
 List libraries / Покажи бібліотеки
 Extract "EDITION_ID" as "reading.txt" / Експортуй текст "EDITION_ID" як "reading.txt"

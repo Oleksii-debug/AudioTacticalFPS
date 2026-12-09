@@ -42,6 +42,7 @@ class Widget:
     def SetSizer(self, sizer): pass
     def SetSizerAndFit(self, sizer): self.fitted = True
     def SetEscapeId(self, code): self.escape_id = code
+    def GetId(self): return id(self)
     def CreateStdDialogButtonSizer(self, buttons):
         self.standard_buttons = buttons
         return Sizer()
@@ -364,14 +365,22 @@ def test_voice_picker_binds_displayed_language_before_refresh(
     e.show(scenario)
 
 
-def test_close_discards_queued_model_result_and_remains_idempotent(native_handlers):
+@pytest.mark.parametrize('route', ['close_button', 'escape_binding'])
+def test_close_discards_queued_model_result_and_remains_idempotent(native_handlers, route):
     before = []
     def scenario(e):
         e.press('model')
         e.executor.complete()
         before.append(e.controls['review'].GetValue())
-        e.press('close')
-        e.press('close')
+        if route == 'escape_binding':
+            target, = (child for child in e.dialog.children if child.GetId() == e.dialog.escape_id)
+            assert target is e.controls['close']
+            close = lambda: target.bindings[e.wx.EVT_BUTTON](None)
+        else:
+            close = lambda: e.press('close')
+        close()
+        assert not e.dialog.IsModal()
+        close()
     e = native_handlers.show(scenario)
     e.drain()
     assert e.controls['review'].value == before[0]

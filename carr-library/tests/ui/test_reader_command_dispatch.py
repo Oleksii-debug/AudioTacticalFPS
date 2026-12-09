@@ -40,6 +40,10 @@ class _Control:
         self._alive()
         self.focused = True
 
+    def HasFocus(self):
+        self._alive()
+        return self.focused
+
     def Enable(self, enabled=True):
         self._alive()
         self.enabled = enabled

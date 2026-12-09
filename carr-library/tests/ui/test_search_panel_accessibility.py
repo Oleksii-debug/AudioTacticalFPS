@@ -384,7 +384,9 @@ def test_search_details_distinguish_integrity_from_factual_support(panel, langua
     details = p.details.ChangeValue.call_args.args[0]
     assert details.startswith(source_verification_notice(verified, language) + '\n' +
                               factual_support_notice(language))
-    assert h.quote in details and h.citation in details and h.reason in details
+    reason = ('Семантична модель недоступна; використано лексичний тематичний пошук.'
+              if language == 'uk' else h.reason)
+    assert h.quote in details and h.citation in details and reason in details
     assert details.index(factual_support_notice(language)) < details.index(h.quote)
     p.details.SetInsertionPoint.assert_called_once_with(0)
 

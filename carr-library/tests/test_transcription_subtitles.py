@@ -325,3 +325,20 @@ def test_empty_timing_interval_never_acquires_an_imported_speaker(project, tmp_p
     path.write_text(json.dumps(observation(project, [dict(speaker='A', start_ms=0, end_ms=3000)])))
     result = edits.import_speakers(project, path)
     assert [cue['speakers'] for cue in result['cues']] == [[], ['A'], []]
+
+
+@pytest.mark.parametrize('backwards,expected', [(False, 0), (True, 2)])
+def test_search_without_selection_starts_at_the_correct_end(project, backwards, expected):
+    for cue in project['cues']:
+        cue['speakers'] = ['Спільний мовець']
+    assert edits.find_cue(project, 'СПІЛЬНИЙ', backwards=backwards) == expected
+
+
+def test_reverse_search_wraps_and_accepts_empty_project(project):
+    for cue in project['cues']:
+        cue['speakers'] = ['Мовець']
+    assert edits.find_cue(project, 'мовець', after=0, backwards=True) == 2
+    assert edits.find_cue(project, 'мовець', after=2, backwards=True) == 1
+    assert edits.find_cue(project, 'absent', backwards=True) is None
+    project['cues'] = []
+    assert edits.find_cue(project, 'мовець', backwards=True) is None

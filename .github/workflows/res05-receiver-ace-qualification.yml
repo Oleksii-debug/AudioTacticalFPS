@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   qualification-contract:
-    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'res05/receive-ace-qualification-b7b7db0' || github.head_ref == 'res05/persistent-neural-qualification-20261209')
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'res05/receive-ace-qualification-b7b7db0' || github.head_ref == 'res05/persistent-neural-qualification-20261209' || github.head_ref == 'res05/persistent-runtime-lock-20261209')
     name: ${{ matrix.os }} / ACE-Step qualification contracts (no inference)
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10

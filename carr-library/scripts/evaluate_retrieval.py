@@ -188,8 +188,10 @@ def source_summary(rows):
 
 
 def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None, minimum_prominence=None,
-             diagnostic_numeric_evidence=False):
+             diagnostic_numeric_evidence=False, ranking='diverse'):
     _validate_k(k)
+    from carr_library.search.ranking import validate_ranking
+    validate_ranking(ranking)
     if type(thematic_only) is not bool or thematic_only != (model_dir is None):
         raise ValueError('Choose exactly one evaluation mode: local model or thematic only.')
     if type(diagnostic_numeric_evidence) is not bool or (diagnostic_numeric_evidence and thematic_only):
@@ -211,7 +213,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         title = works.get(identity, (identity, None))[0]
         work_ordinals.setdefault(title, len(work_ordinals) + 1)
         document_work_ordinals.append(work_ordinals[title])
-    from carr_library.search import thematic
+    from carr_library.search import thematic, ranking as ranking_options
     # Reuse the production concept parser; a punctuation-only or otherwise
     # empty query is not an inference case and must not enter gold metrics.
     for _, query, _ in queries:
@@ -219,7 +221,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
             raise ValueError('Gold query must contain a production search concept.')
     from carr_library import application
     cases = {'thematic': []}
-    modules = [application, thematic]
+    modules = [application, thematic, ranking_options]
     if not thematic_only:
         from carr_library import semantic, semantic_cache
         from carr_library.search import semantic_windows
@@ -282,7 +284,8 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                                 if ranker is not None else nullcontext(None))
                 with observe_rank as real_rank:
                     started = perf_counter()
-                    hits = app.search(workspace, query, mode=mode, limit=100, on_status=statuses.append)
+                    hits = app.search(workspace, query, mode=mode, limit=100,
+                                      on_status=statuses.append, ranking=ranking)
                     elapsed = (perf_counter() - started) * 1000
                 if statuses or (real_rank is not None and
                                 real_rank.call_count != (1 if mode == 'semantic' else 0)):
@@ -314,6 +317,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
     if thematic_only:
         source_evidence['semantic'] = {'status': 'NOT_RUN', 'verified_hits': 0, 'cases_with_hits': 0}
     return {'schema': 'carr-retrieval-evaluation/1', 'fixture_sha256': sha256(raw).hexdigest(),
+            'ranking': ranking,
             'model': model_manifest, 'model_identity': model_id,
             'executed_modes': list(cases), 'semantic_status': 'NOT_RUN' if thematic_only else 'EXECUTED',
             'harness_sha256': sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -353,6 +357,8 @@ def main():
     mode.add_argument('--model-dir', type=Path)
     mode.add_argument('--thematic-only', action='store_true')
     parser.add_argument('--k', type=int, default=5, choices=range(1, 21))
+    parser.add_argument('--ranking', choices=('diverse', 'relevance'), default='diverse',
+                        help='Production ordering: work diversity first (default) or relevance first')
     parser.add_argument('--minimum-similarity', type=float,
                         help='Diagnostic model threshold only; never changes the application default')
     parser.add_argument('--minimum-prominence', type=float,
@@ -373,7 +379,8 @@ def main():
         raw = stream.read(1024 * 1024 + 1)
     print(json.dumps(evaluate(raw, args.model_dir, args.k, thematic_only=args.thematic_only,
                               minimum_similarity=args.minimum_similarity,
-                              diagnostic_numeric_evidence=args.diagnostic_numeric_evidence, **diagnostic),
+                              diagnostic_numeric_evidence=args.diagnostic_numeric_evidence,
+                              ranking=args.ranking, **diagnostic),
                      ensure_ascii=False, allow_nan=False))
 
 

@@ -81,7 +81,7 @@ def source_windows(tokenizer, raw, *, max_windows=MAX_WINDOWS, check=lambda: Non
 
 def search_windowed(workspace, passages, query, *, tokenizer=None,
                     semantic_ranker=None, limit=20, timeout=5.0,
-                    cancelled=lambda: False):
+                    cancelled=lambda: False, ranking='diverse'):
     """Rank source pages with complete lexical and bounded semantic evidence.
 
     The caller owns snapshot authorization and model approval. This adapter
@@ -91,11 +91,13 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
     deduplicated to their source pages before combining the two page rankings.
     """
     from .thematic import Passage, _groups, _source_id, search, search_hybrid, fuse_scoped_rankings
+    from .ranking import validate_ranking
+    validate_ranking(ranking)
     if not _source_id(workspace) or len(workspace) > 256:
         raise ValueError('invalid semantic window scope or budget')
     if semantic_ranker is None:
         return search_hybrid(workspace, passages, query, limit=limit,
-                             timeout=timeout, cancelled=cancelled)
+                             timeout=timeout, cancelled=cancelled, ranking=ranking)
     if (tokenizer is None or not callable(semantic_ranker) or not callable(cancelled)
             or type(limit) is not int or not 1 <= limit <= 100
             or type(timeout) not in (int, float) or not 0 < timeout <= 60):
@@ -183,7 +185,7 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
     # Lexical concepts can straddle a tokenizer cut. Rank the original source
     # spans, rather than changing the query's meaning to "inside one window".
     lexical = search(workspace, refs, query, limit=100, timeout=remaining(),
-                     cancelled=stopped)
+                     cancelled=stopped, ranking=ranking)
     parent_keys = [(p.workspace, p.edition_id, p.revision_id, p.passage_id) for p in refs]
     lexical_keys = [(workspace, hit['edition_id'], hit['revision_id'], hit['passage_id'])
                     for hit in lexical]
@@ -223,14 +225,15 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
                           for key in parent_keys if key in best_semantic_window]
         corroborated = search(workspace, admitted_spans, query, limit=100,
                               timeout=remaining(), cancelled=stopped,
-                              question_fallback=True)
+                              question_fallback=True, ranking=ranking)
         lexical_keys = [(workspace, h['edition_id'], h['revision_id'], h['passage_id'])
                         for h in corroborated if h.get('question_fallback')]
         check()
     # Deduplication precedes the result limit, so a long page with many relevant
     # windows cannot consume all slots before a second page is considered.
     ranked = (fuse_scoped_rankings(workspace, parent_keys, lexical_keys, semantic_parents,
-                                   limit=limit, work_ids=dict(zip(parent_keys, (p.work_id for p in refs))))
+                                   limit=limit, work_ids=dict(zip(parent_keys, (p.work_id for p in refs))),
+                                   ranking=ranking)
               if semantic else [(key, lexical_by_parent[key]['score']) for key in lexical_keys[:limit]])
     result = []
     for parent, score in ranked:
@@ -239,7 +242,7 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
             # Prefer a readable bounded excerpt only when all lexical concepts
             # really occur there. Otherwise retain the complete original span.
             excerpts = search(workspace, windows_by_parent[parent], query, limit=1,
-                              timeout=remaining(), cancelled=stopped)
+                              timeout=remaining(), cancelled=stopped, ranking=ranking)
             hit = dict(excerpts[0] if excerpts else lexical_by_parent[parent])
         else:
             p = best_semantic_window[parent]

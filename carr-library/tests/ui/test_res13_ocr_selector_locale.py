@@ -139,6 +139,7 @@ def test_native_factory_routes_each_caption_through_locale(fake_wx, language, ke
     ('model_source', 'Model source'), ('profile', 'Verification policy'), ('presets', 'Recognition presets'),
     ('automatic', 'Automatic language review within selected models'),
     ('orientation', 'Check page orientation with the installed OSD model'),
+    ('rotation', 'Manual OCR rotation (clockwise degrees)'),
     ('status', 'OCR model status and validation'), ('pack_installed', 'Existing reviewed pack folder'),
     ('pack_digest', 'Independently recorded manifest SHA256')])
 def test_native_control_spoken_name_is_localized_without_mnemonic(fake_wx, language, attribute, key):
@@ -147,6 +148,24 @@ def test_native_control_spoken_name_is_localized_without_mnemonic(fake_wx, langu
         name = getattr(view, attribute).name
         assert name == expected(language, key)
         assert '&' not in name
+    finally:
+        view.Destroy()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('angle', [0, 90, 180, 270])
+def test_manual_rotation_factory_has_explicit_clockwise_choices_and_initial_selection(fake_wx, language, angle):
+    initial = Config(rotation_clockwise=angle)
+    view = ui.create_ocr_dialog(owner(language), initial)
+    try:
+        assert view.rotation.GetSelection() == (0, 90, 180, 270).index(angle)
+        assert view.rotation.choices == [expected(language, key) for key in (
+            '0 degrees; keep source orientation', '90 degrees clockwise',
+            '180 degrees clockwise', '270 degrees clockwise')]
+        assert expected(language, '&Manual OCR rotation (clockwise degrees)') in all_captions()
+        assert expected(language, 'This explicit rotation applies to every scanned page in the import. '
+            'Use a separate import for differently oriented scans. Originals remain unchanged; text still requires review.') in all_captions()
+        assert view.initial is initial and view.result is None
     finally:
         view.Destroy()
 
@@ -177,8 +196,8 @@ def test_dialog_mnemonics_are_unique_and_english_keys_retained_except_rescan(fak
         found = [re.search(r'&([A-Za-z])', widget.label).group(1).upper()
                  for widget in Widget.created if isinstance(widget.label, str)
                  and re.search(r'&([A-Za-z])', widget.label)]
-        assert len(found) == len(set(found)) == 11
-        assert set(found) == set('FARUDPSELOC')  # filter/add/remove/up/down/preset/save/delete/language/orientation/rescan
+        assert len(found) == len(set(found)) == 12
+        assert set(found) == set('FARUDPSELOCM')  # existing shortcuts and explicit manual rotation
     finally:
         view.Destroy()
 
@@ -208,6 +227,7 @@ def make_view(language, fake_wx):
     v.visible_codes = ()
     v.active_pack = None
     v.ok = Widget(); v.rescan_button = Widget(); v.profile = Widget(); v.automatic = Widget()
+    v.rotation = Widget()
     v.available = Widget(); v.chosen = Widget(); v.filter = Widget(); v.presets = Widget(); v.status = Widget()
     v.pack_stop = Widget(); v.pack_controls = [Widget()]
     v.selected_codes = ['eng']; v.preset_root = None

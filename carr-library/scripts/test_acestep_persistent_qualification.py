@@ -13,6 +13,7 @@ import wave
 
 import acestep_persistent_qualification as q
 import acestep_turbo_outpaint_qualification as bounded
+from acestep_dependency_lock import expected
 
 
 def wav(path, samples, rate=100):
@@ -101,6 +102,34 @@ class PersistentTests(unittest.TestCase):
         with patch.object(p,"personal_noncommercial",False), self.assertRaises(ValueError):
             q.require_profile(p)
 
+    def test_live_dependency_inventory_rejects_drift_and_external_metadata(self):
+        for platform, label in (("linux", "linux"), ("win32", "windows")):
+            with self.subTest(platform=platform), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                local = root / "site-packages"
+                local.mkdir()
+                def dist(name, version, path=local):
+                    return SimpleNamespace(metadata={"Name": name}, version=version,
+                                           locate_file=lambda _: path)
+                want = expected(label)
+                rows = [dist(name, version) for name, version in want.items()]
+                with patch.object(q.sys, "platform", platform), patch.object(q.metadata, "distributions", return_value=rows):
+                    good = q.runtime_dependency_identity(root)
+                    self.assertEqual(good["count"], len(want))
+                    self.assertEqual(good["platform"], label)
+                    self.assertEqual(len(good["sha256"]), 64)
+                    with patch.object(q.metadata, "distributions", return_value=rows[::-1]):
+                        self.assertEqual(q.runtime_dependency_identity(root), good)
+                    first = next(iter(want))
+                    invalid = (rows[1:], rows + [rows[0]],
+                               rows + [dist("unreviewed-package", "1.0")],
+                               [dist(first, "0.0")] + rows[1:],
+                               [dist(first, want[first], root.parent)] + rows[1:])
+                    for changed in invalid:
+                        with patch.object(q.metadata, "distributions", return_value=changed):
+                            with self.assertRaises(ValueError):
+                                q.runtime_dependency_identity(root)
+
     def test_separate_invocations_stop_resume_and_final_audit(self):
         # A tiny synthetic renderer tests orchestration only. The real local
         # model is never imported or invoked in this source-only gate.
@@ -178,6 +207,7 @@ class PersistentTests(unittest.TestCase):
             a=SimpleNamespace(root=root,work=work,source_root=source,ffmpeg=binary,windows=3,
                               stop_after=1,tested_sha="synthetic",blocked_ip=None,parent_netns="fake")
             network=dict(network_isolated=True)
+            locked=dict(platform="linux",count=57,sha256="a"*64,python="3.11.9")
             resource=ModuleType("resource")
             resource.RUSAGE_CHILDREN=0
             resource.getrusage=lambda _:SimpleNamespace(ru_maxrss=1)
@@ -186,6 +216,7 @@ class PersistentTests(unittest.TestCase):
                     patch.object(q,"RATE",100),patch.object(q,"CHUNK",1), \
                     patch.object(bounded,"RATE",100),patch.object(bounded,"CHUNK",1), \
                     patch.object(q,"require_source"),patch.object(q,"require_profile"), \
+                    patch.object(q,"runtime_dependency_identity",return_value=locked), \
                     patch.object(q,"network_boundary",return_value=network), \
                     patch.object(q.sys,"platform","linux"), patch("builtins.print"), \
                     patch.object(q.subprocess,"run",return_value=SimpleNamespace(
@@ -193,11 +224,18 @@ class PersistentTests(unittest.TestCase):
                 q.stage(a,network,"first")
                 stop=work/"stop-00000001.json"
                 self.assertEqual(json.loads(stop.read_text())["status"],"CONTROLLED_STOP")
+                self.assertEqual(json.loads(stop.read_text())["dependency_lock"],locked)
+                self.assertEqual(json.loads((work/"plan.json").read_text())["dependency_lock"],locked)
                 self.assertFalse(target.exists())
                 a.stop_after=None
+                with patch.object(q,"runtime_dependency_identity",return_value=dict(locked,python="3.11.10")):
+                    with self.assertRaisesRegex(ValueError,"plan changed"):
+                        q.stage(a,network,"wrong-runtime")
+                self.assertEqual(calls,[0])
                 q.stage(a,network,"second")
                 receipt=json.loads((work/"final-acceptance.json").read_text())
                 self.assertEqual(receipt["reused_windows"],1)
+                self.assertEqual(receipt["dependency_lock"],locked)
                 self.assertEqual(receipt["listening"],"NOT_RUN")
                 self.assertEqual(receipt["pcm"]["frames"],300)
                 self.assertEqual(calls,[0,1])
@@ -206,6 +244,10 @@ class PersistentTests(unittest.TestCase):
                 # If only the last receipt is lost, audit immutable output;
                 # no second neural render may be attributed.
                 (work/"final-acceptance.json").unlink()
+                with patch.object(q,"runtime_dependency_identity",side_effect=[locked,dict(locked,sha256="b"*64)]):
+                    with self.assertRaisesRegex(ValueError,"dependency identity changed"):
+                        q.stage(a,network,"drifted-audit")
+                self.assertFalse((work/"final-acceptance.json").exists())
                 q.stage(a,network,"audit")
                 self.assertTrue(json.loads((work/"final-acceptance.json").read_text())["audit_only"])
                 self.assertEqual(calls,[0,1])

@@ -12,6 +12,7 @@ from ..audio.cleanup import pending_cleanup
 from ..audio.jobs import checked_directory, file_identity, regular_file, verified_reader
 from ..audio.playback_processing import PlaybackControls, prepare_playback
 from ..native_file_metadata import stream_change_time
+from .accessible_edit_name import set_accessible_edit_name
 from .playback_labels import playback_text
 from .publication_labels import publication_accessible_name, publication_number, publication_state
 
@@ -221,6 +222,16 @@ def _observed(progress, token):
                 pass
 
 
+def _name_playback_spin(wx, control, label):
+    """The MSW double spin is composite; NVDA focuses its native EDIT child."""
+    control.SetName(label)
+    if getattr(wx, 'Platform', None) == '__WXMSW__':
+        edits = [child for child in control.GetChildren() if isinstance(child, wx.TextCtrl)]
+        if len(edits) != 1:
+            raise RuntimeError('Playback numeric control must own exactly one editable child.')
+        set_accessible_edit_name(edits[0], label)
+
+
 class PlaybackControlsDialog:
     """Native typed controls; the parent retains its player registration."""
     def __init__(self, parent, workspace, *, executor, progress=None, alive=lambda: True, language='en'):
@@ -288,7 +299,7 @@ class PlaybackControlsDialog:
             content.Add(wx.StaticText(body, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 6)
             control = wx.SpinCtrlDouble(body, min=minimum, max=maximum, initial=initial, inc=increment)
             control.SetDigits(digits)
-            control.SetName(label)
+            _name_playback_spin(wx, control, label)
             self.fields[key] = control
             content.Add(control, 0, wx.EXPAND | wx.ALL, 6)
         self.buttons = {}
@@ -305,7 +316,7 @@ class PlaybackControlsDialog:
             row.Add(button, 0, wx.ALL, 4)
         content.Add(row, 0, wx.EXPAND)
         self.position = wx.TextCtrl(body, value='0')
-        self.position.SetName(self._tr('Original recording position in seconds'))
+        set_accessible_edit_name(self.position, self._tr('Original recording position in seconds'))
         content.Add(wx.StaticText(body, label=self._tr('Original recording position in seconds')), 0, wx.ALL, 6)
         content.Add(self.position, 0, wx.EXPAND | wx.ALL, 6)
         row = wx.WrapSizer(wx.HORIZONTAL)
@@ -322,7 +333,7 @@ class PlaybackControlsDialog:
             row.Add(button, 0, wx.ALL, 4)
         content.Add(row, 0, wx.EXPAND)
         self.status = wx.TextCtrl(body, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.status.SetName(self._tr('Prepared playback status and source-time qualification'))
+        set_accessible_edit_name(self.status, self._tr('Prepared playback status and source-time qualification'))
         self.status.SetMinSize((-1, 120))
         content.Add(self.status, 1, wx.EXPAND | wx.ALL, 6)
         body.SetSizer(content)

@@ -342,8 +342,12 @@ def observe_endpoints(*, timeout=MAX_SECONDS):
         try:
             library = _system_library()
             remaining = deadline - time.monotonic()
-            require(remaining > 0, "Render-endpoint inventory exceeded its time bound before COM initialization.")
-            outcome["rows"] = _Native(library, timeout=remaining).observe()
+            require(math.isfinite(remaining) and remaining > 0,
+                    "Render-endpoint inventory exceeded its finite time bound before COM initialization.")
+            # Adding and subtracting a float deadline can round just above the
+            # caller's validated budget, even with equal monotonic readings.
+            # Never grant the worker more time than that original budget.
+            outcome["rows"] = _Native(library, timeout=min(timeout, remaining)).observe()
         except BaseException as error:
             outcome["error"] = error
     worker = threading.Thread(target=run, name="resonance-render-endpoints", daemon=True)

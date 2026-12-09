@@ -26,6 +26,18 @@ filters retain the host's case-sensitive literal substring semantics; Language
 code and Edition use exact matches. A missing semantic model produces an explicit
 keyword-fallback notice.
 
+For thematic and semantic searches, **Ranking for thematic and semantic search**
+offers **Work diversity first** (the existing default) and **Relevance first**.
+The default presents one result from each work before additional editions and
+pages. Relevance first keeps the retrieval order, so highly ranked editions of
+the same work can appear together. Both choices retain each edition's original
+quotation, source identity and citation. The choice also applies to an announced
+keyword fallback. It does not change model admission or verify factual answers.
+In paged searches, either order applies within each bounded source window;
+results remain grouped by the selected library. Changing the choice starts a
+new search and invalidates the previous continuation. Exact and advanced
+searches keep source order and disable this control.
+
 Results retain their source library and verification status. **View source
 context** opens freshly loaded context, or clearly labelled extraction preview
 for an unverified result. **Copy quotation**, **Copy citation**, and **Save

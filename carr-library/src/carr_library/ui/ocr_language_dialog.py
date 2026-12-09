@@ -11,6 +11,7 @@ from .ocr_selector_labels import OCR_UK
 from .studio_dialog_language import dialog_translator
 
 MODEL_PROFILES = ('installed', 'fast', 'best')
+ROTATION_DEGREES = (0, 90, 180, 270)
 
 
 class OcrOptionsActions:
@@ -119,10 +120,14 @@ class OcrOptionsActions:
         model_profile = self._model_profile()
         if self.catalog.model_profile != model_profile:
             raise OcrLanguageError('Check the selected model profile before using these settings.')
+        rotation_index = self.rotation.GetSelection()
+        if rotation_index not in range(len(ROTATION_DEGREES)):
+            raise OcrLanguageError('Choose an OCR rotation of 0, 90, 180 or 270 clockwise degrees.')
         pack = getattr(self, 'active_pack', None)
         config = replace(self.initial, languages='+'.join(self.selected_codes),
                          orientation=self.orientation.GetValue(),
                          automatic_languages=self.automatic.GetValue(),
+                         rotation_clockwise=ROTATION_DEGREES[rotation_index],
                          model_policy=('default', POLICY)[index],
                          model_profile=model_profile,
                          model_pack_path=pack[0] if pack else None,
@@ -188,6 +193,7 @@ class OcrOptionsActions:
                 self.profile.SetSelection(0 if settings['model_policy'] == 'default' else 1)
                 self.orientation.SetValue(settings['orientation'])
                 self.automatic.SetValue(settings.get('automatic_languages', False))
+                self.rotation.SetSelection(ROTATION_DEGREES.index(settings.get('rotation_clockwise', 0)))
                 self.filter_models()
                 self._show_selected(0)
                 self.chosen.SetFocus()
@@ -334,6 +340,7 @@ class OcrOptionsActions:
     def _enable_pack_controls(self, enabled):
         self.profile.Enable() if enabled else self.profile.Disable()
         self.automatic.Enable() if enabled else self.automatic.Disable()
+        self.rotation.Enable() if enabled else self.rotation.Disable()
         if hasattr(self, 'model_source'):
             self.model_source.Enable() if enabled else self.model_source.Disable()
         for control in getattr(self, 'pack_controls', ()):
@@ -682,6 +689,19 @@ def create_ocr_dialog(parent, initial=None, *, preset_root=None):
             self.orientation.SetName(self._t('Check page orientation with the installed OSD model'))
             self.orientation.SetValue(self.initial.orientation)
             layout.Add(self.orientation, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            layout.Add(wx.StaticText(selection, label=self._t('&Manual OCR rotation (clockwise degrees)')),
+                       0, wx.LEFT | wx.RIGHT, 8)
+            self.rotation = wx.Choice(selection, choices=[self._t('0 degrees; keep source orientation'),
+                self._t('90 degrees clockwise'), self._t('180 degrees clockwise'),
+                self._t('270 degrees clockwise')])
+            self.rotation.SetName(self._t('Manual OCR rotation (clockwise degrees)'))
+            self.rotation.SetSelection(ROTATION_DEGREES.index(self.initial.rotation_clockwise))
+            layout.Add(self.rotation, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            rotation_help = wx.StaticText(selection, label=self._t(
+                'This explicit rotation applies to every scanned page in the import. '
+                'Use a separate import for differently oriented scans. Originals remain unchanged; text still requires review.'))
+            rotation_help.Wrap(730)
+            layout.Add(rotation_help, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
             selection.SetSizer(layout)
             self.pages.AddPage(selection, self._t('Recognition languages'))
             self.pages.AddPage(self.create_pack_page(self.pages), self._t('Offline packs'))

@@ -148,6 +148,7 @@ def test_native_form_labels_precede_each_control_without_changing_focus(monkeypa
         (view.libraries_control, 'Libraries to search (Space selects)'),
         (view.query, 'Search query (Enter starts search)'),
         (view.retrieval, 'Retrieval method'),
+        (view.ranking, 'Ranking for thematic and semantic search'),
         (view.presentation, 'Result presentation'),
         (view.limit, 'Maximum results per library'),
         (view.filters['author'], 'Author contains'),
@@ -173,6 +174,36 @@ def test_native_form_labels_precede_each_control_without_changing_focus(monkeypa
     else:
         view.libraries_control.SetFocus.assert_called_once_with()
         view.query.SetFocus.assert_not_called()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_native_ranking_choice_routes_only_ranked_modes_and_invalidates_old_results(monkeypatch, language):
+    view, controller = native_dialog(monkeypatch, [N(id='current', name='Library')],
+                                     'current', language=language)
+    assert view.ranking.choices == tuple(module.search_caption(text, language) for text in
+                                         ('Work diversity first', 'Relevance first'))
+    assert view.ranking.GetSelection() == 0
+    view.ranking.Enable.assert_called_with(False)
+    view.retrieval.SetSelection(module.MODES.index('semantic'))
+    view._retrieval_changed(None)
+    view.ranking.Enable.assert_called_with(True)
+    controller.options_changed.assert_called_once_with()
+    view.ranking.SetSelection(1)
+    view.ranking.Bind.call_args.args[1](None)
+    assert controller.options_changed.call_count == 2
+    view.query.GetValue.return_value = 'railway'
+    view._search()
+    options = controller.search_page.call_args.args[0]
+    assert options.mode == 'semantic' and options.ranking == 'relevance'
+    assert options.validate(paged=True) is options
+    view.set_busy(True)
+    view.ranking.Enable.assert_called_with(False)
+    view.set_busy(False)
+    view.ranking.Enable.assert_called_with(True)
+    view.set_advanced_query('railway AND history')
+    view.ranking.Enable.assert_called_with(False)
+    view._search()
+    assert controller.search_page.call_args.args[0].ranking == 'diverse'
 
 
 @pytest.mark.parametrize('names', NAMES)
@@ -214,6 +245,34 @@ def controller_for(app, workspace, *, topic=None):
     view.select.side_effect = lambda index: setattr(view.selection, 'return_value', index)
     dialogs = N(choose=Mock(return_value=1), text=Mock(return_value='A source note'), show=Mock())
     return SearchCenter(frame, view, dialogs=dialogs), view, frame, dialogs
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_controller_carries_ranking_through_continuation_and_announces_local_order(tmp_path, language):
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Source library')
+    for key, raw in zip('abc', ('railway railway railway', 'railway railway', 'railway catalog')):
+        app.add_text(workspace, 'Shared' if key != 'c' else 'Other', raw,
+                     work_id='shared' if key != 'c' else 'other', edition_id=key, edition=key)
+    controller, view, frame, _ = controller_for(app, workspace)
+    frame.ui_language = language
+    options = SearchOptions((workspace,), 'railway', mode='semantic', ranking='relevance',
+                            limit_per_library=2)
+    controller.search_page(options)
+    assert [hit.result.edition_id for hit in controller.rows] == ['a', 'b']
+    assert controller.search_options is options and controller.next_cursor
+    assert controller.service.current.ranking == 'relevance'
+    message = view.report.call_args.args[0]
+    assert module.search_caption(
+        ' Ranking: relevance first; editions of the same work may appear together.', language) in message
+    assert ('local to each bounded source window' if language == 'en' else 'вікна') in message
+    controller.next_page()
+    assert [hit.result.edition_id for hit in controller.rows] == ['c']
+    assert controller.service.current.ranking == 'relevance'
+    assert controller.search_options is options and controller.next_cursor is None
+    controller.options_changed()
+    assert controller.rows == () and controller.search_options is None
+    assert controller.service.current is None
 
 
 @pytest.mark.parametrize('names', NAMES[:3] + (('Same', 'Same'),))
