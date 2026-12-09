@@ -544,6 +544,18 @@ def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports
     baseline = tmp_path / 'hy-baseline-export'
     local.service.export(complete, baseline)
     exports = {path.name: path.read_bytes() for path in baseline.iterdir()}
+    # A complete backup preserves the exact saved receipts, but intentionally
+    # excludes the original operation ledger. The offline manifest must state
+    # checkpoint authority truthfully while every exported content byte and
+    # every other provenance field remain unchanged.
+    receipts = json.loads(before[complete])['receipts']
+    provenance = json.loads(exports['translation-provenance.json'])
+    assert provenance['decoded_receipt_evidence'] == [
+        'literal' if row['operation_id'] is None else 'ledger-bound' for row in receipts]
+    offline_provenance = dict(provenance, decoded_receipt_evidence=[
+        'literal' if row['operation_id'] is None else 'checkpoint-only' for row in receipts])
+    expected_offline = dict(exports)
+    expected_offline['translation-provenance.json'] = (canonical(offline_provenance) + '\n').encode('utf-8')
     local.app.update_metadata(workspace, book['edition'], title='Later title')
     local.app.archive_workspace(workspace)
     backup = tmp_path / 'hy-complete-backup'
@@ -559,18 +571,7 @@ def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports
     output = tmp_path / 'hy-offline-export'
     calls = list(local.state.calls)
     assert restored.export(complete, output)['status'] == 'complete'
-    restored_exports = {path.name: path.read_bytes() for path in output.iterdir()}
-    original_report = json.loads(exports.pop('translation-provenance.json'))
-    restored_report = json.loads(restored_exports.pop('translation-provenance.json'))
-    receipts = json.loads(before[complete])['receipts']
-    assert original_report.pop('decoded_receipt_evidence') == [
-        'literal' if row['operation_id'] is None else 'ledger-bound' for row in receipts]
-    # Restore preserves the decoded checkpoint, while correctly excluding the
-    # live ledger that supplied its independent proof and request permission.
-    assert restored_report.pop('decoded_receipt_evidence') == [
-        'literal' if row['operation_id'] is None else 'checkpoint-only' for row in receipts]
-    assert restored_report == original_report
-    assert restored_exports == exports
+    assert {path.name: path.read_bytes() for path in output.iterdir()} == expected_offline
     with pytest.raises(PermissionError, match='moved/restored'):
         restored.resume(queued)
     assert local.state.calls == calls

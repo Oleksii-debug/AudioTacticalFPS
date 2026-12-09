@@ -7,7 +7,6 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
-import textwrap
 from time import monotonic
 
 import pytest
@@ -19,9 +18,10 @@ from carr_library.extract import language_detection, ocr_regions, page_ocr
 from carr_library.extract.page_ocr import Config, config_dict
 from carr_library.extract.pinned_tessdata import POLICY
 
-TEXT = ('The research library preserves the original document and its exact words. '
-        'A reader compares every proposed quotation with the printed page before approving it. '
-        'The original source remains unchanged during language detection and regional review.')
+LINES = ('The research library preserves the original document and its exact words.',
+         'A reader compares every proposed quotation with the printed page before approving it.',
+         'The original source remains unchanged during language detection and regional review.')
+TEXT = ' '.join(LINES)
 
 
 @pytest.fixture(autouse=True)
@@ -36,8 +36,16 @@ def raster(path, *, frames=1):
     try:
         for index in range(frames):
             image = Image.new('RGB', (1600, 650), 'white')
-            ImageDraw.Draw(image).multiline_text((55, 55), '\n'.join(textwrap.wrap(TEXT, 62)),
-                font=ImageFont.load_default(size=40), fill='black', spacing=25)
+            draw = ImageDraw.Draw(image)
+            font = ImageFont.load_default(size=36)
+            # Every real OCR line must satisfy the existing language guard.
+            # A short wrapped tail abstains before the crop/cancellation paths
+            # this fixture is intended to exercise.
+            assert all(sum(char.isalpha() for char in line) >= language_detection.MIN_LETTERS
+                       and draw.textbbox((55, 55), line, font=font)[2] < image.width - 55
+                       for line in LINES)
+            draw.multiline_text((55, 55), '\n'.join(LINES),
+                font=font, fill='black', spacing=25)
             images.append(image)
         images[0].save(path, format='TIFF' if frames > 1 else 'PNG',
             save_all=frames > 1, append_images=images[1:], dpi=(150, 150))

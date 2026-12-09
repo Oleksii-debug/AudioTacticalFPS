@@ -111,7 +111,7 @@ def test_native_process_audit_accepts_only_exact_numeric_loopback(probe):
         peer.audit('socket.getaddrinfo', ('localhost', 1234, 0, 0, 0))
 
 
-def retirement_fixture(fault=None):
+def retirement_fixture(fault=None, *, hwnd=12345):
     observed = {'closed': False, 'top': object(), 'skipped': 0,
                 'hwnd_live': fault != 'initial_hwnd_missing'}
     frame = SimpleNamespace(_closing=False)
@@ -125,8 +125,8 @@ def retirement_fixture(fault=None):
         return fault != 'close_refused'
 
     frame.Close = close
-    frame.GetHandle = lambda: 12345
-    native = SimpleNamespace(IsWindow=lambda hwnd: hwnd == 12345 and observed['hwnd_live'])
+    frame.GetHandle = lambda: hwnd
+    native = SimpleNamespace(IsWindow=lambda observed_hwnd: observed_hwnd == hwnd and observed['hwnd_live'])
     frame.Bind = lambda kind, callback: observed.update(callback=callback)
     gui = SimpleNamespace(SetTopWindow=lambda window: observed.update(top=window),
         IsMainLoopRunning=lambda: fault != 'main_loop_exited',
@@ -173,6 +173,28 @@ def test_retirement_admits_native_destruction_without_same_python_wrapper(probe)
         next(driver)
     assert finished.value.value['source_destroyed'] is True
     assert finished.value.value['wx_destroy_identity_observed'] is False
+
+
+def test_restored_frame_requires_its_own_native_retirement(probe):
+    source = retirement_fixture(hwnd=12345)
+    restored = retirement_fixture(hwnd=67890)
+    original = probe.retire_desktop(*source[:4])
+    source_retired, _, _ = next(original)
+    source[4]['hwnd_live'] = False
+    assert source_retired()
+    with pytest.raises(StopIteration):
+        next(original)
+    final = probe.retire_desktop(*restored[:4])
+    restored_retired, _, _ = next(final)
+    assert source_retired() and not restored_retired()
+    restored[4]['callback'](restored[5](restored[2]))
+    assert not restored_retired()  # A wx callback alone is still insufficient.
+    restored[4]['hwnd_live'] = False
+    assert restored_retired()
+    with pytest.raises(StopIteration) as finished:
+        next(final)
+    assert finished.value.value['source_hwnd'] == 67890
+    assert finished.value.value['source_destroyed'] is True
 
 
 @pytest.mark.parametrize('fault', ['close_refused', 'progress_live', 'timer_live',

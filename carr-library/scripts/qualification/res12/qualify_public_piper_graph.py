@@ -60,6 +60,11 @@ def _output_receipts(result, root, binary):
 
 @pytest.mark.parametrize('route', ['direct', 'protected'])
 def test_public_piper_and_ocr_in_complete_library(combined, tmp_path, monkeypatch, route):
+    qualify_public_graph(combined, tmp_path, monkeypatch, route)
+
+
+def qualify_public_graph(combined, tmp_path, monkeypatch, route, *,
+                         before_snapshot=None, before_restore=None):
     app, _, page, *_ = combined
     workspace = page.location.workspace
     model_path = Path(os.environ['CARR_RES12_PUBLIC_PIPER_MANIFEST']).resolve(strict=True)
@@ -116,7 +121,9 @@ def test_public_piper_and_ocr_in_complete_library(combined, tmp_path, monkeypatc
 
     # Reuse the complete existing typed graph checks; do not weaken the
     # historical ASR, translation, research, import or credential assertions.
-    _check_complete_graph(combined, tmp_path, route)
+    if before_snapshot is not None:
+        before_snapshot(app, result)
+    _check_complete_graph(combined, tmp_path, route, before_restore=before_restore)
     app.root.rename(tmp_path / 'detached-original-library')
     assert not app.root.exists()
     target = tmp_path / 'new-library'

@@ -848,7 +848,11 @@ def run(origin_url, model_label, output, *, quality_review=False):
             quality_file = None
             if quality_review:
                 payload = json.loads((folder / 'structured-translation.json').read_text(encoding='utf-8'))
-                review = quality.collect_review(payload['documents'][0]['sections'], source)
+                quality_sections = payload['documents'][0]['sections']
+                require(''.join(row['text'] for row in quality_sections) ==
+                        FIXTURES[source][0] + '\n' + quality.render_cases(source),
+                        'Quality source prefix or frozen corpus changed.')
+                review = quality.collect_review(quality_sections, source)
                 path = output / ('quality-review-' + source + '-' + target + '.json')
                 with path.open('x', encoding='utf-8') as stream:
                     json.dump(review, stream, ensure_ascii=False, indent=2, allow_nan=False)

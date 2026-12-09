@@ -9,6 +9,7 @@ import argparse
 from array import array
 from contextlib import nullcontext
 import hashlib
+from importlib import metadata
 import json
 import math
 import os
@@ -25,6 +26,7 @@ from acestep_turbo_outpaint_qualification import (
     CHUNK, RATE, network_boundary, qualification_output_budget, verify_prefix,
 )
 from acestep_seam_metrics import measure_joins
+from acestep_dependency_lock import inventory, verify
 
 DESCRIPTION = "Original instrumental brass, low strings and soft percussion, no vocals."
 NOTICE = "Disposable synthetic evaluation only; no redistribution approval."
@@ -121,6 +123,24 @@ def require_profile(m):
         raise ValueError("Require the exact reviewed test-only outpainting profile")
 
 
+def runtime_dependency_identity(root):
+    """Check the live CPU package inventory, not a stale preparation receipt."""
+    platform = {"linux": "linux", "win32": "windows"}.get(sys.platform)
+    if platform is None:
+        raise ValueError("No reviewed persistent CPU dependency lock for this platform")
+    root = Path(root).resolve()
+    rows = []
+    for dist in metadata.distributions():
+        if not Path(dist.locate_file("")).resolve().is_relative_to(root):
+            raise ValueError("Dependency metadata is outside the reviewed runtime")
+        rows.append(dict(name=dist.metadata["Name"], version=dist.version))
+    count = verify(platform, rows)
+    canonical = json.dumps(inventory(rows), sort_keys=True, separators=(",", ":"),
+                           allow_nan=False).encode("utf-8")
+    return dict(platform=platform, count=count, sha256=hashlib.sha256(canonical).hexdigest(),
+                python=sys.version.split()[0])
+
+
 def stage(a, network, invocation, memory=None):
     from carr_library.audio import music
     from carr_library.audio.jobs import atomic_json, regular_file
@@ -131,14 +151,16 @@ def stage(a, network, invocation, memory=None):
         if left.is_relative_to(right) or right.is_relative_to(left):
             raise ValueError("Separate local runtime, source and qualification directories")
     require_source(source, a.tested_sha)
+    dependencies = runtime_dependency_identity(root)
     m = LocalModelManifest.load(root/"manifest.json", engine="ace-step")
     require_profile(m)
     binary = local_path(a.ffmpeg)
     binary_sha = digest_file(binary)
     opts = dict(duration=seconds, mood="dark", tempo=123, seed=77, gain=.8,
                 description=DESCRIPTION)
-    plan = dict(schema=1, tested_sha=a.tested_sha, model=m.cache_identity(),
-                source_revision=PIN, ffmpeg_sha256=binary_sha, windows=a.windows, **opts)
+    plan = dict(schema=2, tested_sha=a.tested_sha, model=m.cache_identity(),
+                source_revision=PIN, dependency_lock=dependencies,
+                ffmpeg_sha256=binary_sha, windows=a.windows, **opts)
     plan_file, target = work/"plan.json", work/"long.wav"
     checkpoint = work/"long.music-work"
     dest = work/(f"stop-{a.stop_after:08d}.json" if a.stop_after is not None else "final-acceptance.json")
@@ -254,12 +276,15 @@ def stage(a, network, invocation, memory=None):
                 elapsed_seconds=time.monotonic()-start, listening="NOT_RUN",
                 musical_continuity="NOT_RUN", nvda="NOT_RUN", redistribution="NOT_RUN")
         require_source(source, a.tested_sha)
+        if runtime_dependency_identity(root) != dependencies:
+            raise ValueError("Live runtime dependency identity changed")
         if digest_file(binary) != binary_sha or digest_file(plan_file) != plan_digest:
             raise ValueError("Qualification identity changed")
         music._verify_music_manifest(m, lambda: False)
         # Recheck the network boundary before publishing any success receipt.
         network_boundary(a)
-        receipt.update(plan_sha256=plan_digest, tested_sha=a.tested_sha, invocation=invocation, **network)
+        receipt.update(plan_sha256=plan_digest, tested_sha=a.tested_sha,
+                       dependency_lock=dependencies, invocation=invocation, **network)
         if sys.platform == "win32":
             from acestep_windows_qualification import require_blocked
             receipt["post_render_outbound_block_probe"] = require_blocked(a.blocked_ip)
