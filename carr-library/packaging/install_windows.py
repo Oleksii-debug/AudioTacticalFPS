@@ -439,10 +439,10 @@ def main():
     environment["PIP_CONFIG_FILE"] = os.devnull
     if (root / "ocr" / "ocr-manifest.json").is_file():
         environment["CARR_OCR_DIR"] = str(root / "ocr")
-    # Python 3.11 ensurepip forwards -I, but not -B, to its own pip subprocess.
-    # Explicit -s/-P and these three controlled variables preserve no-user-site,
-    # safe import paths and no-bytecode behavior across that nested process.
-    bootstrap_environment = dict(environment, PYTHONNOUSERSITE="1", PYTHONSAFEPATH="1",
+    # Python 3.11 ensurepip forwards -I, but not -B or -X utf8, to its pip child.
+    # Restore only our controlled UTF-8 policy after sanitizing inherited settings;
+    # retain no-user-site, safe import paths and no-bytecode behavior in that child.
+    bootstrap_environment = dict(environment, PYTHONUTF8="1", PYTHONNOUSERSITE="1", PYTHONSAFEPATH="1",
                                  PYTHONDONTWRITEBYTECODE="1")
     subprocess.run([str(executable), "-B", "-X", "utf8", "-s", "-P", "-m", "ensurepip", "--upgrade", "--default-pip"],
                    check=True, env=bootstrap_environment, cwd=destination)
