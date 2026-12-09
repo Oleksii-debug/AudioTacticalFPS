@@ -1,0 +1,866 @@
+{
+  "schema": 1,
+  "reviewed_utc": "2026-12-09T21:54:55Z",
+  "review": "Independent primary logs and exact integrated blob readback",
+  "plan2_source_scope": {
+    "scope": "D03-A/C, D04-A, D16-A scoped book and Studio modal source integration",
+    "status": "DONE",
+    "tested_sha": "a6ec7181780cc489ab84cf5c359cc2e269e43ab7",
+    "merged_sha": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+    "first_parent": "08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1",
+    "prior_base": "4c343a11c6f58a41ec6dd8eda68230e550b5abba",
+    "receiver_commits_since_base": 36,
+    "receiver_changed_paths_since_base": [
+      ".github/workflows/res02-receiver-appearance-picker.yml",
+      ".github/workflows/res05-receiver-cue-scenes.yml",
+      ".github/workflows/res07-receiver-reviewed-completion.yml",
+      ".github/workflows/res12-schema12-protected-merge.yml",
+      "carr-library/packaging/hymt3-setup/context-v1/resonance_hymt3_bridge.py",
+      "carr-library/packaging/hymt3-setup/context-v1/resonance_hymt3_protocol.py",
+      "carr-library/packaging/setup_local_translation.py",
+      "carr-library/src/carr_library/assistant/translation.py",
+      "carr-library/src/carr_library/assistant/translation_state.py",
+      "carr-library/src/carr_library/providers.py",
+      "carr-library/src/carr_library/transcription_exports.py",
+      "carr-library/src/carr_library/transcription_service.py",
+      "carr-library/src/carr_library/transcription_subtitles.py",
+      "carr-library/src/carr_library/translation_cli.py",
+      "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "carr-library/src/carr_library/ui/reader_appearance.py",
+      "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "carr-library/src/carr_library/ui/translation_dialog.py",
+      "carr-library/src/carr_library/ui/translation_labels.py",
+      "carr-library/src/carr_library/ui/translation_terminology.py",
+      "carr-library/tests/assistant/test_res06_proposal_modal_ownership.py",
+      "carr-library/tests/audio/test_res05_generated_cue_scene.py",
+      "carr-library/tests/loopback/test_res09_context_gateway.py",
+      "carr-library/tests/packaging/test_local_translation_setup.py",
+      "carr-library/tests/test_transcription_exports.py",
+      "carr-library/tests/ui/test_reader_appearance.py",
+      "carr-library/tests/ui/test_transcription_dialog.py",
+      "carr-library/tests/ui/test_translation_advanced.py",
+      "carr-library/tests/ui/test_translation_structure.py"
+    ],
+    "patch_overlap": [],
+    "postimage_matches": [
+      {
+        "path": ".github/workflows/res04-receiver-book-modal-authority.yml",
+        "tested_blob": "6ce085f2b9d08e3994403e83273589608056d905",
+        "merged_blob": "6ce085f2b9d08e3994403e83273589608056d905"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/book_plan.py",
+        "tested_blob": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+        "merged_blob": "9862b15dbe09535b9610ee7f2de20707bfc9c50f"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/book_store.py",
+        "tested_blob": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+        "merged_blob": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_markers.py",
+        "tested_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+        "merged_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_publication.py",
+        "tested_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+        "merged_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_book_split_linear.py",
+        "tested_blob": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20",
+        "merged_blob": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_book_store_cancel.py",
+        "tested_blob": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70",
+        "merged_blob": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70"
+      },
+      {
+        "path": "carr-library/tests/test_res13_publication_dialog.py",
+        "tested_blob": "17914cd052f88e25ceba26436f296be042979d48",
+        "merged_blob": "17914cd052f88e25ceba26436f296be042979d48"
+      },
+      {
+        "path": "carr-library/tests/ui/test_res13_marker_publication.py",
+        "tested_blob": "fb82b995357181913267f62e4d96193f4c2d19d1",
+        "merged_blob": "fb82b995357181913267f62e4d96193f4c2d19d1"
+      }
+    ],
+    "run": 48406877667,
+    "receipts": [
+      {
+        "os": "windows",
+        "job": 148671457774,
+        "log_bytes": 223682,
+        "log_sha256": "04001dfae1590c369ab04a9bbe18809968a0c1efb4a4ef91fd454088ec2d780f",
+        "suites": [
+          {
+            "module": "tests/audio/test_res03_book_split_linear.py",
+            "passed": 15,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 1.64
+          },
+          {
+            "module": "tests/audio/test_res03_book_store_cancel.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 2.5
+          },
+          {
+            "module": "tests/audio/test_book_plans.py",
+            "passed": 16,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 9.64
+          },
+          {
+            "module": "tests/ui/test_res13_marker_publication.py",
+            "passed": 141,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 1.69
+          },
+          {
+            "module": "tests/test_res13_publication_dialog.py",
+            "passed": 34,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 0.94
+          },
+          {
+            "module": "tests/ui/test_audio_publication.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 1.52
+          },
+          {
+            "module": "tests/audio/test_book_batch.py",
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 483.66
+          }
+        ]
+      },
+      {
+        "os": "linux",
+        "job": 148671458477,
+        "log_bytes": 269505,
+        "log_sha256": "a35ca84d751443a284c339fabe46dd7f64721396e757a3e119643b7c66a02142",
+        "suites": [
+          {
+            "module": "tests/audio/test_res03_book_split_linear.py",
+            "passed": 15,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 0.95
+          },
+          {
+            "module": "tests/audio/test_res03_book_store_cancel.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 0.98
+          },
+          {
+            "module": "tests/audio/test_book_plans.py",
+            "passed": 16,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 1.39
+          },
+          {
+            "module": "tests/ui/test_res13_marker_publication.py",
+            "passed": 141,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 0.55
+          },
+          {
+            "module": "tests/test_res13_publication_dialog.py",
+            "passed": 34,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 0.38
+          },
+          {
+            "module": "tests/ui/test_audio_publication.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 0.65
+          },
+          {
+            "module": "tests/audio/test_book_batch.py",
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 46.9
+          }
+        ]
+      }
+    ],
+    "prior_failure_preserved": 48395745400,
+    "limits": [
+      "Source contracts on native Windows/Linux hosts; synthetic ToneEngine with real FFmpeg. UI cases are source contracts, not actual native wx/NVDA.",
+      "No new physical recording, monitoring, listening, NVDA or installed acceptance",
+      "D04-B and D04-C stay BLOCKED; Plan 2 not DONE"
+    ],
+    "next_action": "Retain both physical gates. Reconcile this exact accepted source patch when electing a later common candidate."
+  },
+  "plan3_source_native_scopes": {
+    "schema": 1,
+    "reviewed_by": "independent plan3_finish agent",
+    "verdict": "SCOPED_SOURCE_AND_NATIVE_ACCEPTED; WHOLE_PLAN3_BLOCKED",
+    "receiver_sha": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+    "already_merged_by_existing_owner": true,
+    "new_merge_performed_by_this_agent": false,
+    "original_gate_statuses": {
+      "D05-A": "DONE",
+      "D05-B": "BLOCKED",
+      "D05-C": "BLOCKED",
+      "D06-A": "DONE",
+      "D06-B": "DONE",
+      "D06-C": "BLOCKED"
+    },
+    "original_scope_preserved": true,
+    "exact_postimages": [
+      {
+        "pr": 3740,
+        "path": ".github/workflows/res05-receiver-cue-scenes.yml",
+        "blob": "7c8cfb6b1dd6e3eac9185d71b2e6963cd9bbfa90",
+        "tested_merged_current_identical": true
+      },
+      {
+        "pr": 3740,
+        "path": "carr-library/tests/audio/test_res05_generated_cue_scene.py",
+        "blob": "268c52261fcf34de2e2315db77dd17d7bd3528fc",
+        "tested_merged_current_identical": true
+      },
+      {
+        "pr": 3741,
+        "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+        "blob": "93b053c2bf92cea17e5d4d73e0d5f088598d1afb",
+        "tested_merged_current_identical": true
+      },
+      {
+        "pr": 3741,
+        "path": "carr-library/tests/assistant/test_res06_proposal_modal_ownership.py",
+        "blob": "210311461fa724020fb3efe376efecfb90f7adee",
+        "tested_merged_current_identical": true
+      }
+    ],
+    "primary_jobs": [
+      {
+        "job_id": 148676465030,
+        "run_id": 48408272333,
+        "kind": "cues_windows",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408272333/job/148676465030",
+        "log_utf8_bytes": 56999,
+        "log_utf8_sha256": "6016b555e6c605c8c82b488f9868af5c33cf18f67bb74690228382927b84fd61",
+        "conclusion": "success",
+        "passed": 14,
+        "failures": 0,
+        "skips": 0,
+        "actual_ffmpeg": true,
+        "synthetic_voice": true,
+        "observation_counts": {
+          "GENERATED_CUE_SCENE": 8,
+          "GENERATED_CUE_PAN": 4,
+          "GENERATED_CUE_REPLACEMENT": 2
+        }
+      },
+      {
+        "job_id": 148676465940,
+        "run_id": 48408272333,
+        "kind": "cues_linux",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408272333/job/148676465940",
+        "log_utf8_bytes": 107847,
+        "log_utf8_sha256": "ce5117123f853346dd53aba192f325f326a3d4da2afb97dc9edf44c9ec00446d",
+        "conclusion": "success",
+        "passed": 14,
+        "failures": 0,
+        "skips": 0,
+        "actual_ffmpeg": true,
+        "synthetic_voice": true,
+        "observation_counts": {
+          "GENERATED_CUE_SCENE": 8,
+          "GENERATED_CUE_PAN": 4,
+          "GENERATED_CUE_REPLACEMENT": 2
+        }
+      },
+      {
+        "job_id": 148677411295,
+        "run_id": 48408534376,
+        "kind": "source_linux",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534376/job/148677411295",
+        "log_utf8_bytes": 356014,
+        "log_utf8_sha256": "9cf5d463694ad10b078dfcc384f4aaeb6e754fbfe29d8480d0c0752bc9592698",
+        "conclusion": "success",
+        "strict_modules": 34,
+        "strict_passed": 1215,
+        "failures": 0,
+        "skips": 0,
+        "modal_module_passed": 37,
+        "receipts": [
+          {
+            "module": "tests/assistant/test_local_assistant.py",
+            "passed": 26,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_library_search_pages.py",
+            "passed": 21,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_typed_local_tools.py",
+            "passed": 35,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_selected_script_binding.py",
+            "passed": 35,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_receiver_proposal_summary.py",
+            "passed": 22,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_local_llm.py",
+            "passed": 124,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_completion_marker.py",
+            "passed": 22,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_language_admission.py",
+            "passed": 31,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_catalogue_refresh.py",
+            "passed": 11,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_submit_snapshot.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_concrete_sapi_voice.py",
+            "passed": 13,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_artifact_receipts.py",
+            "passed": 71,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_proposal_modal_ownership.py",
+            "passed": 37,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_cross_receipt.py",
+            "passed": 17,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_planning_runtime.py",
+            "passed": 8,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_render_dispatch_cancel.py",
+            "passed": 29,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_resume_control_ownership.py",
+            "passed": 10,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_execution_deadline.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_renderer_identity.py",
+            "passed": 23,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res03_snapshot_content_authority.py",
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_canonical_backup.py",
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res03_retained_asset_review.py",
+            "passed": 13,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res04_output_inventory.py",
+            "passed": 51,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res04_completed_output_set.py",
+            "passed": 100,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res04_stage_output_set.py",
+            "passed": 105,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res04_book_provenance_inventory.py",
+            "passed": 63,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res04_strict_completion_stop.py",
+            "passed": 104,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res03_completion_receipt.py",
+            "passed": 80,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res04_budget_guard.py",
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res04_retained_quarantine.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res05_receiver_stop_deadline.py",
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/storage/test_backup_assistant_state.py",
+            "passed": 28,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/search/test_source_pagination.py",
+            "passed": 23,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_proposal_authority.py",
+            "passed": 19,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          }
+        ]
+      },
+      {
+        "job_id": 148677412132,
+        "run_id": 48408534376,
+        "kind": "source_windows",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534376/job/148677412132",
+        "log_utf8_bytes": 316938,
+        "log_utf8_sha256": "24214994510bb9d427626a5cce096cc874f2b6271b6c91ba337a9ef295b44f8f",
+        "conclusion": "success",
+        "strict_modules": 34,
+        "strict_passed": 1215,
+        "failures": 0,
+        "skips": 0,
+        "modal_module_passed": 37,
+        "receipts": [
+          {
+            "module": "tests/assistant/test_local_assistant.py",
+            "passed": 26,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_library_search_pages.py",
+            "passed": 21,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_typed_local_tools.py",
+            "passed": 35,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_selected_script_binding.py",
+            "passed": 35,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_receiver_proposal_summary.py",
+            "passed": 22,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_completion_marker.py",
+            "passed": 22,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_language_admission.py",
+            "passed": 31,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_catalogue_refresh.py",
+            "passed": 11,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_concrete_sapi_voice.py",
+            "passed": 13,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_submit_snapshot.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_proposal_modal_ownership.py",
+            "passed": 37,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_artifact_receipts.py",
+            "passed": 71,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_cross_receipt.py",
+            "passed": 17,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_planning_runtime.py",
+            "passed": 8,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_render_dispatch_cancel.py",
+            "passed": 29,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_local_llm.py",
+            "passed": 124,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_resume_control_ownership.py",
+            "passed": 10,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_execution_deadline.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_renderer_identity.py",
+            "passed": 23,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res03_snapshot_content_authority.py",
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res03_retained_asset_review.py",
+            "passed": 13,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res04_output_inventory.py",
+            "passed": 51,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_canonical_backup.py",
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res04_completed_output_set.py",
+            "passed": 100,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res04_stage_output_set.py",
+            "passed": 105,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res04_book_provenance_inventory.py",
+            "passed": 63,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res04_strict_completion_stop.py",
+            "passed": 104,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res03_completion_receipt.py",
+            "passed": 80,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res04_budget_guard.py",
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res05_receiver_stop_deadline.py",
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/audio/test_res04_retained_quarantine.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/search/test_source_pagination.py",
+            "passed": 23,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/storage/test_backup_assistant_state.py",
+            "passed": 28,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/assistant/test_res06_proposal_authority.py",
+            "passed": 19,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          }
+        ]
+      },
+      {
+        "job_id": 148677410388,
+        "run_id": 48408534356,
+        "kind": "native_en",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534356/job/148677410388",
+        "log_utf8_bytes": 352665,
+        "log_utf8_sha256": "ef5a9dd79917c7fee4e280bd210a299aedae239a42b2a632586d0f46d9114ce7",
+        "conclusion": "success",
+        "native_checks": 318,
+        "failures": 0,
+        "source_unittest": 491,
+        "final_source_espeak_input_studio_wasapi_cleanup_gate": "PASS",
+        "physical_operator": "NOT_RUN",
+        "human_acoustic_assessment": "NOT_RUN"
+      },
+      {
+        "job_id": 148677411243,
+        "run_id": 48408534356,
+        "kind": "native_uk",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534356/job/148677411243",
+        "log_utf8_bytes": 358130,
+        "log_utf8_sha256": "541c6b52f9dca5fc6beddf693903bb659e13c97f429970e9e11b8216f249370b",
+        "conclusion": "success",
+        "native_checks": 318,
+        "failures": 0,
+        "source_unittest": 491,
+        "final_source_espeak_input_studio_wasapi_cleanup_gate": "PASS",
+        "physical_operator": "NOT_RUN",
+        "human_acoustic_assessment": "NOT_RUN"
+      }
+    ],
+    "dependencies": {
+      "cue_donor_to_receiver": "Only book_plan/book_store and assistant/marker/publication/appearance UI runtime paths changed; music/ffmpeg/production/runtime paths and their package/bootstrap unchanged. Direct generated-cue scope carries.",
+      "director_donor_to_receiver": "Four runtime files changed: book_plan, book_store, audio_markers, audio_publication, all #3734. Adjacent source-only gate accepted separately by Plan2 reviewer (277 cases per OS). No claim that final receiver was freshly executed by #3741 native run."
+    },
+    "limitations": [
+      "Actual multi-hour original neural generation remains NOT_RUN and needs existing persistent authorized runner.",
+      "Independent human musical/professional voice acoustic quality and physical operator are unavailable.",
+      "No whole Plan3 DONE, common candidate election, final build/install or rights clearance asserted.",
+      "Raw artifacts were not downloaded; primary decoded job logs and their completed gate output independently read."
+    ]
+  },
+  "new_whole_plans_completed": 0,
+  "existing_whole_plan7_preserved": true,
+  "new_model_runs": 0,
+  "new_native_runs": 0
+}
