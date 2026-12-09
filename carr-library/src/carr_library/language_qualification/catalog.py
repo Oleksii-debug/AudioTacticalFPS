@@ -30,7 +30,7 @@ _REGION_KEYS = (
 _CAPABILITIES = (
     'ui_translation', 'menu_translation', 'help_translation', 'unicode_text',
     'rtl_layout', 'vertical_layout', 'ocr', 'tts', 'voice_cloning', 'asr', 'phonemization', 'stress',
-    'tone', 'punctuation', 'segmentation', 'lexical_retrieval',
+    'tone', 'punctuation', 'segmentation', 'indexing', 'lexical_retrieval',
     'semantic_retrieval', 'translation', 'accessible_reading', 'keyboard_input',
     'number_rules', 'date_rules', 'model_availability', 'voice_availability',
 )
