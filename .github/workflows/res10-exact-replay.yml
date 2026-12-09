@@ -99,7 +99,7 @@ jobs:
       - name: Exact pixel binding regression
         run: |
           cd carr-library/scripts/qualification/res10
-          python -B -m unittest -v test_ocr_pixel_replay.py test_ocr_checkpoint_archive.py
+          python -B -m unittest -v test_ocr_pixel_replay.py test_ocr_checkpoint_archive.py test_ocr_raster_contrast.py test_ocr_training_admission.py
       - name: Reproduce pinned contextual training
         env:
           OCR_LANG: ${{ matrix.lang }}
@@ -112,11 +112,13 @@ jobs:
           export PYTHONPATH="$GITHUB_WORKSPACE/res10-coverage/carr-library/scripts/qualification/res10:$GITHUB_WORKSPACE/res10-donor/carr-library/scripts/qualification/res10"
           test "$(git -C res10-context rev-parse HEAD)" = a5e1b5d255a14b09e4f00d809c5a7fa69ae93893
           git -C res10-context rev-parse HEAD > pilot-receipts/context-source.txt
-          probe=res10-context/carr-library/scripts/qualification/res10/ocr_charset_context_probe.py
+          export PYTHONPATH="$GITHUB_WORKSPACE/res10-context/carr-library/scripts/qualification/res10:$PYTHONPATH"
+          probe=carr-library/scripts/qualification/res10/ocr_context_admitted.py
           base="pilot-assets/best/$OCR_LANG.traineddata"
           candidate="pilot-result/candidate/${OCR_LANG}_res10.traineddata"
           python -B "$probe" train --lang "$OCR_LANG" --base "$base" --out pilot-result \
             --script-dir pilot-assets/langdata --iterations 10000
+          cp pilot-result/serialized-admission.json pilot-receipts/serialized-admission.json
       - name: Validate and preserve complete diagnostic trainer state before further evaluation
         env:
           OCR_LANG: ${{ matrix.lang }}
@@ -138,7 +140,8 @@ jobs:
         run: |
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/res10-coverage/carr-library/scripts/qualification/res10:$GITHUB_WORKSPACE/res10-donor/carr-library/scripts/qualification/res10"
-          probe=res10-context/carr-library/scripts/qualification/res10/ocr_charset_context_probe.py
+          export PYTHONPATH="$GITHUB_WORKSPACE/res10-context/carr-library/scripts/qualification/res10:$PYTHONPATH"
+          probe=carr-library/scripts/qualification/res10/ocr_context_admitted.py
           base="pilot-assets/best/$OCR_LANG.traineddata"
           candidate="pilot-result/candidate/${OCR_LANG}_res10.traineddata"
           python -B "$probe" page --lang "$OCR_LANG" --base "$base" --candidate "$candidate" \
@@ -233,6 +236,7 @@ jobs:
             pilot-result/report.json
             pilot-result/line-images/
             pilot-result/sample-receipts.json
+            pilot-result/serialized-admission.json
             pilot-result/expanded.unicharset
             pilot-result/candidate.lstm-unicharset
             page-result/
