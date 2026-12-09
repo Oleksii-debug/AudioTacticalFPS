@@ -135,6 +135,8 @@ def test_calibration_only_changes_query_gate_and_does_not_reselect_on_other_data
                         minimum_similarity=.25, diagnostic_threshold_override=False,
                         minimum_query_similarity=floor, diagnostic_query_similarity_override=True,
                         diagnostic_score_observation=True,
+                        minimum_concept_coverage=None, concept_coverage_protocol=None,
+                        diagnostic_concept_coverage_override=True,
                         minimum_prominence=None, diagnostic_numeric_evidence=False,
                         requested_provider='CPUExecutionProvider', threads=2),
                     source_evidence={'semantic': {'status': 'PASS', 'verified_hits': 24}},
@@ -145,7 +147,8 @@ def test_calibration_only_changes_query_gate_and_does_not_reselect_on_other_data
     monkeypatch.setattr(calibration, 'verify', lambda *_: None)
     result = calibration.run(raw, Path('unused'), 5)
     assert calls == [(raw, Path('unused'), 5, {'minimum_query_similarity': floor,
-                                             'diagnostic_scores': True})
+                                             'diagnostic_scores': True,
+                                             'disable_concept_coverage': True})
                      for floor in calibration.GRID]
     assert result['selected_query_similarity'] == .40
     assert result['selection_scope'] == 'CALIBRATION_ONLY_NO_HOLDOUT_INPUT'

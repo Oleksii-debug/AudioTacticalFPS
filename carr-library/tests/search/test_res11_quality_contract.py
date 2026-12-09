@@ -10,7 +10,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
 import evaluate_retrieval as evaluation
 import retrieval_quality_contract as contract
-from verify_retrieval_receipt import verify
+from verify_retrieval_receipt import verify, verify_coverage_profile
+from carr_library.search import semantic_coverage
 
 
 def test_work_grouping_never_reaches_beyond_the_displayed_cutoff():
@@ -139,3 +140,28 @@ def test_unscoped_legacy_report_shape_and_default_are_preserved():
     assert 'minimum_query_similarity' not in report['runtime_profile']
     verify(raw, report)
     assert len(report['modes']['thematic']['cases'][0]['returned_document_ordinals']) == 2
+
+
+def test_coverage_receipt_binds_floor_protocol_and_both_module_hashes():
+    report = {'semantic_status': 'EXECUTED', 'runtime_profile': {
+        'minimum_concept_coverage': .3,
+        'concept_coverage_protocol': semantic_coverage.protocol(),
+        'diagnostic_concept_coverage_override': False},
+        'module_sha256': {name: '0' * 64 for name in (
+            'carr_library.search.semantic_coverage', 'carr_library.search.question_terms')}}
+    assert verify_coverage_profile(report)
+    report['runtime_profile']['concept_coverage_protocol']['max_candidate_windows'] = 5
+    with pytest.raises(ValueError, match='protocol mismatch'):
+        verify_coverage_profile(report)
+    report['runtime_profile']['concept_coverage_protocol'] = semantic_coverage.protocol()
+    del report['module_sha256']['carr_library.search.semantic_coverage']
+    with pytest.raises(ValueError, match='module identity'):
+        verify_coverage_profile(report)
+
+
+def test_earlier_query_floor_receipt_is_not_a_coverage_receipt():
+    report = {'runtime_profile': {'minimum_query_similarity': .4}, 'semantic_status': 'EXECUTED'}
+    assert verify_coverage_profile(report) is False
+    report['runtime_profile']['minimum_concept_coverage'] = .3
+    with pytest.raises(ValueError, match='Incomplete'):
+        verify_coverage_profile(report)

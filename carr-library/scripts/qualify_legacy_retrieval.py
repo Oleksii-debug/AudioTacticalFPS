@@ -86,6 +86,7 @@ def assess(metrics, reference):
 
 
 def validate_reports(raws, reports, reference, *, query_floor):
+    from carr_library.search import semantic_coverage
     if set(raws) != set(ALL_AXES) or set(reports) != set(ALL_AXES):
         raise ValueError('All five original fixture and receipt pairs are required.')
     identity = None
@@ -102,9 +103,15 @@ def validate_reports(raws, reports, reference, *, query_floor):
                 or profile.get('diagnostic_threshold_override') is not False
                 or profile.get('minimum_query_similarity') != query_floor
                 or profile.get('diagnostic_query_similarity_override') is not False
+                or profile.get('minimum_concept_coverage') != semantic_coverage.DEFAULT_CONCEPT_COVERAGE
+                or not same_execution_identity(profile.get('concept_coverage_protocol'), semantic_coverage.protocol())
+                or profile.get('diagnostic_concept_coverage_override') is not False
+                or 'carr_library.search.semantic_coverage' not in report.get('module_sha256', {})
+                or 'carr_library.search.question_terms' not in report.get('module_sha256', {})
                 or profile.get('minimum_prominence') is not None
                 or profile.get('diagnostic_numeric_evidence') is not False
                 or profile.get('diagnostic_score_observation', False) is not False
+                or report.get('ranking', 'diverse') != 'diverse'
                 or profile.get('requested_provider') != 'CPUExecutionProvider'
                 or type(profile.get('threads')) is not int or profile['threads'] != 2):
             raise ValueError('Legacy receipt is not the frozen ordinary product profile.')

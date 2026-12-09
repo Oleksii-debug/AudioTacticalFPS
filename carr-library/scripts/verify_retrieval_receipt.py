@@ -58,8 +58,38 @@ def same_metrics(actual, expected):
             and all(same_metric(actual[k], v, k) for k, v in expected.items()))
 
 
+def verify_coverage_profile(report):
+    """Bind optional concept evidence without upgrading historical receipts."""
+    profile = report.get('runtime_profile')
+    fields = {'minimum_concept_coverage', 'concept_coverage_protocol',
+              'diagnostic_concept_coverage_override'}
+    if type(profile) is not dict or not fields.intersection(profile):
+        return False
+    require(fields <= profile.keys() and report.get('semantic_status') == 'EXECUTED',
+            'Incomplete semantic concept coverage profile.')
+    floor = profile['minimum_concept_coverage']
+    require(type(profile['diagnostic_concept_coverage_override']) is bool,
+            'Invalid semantic concept coverage override.')
+    from carr_library.search import semantic_coverage
+    semantic_coverage.validate_coverage(floor)
+    if floor is None:
+        require(profile['concept_coverage_protocol'] is None
+                and profile['diagnostic_concept_coverage_override'] is True,
+                'Disabled concept coverage is not an explicit diagnostic profile.')
+    else:
+        require(same_execution_identity(profile['concept_coverage_protocol'], semantic_coverage.protocol()),
+                'Semantic concept phrase protocol mismatch.')
+    hashes = report.get('module_sha256')
+    required = ('carr_library.search.semantic_coverage', 'carr_library.search.question_terms')
+    require(type(hashes) is dict and all(type(hashes.get(name)) is str
+            and len(hashes[name]) == 64 and all(c in '0123456789abcdef' for c in hashes[name])
+            for name in required), 'Semantic concept module identity is missing.')
+    return floor is not None
+
+
 def verify(raw, report, *, selection_raw=None):
     require(type(report) is dict, 'Invalid receipt object.')
+    verify_coverage_profile(report)
     docs, queries, works = load_gold(raw, with_works=True)
     identities = tuple(docs)
     selections = load_selections(selection_raw, raw, docs, queries)

@@ -33,7 +33,7 @@ def run(raw, model_dir, k=5):
     results = {}
     for floor in GRID:
         result = evaluate(raw, model_dir, k, minimum_query_similarity=floor,
-                          diagnostic_scores=True)
+                          diagnostic_scores=True, disable_concept_coverage=True)
         verify(raw, result)
         verify_source_evidence(result, raw, quality(result, languages=languages))
         profile = result['runtime_profile']
@@ -43,6 +43,9 @@ def run(raw, model_dir, k=5):
                 or profile.get('minimum_query_similarity') != floor
                 or profile.get('diagnostic_query_similarity_override') is not True
                 or profile.get('diagnostic_score_observation') is not True
+                or profile.get('minimum_concept_coverage') is not None
+                or profile.get('concept_coverage_protocol') is not None
+                or profile.get('diagnostic_concept_coverage_override') is not True
                 or profile.get('minimum_prominence') is not None
                 or profile.get('diagnostic_numeric_evidence') is not False
                 or profile.get('requested_provider') != 'CPUExecutionProvider'

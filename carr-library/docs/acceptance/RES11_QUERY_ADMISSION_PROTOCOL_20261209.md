@@ -1,7 +1,8 @@
 # Plan 6: source discovery and query admission
 
-Status: **actual calibration completed; candidate .40 frozen; independent
-qualification NOT_RUN**. This document fixes the method before the
+Status: **actual .40-only candidate fails the frozen legacy gate; .40 plus .30
+same-window concept coverage is the next candidate; independent qualification
+NOT_RUN**. This document fixes the method before the
 new independent cohort is exposed to its implementer. It changes no legacy
 fixture or acceptance threshold and makes no D12-B DONE claim.
 
@@ -78,6 +79,77 @@ integrator's predeclared .05 overall/per-language recall/MRR loss bounds, .25
 per-topic-axis FPR bound, and .10 pooled-topic FPR bound. It writes the full
 decision before failing the job. A failed gate prevents independent-cohort
 execution; all five original reports and original answer failures remain saved.
+
+### Preserved .40-only failure
+
+Native Windows run `48312261519`, job `148332232947`, exact source
+`f03049d6b0e33add84a9e731a9b35e9a87d46bfc`, retained every original positive
+recall/MRR result. Topical negative-query counts became 1/6, 1/8 and 0/4, versus
+4/6, 2/8 and 0/4 in #3606. The pooled result **2/18 = .111111 fails the frozen
+.10 requirement**; this failure is not rounded down or accepted. Both native
+source suites passed 709 tests in 15 modules. Outbound process rules were active
+before and after inference, and owned-rule/profile restoration passed; attempted
+network activity was not measured. Artifact `16290483120`, ZIP SHA256
+`53a04d901aec0783e905f3b896fca5521d78fa55f881216d88facd94b8c3f92a`, retains
+all five reports and the failed gate.
+
+## Frozen same-window concept coverage candidate
+
+Actual calibration cosine observations show why another scalar cutoff or
+top-minus-median gate is insufficient: some absent qualifying concepts receive
+strong whole-window similarity, while valid cross-language paraphrases have
+lower similarity. Generic subject overlap must not automatically substitute for
+the additional concepts in the query.
+
+The next candidate uses the same approved MiniLM and the existing
+`question_terms` word lexer and function-word set. It creates overlapping pairs
+of query content words, and spans of two, three or four source content words.
+Internal original text, including intervening function words, stays in each
+contiguous span. Single content words stay whole. Numbers, negations and explicit
+uppercase labels are retained. No topic vocabulary, corpus IDs or gold terms are
+added to the algorithm.
+
+Inspect at most the four strongest windows meeting the original .40 query floor.
+Within each window, take the best phrase similarity for every query phrase, then
+the minimum across those query phrases. At least one window must reach **.30**.
+Different windows cannot contribute different concepts to a passing query. Once
+admitted, the existing .25 per-hit floor, full ranking, work diversity and source
+identities are preserved. This is a retrieval heuristic, not factual entailment,
+and it never establishes that an answer has been verified.
+
+The protocol and grid (0, .05, ... .65) were declared before the calibration
+phrase experiment. With all twelve positive calibration queries retained, .30
+reduced negative-query admission from 7/12 to 4/12. At .35, one positive was lost;
+the unchanged loss guard rejected it. The diagnostic used the actual approved
+model on Linux with CPU memory arena disabled and phrase batches of eight to fit
+the development executor; it is not native Windows qualification. The complete
+production entrypoint is evaluated independently in the subsequent native run.
+No new qualification-cohort query or label was consumed.
+
+Native confirmation uses the complete production search path after saving all
+five original reports. It requires the exact ordinary .40/.30 profile, all
+twelve calibration positives with unchanged recall/MRR overall and in each
+language, and no more than four of twelve negative queries admitted. A mismatch
+is saved as a failure; the diagnostic probe is not a production PASS and neither
+floor is selected again by this confirmation. Only native confirmation and the
+unchanged legacy gate together permit the later independent-cohort execution.
+
+Bounds are 24 query phrases, 384 phrases per source window, four candidate windows
+and native batches of eight additional embeddings. The additional ceiling is
+1560 phrase inputs, many of which reuse exact cached vectors. Cache keys retain
+the exact workspace, edition, revision, original window and phrase text; cache
+membership never supplies authorization. Every phrase repeats the full original
+token-coverage and vector checks. Cancellation/deadline checks surround token
+processing, each native batch, cache reads/writes and the bounded score matrix.
+The matrix uses NumPy's direct float64 reduction without a BLAS thread pool.
+No small-library or one-work exemption exists.
+
+The receipt binds the .30 floor, complete phrase protocol, function-word digest,
+additional module hashes and diagnostic-override state. An earlier .40-only
+receipt cannot qualify as this candidate. Extra embedding counts and actual
+search timing remain visible. The untouched-cohort p95 limit of 2000 ms is
+unchanged. Each legacy axis executes in its own process; native ORT sessions are
+not accumulated across those evaluations.
 
 The Windows qualification workflow keeps the original five evaluations and
 process-scoped outbound firewall assertions before and after calibration and

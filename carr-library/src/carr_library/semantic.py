@@ -18,6 +18,7 @@ from time import monotonic
 
 from .search.semantic_windows import TOKEN_LIMIT, SemanticCapacityExceeded, search_windowed
 from .search.thematic import Passage, search_active, _source_id, _close_owned
+from .search.semantic_coverage import DEFAULT_CONCEPT_COVERAGE, validate_coverage
 
 MODEL_NAME = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
 APPROVED_MANIFEST = {
@@ -119,11 +120,13 @@ def cosine_scores(query_vector, keys, document_vectors):
 class OfflineSemanticRanker:
     """Pinned FastEmbed CPU inference, with complete token coverage checks."""
     def __init__(self, directory, manifest=None, *, minimum_similarity=0.25,
-                 minimum_query_similarity=DEFAULT_QUERY_SIMILARITY):
+                 minimum_query_similarity=DEFAULT_QUERY_SIMILARITY,
+                 minimum_concept_coverage=DEFAULT_CONCEPT_COVERAGE):
         if (type(minimum_similarity) not in (int, float)
                 or not 0 <= minimum_similarity <= 1):
             raise ValueError('Invalid similarity threshold.')
         validate_query_similarity(minimum_query_similarity)
+        validate_coverage(minimum_concept_coverage)
         with _verified_model_bundle(directory, manifest) as root:
             if importlib.metadata.version('fastembed') != '0.9.1':
                 raise ValueError('This model runtime requires the pinned FastEmbed 0.9.1.')
@@ -131,14 +134,18 @@ class OfflineSemanticRanker:
             disable_native_telemetry()
             from fastembed import TextEmbedding
             from fastembed.common.preprocessor_utils import load_tokenizer
-            self.tokenizer, _ = load_tokenizer(root)
-            self.tokenizer.no_truncation()
-            self.tokenizer.no_padding()
+            # Build the native graph before retaining the second, untruncated
+            # tokenizer. This avoids holding both vocabulary tables during
+            # ONNX graph-initialization peak allocations; inference is unchanged.
             self.engine = TextEmbedding(model_name=MODEL_NAME, specific_model_path=str(root),
                                         local_files_only=True, providers=['CPUExecutionProvider'],
                                         threads=2)
+            self.tokenizer, _ = load_tokenizer(root)
+            self.tokenizer.no_truncation()
+            self.tokenizer.no_padding()
         self.minimum_similarity = float(minimum_similarity)
         self.minimum_query_similarity = minimum_query_similarity
+        self.minimum_concept_coverage = minimum_concept_coverage
         self.directory = root
         self.cache = None
         self.cache_statistics = {}
@@ -165,6 +172,8 @@ class OfflineSemanticRanker:
             raise ValueError('Invalid semantic runtime budget.')
         query_floor = getattr(self, 'minimum_query_similarity', None)
         validate_query_similarity(query_floor)
+        coverage_floor = getattr(self, 'minimum_concept_coverage', None)
+        validate_coverage(coverage_floor)
         deadline = monotonic() + timeout
         latched = False
 
@@ -190,7 +199,7 @@ class OfflineSemanticRanker:
             return []
         texts = [query, *(text for _, text in candidates)]
         runtime_tokenizer = self.engine.model.tokenizer
-        for text in texts:
+        def validate_text(text):
             check()
             if not isinstance(text, str) or not text or len(text) > 200_000:
                 raise ValueError('Invalid semantic source text.')
@@ -220,6 +229,8 @@ class OfflineSemanticRanker:
             first = mask.index(1)
             if mask[first:first + len(ids)] != [1] * len(ids):
                 raise ValueError('Runtime attention mask splits active source tokens.')
+        for text in texts:
+            validate_text(text)
         # Cache keys include the exact model/preprocessor, current source text
         # and workspace/revision/window. Authorization and complete token checks
         # above are never replaced by cache membership.
@@ -277,6 +288,70 @@ class OfflineSemanticRanker:
         if query_floor is not None and max(score for _, score in scored) < query_floor:
             check()
             return []
+        if coverage_floor is not None:
+            from .search.semantic_coverage import (MAX_CANDIDATE_WINDOWS, PHRASE_BATCH_SIZE,
+                                                   covers, phrases)
+
+            def phrase_vectors(parts, locator=None):
+                # The exact original window locator plus exact phrase text is a
+                # separate cache key. Reuse never grants source authorization.
+                for part in parts:
+                    validate_text(part)
+                identifiers = []
+                existing = {}
+                if cache is not None:
+                    from .semantic_cache import content_identity
+                    identifiers = [content_identity(cache.model, part, locator) for part in parts]
+                    check()
+                    existing = cache.get_many(identifiers)
+                    check()
+                vectors = ([existing.get(identity) for identity in identifiers]
+                           if identifiers else [None] * len(parts))
+                missing = [i for i, vector in enumerate(vectors) if vector is None]
+                self.cache_statistics['hits'] += len(parts) - len(missing)
+                self.cache_statistics['misses'] += len(missing)
+                for start in range(0, len(missing), PHRASE_BATCH_SIZE):
+                    indices = missing[start:start + PHRASE_BATCH_SIZE]
+                    check()
+                    batch = []
+                    for vector in self.engine.embed([parts[i] for i in indices],
+                                                    batch_size=PHRASE_BATCH_SIZE):
+                        check()
+                        if len(batch) >= len(indices):
+                            raise ValueError('Semantic embedding count mismatch.')
+                        batch.append(vector)
+                    check()
+                    if len(batch) != len(indices):
+                        raise ValueError('Semantic embedding count mismatch.')
+                    normalized = tuple(_unit(vector) for vector in batch)
+                    for i, vector in zip(indices, normalized):
+                        vectors[i] = vector
+                    self.cache_statistics['embedded_texts'] += len(indices)
+                    if cache is not None:
+                        cache.put_many({identifiers[i]: vector for i, vector in zip(indices, normalized)})
+                        check()
+                        self.cache_statistics['available'] = cache.available
+                return vectors
+
+            query_parts = phrases(query, check=check)
+            if not query_parts:
+                return []
+            query_concepts = phrase_vectors(query_parts)
+            by_key = dict(zip(keys, texts[1:]))
+            anchor_floor = self.minimum_similarity if query_floor is None else query_floor
+            anchors = [(key, score) for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
+                       if score >= anchor_floor][:MAX_CANDIDATE_WINDOWS]
+            admitted = False
+            for key, _ in anchors:
+                check()
+                source_parts = phrases(by_key[key], source=True, check=check)
+                if source_parts and covers(query_concepts, phrase_vectors(source_parts, key),
+                                          coverage_floor, check=check):
+                    admitted = True
+                    break
+            check()
+            if not admitted:
+                return []
         # Similarity is a retrieval heuristic, never a probability or source
         # verification. Existing BM25/RRF supplies the lexical fallback.
         prominence = getattr(self, 'minimum_prominence', None)

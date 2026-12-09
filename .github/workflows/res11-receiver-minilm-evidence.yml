@@ -74,6 +74,7 @@ jobs:
             tests/search/test_retrieval_evaluation.py \
             tests/search/test_res11_query_admission.py \
             tests/search/test_res11_quality_contract.py \
+            tests/search/test_res11_concept_coverage.py \
             tests/search/test_res11_window_join_controls.py \
             tests/search/test_thematic_semantic_windows.py \
             tests/search/test_thematic_hybrid_fusion.py \
@@ -212,11 +213,13 @@ jobs:
         $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
         if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
         @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
-    - name: Calibrate whole-query admission on the separate fixed calibration corpus only
+    - name: Evaluate the frozen concept candidate on the separate calibration corpus
       timeout-minutes: 12
       run: |
         $ErrorActionPreference = 'Stop'
-        & $env:CARR_SOURCE_PYTHON -B scripts/calibrate_query_admission.py --calibration tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json --model-dir $env:CARR_TEST_MODEL_DIR --k 5 --output res11-model-results/query-admission-calibration.json | Tee-Object res11-model-results/query-admission-selection.json
+        & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json --model-dir $env:CARR_TEST_MODEL_DIR --k 5 | Tee-Object res11-model-results/retrieval-concept-calibration.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json --report res11-model-results/retrieval-concept-calibration.json | Tee-Object res11-model-results/concept-calibration-receipt-audit.json
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Evaluate gold and both holdout axes sequentially
       timeout-minutes: 20
@@ -248,6 +251,55 @@ jobs:
           & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture $fixture --report $report | Tee-Object $audit
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
+    - name: Confirm frozen concept calibration through the complete product path
+      timeout-minutes: 3
+      run: |
+        $confirmation = @'
+        from hashlib import sha256
+        import json
+        from pathlib import Path
+        from calibrate_query_admission import CALIBRATION_SHA256
+        from verify_retrieval_receipt import verify, same_execution_identity
+        from carr_library.search import semantic_coverage
+        raw = Path('tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json').read_bytes()
+        assert sha256(raw).hexdigest() == CALIBRATION_SHA256
+        report = json.loads(Path('res11-model-results/retrieval-concept-calibration.json').read_text(encoding='utf-8-sig'))
+        verify(raw, report)
+        profile = report['runtime_profile']
+        assert report['semantic_status'] == 'EXECUTED' and report['k'] == 5
+        assert report.get('ranking', 'diverse') == 'diverse'
+        assert profile['minimum_similarity'] == .25 and profile['minimum_query_similarity'] == .40
+        assert profile['minimum_concept_coverage'] == .30
+        assert same_execution_identity(profile['concept_coverage_protocol'], semantic_coverage.protocol())
+        assert not any(profile[key] for key in ('diagnostic_threshold_override', 'diagnostic_query_similarity_override', 'diagnostic_concept_coverage_override', 'diagnostic_numeric_evidence'))
+        assert profile['minimum_prominence'] is None
+        assert report['source_evidence']['semantic']['status'] == 'PASS'
+        assert 'development_memory_overrides' not in report
+        metrics = report['modes']['semantic']
+        row = metrics['overall']
+        failures = []
+        if row['positive_queries'] != 12 or row['negative_queries'] != 12:
+            failures.append('Calibration query counts changed.')
+        if set(metrics['by_language']) != {'uk', 'en', 'sk'}:
+            failures.append('Calibration language scope changed.')
+        for language, values in [('overall', row), *metrics['by_language'].items()]:
+            if values['recall'] != 1 or values['mrr'] != 1:
+                failures.append(language + ': the frozen candidate lost positive recall or MRR.')
+        if row['negative_false_positive_rate'] > 4 / 12 + 1e-12:
+            failures.append('The full product path did not confirm the calibration improvement.')
+        result = {'schema': 'carr-concept-calibration-confirmation/1',
+                  'status': 'FAIL' if failures else 'PASS', 'failures': failures,
+                  'fixture_sha256': CALIBRATION_SHA256, 'runtime_profile': profile,
+                  'overall': row, 'by_language': metrics['by_language'],
+                  'independent_cohort': 'NOT_RUN', 'd12_b_acceptance': 'NOT_DECIDED'}
+        with Path('res11-model-results/concept-calibration-confirmation.json').open('x', encoding='utf-8') as stream:
+            json.dump(result, stream, ensure_ascii=False, allow_nan=False, sort_keys=True)
+            stream.write('\n')
+        print(json.dumps(result, ensure_ascii=False, allow_nan=False))
+        raise SystemExit(2 if failures else 0)
+        '@
+        $confirmation | & $env:CARR_SOURCE_PYTHON -B -
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Apply frozen legacy topic regression gate before independent cohort
       timeout-minutes: 3
       run: |
@@ -296,13 +348,14 @@ jobs:
         $identity = @'
         import hashlib, json, os, pathlib, subprocess
         from carr_library.semantic import APPROVED_MANIFEST, DEFAULT_QUERY_SIMILARITY
+        from carr_library.search import semantic_coverage
         from carr_library.semantic_cache import model_identity
         root = pathlib.Path('.')
         source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
         assert source == os.environ['EXPECTED_SOURCE']
         harness = hashlib.sha256((root / 'scripts/evaluate_retrieval.py').read_bytes()).hexdigest()
         reports = []
-        for name in ('gold', 'holdout-topic', 'holdout-answer', 'frozen-topic', 'frozen-answer'):
+        for name in ('gold', 'holdout-topic', 'holdout-answer', 'frozen-topic', 'frozen-answer', 'concept-calibration'):
             report = json.loads((root / 'res11-model-results' / ('retrieval-' + name + '.json')).read_text(encoding='utf-8-sig'))
             assert report['harness_sha256'] == harness
             assert report['model'] == APPROVED_MANIFEST
@@ -312,6 +365,8 @@ jobs:
             assert profile['requested_provider'] == 'CPUExecutionProvider' and profile['threads'] == 2
             assert profile['minimum_similarity'] == 0.25 and profile['diagnostic_threshold_override'] is False
             assert profile['minimum_query_similarity'] == DEFAULT_QUERY_SIMILARITY and profile['diagnostic_query_similarity_override'] is False
+            assert profile['minimum_concept_coverage'] == semantic_coverage.DEFAULT_CONCEPT_COVERAGE and profile['diagnostic_concept_coverage_override'] is False
+            assert profile['concept_coverage_protocol'] == semantic_coverage.protocol()
             assert profile['minimum_prominence'] is None
             for module, expected in report['module_sha256'].items():
                 path = root.joinpath('src', *module.split('.')).with_suffix('.py')

@@ -217,7 +217,7 @@ def load_selections(raw, fixture, docs, queries):
 
 def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None, minimum_prominence=None,
              diagnostic_numeric_evidence=False, minimum_query_similarity=None, selection_raw=None,
-             diagnostic_scores=False):
+             diagnostic_scores=False, minimum_concept_coverage=None, disable_concept_coverage=False):
     _validate_k(k)
     if type(thematic_only) is not bool or thematic_only != (model_dir is None):
         raise ValueError('Choose exactly one evaluation mode: local model or thematic only.')
@@ -225,6 +225,12 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         raise ValueError('Diagnostic numeric evidence requires a local model.')
     if type(diagnostic_scores) is not bool or (diagnostic_scores and thematic_only):
         raise ValueError('Diagnostic score observation requires a local model.')
+    from carr_library.search.semantic_coverage import validate_coverage
+    validate_coverage(minimum_concept_coverage)
+    if (type(disable_concept_coverage) is not bool
+            or (disable_concept_coverage and minimum_concept_coverage is not None)
+            or (thematic_only and (disable_concept_coverage or minimum_concept_coverage is not None))):
+        raise ValueError('Diagnostic concept coverage requires one explicit model profile.')
     if minimum_similarity is not None and (thematic_only
             or type(minimum_similarity) not in (int, float)
             or not 0 <= minimum_similarity <= 1):
@@ -261,8 +267,9 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         from carr_library import semantic, semantic_cache
         from carr_library.search import semantic_windows
         cases['semantic'] = []
-        from carr_library.search import semantic_prominence, semantic_numeric
-        modules.extend((semantic, semantic_cache, semantic_windows, semantic_prominence, semantic_numeric))
+        from carr_library.search import semantic_prominence, semantic_numeric, semantic_coverage, question_terms
+        modules.extend((semantic, semantic_cache, semantic_windows, semantic_prominence, semantic_numeric,
+                        semantic_coverage, question_terms))
     # Actual production app; no synthetic ranker or alternate BM25.
     # An explicit thematic-only run never imports or constructs a model here.
     blocked = AssertionError('Network is forbidden during evaluation.')
@@ -280,6 +287,10 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                 ranker.minimum_prominence = minimum_prominence
             if minimum_query_similarity is not None:
                 ranker.minimum_query_similarity = minimum_query_similarity
+            if disable_concept_coverage:
+                ranker.minimum_concept_coverage = None
+            elif minimum_concept_coverage is not None:
+                ranker.minimum_concept_coverage = minimum_concept_coverage
             if diagnostic_numeric_evidence:
                 ranker.diagnostic_numeric_cutoff = k
             load_ms = (perf_counter() - started) * 1000
@@ -414,6 +425,13 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         report['runtime_profile']['diagnostic_query_similarity_override'] = minimum_query_similarity is not None
     if diagnostic_scores:
         report['runtime_profile']['diagnostic_score_observation'] = True
+    coverage = getattr(ranker, 'minimum_concept_coverage', None) if ranker is not None else None
+    if coverage is not None or disable_concept_coverage:
+        report['runtime_profile']['minimum_concept_coverage'] = coverage
+        report['runtime_profile']['concept_coverage_protocol'] = (
+            semantic_coverage.protocol() if coverage is not None else None)
+        report['runtime_profile']['diagnostic_concept_coverage_override'] = (
+            disable_concept_coverage or minimum_concept_coverage is not None)
     if selections is not None:
         report['selection_sha256'] = sha256(selection_raw).hexdigest()
         report['selected_edition_ordinals'] = [document_ordinals[key] if key is not None else None
@@ -440,6 +458,11 @@ def main():
                         help='Opt-in same-work promotion inside the first k editions; no change to default')
     parser.add_argument('--diagnostic-scores', action='store_true',
                         help='Observe actual model window cosines without changing ranking')
+    coverage = parser.add_mutually_exclusive_group()
+    coverage.add_argument('--minimum-concept-coverage', type=float,
+                          help='Diagnostic same-window concept floor; source query floor is unchanged')
+    coverage.add_argument('--disable-concept-coverage', action='store_true',
+                          help='Diagnostic reproduction of the earlier query-floor-only profile')
     args = parser.parse_args()
     if args.diagnostic_numeric_evidence and args.thematic_only:
         parser.error('--diagnostic-numeric-evidence requires --model-dir')
@@ -454,6 +477,14 @@ def main():
         if args.thematic_only:
             parser.error('--diagnostic-scores requires --model-dir')
         diagnostic['diagnostic_scores'] = True
+    if args.minimum_concept_coverage is not None:
+        if args.thematic_only or not 0 <= args.minimum_concept_coverage <= 1:
+            parser.error('--minimum-concept-coverage requires --model-dir and a finite number from 0 to 1')
+        diagnostic['minimum_concept_coverage'] = args.minimum_concept_coverage
+    if args.disable_concept_coverage:
+        if args.thematic_only:
+            parser.error('--disable-concept-coverage requires --model-dir')
+        diagnostic['disable_concept_coverage'] = True
     if args.minimum_query_similarity is not None:
         if args.thematic_only or not 0 <= args.minimum_query_similarity <= 1:
             parser.error('--minimum-query-similarity requires --model-dir and a finite number from 0 to 1')
