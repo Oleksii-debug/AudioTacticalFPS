@@ -128,6 +128,7 @@ jobs:
             tests/ui/test_audio_playback_controls.py tests/ui/test_managed_playback_queue.py \
             tests/ui/test_res13_studio_progress_titles.py tests/ui/test_nvda_director_modal_cleanup.py \
             tests/ui/test_nvda_owned_research.py \
+            tests/ui/test_audio_publication.py tests/ui/test_res13_studio_action_locale.py \
             2>&1 | tee usability-results/source-tests.txt
       - name: Require actual Windows English source handoff
         if: ${{ !cancelled() && runner.os == 'Windows' && steps.source.outcome == 'success' }}
@@ -226,6 +227,7 @@ jobs:
             tests/ui/test_audio_playback_controls.py tests/ui/test_managed_playback_queue.py \
             tests/ui/test_res13_studio_progress_titles.py tests/ui/test_nvda_director_modal_cleanup.py \
             tests/ui/test_nvda_owned_research.py \
+            tests/ui/test_audio_publication.py tests/ui/test_res13_studio_action_locale.py \
             2>&1 | tee usability-results/installed-tests.txt
       - name: Admit the qualified first-party wheel and preserve its exact identity
         id: admit_wheel

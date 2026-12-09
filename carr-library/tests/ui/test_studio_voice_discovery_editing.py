@@ -223,6 +223,63 @@ def test_mutating_operation_cannot_borrow_previous_discovery_edit_permission(stu
         view._capture()
 
 
+def test_finished_discovery_cannot_authorize_saves_or_stale_mutation_result(studio):
+    view = studio.view
+    begin(studio)
+    discovery_token = view._job_token
+    assert view.save()
+    saved = view.controller.project_path
+    saved_bytes = saved.read_bytes()
+    complete(studio)
+    discovery_complete = studio.posted[-1]
+    studio.posted.clear()
+    studio.ready.clear()
+    edit(view, 'Keep these newer words unsaved during the reviewed operation')
+    entered, release, current = Event(), Event(), Event()
+    current.set()
+    accepted, failed = [], []
+    original_title = view.controller.title
+
+    def work():
+        entered.set()
+        assert release.wait(5), 'Synthetic mutating worker was not released.'
+        return 'Title from the reviewed worker'
+
+    def accept(title):
+        accepted.append(title)
+        view.controller.configure(title=title)
+
+    try:
+        assert view._run('Reviewed mutating operation', work, accept,
+                         failed=failed.append, still_current=current.is_set)
+        assert entered.wait(2)
+        mutation_token = view._job_token
+        assert mutation_token is not discovery_token
+        discovery_complete()  # A repeated old completion cannot release newer work.
+        assert view.busy and view._job_token is mutation_token
+        assert view._discovery_edit_token is None
+        assert not any(control.enabled for control in view._draft_controls)
+        assert not view.save()
+        summaries = []
+        assert view._save_coordinator.save_all(summaries.append)
+        assert len(summaries) == 1 and not summaries[0].complete
+        assert saved.read_bytes() == saved_bytes and view.editing_dirty
+
+        release.set()
+        assert studio.ready.wait(2)
+        current.clear()  # Revoke the reviewed owner after return, before GUI acceptance.
+        for callback in list(studio.posted):
+            callback()
+            callback()
+        assert not accepted and view.controller.title == original_title
+        assert len(failed) == 1 and isinstance(failed[0], InterruptedError)
+        assert not view.busy and view._discovery_edit_token is None
+        assert saved.read_bytes() == saved_bytes and view.editing_dirty
+        assert not studio.errors
+    finally:
+        release.set()
+
+
 def test_initial_discovery_keeps_unsaved_explicit_voice_selection(studio):
     view = studio.view
     view.controller.configure(voice='fixture:previous')

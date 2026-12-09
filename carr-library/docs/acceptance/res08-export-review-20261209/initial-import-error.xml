@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.349" timestamp="2026-12-09T21:53:32.893678+00:00" hostname="0c39c4e8e89d"><testcase classname="" name="tests.ui.test_media_conversion" time="0.000"><error message="collection failure">ImportError while importing test module '/workspace/scratch/ac2e24efb669/resonance/carr-library/tests/ui/test_media_conversion.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/ui/test_media_conversion.py:13: in &lt;module&gt;
+    from carr_library.ui import media_conversion as ui
+src/carr_library/ui/media_conversion.py:5: in &lt;module&gt;
+    from ..audio.media_conversion import MediaConversionService
+src/carr_library/audio/media_conversion.py:20: in &lt;module&gt;
+    from ..operations.broker import ResourceBroker
+src/carr_library/operations/__init__.py:4: in &lt;module&gt;
+    from .broker import ResourceBroker, ResourceLease
+src/carr_library/operations/broker.py:19: in &lt;module&gt;
+    from ._locks import NativeLock
+src/carr_library/operations/_locks.py:11: in &lt;module&gt;
+    from filelock import FileLock, Timeout, UnixFileLock, WindowsFileLock
+E   ModuleNotFoundError: No module named 'filelock'</error></testcase></testsuite></testsuites>

@@ -171,6 +171,15 @@ def run_native(language, result):
                                                    'cursor': editor.GetInsertionPoint(),
                                                    'last': editor.GetLastPosition(),
                                                    'prefix': editor.GetRange(0, first)}
+                        # Windows reports the start of this selection as its
+                        # insertion point. Bind the actual endpoint before the
+                        # action instead of assuming SetSelection puts it last.
+                        native_cursor = row['native_positions']['cursor']
+                        if native_cursor not in (first, last):
+                            raise AssertionError('Native insertion point is not a selected endpoint.')
+                        expected_cursor = {first: expected_start, last: expected_end}[native_cursor]
+                        row['expected_source_positions'] = {
+                            'selection': [expected_start, expected_end], 'cursor': expected_cursor}
 
                         def button_event(event):
                             events.append({'owned': event.GetEventObject() is button,
@@ -192,7 +201,7 @@ def run_native(language, result):
                             check(case + ': one exact source handoff', len(calls) == 1 and calls[0]['text'] == expected)
                             check(case + ': exact source selection and cursor',
                                   calls[0]['selection'] == [expected_start, expected_end]
-                                  and calls[0]['cursor'] == expected_end)
+                                  and calls[0]['cursor'] == expected_cursor)
                             check(case + ': source identity only for unchanged text',
                                   calls[0]['location'] == (None if edited else asdict(page.location)))
                             check(case + ': unsaved reading text stays in the editor',
