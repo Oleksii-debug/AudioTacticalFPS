@@ -1,0 +1,247 @@
+{
+  "schema": "res11-prospective-first-run-review-summary/1",
+  "status": "VALID_FIRST_RUN_QUALITY_FAIL",
+  "evaluated_commit": "c4aa549038b598c0635c2f1754e0d3c2a3ee93eb",
+  "runtime_source_commit": "27abb23a768aa4c03cc4b100cb4668fe7a89bed3",
+  "run": {
+    "id": 48319594065,
+    "number": 1,
+    "attempt": 1,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48319594065",
+    "windows_job": 148358737432,
+    "audit_job": 148358172247
+  },
+  "original_artifact": {
+    "id": 16293832773,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48319594065/artifacts/16293832773",
+    "bytes": 17707,
+    "sha256": "a6bc979d82ecb006db71fe0848cc719f57d37099319e791bbe91c909f4dfcbec"
+  },
+  "source_audit_artifact": {
+    "id": 16293257582,
+    "sha256": "89640ae76ad54fce0490b72f0bb88f8b98b09620b9300c03076807a8f5020d0e",
+    "cases_passed": 23,
+    "failures": 0,
+    "skips": 0
+  },
+  "fixed_inputs": {
+    "protocol_sha256": "e7f1bb2efee36f133fd6966f6b8bbe2897ca49a30a45b67f031a9ceb7a822ba0",
+    "fixture_sha256": "b511080bdeb3cc7c378e88fa028b4a9ae3d187b3915fdd4f8d708adb35212e5f",
+    "strata_sha256": "ba9fab3bff1cbf137300719c8c8a2c2e114e48ba912b73d8092e9c95eae4f697",
+    "manifest_sha256": "da93ef78906a91a7b8e3eab9444dd1431b9f4274f1d66da18cda7ff8dea3afb4",
+    "auditor_sha256": "2b8aded28ec7a63fbcaf567b8f00b8e2da11e74a6b453d7a8b2c134c24645c89",
+    "runtime_bindings_sha256": "07705f94d17d07ba04e37e96081dcb02943faae23be2cf4748e43b26b6d77eed",
+    "original_report_sha256": "b7cb7e5db4c4d2c27985070d8069b2a035ca28e937b020f66b0af86c4412838b"
+  },
+  "actual_model": {
+    "repository": "Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+    "revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0",
+    "onnx_sha256": "634d0f66c29dc934c8fa72b8a4fe91dd4d420a22f1d82a241058d4316e659a99",
+    "identity_sha256": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+    "provider": "CPU",
+    "threads": 2,
+    "min_similarity": 0.25,
+    "diagnostic_overrides": false
+  },
+  "numeric_gates": {
+    "passed": 8,
+    "failed": 11,
+    "verdict": "FAIL",
+    "gates": [
+      {
+        "metric": "topic_hit_at_5",
+        "min": 0.9,
+        "scope": "overall",
+        "value": 1,
+        "verdict": "PASS"
+      },
+      {
+        "metric": "topic_hit_at_5",
+        "min": 0.85,
+        "scope": "uk",
+        "value": 1,
+        "verdict": "PASS"
+      },
+      {
+        "metric": "topic_hit_at_5",
+        "min": 0.85,
+        "scope": "en",
+        "value": 1,
+        "verdict": "PASS"
+      },
+      {
+        "metric": "topic_hit_at_5",
+        "min": 0.8,
+        "scope": "cross_language",
+        "value": 1,
+        "verdict": "PASS"
+      },
+      {
+        "metric": "mrr_at_5",
+        "min": 0.8,
+        "scope": "overall",
+        "value": 0.9195833333333333,
+        "verdict": "PASS"
+      },
+      {
+        "metric": "mrr_at_5",
+        "min": 0.75,
+        "scope": "uk",
+        "value": 0.8641666666666667,
+        "verdict": "PASS"
+      },
+      {
+        "metric": "mrr_at_5",
+        "min": 0.75,
+        "scope": "en",
+        "value": 0.975,
+        "verdict": "PASS"
+      },
+      {
+        "metric": "mrr_at_5",
+        "min": 0.7,
+        "scope": "cross_language",
+        "value": 0.8391666666666667,
+        "verdict": "PASS"
+      },
+      {
+        "metric": "recall_at_5",
+        "min": 0.8,
+        "scope": "overall",
+        "value": 0.50625,
+        "verdict": "FAIL"
+      },
+      {
+        "metric": "recall_at_5",
+        "min": 0.75,
+        "scope": "uk",
+        "value": 0.5125,
+        "verdict": "FAIL"
+      },
+      {
+        "metric": "recall_at_5",
+        "min": 0.75,
+        "scope": "en",
+        "value": 0.5,
+        "verdict": "FAIL"
+      },
+      {
+        "metric": "ndcg_at_5",
+        "min": 0.75,
+        "scope": "overall",
+        "value": 0.5886436275180787,
+        "verdict": "FAIL"
+      },
+      {
+        "metric": "ndcg_at_5",
+        "min": 0.65,
+        "scope": "uk",
+        "value": 0.5634850649730615,
+        "verdict": "FAIL"
+      },
+      {
+        "metric": "ndcg_at_5",
+        "min": 0.65,
+        "scope": "en",
+        "value": 0.6138021900630959,
+        "verdict": "FAIL"
+      },
+      {
+        "metric": "precision_at_5",
+        "min": 0.5,
+        "scope": "multi_source",
+        "value": 0.39,
+        "verdict": "FAIL"
+      },
+      {
+        "max": 0.1,
+        "metric": "negative_false_positive_rate",
+        "scope": "overall",
+        "value": 0.925,
+        "verdict": "FAIL"
+      },
+      {
+        "max": 0.15,
+        "metric": "negative_false_positive_rate",
+        "scope": "uk",
+        "value": 0.95,
+        "verdict": "FAIL"
+      },
+      {
+        "max": 0.15,
+        "metric": "negative_false_positive_rate",
+        "scope": "en",
+        "value": 0.9,
+        "verdict": "FAIL"
+      },
+      {
+        "max": 0.15,
+        "metric": "negative_false_positive_rate",
+        "scope": "near_domain_negative",
+        "value": 1,
+        "verdict": "FAIL"
+      }
+    ]
+  },
+  "primary_review": {
+    "reviewer": "/root/search_quality",
+    "role": "independent execution and numeric reviewer, not corpus/label author",
+    "prior_involvement": "Authored protocol and initial qualification consumer; disclosed in full review.",
+    "review_file_sha256": "bf062bc3f304514c482d1b3de2a5348d9b7aebe0eb7e7eee20a5fc8f456048f0",
+    "review_file_bytes": 40620,
+    "review_file_included_in_this_commit": false,
+    "review_file_note": "The reviewer generated and hash-checked the full local review before the executor became offline. This smaller summary records the delivered findings, not a byte-identical copy of that review.",
+    "evidence_checks": [
+      "All 16 original ZIP members byte-match extracted files and pass CRC.",
+      "Nine frozen input/review bindings and ten runtime bindings verified.",
+      "All 55 dependency lock entries match.",
+      "80 thematic and 80 semantic queries completed.",
+      "Source verification passed for 19 thematic and 1513 semantic hits.",
+      "Native process firewall before, after and cleanup pass; attempts not measured."
+    ],
+    "execution_or_measurement_defect_found": false,
+    "same_fixture_rerun_justified": false,
+    "human_review": false
+  },
+  "ranking_diagnosis": {
+    "gold_query_edition_pairs": 120,
+    "found_in_complete_return": 120,
+    "found_in_top_five": 60,
+    "missing_top_five_deferred_work_tier_two": 59,
+    "missing_top_five_first_tier_rank_six": 1,
+    "all_64_documents_seen": true,
+    "selected_edition_exclusion": false,
+    "positive_query_recall_distribution": {
+      "0.5": 38,
+      "1.0": 1,
+      "0.25": 1
+    },
+    "cause": "Default thematic._diverse_ranked returns one hit per work before additional editions. This suppresses exact edition recall@5 under the frozen edition contract.",
+    "limitation": "Raw report contains no pre-diversity scores/order; a passing counterfactual ranking is not proved."
+  },
+  "negative_queries": {
+    "false_positive": 37,
+    "total": 40,
+    "uk_false_positive": 19,
+    "uk_total": 20,
+    "en_false_positive": 18,
+    "en_total": 20,
+    "near_domain_false_positive": 20,
+    "near_domain_total": 20,
+    "unrelated_false_positive": 17,
+    "unrelated_total": 20,
+    "semantic_false_positives_with_no_thematic_result": 35
+  },
+  "conclusion": {
+    "d12_b_acceptance": "NOT_GRANTED",
+    "whole_plan_6": "NOT_DONE",
+    "input_or_gate_changes": "NONE",
+    "further_inference_in_this_commit": "NOT_RUN",
+    "correction_requirement": "Address edition ranking and semantic admission separately; preserve this first FAIL. A corrected runtime requires new untouched prospective data or a separately frozen untouched holdout under the accepted protocol."
+  },
+  "accompanying_copy": {
+    "path": "qualification-parsed-copy.json",
+    "representation": "Complete parsed qualification object retained in root tool state and reserialized as JSON. It is not a byte-identical copy of the original artifact member; all original hash bindings remain in the object.",
+    "original_artifact_is_authoritative": true
+  }
+}
