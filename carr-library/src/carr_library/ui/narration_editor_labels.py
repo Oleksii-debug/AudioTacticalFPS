@@ -18,6 +18,8 @@ _UK = {
     "Save or undo the new edit before redoing an earlier revision.": "Збережіть або скасуйте нову правку перед повторним застосуванням попередньої ревізії.",
     "Finish or cancel the active pronunciation preview first.": "Спочатку завершіть або скасуйте поточний перегляд вимови.",
     "Pronunciation preview cancelled. The reading text is unchanged.": "Перегляд вимови скасовано. Текст для читання не змінено.",
+    "The library changed. Open the reading copy again.": "Бібліотека змінилася. Відкрийте копію для читання знову.",
+    "Opening the reading copy was cancelled.": "Відкриття копії для читання скасовано.",
     "The reading editor is closed.": "Редактор копії для читання закрито.",
     "Cancel or finish the pronunciation preview before saving.": "Перед збереженням скасуйте або завершіть перегляд вимови.",
     "Save All is already waiting for a durable save result.": "Команда «Зберегти все» вже очікує підтвердженого результату збереження.",
