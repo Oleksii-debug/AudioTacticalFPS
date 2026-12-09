@@ -135,14 +135,35 @@ def nvda_source_helper():
     return helper
 
 
-def retire_desktop(wx, gui, frame, retired, *, require_main_loop=True):
+def nvda_probe_paths(report_path):
+    """Use absolute paths before a different executable changes its cwd."""
+    report = Path(report_path).resolve()
+    folder = report.parent / (report.stem + '-nvda')
+    return folder, folder / 'profile', folder / 'nvda.log'
+
+
+def native_confirmation_button(rows, *, affirmative):
+    """Resolve one owned enabled native button, never trust an ambiguous ID."""
+    captions = {'Yes', '&Yes', 'Так', '&Так'} if affirmative else {'No', '&No', 'Ні', '&Ні'}
+    ids = {0, 6, 5103} if affirmative else {0, 7, 5104}
+    matches = [row for row in rows if row['caption'] in captions and row['class'].lower() == 'button'
+               and row['owned'] and row['visible'] and row['enabled']]
+    if len(matches) != 1 or matches[0]['id'] not in ids:
+        raise AssertionError('Native confirmation button is ambiguous, disabled, unowned or contradictory.')
+    return matches[0]
+
+
+def retire_desktop(wx, gui, frame, retired, native, *, require_main_loop=True):
     """Close once through production and wait for this frame's native death."""
     if not retired:
-        retired.update(destroyed=False, close_requested=False)
+        hwnd = frame.GetHandle()
+        if not hwnd or not native.IsWindow(hwnd):
+            raise AssertionError('The provider desktop has no live native HWND.')
+        retired.update(source_hwnd=hwnd, wx_destroy_identity_observed=False, close_requested=False)
 
         def observe_destroy(event):
             if event.GetEventObject() is frame:
-                retired['destroyed'] = True
+                retired['wx_destroy_identity_observed'] = True
             event.Skip()
 
         frame.Bind(wx.EVT_WINDOW_DESTROY, observe_destroy)
@@ -155,10 +176,13 @@ def retire_desktop(wx, gui, frame, retired, *, require_main_loop=True):
                        progress_timer_stopped=not frame.operation_progress.timer.IsRunning())
     if not all(retired[key] for key in ('frame_closing', 'progress_closed', 'progress_timer_stopped')):
         raise AssertionError('The provider desktop did not stop progress before destruction.')
-    yield (lambda: retired['destroyed'], 'provider desktop completed native retirement', 20)
-    receipt = {key: retired[key] for key in ('destroyed', 'close_requested', 'frame_closing',
+    # A same-wrapper wx notification is diagnostic, not proof of HWND death.
+    yield (lambda: not native.IsWindow(retired['source_hwnd']), 'provider desktop completed native retirement', 20)
+    receipt = {key: retired[key] for key in ('source_hwnd', 'wx_destroy_identity_observed',
+                                           'close_requested', 'frame_closing',
                                            'progress_closed', 'progress_timer_stopped')}
-    receipt.update(main_loop_running=bool(gui.IsMainLoopRunning()),
+    receipt.update(destroyed=not bool(native.IsWindow(retired['source_hwnd'])),
+                   main_loop_running=bool(gui.IsMainLoopRunning()),
                    exit_on_frame_delete=bool(gui.GetExitOnFrameDelete()))
     if (not receipt['destroyed'] or receipt['exit_on_frame_delete']
             or require_main_loop and not receipt['main_loop_running']):
@@ -191,6 +215,15 @@ def run_native(args, report):
     user32.GetWindowTextW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
     user32.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]
     user32.GetDlgCtrlID.argtypes = [ctypes.c_void_p]
+    user32.GetDlgCtrlID.restype = ctypes.c_int
+    user32.GetClassNameW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
+    user32.GetClassNameW.restype = ctypes.c_int
+    for name in ('IsWindow', 'IsWindowVisible', 'IsWindowEnabled'):
+        fn = getattr(user32, name)
+        fn.argtypes = [ctypes.c_void_p]
+        fn.restype = ctypes.c_int
+    user32.IsChild.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    user32.IsChild.restype = ctypes.c_int
 
     def checked(label, condition):
         if not condition:
@@ -392,10 +425,20 @@ def run_native(args, report):
     def confirm(title, accept, required=()):
         yield from wait(lambda: native_confirmation(title) is not None, 'Native confirmation: ' + title)
         handle = native_confirmation(title)
-        content = []
+        content, controls = [], []
         callback_type = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
         def observed(child, _):
-            content.append(text_of(child))
+            caption = text_of(child)
+            content.append(caption)
+            class_name = ctypes.create_unicode_buffer(256)
+            user32.GetClassNameW(child, class_name, len(class_name))
+            pid = ctypes.c_ulong()
+            user32.GetWindowThreadProcessId(child, ctypes.byref(pid))
+            controls.append({'hwnd': child, 'caption': caption, 'class': class_name.value,
+                'id': user32.GetDlgCtrlID(child),
+                'owned': bool(user32.IsChild(handle, child)) and pid.value == os.getpid(),
+                'visible': bool(user32.IsWindowVisible(child)),
+                'enabled': bool(user32.IsWindowEnabled(child))})
             return 1
         callback = callback_type(observed)
         user32.EnumChildWindows.argtypes = [ctypes.c_void_p, callback_type, ctypes.c_void_p]
@@ -403,16 +446,17 @@ def run_native(args, report):
         body = '\n'.join(content)
         checked('Native confirmation exposes the exact selected endpoint and task',
                 all(value in body for value in required))
-        wanted = 6 if accept else 7  # Win32 IDYES / IDNO, independent of OS caption language.
+        wanted = native_confirmation_button(controls, affirmative=accept)
         for _ in range(8):
             focused = get_focus()
-            if focused and user32.GetDlgCtrlID(focused) == wanted:
+            if focused == wanted['hwnd']:
                 break
             press(wx.WXK_TAB)
             yield from wait(lambda previous=focused: get_focus() != previous, 'Tab selects confirmation decision')
-        checked('Native confirmation decision is explicit', user32.GetDlgCtrlID(get_focus()) == wanted)
+        checked('Native confirmation decision is explicit', get_focus() == wanted['hwnd'])
         report['consent_decisions'].append({'title': title, 'accepted': accept,
-                                            'button_id': wanted, 'owned_handle': int(handle),
+                                            'button_id': wanted['id'], 'button_caption': wanted['caption'],
+                                            'button_hwnd': int(wanted['hwnd']), 'owned_handle': int(handle),
                                             'required_content': list(required), 'observed_content': body})
         press(wx.WXK_RETURN)
         yield from wait(lambda: native_confirmation(title) is None, 'Native confirmation closed')
@@ -461,11 +505,12 @@ def run_native(args, report):
             executable_hash = sha256((args.nvda_root / 'nvda.exe').read_bytes()).hexdigest()
             checked('Portable NVDA executable matches the exact pin',
                     executable_hash == portable.PORTABLE_PIN['executable_sha256'])
-            nvda_folder = args.report.parent / (args.report.stem + '-nvda')
+            nvda_folder, nvda_profile, nvda_log = nvda_probe_paths(args.report)
             nvda_folder.mkdir(parents=False, exist_ok=False)
+            report['nvda_startup_paths'] = {'profile': str(nvda_profile), 'log': str(nvda_log)}
             nvda_process, nvda_events, nvda_identity = capture.start_nvda(
-                args.nvda_root.resolve(strict=True), nvda_folder / 'profile',
-                nvda_folder / 'nvda.log', 'silence', ui_language=args.language)
+                args.nvda_root.resolve(strict=True), nvda_profile,
+                nvda_log, 'silence', ui_language=args.language)
             def stop_nvda():
                 from carr_library.audio.capture_process import stop_owned_process
                 stop_owned_process(nvda_process)
@@ -575,7 +620,7 @@ def run_native(args, report):
             yield from activate(control(dialog, 'Cl&ose'), 'Close translation workspace')
             yield from wait(lambda: modal(title) is None, 'Translation workspace closed')
             report['original_desktop_retirement'] = yield from retire_desktop(
-                wx, gui, frame, frame_lifetimes[id(frame)])
+                wx, gui, frame, frame_lifetimes[id(frame)], user32)
             backup = root / 'backup'
             checksum = create_backup(library, backup)
             verify_backup(backup, checksum)
@@ -650,7 +695,7 @@ def run_native(args, report):
             yield from activate(control(dialog, 'Cl&ose'), 'Close restored translation')
             yield from wait(lambda: modal(title) is None, 'Restored translation closed')
             report['restored_desktop_retirement'] = yield from retire_desktop(
-                wx, gui, frame, frame_lifetimes[id(frame)])
+                wx, gui, frame, frame_lifetimes[id(frame)], user32)
             report['http_calls'] = {'unused_profile': unused['calls'], 'selected_profile': selected_server['calls']}
             report['http_errors'] = unused['errors'] + selected_server['errors']
             checked('No fixture HTTP errors', not report['http_errors'])
@@ -700,7 +745,7 @@ def run_native(args, report):
             activation = wx.EventLoopActivator(cleanup_loop)
             for frame in frames:
                 try:
-                    retirement = retire_desktop(wx, gui, frame, frame_lifetimes[id(frame)],
+                    retirement = retire_desktop(wx, gui, frame, frame_lifetimes[id(frame)], user32,
                                                 require_main_loop=False)
                     for predicate, description, timeout in retirement:
                         deadline = monotonic() + timeout
@@ -728,6 +773,7 @@ def main(argv=None):
     parser.add_argument('--timeout', type=int, default=180)
     parser.add_argument('--nvda-root', type=Path)
     args = parser.parse_args(argv)
+    args.report = args.report.resolve()
     if not 30 <= args.timeout <= 600:
         parser.error('--timeout must be between 30 and 600 seconds.')
     report = {'status': 'FAIL', 'language': args.language, 'checks': [], 'failures': [],
