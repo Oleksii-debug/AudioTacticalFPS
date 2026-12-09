@@ -279,6 +279,10 @@ jobs:
           assert endpoint['adapter_instance_id'] == receipt['audio_endpoint']['device_ids'][0]
           for name, phase in phases.items():
               assert report['phase_reports'][name]['pid'] == phase['pid']
+              identity = report['phase_reports'][name]['process_identity']
+              assert identity['application_pid'] == phase['pid']
+              assert all(identity[key] is True for key in ('member_of_exact_owned_job', 'live_on_admission', 'identity_handle_retained'))
+              assert sha256(Path(identity['loaded_python_image']).read_bytes()).hexdigest() == identity['loaded_python_image_sha256']
               for module_name, digest in phase['module_origins'].items():
                   parts = module_name.split('.')
                   assert parts[0] in ('bootstrap', 'carr_library')

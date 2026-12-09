@@ -1,6 +1,7 @@
 """Portable integrity/receipt tests; native keyboard/audio only qualifies in CI."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -31,8 +32,11 @@ def receipts(module):
             "database_graph": {"research_evidence": {"rows": 1, "sha256": "b" * 64}},
             "module_origins": {name: "c" * 64 for name in module.REQUIRED_MODULES},
             "optional_provider_route": {"status": "PASS"}})
-    crash = {"pid": 1721, "alive_before_termination": True, "terminated_owned_family": True,
-             "exit_code": 1, "graceful_close_requested": False, "writer_normal_exit_receipt": False}
+    crash = {"pid": 1721, "launcher_pid": 1719, "alive_before_termination": True, "terminated_owned_family": True,
+             "exit_code": 1, "graceful_close_requested": False, "writer_normal_exit_receipt": False,
+             "process_identity": {"application_pid": 1721, "launcher_pid": 1719,
+                 "member_of_exact_owned_job": True, "live_on_admission": True,
+                 "identity_handle_retained": True, "loaded_python_image_sha256": "f" * 64}}
     return rows[0], rows[1], crash, source
 
 
@@ -49,7 +53,8 @@ def test_complete_distinct_process_contract_is_explicit_about_its_scope():
 @pytest.mark.parametrize("damage", ["worker-only", "same-process", "normal-exit", "already-dead",
     "not-terminated", "wrong-source", "wrong-language", "changed-checksum", "changed-archive",
     "changed-graph", "empty-graph", "missing-ui-step", "no-speech", "invalid-speech-sequence",
-    "foreign-window", "rejected-native-key", "provider-incomplete", "not-ordinary-ui", "missing-source-bytes"])
+    "foreign-window", "rejected-native-key", "provider-incomplete", "not-ordinary-ui", "missing-source-bytes",
+    "unbound-interpreter"])
 def test_acceptance_rejects_missing_or_incompatible_execution_evidence(damage):
     module = probe()
     writer, recovery, crash, source = receipts(module)
@@ -92,6 +97,8 @@ def test_acceptance_rejects_missing_or_incompatible_execution_evidence(damage):
         writer["ordinary_ui"] = False
     elif damage == "missing-source-bytes":
         del writer["module_origins"]["carr_library.ui.desktop_app"]
+    elif damage == "unbound-interpreter":
+        crash["process_identity"]["member_of_exact_owned_job"] = False
     with pytest.raises(AssertionError):
         module.validate_journey(writer, recovery, crash, source_commit=source, language="uk")
 
@@ -173,3 +180,45 @@ def test_cli_cannot_promote_an_unadmitted_runtime_to_native_pass(tmp_path):
         "--nvda-root", str(tmp_path / "nvda"), "--output", str(tmp_path / "native-result")])
     assert result == 1
     assert not (tmp_path / "native-result").exists()
+
+
+def test_actual_windows_interpreter_is_bound_inside_owned_launcher_job(tmp_path):
+    """Real Windows redirector/descendant handles; other hosts refuse admission."""
+    module = probe()
+    if os.name != "nt":
+        with pytest.raises(AssertionError, match="production owned Windows job"):
+            module.OwnedApplication(object(), {}, phase="writer", source_commit="a" * 40, language="en")
+        return
+    from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+    path = tmp_path / "startup.json"
+    script = tmp_path / "owned-interpreter.py"
+    script.write_text(
+        "import os,sys,time,runpy\nfrom pathlib import Path\n"
+        "helper=runpy.run_path(sys.argv[1])\n"
+        "helper['atomic_receipt'](sys.argv[2], dict(schema=1,status='APPLICATION_STARTED',phase='writer',"
+        "source_commit='a'*40,ui_language='en',pid=os.getpid(),"
+        "loaded_python_image=str(helper['loaded_python_image']()),"
+        "logical_python_executable=str(Path(sys.executable).resolve(strict=True))))\n"
+        "time.sleep(30)\n", encoding="utf-8")
+    process = start_owned_process([sys.executable, "-I", "-B", "-X", "utf8", str(script),
+        str(Path(module.__file__).resolve()), str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    application = None
+    try:
+        startup = module.wait_child(process, path, status="APPLICATION_STARTED", timeout=10)
+        application = module.OwnedApplication(process, startup, phase="writer", source_commit="a" * 40, language="en")
+        assert application.observation["member_of_exact_owned_job"] is True
+        assert application.observation["launcher_pid"] == process.pid
+        assert application.pid == startup["pid"] and application.poll() is None
+        # A real, live foreign process is not admitted from a forged child PID.
+        foreign = dict(startup, pid=os.getpid())
+        with pytest.raises(AssertionError, match="not inside the exact owned launcher job"):
+            module.OwnedApplication(process, foreign, phase="writer", source_commit="a" * 40, language="en")
+        process.terminate()
+        process.wait(timeout=10)
+        assert application.wait(timeout=10) != 0
+    finally:
+        try:
+            stop_owned_process(process)
+        finally:
+            if application is not None:
+                application.close()

@@ -213,6 +213,96 @@ def validate_capture(evidence, endpoint, path):
     return True
 
 
+def loaded_python_image():
+    """The Windows image hosting Python, independent of the venv redirector."""
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.GetModuleFileNameW.argtypes = [wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
+    kernel.GetModuleFileNameW.restype = wintypes.DWORD
+    buffer = ctypes.create_unicode_buffer(32768)
+    count = kernel.GetModuleFileNameW(None, buffer, len(buffer))
+    require(0 < count < len(buffer), "Cannot identify the actual loaded Python executable")
+    return Path(buffer.value).resolve(strict=True)
+
+
+class OwnedApplication:
+    """Hold the real interpreter identity inside the exact launcher-owned job.
+
+    Windows venv python.exe is a redirector: the production JobProcess owns its
+    child interpreter, whose PID differs from the launcher's. A PID in a JSON
+    receipt alone is not ownership evidence. Retain the exact native process
+    handle, verify IsProcessInJob and executable identity, and observe that same
+    handle through normal exit or the whole job's abrupt termination.
+    """
+    def __init__(self, process, startup, *, phase, source_commit, language):
+        from ctypes import wintypes
+        from carr_library.audio.windows_job import JobProcess
+        require(isinstance(process, JobProcess) and process._job,
+                "Application identity requires the production owned Windows job")
+        require(startup.get("status") == "APPLICATION_STARTED" and startup.get("schema") == SCHEMA
+                and startup.get("phase") == phase and startup.get("source_commit") == source_commit
+                and startup.get("ui_language") == language,
+                "Application startup phase or source identity differs")
+        self.pid = startup.get("pid")
+        require(type(self.pid) is int and 0 < self.pid <= 0xffffffff, "Invalid application PID")
+        self.kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        self.kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        self.kernel.OpenProcess.restype = wintypes.HANDLE
+        self.kernel.IsProcessInJob.argtypes = [wintypes.HANDLE, wintypes.HANDLE, ctypes.POINTER(wintypes.BOOL)]
+        self.kernel.IsProcessInJob.restype = wintypes.BOOL
+        self.kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        self.kernel.WaitForSingleObject.restype = wintypes.DWORD
+        self.kernel.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+        self.kernel.GetExitCodeProcess.restype = wintypes.BOOL
+        self.kernel.QueryFullProcessImageNameW.argtypes = [wintypes.HANDLE, wintypes.DWORD,
+                                                         wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
+        self.kernel.QueryFullProcessImageNameW.restype = wintypes.BOOL
+        self.kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+        self.kernel.CloseHandle.restype = wintypes.BOOL
+        self.handle = self.kernel.OpenProcess(0x00101000, False, self.pid)  # SYNCHRONIZE | QUERY_LIMITED_INFORMATION
+        require(bool(self.handle), "Cannot retain the actual application process identity")
+        try:
+            belongs = wintypes.BOOL()
+            require(self.kernel.IsProcessInJob(self.handle, process._job, ctypes.byref(belongs)) and belongs.value,
+                    "Reported application PID is not inside the exact owned launcher job")
+            require(self.poll() is None, "Reported application was not live at identity admission")
+            buffer, length = ctypes.create_unicode_buffer(32768), wintypes.DWORD(32768)
+            require(self.kernel.QueryFullProcessImageNameW(self.handle, 0, buffer, ctypes.byref(length)),
+                    "Cannot observe the actual owned application executable")
+            image = Path(buffer.value).resolve(strict=True)
+            require(image == loaded_python_image() == Path(startup["loaded_python_image"]).resolve(strict=True)
+                    and Path(startup["logical_python_executable"]).resolve(strict=True) == Path(sys.executable).resolve(strict=True),
+                    "The actual application interpreter differs from the selected source environment")
+            self.observation = {"launcher_pid": process.pid, "application_pid": self.pid,
+                "member_of_exact_owned_job": True, "live_on_admission": True,
+                "loaded_python_image": str(image), "loaded_python_image_sha256": sha256(image.read_bytes()).hexdigest(),
+                "logical_python_executable": str(Path(sys.executable).resolve(strict=True)),
+                "identity_handle_retained": True}
+        except BaseException:
+            self.close()
+            raise
+
+    def poll(self):
+        from ctypes import wintypes
+        result = self.kernel.WaitForSingleObject(self.handle, 0)
+        if result == 0x102:
+            return None
+        require(result == 0, "Cannot observe the exact application process exit")
+        code = wintypes.DWORD()
+        require(self.kernel.GetExitCodeProcess(self.handle, ctypes.byref(code)), "Cannot read the exact application exit code")
+        return code.value
+
+    def wait(self, timeout=15):
+        result = self.kernel.WaitForSingleObject(self.handle, int(timeout * 1000))
+        require(result == 0, "The exact owned application process did not exit within its bound")
+        return self.poll()
+
+    def close(self):
+        if self.handle:
+            require(self.kernel.CloseHandle(self.handle), "Could not release the retained application identity handle")
+            self.handle = None
+
+
 def validate_journey(writer, recovery, crash, *, source_commit, language):
     validate_phase(writer, phase="writer", source_commit=source_commit, language=language, pid=crash.get("pid"))
     validate_phase(recovery, phase="recovery", source_commit=source_commit, language=language, pid=recovery.get("pid"))
@@ -223,6 +313,14 @@ def validate_journey(writer, recovery, crash, *, source_commit, language):
             and crash.get("exit_code") not in (None, 0) and crash.get("graceful_close_requested") is False
             and crash.get("writer_normal_exit_receipt") is False,
             "The required abrupt owned application death was not established")
+    identity = crash.get("process_identity", {})
+    require(identity.get("application_pid") == writer["pid"]
+            and identity.get("launcher_pid") == crash.get("launcher_pid")
+            and type(identity.get("launcher_pid")) is int and identity["launcher_pid"] > 0
+            and identity.get("member_of_exact_owned_job") is True
+            and identity.get("live_on_admission") is True and identity.get("identity_handle_retained") is True
+            and re.fullmatch("[0-9a-f]{64}", identity.get("loaded_python_image_sha256", "")),
+            "The actual application identity was not bound to its retained owned-job handle")
     require(writer.get("manifest_sha256") == recovery.get("manifest_sha256")
             and re.fullmatch("[0-9a-f]{64}", writer.get("manifest_sha256", "")),
             "Recovery did not use the separately retained original checksum")
@@ -591,6 +689,12 @@ def child_main(config_path):
     receipt, _, _ = support.admit_owned_runtime(Path(config["owned_source_receipt"]), config["source_commit"])
     helper.bind_owned_imports(support, "source")
     require(config["parent_pid"] != os.getpid(), "Child application was not restarted")
+    atomic_receipt(config["application_started_receipt"], {
+        "schema": SCHEMA, "status": "APPLICATION_STARTED", "phase": config["phase"],
+        "source_commit": config["source_commit"], "ui_language": config["ui_language"],
+        "pid": os.getpid(), "loaded_python_image": str(loaded_python_image()),
+        "logical_python_executable": str(Path(sys.executable).resolve(strict=True)),
+    })
     import wx
     from carr_library.application import LibraryApp
     from carr_library.ui.desktop_app import DesktopFrame
@@ -715,16 +819,18 @@ def run(args, report):
                 for phase in ("writer", "recovery"):
                     phase_path = args.output / (phase + ".json")
                     normal = root / (phase + "-normal-exit.json")
+                    started_path = root / (phase + "-application-started.json")
                     config = {"phase": phase, "root": str(root), "output": str(args.output), "parent_pid": os.getpid(),
                         "source_commit": args.source_commit, "ui_language": args.ui_language,
                         "owned_source_receipt": str(args.owned_source_receipt.resolve()), "fixture": fixture,
                         "provider_fixture": provider_fixture, "phase_receipt": str(phase_path),
+                        "application_started_receipt": str(started_path),
                         "normal_exit_receipt": str(normal), "events": str(events), "nvda_pid": nvda.pid, "writer": writer}
                     config_path = root / (phase + "-private-config.json")
                     atomic_receipt(config_path, config)
                     phase_audio = {"status": "FAIL"}
                     capture = support.create_render_capture(receipt, args.output / (phase + "-render.wav"))
-                    process = None
+                    process = application = None
                     with (args.output / (phase + "-stdout.log")).open("wb") as stdout, (
                             args.output / (phase + "-stderr.log")).open("wb") as stderr:
                         try:
@@ -732,34 +838,46 @@ def run(args, report):
                                 support.record_capture_boundary(phase_audio, "start")
                                 process = start_owned_process([sys.executable, "-I", "-B", "-X", "utf8", str(Path(__file__).resolve()),
                                     "--child-config", str(config_path)], cwd=str(support.CHECKOUT), stdout=stdout, stderr=stderr)
+                                started = wait_child(process, started_path, status="APPLICATION_STARTED", timeout=25)
+                                application = OwnedApplication(process, started, phase=phase,
+                                    source_commit=args.source_commit, language=args.ui_language)
+                                report["phase_reports"][phase] = {"receipt": phase_path.name, "pid": application.pid,
+                                    "process_identity": application.observation, "audio": phase_audio}
                                 row = wait_child(process, phase_path, status="READY_FOR_CRASH" if phase == "writer" else "PASS",
                                                  timeout=125 if phase == "writer" else 175)
                                 validate_phase(row, phase=phase, source_commit=args.source_commit,
-                                               language=args.ui_language, pid=process.pid)
+                                               language=args.ui_language, pid=application.pid)
                                 if phase == "writer":
                                     writer = row
-                                    crash = {"pid": process.pid, "alive_before_termination": process.poll() is None,
+                                    crash = {"pid": application.pid, "launcher_pid": process.pid,
+                                             "process_identity": application.observation,
+                                             "alive_before_termination": application.poll() is None,
                                              "graceful_close_requested": False, "writer_normal_exit_receipt": normal.exists()}
                                     require(crash["alive_before_termination"] and not normal.exists(),
                                             "Writer had already exited; this is not an application crash")
                                     process.terminate()
                                     process.wait(timeout=15)
-                                    crash.update(exit_code=process.returncode, terminated_owned_family=True,
+                                    crash.update(exit_code=application.wait(), launcher_exit_code=process.returncode,
+                                                 terminated_owned_family=True,
                                                  writer_normal_exit_receipt=normal.exists())
                                     report["application_crash"] = crash
                                 else:
                                     process.wait(timeout=15)
-                                    require(process.returncode == 0 and normal.is_file(), "Recovery did not exit normally")
+                                    require(application.wait() == process.returncode == 0 and normal.is_file(),
+                                            "Recovery did not exit normally")
                                 support.record_capture_boundary(phase_audio, "end")
                             phase_audio["capture"] = capture.evidence()
                             validate_capture(phase_audio["capture"], endpoint, capture.path)
                             require(capture.error is None and capture.packet_count >= 10 and capture.nonzero_packets >= 10
                                     and capture.path.is_file(), "Actual render capture is absent or silent")
                             phase_audio["status"] = "PASS"
-                            report["phase_reports"][phase] = {"receipt": phase_path.name, "pid": process.pid, "audio": phase_audio}
                         finally:
-                            if process is not None:
-                                stop_owned_process(process)
+                            try:
+                                if process is not None:
+                                    stop_owned_process(process)
+                            finally:
+                                if application is not None:
+                                    application.close()
                     if phase == "writer":
                         # The old source and approved filesystem locations are
                         # absent before the fresh app attempts its ordinary restore.
