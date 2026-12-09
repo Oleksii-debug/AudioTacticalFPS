@@ -37,7 +37,8 @@ def test_invalid_or_extended_display_instruction_cannot_be_admitted(replacement)
         probe.parse_display_table(display_bytes().replace(b'display A 1\n', replacement + b'\n'))
 
 
-@pytest.mark.parametrize('raw', [b'', b'x' * 65536, 'display A 1'])
+@pytest.mark.parametrize('raw', [b'', b'x' * 65536, 'display A 1'],
+                         ids=['empty', 'at_byte_bound', 'text_instead_of_bytes'])
 def test_display_requires_bounded_raw_bytes(raw):
     with pytest.raises(AssertionError):
         probe.parse_display_table(raw)
