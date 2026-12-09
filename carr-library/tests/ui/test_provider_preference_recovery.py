@@ -4,7 +4,8 @@ import json
 
 import pytest
 
-from carr_library.provider_preferences import ProfileChoice, ProviderPreferences, ProviderPreferenceStore
+from carr_library.provider_preferences import (
+    SCOPE_FILENAME, ProfileChoice, ProviderPreferences, ProviderPreferenceStore)
 from carr_library.providers import ProfileStore, ProviderError, ProviderProfile
 from tests.ui.test_api_connections_locale import settings
 from tests.ui.test_provider_preferences_dialog import FIRST, SECOND
@@ -59,11 +60,35 @@ def no_authority(view):
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
+def test_ordinary_save_preserves_all_inactive_scopes_and_focuses_recovery_guidance(settings, language):
+    def inspect(view):
+        original = retained(view)
+        profiles_before = view.controller.store.path.read_bytes()
+        assert set(json.loads(original)['projects']) == {'library', 'workspace-a'}
+        view.click('Connection preferences' if language == 'en' else 'Налаштування підключень')
+        message = ('Restored provider choices are inactive. Use Review restored choices before saving settings.'
+                   if language == 'en' else
+                   'Відновлені налаштування підключень неактивні. Перед збереженням скористайтеся дією '
+                   '«Переглянути відновлені налаштування».')
+        assert view.dialog.status.value == message and view.dialog.status.focused
+        assert view.controller.preferences.path.read_bytes() == original
+        assert view.controller.store.path.read_bytes() == profiles_before
+        for project in ('library', 'workspace-a'):
+            snapshot = view.controller.preferences.load(project)
+            assert snapshot.restored_inactive and snapshot.preferences == ProviderPreferences()
+        assert not (view.controller.root / SCOPE_FILENAME).exists()
+        assert not view.questions
+        no_authority(view)
+    settings(language, inspect, profiles=(FIRST, SECOND), choices=[0, 0, 2])
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
 def test_each_scope_rebinds_only_explicit_current_mode_and_accounts(settings, monkeypatch, language):
     def inspect(view):
         before = retained(view)
-        with pytest.raises(ProviderError, match='another library'):
-            view.controller.preferences.load()
+        restored = view.controller.preferences.load()
+        assert restored.preferences == ProviderPreferences() and restored.restored_inactive
+        assert view.controller.preferences.path.read_bytes() == before
         profiles_before = view.controller.store.path.read_bytes()
         install_pickers(view, monkeypatch)
         click_review(view, language)
@@ -93,8 +118,8 @@ def test_any_no_or_cancel_keeps_entire_retained_document(settings, monkeypatch, 
         click_review(view, language)
         assert view.controller.preferences.path.read_bytes() == before
         assert view.dialog.status.focused
-        with pytest.raises(ProviderError, match='another library'):
-            view.controller.preferences.load()
+        restored = view.controller.preferences.load()
+        assert restored.preferences == ProviderPreferences() and restored.restored_inactive
         no_authority(view)
     choices = ([] if stop == 'initial_no' else [None] if stop == 'mode_cancel' else
                [0] if stop == 'accounts_cancel' else [0, 0] if stop == 'keep_original' else [0, 2, 2, 3])

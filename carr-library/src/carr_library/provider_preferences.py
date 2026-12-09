@@ -2,12 +2,14 @@
 
 Library/workspace preferences only preselect a reviewed task. A task override
 is explicit, binds one current account, and never authorizes a fallback. Backup
-preserves these non-secret choices inert until their new library is reviewed.
+preserves non-secret choices as inert history until fresh choices are reviewed.
 """
 from dataclasses import asdict, dataclass
 from hashlib import sha256
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
+import os
 import re
+import secrets
 
 from .providers import (CAPABILITIES, JobApproval, ProfileStore, ProviderError,
                         ProviderProfile, _atomic_json, _json, _plain)
@@ -15,10 +17,13 @@ from .provider_audio import AUDIO_CAPABILITIES
 from .security._files import directory, json_value, read_bytes
 from .ingest.writer_guard import exclusive_writer
 
-SCHEMA = 'carr-provider-preferences/1'
+SCHEMA = 'carr-provider-preferences/2'
+LEGACY_SCHEMA = 'carr-provider-preferences/1'
 MODES = ('LOCAL_ONLY', 'APPROVED_REMOTE', 'HYBRID')
 TASK_CAPABILITIES = CAPABILITIES | AUDIO_CAPABILITIES | {'translation'}
 FILENAME = 'api-preferences.json'
+SCOPE_FILENAME = 'api-preference-scope.json'
+SCOPE_SCHEMA = 'carr-provider-preference-scope/1'
 MAX_BYTES = 256 * 1024
 MAX_PROJECTS = 256
 MAX_ACCOUNTS = 128
@@ -29,6 +34,46 @@ def _identity(value):
     if type(value) is not str or _ID.fullmatch(value) is None:
         raise ProviderError('Choose a valid library or project preference scope.')
     return value
+
+
+def physical_root_scope(root):
+    """Read live continuity without creating or restoring any task authority.
+
+    The nonce is excluded from library backups. It distinguishes a replacement
+    directory even when the filesystem recycles its former inode/file ID.
+    Ordinary edits and restarts retain it; passive inspection never creates it.
+    """
+    root = directory(Path(root).absolute())
+    before = root.stat()
+    try:
+        raw = read_bytes(root / SCOPE_FILENAME, 256)
+    except FileNotFoundError:
+        return None
+    value = json_value(raw, maximum=256)
+    if (type(value) is not dict or set(value) != {'schema', 'nonce'}
+            or value['schema'] != SCOPE_SCHEMA or type(value['nonce']) is not str
+            or re.fullmatch('[0-9a-f]{64}', value['nonce']) is None):
+        raise ProviderError('The current library identity is invalid. Review its settings.')
+    after = directory(root).stat()
+    if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
+        raise ProviderError('The selected library changed during preference review.')
+    return sha256(_json({'path': os.path.normcase(str(root)),
+                        'device': after.st_dev, 'inode': after.st_ino,
+                        'nonce': value['nonce']})).hexdigest()
+
+
+def _ensure_physical_root_scope(root):
+    """Create only live identity, under the caller's existing library writer."""
+    scope = physical_root_scope(root)
+    if scope is None:
+        synchronized = _atomic_json(Path(root) / SCOPE_FILENAME,
+            {'schema': SCOPE_SCHEMA, 'nonce': secrets.token_hex(32)})
+        if synchronized is False:
+            raise ProviderError('The library identity could not be synchronized. Review the settings again.')
+        scope = physical_root_scope(root)
+    if scope is None:
+        raise ProviderError('The selected library changed before review completed.')
+    return scope
 
 
 def _mode(value):
@@ -101,6 +146,38 @@ class PreferenceSnapshot:
     project: str
     preferences: ProviderPreferences
     token: str | None
+    library_scope: str | None
+    restored_inactive: bool = False
+
+
+def decode_preferences(raw):
+    """Strict portable data admission; decoding never activates an account or mode."""
+    if type(raw) is not bytes or not 0 < len(raw) <= MAX_BYTES:
+        raise ProviderError('Provider preferences exceed their size limit.')
+    try:
+        value = json_value(raw, maximum=MAX_BYTES)
+        if type(value) is not dict or value.get('schema') not in (SCHEMA, LEGACY_SCHEMA):
+            raise ValueError
+        keys = {'schema', 'library_root', 'projects'}
+        if value['schema'] == SCHEMA:
+            keys.add('root_scope')
+            if type(value.get('root_scope')) is not str or re.fullmatch('[0-9a-f]{64}', value['root_scope']) is None:
+                raise ValueError
+        if (set(value) != keys or type(value['library_root']) is not str
+                or not 0 < len(value['library_root']) <= 32768 or '\x00' in value['library_root']
+                or not (PurePosixPath(value['library_root']).is_absolute()
+                        or PureWindowsPath(value['library_root']).is_absolute())
+                or type(value['projects']) is not dict or len(value['projects']) > MAX_PROJECTS):
+            raise ValueError
+        value['library_root'].encode('utf-8', errors='strict')
+        for project, preferences in value['projects'].items():
+            _identity(project)
+            ProviderPreferences.from_dict(preferences)
+        return value
+    except ProviderError:
+        raise
+    except (ValueError, TypeError, RecursionError, OverflowError):
+        raise ProviderError('Provider preferences are invalid. No default account or remote mode was enabled.') from None
 
 
 @dataclass(frozen=True)
@@ -110,6 +187,7 @@ class TaskPolicy:
     mode: str
     allowed: tuple[ProfileChoice, ...]
     preference_token: str | None
+    library_scope: str
     explicit_override: bool = False
 
     def __post_init__(self):
@@ -120,12 +198,16 @@ class TaskPolicy:
                 or type(self.allowed[0]) is not ProfileChoice
                 or type(self.explicit_override) is not bool):
             raise ProviderError('Review one exact account for this provider task.')
+        if type(self.library_scope) is not str or re.fullmatch('[0-9a-f]{64}', self.library_scope) is None:
+            raise ProviderError('Review the current physical library for this provider task.')
         if self.preference_token is not None and (type(self.preference_token) is not str
                 or re.fullmatch('[0-9a-f]{64}', self.preference_token) is None):
             raise ProviderError('Reopen the provider task preferences.')
 
     def check(self, store, profile):
-        if str(store.root) != self.library_root or store.load(self.project).token != self.preference_token:
+        snapshot = store.load(self.project)
+        if (str(store.root) != self.library_root or snapshot.library_scope != self.library_scope
+                or snapshot.token != self.preference_token):
             raise ProviderError('Provider preferences changed after review. Review the task again.')
         selected = self.allowed[0].current(store.profiles.profiles())
         if selected != profile:
@@ -150,24 +232,29 @@ class ProviderPreferenceStore:
             raise ProviderError('Provider preferences require this library\'s connection profiles.')
         self.warning = ''
 
+    def _scope(self):
+        return physical_root_scope(self.root)
+
     def _read(self):
         _plain(self.path)
         try:
             raw = read_bytes(self.path, MAX_BYTES)
         except FileNotFoundError:
-            return {}, None
-        value = json_value(raw, maximum=MAX_BYTES)
-        if (type(value) is not dict or set(value) != {'schema', 'library_root', 'projects'}
-                or value['schema'] != SCHEMA or value['library_root'] != str(self.root)
-                or type(value['projects']) is not dict or len(value['projects']) > MAX_PROJECTS):
-            raise ProviderError('Provider preferences belong to another library or have an unsupported format.')
-        projects = {_identity(k): ProviderPreferences.from_dict(v) for k, v in value['projects'].items()}
-        return projects, sha256(raw).hexdigest()
+            return {}, None, False, self._scope()
+        value = decode_preferences(raw)
+        scope = self._scope()
+        inactive = (value['schema'] != SCHEMA or value['library_root'] != str(self.root)
+                    or value['root_scope'] != scope)
+        # Preserve every byte on read. Historical v1 has no physical-root
+        # identity, so it remains inspectable data until an explicit fresh save.
+        projects = ({} if inactive else
+                    {_identity(k): ProviderPreferences.from_dict(v) for k, v in value['projects'].items()})
+        return projects, sha256(raw).hexdigest(), inactive, scope
 
     def load(self, project='library'):
         _identity(project)
-        projects, token = self._read()
-        return PreferenceSnapshot(project, projects.get(project, ProviderPreferences()), token)
+        projects, token, inactive, scope = self._read()
+        return PreferenceSnapshot(project, projects.get(project, ProviderPreferences()), token, scope, inactive)
 
     def save(self, preferences, *, project='library', expected_token=None):
         if type(preferences) is not ProviderPreferences:
@@ -175,9 +262,17 @@ class ProviderPreferenceStore:
         _identity(project)
         self.warning = ''
         with exclusive_writer(self.root, timeout=10):
-            projects, token = self._read()
+            projects, token, inactive, scope = self._read()
+            if inactive:
+                raise ProviderError('Restored provider choices are inactive. Use Review restored choices before saving settings.')
             if token != expected_token:
                 raise ProviderError('Provider preferences changed. Reopen them before saving.')
+            if scope is None:
+                scope = _ensure_physical_root_scope(self.root)
+                current_projects, current_token, current_inactive, current_scope = self._read()
+                if (current_token != token or current_projects != projects
+                        or current_inactive or current_scope != scope):
+                    raise ProviderError('The selected library changed before settings were saved.')
             profiles = self.profiles.profiles()
             for choice in preferences.allowed:
                 choice.current(profiles)
@@ -187,10 +282,12 @@ class ProviderPreferenceStore:
             projects[project] = preferences
             if len(projects) > MAX_PROJECTS:
                 raise ProviderError('Too many saved provider preference scopes.')
-            value = {'schema': SCHEMA, 'library_root': str(self.root),
+            value = {'schema': SCHEMA, 'library_root': str(self.root), 'root_scope': scope,
                      'projects': {k: v.to_dict() for k, v in sorted(projects.items())}}
             if len(_json(value)) > MAX_BYTES:
                 raise ProviderError('Provider preferences exceed their size limit.')
+            if self._scope() != scope:
+                raise ProviderError('The selected library changed before settings were saved.')
             published = _atomic_json(self.path, value)
             if published is False:
                 self.warning = 'Preferences were published, but directory synchronization failed. Review them before use.'
@@ -214,8 +311,18 @@ class ProviderPreferenceStore:
             raise ProviderError('LOCAL ONLY blocks remote accounts. Explicitly review a task mode override.')
         if override is None and (not profile.local or preferences.allowed) and chosen not in preferences.allowed:
             raise ProviderError('The default account is not allowed for this project. Review its account list.')
+        if snapshot.library_scope is None:
+            # An explicit task can be prepared before preferences were saved.
+            # Give its review stable live continuity before obtaining consent.
+            with exclusive_writer(self.root, timeout=10):
+                if self.load(project) != snapshot:
+                    raise ProviderError('Provider preferences changed. Review the task again.')
+                scope = _ensure_physical_root_scope(self.root)
+                snapshot = self.load(project)
+                if snapshot.library_scope != scope:
+                    raise ProviderError('The selected library changed before review completed.')
         policy = TaskPolicy(str(self.root), project, selected_mode, (chosen,), snapshot.token,
-                            explicit_override=override is not None or mode is not None)
+                            snapshot.library_scope, explicit_override=override is not None or mode is not None)
         return profile, policy
 
     def record_review(self, policy, profile, request, approval, operation):
