@@ -16,16 +16,20 @@ from PIL import Image
 
 def raster_identity(path):
     """Hash the actual monochrome raster, not TIFF metadata or file encoding."""
-    path = Path(path)
-    with Image.open(path) as image:
-        if image.mode not in ('1', 'L') or getattr(image, 'n_frames', 1) != 1:
-            raise ValueError('expected a single monochrome image')
-        if image.width * image.height > 8_000_000:
-            raise ValueError('synthetic raster exceeds pixel budget')
-        pixels = image.convert('L')
-        if pixels.getextrema()[0] == pixels.getextrema()[1]:
-            raise ValueError('blank or uniform raster')
-        payload = struct.pack('>II', *pixels.size) + pixels.tobytes()
+    with Image.open(Path(path)) as image:
+        return image_identity(image)
+
+
+def image_identity(image):
+    """Use the same bounded monochrome pixel identity for native LSTMF lines."""
+    if image.mode not in ('1', 'L') or getattr(image, 'n_frames', 1) != 1:
+        raise ValueError('expected a single monochrome image')
+    if image.width * image.height > 8_000_000:
+        raise ValueError('synthetic raster exceeds pixel budget')
+    pixels = image.convert('L')
+    if pixels.getextrema()[0] == pixels.getextrema()[1]:
+        raise ValueError('blank or uniform raster')
+    payload = struct.pack('>II', *pixels.size) + pixels.tobytes()
     return hashlib.sha256(payload).hexdigest()
 
 
