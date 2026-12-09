@@ -127,6 +127,27 @@
           ],
           "updated_utc": "2026-12-09T22:33:42Z",
           "whole_criterion_promoted": false
+        },
+        {
+          "id": "pr3779-subtitle-export-authority-reviewed-integrated-20261209",
+          "status": "DONE",
+          "tested_sha": "f96142cb6e6d8e8c730fc6c6dc24f7a2df72e6aa",
+          "integrated_sha": "f2c7329d5fd3b76f34d0acf7100cd6a5348db12d",
+          "readback_sha": "f2c7329d5fd3b76f34d0acf7100cd6a5348db12d",
+          "verified_scope": "Ordinary edited-subtitle export captures the exact controller, project object and independent validated snapshot, session, generation and private root before the first chooser. Modal boundary and reentry checks revoke the original request when its project, pending fields, root, session or generation changes; queued work uses the captured snapshot/root. Source-only worker checks and separate UI-only delivery checks suppress obsolete success/error feedback without bypassing ordinary settlement or requested Close. The two original wrong-project exports, all12 actual publication files and four independently reproduced stale-feedback failures remain preserved. Corrected full five-module source suite:239 PASS; complete15-module local receiver composition:791 PASS,0 FAIL/ERROR/SKIP. Actual source CI run48422540670 on exact f96142cb: Windows148727409124 and Ubuntu148727409656 each15 full modules,791 distinct PASS,0 FAIL/ERROR/SKIP. Both original ZIPs and all791 node IDs were independently reviewed ACCEPT_SCOPED_SOURCE. Actual receiver merge/readbackf2c7329d preserves all71 published file blobs from the tested source. Separate later locale/handoff checks are not included in this791-case CI count. Backend/export implementation from separate PR3763 is unchanged. This source component does not qualify ASR/diarization quality, the supplied private worker, native wx/NVDA, physical devices or the whole original Plan5.",
+          "evidence_urls": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3779",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f96142cb6e6d8e8c730fc6c6dc24f7a2df72e6aa/carr-library/docs/evidence/plan5-subtitle-export-authority-20261209/manifest.json",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f96142cb6e6d8e8c730fc6c6dc24f7a2df72e6aa/carr-library/docs/evidence/plan5-subtitle-export-authority-20261209/feedback-manifest.json",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f96142cb6e6d8e8c730fc6c6dc24f7a2df72e6aa/carr-library/docs/evidence/plan5-subtitle-export-authority-20261209/independent-review-corrected.json",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f96142cb6e6d8e8c730fc6c6dc24f7a2df72e6aa/carr-library/docs/evidence/plan5-subtitle-export-authority-20261209/combined-corrected-local.json",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48422540670",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48422540670/job/148727409124",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48422540670/job/148727409656",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/f2c7329d5fd3b76f34d0acf7100cd6a5348db12d"
+          ],
+          "updated_utc": "2026-12-09T22:53:03Z",
+          "whole_criterion_promoted": false
         }
       ]
     },
