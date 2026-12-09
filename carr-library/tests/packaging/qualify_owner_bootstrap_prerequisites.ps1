@@ -64,7 +64,8 @@ try {
     $pythonDirectory = Join-Path $work 'python'
     Expand-Archive -LiteralPath $gitArchive -DestinationPath $gitDirectory
     New-Item -ItemType Directory -Path $pythonDirectory | Out-Null
-    Invoke-BootstrapProcess (Join-Path $env:SystemRoot 'System32\tar.exe') @('-xzf', $pythonArchive, '-C', $pythonDirectory) $work
+    # Exercise production's ASCII-relative tar arguments from a Unicode cwd.
+    Invoke-BootstrapProcess (Join-Path $env:SystemRoot 'System32\tar.exe') @('-xzf', 'python.tar.gz', '-C', 'python') $work
     $git = Join-Path $gitDirectory 'cmd\git.exe'
     $python = Join-Path $pythonDirectory 'python\python.exe'
     if (-not (Test-Path -LiteralPath $git -PathType Leaf) -or

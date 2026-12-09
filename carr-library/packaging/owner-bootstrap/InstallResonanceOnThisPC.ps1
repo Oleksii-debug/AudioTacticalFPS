@@ -214,7 +214,9 @@ function Invoke-ResonanceBootstrap([string]$LockPath, [string]$DestinationRoot =
         Expand-Archive -LiteralPath $gitArchive -DestinationPath $gitDirectory -ErrorAction Stop
         New-Item -ItemType Directory -Path $pythonDirectory | Out-Null
         $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
-        Invoke-BootstrapProcess $tar @('-xzf', $pythonArchive, '-C', $pythonDirectory) $work
+        # Windows tar cannot reliably accept Unicode argument paths. Keep the
+        # archive and destination relative to the owned Unicode working directory.
+        Invoke-BootstrapProcess $tar @('-xzf', 'downloads\python.tar.gz', '-C', 'tools\python') $work
         $git = Join-Path $gitDirectory 'cmd\git.exe'
         $python = Join-Path $pythonDirectory 'python\python.exe'
         if (-not (Test-Path -LiteralPath $git -PathType Leaf) -or
