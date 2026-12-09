@@ -5,7 +5,6 @@ concatenation only writes a standard RIFF/RF64 container; DSP stays in FFmpeg.
 """
 from __future__ import annotations
 
-from array import array
 from contextlib import ExitStack
 from dataclasses import dataclass
 import math
@@ -13,7 +12,6 @@ import os
 from pathlib import Path
 import struct
 import subprocess
-import sys
 import tempfile
 import time
 
@@ -23,6 +21,7 @@ from .loudness_measurement import parse_loudnorm_input
 from .models import Effect, EFFECT_CONTROLS, FORMATS, SAMPLE_RATES, number
 from .mp3_gapless import correct_ffmpeg_mp3_delay
 from .paths import filename_component
+from .pcm_peak import pcm16_peak
 from .capture_process import native_audio_environment, start_owned_process, stop_owned_process
 
 
@@ -64,7 +63,7 @@ def denoise_cache_identity(effects):
 
 def mp3_gapless_cache_identity(format, sample_rate):
     """Revisit affected completed exports while retaining all synthesis chunks."""
-    return {'mp3_gapless_revision': 1} if format == 'mp3' and sample_rate < 32000 else {}
+    return {'mp3_gapless_revision': 2} if format == 'mp3' and sample_rate < 32000 else {}
 
 
 @dataclass(frozen=True)
@@ -550,9 +549,12 @@ def _write_header(stream, frames, rate, channels):
 
 
 def silence(output, frames, *, sample_rate=48000, channels=2, cancelled=lambda: False):
-    output = _destination(output)
-    if type(frames) is not int or frames < 1 or sample_rate not in SAMPLE_RATES or channels not in (1, 2):
+    check_cancelled(cancelled)
+    if (type(frames) is not int or frames < 1 or type(sample_rate) is not int
+            or sample_rate not in SAMPLE_RATES or type(channels) is not int or channels not in (1, 2)):
         raise ValueError('Invalid silence format or duration.')
+    output = _destination(output)
+    check_cancelled(cancelled)
     with tempfile.TemporaryDirectory(prefix='.silence-', dir=output.parent) as temp:
         target = Path(temp) / 'silence.wav'
         with target.open('wb') as stream:
@@ -563,6 +565,7 @@ def silence(output, frames, *, sample_rate=48000, channels=2, cancelled=lambda: 
                 size = min(remaining, len(zero))
                 stream.write(zero[:size])
                 remaining -= size
+            check_cancelled(cancelled)
             stream.flush()
             os.fsync(stream.fileno())
         check_cancelled(cancelled)
@@ -576,24 +579,45 @@ def concatenate(inputs, output, *, cancelled=lambda: False, on_status=lambda mes
     Inputs must already share rate/channels. No ceiling on final duration;
     callers enforce their user-selected storage budget before starting.
     """
-    output = _destination(output)
-    inputs = tuple(Path(p) for p in inputs)
-    if not inputs:
+    check_cancelled(cancelled)
+    iterator = iter(inputs)
+    entries, frames = [], 0
+    # A long queue must stop during enumeration and header preflight, not
+    # only when PCM copying starts. Do not create the output directory yet.
+    while True:
+        check_cancelled(cancelled)
+        try:
+            raw = next(iterator)
+        except StopIteration:
+            break
+        check_cancelled(cancelled)
+        path = Path(raw)
+        identity = file_identity(regular_file(path))
+        check_cancelled(cancelled)
+        info = wav_info(path, expected_identity=identity)
+        check_cancelled(cancelled)
+        if entries:
+            if (info.rate, info.channels) != (rate, channels):
+                raise ValueError('Audio segments have different formats; convert them first.')
+        else:
+            rate, channels = info.rate, info.channels
+        entries.append((path, info, identity))
+        frames += info.frames
+    check_cancelled(cancelled)
+    if not entries:
         raise ValueError('Choose at least one audio segment.')
-    identities = [file_identity(regular_file(p)) for p in inputs]
-    descriptions = [wav_info(p) for p in inputs]
-    rate, channels = descriptions[0].rate, descriptions[0].channels
-    if any((i.rate, i.channels) != (rate, channels) for i in descriptions):
-        raise ValueError('Audio segments have different formats; convert them first.')
-    frames = sum(i.frames for i in descriptions)
+    output = _destination(output)
+    check_cancelled(cancelled)
     with tempfile.TemporaryDirectory(prefix='.assemble-', dir=output.parent) as temp:
         target = Path(temp) / 'assembled.wav'
         with target.open('wb') as dest:
             _write_header(dest, frames, rate, channels)
-            for index, (path, info, identity) in enumerate(zip(inputs, descriptions, identities)):
+            for index, (path, info, identity) in enumerate(entries):
                 check_cancelled(cancelled)
-                on_status(f'Assembling segment {index + 1} of {len(inputs)}')
+                on_status(f'Assembling segment {index + 1} of {len(entries)}')
+                check_cancelled(cancelled)
                 with verified_reader(path, expected_identity=identity) as source:
+                    check_cancelled(cancelled)
                     source.seek(info.data_offset)
                     remaining = info.data_size
                     while remaining:
@@ -603,10 +627,14 @@ def concatenate(inputs, output, *, cancelled=lambda: False, on_status=lambda mes
                             raise ValueError('An audio segment was truncated during assembly.')
                         dest.write(block)
                         remaining -= len(block)
+            check_cancelled(cancelled)
             dest.flush()
             os.fsync(dest.fileno())
-        if wav_info(target).frames != frames:
-            raise RuntimeError('The assembled duration is incorrect.')
+        check_cancelled(cancelled)
+        result = wav_info(target)
+        check_cancelled(cancelled)
+        if (result.frames, result.rate, result.channels) != (frames, rate, channels):
+            raise RuntimeError('The assembled duration or format is incorrect.')
         check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)
     return output
@@ -677,13 +705,15 @@ def mix_scene(voices, music, output, *, ffmpeg, music_gain=0.15, cancelled=lambd
     return output
 
 
-def measure_peak(path, *, cancelled=lambda: False):
+def measure_peak(path, *, cancelled=lambda: False, expected_identity=None):
     """Integer peak measurement in 1 MiB blocks, independent of project length."""
     check_cancelled(cancelled)
     identity = file_identity(regular_file(path))
+    if expected_identity is not None and identity != expected_identity:
+        raise RuntimeError('An audio input changed after it was validated. Restart the production.')
     check_cancelled(cancelled)
     with verified_reader(path, expected_identity=identity) as source:
-        info, peak = wav_info(path), 0
+        info, peak = wav_info(path, expected_identity=identity), 0
         check_cancelled(cancelled)
         source.seek(info.data_offset)
         remaining = info.data_size
@@ -692,11 +722,7 @@ def measure_peak(path, *, cancelled=lambda: False):
             block = source.read(min(1024 * 1024, remaining))
             if not block:
                 raise ValueError('Truncated audio while measuring peak.')
-            values = array('h')
-            values.frombytes(block)
-            if sys.byteorder != 'little':
-                values.byteswap()
-            peak = max(peak, abs(min(values)), abs(max(values)))
+            peak = max(peak, pcm16_peak(block))
             remaining -= len(block)
     check_cancelled(cancelled)
     return {'peak': peak / 32768, 'clipped': peak >= 32767,
@@ -708,14 +734,30 @@ def measure_loudness(path, *, ffmpeg, cancelled=lambda: False):
     from contextlib import ExitStack
     with ExitStack() as readers:
         path = _retain_dsp_input(readers, path, cancelled)
-        wav_info(path)
+        info = wav_info(path)
         check_cancelled(cancelled)
-        log = run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(path),
-                                 '-af', 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'],
-                         cancelled=cancelled, loglevel='info')
-        check_cancelled(cancelled)
+        meter = 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json'
+
+        def measure(filters):
+            log = run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(path),
+                                     '-af', filters, '-f', 'null', '-'],
+                             cancelled=cancelled, loglevel='info')
+            check_cancelled(cancelled)
+            return parse_loudnorm_input(log)
+
+        report = measure(meter)
+        method = 'FFmpeg loudnorm input measurements'
+        # Very short nonzero PCM can yield an undefined native true peak because
+        # the analysis window never drains. Meter a zero-padded copy in the
+        # filter graph only; do not report its different LUFS/LRA as measured
+        # properties of the original duration. Silence stays undefined.
+        if report['true_peak_dbfs'] is None and 0 < info.frames < info.rate:
+            padded = measure(f'apad=whole_len={info.rate},' + meter)
+            if padded['true_peak_dbfs'] is not None:
+                report['true_peak_dbfs'] = padded['true_peak_dbfs']
+                method += '; true peak only uses zero padding to one second'
     check_cancelled(cancelled)
-    return {**parse_loudnorm_input(log), 'measurement': 'FFmpeg loudnorm input measurements'}
+    return {**report, 'measurement': method}
 
 
 def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, cancelled=lambda: False):
@@ -749,8 +791,25 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, can
                 # FFmpeg 7.1.5 writes non-syncsafe CHAP/CTOC sizes in ID3v2.4.
                 # Version 2.3 uses big-endian sizes and preserves long Unicode chapters.
                 args += ['-id3v2_version', '3']
-            if gain_db:
-                args += ['-af', f'volume={gain_db:.8f}dB']
+            if format == 'flac' and 0 < info.frames < 16:
+                # FLAC STREAMINFO requires a nominal block of at least 16 samples;
+                # the final block may be smaller (RFC 9639). New FFmpeg can
+                # infer an invalid nominal block from a tiny first/last frame.
+                # Set the encoder block size, never pad the lossless PCM.
+                args += ['-frame_size', '16']
+            filters = [f'volume={gain_db:.8f}dB'] if gain_db else []
+            if format == 'opus' and info.rate != 48000 and 0 < info.frames < 128:
+                # The default native resampler can drain no frames at all for
+                # tiny input, leaving an Ogg header without an audio packet.
+                # Feed a bounded zero tail to drain it, then trim the padding
+                # at the exact ceil of the source timeline in 48 kHz frames.
+                # The original PCM is never changed; normal-length exports
+                # and already-48-kHz inputs retain their original route.
+                frames = (info.frames * 48000 + info.rate - 1) // info.rate
+                filters.extend(('apad=pad_len=128', 'aresample=48000',
+                                f'atrim=end_sample={frames}'))
+            if filters:
+                args += ['-af', ','.join(filters)]
             if format in ('mp3', 'm4a', 'm4b', 'aac', 'wma'):
                 args += ['-b:a', '192k']
             if format in ('m4a', 'm4b') and info.rate in SAMPLE_RATES:
@@ -772,7 +831,7 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, can
             if format == 'mp3':
                 correct_ffmpeg_mp3_delay(target, expected_rate=info.rate,
                     expected_channels=info.channels, expected_frames=info.frames,
-                    check=lambda: check_cancelled(cancelled))
+                    exact_long_tail=True, check=lambda: check_cancelled(cancelled))
             check_cancelled(cancelled)
         check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)
