@@ -22,7 +22,7 @@ from pathlib import Path
 import sqlite3
 import sys
 from tempfile import TemporaryDirectory
-from threading import Event, Thread
+from threading import Event, Thread, Timer
 from time import monotonic
 import traceback
 import uuid
@@ -58,15 +58,66 @@ def speech_matches(rows, parts):
     return bool(rows) and all(" ".join(part.split()).casefold() in text for part in parts)
 
 
-def native_confirmation_button(rows, *, affirmative):
+def native_confirmation_button(rows, *, affirmative, pending=False):
     """Use the reviewed native-caption contract, including TaskDialog ID zero."""
     captions = {"Yes", "&Yes", "Так", "&Так"} if affirmative else {"No", "&No", "Ні", "&Ні"}
     ids = {0, 6, 5103} if affirmative else {0, 7, 5104}
-    matches = [row for row in rows if row["caption"] in captions and row["class"].lower() == "button"
-               and row["owned"] and row["visible"] and row["enabled"]]
-    if len(matches) != 1 or matches[0]["id"] not in ids:
+    matches = [row for row in rows if row["caption"] in captions]
+    if not matches and pending:
+        return None
+    if (len(matches) != 1 or matches[0]["id"] not in ids
+            or matches[0]["class"].lower() != "button"
+            or not matches[0]["owned"] or not matches[0]["enabled"]):
+        raise AssertionError("Native confirmation button is ambiguous, disabled, unowned or contradictory.")
+    if not matches[0]["visible"]:
+        if pending:
+            return None
         raise AssertionError("Native confirmation button is ambiguous, disabled, unowned or contradictory.")
     return matches[0]
+
+
+def ready_confirmation(observation, *, title, foreground, window_title, owned, controls, focus):
+    """Wait for native creation without admitting hidden or untrusted buttons."""
+    handle = foreground()
+    current_title = window_title()
+    if observation["hwnd"] is not None and (observation["hwnd"] != handle or current_title != title):
+        raise AssertionError("The exact native confirmation HWND or title changed during admission.")
+    if current_title != title:
+        return False
+    if not owned():
+        raise AssertionError("Native confirmation does not belong to the application.")
+    observation["hwnd"] = handle
+    rows = controls(handle)
+    observation["buttons"] = rows
+    yes = native_confirmation_button(rows, affirmative=True, pending=True)
+    no = native_confirmation_button(rows, affirmative=False, pending=True)
+    # Only missing/hidden children are transient. Ambiguous, contradictory,
+    # disabled or unowned observations still fail immediately.
+    if yes is None or no is None:
+        return False
+    if yes["hwnd"] == no["hwnd"]:
+        raise AssertionError("Native confirmation does not have separate Yes and No buttons.")
+    return focus() == no["hwnd"]
+
+
+def refuse_confirmation_failure(observation, *, native, foreground, title, owned,
+                                 controls, observer, process_id, receipt):
+    """Retry only the exact owned semantic No until its native HWND retires."""
+    handle = observation["hwnd"]
+    if handle is None:
+        if title() != observation["title"] or not owned():
+            return False
+        handle = observation["hwnd"] = foreground()
+    if not native.IsWindow(handle):
+        receipt["native_destroyed"] = True
+        return True
+    if foreground() != handle or title() != observation["title"] or not owned():
+        raise AssertionError("The failed native confirmation lost its exact owned foreground.")
+    if not observation.get("refusal_posted"):
+        receipt.update(observer.reject_owned_confirmation(
+            native, handle, controls(handle), process_id=process_id))
+        observation["refusal_posted"] = True
+    return False
 
 
 class ProtocolFixture:
@@ -155,6 +206,7 @@ def run(args, report, *, configure=None, scenario_factory=None):
     scenario = None
     picker_class = None
     library_root = None
+    failure_watchdog = None
     pending = [None]
     try:
         if sys.platform != "win32":
@@ -175,7 +227,8 @@ def run(args, report, *, configure=None, scenario_factory=None):
         research.bind_owned_imports(support, "source")
         helpers = ("scripts/windows_incremental_backup_smoke.py", "scripts/windows_nvda_reader_smoke.py",
                    "tests/ui/native_nvda_research_smoke.py", "tests/ui/nvda_capture_plugin.py",
-                   "tests/ui/probe_literature_matrix_providers.py", "tests/ui/probe_catalog_quality_providers.py")
+                   "tests/ui/probe_literature_matrix_providers.py", "tests/ui/probe_catalog_quality_providers.py",
+                   "tests/ui/native_res14_provider_translation_smoke.py")
         report["source_helpers"] = {}
         for name in helpers:
             path = CHECKOUT / name
@@ -183,6 +236,8 @@ def run(args, report, *, configure=None, scenario_factory=None):
             if admission._blob(raw) != context["inventory"].get(path.relative_to(context["repository"]).as_posix()):
                 raise AssertionError("A reused native helper differs from the exact committed source.")
             report["source_helpers"][name] = sha256(raw).hexdigest()
+        consent_observer = load_helper("api_native_refusal_support",
+            Path(__file__).with_name("native_res14_provider_translation_smoke.py"))
         private = Path(resources.enter_context(TemporaryDirectory(prefix="res14-api-native-", dir=runner_temp)))
         resources.enter_context(support.isolated_product_locations(private))
         report["profile_isolation"] = {key: os.environ[key] for key in ("APPDATA", "LOCALAPPDATA")}
@@ -224,16 +279,41 @@ def run(args, report, *, configure=None, scenario_factory=None):
             return window is not None and bool(window) and not window.IsBeingDeleted()
 
         def fail(reason):
+            nonlocal failure_watchdog
             if failed[0]:
                 return
             failed[0] = True
             report["failures"].append(reason)
-            print("FAIL: " + reason, flush=True)
+            report["status"] = "FAIL"
+            # Reuse the admitted failure-only five-second exit. It cannot
+            # extend any acceptance deadline or turn this run into a PASS.
             try:
-                (args.output / "failure-checkpoint.json").write_text(
-                    json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                failure_watchdog = Timer(5, consent_observer.failed_cleanup_exit)
+                failure_watchdog.daemon = True
+                failure_watchdog.start()
+            except BaseException:
+                try:
+                    report["failures"].append("Failure backstop could not be armed: " + traceback.format_exc())
+                    with (args.output / "failure-checkpoint.json").open("w", encoding="utf-8") as stream:
+                        json.dump(report, stream, ensure_ascii=False, indent=2)
+                        stream.write("\n")
+                        stream.flush()
+                        os.fsync(stream.fileno())
+                finally:
+                    consent_observer.failed_cleanup_exit()
+                return
+            try:
+                with (args.output / "failure-checkpoint.json").open("w", encoding="utf-8") as stream:
+                    json.dump(report, stream, ensure_ascii=False, indent=2)
+                    stream.write("\n")
+                    stream.flush()
+                    os.fsync(stream.fileno())
             except BaseException:
                 report["failures"].append("Failure checkpoint could not be preserved: " + traceback.format_exc())
+            try:
+                print("FAIL: " + reason, flush=True)
+            except BaseException:
+                report["failures"].append("Failure diagnostic output could not be written: " + traceback.format_exc())
             if fixture is not None:
                 fixture.release.set()
             if frame is not None and alive(frame):
@@ -243,37 +323,49 @@ def run(args, report, *, configure=None, scenario_factory=None):
                     timer.Stop()
                 except BaseException:
                     report["failures"].append("Scenario timer cleanup failed: " + traceback.format_exc())
-            # Windows MessageBox is not necessarily a wx top-level object.
-            # Only dismiss the exact owned confirmation observed by this route.
+            timers.append(wx.CallLater(0, failure_cleanup_step))
+
+        def failure_cleanup_step():
+            # Keep dispatching the native TaskDialog until the exact semantic
+            # No is ready and its posted refusal has actually destroyed it.
+            # Ending disabled wx parents before that point can strand the
+            # native child loop. No guessed Enter/Escape is acceptance input.
             try:
                 confirmation = state.get("native_confirmation")
-                if (confirmation and owns_foreground()
-                        and user32.GetForegroundWindow() == confirmation["hwnd"]
-                        and native_title() == confirmation["title"]):
-                    if not simulator.Char(wx.WXK_ESCAPE):
-                        raise RuntimeError("The owned native confirmation did not accept Escape.")
-            except BaseException:
-                report["failures"].append("Owned native confirmation cleanup failed: " + traceback.format_exc())
-            # Match the accepted research probe: schedule the actual outer
-            # loop before unwinding nested native dialogs. A cleanup error
-            # must not leave the stopped scenario waiting in a modal loop.
-            try:
+                if confirmation is not None:
+                    receipt = report.setdefault("failure_confirmation_cleanup", {})
+                    if not refuse_confirmation_failure(confirmation, native=user32,
+                            foreground=user32.GetForegroundWindow, title=native_title,
+                            owned=owns_foreground, controls=native_confirmation_controls,
+                            observer=consent_observer, process_id=os.getpid(), receipt=receipt):
+                        timers.append(wx.CallLater(100, failure_cleanup_step))
+                        return
+                    state.pop("native_confirmation", None)
                 loop = gui.GetMainLoop() if gui is not None else None
                 if loop is not None:
-                    loop.ScheduleExit()
+                    loop.ScheduleExit(1)
+                active = [window for window in wx.GetTopLevelWindows()
+                          if alive(window) and isinstance(window, wx.Dialog)
+                          and window.IsModal() and window.IsShown() and window.IsEnabled()]
+                if len(active) > 1:
+                    raise AssertionError("Multiple enabled native modal dialogs remained during failure.")
+                if active:
+                    active[0].EndModal(wx.ID_CANCEL)
+                elif owns_foreground():
+                    # Other owned system pickers still use their ordinary
+                    # cancel key; known confirmations never take this route.
+                    simulator.Char(wx.WXK_ESCAPE)
+                timers.append(wx.CallLater(100, failure_cleanup_step))
             except BaseException:
-                report["failures"].append("Outer event-loop cleanup failed: " + traceback.format_exc())
-            for window in reversed(list(wx.GetTopLevelWindows())):
-                try:
-                    if alive(window) and isinstance(window, wx.Dialog) and window.IsModal():
-                        window.EndModal(wx.ID_CANCEL)
-                except BaseException:
-                    report["failures"].append("Native modal cleanup failed: " + traceback.format_exc())
+                if not state.get("cleanup_error_recorded"):
+                    report["failures"].append("Owned native failure cleanup: " + traceback.format_exc())
+                    state["cleanup_error_recorded"] = True
+                timers.append(wx.CallLater(100, failure_cleanup_step))
 
         class ProbeApp(wx.App):
             def OnExceptionInMainLoop(self):
                 fail(traceback.format_exc())
-                return False
+                return True  # Permit the bounded owned semantic-No dispatch.
 
         gui = ProbeApp(False)
         # Each phase owns one real frame and one outer event loop. Restore
@@ -290,12 +382,14 @@ def run(args, report, *, configure=None, scenario_factory=None):
         user32.GetDlgCtrlID.restype = ctypes.c_int
         user32.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
         user32.GetClassNameW.restype = ctypes.c_int
-        for name in ("IsWindowVisible", "IsWindowEnabled"):
+        for name in ("IsWindow", "IsWindowVisible", "IsWindowEnabled"):
             function = getattr(user32, name)
             function.argtypes = [wintypes.HWND]
             function.restype = wintypes.BOOL
         user32.IsChild.argtypes = [wintypes.HWND, wintypes.HWND]
         user32.IsChild.restype = wintypes.BOOL
+        user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+        user32.PostMessageW.restype = wintypes.BOOL
 
         class GuiThreadInfo(ctypes.Structure):
             _fields_ = [("cbSize", wintypes.DWORD), ("flags", wintypes.DWORD),
@@ -467,17 +561,25 @@ def run(args, report, *, configure=None, scenario_factory=None):
 
         def confirmation(english, approved):
             title = tr(english)
-            yield from wait(lambda: native_title() == title, "Actual native confirmation: " + title)
+            observation = {"title": title, "hwnd": None, "buttons": []}
+            state["native_confirmation"] = observation
+            report.setdefault("native_confirmation_controls", []).append(observation)
+            # The original single twelve-second admission includes native
+            # title and both strict live buttons; no second timeout is added.
+            yield from wait(lambda: ready_confirmation(observation, title=title,
+                foreground=user32.GetForegroundWindow, window_title=native_title,
+                owned=owns_foreground, controls=native_confirmation_controls, focus=native_focus),
+                "Actual native confirmation: " + title)
             check("native confirmation belongs to the application", owns_foreground())
             handle = int(user32.GetForegroundWindow())
-            state["native_confirmation"] = {"hwnd": handle, "title": title}
+            check("native confirmation retains its exact observed HWND",
+                  handle == observation["hwnd"] and native_title() == title)
             controls = native_confirmation_controls(handle)
-            report.setdefault("native_confirmation_controls", []).append({"title": title, "hwnd": handle,
-                                                                          "buttons": controls})
+            observation["buttons"] = controls
             yes = native_confirmation_button(controls, affirmative=True)
             no = native_confirmation_button(controls, affirmative=False)
             check("native confirmation has separate Yes and No buttons", yes["hwnd"] != no["hwnd"])
-            yield from wait(lambda: native_focus() == no["hwnd"], "Native confirmation defaults to No")
+            check("Native confirmation defaults to No", native_focus() == no["hwnd"])
             before = len(fixture.rows)
             start = mark()
             # Native focus changes cause NVDA to announce the actual buttons.
@@ -963,6 +1065,16 @@ def run(args, report, *, configure=None, scenario_factory=None):
             report["failures"].append(traceback.format_exc())
         if report["failures"]:
             report["status"] = "FAIL"
+        if failure_watchdog is not None:
+            # Keep the failure-only guard armed through native/worker/key
+            # cleanup and durable failed receipt completion. MainLoop return
+            # alone is not evidence that the failed process can terminate.
+            with (args.output / "result.json").open("w", encoding="utf-8") as stream:
+                json.dump(report, stream, ensure_ascii=False, indent=2)
+                stream.write("\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            failure_watchdog.cancel()
 
 
 def main(argv=None):
