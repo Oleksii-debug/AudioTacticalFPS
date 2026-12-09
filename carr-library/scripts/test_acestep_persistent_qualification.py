@@ -187,7 +187,7 @@ class PersistentTests(unittest.TestCase):
                     patch.object(bounded,"RATE",100),patch.object(bounded,"CHUNK",1), \
                     patch.object(q,"require_source"),patch.object(q,"require_profile"), \
                     patch.object(q,"network_boundary",return_value=network), \
-                    patch.object(q.sys,"platform","linux"), \
+                    patch.object(q.sys,"platform","linux"), patch("builtins.print"), \
                     patch.object(q.subprocess,"run",return_value=SimpleNamespace(
                         stderr='{"input_i":"-18.0","input_tp":"-1.2"}')):
                 q.stage(a,network,"first")
