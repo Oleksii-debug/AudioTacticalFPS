@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 574048b56c7fa507daaa5e09616f61fc9eaf2dbd
+          ref: 9404c100cb80c7b457a595d97f4aacf1548859e8
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res14-owner-local-results
-          test "$(git rev-parse HEAD)" = "574048b56c7fa507daaa5e09616f61fc9eaf2dbd"
+          test "$(git rev-parse HEAD)" = "9404c100cb80c7b457a595d97f4aacf1548859e8"
           git rev-parse HEAD | tee res14-owner-local-results/tested-commit.txt
           git rev-parse HEAD^{tree} | tee res14-owner-local-results/tested-tree.txt
           python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
@@ -102,7 +102,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res14-owner-local-${{ matrix.os }}-574048b56c7fa507daaa5e09616f61fc9eaf2dbd
+          name: res14-owner-local-${{ matrix.os }}-9404c100cb80c7b457a595d97f4aacf1548859e8
           path: carr-library/res14-owner-local-results/
           if-no-files-found: error
           retention-days: 7
