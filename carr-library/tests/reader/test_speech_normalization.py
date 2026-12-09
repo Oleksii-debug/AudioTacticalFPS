@@ -527,3 +527,215 @@ def test_replay_preserves_original_mixed_passage_and_exact_finite_copy():
     assert preview.text == "Ім’я, за́мок; New York сорок два.\r\n`12` п'ять кілограмів 😀"
     assert validate_preview(preview) is preview
 
+
+
+@pytest.mark.parametrize('source', [
+    '2 kg/s', '3 м/с²', '4 m^2', '5 kg·m/s^2', '6 km/h/s',
+    '7 m³/s', '8 s⁻¹', '9 kg*m', '10 kg/m^−2',
+])
+@pytest.mark.parametrize('locale', ['uk-UA', 'en-US'])
+@pytest.mark.parametrize('choices', [
+    {'numbers': True}, {'units': True}, {'math': True},
+    {'numbers': True, 'units': True, 'math': True, 'symbols': True},
+])
+def test_res02_unsupported_contiguous_compound_quantity_is_atomic(source, locale, choices):
+    preview = prepare_speech(source, spoken(locale, **choices))
+    assert preview.source == source
+    assert preview.text == source
+    assert not preview.edits
+    assert preview.source_sha256 == preview.output_sha256 == sha256(source.encode()).hexdigest()
+    assert validate_preview(preview) == preview
+
+
+@pytest.mark.parametrize('locale, source, expected', [
+    ('en-US', '2 kg/s; 3 kg; 4 m²; 5 km/h.',
+     '2 kg/s; three kilograms; four square meters; five kilometers per hour.'),
+    ('uk-UA', '3 м/с²; 2 кг; 4 м²; 5 км/год.',
+     '3 м/с²; два кілограми; чотири квадратні метри; п’ять кілометрів за годину.'.replace('п’ять', "п'ять")),
+])
+def test_res02_compound_quantity_keeps_neighboring_reviewed_units(locale, source, expected):
+    preview = prepare_speech(source, spoken(locale, numbers=True, units=True, math=True))
+    assert preview.source == source
+    assert preview.text == expected
+    assert len(preview.edits) == 3
+    assert all(source[edit.start:edit.end] == edit.before for edit in preview.edits)
+    assert validate_preview(preview) == preview
+
+
+@pytest.mark.parametrize('address', [
+    'user42@example.org', 'https://example.org/a/12?x=5&y=4',
+    'HTTPS://EXAMPLE.ORG/a/12?x=5&y=4', 'WWW.example.org/a/12',
+    'Http://example.org/a/12', 'олексій12@приклад.укр', 'user+12@домен.укр',
+    'Іван.42@example.org', 'rene\u0301e+42@exemple.fr', 'user42@cafe\u0301.fr',
+    'користувач12@xn--e1afmkfd.xn--p1ai', 'test+42@domain.xn--p1ai',
+    'name@domain.de\u0301',
+    'mailto:user@example.org?subject=42&body=5',
+    'MAILTO:tag%2B42@example.org?subject=12',
+    'mailto:team@example.org,other@example.org?body=7',
+    'tag%42@example.org', 'sales&support@example.org',
+    'box#42@example.org', 'price$42@example.org',
+    "o'connor@example.org", 'user!test@example.org',
+])
+@pytest.mark.parametrize('locale,number', [('en-US', 'forty-two'), ('uk-UA', 'сорок два')])
+def test_res02_web_and_unicode_mailbox_spans_are_literal(address, locale, number):
+    source = 'Contact ' + address + ' 42'
+    preview = prepare_speech(source, spoken(locale, numbers=True, dates=True, units=True,
+        math=True, symbols=True, abbreviations=True))
+    assert preview.source == source
+    assert preview.text == source[:-2] + number
+    assert len(preview.edits) == 1
+    assert (preview.edits[0].start, preview.edits[0].end) == (len(source) - 2, len(source))
+    assert validate_preview(preview) == preview
+
+
+@pytest.mark.parametrize('source', [
+    '1\ufe0f\u20e3', '2\u20e3', '#\ufe0f\u20e3', '2\u0301',
+    'e\u03012', 'а\u03012', 'ا\u06512', '3 kg\u0301',
+    '3 кг\u0301', '2+3\u0301', '2026-12-06\u0301',
+    'e.g.\u0301', 'і т. д.\u0301',
+])
+@pytest.mark.parametrize('locale', ['en-US', 'uk-UA'])
+def test_res02_combining_numeric_tokens_are_not_partially_rewritten(source, locale):
+    options = spoken(locale, numbers=True, dates=True, units=True,
+                     math=True, symbols=True, abbreviations=True)
+    preview = prepare_speech(source, options)
+    assert preview.source == preview.text == source
+    assert preview.source_sha256 == preview.output_sha256 == sha256(source.encode()).hexdigest()
+    assert not preview.edits
+    assert validate_preview(preview) is preview
+
+
+@pytest.mark.parametrize('locale,expected', [('en-US', 'forty-two'), ('uk-UA', 'сорок два')])
+def test_res02_combining_boundary_preserves_neighboring_number_and_exact_span(locale, expected):
+    source = '1\ufe0f\u20e3; e\u03012; #\ufe0f\u20e3; за́мок; 42'
+    preview = prepare_speech(source, spoken(locale, numbers=True, symbols=True))
+    assert preview.source == source
+    assert preview.text == source[:-2] + expected
+    assert len(preview.edits) == 1
+    edit = preview.edits[0]
+    assert (edit.start, edit.end, edit.before) == (len(source) - 2, len(source), '42')
+    assert validate_preview(preview) is preview
+
+
+@pytest.mark.parametrize('marked', [
+    'a\u0301e.g.', 'e.g.\u0301', 'а\u0301і т. д.', 'і т. ін.\u0301',
+    'ا\u0651i.e.', 'i.e.\u1ab0',
+])
+def test_res02_abbreviation_ranges_exclude_combining_boundaries(marked):
+    source = marked + '; e.g.'
+    assert list(module.abbreviation_ranges(source)) == [(len(marked) + 2, len(source))]
+    for locale in ('en-US', 'uk-UA'):
+        preview = prepare_speech(source, spoken(locale, abbreviations=True))
+        assert preview.source == source
+        assert preview.text.startswith(marked + '; ')
+        assert validate_preview(preview) == preview
+
+
+@pytest.mark.parametrize('source', [
+    'e.g.', 'і т. д.', '«і т. ін.»', 'за́мок; e.g.', 'i.e.', 'напр.',
+])
+def test_res02_abbreviation_ranges_keep_plain_boundaries(source):
+    spans = list(module.abbreviation_ranges(source))
+    assert len(spans) == 1
+    start, end = spans[0]
+    assert source[start:end].casefold() in ('e.g.', 'і т. д.', 'і т. ін.', 'i.e.', 'напр.')
+
+
+@pytest.mark.parametrize('foreign', ['İ.e.', 'ı.e.', 'İ.E.', 'ı.E.'])
+def test_res02_abbreviation_regex_does_not_admit_unmapped_casefold(foreign):
+    source = foreign + '; e.g.'
+    assert list(module.abbreviation_ranges(source)) == [(len(foreign) + 2, len(source))]
+    for locale in ('en-US', 'uk-UA'):
+        preview = prepare_speech(foreign, spoken(locale, abbreviations=True))
+        assert preview.source == preview.text == foreign
+        assert not preview.edits
+        assert validate_preview(preview) is preview
+
+
+@pytest.mark.parametrize('valid', ['i.e.', 'I.E.', 'I.e.', 'І Т. Д.', 'і т. ін.', 'E.G.'])
+def test_res02_abbreviation_casefold_keeps_reviewed_forms(valid):
+    assert list(module.abbreviation_ranges(valid)) == [(0, len(valid))]
+
+
+@pytest.mark.parametrize('source', [
+    '2 kg/°C', '3 кг/°F', '4 kg·°C', '5 °C/°F',
+    '6 kg/°C/s', '7 kg/°F^2', '8 kg*°C', '9 kg⋅°F',
+])
+@pytest.mark.parametrize('locale,expected', [('en-US', 'forty-two'), ('uk-UA', 'сорок два')])
+def test_res02_unsupported_temperature_compound_keeps_exact_source(source, locale, expected):
+    original = source + '; 42'
+    preview = prepare_speech(original, spoken(locale, numbers=True, units=True,
+        math=True, symbols=True))
+    assert preview.source == original
+    assert preview.text == source + '; ' + expected
+    assert len(preview.edits) == 1
+    edit = preview.edits[0]
+    assert (edit.start, edit.end, edit.before) == (len(original) - 2, len(original), '42')
+    assert preview.source_sha256 == sha256(original.encode()).hexdigest()
+    assert validate_preview(preview) == preview
+
+
+@pytest.mark.parametrize('locale,source,expected', [
+    ('en-US', '2 °C; 3 kg', 'two degrees Celsius; three kilograms'),
+    ('en-US', '1 °F; 2 kg/s', 'one degree Fahrenheit; 2 kg/s'),
+    ('uk-UA', '2 °C; 3 кг', 'два градуси Цельсія; три кілограми'),
+    ('uk-UA', '1 °F; 2 кг/с', 'один градус Фаренгейта; 2 кг/с'),
+])
+def test_res02_standalone_temperature_and_existing_compound_semantics(locale, source, expected):
+    preview = prepare_speech(source, spoken(locale, numbers=True, units=True, math=True))
+    assert preview.source == source
+    assert preview.text == expected
+    assert all(source[edit.start:edit.end] == edit.before for edit in preview.edits)
+    assert validate_preview(preview) == preview
+
+
+@pytest.mark.parametrize('source', [
+    '2 kg/(m·s²)', '3 кг/(м⋅с²)', '4 kg/(m^2)', '5 kg/(m^-2)',
+    '6 kg/(°C/s)', '7 kg*(m/s)', '8 kg/(m*s^2)/s', '9 m/s/(s²)',
+])
+@pytest.mark.parametrize('locale,expected', [('en-US', 'forty-two'), ('uk-UA', 'сорок два')])
+def test_res02_unsupported_parenthesized_compound_preserves_exact_source(source, locale, expected):
+    original = source + '; 42'
+    preview = prepare_speech(original, spoken(locale, numbers=True, units=True,
+        math=True, symbols=True))
+    assert preview.source == original
+    assert preview.text == source + '; ' + expected
+    assert len(preview.edits) == 1
+    edit = preview.edits[0]
+    assert (edit.start, edit.end, edit.before) == (len(original) - 2, len(original), '42')
+    assert preview.source_sha256 == sha256(original.encode()).hexdigest()
+    assert validate_preview(preview) == preview
+
+
+@pytest.mark.parametrize('locale,source,expected', [
+    ('en-US', '2 kg (sample); 3 m/s', 'two kilograms (sample); three meters per second'),
+    ('uk-UA', '2 кг (зразок); 3 м/с', 'два кілограми (зразок); три метри за секунду'),
+    ('en-US', '2 kg/s; 3 °C', '2 kg/s; three degrees Celsius'),
+    ('uk-UA', '2 кг/с; 3 °C', '2 кг/с; три градуси Цельсія'),
+])
+def test_res02_parenthesized_compound_does_not_change_finite_units(locale, source, expected):
+    preview = prepare_speech(source, spoken(locale, numbers=True, units=True, math=True))
+    assert preview.source == source
+    assert preview.text == expected
+    assert validate_preview(preview) == preview
+
+
+@pytest.mark.parametrize('quantity', [
+    '2 kg^(−2)', '3 кг^(1/2)', '4 m^n', '5 м^α',
+    '6 kg^(-2)/s', '7 m^+n',
+    '2 kg^(n)', '3 kg^(−n)', '4 m^(0.5)', '5 м^(-1.5)',
+    '6 m^(2/−3)', '7 kg^2.5', '8 м^(α+1)', '9 m^−2,5',
+    '10 kg^(a*b)/s', '11 м^(x^2)', '12 kg^(n_2)', '13 м^+0,25',
+])
+@pytest.mark.parametrize('locale,expected', [('en-US', 'forty-two'), ('uk-UA', 'сорок два')])
+def test_res02_unsupported_symbolic_and_parenthesized_unit_exponents(quantity, locale, expected):
+    original = quantity + '; 42'
+    preview = prepare_speech(original, spoken(locale, numbers=True, units=True,
+        math=True, symbols=True))
+    assert preview.source == original
+    assert preview.text == quantity + '; ' + expected
+    assert len(preview.edits) == 1
+    edit = preview.edits[0]
+    assert (edit.start, edit.end, edit.before) == (len(original) - 2, len(original), '42')
+    assert preview.source_sha256 == sha256(original.encode()).hexdigest()
+    assert validate_preview(preview) == preview
