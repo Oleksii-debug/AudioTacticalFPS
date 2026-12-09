@@ -73,6 +73,7 @@ class FederatedSession:
     collections: tuple[tuple[str, str | None], ...]
     limit_per_library: int
     groups: tuple[LibraryResults, ...]
+    ranking: str = 'diverse'
 
     @property
     def hits(self):
@@ -157,7 +158,8 @@ class FederatedSearch:
 
     def search(self, workspace_ids, query, *, mode='phrase', result_mode=None,
                title=None, author=None, language=None, edition=None, edition_id=None, collections=None,
-               limit_per_library=50, timeout=60.0, cancelled=lambda: False, on_status=None):
+               limit_per_library=50, timeout=60.0, cancelled=lambda: False, on_status=None,
+               ranking='diverse'):
         """Replace current only after every selected library succeeds.
 
         collections optionally maps selected workspace IDs to their own active
@@ -178,6 +180,8 @@ class FederatedSearch:
             budget = _SearchBudget(timeout, lambda: invalidation.is_set() or cancelled())
             budget.check()
             _validate_query(query, mode, result_mode, budget.check)
+            from .ranking import validate_ranking
+            validate_ranking(ranking, mode=mode)
             if type(limit_per_library) is not int or not 1 <= limit_per_library <= 100:
                 raise ValueError('Choose between 1 and 100 results per library.')
             if on_status is not None and not callable(on_status):
@@ -221,7 +225,7 @@ class FederatedSearch:
                 rows = tuple(working.search(workspace, query, mode=mode,
                     result_mode=result_mode, collection=scopes.get(workspace), **filters,
                     limit=limit_per_library, timeout=budget.remaining(),
-                    cancelled=budget.stopped, on_status=report))
+                    cancelled=budget.stopped, on_status=report, ranking=ranking))
                 budget.check()
                 if len(rows) > limit_per_library:
                     raise ValueError('The library search exceeded its result limit.')
@@ -238,7 +242,7 @@ class FederatedSearch:
 
             session = FederatedSession(session_id, self._identity[0], query, mode, result_mode,
                 tuple(filters.items()), tuple((w, scopes.get(w)) for w in selected),
-                limit_per_library, tuple(groups))
+                limit_per_library, tuple(groups), ranking=ranking)
             completed = _Completed(session, working, owned_hits)
             with self._search_state():
                 budget.check()

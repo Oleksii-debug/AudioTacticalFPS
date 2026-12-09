@@ -167,7 +167,7 @@ jobs:
           Path("nvda-source-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun >= 446 and result.wasSuccessful()
+          assert result.testsRun >= 451 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -290,6 +290,16 @@ jobs:
               row = json.loads(receipt.read_text(encoding='utf-8'))
               module.validate_phase(row, phase=phase['phase'], pid=phase['product_pid'], exit_code=phase['exit_code'],
                                     source_commit=os.environ['EXPECTED_SOURCE'], events=events, nvda_pid=report['nvda']['pid'])
+              if phase['phase'] != 'save-crash':
+                  assert len(row['directory_addresses']) == (2 if phase['phase'] == 'restore' else 1)
+                  for address in row['directory_addresses']:
+                      assert address['exact_address_observed'] and address['address_edit_closed']
+                      assert address['shell_address'] == module.selected_folder_address(
+                          address['provider_observations'], address['requested_path'])
+                  assert set(row['folder_observer_sha256']) == {
+                      'probe_literature_matrix_providers.py', 'probe_catalog_quality_providers.py'}
+                  for name, digest in row['folder_observer_sha256'].items():
+                      assert sha256((root / 'tests/ui' / name).read_bytes()).hexdigest() == digest
               assert set(module.REQUIRED_MODULES).issubset(row['product_module_sha256'])
               for name, digest in row['product_module_sha256'].items():
                   pieces = name.split('.')

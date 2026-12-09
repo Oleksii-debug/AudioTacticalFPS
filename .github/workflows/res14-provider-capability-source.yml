@@ -1,0 +1,96 @@
+name: Plan 7 passive provider capability contracts
+
+on:
+  push:
+    branches: [res14/provider-capability-manifest-20261209]
+    paths:
+      - '.github/workflows/res14-provider-capability-source.yml'
+      - 'carr-library/src/carr_library/provider_capabilities.py'
+      - 'carr-library/src/carr_library/providers.py'
+      - 'carr-library/src/carr_library/provider_audio.py'
+      - 'carr-library/src/carr_library/transcription_remote.py'
+      - 'carr-library/src/carr_library/assistant/translation_*.py'
+      - 'carr-library/src/carr_library/audio/engines.py'
+      - 'carr-library/tests/e2e/test_provider_capabilities.py'
+permissions:
+  contents: read
+concurrency:
+  group: plan7-capability-contracts-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve source bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Bind exact source and prepare test dependencies
+        run: |
+          set -euo pipefail
+          mkdir plan7-capability-results
+          git rev-parse HEAD | tee plan7-capability-results/tested-commit.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0
+          python -m pip check
+      - name: Require complete capability, gateway, controller and bilingual dialog contracts
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/e2e/test_provider_capabilities.py tests/e2e/test_provider_gateway.py tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py 2>&1 | tee plan7-capability-results/source.txt
+      - name: Require unchanged exact source after qualification
+        if: always()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD --
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys
+          root = pathlib.Path.cwd()
+          sys.path.insert(0, str(root / 'src'))
+          from carr_library import provider_capabilities, providers
+          modules = (provider_capabilities, providers)
+          rows = []
+          for module in modules:
+              path = pathlib.Path(module.__file__).resolve()
+              expected = root / 'src' / (module.__name__.replace('.', '/') + '.py')
+              assert path == expected.resolve(), (path, expected)
+              relative = str(path.relative_to(root.parent)).replace('\\', '/')
+              actual_blob = subprocess.check_output(['git', 'hash-object', str(path)], text=True).strip()
+              source_blob = subprocess.check_output(['git', 'rev-parse', 'HEAD:' + relative], text=True).strip()
+              assert actual_blob == source_blob, relative
+              rows.append(dict(module=module.__name__, path=relative, blob=source_blob,
+                               sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+          result = dict(source_commit=os.environ['GITHUB_SHA'], imported_source=rows,
+                        actual_provider_calls='NOT_RUN', native_ui='NOT_RUN', app_installation='NOT_RUN')
+          (root / 'plan7-capability-results' / 'source-binding.json').write_text(
+              json.dumps(result, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(result, indent=2))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: plan7-capability-contracts-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/plan7-capability-results/
+          if-no-files-found: error
+          retention-days: 14
