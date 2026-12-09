@@ -176,6 +176,27 @@ def prepare():
     BASE.write_json(report_path, report)
     try:
         candidate_identity(source)
+        from carr_library import transcription_quality as quality
+        from carr_library.audio.model_manifest import offline_environment
+        quality_path = ROOT / "src/carr_library/transcription_quality.py"
+        require(Path(quality.__file__).resolve() == quality_path.resolve(),
+                "The production metric module must come from the candidate checkout.")
+        require(callable(offline_environment), "Missing product offline environment.")
+        probe = load("res01_existing_omni_acceptance", ROOT / "scripts/res01_omnivoice_acceptance.py")
+        fixtures = [probe.CASES["en"][0], probe.CASES["uk"][1],
+                    probe.extended_fixture("uk", diverse_uk=True)]
+        for expected in fixtures:
+            words = quality.review_recognized_words(expected, expected)
+            characters = quality.review_recognized_characters(expected, expected)
+            require(words["word_errors"] == characters["character_errors"] == 0
+                    and words["reference_words"] > 0 and characters["reference_characters"] > 0,
+                    "Actual fixture cannot be scored by both product metrics.")
+        require(quality.review_recognized_words("one two", "one")["word_errors"] == 1
+                and quality.review_recognized_characters("cat", "cut")["character_errors"] == 1,
+                "Production metric must observe a known deletion and substitution.")
+        report.update(quality_scorer_sha256=BASE.sha(quality_path),
+                      quality_metric_preflight="PASS", scored_fixture_count=len(fixtures))
+        print("PRODUCTION_WER_CER_PREFLIGHT_PASS", len(fixtures), flush=True)
         BASE.host_probe(argparse.Namespace(work_dir=work, evidence_dir=private_evidence,
                                          source_commit=source, imports_only=True))
         preparation = json.loads((private_evidence / "summary.json").read_text(encoding="utf-8"))
@@ -200,9 +221,6 @@ def prepare():
 def host():
     import shutil
     sys.path.insert(0, str(ROOT / "src"))
-    from carr_library.audio.model_manifest import offline_environment
-    from carr_library.transcription_quality import review_recognized_words, review_recognized_characters
-    probe = load("res01_existing_omni_acceptance", ROOT / "scripts/res01_omnivoice_acceptance.py")
     root = Path(os.environ["RUNNER_TEMP"]) / "res01-public-gguf"
     output = root / "synthetic-scene"
     evidence = root / "evidence"
@@ -212,6 +230,9 @@ def host():
               "long_scene_asr": "NOT_RUN", "native_network_isolation": "NOT_RUN",
               "supplied_private_asr_worker": "NOT_RUN", "commercial_clearance": "NOT_RUN"}
     try:
+        from carr_library.audio.model_manifest import offline_environment
+        from carr_library.transcription_quality import review_recognized_words, review_recognized_characters
+        probe = load("res01_existing_omni_acceptance", ROOT / "scripts/res01_omnivoice_acceptance.py")
         source = probe.clean_source(ROOT.parent)
         receipt_path = output / "acceptance.json"
         receipt = probe.read_json(receipt_path)
@@ -282,8 +303,11 @@ def host():
         require(preflight["status"] == "PASS" and preflight["source_commit"] == source
                 and preparation["status"] == "PASS" and preparation["source_commit"] == source
                 and preflight["dependency_lock_sha256"] == preparation["dependency_lock_sha256"] == BASE.EXPECTED_LOCK_SHA256
-                and BASE.sha(inventory_path) == preflight["runtime_inventory_sha256"],
-                "Existing pinned ASR runtime preparation did not pass or changed.")
+                and BASE.sha(inventory_path) == preflight["runtime_inventory_sha256"]
+                and preflight["quality_metric_preflight"] == "PASS"
+                and preflight["scored_fixture_count"] == 3
+                and preflight["quality_scorer_sha256"] == BASE.sha(ROOT / "src/carr_library/transcription_quality.py"),
+                "Existing pinned ASR runtime or product metric preparation did not pass or changed.")
         runtime = work / "extracted/python"
         before = BASE.inventory(runtime)
         require(before == json.loads(inventory_path.read_text(encoding="utf-8")),
