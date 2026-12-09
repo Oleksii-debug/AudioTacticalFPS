@@ -209,3 +209,45 @@ def test_retirement_refuses_incomplete_native_lifetime(probe, fault):
         if fault != 'hwnd_still_live':
             observed['hwnd_live'] = False
         next(driver)
+
+
+def test_added_stages_preserve_the_exact_original_remaining_budget(probe):
+    now = [1000.0]
+    budget = probe.JourneyBudget(lambda: now[0])
+    now[0] += 42
+    budget.begin('preferences')
+    assert budget.remaining == 123
+    now[0] += 164
+    result = budget.finish('preferences')
+    assert result == {'seconds': 164, 'limit_seconds': 165, 'original_remaining_seconds': 123}
+    assert budget.original_remaining() == 123
+    now[0] += 3
+    budget.begin('merge')
+    now[0] += 165
+    assert budget.finish('merge')['original_remaining_seconds'] == 120
+    now[0] += 10
+    assert budget.original_remaining() == 110
+
+
+@pytest.mark.parametrize('fault', ['overrun', 'backwards', 'wrong_stage', 'overlap',
+                                  'duplicate', 'unknown', 'original_expired'])
+def test_stage_budget_refuses_incomplete_or_extended_lifetime(probe, fault):
+    now = [1000.0]
+    budget = probe.JourneyBudget(lambda: now[0])
+    with pytest.raises(AssertionError):
+        if fault == 'original_expired':
+            now[0] += 165
+            budget.begin('preferences')
+        elif fault == 'unknown':
+            budget.begin('undeclared')
+        else:
+            budget.begin('preferences')
+            if fault == 'overrun':
+                now[0] += 165.001
+            elif fault == 'backwards':
+                now[0] -= 0.001
+            elif fault == 'overlap':
+                budget.begin('merge')
+            budget.finish('merge' if fault == 'wrong_stage' else 'preferences')
+            if fault == 'duplicate':
+                budget.begin('preferences')

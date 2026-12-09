@@ -17,7 +17,7 @@ class ReviewedAudioTask:
     estimate_micros: int
 
 
-def prepare_audio_task(parent, profile, capability, *, prompt, translate, parse_budget):
+def prepare_audio_task(parent, profile, capability, *, prompt, translate, parse_budget, task_policy=None):
     """Return a reviewed immutable task only after both explicit decisions."""
     import wx
     t = translate
@@ -90,6 +90,9 @@ def prepare_audio_task(parent, profile, capability, *, prompt, translate, parse_
         voice=name or t('not applicable'),
         language=t('not applicable') if cloning else language or t('provider detection'),
         value=value, output=output)
+    if task_policy is not None:
+        notice = t('Task network mode: {mode}. Only this exact account is allowed. '
+                   'Project defaults do not approve requests.\n', mode=task_policy.mode) + notice
     if wx.MessageBox(notice, t('Approve task data and estimated cost'),
                      wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, parent) != wx.YES:
         return None
@@ -138,18 +141,26 @@ def audio_failure_notice(error, translate):
 
 
 def run_audio_provider_task(frame, parent, controller, profile, capability, *, prompt,
-                            translate, parse_budget):
+                            translate, parse_budget, task_policy=None, scoped_library=None):
     import wx
     task = prepare_audio_task(parent, profile, capability, prompt=prompt,
-                              translate=translate, parse_budget=parse_budget)
+                              translate=translate, parse_budget=parse_budget, task_policy=task_policy)
     if task is None:
         return
+    from ..provider_preferences import TaskPolicy
+    if type(task_policy) is not TaskPolicy:
+        raise ProviderError('Review the provider task policy before running it.')
+    task_policy.check(controller.preferences, profile)
     parent.EndModal(wx.ID_OK)
 
     def perform():
         try:
+            if scoped_library is not None and (frame.library is not scoped_library
+                    or Path(frame.library.root).absolute() != controller.root.absolute()):
+                raise ProviderError('The selected library changed. Reopen connections before reviewing a task.')
+            task_policy.check(controller.preferences, profile)
             return controller.run(profile, task.request, task.output, approved=True,
-                estimate_micros=task.estimate_micros, cancelled=frame.cancel_event.is_set)
+                estimate_micros=task.estimate_micros, cancelled=frame.cancel_event.is_set, task_policy=task_policy)
         except (ValueError, OSError) as error:
             # DesktopFrame reports the worker exception before any failed callback.
             # Translate here so that its first visible/NVDA report is localized.

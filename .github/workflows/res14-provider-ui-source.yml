@@ -1,0 +1,266 @@
+name: RES-14 exact provider selection and recovery
+
+on:
+  push:
+    branches: ['resonance/plan7-complete-original-20261209']
+  pull_request:
+    branches:
+      - res14/receive-product-privacy-https-20261208
+      - resonance/cloud-handoff
+    paths:
+      - '.github/workflows/res14-provider-ui-source.yml'
+      - 'carr-library/src/carr_library/providers.py'
+      - 'carr-library/src/carr_library/ui/api_connections.py'
+      - 'carr-library/src/carr_library/ui/translation_dialog.py'
+      - 'carr-library/tests/ui/test_api_connections*.py'
+      - 'carr-library/tests/ui/test_translation_locale.py'
+      - 'carr-library/tests/ui/native_res14_provider_translation_smoke.py'
+      - 'carr-library/tests/ui/test_res14_provider_probe_receipt.py'
+      - 'carr-library/tests/ui/test_provider_handoff_probe.py'
+      - 'carr-library/tests/ui/test_res14_connections_lifecycle.py'
+      - 'carr-library/tests/ui/test_res14_connections_native_probe.py'
+      - 'carr-library/tests/ui/native_res14_connections_smoke.py'
+      - 'carr-library/tests/e2e/test_res14_llm_response_admission.py'
+      - 'carr-library/tests/e2e/test_res14_active_provider_reservation.py'
+      - 'carr-library/tests/e2e/test_res14_profile_admission.py'
+      - 'carr-library/tests/e2e/test_res14_profile_publication.py'
+      - 'carr-library/tests/e2e/test_res14_direct_profile_validation.py'
+      - 'carr-library/tests/e2e/test_res14_profile_owned_publication.py'
+      - 'carr-library/scripts/ci_check.py'
+      - 'carr-library/scripts/res09_local_runtime_probe.py'
+      - 'carr-library/tests/assistant/test_res09_probe_export_binding.py'
+      - 'carr-library/tests/assistant/test_res09_probe_current_export.py'
+      - 'carr-library/tests/loopback/test_translation_local_adapter.py'
+      - 'carr-library/tests/loopback/test_res12_qwen_versioned_backup.py'
+      - 'carr-library/tests/loopback/test_res14_provider_native_lifecycle.py'
+      - 'carr-library/tests/ui/native_nvda_research_smoke.py'
+      - 'carr-library/scripts/windows_incremental_backup_smoke.py'
+      - 'carr-library/scripts/windows_nvda_reader_smoke.py'
+      - 'carr-library/scripts/prepare_nvda_portable.py'
+      - 'carr-library/scripts/nvda-runtime.json'
+      - 'carr-library/packaging/windows-cp311.lock'
+      - 'carr-library/packaging/windows-sync-test-cp311.lock'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res14-provider-ui-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.EXPECTED_SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit exact source and prepare declared dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res14-provider-ui-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          git rev-parse HEAD > res14-provider-ui-results/source-commit.txt
+          git rev-parse HEAD:carr-library/src > res14-provider-ui-results/source-tree.txt
+          python - <<'PY'
+          import importlib.metadata as metadata
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text('utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['test'],
+              *project['optional-dependencies']['sync']])
+          assert not list(metadata.distributions(name=project['name'])), 'Application must remain uninstalled.'
+          PY
+          python -m pip check
+          python -m pip list --format=json > res14-provider-ui-results/dependencies.json
+      - name: Require complete provider consent, UI, settlement and restore contracts
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 3 \
+            tests/ui/test_api_connections.py \
+            tests/ui/test_api_connections_locale.py \
+            tests/ui/test_translation_dialog.py \
+            tests/ui/test_translation_locale.py \
+            tests/ui/test_translation_structure.py \
+            tests/ui/test_translation_advanced.py \
+            tests/ui/test_res15_translation_lifecycle.py \
+            tests/ui/test_res14_provider_probe_receipt.py \
+            tests/ui/test_provider_handoff_probe.py \
+            tests/ui/test_res14_connections_lifecycle.py \
+            tests/ui/test_res14_connections_native_probe.py \
+            tests/e2e/test_provider_gateway.py \
+            tests/e2e/test_provider_budget_transitions.py \
+            tests/e2e/test_provider_ledger_lifetime.py \
+            tests/e2e/test_provider_transport_boundaries.py \
+            tests/e2e/test_provider_transport_contract.py \
+            tests/e2e/test_res14_provider_composition.py \
+            tests/e2e/test_res14_llm_response_admission.py \
+            tests/e2e/test_res14_active_provider_reservation.py \
+            tests/e2e/test_res14_profile_admission.py \
+            tests/e2e/test_res14_profile_publication.py \
+            tests/e2e/test_res14_direct_profile_validation.py \
+            tests/e2e/test_google_translation_gateway.py \
+            tests/e2e/test_google_translation_v3.py \
+            tests/assistant/test_translation.py \
+            tests/assistant/test_res09_qwen_control_preflight.py \
+            tests/assistant/test_res09_qwen_receipt_json.py \
+            tests/assistant/test_res09_probe_export_binding.py \
+            tests/assistant/test_res09_probe_current_export.py \
+            tests/assistant/test_res09_runtime_probe.py \
+            tests/assistant/test_res09_join_consumers.py \
+            tests/storage/test_translation_structure_backup.py \
+            2>&1 | tee res14-provider-ui-results/source.txt
+      - name: Require owned profile publication with explicit platform applicability
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            python -B scripts/ci_check.py tests/e2e/test_res14_profile_owned_publication.py \
+              2>&1 | tee res14-provider-ui-results/owned-publication.txt
+          else
+            # The two unmodified POSIX change-time cases execute on Linux.
+            # Require all six portable cases on Windows; no skipped case is a PASS.
+            PYTHONPATH=src python -B scripts/res15_check_junit.py --pytest --noconftest -q \
+              tests/e2e/test_res14_profile_owned_publication.py::test_failed_owned_stream_releases_descriptor_and_new_key \
+              tests/e2e/test_res14_profile_owned_publication.py::test_foreign_stage_is_not_deleted_on_rejection \
+              tests/e2e/test_res14_profile_owned_publication.py::test_postcommit_directory_sync_failure_retains_recovery_credentials \
+              tests/e2e/test_res14_profile_owned_publication.py::test_ambiguous_exception_after_replace_does_not_discard_referenced_key \
+              tests/e2e/test_res14_profile_owned_publication.py::test_uncertain_profile_read_after_failure_keeps_new_key_for_review \
+              --junitxml=res14-provider-ui-results/owned-publication.xml \
+              2>&1 | tee res14-provider-ui-results/owned-publication.txt
+            python -B scripts/res15_check_junit.py res14-provider-ui-results/owned-publication.xml
+            python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-provider-ui-results/owned-publication.xml').getroot().iter('testcase'))
+          assert len(cases) == 6 and all(not list(case) for case in cases)
+          PY
+          fi
+      - name: Require actual controlled loopback adapter protocols
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --allow-loopback --jobs 2 \
+            tests/loopback/test_translation_local_adapter.py \
+            tests/loopback/test_translation_qwen_adapter.py \
+            tests/loopback/test_res12_qwen_versioned_backup.py \
+            tests/loopback/test_res14_provider_native_lifecycle.py \
+            2>&1 | tee res14-provider-ui-results/loopback.txt
+      - name: Require native Windows credential storage roundtrip
+        if: ${{ runner.os == 'Windows' && !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -m pytest --noconftest -q -ra \
+            tests/security/test_windows_vault.py \
+            tests/security/test_res14_native_vault_admission.py \
+            tests/security/test_res14_vault_blob_admission.py \
+            --junitxml=res14-provider-ui-results/vault.xml \
+            2>&1 | tee res14-provider-ui-results/vault.txt
+          python -B scripts/res15_check_junit.py res14-provider-ui-results/vault.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-provider-source-${{ matrix.os }}-${{ env.EXPECTED_SOURCE }}
+          path: carr-library/res14-provider-ui-results/
+          if-no-files-found: error
+          retention-days: 7
+
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [en, uk]
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Preserve exact checkout bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.EXPECTED_SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare source-only native dependencies
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path res14-provider-native-results | Out-Null
+          if ((git rev-parse HEAD).Trim() -cne $env:EXPECTED_SOURCE) { throw 'Wrong source checkout.' }
+          $env:EXPECTED_SOURCE | Set-Content res14-provider-native-results/source-commit.txt
+          $work = Join-Path $env:RUNNER_TEMP ('res14-provider-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $work) { throw 'Native work directory must be absent.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          python -I -B -X utf8 -m venv (Join-Path $work 'python')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $work 'python/Scripts/python.exe'
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip check | Tee-Object res14-provider-native-results/pip-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -c "import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip list --format=json | Set-Content res14-provider-native-results/dependencies.json
+          "PROVIDER_NATIVE_WORK=$work" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "PROVIDER_NATIVE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare the already pinned official portable screen reader
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pin = Get-Content -LiteralPath scripts/nvda-runtime.json -Raw | ConvertFrom-Json
+          $archive = Join-Path $env:PROVIDER_NATIVE_WORK ('nvda_' + $pin.version + '.exe')
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive -TimeoutSec 120
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.bytes -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pin.sha256) { throw 'Pinned NVDA asset identity differs.' }
+          & $env:PROVIDER_NATIVE_PYTHON -I -B -X utf8 scripts/prepare_nvda_portable.py --source-commit $env:EXPECTED_SOURCE --installer $archive --portable (Join-Path $env:PROVIDER_NATIVE_WORK 'portable') --log (Join-Path $env:PROVIDER_NATIVE_WORK 'portable.json') 2>&1 | Tee-Object res14-provider-native-results/portable.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $env:PROVIDER_NATIVE_WORK 'portable.json') -Destination res14-provider-native-results/portable.json
+      - name: Require real keyboard, selected provider, consent and offline restoration
+        timeout-minutes: 6
+        run: |
+          & $env:PROVIDER_NATIVE_PYTHON -I -B -X utf8 tests/ui/native_res14_provider_translation_smoke.py --native --source-commit $env:EXPECTED_SOURCE --language ${{ matrix.language }} --report res14-provider-native-results/result.json --timeout 180 --nvda-root (Join-Path $env:PROVIDER_NATIVE_WORK 'portable') 2>&1 | Tee-Object res14-provider-native-results/native.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-provider-native-${{ matrix.language }}-${{ env.EXPECTED_SOURCE }}
+          path: carr-library/res14-provider-native-results/
+          if-no-files-found: error
+          retention-days: 7

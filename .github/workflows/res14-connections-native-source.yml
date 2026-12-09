@@ -2,7 +2,7 @@ name: RES-14 actual optional-provider UI and NVDA from source
 
 on:
   push:
-    branches: ['res14/provider-completion-20261209']
+    branches: ['res14/provider-completion-20261209', 'resonance/plan7-complete-original-20261209']
   workflow_dispatch:
 
 permissions:
@@ -19,7 +19,7 @@ jobs:
       matrix:
         language: [en, uk]
     runs-on: windows-2022
-    timeout-minutes: 35
+    timeout-minutes: 45
     defaults:
       run:
         shell: pwsh
@@ -98,7 +98,7 @@ jobs:
       - name: Verify the native qualification observer and exact synthetic boundaries
         id: contracts
         run: |
-          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/ui/test_res14_connections_native_probe.py 2>&1 | Tee-Object res14-native-results/probe-contracts.txt
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/ui/test_res14_connections_native_probe.py tests/ui/test_native_provider_preferences_journey.py tests/ui/test_native_res12_merge_journey.py tests/ui/test_res14_provider_probe_receipt.py 2>&1 | Tee-Object res14-native-results/probe-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Qualify the actual signed WDK device tool and held copy
         id: native_contracts
@@ -112,13 +112,13 @@ jobs:
         run: |
           pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory res14-native-results -PythonExecutable $env:NVDA_SOURCE_PYTHON 2>&1 | Tee-Object res14-native-results/preparation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Execute actual keyboard connections consent local HTTP restore and NVDA
+      - name: Execute original connections and bounded preferences merge STT journeys
         id: native
-        timeout-minutes: 6
+        timeout-minutes: 15
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $false
-          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 tests/ui/native_res14_connections_smoke.py --nvda-receipt res14-native-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --language $env:ACCEPTANCE_LANGUAGE --output res14-native-results/scenario 2>&1 | Tee-Object res14-native-results/native-console.txt
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 tests/ui/native_res14_connections_smoke.py --nvda-receipt res14-native-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --language $env:ACCEPTANCE_LANGUAGE --output res14-native-results/scenario --journeys preferences merge stt 2>&1 | Tee-Object res14-native-results/native-console.txt
           $nativeCode = $LASTEXITCODE
           [ordered]@{ source_commit = $env:EXPECTED_SOURCE; process_exit_code = $nativeCode; final_receipt_exists = (Test-Path -LiteralPath 'res14-native-results/scenario/result.json') } | ConvertTo-Json | Set-Content -Encoding utf8 res14-native-results/native-process-exit.json
           if ($nativeCode -ne 0) { exit $nativeCode }
@@ -202,6 +202,7 @@ jobs:
           assert audio['selected_endpoint'] == audio['binding_before'] == audio['binding_after'] == selected
           assert audio['cleanup'] == 'OWNED_RESOURCES_CLOSED' and audio['ended_by'] == 'owner_stop'
           assert audio['capture_error'] is None and not audio['capture_errors']
+          assert audio['maximum_seconds'] == 180.0 and audio['maximum_audio_bytes'] == 64 * 1024 * 1024
           assert audio['signal_packets'] >= 10 and audio['nonzero_samples'] > 0
           wav = scenario / 'synthetic-connections-output.wav'
           assert wav.stat().st_size == audio['wav_bytes']
@@ -244,6 +245,66 @@ jobs:
           assert provider['operations'][0][:2] == [0, 'complete']
           assert provider['ledger_text_absent'] is True
           assert provider['local_connections'] and all(row['allowed'] for row in provider['local_connections'])
+          # Each extension has explicit semantic proof and its own unchanged
+          # bounded render capture. The original 165-second budget is paused,
+          # never reset or enlarged, and every original assertion still runs.
+          assert report['requested_journeys'] == ['preferences', 'merge', 'stt']
+          assert report['gui_budget_seconds'] == 660 and 0 < report['gui_elapsed_seconds'] <= 660
+          assert 0 < report['original_budget_remaining_seconds'] <= 165
+          stages = report['native_journeys']
+          assert set(stages) == {'preferences', 'merge', 'stt'}
+          expected_helpers = dict(preferences='native_provider_preferences_journey.py',
+              merge='native_res12_merge_journey.py', stt='native_res14_stt_journey.py')
+          assert report['original_checks'] == len(report['checks']) - sum(row['checks_added'] for row in stages.values())
+          assert report['original_checks'] >= 214
+          for name, stage in stages.items():
+              assert stage['status'] == stage['result']['status'] == 'PASS'
+              assert stage['result']['actual_native_keys'] is True and stage['result']['owned_nvda'] is True
+              assert stage['checks_added'] > 0 and stage['restored_library_returned'] is True
+              assert stage['same_desktop_hwnd'] == report['restored_desktop_retirement']['source_hwnd']
+              assert stage['timing']['limit_seconds'] == 165 and 0 <= stage['timing']['seconds'] <= 165
+              assert 0 < stage['timing']['original_remaining_seconds'] <= 165
+              assert stage['helper_sha256'] == sha256((root / 'tests/ui' / expected_helpers[name]).read_bytes()).hexdigest()
+              capture = stage['loopback_render_audio']
+              assert capture['status'] == capture['binding_status'] == 'PASS'
+              assert capture['actual_native'] == 'WASAPI_CAPTURED' and capture['backend'] == 'wasapi-loopback'
+              assert capture['selected_endpoint'] == capture['binding_before'] == capture['binding_after'] == selected
+              assert capture['cleanup'] == 'OWNED_RESOURCES_CLOSED' and capture['ended_by'] == 'owner_stop'
+              assert capture['maximum_seconds'] == 180.0 and capture['maximum_audio_bytes'] == 64 * 1024 * 1024
+              assert capture['capture_error'] is None and not capture['capture_errors']
+              assert capture['signal_packets'] >= 10 and capture['nonzero_samples'] > 0
+              stage_wav = scenario / ('synthetic-' + name + '-output.wav')
+              assert stage_wav.stat().st_size == capture['wav_bytes']
+              assert sha256(stage_wav.read_bytes()).hexdigest() == capture['wav_sha256']
+              for helper_name, digest in capture['source_helper_sha256'].items():
+                  assert sha256((root / 'scripts' / helper_name).read_bytes()).hexdigest() == digest
+          preferences = stages['preferences']['result']
+          assert preferences == report['provider_preferences_journey']
+          assert preferences['mode'] == 'HYBRID' and preferences['project'] == 'library'
+          assert preferences['default_no'] is True and preferences['reopened_default_denied'] is True
+          assert preferences['additional_requests'] == 1 and preferences['response_kind'] == 'owned_synthetic_loopback'
+          assert preferences['real_model_inference'] == 'NOT_RUN'
+          imported = preferences['profile_import']
+          assert imported['status'] == 'PASS' and imported['default_no'] is True
+          assert imported['declined_unchanged'] is True and imported['accepted_fresh_profiles'] == 2
+          assert imported['usable_credentials'] is False and imported['approvals_imported'] is False
+          assert imported['additional_requests'] == 0 and len(imported['disclosures']) == 2
+          merge = stages['merge']['result']
+          assert merge == report['merge_journey'] and merge['same_frame'] is True
+          assert len(merge['menus']) == 4 and len(merge['directories']) == 8 and len(merge['speech_assertions']) == 6
+          assert merge['result']['exact_source_and_citation'] is True
+          assert merge['result']['losing_note_retained'] is True
+          assert merge['result']['input_backups_unchanged'] is True and merge['result']['authored_library_unchanged'] is True
+          assert merge['old_root'] == merge['final_root'] and len(merge['opened_libraries']) == 2
+          stt = stages['stt']['result']
+          assert stt == report['optional_stt_journey']
+          assert stt['real_gateway'] is True and stt['real_windows_credential_vault'] is True and stt['persistent_ledger'] is True
+          assert stt['external_provider'] == stt['speech_recognition_quality'] == 'NOT_RUN'
+          assert len(stt['gateway_calls']) == 1 and [row['accepted'] for row in stt['consents']] == [False, True]
+          assert stt['default_no'] == stt['reopen_without_send'] == stt['ordinary_export'] == 'PASS'
+          assert stt['source_unchanged'] is True and stt['owned_profile_removed'] is True and stt['owned_credential_removed'] is True
+          assert stt['export_sha256'] and stt['export_folder']['shell_address']
+          assert report['consent_observer_sha256'] == sha256((root / 'tests/ui/native_res14_provider_translation_smoke.py').read_bytes()).hexdigest()
           assert report['probe_sha256'] == sha256((root / 'tests/ui/native_res14_connections_smoke.py').read_bytes()).hexdigest()
           assert report['owned_support_sha256'] == sha256((root / 'scripts/windows_nvda_reader_smoke.py').read_bytes()).hexdigest()
           assert report['observer_sha256'] == sha256((root / 'tests/ui/nvda_capture_plugin.py').read_bytes()).hexdigest()

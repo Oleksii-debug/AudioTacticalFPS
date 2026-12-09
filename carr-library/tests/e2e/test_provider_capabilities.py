@@ -6,6 +6,8 @@ checks, not evidence that a remote provider or an optional model was executed.
 """
 from contextlib import nullcontext
 from dataclasses import replace
+from hashlib import sha256
+from pathlib import Path
 import json
 from types import SimpleNamespace
 
@@ -13,6 +15,8 @@ import pytest
 
 from carr_library import provider_capabilities as catalog
 from carr_library import providers
+from carr_library.audio.engines import Voice
+from carr_library.provider_capabilities import capability_record, voice_capability_record
 from carr_library.assistant import translation_qwen
 
 
@@ -329,3 +333,118 @@ def test_optional_audio_record_requires_the_actual_gateway_registration(capabili
     assert route['request_schema']['constraints']['rights_confirmed'] is True
     record['adapter_manifest']['adapters'].clear()
     assert catalog.manifest_for(selected, capability)['adapter_manifest'] == owned
+
+
+
+# Preserve the preference-owner source-binding and admission contracts.
+def test_source_bound_manifest_does_not_claim_model_attestation():
+    profile = providers.ProviderProfile('local', 'Local', 'openai-compatible',
+        'http://127.0.0.1:8123/v1', 'selected-model', ('llm',), local=True)
+    record = capability_record(profile, 'llm')
+    assert record['implementation_sha256'] == sha256(Path(providers.__file__).read_bytes()).hexdigest()
+    assert record['model_id'] == profile.model and 'does not attest' in record['model_identity']
+    assert record['languages']['supported'] is None and record['cost']['billed_cost'].startswith('unknown')
+    changed = capability_record(replace(profile, model='different'), 'llm')
+    assert changed['profile_fingerprint'] != record['profile_fingerprint']
+    assert changed['implementation_sha256'] == record['implementation_sha256']
+
+
+@pytest.mark.parametrize('capability,minimum,maximum', [('music',3,600), ('sound_effects',1,30)])
+def test_duration_contract_matches_actual_admission(capability, minimum, maximum):
+    profile = providers.ProviderProfile('audio','Audio','elevenlabs','https://api.elevenlabs.io/v1','model',(capability,))
+    record = capability_record(profile, capability)
+    assert record['limits']['minimum_seconds'] == minimum and record['limits']['maximum_seconds'] == maximum
+    for value in (minimum, maximum):
+        providers.ProviderRequest(capability, 'Explicit prompt', duration_seconds=value)
+    for value in (minimum-1, maximum+1):
+        with pytest.raises(providers.ProviderError):
+            providers.ProviderRequest(capability, 'Explicit prompt', duration_seconds=value)
+    assert not record['streaming'] and not record['job_polling'] and not record['remote_job_cancellation']
+
+
+@pytest.mark.parametrize('engine,schema', [('piper','local-speech-2'), ('dordiai-voices','dordiai-speech-3')])
+def test_local_voice_reuses_exact_installed_declarations_without_discovery(engine, schema):
+    voice = Voice(engine+':voice','Reviewed voice',('uk-UA','en-US'),engine,
+        controls=('rate',),license='Exact fixture terms',revision='reviewed-revision')
+    record = voice_capability_record(voice)
+    assert record['languages']['supported'] == ['uk-UA','en-US'] and record['controls'] == ['rate']
+    assert record['rights']['declared_voice_terms'] == voice.license and record['voice_revision'] == voice.revision
+    assert record['request_schema'] == schema and 'not listening acceptance' in record['qualification']
+
+
+@pytest.mark.parametrize('provider,request_type,endpoint,model', [
+    ('google-translation-v2',providers.GoogleTranslationRequest,providers.GOOGLE_TRANSLATION_ENDPOINT,'nmt'),
+    ('libretranslate-local',providers.LocalTranslationRequest,'http://127.0.0.1:8123','reviewed-runtime')])
+def test_translation_character_and_response_contract_matches_admission(provider,request_type,endpoint,model):
+    profile = providers.ProviderProfile('translation','Translation',provider,endpoint,model,
+        ('translation',),local=provider=='libretranslate-local')
+    record = capability_record(profile,'translation')
+    assert record['limits']['max_response_bytes'] == providers.MAX_TRANSLATION_RESPONSE
+    assert 'max_text_utf8_bytes' not in record['limits']
+    bound = record['limits']['max_text_characters']
+    request_type('я'*bound,'en','uk')
+    with pytest.raises(providers.ProviderError):
+        request_type('я'*(bound+1),'en','uk')
+
+
+def test_stt_uses_actual_typed_audio_contract_and_implementation():
+    from carr_library import provider_stt
+    profile = providers.ProviderProfile('stt','Recognition',provider_stt.PROVIDER,
+        provider_stt.ENDPOINT,provider_stt.MODEL,('stt',))
+    record = capability_record(profile,'stt')
+    assert record['request_schema'] == provider_stt.PROTOCOL
+    assert record['limits']['max_audio_bytes'] == provider_stt.MAX_INPUT_BYTES
+    assert record['limits']['max_response_bytes'] == provider_stt.MAX_RESPONSE_BYTES
+    assert record['input_formats'] == sorted(provider_stt.SUFFIXES) and record['privacy']['retention'] == provider_stt.RETENTION
+    assert record['implementation_files']['provider_stt.py'] == sha256(Path(provider_stt.__file__).read_bytes()).hexdigest()
+    with pytest.raises(providers.ProviderError):
+        providers.ProviderRequest('stt','Text cannot substitute a reviewed recording')
+
+
+def test_captured_stt_manifest_matches_actual_registered_gateway_route_before_reservation(monkeypatch):
+    from carr_library import provider_stt
+    selected = providers.ProviderProfile('stt-current', 'Selected recording account',
+        provider_stt.PROVIDER, provider_stt.ENDPOINT, provider_stt.MODEL, ('stt',))
+    request = provider_stt.SpeechToTextRequest(b'Owned synthetic recording bytes', '.wav', 'uk')
+    record = catalog.manifest_for(selected, 'stt')
+    declaration, = record['operations']
+    calls = []
+    def boundary(actual_profile, actual_request, approval, operation_id, estimate, route, raw,
+                 cancelled, **options):
+        calls.append((actual_profile, actual_request, route, raw, options))
+        return b'no execution: captured-recording route observed'
+    ledger = SimpleNamespace(_operation_guard=lambda identity: nullcontext())
+    gateway = providers.ProviderGateway(ledger, transport=object())
+    monkeypatch.setattr(gateway, '_perform_reserved', boundary)
+    approval = providers.JobApproval('review-stt', selected.fingerprint, (request.fingerprint(selected),),
+                                    budget_micros=1, mode='APPROVED_REMOTE')
+    gateway.perform(selected, request, approval=approval, operation_id='manifest-stt', estimated_micros=1)
+    assert len(calls) == 1 and calls[0][:2] == (selected, request)
+    assert calls[0][2] == declaration['route'] == provider_stt.ROUTE
+    wire, content_type = provider_stt.multipart(request)
+    assert calls[0][3] == wire and calls[0][4] == {'content_type': content_type}
+    assert declaration['request_schema']['validator'] == (
+        provider_stt.SpeechToTextRequest.__module__ + '.' + provider_stt.SpeechToTextRequest.__qualname__)
+    assert declaration['request_schema']['constraints']['maximum_bytes'] == provider_stt.MAX_INPUT_BYTES
+    assert record['limits']['response_bytes'] == provider_stt.MAX_RESPONSE_BYTES
+    assert record['cost']['approved_call_limit'] == {'minimum': 1, 'maximum': 1}
+    assert record['cost']['minimum_estimate_micros'] == 1
+    with pytest.raises(providers.ProviderError, match='positive cost estimate'):
+        gateway.perform(selected, request, approval=approval, operation_id='manifest-stt-zero', estimated_micros=0)
+    assert len(calls) == 1
+    assert ('elevenlabs', 'stt', False) in {
+        (row['provider'], row['capability'], row['local'])
+        for row in catalog.provider_capability_manifest()['adapters']}
+
+
+@pytest.mark.parametrize('provider,module_name,relative', [
+    (providers.LOCAL_TRANSLATION_PROVIDER, 'translation_local', 'assistant/translation_local.py'),
+    (providers.QWEN_TRANSLATION_PROVIDER, 'translation_qwen', 'assistant/translation_qwen.py')])
+def test_translation_manifest_binds_exact_protocol_implementation_bytes(provider, module_name, relative):
+    from importlib import import_module
+    module = import_module('carr_library.assistant.' + module_name)
+    record = catalog.manifest_for(profile(provider, 'translation'), 'translation')
+    assert record['implementation_files'][relative] == sha256(Path(module.__file__).read_bytes()).hexdigest()
+    if provider == providers.QWEN_TRANSLATION_PROVIDER:
+        assert record['request_schema'] == record['adapter_protocol'] == module.PROTOCOL
+        assert record['limits']['max_rendered_prompt_utf8_bytes'] == module.MAX_PROMPT_TOKENS - 64

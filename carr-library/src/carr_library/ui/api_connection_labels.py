@@ -1,6 +1,12 @@
 """Ukrainian captions for connection settings; stored provider values stay literal."""
 
 UK = {
+    'ElevenLabs speech recognition (scribe_v2; one reviewed recording)':
+        'Розпізнавання мовлення ElevenLabs (scribe_v2; один переглянутий запис)',
+    "The selected library changed. Reopen translation before reviewing a request.":
+        "Вибрана бібліотека змінилася. Знову відкрийте переклад перед переглядом запиту.",
+    "The selected translation connection changed or was removed. Reopen AI/API connections and select it again.":
+        "Вибране підключення перекладу змінено або видалено. Знову відкрийте підключення ШІ та API й виберіть його.",
     "AI and API connections":
         "Підключення ШІ та API",
     "Default: LOCAL ONLY. Profiles do not enable automatic external requests.":
@@ -155,6 +161,64 @@ UK = {
         "Введіть невід’ємну суму в доларах США; десятковий роздільник — крапка.",
     "Enter a USD amount from 0 to 10000 with at most six decimal places.":
         "Введіть суму в доларах США від 0 до 10000, не більше шести цифр після крапки.",
+    "Connection &preferences": "Налаштування підключень (&P)",
+    "Run a &default task": "Завдання з типовим підключенням (&D)",
+    "Adapter capa&bilities": "Можливості адаптера (&B)",
+    "Preference scope": "Область налаштувань",
+    "This library": "Ця бібліотека",
+    "Current workspace": "Поточний робочий простір",
+    "Connection preferences": "Налаштування підключень",
+    "Task network mode": "Мережевий режим завдань",
+    "Allowed accounts": "Дозволені підключення",
+    "Default account for a task": "Типове підключення для завдання",
+    "Clear a task default": "Прибрати типове підключення для завдання",
+    "LOCAL ONLY — no remote requests": "ЛИШЕ ЛОКАЛЬНО — без зовнішніх запитів",
+    "APPROVED REMOTE — exact reviewed account and data only": "ПОГОДЖЕНІ ЗОВНІШНІ ЗАПИТИ — лише точні переглянуті підключення й дані",
+    "HYBRID — explicit local or remote task choice; no fallback": "ГІБРИДНИЙ — явний вибір локального або зовнішнього завдання; без автоматичної заміни",
+    "Mode override for this task only": "Інший режим лише для цього завдання",
+    "Select accounts available to project defaults. Every task still needs its own review. An explicit task override never changes this list.": "Виберіть підключення, доступні для типових завдань проєкту. Кожне завдання потребує окремого перегляду. Явний вибір для одного завдання не змінює цей перелік.",
+    "Connection preferences saved. No task or network access was approved.": "Налаштування підключень збережено. Жодного завдання чи мережевого доступу не погоджено.",
+    "Installed adapter capabilities; model quality and provider rights require separate review.": "Можливості встановленого адаптера; якість моделі й права постачальника потребують окремої перевірки.",
+    "Task network mode: {mode}. Only this exact account is allowed. Project defaults do not approve requests.\n": "Мережевий режим завдання: {mode}. Дозволено лише це точне підключення. Типові налаштування проєкту не погоджують запитів.\n",
+    "Choose a valid library or project preference scope.": "Виберіть коректну область налаштувань бібліотеки або проєкту.",
+    "Choose LOCAL ONLY, APPROVED REMOTE or HYBRID.": "Виберіть режим ЛИШЕ ЛОКАЛЬНО, ПОГОДЖЕНІ ЗОВНІШНІ ЗАПИТИ або ГІБРИДНИЙ.",
+    "Choose an exact saved provider account.": "Виберіть точне збережене підключення постачальника.",
+    "Choose a saved provider account.": "Виберіть збережене підключення постачальника.",
+    "A saved provider choice changed or was removed. Select the account again.": "Збережене підключення змінено або видалено. Виберіть його знову.",
+    "Choose distinct saved accounts for this project.": "Виберіть різні збережені підключення для цього проєкту.",
+    "Choose one default account for each supported task.": "Виберіть одне типове підключення для кожного підтримуваного завдання.",
+    "Unsupported provider preferences.": "Непідтримуваний формат налаштувань підключень.",
+    "Unsupported saved provider choice.": "Непідтримуваний формат збереженого вибору підключення.",
+    "Review one exact account for this provider task.": "Перегляньте одне точне підключення для цього завдання.",
+    "Reopen the provider task preferences.": "Знову відкрийте налаштування завдання постачальника.",
+    "Provider preferences changed after review. Review the task again.": "Налаштування підключень змінилися після перегляду. Перегляньте завдання знову.",
+    "This account is outside the reviewed provider task.": "Це підключення не входить до переглянутого завдання.",
+    "LOCAL ONLY blocks remote accounts. Explicitly review a task mode override.": "Режим ЛИШЕ ЛОКАЛЬНО блокує зовнішні підключення. Явно перегляньте інший режим цього завдання.",
+    "Provider preferences belong to another library or have an unsupported format.": "Налаштування підключень належать іншій бібліотеці або мають непідтримуваний формат.",
+    "Choose reviewed provider preferences.": "Виберіть переглянуті налаштування підключень.",
+    "Provider preferences changed. Reopen them before saving.": "Налаштування підключень змінилися. Відкрийте їх знову перед збереженням.",
+    "The chosen default account does not support this task.": "Вибране типове підключення не підтримує це завдання.",
+    "Too many saved provider preference scopes.": "Збережено забагато областей налаштувань підключень.",
+    "Provider preferences exceed their size limit.": "Налаштування підключень перевищують допустимий розмір.",
+    "No default account is saved for this task. Choose an account explicitly.": "Для цього завдання не збережено типового підключення. Виберіть підключення явно.",
+    "The chosen account does not support this task.": "Вибране підключення не підтримує це завдання.",
+    "The default account is not allowed for this project. Review its account list.": "Типове підключення не дозволене для цього проєкту. Перегляньте перелік підключень.",
+    "This reviewed provider job already exists. Review its operation before retrying.": "Це переглянуте завдання вже існує. Перевірте його операцію перед повторною спробою.",
+    "Task review was published but not synchronized. No request was sent.": "Перегляд завдання записано, але не синхронізовано. Запит не надсилався.",
+    "Review the provider task policy before running it.": "Перегляньте режим завдання постачальника перед запуском.",
+    "The selected library changed. Reopen connections before reviewing a task.": "Вибрана бібліотека змінилася. Знову відкрийте підключення перед переглядом завдання.",
+    "Choose a supported task from the selected account.": "Виберіть підтримуване завдання вибраного підключення.",
+    '&Import profiles': 'Імпортувати профілі (&I)',
+    'Import profiles without API keys': 'Імпорт профілів без ключів API',
+    '{name}\nEndpoint: {endpoint}\nModel: {model}\nCapabilities: {capabilities}\nLocation: {scope}': '{name}\nАдреса: {endpoint}\nМодель: {model}\nМожливості: {capabilities}\nРозташування: {scope}',
+    'Add {count} connection profiles?\n\n{profiles}\n\nExisting profiles will be kept. Keys and task approvals are not imported. Reconnect external accounts before use. Every task still needs separate approval.': 'Додати профілі підключення: {count}?\n\n{profiles}\n\nНаявні профілі буде збережено. Ключі та погодження завдань не імпортуються. Перед використанням зовнішніх облікових записів підключіться знову. Кожне завдання потребує окремого погодження.',
+    'Review imported connection profiles': 'Перегляд профілів для імпорту',
+    'Imported {count} profiles. No requests were sent. Reconnect external accounts and review each task before running it.': 'Імпортовано профілі: {count}. Запитів не надіслано. Підключіть зовнішні облікові записи та погодьте кожне завдання перед виконанням.',
+    'The selected export contains no connection profiles.': 'Вибраний файл експорту не містить профілів підключення.',
+    'The selected profile export is invalid or exceeds its size limit.': 'Вибраний файл експорту профілів пошкоджений або перевищує дозволений розмір.',
+    'Import an exported profile file without keys or credential references.': 'Імпортуйте експортований файл профілів без ключів і посилань на облікові дані.',
+    'Review the imported connection profiles before adding them.': 'Перегляньте профілі підключення перед додаванням.',
+    'Imported profiles are visible, but directory synchronization failed. Reopen connection settings before repeating the import.': 'Імпортовані профілі вже доступні, але синхронізація папки не завершилася. Перш ніж повторювати імпорт, відкрийте налаштування підключень знову.',
     "OpenAI-compatible speech recognition (reviewed audio upload)":
         "Розпізнавання мовлення через сумісний з OpenAI API (погоджене надсилання аудіо)",
     "ElevenLabs voice cloning (authorized recordings)":
@@ -249,4 +313,5 @@ UK = {
     "This profile does not provide the requested capability.": "Цей профіль не підтримує потрібної можливості.",
     "LOCAL ONLY blocks every remote provider request.": "Режим «ЛИШЕ ЛОКАЛЬНО» блокує всі запити до зовнішніх постачальників.",
     "Authorize this exact local service before sending it task data.": "Погодьте цей точний локальний сервіс перед передаванням даних завдання.",
+
 }

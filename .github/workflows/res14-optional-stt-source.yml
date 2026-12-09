@@ -1,0 +1,81 @@
+name: RES14 optional STT source contracts
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - res14/optional-stt-review-20261209
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    name: Optional STT source / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install only source test dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p stt-results
+          python -m pip install --only-binary=:all: filelock==3.29.0 platformdirs==4.10.0 pytest==9.0.2 cryptography==50.0.2 cffi==2.1.1 pycparser==3.12 pluggy==1.7.0 iniconfig==2.3.1 Pygments==2.21.0 packaging==26.4 colorama==0.4.6
+          python -m pip check | tee stt-results/pip-check.txt
+          python -m pip list --format=json > stt-results/dependencies.json
+      - name: Bind exact source and parse every changed Python module
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import ast, hashlib, json, os
+          from pathlib import Path
+          paths = ['src/carr_library/provider_stt.py', 'src/carr_library/providers.py',
+              'src/carr_library/remote_transcription.py', 'src/carr_library/remote_transcription_state.py',
+              'src/carr_library/library_backup.py', 'src/carr_library/ui/remote_transcription_dialog.py',
+              'tests/e2e/test_remote_transcription.py', 'tests/ui/test_remote_transcription_dialog.py',
+              'tests/loopback/test_remote_transcription_wire.py', 'scripts/ci_check.py']
+          sources = {}
+          for name in paths:
+              raw = Path(name).read_bytes()
+              ast.parse(raw.decode('utf-8'), filename=name)
+              sources[name] = hashlib.sha256(raw).hexdigest()
+          Path('stt-results/source-identity.json').write_text(json.dumps({
+              'commit': os.environ['GITHUB_SHA'], 'sources': sources,
+              'scope': 'source contracts and owned synthetic TLS; no paid provider or inference qualification',
+              'application_build': 'NOT_RUN', 'application_install': 'NOT_RUN',
+              'real_provider_account': 'NOT_RUN', 'native_nvda': 'NOT_RUN'}, indent=2) + '\n', encoding='utf-8')
+          PY
+      - name: Strict offline admission, lifecycle and existing backup/provider contracts
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_remote_transcription.py tests/ui/test_remote_transcription_dialog.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_provider_ledger_lifetime.py tests/e2e/test_provider_budget_transitions.py tests/storage/test_transcription_backup.py tests/storage/test_library_backup.py 2>&1 | tee stt-results/source-contracts.txt
+      - name: Strict owned numeric-loopback TLS client lifecycle
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --allow-loopback tests/loopback/test_remote_transcription_wire.py 2>&1 | tee stt-results/tls-contracts.txt
+      - name: Preserve source-bound evidence and failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res14-optional-stt-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/stt-results/
+          if-no-files-found: error
+          retention-days: 14

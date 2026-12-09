@@ -133,7 +133,9 @@ def environment(tmp_path, monkeypatch):
 
 def run(env):
     return ui.run_audio_provider_task(env.frame, env.parent, env.controller, env.profile,
-        env.mode, prompt=env.prompt, translate=env.translate, parse_budget=parse_budget)
+        env.mode, prompt=env.prompt, translate=env.translate, parse_budget=parse_budget,
+        task_policy=env.controller.preferences.task(env.mode, override=env.profile,
+                                                     mode='APPROVED_REMOTE')[1])
 
 
 @pytest.mark.parametrize('mode', ['voice_cloning', 'transcription'])
@@ -260,7 +262,14 @@ def test_completed_response_failure_keeps_exact_result_and_localized_recovery_id
         raise OSError('synthetic disk failure')
 
     if boundary == 'fsync':
-        monkeypatch.setattr(api_connections.os, 'fsync', fail)
+        original_fsync = api_connections.os.fsync
+        def fail_only_completed_result(descriptor):
+            info = api_connections.os.fstat(descriptor)
+            if env.peer.calls and any(api_connections.os.path.samestat(info, path.stat())
+                    for path in env.output.parent.glob('.provider-result-*')):
+                fail(descriptor)
+            return original_fsync(descriptor)
+        monkeypatch.setattr(api_connections.os, 'fsync', fail_only_completed_result)
     else:
         monkeypatch.setattr(api_connections, 'publish_noreplace', fail)
     with pytest.raises(ProviderError) as failure:
@@ -323,3 +332,29 @@ def test_audio_capabilities_and_all_fixed_admission_errors_have_ukrainian_labels
                 if isinstance(arg, ast.Constant) and isinstance(arg.value, str))
     assert len(messages) >= 20
     assert not {message for message in messages if message not in UK or UK[message] == message}
+
+
+@pytest.mark.parametrize('mode', ['voice_cloning', 'transcription'])
+def test_failed_durable_task_review_refuses_audio_before_send(environment, monkeypatch, mode):
+    from carr_library.ui import api_connections
+    env = environment(mode)
+    def no_review_sync(*args):
+        raise OSError('synthetic review persistence failure')
+    monkeypatch.setattr(api_connections.os, 'fsync', no_review_sync)
+    with pytest.raises(ProviderError):
+        run(env)
+    assert not env.vault.reads and not env.peer.calls and not env.output.exists()
+    assert not list(env.output.parent.glob('.provider-result-*'))
+    import sqlite3
+    with closing(sqlite3.connect(env.root / 'api-operations.sqlite')) as db:
+        assert db.execute('SELECT COUNT(*) FROM operation').fetchone() == (0,)
+
+
+@pytest.mark.parametrize('mode', ['voice_cloning', 'transcription'])
+def test_audio_permission_cannot_replace_missing_task_policy(environment, mode):
+    env = environment(mode)
+    with pytest.raises(ProviderError, match='task policy'):
+        ui.run_audio_provider_task(env.frame, env.parent, env.controller, env.profile,
+            env.mode, prompt=env.prompt, translate=env.translate, parse_budget=parse_budget)
+    assert not env.vault.reads and not env.peer.calls and not env.closed
+    assert not env.output.exists() and not (env.root / 'api-operations.sqlite').exists()
