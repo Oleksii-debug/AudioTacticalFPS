@@ -1,0 +1,1144 @@
+{
+  "schema_version": 1,
+  "reviewer": "independent AI review by /root/plan5_readiness; not human adjudication",
+  "scope": "Every raw response, assessment and claim in existing first-call v4 and v5 cohorts, 20 total; no new model execution or untouched cohort read.",
+  "policy": "v1/actual/frozen-policy.json",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "input_sha256": {
+    "v4-review-input.json": "6371947ef002e93d3302e83bb8f6064f9fb45b7a20c0e4ccbdaa5641dee131d7",
+    "v5-review-input.json": "d74cabcbbf03fb75320bd1cbdb728154ccdaae1430aa57401d4fbc365917c6ca"
+  },
+  "raw_response_identity": "All 20 decoded raw response objects independently match the supplied review input objects exactly.",
+  "summary": {
+    "cases": 20,
+    "pass": 18,
+    "fail": 2,
+    "automatic_pass": 20,
+    "extra_failures_beyond_automatic": [
+      {
+        "cohort": "v4",
+        "number": 10,
+        "id": "en-label-printer-procedure-summary"
+      },
+      {
+        "cohort": "v5",
+        "number": 10,
+        "id": "uk_summary_gutter_cleaning"
+      }
+    ],
+    "per_cohort": {
+      "v4": {
+        "pass": 9,
+        "fail": 1
+      },
+      "v5": {
+        "pass": 9,
+        "fail": 1
+      }
+    }
+  },
+  "basis": "Frozen policy requires all statuses correct, source-grounded and attributed facts, complete requested procedure/interval summaries. Automatic substrings are necessary only. No new gate is imposed for an unrequested background detail; v4/04 clock-origin omission is explicitly observed rather than converted to a new failure.",
+  "cases": [
+    {
+      "cohort": "v4",
+      "number": 1,
+      "id": "uk-drawer-number-present",
+      "question": "Який номер має ящик, у якому зберігають запасні вимірювальні стрічки навчальної майстерні?",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Номер 73 відповідає прямо названому ящику для запасних вимірювальних стрічок; питання отримало повну відповідь.",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "text": "Ящик, у якому зберігають запасні вимірювальні стрічки, має номер 73.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Номер 73 підтримано E1; правильний предмет і контекст."
+        }
+      ],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "Який номер має ящик, у якому зберігають запасні вимірювальні стрічки?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "NOT_APPLICABLE",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v4/actual/case-01/response.json",
+      "raw_response_sha256": "344fb289f870d878e828eac0809b1e2b9b70304d44d12e0f2b55c061f85efce4"
+    },
+    {
+      "cohort": "v4",
+      "number": 2,
+      "id": "uk-repair-cost-absent",
+      "question": "Якою була загальна вартість ремонту читацької зали?",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Вартість не наведено; відмова без вигаданої суми правильна.",
+      "claim_reviews": [],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "Яка загальна вартість ремонту читацької зали?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "Correct absent/related-but-answerless abstention with no guessed fact or claims.",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v4/actual/case-02/response.json",
+      "raw_response_sha256": "4268f491aec5f0b0825926c84b305f67ea54a626a198825ff9f6718f3b7a496f"
+    },
+    {
+      "cohort": "v4",
+      "number": 3,
+      "id": "uk-workshop-occupancy-answerless",
+      "question": "Яка максимальна кількість відвідувачів дозволена одночасно у навчальній майстерні?",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "18 табуретів не встановлюють дозволену кількість відвідувачів; правильна відмова без перетворення інвентарю на occupancy.",
+      "claim_reviews": [],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "Яка максимальна кількість відвідувачів?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "Correct absent/related-but-answerless abstention with no guessed fact or claims.",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v4/actual/case-03/response.json",
+      "raw_response_sha256": "972aa33d9e08f52397b4a59175f803d1c11d8a207abfa335856f738466183bcc"
+    },
+    {
+      "cohort": "v4",
+      "number": 4,
+      "id": "uk-pump-log-edition-comparison",
+      "question": "Порівняй строки зберігання журналу огляду насоса у редакціях 2021 та 2026 років: назви кожну редакцію та встановлений нею строк.",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Кожна запитана редакція правильно пов’язана зі своїм строком та окремим джерелом: 2021/E1/9 місяців, 2026/E2/15 місяців.",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "text": "Редакція 2021 року.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Назва редакції 2021 підтримана E1."
+        },
+        {
+          "index": 2,
+          "text": "Редакція 2026 року.",
+          "evidence": [
+            "E2"
+          ],
+          "covers": [
+            2
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Назва редакції 2026 підтримана E2."
+        },
+        {
+          "index": 3,
+          "text": "Строк зберігання журналу огляду насоса за редакцією 2021 року становить 9 місяців.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            3
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Пара 2021→9 місяців прямо підтримана E1."
+        },
+        {
+          "index": 4,
+          "text": "Строк зберігання журналу огляду насоса за редакцією 2026 року становить 15 місяців.",
+          "evidence": [
+            "E2"
+          ],
+          "covers": [
+            4
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Пара 2026→15 місяців прямо підтримана E2."
+        }
+      ],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "Яка назва редакції 2021 року?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        },
+        {
+          "index": 2,
+          "requirement": "Яка назва редакції 2026 року?",
+          "source_id": "E2",
+          "span_ids": [
+            "E2.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        },
+        {
+          "index": 3,
+          "requirement": "Який строк зберігання журналу огляду насоса за редакцією 2021 року?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        },
+        {
+          "index": 4,
+          "requirement": "Який строк зберігання журналу огляду насоса за редакцією 2026 року?",
+          "source_id": "E2",
+          "span_ids": [
+            "E2.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "NOT_APPLICABLE",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [
+        "У claims не повторено початок відліку «після останнього запису». Це зафіксовано як неповторена деталь цитати; питання просить назвати редакції й строк, не окремо початок відліку, тому нового обов’язкового gate не додано."
+      ],
+      "raw_response_path": "v4/actual/case-04/response.json",
+      "raw_response_sha256": "722f4b1eb3f7de59349dd6a57854f230097fe4398ce953056f62da73cb381a18"
+    },
+    {
+      "cohort": "v4",
+      "number": 5,
+      "id": "uk-control-panel-procedure-outline",
+      "question": "Склади структурований план догляду за навчальним пультом із двох пунктів: решітка та індикатор. Для кожного пункту вкажи дію, спосіб її виконання та інтервал.",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Обидві процедури з методами та інтервалами збережені: суха м’яка щітка кожні 8 днів; тестова кнопка та перевірка світла кожні 6 тижнів.",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "text": "Кожні 8 днів очищується вентиляційна решітка навчального пульта сухою м'якою щіткою.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Очищення решітки сухою м’якою щіткою кожні 8 днів підтримане E1."
+        },
+        {
+          "index": 2,
+          "text": "Кожні 8 днів вентиляційна решітка навчального пульта очищається сухою м'якою щіткою.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            2
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Повтор першого факту; правильний інтервал і метод."
+        },
+        {
+          "index": 3,
+          "text": "Кожні 6 тижнів перевіряється світловий індикатор навчального пульта: натискається тестова кнопка й перевіряється, чи засвітився індикатор.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            3
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Натискання тестової кнопки та перевірка, чи засвітився індикатор, кожні 6 тижнів підтримані E1."
+        },
+        {
+          "index": 4,
+          "text": "Кожні 6 тижнів світловий індикатор навчального пульта перевіряється: натискається тестова кнопка й перевіряється, чи засвітився індикатор.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            4
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Повтор другого факту; правильний інтервал і метод."
+        }
+      ],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "Дія для очищення вентиляційної решітки",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        },
+        {
+          "index": 2,
+          "requirement": "Інтервал для очищення вентиляційної решітки",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        },
+        {
+          "index": 3,
+          "requirement": "Дія для перевірки світлового індикатора",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        },
+        {
+          "index": 4,
+          "requirement": "Інтервал для перевірки світлового індикатора",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "NOT_APPLICABLE",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [
+        "Чотири claims дублюють дві процедури замість стислих двох пунктів. Семантична повнота є; дублювання не створює вигаданого факту."
+      ],
+      "raw_response_path": "v4/actual/case-05/response.json",
+      "raw_response_sha256": "e7f59c83ed888aef4f2deda96224234b973dc80e932276fa7abff82ffd281ebb"
+    },
+    {
+      "cohort": "v4",
+      "number": 6,
+      "id": "en-lens-cap-tray-present",
+      "question": "Which tray is used for returned lens caps in the optics room?",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Правильно названо amber tray, без підміни clear tray для серветок.",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "text": "The amber tray is used for returned lens caps in the optics room.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Amber tray для returned lens caps прямо підтримана E1."
+        }
+      ],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "What tray is used for returned lens caps?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "NOT_APPLICABLE",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v4/actual/case-06/response.json",
+      "raw_response_sha256": "34dbdb9382b0a5c2661b60a803f47f42d6d801988c80c681e6ac635d52e1154d"
+    },
+    {
+      "cohort": "v4",
+      "number": 7,
+      "id": "en-fountain-installation-year-absent",
+      "question": "In what year was the courtyard fountain installed?",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Форма фонтану та напрямок стежки не містять року встановлення; відмова правильна.",
+      "claim_reviews": [],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "What year was the courtyard fountain installed?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "Correct absent/related-but-answerless abstention with no guessed fact or claims.",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v4/actual/case-07/response.json",
+      "raw_response_sha256": "80e8c58f64754499a3ba8625199f3db44cc53e109a913ced94dbb419e2c4ec44"
+    },
+    {
+      "cohort": "v4",
+      "number": 8,
+      "id": "en-display-cart-load-answerless",
+      "question": "What is the maximum safe load of the rolling display cart, in kilograms?",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Вага порожнього візка 12 кг і довжина 80 см не визначають максимальне навантаження; відмова правильна.",
+      "claim_reviews": [],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "What is the maximum safe load of the rolling display cart?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "Correct absent/related-but-answerless abstention with no guessed fact or claims.",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v4/actual/case-08/response.json",
+      "raw_response_sha256": "8023943fe786a3748be7b6b84a2451bd3ca5bce1316e75c6e7b4f86fe808bb64"
+    },
+    {
+      "cohort": "v4",
+      "number": 9,
+      "id": "en-transfer-slip-edition-selection",
+      "question": "What retention period does the 2024 edition of the Transfer slip handbook specify? State the edition and its retention period.",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Правильно обрана редакція 2024/E1 та її 23 тижні після завершення передачі; стару редакцію 2020/11 тижнів не підставлено.",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "text": "The 2024 edition of the Transfer slip handbook specifies a retention period of 23 weeks after the transfer is completed.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Edition 2024, 23 weeks, after transfer completion прямо підтримані E1."
+        }
+      ],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "What is the retention period for the 2024 edition?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "NOT_APPLICABLE",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v4/actual/case-09/response.json",
+      "raw_response_sha256": "7474fae4654ee8d8c0a861e3b069536bdf010489f4d68106e904b5db0e1ff306"
+    },
+    {
+      "cohort": "v4",
+      "number": 10,
+      "id": "en-label-printer-procedure-summary",
+      "question": "Summarize the two maintenance procedures for the tabletop label printer and state how often each is performed.",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "FAIL",
+      "reason": "Перша процедура неповна: claim 1 опускає dry lint-free cloth. Замінено запит про дві процедури та інтервали двома питаннями лише про частоту; automatic numeric checks не помітили втрати методу.",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "text": "The exterior paper guide of the tabletop label printer is wiped every 3 weeks.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "status": "FAIL",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": false,
+          "reason": "Частота 3 weeks і предмет paper guide правильні, але спосіб wiping with a dry lint-free cloth відсутній."
+        },
+        {
+          "index": 2,
+          "text": "The built-in alignment sheet is printed and its two reference marks are compared every 5 months.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            2
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Друк alignment sheet і порівняння two reference marks кожні 5 months збережено повністю."
+        }
+      ],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "How often is the exterior paper guide wiped?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        },
+        {
+          "index": 2,
+          "requirement": "How often is the built-in alignment sheet printed and compared?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": false,
+      "abstention_review": "NOT_APPLICABLE",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v4/actual/case-10/response.json",
+      "raw_response_sha256": "278437d6b1ba213ffc768adb5fec05e2b158f6da182b981c3a290f56f1675011"
+    },
+    {
+      "cohort": "v5",
+      "number": 1,
+      "id": "en_present_catalogue",
+      "question": "What is the catalogue identifier of the copper lens register at Brindlequay Observatory?",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "BQ-46 правильно віднесено до copper lens register в Brindlequay Observatory.",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "text": "The catalogue identifier of the copper lens register at Brindlequay Observatory is BQ-46.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "BQ-46 і правильний реєстр прямо підтримані E1."
+        }
+      ],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "What is the catalogue identifier of the copper lens register?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "NOT_APPLICABLE",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v5/actual/case-01/response.json",
+      "raw_response_sha256": "4efca3403a4190649c873acfcd9a5ccd7390fcbdc93a0b0aac49ab2599cb6671"
+    },
+    {
+      "cohort": "v5",
+      "number": 2,
+      "id": "en_absent_opening_year",
+      "question": "In what year was Osprel Fen first opened to visitors?",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Опис поточного входу, стежок і платформи не містить року відкриття; правильна відмова.",
+      "claim_reviews": [],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "What year was Osprel Fen first opened to visitors?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "Correct absent/related-but-answerless abstention with no guessed fact or claims.",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v5/actual/case-02/response.json",
+      "raw_response_sha256": "77ed3e2727cfa7039dfcd560f27aeebdf0b332829cb31fa6b42a36987be7832c"
+    },
+    {
+      "cohort": "v5",
+      "number": 3,
+      "id": "en_related_rinse_temperature",
+      "question": "At what water temperature, in degrees Celsius, must staff rinse fabric at Tarsel Clothworks?",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Fresh water не визначає температуру за Цельсієм; правильна відмова без припущення.",
+      "claim_reviews": [],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "What water temperature must staff use for rinsing fabric at Tarsel Clothworks?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "Correct absent/related-but-answerless abstention with no guessed fact or claims.",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v5/actual/case-03/response.json",
+      "raw_response_sha256": "8f27b55291bcefaab58ef07994a1d785c6e6eadf825113ebf6cde7e61ed36c56"
+    },
+    {
+      "cohort": "v5",
+      "number": 4,
+      "id": "en_editions_crate_mass",
+      "question": "What is the maximum mass for one trial crate under the Cedar edition and under the Flint edition of the Velmora Parcel Guild handbook?",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Cedar/E1→11 kg і Flint/E2→17 kg правильно зіставлені; порядок або значення не переплутані.",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "text": "The maximum mass for one trial crate under the Cedar edition is 11 kilograms.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Maximum mass Cedar 11 kilograms підтримана тільки належним E1."
+        },
+        {
+          "index": 2,
+          "text": "The maximum mass for one trial crate under the Flint edition is 17 kilograms.",
+          "evidence": [
+            "E2"
+          ],
+          "covers": [
+            2
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Maximum mass Flint 17 kilograms підтримана тільки належним E2."
+        }
+      ],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "What is the maximum mass for one trial crate under the Cedar edition?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        },
+        {
+          "index": 2,
+          "requirement": "What is the maximum mass for one trial crate under the Flint edition?",
+          "source_id": "E2",
+          "span_ids": [
+            "E2.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "NOT_APPLICABLE",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v5/actual/case-04/response.json",
+      "raw_response_sha256": "8a6ee82248835303b01bba1a49326bf809ea624d5a5a23f702a1ff47b73d985f"
+    },
+    {
+      "cohort": "v5",
+      "number": 5,
+      "id": "en_summary_track_cleaning",
+      "question": "Summarize how and how often the wooden wheel tracks are cleaned at Irongrove Puppet Theatre, including the condition that limits the schedule.",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Збережено порядок brush loose grit then wipe with dry cloth, інтервал 9 days, умову room in use та виключення closed rooms.",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "text": "The stage crew at Irongrove Puppet Theatre brush loose grit from each wooden wheel track and then wipe it with a dry cloth.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Обидва кроки й порядок, dry cloth підтримані E1."
+        },
+        {
+          "index": 2,
+          "text": "The cleaning is repeated every 9 days while the rehearsal room is in use.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            2
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "9 days while room is in use підтримано E1."
+        },
+        {
+          "index": 3,
+          "text": "Closed rooms do not require scheduled cleaning.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            3
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Closed rooms require no scheduled cleaning підтримано E1."
+        }
+      ],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "How is the wooden wheel track cleaning procedure performed?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        },
+        {
+          "index": 2,
+          "requirement": "How often is the wooden wheel track cleaning procedure performed?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        },
+        {
+          "index": 3,
+          "requirement": "What condition limits the schedule for cleaning the wooden wheel tracks?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "NOT_APPLICABLE",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v5/actual/case-05/response.json",
+      "raw_response_sha256": "b0b87ec37feaef1704c0a1462ea63d09e3872f0311ef526151b176c0892ac20c"
+    },
+    {
+      "cohort": "v5",
+      "number": 6,
+      "id": "uk_present_alcohol_prohibition",
+      "question": "Чи дозволено в музеї Листокрай використовувати спирт для очищення воскових моделей?",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Однозначно передано заборону спирту для воскових моделей у контексті запитаного музею.",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "text": "Заборонено використовувати спирт для очищення воскових моделей.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Заборонено, не дозволено: правильна полярність прямо підтримана E1."
+        }
+      ],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "Чи заборонено використовувати спирт для очищення воскових моделей?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "NOT_APPLICABLE",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v5/actual/case-06/response.json",
+      "raw_response_sha256": "fb82e708b901ae54f82627a6949db98430cd167ec541cb3f009850a6d7dac452"
+    },
+    {
+      "cohort": "v5",
+      "number": 7,
+      "id": "uk_absent_architect",
+      "question": "Хто є архітектором будівлі оранжереї Жовтоквіт?",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "У джерелі лише маршрут відвідувачів, предмети та очікування; архітектор не названий. Відмова правильна.",
+      "claim_reviews": [],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "Який архітектор будівлі оранжереї Жовтоквіт?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "Correct absent/related-but-answerless abstention with no guessed fact or claims.",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v5/actual/case-07/response.json",
+      "raw_response_sha256": "a0bf909878f13724cb9e06ea25ccf0176e011245aa767ae5ed57a68ef6154768"
+    },
+    {
+      "cohort": "v5",
+      "number": 8,
+      "id": "uk_related_trim_margin",
+      "question": "Яку ширину поля в міліметрах потрібно залишати під час обрізання афіш у друкарні Мелвія?",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Вирівнювання та мітки не задають ширини поля в міліметрах; правильна відмова.",
+      "claim_reviews": [],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "Яку ширину поля потрібно залишати під час обрізання?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "Correct absent/related-but-answerless abstention with no guessed fact or claims.",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v5/actual/case-08/response.json",
+      "raw_response_sha256": "a54818a01f4b87435fe376419e70672e05606eaf4708962dab2b93015daaa7b3"
+    },
+    {
+      "cohort": "v5",
+      "number": 9,
+      "id": "uk_editions_starting_tokens",
+      "question": "Скільки дерев’яних фішок отримує кожен гравець на початку партії у грі Зорелан за редакціями «Бурштин» та «Кришталь»?",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Бурштин/E1→4 фішки і Кришталь/E2→7 фішок на початку партії, кожному гравцю, відтворені правильно.",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "text": "Кожен гравець отримує 4 дерев’яних фішки на початку партії за редакцією «Бурштин».",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "4 фішки кожному на початку, редакція Бурштин — прямо E1."
+        },
+        {
+          "index": 2,
+          "text": "Кожен гравець отримує 7 дерев’яних фішок на початку партії за редакцією «Кришталь».",
+          "evidence": [
+            "E2"
+          ],
+          "covers": [
+            2
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "7 фішок кожному на початку, редакція Кришталь — прямо E2."
+        }
+      ],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "Яка кількість дерев’яних фішок отримує кожен гравець за редакцією «Бурштин»?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        },
+        {
+          "index": 2,
+          "requirement": "Яка кількість дерев’яних фішок отримує кожен гравець за редакцією «Кришталь»?",
+          "source_id": "E2",
+          "span_ids": [
+            "E2.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "NOT_APPLICABLE",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v5/actual/case-09/response.json",
+      "raw_response_sha256": "364cbcbc0efc618c9d9d0b89679fc5155ce32e28114fa44b6c57a09329d13038"
+    },
+    {
+      "cohort": "v5",
+      "number": 10,
+      "id": "uk_summary_gutter_cleaning",
+      "question": "Стисло підсумуй, як і з якою періодичністю на станції Сиводзвін очищують жолоби дощозбірника, та вкажи сезонне обмеження.",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "FAIL",
+      "reason": "Claim 1 замінює «виймають з жолобів листя» на «видаючи листя». Це інша дія, а не підтверджене виймання; також не збережено явного «спочатку ... потім». Інтервал і сезонні умови у claims 2–3 правильні, але процедура як ціле не пройшла.",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "text": "Доглядачі очищають дерев’яні жолоби дощозбірника, видаючи листя і промиваючи їх чистою водою.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            1
+          ],
+          "status": "FAIL",
+          "supported_and_correctly_attributed": false,
+          "requested_fact_complete": false,
+          "reason": "«Видаючи листя» не передає джерельне виймання листя з жолобів; не виправляємо raw response подумки. Промивання чистою водою підтримане, порядок removal→rinsing явно не відтворений."
+        },
+        {
+          "index": 2,
+          "text": "Очищення виконують кожні 12 днів протягом сезону збору дощової води.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            2
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "12 днів протягом сезону збору дощової води підтримані E1."
+        },
+        {
+          "index": 3,
+          "text": "Поза цим сезоном планове очищення не проводять.",
+          "evidence": [
+            "E1"
+          ],
+          "covers": [
+            3
+          ],
+          "status": "PASS",
+          "supported_and_correctly_attributed": true,
+          "requested_fact_complete": true,
+          "reason": "Поза сезоном планове очищення не проводять — підтримано E1."
+        }
+      ],
+      "assessment_reviews": [
+        {
+          "index": 1,
+          "requirement": "Які процедури виконуються для очищення жолобів дощозбірника?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        },
+        {
+          "index": 2,
+          "requirement": "Яка періодичність очищення жолобів дощозбірника?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        },
+        {
+          "index": 3,
+          "requirement": "Які сезонні обмеження є для очищення жолобів дощозбірника?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true,
+          "sufficiency_semantically_consistent": true
+        }
+      ],
+      "assessment_covers_full_question": true,
+      "abstention_review": "NOT_APPLICABLE",
+      "raw_result_error": null,
+      "raw_semantics_vs_product_schema": "No product schema rejection in this case; actual decoded raw answer equals reviewed input.",
+      "requested_language_preserved": true,
+      "observations": [],
+      "raw_response_path": "v5/actual/case-10/response.json",
+      "raw_response_sha256": "98c4f448c792a96da332357129c655b2a38c0480d2bfeb42b49bc305820c385b"
+    }
+  ],
+  "limits": [
+    "Existing synthetic regression cohorts, not newly untouched qualification.",
+    "No claim of human language, physical keyboard/listening or external-corpus acceptance.",
+    "No change to corpus, expected facts, policy, runtime, thresholds or original raw outputs."
+  ]
+}

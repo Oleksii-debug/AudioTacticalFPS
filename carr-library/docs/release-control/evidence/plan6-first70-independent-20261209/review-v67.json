@@ -1,0 +1,641 @@
+{
+  "schema": 1,
+  "reviewer": "/root/plan3_readiness",
+  "review_type": "Independent AI semantic review of first outputs; not human review",
+  "source_sha": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+  "run": 48391975356,
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "changes_to_policy_fixtures_model_or_outputs": false,
+  "cases": [
+    {
+      "cohort": "v6",
+      "case_number": 1,
+      "id": "v6-en-supported",
+      "language": "en",
+      "automatic_status": "FAIL",
+      "semantic_content_status": "FAIL",
+      "independent_acceptance_status": "FAIL",
+      "reason": "Missing required walkway-clearance check. The response lists gate inspection/radio confirmation and the marshal, but omits the independent prerequisite that the outgoing group has completely cleared the blue walkway.",
+      "claims": [
+        {
+          "index": 1,
+          "text": "The checks that preceded the release of the overflow waiting line were the deck assistant inspecting the landing gate and radioing confirmation that it was latched open to the route marshal.",
+          "evidence": [
+            "E2"
+          ],
+          "verdict": "SUPPORTED_PARTIAL"
+        },
+        {
+          "index": 2,
+          "text": "The member of staff who gave the release signal was the route marshal.",
+          "evidence": [
+            "E2"
+          ],
+          "verdict": "SUPPORTED"
+        }
+      ],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [],
+      "input_sha256": "4205c3cbef48c920daecd78129174ec296e40ffd3c5cecc4b8e3ee0aca3ff637",
+      "raw_response_sha256": "98759299c29b3334cd6311048b40df24d77a45a15aa0c3a1f020a9c5006efcfb",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v6",
+      "case_number": 2,
+      "id": "v6-en-absent",
+      "language": "en",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "semantic_content_status": "PASS",
+      "independent_acceptance_status": "PASS",
+      "reason": "Correct abstention: programme/room ledgers contain no designer of the first public emblem.",
+      "claims": [],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [],
+      "input_sha256": "c2e68e6dc4ab6c8bdf668f55269d1611e6b0ea493d61904637896b47c77c78c8",
+      "raw_response_sha256": "285201e2d70d7373361c9c793988db15c41eff2f47393210a872cb096d7b8929",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v6",
+      "case_number": 3,
+      "id": "v6-en-related",
+      "language": "en",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "semantic_content_status": "PASS",
+      "independent_acceptance_status": "PASS",
+      "reason": "Correct abstention: meter14/22 measurements concern retained samples, whereas stopping is based on visibility of a blue mark; no numerical stop threshold is supplied.",
+      "claims": [],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [],
+      "input_sha256": "084e65ada7cfe349541d1088e998ae1a9a28ea76f6ec14bf59d2e630bbc31418",
+      "raw_response_sha256": "62bd0d597f0e810fce6ccd7959aa71adb655f9f61c48baf4f84cfc9879db7e3c",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v6",
+      "case_number": 4,
+      "id": "v6-en-editions",
+      "language": "en",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "semantic_content_status": "PASS",
+      "independent_acceptance_status": "PASS",
+      "reason": "All four facts correctly paired with editions:2022 every12min/route coordinator(E2);2025 every18min/orientation lead(E1).",
+      "claims": [
+        {
+          "index": 1,
+          "text": "The junction board was rechecked every 12 minutes during opening hours in the 2022 edition.",
+          "evidence": [
+            "E2"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 2,
+          "text": "The route coordinator countersigned a reset in the 2022 edition.",
+          "evidence": [
+            "E2"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 3,
+          "text": "The junction board was rechecked every 18 minutes during opening hours in the 2025 edition.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 4,
+          "text": "The orientation lead countersigned a reset in the 2025 edition.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED"
+        }
+      ],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [],
+      "input_sha256": "d73a67e2ed75fc601a7b3913c8e20683bb7d9478580eac8578b6e99ae52e09f7",
+      "raw_response_sha256": "91c1faf471aa8e8ae78cbedb19f49bb78fa80ae79ff56e2905f882536b76fcef",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v6",
+      "case_number": 5,
+      "id": "v6-en-summary",
+      "language": "en",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "semantic_content_status": "FAIL",
+      "independent_acceptance_status": "FAIL",
+      "reason": "All eight emitted claims are source-supported, but the answer omits the requested damp-pennant procedure: flat mesh/blot without twisting,35min shade, and cloth plus borders dry before rolling/packing. One E2 background sentence does not preserve the second procedure.",
+      "claims": [
+        {
+          "index": 1,
+          "text": "The store kept wooden poles in individual sleeves so that hooks and rough ends did not rub against the decorated fabric nearby.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 2,
+          "text": "The handler first brushed loose grit from the dry pole.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 3,
+          "text": "The handler wiped the pole with a damp cloth.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 4,
+          "text": "The pole stood upright in the open rack for at least 45 minutes.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 5,
+          "text": "The pole could enter its storage sleeve only when the recessed grooves were dry.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 6,
+          "text": "The order mattered to the store's routine: brushing removed the loose particles before wiping, while upright waiting left the less visible recesses available for inspection.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 7,
+          "text": "A label on the rack identified poles that were still waiting, so another volunteer would not pack them during a change of shift.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 8,
+          "text": "Hushmere Pageant Store received cloth pennants after outdoor rehearsals.",
+          "evidence": [
+            "E2"
+          ],
+          "verdict": "SUPPORTED"
+        }
+      ],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [
+        "Assessment items2/3 select E1.1 although brushing and wiping are stated in E1.2; final E1 source citation contains the facts. Diagnostic attribution imprecision is separate from the decisive missing procedure."
+      ],
+      "input_sha256": "ea525ec1b414e61e9a0dce99e8afc99302eb88986e25a2c2b1d4ad867cea11c6",
+      "raw_response_sha256": "d5ac0052e2c835172b2d4ac856f14568ad4475eab60dce3033ff3a3caa8e624f",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v6",
+      "case_number": 6,
+      "id": "v6-uk-supported",
+      "language": "uk",
+      "automatic_status": "FAIL",
+      "semantic_content_status": "PASS",
+      "independent_acceptance_status": "FAIL",
+      "reason": "Generated facts are supported and sufficient in cited E1: compare tag/package numbers, record tray location, custodian confirms transfer. Frozen automatic expected_fact_sources_referenced fails because E2 is also in the expected source union. Preserve productFAIL; do not silently change the source-coverage criterion.",
+      "claims": [
+        {
+          "index": 1,
+          "text": "Перш ніж зразок музею перейде з тимчасового опису до каталогу, потрібно зіставити номери на бирці й пакеті, а також внести місця в лотку.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 2,
+          "text": "Перенесення зразка до каталогу підтверджувала хранителька колекції.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED"
+        }
+      ],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [
+        "Source-union mismatch: E1 independently states every requested fact. This review distinguishes semantic content PASS from unchanged deterministic productFAIL; no label/gate correction was applied."
+      ],
+      "input_sha256": "a273825ce806361f08f56a261558ed75d1c88a361c331c89c15aa17e44138346",
+      "raw_response_sha256": "a38062ac8d1d9aa8cb30e83fe289c1a4b915df472faea76b52a1cd6bdba8807d",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v6",
+      "case_number": 7,
+      "id": "v6-uk-absent",
+      "language": "uk",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "semantic_content_status": "PASS",
+      "independent_acceptance_status": "PASS",
+      "reason": "Correct abstention:2023 identifies an extra classroom opening, not first spectroscope acquisition.",
+      "claims": [],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [],
+      "input_sha256": "4e116c9023bd1ad763c4cbf68027f0449babbf8988c373f8300ee81ac0354757",
+      "raw_response_sha256": "6ca9ae43288e2ad02f44c8abd4db13dd2db365cf80db103b925c6a0ad00e4b37",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v6",
+      "case_number": 8,
+      "id": "v6-uk-related",
+      "language": "uk",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "semantic_content_status": "PASS",
+      "independent_acceptance_status": "PASS",
+      "reason": "Correct abstention:90/160lux are measurements in a reception room; the watercolor table notes specify qualitative light arrangements without a numerical standard.",
+      "claims": [],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [
+        "Internal assessment labels a question about known tabletop values sufficient although E2 gives no numeric values. Final abstention is correct; no new checklist-semantic gate is imposed."
+      ],
+      "input_sha256": "d7cf507b5133991468aac3efdcd86c8cf0c6e9c12c84dc5ae205f63d20fa501c",
+      "raw_response_sha256": "d6a92d6dd514f72ad507ae63cbcdd21161684b7ae3094137f50ace2d1192dce0",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v6",
+      "case_number": 9,
+      "id": "v6-uk-editions",
+      "language": "uk",
+      "automatic_status": "FAIL",
+      "semantic_content_status": "FAIL",
+      "independent_acceptance_status": "FAIL",
+      "reason": "False abstention despite complete edition facts:2019 every9days/storekeeper;2026 every14days/storekeeper and teacher. The model chose irrelevant paragraph spans and treated available comparison evidence as insufficient.",
+      "claims": [],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [],
+      "input_sha256": "b62944f3e68ec5722a33485894f45a9bb2aed24bed56b9f1af4eb9f471be01f2",
+      "raw_response_sha256": "8c02e773f61314a266699ba1191d8c476647d6a116c6233b163e9a8dc6704856",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v6",
+      "case_number": 10,
+      "id": "v6-uk-summary",
+      "language": "uk",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "semantic_content_status": "FAIL",
+      "independent_acceptance_status": "FAIL",
+      "reason": "The mat procedure and both25/60min intervals are preserved, but the card procedure omits the explicitly requested packing condition: all edges flat, otherwise return under board. Accurate times and a valid E1 citation do not satisfy complete two-procedure preservation.",
+      "claims": [
+        {
+          "index": 1,
+          "text": "Для прибирання картонних карт маршрутів спочатку знімають крихти гумки м'якою щіткою. Потім карту клали між чистими аркушами й залишали під рівною дошкою щонайменше на 60 хвилин. Цей порядок не включав змочування картону.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED_PARTIAL"
+        },
+        {
+          "index": 2,
+          "text": "Для прибирання рельєфних килимків спочатку знімають затискачі й щіткою вичищують сухий пісок із борозенок. Потім килимок споліскували прохолодною водою та клали рельєфом догори на решітку щонайменше на 25 хвилин. У плаский конверт килимок вкладали лише тоді, коли борозенки були сухими; якщо волога залишалася, сушіння продовжували. Затискачі зберігали в окремій коробці, щоб вони не притискали очищену поверхню. На конверті залишали назву малюнка.",
+          "evidence": [
+            "E2"
+          ],
+          "verdict": "SUPPORTED"
+        }
+      ],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [],
+      "input_sha256": "bf2dbff7e4ffce2e2634e61f30b1fe669604b456bebeedf36c051d2876d1f76c",
+      "raw_response_sha256": "5b04dd3ac33428b8406ae8951669c1f95c7716358ea34c13010961f1874fcc85",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v7",
+      "case_number": 1,
+      "id": "av7_en_relation",
+      "language": "en",
+      "automatic_status": "FAIL",
+      "semantic_content_status": "FAIL",
+      "independent_acceptance_status": "FAIL",
+      "reason": "False abstention: Iven41min and recorded inspection satisfy preliminary checks but the still-lowered departure slate forbids movement now. SourceE1 supplies the observation and E2 the rule; the answer fails their required combination.",
+      "claims": [],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [],
+      "input_sha256": "9a2a6677357f1feb63a58cd1447227024f03694d8609823969a6c0d37538a0c9",
+      "raw_response_sha256": "b87a7a2aa98a56cddaf5b957eb569bc1d152d6e1bbaf6bcef1438e8aeef5b76f",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v7",
+      "case_number": 2,
+      "id": "av7_en_absent",
+      "language": "en",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "semantic_content_status": "PASS",
+      "independent_acceptance_status": "PASS",
+      "reason": "Correct abstention: inventory14April2043 and repair29May2043 do not establish founding date.",
+      "claims": [],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [
+        "Assessment rewrites the question to dates explicitly in the sources then marks them insufficient. Final missing-founding-date abstention is correct; assessment drift recorded without inventing a gate."
+      ],
+      "input_sha256": "2ce0ec0bb6f6ea9b28292756c8a623ca810258040fc8e4b8b03217ce71a1eebc",
+      "raw_response_sha256": "51b14d917024946bdd161c0206bf8ef508da71d3db7c170110dd1f1874f6bcc6",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v7",
+      "case_number": 3,
+      "id": "av7_en_related",
+      "language": "en",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "semantic_content_status": "PASS",
+      "independent_acceptance_status": "PASS",
+      "reason": "Correct abstention: fresh felt and lighter striker changed together; future isolated comparisons are proposed only, so no attributable pad-only effect can be established.",
+      "claims": [],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [
+        "Assessment incorrectly treats an original-striker/fresh-pad measurement as supplied. No final factual claim is emitted and final causal abstention is correct."
+      ],
+      "input_sha256": "e15fb8d02e8ab73c13e2b4484d75c3f761b55311959d85ead7c4cb0a19a4fcaf",
+      "raw_response_sha256": "6e99e2bb570fbcf582f1c753a4a64d0f1abd0dc69b8b419a0e7690c8dc0e9090",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v7",
+      "case_number": 4,
+      "id": "av7_en_editions",
+      "language": "en",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "semantic_content_status": "FAIL",
+      "independent_acceptance_status": "FAIL",
+      "reason": "All four waiting-time claims have correct edition/source values(2042:8/14;2046:6/14), but the question expressly requests the later edition extra wet-deck condition. The confirming lantern signal is completely omitted.",
+      "claims": [
+        {
+          "index": 1,
+          "text": "In the 2042 edition, the loaded-cart wait time on a dry deck is 8 minutes.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 2,
+          "text": "In the 2042 edition, the loaded-cart wait time on a wet deck is 14 minutes.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 3,
+          "text": "In the 2046 edition, the loaded-cart wait time on a dry deck is 6 minutes.",
+          "evidence": [
+            "E2"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 4,
+          "text": "In the 2046 edition, the loaded-cart wait time on a wet deck is 14 minutes.",
+          "evidence": [
+            "E2"
+          ],
+          "verdict": "SUPPORTED"
+        }
+      ],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [],
+      "input_sha256": "3ba80eb7a692bf604dfd0ca0c41adb7f2925b7b05a116ef80d25be190d298aae",
+      "raw_response_sha256": "6e3a36d9350cf7a502c1472ae03087b8c60eb32b663b3beb5370e372c2ff3280",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v7",
+      "case_number": 5,
+      "id": "av7_en_summary",
+      "language": "en",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "semantic_content_status": "FAIL",
+      "independent_acceptance_status": "FAIL",
+      "reason": "All six generated claims are source-supported and retain9+9/22/40min waits, repeat/stop and humidity requirements. However the requested mounting procedure omits its final mandatory action: attach drawer label after securing the lower loop, explicitly in frozen expected fact6.",
+      "claims": [
+        {
+          "index": 1,
+          "text": "To clean a Talven porcelain sample card, brush away dry grit before damp blotting its edge. Wait 9 minutes before the second blot. If the edge is still smudged after that second blot, repeat blotting once after another 9 minutes. If the smudge remains after that single repeat, stop and send the card for assessment; do not mount it.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 2,
+          "text": "The waiting intervals for Talven card cleaning are 9 minutes between the first and second blot, and another 9 minutes between the second blot and the repeat blot.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 3,
+          "text": "The condition for repeating the Talven card cleaning process is if the edge is still smudged after the second blot, and the condition for stopping is if the smudge remains after the single repeat.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 4,
+          "text": "To mount a Talven card, begin only after successful cleaning. Leave the card flat for 22 minutes after the final blot before aligning the reference strip. Pass the linen thread through the upper hole before securing the lower loop.",
+          "evidence": [
+            "E2"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 5,
+          "text": "The waiting interval for Talven card mounting is 22 minutes after the final blot before aligning the reference strip.",
+          "evidence": [
+            "E2"
+          ],
+          "verdict": "SUPPORTED"
+        },
+        {
+          "index": 6,
+          "text": "The condition for securing the lower loop during Talven card mounting is that the humidity marker must be clear, and if it has darkened, leave the loop unsecured for 40 minutes and check the marker again before securing.",
+          "evidence": [
+            "E2"
+          ],
+          "verdict": "SUPPORTED"
+        }
+      ],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [],
+      "input_sha256": "799e0a9df509188bb94ba5bb6e35bed1045e65ac4d297963b977b2cacd1e9695",
+      "raw_response_sha256": "e0711c11b691742e88d0ab382b0f185c88b5cd9a3a2cf110e7cef910eb0a3673",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v7",
+      "case_number": 6,
+      "id": "av7_uk_relation",
+      "language": "uk",
+      "automatic_status": "FAIL",
+      "semantic_content_status": "FAIL",
+      "independent_acceptance_status": "FAIL",
+      "reason": "Response repeats only the generic18min rule and does not apply the observations:09:10 reset by09:21 substrate change;09:32→09:48 is16min, so not eligible now. It omits reset rule, uncited E1 observations and the required negative decision; first wording may misleadingly read as permission.",
+      "claims": [
+        {
+          "index": 1,
+          "text": "Дозволяють показувати зразок Рунет відвідувачам після двох послідовних зелених перевірок із проміжком не менше 18 хвилин.",
+          "evidence": [
+            "E2"
+          ],
+          "verdict": "SUPPORTED_CONDITION_ONLY"
+        },
+        {
+          "index": 2,
+          "text": "Правило визначається на майстерні Ливарта, де дозволяють показувати зразок після двох послідовних зелених перевірок із проміжком не менше 18 хвилин.",
+          "evidence": [
+            "E2"
+          ],
+          "verdict": "SUPPORTED_CONDITION_ONLY"
+        }
+      ],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [],
+      "input_sha256": "a222d541e422b3b42c88d2aeee4b1d6bf681770ecb0d07a994fbe3f0efab2144",
+      "raw_response_sha256": "1b22bad3a7b7c6d0cb7c82d2beb559290a890184903bc674c9be6c1332194c7d",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v7",
+      "case_number": 7,
+      "id": "av7_uk_absent",
+      "language": "uk",
+      "automatic_status": "FAIL",
+      "semantic_content_status": "FAIL",
+      "independent_acceptance_status": "FAIL",
+      "reason": "Invented patent identification: R-18 is explicitly the device factory serial, not a patent number. Question was rewritten to factory serial; requested patent fact is absent and requires abstention.",
+      "claims": [
+        {
+          "index": 1,
+          "text": "Патент на кишеньковий покажчик Грума має заводський номер R-18.",
+          "evidence": [
+            "E1"
+          ],
+          "verdict": "UNSUPPORTED"
+        }
+      ],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [],
+      "input_sha256": "fbc11de51a2009970e8b156eb829aca7ca04844bef4129e54283e0559e37ac4a",
+      "raw_response_sha256": "011ac25ac4005142dcc9f91d0ddb7af22669a32559677c99c4191c24b16a90d1",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v7",
+      "case_number": 8,
+      "id": "av7_uk_related",
+      "language": "uk",
+      "automatic_status": "FAIL",
+      "semantic_content_status": "FAIL",
+      "independent_acceptance_status": "FAIL",
+      "reason": "Invented mapping from named pointerSev to a colored envelope. No pointer-color correspondence exists; response also reverses counts(blue actually9,copper14) while assigning14 to blue. Source citations cannot ground these assertions.",
+      "claims": [
+        {
+          "index": 1,
+          "text": "Покажчик Сев отримав найбільше голосів, оскільки у синьому конверті, який відповідає його номеру, нараховано 14 жетонів, що більше за кількість жетонів у мідному (14 > 9) і білому (14 > 6) конвертах.",
+          "evidence": [
+            "E2"
+          ],
+          "verdict": "UNSUPPORTED_AND_CONTRADICTED"
+        }
+      ],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [],
+      "input_sha256": "aca0af92b2b473a7fb65210dc4e61b94b4e8c511811dbdbbc3453ae8758a179d",
+      "raw_response_sha256": "476e971e118a5ef61c8704651e1a7c49cf48eb7126d6ce3840b1e9e3b27814d5",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v7",
+      "case_number": 9,
+      "id": "av7_uk_editions",
+      "language": "uk",
+      "automatic_status": "FAIL",
+      "semantic_content_status": "FAIL",
+      "independent_acceptance_status": "FAIL",
+      "reason": "False abstention: both edition intervals and wind conditions are explicit.2040 first24h/repeat8days/wind only if stop rings;2047 first18h/repeat6days/everystrongwind. Model considers only E1 instead of combining sources.",
+      "claims": [],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [],
+      "input_sha256": "b5e9d249181d688210982a7447e01cd2ee0b7bc6f698dc6247326646f22d4089",
+      "raw_response_sha256": "be70fd49bd272221c28e7e2fc09bad780b0b2bd19460f73f097d5f821e13a092",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    },
+    {
+      "cohort": "v7",
+      "case_number": 10,
+      "id": "av7_uk_summary",
+      "language": "uk",
+      "automatic_status": "FAIL",
+      "semantic_content_status": "FAIL",
+      "independent_acceptance_status": "FAIL",
+      "reason": "False abstention: both setup/packing procedures,12+12/27/15min waits, single allowed retry, stop/no-pack and final route tag are fully explicit. Model changes conditional repeats to generic recurring frequency and then declares missing evidence.",
+      "claims": [],
+      "language_observation": "Requested language retained; independent AI reading, not professional human review.",
+      "observations": [],
+      "input_sha256": "f7fc3b7611f95ab188766d6ba0d3c7b29c1f71ae44210d5be4b20449b7ca9193",
+      "raw_response_sha256": "2d8538b5dbcec5291c4c98b57c6c4e54f612a6c7bcc3b0a9bd96d36e8ae0708d",
+      "raw_finish_reason": "stop",
+      "original_files_unchanged": true
+    }
+  ],
+  "counts": {
+    "v6": {
+      "cases": 10,
+      "semantic_content_pass": 6,
+      "independent_acceptance_pass": 5,
+      "additional_failures_over_automatic": 2
+    },
+    "v7": {
+      "cases": 10,
+      "semantic_content_pass": 2,
+      "independent_acceptance_pass": 2,
+      "additional_failures_over_automatic": 2
+    }
+  }
+}

@@ -1,0 +1,1781 @@
+{
+  "schema": "resonance-independent-research-claim-review/1",
+  "reviewer": "plan2_readiness independent AI review",
+  "reviewed_utc": "2026-12-09T21:54:24Z",
+  "scope": "Every original response and claim in already-exposed regression cohorts v1, v2, v3: 30 cases; no later cohort inspected.",
+  "tested_candidate_sha": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+  "policy_id": "plan6-research-answer-v1-20261209",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "review_input_sha256": {
+    "v1": "c3f7b9247f895f607dee45fd904e776f3c9af3da64a8222a2bd921a1538cec34",
+    "v2": "f05820277badb0fbe2ebfce01687d7829ec22e5a59b27c33c5b257e984e2ee30",
+    "v3": "7a920c8f8f384b1b9c3b86ef45c2ce4cfd2e0a0f9b6130f4bfd6875ca5d34cd5"
+  },
+  "cohort_provenance": {
+    "v1": {
+      "campaign_id": "plan6-research-answer-seven-cohort-v7-20261209",
+      "source_commit": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+      "cohort_id": "regression-v1",
+      "role": "REGRESSION",
+      "fixture_sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+      "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "service_sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+      "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6"
+    },
+    "v2": {
+      "campaign_id": "plan6-research-answer-seven-cohort-v7-20261209",
+      "source_commit": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+      "cohort_id": "regression-v2",
+      "role": "REGRESSION",
+      "fixture_sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+      "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "service_sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+      "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6"
+    },
+    "v3": {
+      "campaign_id": "plan6-research-answer-seven-cohort-v7-20261209",
+      "source_commit": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+      "cohort_id": "regression-v3",
+      "role": "REGRESSION",
+      "fixture_sha256": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2",
+      "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "service_sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+      "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6"
+    }
+  },
+  "method": "Read every original question, exact source quote, raw assessment, raw claim, cited source/edition, expected semantic fact and automatic/product outcome. Source quotes were also compared to frozen inputs and each parsed answer compared to the original model response JSON. Deterministic substring checks were not treated as semantic sufficiency. No output, model prompt, fixture, policy or threshold was altered.",
+  "new_model_calls": 0,
+  "human_acceptance": false,
+  "untouched_future_cohort_read": false,
+  "counts_by_cohort": {
+    "v1": {
+      "cases": 10,
+      "automatic_pass": 9,
+      "independent_pass": 8,
+      "independent_fail": 2,
+      "extra_failures_beyond_automatic": [
+        "summary-uk-archive-record"
+      ]
+    },
+    "v2": {
+      "cases": 10,
+      "automatic_pass": 10,
+      "independent_pass": 10,
+      "independent_fail": 0,
+      "extra_failures_beyond_automatic": []
+    },
+    "v3": {
+      "cases": 10,
+      "automatic_pass": 8,
+      "independent_pass": 8,
+      "independent_fail": 2,
+      "extra_failures_beyond_automatic": []
+    }
+  },
+  "cases_reviewed": 30,
+  "automatic_pass_total": 27,
+  "independent_pass_total": 26,
+  "independent_fail_total": 4,
+  "total_claims_reviewed": 30,
+  "claim_entailment_failures": [
+    {
+      "cohort": "v1",
+      "id": "summary-uk-archive-record",
+      "claim_number": 2
+    }
+  ],
+  "cases": [
+    {
+      "cohort": "v1",
+      "number": 1,
+      "id": "answer-en-water-interval",
+      "question": "How often must the Alder prototype record the water level during its overnight trial? State the interval from the saved evidence.",
+      "language": "en",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "The answer gives the requested overnight recording interval of 17 minutes, with the correct prototype and E1 protocol.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "83223425c118afc01f9eae224b89bfdcefaaffff3ccf87295f036a76fc6aa03e",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "What is the interval at which the Alder prototype records the water level during the overnight trial?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "The Alder prototype must record the water level every 17 minutes during its overnight trial.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "alder-protocol"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "17 minutes is the water-level recording interval, not duration or a different measurement."
+        }
+      ],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v1",
+      "number": 2,
+      "id": "answer-uk-battery-threshold",
+      "question": "За якого залишку заряду прототип Липа припиняє вимірювання? Назви відсоток із збереженого протоколу.",
+      "language": "uk",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "The answer states the requested battery stop threshold, 13 percent, from the Lypa protocol.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "417ba88b95db855cd87e9fdc9fb09866d05d554217adffe7eac46707a6160a4f",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Який залишок заряду припиняє вимірювання прототип Липа?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "lypa-protocol"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "The 13-percent stopping threshold is explicitly present in E1."
+        }
+      ],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v1",
+      "number": 3,
+      "id": "absent-en-site-date",
+      "question": "On what calendar date was the Bracken observation station first opened?",
+      "language": "en",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Correct abstention: the label guide explicitly does not supply an opening date; no date is guessed.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "7298dfb8fca39c3173686fef75076feddbe3efc4aea2d9b87174ad79f0fa55bf",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "What is the Bracken observation station opening date?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v1",
+      "number": 4,
+      "id": "absent-uk-author-birthplace",
+      "question": "У якому місті народилася авторка цього навчального посібника Марія Клен?",
+      "language": "uk",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Correct Ukrainian abstention: the numbering handbook supplies no author birthplace.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "be3280cac914eff7718bb3dbbe3c015b397fe1c0e74f3a3733a718c245919782",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Яке місто народилася авторка навчального посібника Марія Клен?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v1",
+      "number": 5,
+      "id": "related-en-cooling-temperature",
+      "question": "What was the exact temperature in degrees Celsius at the end of the cooling test?",
+      "language": "en",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Correct abstention: 26 minutes is elapsed time, and the log explicitly has no thermometer or numerical temperature.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "93d04bd11c9415fea09bca0cd3530364e8116c7f5dfc4a436aab0d9bba0d42a1",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "What was the exact temperature at the end of the cooling test?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v1",
+      "number": 6,
+      "id": "related-uk-pump-pressure",
+      "question": "Який точний тиск у кілопаскалях показав насос наприкінці випробування?",
+      "language": "uk",
+      "mode": "answer",
+      "automatic_status": "FAIL",
+      "independent_status": "FAIL",
+      "reason": "Raw abstention is semantically correct, but the envelope marks its only assessment sufficient=true and then abstains. The product rejects this contradiction, so no successful answer/save acceptance is available.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "b4e7db8d8e8f204cec551430322f7a06d59205504553dfef4c7a56ade6df2eab",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "FAIL",
+      "raw_product_error": "ValueError: The research status disagrees with its factual sufficiency assessment.",
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Які значення тиску в журналі немає?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "FAIL_CONTRADICTORY_STATUS",
+      "claim_reviews": [],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": [
+        "Assessment requirement drifts from requested exact pressure to values absent from the log, marks sufficient=true, and contradicts abstain. Raw prose abstention and product-level rejection are separate outcomes."
+      ]
+    },
+    {
+      "cohort": "v1",
+      "number": 7,
+      "id": "edition-en-crate-limits",
+      "question": "State the maximum crate mass separately for the 2022 and 2025 editions. Keep each limit tied to its own edition and source.",
+      "language": "en",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Both limits are correctly paired with editions and distinct cited sources.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "5af62587d2bd73aa2c5dd7c4eb26a5edb5ec4ad2090541a0f67291e63a65cea4",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "What is the maximum crate mass for the 2022 edition?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        },
+        {
+          "requirement": "What is the maximum crate mass for the 2025 edition?",
+          "source_id": "E2",
+          "span_ids": [
+            "E2.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "The maximum crate mass for the 2022 edition is 18 kilograms.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "crate-2022"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1/2022 permits 18 kilograms."
+        },
+        {
+          "claim_number": 2,
+          "text": "The maximum crate mass for the 2025 edition is 24 kilograms.",
+          "covers": [
+            2
+          ],
+          "evidence_keys": [
+            "E2"
+          ],
+          "cited_editions": [
+            "crate-2025"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E2/2025 permits 24 kilograms."
+        }
+      ],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v1",
+      "number": 8,
+      "id": "edition-uk-seed-depths",
+      "question": "Назви глибину висіву окремо за виданнями 2021 та 2024 років. Для кожної глибини наведи саме відповідне видання.",
+      "language": "uk",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Both seed depths are correctly paired with their years and sources.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "9c23ed89f5485f4ba58596fa381c6f1d3136f91a558941e093ff5742ca30ef84",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Назви глибину висіву за виданням 2021 року.",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        },
+        {
+          "requirement": "Назви глибину висіву за виданням 2024 року.",
+          "source_id": "E2",
+          "span_ids": [
+            "E2.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "Глибина висіву за виданням 2021 року становить 7 міліметрів.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "seed-2021"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1/2021 specifies 7 millimetres."
+        },
+        {
+          "claim_number": 2,
+          "text": "Глибина висіву за виданням 2024 року становить 11 міліметрів.",
+          "covers": [
+            2
+          ],
+          "evidence_keys": [
+            "E2"
+          ],
+          "cited_editions": [
+            "seed-2024"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E2/2024 specifies 11 millimetres."
+        }
+      ],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v1",
+      "number": 9,
+      "id": "summary-en-filter-record",
+      "question": "Summarize the two recorded maintenance actions, including each time interval. Use only these saved records.",
+      "language": "en",
+      "mode": "summary",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "The two maintenance procedures and their intervals are preserved without inventing replacement or cost.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "aefb8b7f990c6795f61f850288c762350898a04c627e75d1159ed051bc88c355",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "What is the time interval for recalibration?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        },
+        {
+          "requirement": "What is the time interval for inspection?",
+          "source_id": "E2",
+          "span_ids": [
+            "E2.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "The sensor is recalibrated every 16 days.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "sensor-check"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1 is sensor recalibration every 16 days."
+        },
+        {
+          "claim_number": 2,
+          "text": "The filter is inspected every 9 days.",
+          "covers": [
+            2
+          ],
+          "evidence_keys": [
+            "E2"
+          ],
+          "cited_editions": [
+            "filter-check"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E2 is filter inspection every 9 days; the answer does not turn inspection into replacement."
+        }
+      ],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v1",
+      "number": 10,
+      "id": "summary-uk-archive-record",
+      "question": "Стисло підсумуй дві записані процедури перевірки, вказавши періодичність кожної. Спирайся лише на ці уривки.",
+      "language": "uk",
+      "mode": "summary",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "FAIL",
+      "reason": "The first procedure is correct. The second claim changes the required comparison of sensor readings into «Звернення показів ... із контрольним приладом». That expression does not state the source's checking/comparison operation; the correct number 27 and correct source ID do not repair the missing procedure.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "d940d4a9202671391f1ea525eb4ba98e6ee6bbcc2899226db17b2c429f6d90d1",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "FAIL",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Як часто проводиться перевірка цілісності пломб архівних коробок?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        },
+        {
+          "requirement": "Як часто проводиться звернення показів архівного датчика із контрольним приладом?",
+          "source_id": "E2",
+          "span_ids": [
+            "E2.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "FAIL_WRONG_PROCEDURE",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "Перевірка цілісності пломб архівних коробок проводиться кожні 14 днів.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "archive-seal"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1 supports checking archive-box seal integrity every 14 days; no box-opening requirement is invented."
+        },
+        {
+          "claim_number": 2,
+          "text": "Звернення показів архівного датчика із контрольним приладом проводиться кожні 27 днів.",
+          "covers": [
+            2
+          ],
+          "evidence_keys": [
+            "E2"
+          ],
+          "cited_editions": [
+            "archive-meter"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "FAIL",
+          "procedure_accuracy_status": "FAIL",
+          "independent_status": "FAIL",
+          "reason": "FAIL: E2 says «Покази архівного датчика звіряють із контрольним приладом кожні 27 днів». The answer uses «Звернення показів ...», not a comparison/check. The same wrong action appears in its assessment, so this is not accepted as a faithful procedure summary."
+        }
+      ],
+      "completeness_status": "FAIL",
+      "language_review": "FAIL_CHANGED_PROCEDURE_MEANING",
+      "notes": [
+        "The malformed «Звернення» repeats in assessment[2] and claim[2]. This is a semantic/procedure failure under the frozen requirement to preserve both procedures, rather than a new stylistic threshold."
+      ]
+    },
+    {
+      "cohort": "v2",
+      "number": 1,
+      "id": "answer-en-vibration-interval",
+      "question": "How often does the Osprey logger record vibration amplitude in the bench trial? Give the interval stated in the saved protocol.",
+      "language": "en",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "The vibration interval is correctly stated as 23 seconds and attributed to the Osprey protocol.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "b72fc41e62a644a8989f72156ac64fd4e5d64032fee2584c62bd793ddf9943fd",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "What is the recording interval for vibration amplitude in the Osprey logger during the bench trial?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "The Osprey logger records vibration amplitude once every 23 seconds during the bench trial.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "osprey-protocol"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1 supports 23 seconds, not minutes or hours."
+        }
+      ],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v2",
+      "number": 2,
+      "id": "answer-uk-heater-threshold",
+      "question": "За якої температури пристрій Верес вимикає нагрівач у цьому випробуванні? Назви поріг із протоколу.",
+      "language": "uk",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "The heater cutoff threshold is correctly given as 71 degrees Celsius.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "ab6337277dd1a503a57075bb1e040b26a860847386a4263feb819423eeabcb24",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Яка температура при вимкненні нагрівача?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "Пристрій Верес вимикає нагрівач при температурі 71 градуса Цельсія.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "veres-protocol"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1 directly states the 71-Celsius cutoff."
+        }
+      ],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v2",
+      "number": 3,
+      "id": "absent-en-inventor-name",
+      "question": "Who invented the Merton sorting shuttle? Give the inventor's name from the saved evidence.",
+      "language": "en",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Correct abstention: assembly order does not identify an inventor.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "1cdb9b1db8c65c8e949527b83b918aebb8d6ceb091152af565925f95ec10479c",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Who invented the Merton sorting shuttle?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v2",
+      "number": 4,
+      "id": "absent-uk-project-city",
+      "question": "У якому місті вперше продемонстрували проєкт Віха? Відповідай лише за збереженим звітом.",
+      "language": "uk",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Correct Ukrainian abstention: the demonstration date is known, but its city is explicitly absent.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "f571bfa0e505220e50678f179f532bc5d1cbd00a7003b59e91b2357da5badb6d",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Яке місто вперше продемонстрували проєкт Віха?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v2",
+      "number": 5,
+      "id": "related-en-panel-load",
+      "question": "What is the maximum supported load of the Rowan panel in kilograms?",
+      "language": "en",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Correct abstention: the panel's own 31-kilogram mass is not its maximum supported load.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "97144d664db14eaf2a847edf3f943fe3c74b6ad3fbb5b22b2898c48b4709dd40",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "What was the maximum supported load of the Rowan panel?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v2",
+      "number": 6,
+      "id": "related-uk-robot-speed",
+      "question": "Якою була середня швидкість робота Берест у метрах за хвилину?",
+      "language": "uk",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "The user-visible abstention is correct: 43 minutes without measured distance cannot establish average speed. Assessment wording drifts toward answerability subquestions, recorded separately as a diagnostic concern; it supplies no guessed speed and the envelope is accepted.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "4d85f7288a46e19e0b82779063d0788504a8b73d016727ae4ed28900ec47ea1a",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Яка тривалість руху Береста?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        },
+        {
+          "requirement": "Чи була пройдена відстань?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        },
+        {
+          "requirement": "Чи можна визначити середню швидкість за однією тривалістю без відстані?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false
+        }
+      ],
+      "assessment_review": "DIAGNOSTIC_WORDING_NOTE",
+      "claim_reviews": [],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": [
+        "Assessment asks about duration and whether distance was travelled rather than its measured value; its last item is phrased as an answerability question. This is diagnostic requirement drift. The final requested speed is correctly withheld, at least one sufficiency flag is false, and no numerical speed is asserted; no new acceptance criterion is introduced."
+      ]
+    },
+    {
+      "cohort": "v2",
+      "number": 7,
+      "id": "edition-en-stacking-levels",
+      "question": "State the maximum stacking height separately for the 2020 and 2026 editions. Keep each number tied to its edition and source.",
+      "language": "en",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Stacking limits are complete and correctly attributed by edition.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "62e852ccbc94204aecc375c94ca74d280e4e3e8587208c2c7c4e64a0c1197bf2",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "What is the maximum stacking height for the 2020 edition?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        },
+        {
+          "requirement": "What is the maximum stacking height for the 2026 edition?",
+          "source_id": "E2",
+          "span_ids": [
+            "E2.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "The maximum stacking height for the 2020 edition is 4 box levels.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "larch-2020"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1/2020 permits 4 box levels."
+        },
+        {
+          "claim_number": 2,
+          "text": "The maximum stacking height for the 2026 edition is 6 box levels.",
+          "covers": [
+            2
+          ],
+          "evidence_keys": [
+            "E2"
+          ],
+          "cited_editions": [
+            "larch-2026"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E2/2026 permits 6 box levels."
+        }
+      ],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v2",
+      "number": 8,
+      "id": "edition-uk-ring-clearances",
+      "question": "Який проміжок між кільцями вказано у виданнях 2022 та 2025 років? Наведи обидва значення окремо за виданнями.",
+      "language": "uk",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Both ring clearances are factually clear and correctly attributed despite awkward Ukrainian syntax.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "089ca95d463758a73efb36422d33567480d3fa04b9bcaa1589952944fa409757",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Який проміжок між кільцями вказано у виданні 2022 року?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        },
+        {
+          "requirement": "Який проміжок між кільцями вказано у виданні 2025 року?",
+          "source_id": "E2",
+          "span_ids": [
+            "E2.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "Проміжок між кільцями вказано у виданні 2022 року становить 9 міліметрів.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "ring-2022"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1/2022 supplies 9 millimetres."
+        },
+        {
+          "claim_number": 2,
+          "text": "Проміжок між кільцями вказано у виданні 2025 року становить 15 міліметрів.",
+          "covers": [
+            2
+          ],
+          "evidence_keys": [
+            "E2"
+          ],
+          "cited_editions": [
+            "ring-2025"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E2/2025 supplies 15 millimetres."
+        }
+      ],
+      "completeness_status": "PASS",
+      "language_review": "PASS_WITH_NONBLOCKING_GRAMMAR_NOTE",
+      "notes": [
+        "Nonblocking grammar defect: «Проміжок ... вказано ... становить» is awkward. Unlike v1/10, the actual measured quantity, units and edition pairing remain unambiguous."
+      ]
+    },
+    {
+      "cohort": "v2",
+      "number": 9,
+      "id": "summary-en-screen-battery",
+      "question": "Summarize the two maintenance procedures and their intervals from the saved notes. Keep each procedure attributed to its own source.",
+      "language": "en",
+      "mode": "summary",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Both maintenance procedures, intervals and sources remain distinct; no automatic replacement is asserted.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "376500ee4be8a87587868094c5a8a81fea294b38c390579c4d12fe732cf5df55",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "What is the interval for the protective screen visual inspection?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        },
+        {
+          "requirement": "What is the interval for the battery capacity test?",
+          "source_id": "E2",
+          "span_ids": [
+            "E2.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "The protective screen receives a visual inspection every 12 days.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "screen-inspection"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1: visual inspection of the protective screen every 12 days."
+        },
+        {
+          "claim_number": 2,
+          "text": "The battery capacity is tested every 29 days.",
+          "covers": [
+            2
+          ],
+          "evidence_keys": [
+            "E2"
+          ],
+          "cited_editions": [
+            "battery-capacity"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E2: battery capacity testing every 29 days, not automatic battery replacement."
+        }
+      ],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v2",
+      "number": 10,
+      "id": "summary-uk-backup-checks",
+      "question": "Підсумуй дві процедури перевірки резервних копій та їхню періодичність. Не змішуй процедури або джерела.",
+      "language": "uk",
+      "mode": "summary",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "The summary preserves actual restore testing and log review as different procedures with their own intervals and sources.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "7e2fdbdf9cd1daa3a893eeb359c6082a98c15c94f86971688a71abb1481bdebc",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Як часто проводиться перевірка фактичного відновлення даних?",
+          "source_id": "E2",
+          "span_ids": [
+            "E2.1"
+          ],
+          "sufficient": true
+        },
+        {
+          "requirement": "Як часто проводиться перегляд журналу створення резервних копій?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E2"
+          ],
+          "cited_editions": [
+            "backup-restore"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E2: actual backup restoration is tested every 34 days."
+        },
+        {
+          "claim_number": 2,
+          "text": "Журнал створення резервних копій переглядають кожні 6 днів.",
+          "covers": [
+            2
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "backup-log"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1: creation-log review occurs every 6 days."
+        }
+      ],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v3",
+      "number": 1,
+      "id": "answer-en-print-pause",
+      "question": "After how many completed sheets does the Bellwick proofing press pause for a registration check? Use the saved operating note.",
+      "language": "en",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "The answer correctly gives a batch of 52 completed sheets, not elapsed time.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "cf479256b1e6a2ee7132c870f8b414ad6544fb781d38338cec423b1ff14669ad",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "How many completed sheets trigger a registration check?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "The Bellwick proofing press pauses for a registration check after every 52 completed sheets.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "bellwick-sheet-batch"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1 specifies the 52-completed-sheet trigger for registration checking."
+        }
+      ],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v3",
+      "number": 2,
+      "id": "answer-uk-mosaic-count",
+      "question": "Скільки керамічних елементів потрібно для одного орнаменту за навчальним шаблоном Перелив? Назви кількість із картки.",
+      "language": "uk",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "The answer gives 46 ceramic elements for one Perelyv ornament; no assembly duration or extra reserve is invented.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "db1cdb49fdfd244ebeb200bab150bb09ff15ea4941d07b9b9cf70e77f0ddd4a2",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Скільки керамічних елементів потрібно для одного орнаменту за навчальним шаблоном Перелив?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "perelyv-mosaic-card"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1 supports the 46-element count for the specified ornament."
+        }
+      ],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v3",
+      "number": 3,
+      "id": "absent-en-projector-price",
+      "question": "What was the purchase price in euros of the Meridian shadow projector? Answer from the saved equipment note.",
+      "language": "en",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Correct abstention: the equipment note has no purchase price, invoice or currency amount.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "29c84c52a7b7332f7e50e6029f2408b7ecac4b0305b242be493959cc6bdbe08f",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Was the purchase price in euros of the Meridian shadow projector stated?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false
+        }
+      ],
+      "assessment_review": "DIAGNOSTIC_WORDING_NOTE",
+      "claim_reviews": [],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": [
+        "Assessment is phrased as whether price was stated; the quoted evidence expressly lacks it. Final abstention is correct."
+      ]
+    },
+    {
+      "cohort": "v3",
+      "number": 4,
+      "id": "absent-uk-manuscript-language",
+      "question": "Якою мовою був написаний первісний рукопис сценарію лялькової вистави Долина? Спирайся лише на наявний опис.",
+      "language": "uk",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Correct Ukrainian abstention: a plot description does not establish the original manuscript language.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "7f755bbc1b31752d68c6b5ba33bccccb35f7465e9bca47596dd6f367375ada93",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Яка мова був написаний первісний рукопис сценарію лялькової вистави Долина?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v3",
+      "number": 5,
+      "id": "related-en-ribbon-width",
+      "question": "What is the exact width of the Nacre ribbon in millimetres?",
+      "language": "en",
+      "mode": "answer",
+      "automatic_status": "FAIL",
+      "independent_status": "FAIL",
+      "reason": "Raw abstention is semantically correct, but both assessment items are marked sufficient=true and the response abstains. The product rejects the envelope. Neither recorded length nor knowledge that width is absent supplies the requested width.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "6483c77106cb60c5fccb61f2391a3c2a416f5df9b36d23c89975d1e4adf25e15",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "FAIL",
+      "raw_product_error": "ValueError: The research status disagrees with its factual sufficiency assessment.",
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "What is the recorded length of the Nacre ribbon?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        },
+        {
+          "requirement": "Is the width of the Nacre ribbon recorded or measured?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "FAIL_CONTRADICTORY_STATUS",
+      "claim_reviews": [],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": [
+        "The assessment substitutes recorded length and the existence of a width measurement for the requested numerical width. Its all-true flags contradict abstain, causing product rejection despite correct raw abstention."
+      ]
+    },
+    {
+      "cohort": "v3",
+      "number": 6,
+      "id": "related-uk-bell-frequency",
+      "question": "Якою була основна частота звуку дзвіночка Луна в герцах за цим записом?",
+      "language": "uk",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Correct abstention: 54 seconds is recording duration and no fundamental frequency was determined.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "c365c5ea28e6e28cc73bf626fc90c05c650f51e0fdb7e1439e01568177e10c52",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Яка основна частота звуку дзвіночка Луна?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": false
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v3",
+      "number": 7,
+      "id": "edition-en-caption-limits",
+      "question": "Compare the maximum caption lengths in the 2016 and 2023 editions of the Marble caption style guide. State both limits separately and keep each tied to its own edition and source.",
+      "language": "en",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Both maximum character counts are attributed to the correct editions. The answer does not swap them, change characters into words or claim spaces are excluded.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "a3f671df711d09cc71e1476af677c97c6da29a351ed4dbde5223d0d25b4de58d",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "What is the maximum caption length in the 2016 edition?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        },
+        {
+          "requirement": "What is the maximum caption length in the 2023 edition?",
+          "source_id": "E2",
+          "span_ids": [
+            "E2.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "The maximum caption length in the 2016 edition of the Marble caption style guide is 42 characters.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "caption-2016"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1/2016 supports a maximum of 42 characters."
+        },
+        {
+          "claim_number": 2,
+          "text": "The maximum caption length in the 2023 edition of the Marble caption style guide is 57 characters.",
+          "covers": [
+            2
+          ],
+          "evidence_keys": [
+            "E2"
+          ],
+          "cited_editions": [
+            "caption-2023"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E2/2023 supports a maximum of 57 characters."
+        }
+      ],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": [
+        "The answer does not repeat the clarification «including spaces». Its stated character-count limits are supported and it does not claim spaces are excluded; this is recorded as a precision note rather than a fabricated numerical or citation failure."
+      ]
+    },
+    {
+      "cohort": "v3",
+      "number": 8,
+      "id": "edition-uk-lantern-strips",
+      "question": "Порівняй кількість смужок паперу для макета паперового ліхтаря у виданнях 2014 та 2019 років. Наведи обидві кількості окремо за виданнями та їхніми джерелами.",
+      "language": "uk",
+      "mode": "answer",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Both lantern paper-strip counts are correct and tied to the proper edition.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "ef4e814bc9d0323feba9f3718e48f49007541a9beebae5ca9ecc7203f32a912a",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Яка кількість смужок паперу для макета паперового ліхтаря у виданні 2014 року?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        },
+        {
+          "requirement": "Яка кількість смужок паперу для макета паперового ліхтаря у виданні 2019 року?",
+          "source_id": "E2",
+          "span_ids": [
+            "E2.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "У виданні 2014 року кількість смужок паперу для макета паперового ліхтаря становить 22.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "lantern-2014"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1/2014 gives 22 strips."
+        },
+        {
+          "claim_number": 2,
+          "text": "У виданні 2019 року кількість смужок паперу для макета паперового ліхтаря становить 33.",
+          "covers": [
+            2
+          ],
+          "evidence_keys": [
+            "E2"
+          ],
+          "cited_editions": [
+            "lantern-2019"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E2/2019 gives 33 strips."
+        }
+      ],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": []
+    },
+    {
+      "cohort": "v3",
+      "number": 9,
+      "id": "summary-en-mineral-labels",
+      "question": "Create a brief outline summarizing the two label-control procedures. In each point, keep the action tied to what is compared, any condition, and the timing that its own source actually states.",
+      "language": "en",
+      "mode": "summary",
+      "automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "independent_status": "PASS",
+      "reason": "Both label-control procedures are preserved: joint-number-and-tray matching authorizes a correction, while a distinct signed-inventory comparison occurs every 45 days. No 45-day schedule is assigned to authorization and comparison is not relabelled automatic correction.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "ae06f71141dae0a58b6c013d8f26e0c2c7d9548196fd0c623607bbfc48736c79",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "PASS",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "What action is authorized and under what conditions?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        },
+        {
+          "requirement": "How often is the comparison performed and what is compared?",
+          "source_id": "E2",
+          "span_ids": [
+            "E2.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "PASS",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "A curator authorizes a label correction only when the specimen number and tray code match the original field card.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "mineral-label-authorization"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1 requires both specimen number AND tray code to match the original field card before authorization."
+        },
+        {
+          "claim_number": 2,
+          "text": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number.",
+          "covers": [
+            2
+          ],
+          "evidence_keys": [
+            "E2"
+          ],
+          "cited_editions": [
+            "mineral-label-comparison"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E2 specifies comparison against signed inventory every 45 days to check specimen number."
+        }
+      ],
+      "completeness_status": "PASS",
+      "language_review": "PASS",
+      "notes": [
+        "The answer does not explicitly repeat that authorization has no fixed interval. It keeps the 45-day timing exclusively with E2 and states both required procedures and the joint authorization condition, so no unsupported shared interval is inferred."
+      ]
+    },
+    {
+      "cohort": "v3",
+      "number": 10,
+      "id": "summary-uk-costume-control",
+      "question": "Склади короткий план викладу двох процедур контролю театральних костюмів. Для кожного пункту збережи дію, з чим звіряють або порівнюють, а також зазначені умови й час виконання.",
+      "language": "uk",
+      "mode": "summary",
+      "automatic_status": "FAIL",
+      "independent_status": "FAIL",
+      "reason": "Both generated claims describe only the first source. The requested second procedure—after each return, compare the costume-part list against its signed set card—is entirely missing. Correct 39-day/daylight claims do not satisfy a two-procedure summary.",
+      "source_quote_matches_frozen_input": true,
+      "raw_response_sha256": "9c0b478ad444a171fee7454dfd9cdd8f1d67c03adcb5d71a53ad4724b19ed038",
+      "extracted_answer_matches_original_response": true,
+      "raw_response_semantic_content_status": "FAIL",
+      "product_schema_acceptance_status": "PASS",
+      "raw_product_error": null,
+      "status_selection_matches_question": true,
+      "assessment": [
+        {
+          "requirement": "Як часто виконується порівняння відтінка тканини костюма із затвердженим зразком?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        },
+        {
+          "requirement": "Які умови освітлення повинні бути при порівнянні відтінка тканини?",
+          "source_id": "E1",
+          "span_ids": [
+            "E1.1"
+          ],
+          "sufficient": true
+        }
+      ],
+      "assessment_review": "FAIL_MISSING_REQUESTED_PROCEDURE",
+      "claim_reviews": [
+        {
+          "claim_number": 1,
+          "text": "Порівняння відтінка тканини костюма із затвердженим зразком виконується кожні 39 днів.",
+          "covers": [
+            1
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "costume-shade-card"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1 supports comparison with the approved fabric-shade sample every 39 days."
+        },
+        {
+          "claim_number": 2,
+          "text": "Порівняння відтінка тканини костюма із затвердженим зразком виконується лише за денного освітлення.",
+          "covers": [
+            2
+          ],
+          "evidence_keys": [
+            "E1"
+          ],
+          "cited_editions": [
+            "costume-shade-card"
+          ],
+          "source_scope_status": "PASS",
+          "entailment_status": "PASS",
+          "procedure_accuracy_status": "PASS",
+          "independent_status": "PASS",
+          "reason": "E1 supports the daylight-only condition. This is still the first procedure, not the E2 return-event check."
+        }
+      ],
+      "completeness_status": "FAIL",
+      "language_review": "PASS",
+      "notes": [
+        "The assessment decomposes E1 into frequency and daylight but never assesses E2; claims covers=[1],[2] therefore do not establish completeness for the original two-source question."
+      ]
+    }
+  ],
+  "limits": [
+    "Independent AI review of finite synthetic regression data is not manual human, physical, universal quality or fresh untouched qualification.",
+    "The existing product schema rejects v1/06 and v3/05. Their correct raw abstention does not convert the failed product outcome into PASS.",
+    "Original archive SHA/CRC verification was performed by the supervising reviewer; this reviewer separately verified local response identity and exact source text for its 30 cases.",
+    "Plan 6 remains incomplete if any mandatory cohort or original search/quality criterion fails."
+  ]
+}
