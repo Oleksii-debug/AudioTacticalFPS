@@ -304,6 +304,85 @@ def test_read_only_helper_releases_output_even_when_its_own_cleanup_fails():
     helper.error.close.assert_called_once_with()
 
 
+def native_text_client_fixture():
+    request, expected = accessible_text_receipt()
+    values = expected['elements'][0]
+    element = SimpleNamespace(CurrentProcessId=values['pid'], CurrentName=values['name'],
+        CurrentNativeWindowHandle=values['hwnd'], CurrentControlType=values['type'],
+        CurrentIsEnabled=values['enabled'], CurrentIsOffscreen=values['offscreen'])
+    elements = SimpleNamespace(Length=1, GetElement=Mock(return_value=element))
+    dialog = SimpleNamespace(CurrentProcessId=request['pid'], CurrentNativeWindowHandle=request['hwnd'],
+        CurrentName=request['title'], CurrentClassName='#32770', CurrentIsEnabled=True,
+        CurrentIsOffscreen=False, FindAll=Mock(return_value=elements))
+    automation = SimpleNamespace(ElementFromHandle=Mock(return_value=dialog),
+                                 CreateTrueCondition=Mock(return_value=object()))
+    get_owner = Mock(return_value=request['owner'])
+    return request, expected, automation, get_owner, dialog, elements, element
+
+
+def test_native_uia_client_preserves_observed_names_and_checks_identity_after_read():
+    request, expected, automation, get_owner, dialog, elements, _ = native_text_client_fixture()
+    observed = native_dialog_text._observe_names(request, automation, get_owner)
+    assert observed == expected
+    assert native_dialog_text.admit_dialog_text(json.dumps(observed).encode(), request)[1] == \
+        expected['elements'][0]['name']
+    automation.ElementFromHandle.assert_called_once_with(request['hwnd'])
+    dialog.FindAll.assert_called_once_with(4, automation.CreateTrueCondition.return_value)
+    elements.GetElement.assert_called_once_with(0)
+    assert get_owner.call_count == 2
+
+
+@pytest.mark.parametrize('changed', ['foreign_element', 'changed_dialog', 'changed_owner', 'owner_cycle'])
+def test_native_uia_client_refuses_foreign_or_replaced_identity_without_returning_names(changed):
+    request, _, automation, get_owner, dialog, elements, element = native_text_client_fixture()
+    if changed == 'foreign_element':
+        element.CurrentProcessId += 1
+    elif changed == 'changed_dialog':
+        def mutate(index):
+            dialog.CurrentName = 'Replaced native window'
+            return element
+        elements.GetElement.side_effect = mutate
+    elif changed == 'changed_owner':
+        get_owner.side_effect = [request['owner'], 0]
+    else:
+        get_owner.return_value = request['hwnd']
+    with pytest.raises(AssertionError, match='changed'):
+        native_dialog_text._observe_names(request, automation, get_owner)
+    if changed == 'owner_cycle':
+        dialog.FindAll.assert_not_called()
+        assert get_owner.call_count == 2
+
+
+def test_native_uia_client_refuses_large_collection_before_reading_any_element():
+    request, _, automation, get_owner, _, elements, _ = native_text_client_fixture()
+    elements.Length = native_dialog_text.MAX_NODES + 1
+    with pytest.raises(AssertionError, match='Too many'):
+        native_dialog_text._observe_names(request, automation, get_owner)
+    elements.GetElement.assert_not_called()
+
+
+def test_read_only_client_starts_same_isolated_runtime_with_identity_only(monkeypatch):
+    request, _ = accessible_text_receipt()
+    process = Mock()
+    process.poll.return_value = 0
+    start = Mock(return_value=process)
+    monkeypatch.setattr(native_dialog_text.subprocess, 'Popen', start)
+    monkeypatch.setattr(native_dialog_text, 'monotonic', lambda: 10.0)
+    helper = native_dialog_text.AccessibleDialogText(**request)
+    try:
+        args = start.call_args.args[0]
+        assert args[:5] == [native_dialog_text.sys.executable, '-I', '-B', '-X', 'utf8']
+        assert args[5] == str(Path(native_dialog_text.__file__).resolve())
+        assert json.loads(native_dialog_text.base64.b64decode(args[6])) == request
+        assert len(args) == 7 and helper.deadline == 18.0
+        assert start.call_args.kwargs['stdin'] is native_dialog_text.subprocess.DEVNULL
+        assert start.call_args.kwargs['stdout'] is helper.output
+        assert start.call_args.kwargs['stderr'] is helper.error
+    finally:
+        helper.close()
+    assert helper.output.closed and helper.error.closed
+
+
 @pytest.mark.parametrize('foreign', [False, True])
 def test_parent_permission_is_returned_only_from_the_real_owned_foreground(monkeypatch, foreign):
     grant = Mock(return_value=True)
