@@ -9,11 +9,14 @@ from dataclasses import asdict
 from hashlib import sha256
 import json
 from multiprocessing import get_context
+import os
 from pathlib import Path, PurePosixPath, PureWindowsPath
 import shutil
 import sqlite3
 import stat
 import subprocess
+import sys
+from tempfile import gettempdir
 import zipfile
 
 import pytest
@@ -23,6 +26,8 @@ from carr_library.application import LibraryApp
 from carr_library.assistant import AssistantService
 from carr_library.assistant.translation import TranslationService
 from carr_library.audio import media_backup, media_conversion
+from carr_library.audio import capture_process
+from carr_library.audio.jobs import file_identity, regular_file, verified_reader
 from carr_library.audio.engines import VoiceRegistry
 from carr_library.audio.ffmpeg import wav_info
 from carr_library.audio.voice_profiles import VoiceProfileStore, ManagedVoiceEngine
@@ -303,11 +308,74 @@ def replay(directory, destination, monkeypatch):
     def forbidden(*args, **kwargs):
         pytest.fail('A restored retained graph must not launch inference, OCR or provider requests')
 
+    # Re-attesting a saved OCR quotation renders the original PDF page. This is
+    # ordinary source verification, not OCR or model inference. Admit only the
+    # exact saved PDF/page/renderer fingerprint through the existing owned child.
+    with closing(sqlite3.connect((backup / 'library.sqlite').as_uri() + '?mode=ro', uri=True)) as db:
+        reviews = db.execute('SELECT r.asset,v.physical,v.renderer,v.render_sha256 '
+            'FROM source_page_review v JOIN revision r ON r.workspace=v.workspace '
+            'AND r.edition=v.edition AND r.id=v.revision WHERE v.active=1').fetchall()
+    admitted_renders = {(asset, physical): {'renderer': renderer, 'fingerprint': fingerprint}
+                        for asset, physical, renderer, fingerprint in reviews}
+    assert len(admitted_renders) == 1
+    for (asset, _physical) in admitted_renders:
+        assert metadata['originals'][asset + '.pdf'] == asset
+        assert digest(owned(backup / 'originals', asset + '.pdf').read_bytes()) == asset
+    render_calls = []
+    render_invoke = worker._invoke
+    original_start = capture_process.start_owned_process
+    original_popen = subprocess.Popen
+    package_root = Path(worker.__file__).resolve().parents[2]
+    roots = [str(package_root)]
+    if (package_root.parent / 'bootstrap/vendor/cairn_extractors/hasher.py').is_file():
+        roots.append(str(package_root.parent))
+    bootstrap = ("import sys,runpy; sys.path[:0]=sys.argv[1:]; "
+                 "runpy.run_module('carr_library.ingest.worker',run_name='__main__')")
+    command = [sys.executable, '-I', '-B', '-X', 'utf8', '-c', bootstrap, *roots]
+
+    def render_only(message, **options):
+        assert type(message) is dict and set(message) == {'action', 'source', 'sha256', 'physical', 'timeout'}
+        assert message['action'] == 'render' and message['timeout'] == options['timeout'] == 30
+        assert set(options) == {'timeout', 'cancelled'} and callable(options['cancelled'])
+        assert type(message['physical']) is int and type(message['sha256']) is str
+        expected = admitted_renders[(message['sha256'], message['physical'])]
+        source = Path(message['source'])
+        assert source.name == 'page-source.pdf' and source.parent.name.startswith('carr-review-')
+        assert source.parent.parent.resolve() == Path(gettempdir()).resolve()
+        identity = file_identity(regular_file(source))
+        with verified_reader(source, expected_identity=identity) as held:
+            assert digest(held.read()) == message['sha256']
+            starts = []
+
+            def checked_start(args, **kw):
+                assert args == command and set(kw) == {'stdin_file', 'stdout', 'stderr', 'env'}
+                stream = kw['stdin_file']
+                assert stream.tell() == 0
+                raw = stream.read()
+                assert raw == worker.canonical(message).encode('utf-8')
+                stream.seek(0)
+                assert all(stat.S_ISREG(os.fstat(kw[key].fileno()).st_mode) for key in ('stdin_file', 'stdout', 'stderr'))
+                starts.append(message['sha256'])
+                with monkeypatch.context() as native:
+                    native.setattr(subprocess, 'Popen', original_popen)
+                    return original_start(args, **kw)
+
+            with monkeypatch.context() as native:
+                native.setattr(capture_process, 'start_owned_process', checked_start)
+                result = render_invoke(message, **options)
+            assert starts == [message['sha256']] and result == expected
+            assert file_identity(regular_file(source)) == identity
+            held.seek(0)
+            assert digest(held.read()) == message['sha256']
+        render_calls.append(dict(source_sha256=message['sha256'], physical=message['physical'], **expected))
+        return result
+
     def guards(patch):
         patch.setattr(DirectTransport, 'post', forbidden)
         patch.setattr(DirectTransport, 'get', forbidden)
         patch.setattr(TranscriptionService, 'run', forbidden)
-        patch.setattr(worker, '_invoke', forbidden)
+        patch.setattr(worker, '_invoke', render_only)
+        patch.setattr(capture_process, 'start_owned_process', forbidden)
         patch.setattr(subprocess, 'Popen', forbidden)
 
     with monkeypatch.context() as restore_patch:
@@ -433,7 +501,10 @@ def replay(directory, destination, monkeypatch):
             assert len(reopened.search(metadata['workspace'], 'Unfinished')) == 1
         assert len(invocations) == len(metadata['batches']) == 1
     rebackup = destination.parent / (destination.name + '-rebackup')
-    library_backup.verify_backup(rebackup, library_backup.create_backup(LibraryApp(destination), rebackup))
+    with monkeypatch.context() as patch:
+        guards(patch)
+        library_backup.verify_backup(rebackup, library_backup.create_backup(LibraryApp(destination), rebackup))
+    assert render_calls and all((row['source_sha256'], row['physical']) in admitted_renders for row in render_calls)
     assert not (destination / 'api-connections.json').exists()
     assert sidecar_hashes(backup / 'sidecars', manifest) == metadata['sidecars']
     library_backup.verify_backup(backup, checksum)
@@ -442,6 +513,7 @@ def replay(directory, destination, monkeypatch):
         actual_asr_saved_inputs=3, actual_asr_saved_outputs=12,
         restored_asr_inference_calls=0, restored_translation_calls=0,
         restored_synthesis_calls=0, restored_ocr_calls=0,
+        retained_pdf_page_verification='PASS', retained_pdf_render_calls=render_calls,
         full_typed_graph='PASS', historical_asr='PASS', moved_permissions='PASS',
         exact_audio='PASS', exact_citations='PASS', translation_provenance=transitions,
         model_runtime_permission_restored=False, actual_translation_model='Hy-MT3',

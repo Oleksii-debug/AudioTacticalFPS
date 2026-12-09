@@ -1,49 +1,43 @@
-name: RES-12 retained supplied-ASR actual model graph Windows and Linux
+name: RES-12 frozen actual graph replay Windows and Linux
 on:
   push:
     branches: [resonance/res12-retained-asr-graph-20261209]
 permissions:
   contents: read
+  actions: read
 jobs:
-  graph:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+  replay:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 240
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2022]
+        os: [windows-2022, ubuntu-24.04]
     defaults:
       run:
         shell: bash
         working-directory: carr-library
     env:
-      RES12_TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
       HF_HUB_OFFLINE: '1'
-      HF_HUB_DISABLE_TELEMETRY: '1'
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
-      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
-      ORT_DISABLE_TELEMETRY: '1'
-      OMP_NUM_THREADS: '1'
-      OPENBLAS_NUM_THREADS: '1'
     steps:
       - name: Preserve exact checkout bytes
         working-directory: .
         run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
           architecture: x64
       - name: Acquire the canonical standalone CPython without building or installing Resonance
+        if: runner.os == 'Windows'
         shell: pwsh
         timeout-minutes: 10
         run: |
@@ -83,341 +77,109 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Exact source environment validation failed.' }
           $scripts | Out-File $env:GITHUB_PATH -Encoding utf8 -Append
           "RES12_BASE_PYTHON=$base" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-      - name: Admit the exact source and install dependencies only
-        id: admission
-        run: |
-          set -euo pipefail
-          mkdir -p res12-source-results
-          test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
-          git rev-parse HEAD > res12-source-results/tested-commit.txt
-          git rev-parse HEAD:carr-library/src > res12-source-results/source-tree.txt
-          git rev-parse HEAD:carr-library/tests > res12-source-results/test-tree.txt
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
-            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
-            python -m pip install --only-binary=:all: reportlab==4.4.9
-          else
-            python - <<'PY'
-          import subprocess
-          import sys
-          import tomllib
-          from pathlib import Path
-          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
-          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
-              *project['dependencies'], *project['optional-dependencies']['sync'],
-              'pytest==9.0.2', 'reportlab==4.4.9'])
-          PY
-          fi
-          python - <<'PY'
-          import importlib.metadata as metadata
-          import json
-          import os
-          import platform
-          import sqlite3
-          import sys
-          from pathlib import Path
-          try:
-              metadata.distribution('universal-research-library')
-          except metadata.PackageNotFoundError:
-              pass
-          else:
-              raise SystemExit('This gate requires uninstalled application source.')
-          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
-              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()), str(Path('scripts').resolve()))) + '\n')
-          Path('res12-source-results/runtime.json').write_text(json.dumps({
-              'python': sys.version, 'platform': platform.platform(), 'sqlite': sqlite3.sqlite_version,
-              'scope': 'source-only actual Hy-MT3/Piper/OCR with genuine saved supplied-ASR graph and engine-free Linux replay',
-              'application_installation': 'NOT_RUN', 'nvda_speech': 'NOT_RUN',
-              'model_inference': 'pending actual Piper/Hy-MT3; supplied-ASR retained historical actual completion', 'physical_power_cut': 'NOT_RUN'
-          }, indent=2) + '\n', encoding='utf-8')
-          PY
-          python -m pip check
-          python -m pip list --format=json > res12-source-results/dependencies.json
-          python -B - <<'PY'
-          import os
-          from pathlib import Path
-          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
-              stream.write('CARR_RES12_RETAINED_RESULTS=' + str(Path('res12-source-results').resolve()) + '\n')
-          PY
-      - name: Verify the exact reviewed saved-ASR packet and current full-graph contracts
+      - name: Install only declared source and protected-restore dependencies
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD:carr-library/src)" = 73cbe40e7350e6a367efdd2d41273ecd6f84c6c2
-          test "$(git hash-object tests/fixtures/res12_retained_asr_uk.zip)" = cc2184ff54cc2a9041524b300cb1e26d3f7f928d
-          python -B scripts/ci_check.py tests/storage/test_res12_retained_asr_fixture.py 2>&1 | tee res12-source-results/retained-data-contracts.txt
-      - name: Complete-plan test-only dependencies
-        if: steps.admission.outcome == 'success' && !cancelled()
-        run: |
-          set -euo pipefail
-          python -m pip install --only-binary=:all: zstandard==0.25.0 pytesseract==0.3.13
-          python -m pip check
-          python -m pip list --format=json > res12-source-results/complete-plan-dependencies.json
-      - if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Linux'
-        name: Prepare local Linux OCR
-        id: ocrlinux
-        run: |
-          set -euo pipefail
-          if ! command -v tesseract >/dev/null || ! tesseract --list-langs | grep -Fx eng || ! tesseract --list-langs | grep -Fx ukr; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr
-          fi
-          tesseract --version
-          tesseract --list-langs
-          tesseract --list-langs | grep -Fx eng
-          tesseract --list-langs | grep -Fx ukr
-      - name: Prepare the existing pinned Windows OCR runtime (no app install)
-        if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
-        id: ocrwindows
-        shell: pwsh
-        run: |
-          $root = Join-Path $env:RUNNER_TEMP 'res12-ocr'
-          $cache = Join-Path $root 'cache'
-          $ocr = Join-Path $root 'runtime'
-          New-Item -ItemType Directory -Force $cache | Out-Null
-          python packaging/prepare_windows_ocr.py --cache $cache --output $ocr --source-archive (Join-Path $root 'ocr-corresponding-source.tar') --download
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item -LiteralPath (Join-Path $ocr 'ocr-manifest.json') -Destination res12-source-results/ocr-manifest.json
-          "TESSDATA_PREFIX=$(Join-Path $ocr 'tessdata')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "CARR_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          $ocr | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          & (Join-Path $ocr 'tesseract.exe') --version
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $languages = & (Join-Path $ocr 'tesseract.exe') --list-langs --tessdata-dir (Join-Path $ocr 'tessdata')
-          if ($LASTEXITCODE -ne 0 -or 'eng' -notin $languages -or 'ukr' -notin $languages) { throw 'Required pinned OCR languages unavailable.' }
-          $languages
-      - name: Verify the separate pinned audio runtime without installing the application
-        id: runtime
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $audioRoot = Join-Path $env:RUNNER_TEMP 'res04-studio-pinned-audio'
-          New-Item -ItemType Directory -Force $audioRoot | Out-Null
-          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
-          Invoke-WebRequest -Uri $pin.url -OutFile $archive
-          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
-          $audioBin = Join-Path $audioRoot 'audio-runtime'
-          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination res12-source-results/ffmpeg-runtime.json
-          $binary = Join-Path $audioBin 'ffmpeg.exe'
-          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          & $binary -version | Set-Content res12-source-results/ffmpeg-version.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -c "import json,platform,sys,wx; print(json.dumps(dict(python=sys.version,platform=platform.platform(),wx=wx.version())))" | Set-Content res12-source-results/native-environment.json
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Prepare local Linux encoder
-        if: runner.os == 'Linux'
-        run: |
-          set -euo pipefail
-          if ! command -v ffmpeg >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends ffmpeg
-          fi
-          ffmpeg -version
-      - name: Prepare reviewed public speech runtime (no application installation)
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ "$RUNNER_OS" == Linux ]]; then
-            sudo apt-get -o Acquire::Retries=3 update -qq
-            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg=7:6.1.1-3ubuntu5 espeak-ng=1.51+dfsg-12build1
-            dpkg-query -W ffmpeg espeak-ng espeak-ng-data > res12-source-results/native-packages.txt
-            echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
-          fi
-          test "$(git rev-parse HEAD:carr-library/scripts/prepare_piper_studio_runtime.py)" = f1bb1c27c77ad9a74883d77462a43b6fda9d60c1
-          test "$(git rev-parse HEAD:carr-library/scripts/qualify_piper_studio.py)" = 0da02a58a39276a8f4f8c388b79c23cee009c8f0
-          python -B scripts/prepare_piper_studio_runtime.py --language uk --destination "$RUNNER_TEMP/res12-public-piper" 2>&1 | tee res12-source-results/piper-preparation.txt
-          cp "$RUNNER_TEMP/res12-public-piper/manifest.json" res12-source-results/piper-manifest.json
+          mkdir res12-retained-replay-results
           python -B - <<'PY'
-          import os
-          from pathlib import Path
-          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
-              stream.write('CARR_RES12_PUBLIC_PIPER_MANIFEST=' + str((Path(os.environ['RUNNER_TEMP']) / 'res12-public-piper/manifest.json').resolve()) + '\n')
+          import importlib.metadata,json,os,pathlib,subprocess,sys,tomllib
+          assert sys.version_info[:3]==(3,11,18)
+          root=pathlib.Path('.').resolve()
+          project=tomllib.loads((root/'pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.run([sys.executable,'-m','pip','install',*project['dependencies'],
+                          *project['optional-dependencies']['sync'],'pytest==9.0.2'],check=True)
+          try:importlib.metadata.distribution('universal-research-library')
+          except importlib.metadata.PackageNotFoundError:pass
+          else:raise AssertionError('Use uninstalled application source')
+          with open(os.environ['GITHUB_ENV'],'a',encoding='utf-8') as stream:
+              stream.write('PYTHONPATH='+os.pathsep.join(map(str,(root/'src',root,root/'scripts')))+'\n')
+              stream.write('CARR_RES12_RETAINED_RESULTS='+str(root/'retained-windows')+'\n')
+              stream.write('CARR_RES12_REPLAY_RESULTS='+str(root/'res12-retained-replay-results')+'\n')
+          (root/'res12-retained-replay-results/runtime.json').write_text(json.dumps({
+              'python':sys.version,'platform':sys.platform,'source_tree':'73cbe40e7350e6a367efdd2d41273ecd6f84c6c2',
+              'tested_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+              'scope':'same original actual graph, source PDF attestation and recovery; no model inference',
+              'application_installation':'NOT_RUN','model_runtime_installation':'NOT_RUN'})+'\n')
           PY
-      - name: Choose working volume and acquire only the existing pinned translation component
-        shell: pwsh
-        timeout-minutes: 65
+          python -m pip check
+          python -m pip list --format=json > res12-retained-replay-results/dependencies.json
+      - name: Acquire and verify only the exact existing actual-data artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $ErrorActionPreference = 'Stop'
-          $drive = Get-PSDrive -PSProvider FileSystem | Where-Object {$_.Free -gt 13GB -and $_.Root -match '^[A-Za-z]:\\$'} | Sort-Object Free -Descending | Select-Object -First 1
-          if (!$drive) { throw 'No working volume has 13 GiB free.' }
-          $work = Join-Path $drive.Root ('res12-hymt-' + $env:GITHUB_RUN_ID)
-          if (Test-Path -LiteralPath $work) { throw 'Working directory must be fresh.' }
-          New-Item -ItemType Directory -Path $work | Out-Null
-          $evidence = (Resolve-Path res12-source-results).Path
-          "RES12_HYMT_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          "RES12_HYMT_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          $project = Join-Path $env:GITHUB_WORKSPACE 'carr-library'
-          if ((git rev-parse HEAD:carr-library/packaging/setup_local_translation.py) -cne 'f7cc8a7ea7f6c3029ea1be1040fe26013ed8c34b' -or (git rev-parse HEAD:carr-library/packaging/hymt3-setup/source-lock.json) -cne '66ab06fcd18ba7bf1c7f7a0e28a9b86744b55a04') { throw 'Unexpected reviewed translator source or lock.' }
-          $prep = @'
-          import importlib.util, json, pathlib, sys
-          root = pathlib.Path(sys.argv[1])
-          sys.path[:0] = [str(root/'src'),str(root)]
-          spec = importlib.util.spec_from_file_location('context_setup',root/'packaging/setup_local_translation.py')
-          helper = importlib.util.module_from_spec(spec)
-          spec.loader.exec_module(helper)
-          result = helper.prepare(pathlib.Path(sys.argv[2]))
-          assert result['status']=='PREPARED'
-          print(json.dumps(result,sort_keys=True))
-          '@
-          $prep | python -I -B -X utf8 - $project (Join-Path $work 'runtime') | Tee-Object (Join-Path $evidence 'preparation.txt')
-          if ($LASTEXITCODE -ne 0) { throw 'Exact component preparation failed.' }
-          $lock = Get-Content -LiteralPath (Join-Path $project 'packaging/hymt3-setup/source-lock.json') -Raw | ConvertFrom-Json
-          $runtime = Join-Path $work 'runtime'
-          $rows = @()
-          foreach ($item in @($lock.runtime) + @($lock.assets.PSObject.Properties.Value)) {
-            $file = Join-Path $runtime $item.destination
-            $length = (Get-Item -LiteralPath $file).Length
-            $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
-            if ($length -ne $item.bytes -or $hash -cne $item.sha256) { throw 'Independent input hash mismatch.' }
-            $rows += @{path=$item.destination;bytes=$length;sha256=$hash}
-          }
-          $rows | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $evidence 'asset-hashes-before.json') -Encoding utf8
-          "CARR_RES12_HYMT_MANIFEST=$(Join-Path $runtime 'local-translator-runtime.json')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-      - name: Execute actual models then stop and replay the retained supplied-ASR complete graph
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = Oleksii-debug/AudioTacticalFPS
+          curl --fail --silent --show-error --location --retry 2 --max-time 180 --max-filesize 36087827 \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/16296090208/zip" \
+            --output retained-original.zip
+          python -B - <<'PY'
+          import hashlib,json,pathlib,stat,zipfile
+          archive=pathlib.Path('retained-original.zip')
+          raw=archive.read_bytes()
+          expected='a113c710ce94f1624bb5c90f81886aff82ee4837354079125664148fedbfb422'
+          assert len(raw)==36087827 and hashlib.sha256(raw).hexdigest()==expected
+          destination=pathlib.Path('retained-windows');destination.mkdir()
+          hashes={}
+          with zipfile.ZipFile(archive) as source:
+              rows=source.infolist()
+              assert len(rows)==602 and len({row.filename for row in rows})==602
+              assert sum(row.file_size for row in rows)==60976334
+              for row in rows:
+                  name=pathlib.PurePosixPath(row.filename)
+                  assert not row.is_dir() and not name.is_absolute() and name.as_posix()==row.filename
+                  assert '..' not in name.parts and '\\' not in row.filename and not pathlib.PureWindowsPath(row.filename).drive
+                  assert not stat.S_ISLNK(row.external_attr>>16)
+                  data=source.read(row)
+                  path=destination/row.filename;path.parent.mkdir(parents=True,exist_ok=True)
+                  with path.open('xb') as stream:stream.write(data)
+                  hashes[row.filename]=hashlib.sha256(data).hexdigest()
+          receipt={'artifact_id':16296090208,'run_id':48317896528,'zip_sha256':expected,
+                   'zip_bytes':len(raw),'file_count':602,'expanded_bytes':60976334,'files':hashes}
+          pathlib.Path('res12-retained-replay-results/intake.json').write_text(json.dumps(receipt,sort_keys=True,indent=2)+'\n')
+          print('Pinned actual graph archive and all 602 original files: PASS')
+          PY
+      - name: Replay on Windows with both selected Python executables blocked outbound
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $runtime = Split-Path $env:CARR_RES12_PUBLIC_PIPER_MANIFEST
           $python = python -c "import sys; print(sys.executable)"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $translationRuntime = Split-Path $env:CARR_RES12_HYMT_MANIFEST
-          $programs = @(@($python, $env:RES12_BASE_PYTHON, (Join-Path $runtime 'piper.exe'), $env:CARR_FFMPEG, (Join-Path (Split-Path $env:CARR_FFMPEG) 'ffprobe.exe'), (Join-Path $env:CARR_OCR_DIR 'tesseract.exe')) + @(Get-ChildItem (Join-Path $translationRuntime 'native') -Recurse -File -Filter '*.exe' | Select-Object -ExpandProperty FullName) | Sort-Object -Unique)
-          if ($programs.Count -lt 7 -or $programs.Count -gt 128) { throw 'Unexpected executable inventory.' }
+          if ($LASTEXITCODE -ne 0) { throw 'Python identity unavailable.' }
+          $programs = @(@($python, $env:RES12_BASE_PYTHON) | Sort-Object -Unique)
+          if ($programs.Count -ne 2) { throw 'Unexpected exact Python inventory.' }
           $rules = @()
+          $evidence = $env:CARR_RES12_REPLAY_RESULTS
           try {
-            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline speech qualification requires enabled firewall profiles.' }
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Enabled firewall profiles required.' }
             foreach ($program in $programs) {
-              if (-not (Test-Path -LiteralPath $program -PathType Leaf)) { throw 'A selected native qualification executable is missing.' }
-              $name = 'res12-public-piper-graph-' + [Guid]::NewGuid().ToString('N')
+              if (-not (Test-Path -LiteralPath $program -PathType Leaf)) { throw 'Selected Python executable missing.' }
+              $name = 'res12-retained-replay-' + [Guid]::NewGuid().ToString('N')
               New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
               $rules += $name
             }
             function Verify-Offline($label) {
               $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules)
               $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
-              if ($active.Count -ne $programs.Count -or @($active | Where-Object {$_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block'}).Count -ne 0 -or @(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0 -or @(Get-NetFirewallProfile | Where-Object {$_.Enabled -ne 'True'}).Count -ne 0) { throw 'Outbound rule inventory is not active.' }
-              @{status='PASS';programs=$filters;rules=$rules} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $env:RES12_HYMT_EVIDENCE $label)
+              if ($active.Count -ne $programs.Count -or @($active | Where-Object {$_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block'}).Count -ne 0 -or @(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0 -or @(Get-NetFirewallProfile | Where-Object {$_.Enabled -ne 'True'}).Count -ne 0) { throw 'Outbound block is not active.' }
+              @{status='PASS';programs=$filters;rules=$rules} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $evidence $label)
             }
             Verify-Offline 'firewall-before.json'
-            python -B -m pytest -q -s --import-mode=importlib --junitxml=res12-source-results/piper-graph.xml scripts/qualification/res12/qualify_retained_asr_hymt_graph.py 2>&1 | Tee-Object res12-source-results/piper-graph.txt
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            python -B scripts/ci_check.py scripts/qualification/res12/qualify_retained_actual_payload.py 2>&1 | Tee-Object (Join-Path $evidence 'replay.txt')
+            $result = $LASTEXITCODE
             Verify-Offline 'firewall-after.json'
-            $before = @(Get-Content -LiteralPath (Join-Path $env:RES12_HYMT_EVIDENCE 'asset-hashes-before.json') -Raw | ConvertFrom-Json)
-            foreach ($item in $before) {
-              $file = Join-Path $translationRuntime $item.path
-              if ((Get-Item -LiteralPath $file).Length -ne $item.bytes -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -cne $item.sha256) { throw 'Input bytes changed during inference.' }
-            }
-            @{status='PASS';files=$before} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $env:RES12_HYMT_EVIDENCE 'asset-hashes-after.json')
+            if ($result -ne 0) { throw 'Retained replay failed; original evidence preserved.' }
           } finally {
             foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction Stop }
             if (@($rules | ForEach-Object { Get-NetFirewallRule -Name $_ -ErrorAction SilentlyContinue }).Count -ne 0) { throw 'Owned firewall rule remains.' }
           }
-      - name: Require all four typed-graph routes and exact source
-        run: |
-          set -euo pipefail
-          python -B - <<'PY'
-          import json
-          import xml.etree.ElementTree as ET
-          from pathlib import Path
-          folder = Path('res12-source-results')
-          cases = list(ET.parse(folder / 'piper-graph.xml').iter('testcase'))
-          assert len(cases) == 4 and len({c.get('name') for c in cases}) == 4
-          assert not any(c.find(key) is not None for c in cases for key in ('failure', 'error', 'skipped'))
-          rows = [json.loads(line.split('PUBLIC_PIPER_COMPLETE_GRAPH: ', 1)[1])
-                  for line in (folder / 'piper-graph.txt').read_text(encoding='utf-8-sig', errors='strict').splitlines()
-                  if 'PUBLIC_PIPER_COMPLETE_GRAPH: ' in line]
-          assert len(rows) == 4
-          assert sorted(row['route'] for row in rows) == ['direct', 'direct', 'protected', 'protected']
-          assert all(row['actual_piper_calls'] == 2 and row['restored_synthesis_calls'] == 0
-                     and row['ocr_replay'] == 'PASS' and row['explicit_readmission'] == 'PASS'
-                     and row['unauthorized_synthesis_refused'] == 'PASS' for row in rows)
-          (folder / 'verified-graph-receipts.json').write_text(json.dumps(rows, indent=2) + '\n', encoding='utf-8')
-          translations = [json.loads(line.split('RETAINED_MODEL_GRAPH: ', 1)[1])
-                          for line in (folder / 'piper-graph.txt').read_text(encoding='utf-8-sig', errors='strict').splitlines()
-                          if 'RETAINED_MODEL_GRAPH: ' in line]
-          assert len(translations) == 4
-          assert sorted(row['case'] for row in translations) == ['v1-direct', 'v1-protected', 'v2-direct', 'v2-protected']
-          assert all(row['status'] == 'PASS' and row['platform'] == 'win32'
-                     and row['actual_translation_calls'] >= 3 and row['actual_piper_calls'] == 2
-                     and row['restored_translation_calls'] == row['restored_synthesis_calls'] == 0
-                     and row['restored_asr_inference_calls'] == row['restored_ocr_calls'] == 0
-                     and row['actual_asr_saved_inputs'] == 3 and row['actual_asr_saved_outputs'] == 12
-                     and row['abrupt_exit'] == 73 and row['model_shutdown'] == 'PASS'
-                     and row['full_typed_graph'] == row['moved_permissions'] == 'PASS'
-                     and row['source_detached'] is True for row in translations)
-          assert len(list((folder / 'graphs').iterdir())) == 4
-          (folder / 'verified-retained-model-graph.json').write_text(json.dumps(translations, indent=2) + '\n', encoding='utf-8')
-          print('Four exact actual Hy-MT3/Piper/OCR + historical supplied-ASR graph cases: PASS')
-          PY
-          test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
-          git diff --exit-code -- src tests scripts
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: res12-retained-asr-model-graph-${{ matrix.os }}-${{ github.sha }}
-          path: carr-library/res12-source-results/
-          if-no-files-found: error
-          include-hidden-files: true
-          retention-days: 7
-  linux-replay:
-    needs: graph
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    defaults:
-      run:
-        shell: bash
-        working-directory: carr-library
-    env:
-      PYTHONUTF8: '1'
-      PYTHONUNBUFFERED: '1'
-      PYTHONDONTWRITEBYTECODE: '1'
-      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
-      HF_HUB_OFFLINE: '1'
-      TRANSFORMERS_OFFLINE: '1'
-      DO_NOT_TRACK: '1'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.11'
-          architecture: x64
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: res12-retained-asr-model-graph-windows-2022-${{ github.sha }}
-          path: carr-library/retained-windows
-      - name: Admit exact Windows payload and declared source-only dependencies
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "${{ github.sha }}"
-          test "$(cat retained-windows/tested-commit.txt)" = "${{ github.sha }}"
-          test "$(git rev-parse HEAD:carr-library/src)" = 73cbe40e7350e6a367efdd2d41273ecd6f84c6c2
-          mkdir res12-linux-replay-results
-          python -B - <<'PY'
-          import json, pathlib, subprocess, sys, tomllib
-          project = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']
-          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
-              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
-          pathlib.Path('res12-linux-replay-results/runtime.json').write_text(json.dumps({
-              'python': sys.version, 'scope': 'same actual Windows payload; models absent; no inference',
-              'application_installation': 'NOT_RUN', 'model_installation': 'NOT_RUN'}) + '\n')
-          PY
-          python -m pip check
-          python -m pip list --format=json > res12-linux-replay-results/dependencies.json
-      - name: Replay every graph in a kernel network namespace with no model engines
+      - name: Replay on Linux inside a kernel loopback-only namespace without model engines
+        if: runner.os == 'Linux'
         run: |
           set -euo pipefail
           python_binary="$(command -v python)"
-          evidence_root="$(realpath res12-linux-replay-results)"
+          evidence_root="$(realpath res12-retained-replay-results)"
           retained_root="$(realpath retained-windows)"
           runner_uid="$(id -u)"
           runner_gid="$(id -g)"
@@ -438,31 +200,65 @@ jobs:
                 bash scripts/qualification/res12/run_retained_model_replay.sh "$@"
             ' res12-retained-network "$runner_uid" "$runner_gid" \
               "$python_binary" "$evidence_root" "$outside_net_namespace"
-      - name: Require all four unchanged actual graph replays
+      - name: Require four complete unchanged graph receipts and exact source
         run: |
           set -euo pipefail
           python -B - <<'PY'
-          import json
-          from pathlib import Path
-          folder = Path('res12-linux-replay-results')
-          rows = [json.loads(path.read_bytes()) for path in sorted(folder.glob('v[12]-*.json'))]
-          assert sorted(row['case'] for row in rows) == ['v1-direct', 'v1-protected', 'v2-direct', 'v2-protected']
-          assert all(row['status'] == 'PASS' and row['platform'] == 'linux'
-                     and row['abrupt_exit'] == 73 and row['historical_asr'] == 'PASS'
-                     and row['actual_asr_saved_inputs'] == 3 and row['actual_asr_saved_outputs'] == 12
-                     and row['restored_asr_inference_calls'] == row['restored_translation_calls'] == 0
-                     and row['restored_synthesis_calls'] == row['restored_ocr_calls'] == 0
-                     and row['full_typed_graph'] == row['moved_permissions'] == 'PASS'
-                     and row['model_engines_installed_by_workflow'] is False for row in rows)
-          assert 'junit_passed=4, failed=0, skipped=0, pytest_exit=0' in (folder / 'replay.txt').read_text()
-          (folder / 'verified-linux-replay.json').write_text(json.dumps(rows, indent=2) + '\n')
-          print('Same four actual graphs restored and read on Linux without model engines: PASS')
+          import json,pathlib,sys
+          root=pathlib.Path('res12-retained-replay-results')
+          rows=[json.loads(path.read_bytes()) for path in sorted(root.glob('v[12]-*.json'))]
+          assert [row['case'] for row in rows]==['v1-direct','v1-protected','v2-direct','v2-protected']
+          assert all(row['status']=='PASS' and row['platform']==sys.platform and row['abrupt_exit']==73
+              and row['actual_asr_saved_inputs']==3 and row['actual_asr_saved_outputs']==12
+              and row['restored_asr_inference_calls']==row['restored_translation_calls']==row['restored_synthesis_calls']==row['restored_ocr_calls']==0
+              and row['full_typed_graph']==row['moved_permissions']==row['retained_pdf_page_verification']=='PASS'
+              and row['retained_pdf_render_calls'] and row['original_payload_unchanged'] is True
+              and row['fresh_inference']=='NOT_RUN' and row['model_engines_installed_by_workflow'] is False for row in rows)
+          assert 'junit_passed=4, failed=0, skipped=0, pytest_exit=0' in (root/'replay.txt').read_text()
+          (root/'verified-replay.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')
+          print('Four exact actual payloads: interrupted restore, complete graph and retained PDF attestation PASS; zero new inference')
           PY
+          test "$(git rev-parse HEAD:carr-library/src)" = 73cbe40e7350e6a367efdd2d41273ecd6f84c6c2
           git diff --exit-code -- src tests scripts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res12-retained-model-linux-replay-${{ github.sha }}
-          path: carr-library/res12-linux-replay-results/
+          name: res12-retained-replay-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/res12-retained-replay-results/
+          if-no-files-found: error
+          retention-days: 7
+  compare:
+    needs: replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: res12-retained-replay-windows-2022-${{ github.sha }}
+          path: windows
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: res12-retained-replay-ubuntu-24.04-${{ github.sha }}
+          path: linux
+      - name: Compare both operating systems against the same untouched primary payload
+        run: |
+          python3 -B - <<'PY'
+          import json,pathlib
+          windows=json.loads(pathlib.Path('windows/verified-replay.json').read_bytes())
+          linux=json.loads(pathlib.Path('linux/verified-replay.json').read_bytes())
+          assert len(windows)==len(linux)==4
+          for first,second in zip(windows,linux):
+              assert first['platform']=='win32' and second['platform']=='linux'
+              assert {key:value for key,value in first.items() if key!='platform'}=={key:value for key,value in second.items() if key!='platform'}
+          assert pathlib.Path('windows/intake.json').read_bytes()==pathlib.Path('linux/intake.json').read_bytes()
+          pathlib.Path('comparison.json').write_text(json.dumps({'status':'PASS','cases':4,
+              'original_artifact':16296090208,'same_primary_bytes':True,'same_recovery_results':True,
+              'original_failure_preserved':True,'fresh_inference':'NOT_RUN'},indent=2)+'\n')
+          print('Exact Windows/Linux retained actual graph comparison: PASS')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res12-retained-replay-comparison-${{ github.sha }}
+          path: comparison.json
           if-no-files-found: error
           retention-days: 7

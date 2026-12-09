@@ -31,6 +31,6 @@ PY
 
 network_receipt network-before.json
 timeout --signal=TERM --kill-after=45s 900s "$python_binary" -B scripts/ci_check.py \
-  scripts/qualification/res12/qualify_retained_model_replay.py \
+  scripts/qualification/res12/qualify_retained_actual_payload.py \
   2>&1 | tee "$evidence_root/replay.txt"
 network_receipt network-after.json
