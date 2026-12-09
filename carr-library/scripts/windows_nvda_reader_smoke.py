@@ -720,7 +720,7 @@ def window_pid(native, hwnd):
 
 
 
-def shutdown_owned_nvda(process, native, observation):
+def shutdown_owned_nvda(process, native, observation, *, pump_events=None):
     """Close only this verified process window; never send global NVDA quit."""
     observation.update(status='FAIL', owned_pid=process.pid, forced_termination=False)
     try:
@@ -731,7 +731,29 @@ def shutdown_owned_nvda(process, native, observation):
         observation['window_handle'] = int(hwnd)
         require(native.PostMessageW(hwnd, 0x0012, 0, 0), 'Could not close the owned NVDA window.')
         observation['request'] = 'WM_QUIT to owned PID window'
-        process.wait(timeout=15)
+        if pump_events is None:
+            process.wait(timeout=15)
+        else:
+            # NVDA can still be releasing UIA/COM references into this GUI
+            # process after its main loop ends. Keep the owned caller's event
+            # queue responsive while waiting on the same exact process handle.
+            # The existing 15-second deadline and genuine exit gate remain.
+            observation['event_pump_calls'] = 0
+            deadline = monotonic() + 15
+            while process.poll() is None:
+                if monotonic() >= deadline:
+                    raise subprocess.TimeoutExpired(process.args, 15)
+                pump_events()
+                observation['event_pump_calls'] += 1
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    raise subprocess.TimeoutExpired(process.args, 15)
+                if process.poll() is not None:
+                    break
+                try:
+                    process.wait(timeout=min(.05, remaining))
+                except subprocess.TimeoutExpired:
+                    pass
         require(process.returncode == 0, 'Owned NVDA did not shut down successfully.')
         observation.update(status='PASS', exit_code=process.returncode)
     finally:

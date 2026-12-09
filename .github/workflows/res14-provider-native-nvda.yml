@@ -89,24 +89,43 @@ jobs:
             tests/assistant/test_res09_probe_export_binding.py \
             tests/assistant/test_res09_runtime_probe.py \
             tests/assistant/test_res09_join_consumers.py \
+            tests/assistant/test_res09_probe_current_export.py \
+            tests/assistant/test_res09_chunk_separators.py \
+            tests/assistant/test_translation.py \
             tests/ui/test_api_connections.py \
             tests/ui/test_api_connections_locale.py \
+            tests/ui/test_res14_connections_lifecycle.py \
+            tests/ui/test_res14_connections_native_probe.py \
+            tests/ui/test_res14_provider_probe_receipt.py \
+            tests/ui/test_translation_locale.py \
+            tests/ui/test_translation_dialog.py \
+            tests/ui/test_translation_advanced.py \
             2>&1 | tee res14-provider-results/provider.txt
       - name: Explicit numeric loopback only
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --allow-loopback --jobs 2 tests/assistant/test_res06_local_wire_budget.py tests/assistant/test_res06_local_budget_review_handoff.py tests/ui/test_native_nvda_provider_flow.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py 2>&1 | tee res14-provider-results/loopback.txt
+          python scripts/ci_check.py --allow-loopback --jobs 2 \
+            tests/assistant/test_res06_local_wire_budget.py \
+            tests/assistant/test_res06_local_budget_review_handoff.py \
+            tests/ui/test_native_nvda_provider_flow.py \
+            tests/loopback/test_translation_local_adapter.py \
+            tests/loopback/test_translation_qwen_adapter.py \
+            tests/loopback/test_res14_provider_native_lifecycle.py \
+            tests/loopback/test_res09_context_gateway.py \
+            tests/assistant/test_res09_gateway_loopback.py \
+            tests/assistant/test_res09_runtime_probe_wire.py \
+            2>&1 | tee res14-provider-results/loopback.txt
       - name: Preserve current Windows credential vault contracts
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
-          python -m pytest --noconftest -ra -q tests/security/test_res14_vault_blob_admission.py --junitxml=res14-provider-results/vault.xml 2>&1 | tee res14-provider-results/vault.txt
+          python scripts/res15_check_junit.py --pytest --noconftest -p no:cacheprovider -ra -q tests/security/test_res14_vault_blob_admission.py tests/security/test_res14_oauth_record_type.py --junitxml=res14-provider-results/vault.xml 2>&1 | tee res14-provider-results/vault.txt
       - name: Native Windows credential manager roundtrip
         if: ${{ runner.os == 'Windows' && !cancelled() }}
         run: |
           set -euo pipefail
-          python -m pytest --noconftest -ra -q tests/security/test_windows_vault.py --junitxml=res14-provider-results/native-vault.xml 2>&1 | tee res14-provider-results/native-vault.txt
+          python scripts/res15_check_junit.py --pytest --noconftest -p no:cacheprovider -ra -q tests/security/test_windows_vault.py tests/security/test_res14_native_vault_admission.py --junitxml=res14-provider-results/native-vault.xml 2>&1 | tee res14-provider-results/native-vault.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -314,6 +333,17 @@ jobs:
           if ($outcomes.Count -ne 1 -or @($outcomes | Where-Object { $_.exit_code -ne 0 -or $null -ne $_.exception }).Count -ne 0) {
             throw 'At least one required real research NVDA flow failed; both independent outcomes are retained.'
           }
+      - name: Require exact selected translation handoff and native NVDA recovery
+        id: selected_translation
+        if: ${{ always() && steps.prepare.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/windows_provider_handoff_smoke.py --source-commit $env:EXPECTED_SOURCE --output nvda-source-results/selected-handoff.json 2>&1 | Tee-Object nvda-source-results/selected-handoff-console.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 tests/ui/native_res14_provider_translation_smoke.py --native --source-commit $env:EXPECTED_SOURCE --language $env:RESEARCH_LANGUAGE --report nvda-source-results/selected-translation.json --timeout 180 --nvda-root (Join-Path $env:NVDA_SOURCE_WORK 'portable') 2>&1 | Tee-Object nvda-source-results/selected-translation-console.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Remove only the temporary audio endpoint owned by this runner attempt
         id: cleanup
         if: ${{ always() && steps.identity.outcome == 'success' }}
@@ -342,6 +372,7 @@ jobs:
           CONTRACTS_OUTCOME: ${{ steps.contracts.outcome }}
           NATIVE_CONTRACTS_OUTCOME: ${{ steps.native_contracts.outcome }}
           RESEARCH_OUTCOME: ${{ steps.research.outcome }}
+          SELECTED_TRANSLATION_OUTCOME: ${{ steps.selected_translation.outcome }}
           PREPARATION_OUTCOME: ${{ steps.prepare.outcome }}
           CLEANUP_OUTCOME: ${{ steps.cleanup.outcome }}
         run: |
@@ -354,6 +385,7 @@ jobs:
             source_contracts = $env:CONTRACTS_OUTCOME
             native_devcon_contracts = $env:NATIVE_CONTRACTS_OUTCOME
             actual_provider_settings_nvda = $env:RESEARCH_OUTCOME
+            selected_translation_native_nvda = $env:SELECTED_TRANSLATION_OUTCOME
             signed_prerequisites = $env:PREPARATION_OUTCOME
             owned_audio_cleanup = $env:CLEANUP_OUTCOME
             application_build = 'NOT_RUN'
@@ -365,7 +397,7 @@ jobs:
             language_quality = 'NOT_RUN'
           }
           $outcomes | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 nvda-source-results/outcomes.json
-          foreach ($gate in @($env:IDENTITY_OUTCOME, $env:DEPENDENCIES_OUTCOME, $env:CONTRACTS_OUTCOME, $env:NATIVE_CONTRACTS_OUTCOME, $env:PREPARATION_OUTCOME, $env:RESEARCH_OUTCOME, $env:CLEANUP_OUTCOME)) {
+          foreach ($gate in @($env:IDENTITY_OUTCOME, $env:DEPENDENCIES_OUTCOME, $env:CONTRACTS_OUTCOME, $env:NATIVE_CONTRACTS_OUTCOME, $env:PREPARATION_OUTCOME, $env:RESEARCH_OUTCOME, $env:SELECTED_TRANSLATION_OUTCOME, $env:CLEANUP_OUTCOME)) {
             if ($gate -cne 'success') { throw 'A required source NVDA or cleanup gate did not pass.' }
           }
           $audio = Get-Content -LiteralPath nvda-source-results/nvda-audio.json -Raw | ConvertFrom-Json
@@ -383,6 +415,28 @@ jobs:
           assert not list(metadata.distributions(name="universal-research-library"))
           required = {"bootstrap", "carr_library.application", "carr_library.ui.desktop_app",
                       "carr_library.ui.federated_search"}
+          handoff = json.loads((results / "selected-handoff.json").read_text(encoding="utf-8"))
+          assert handoff["status"] == "PASS" and handoff["provider_transport_attempts"] == 0
+          assert len(handoff["cases"]) == 8 and all(row["status"] == "PASS" for row in handoff["cases"])
+          assert {(row["language"], row["scenario"]) for row in handoff["cases"]} == {
+              (language, scenario) for language in ("en", "uk")
+              for scenario in ("unchanged", "changed", "removed", "library_changed")}
+          selected = json.loads((results / "selected-translation.json").read_text(encoding="utf-8"))
+          assert selected["status"] == "PASS" and not selected["failures"]
+          assert selected["source_commit"] == expected and selected["language"] == os.environ["RESEARCH_LANGUAGE"]
+          assert selected["nvda"] == "GENERATED_TEXT_PASS" and selected["nvda_process_stopped"] is True
+          assert len(selected["nvda_observations"]) == 4 and selected["keyboard_events"]
+          assert [row["accepted"] for row in selected["consent_decisions"]] == [False, True, False, True]
+          assert not selected["http_calls"]["unused_profile"] and len(selected["http_calls"]["selected_profile"]) == 2
+          assert not selected["http_errors"] and selected["restore"]["status"] == "PASS"
+          assert selected["restore"]["source_detached"] is True and selected["restore"]["queued_resume"] == "REFUSED"
+          assert selected["restore"]["live_profile_authority_transferred"] is False
+          assert selected["probe_sha256"] == sha256((root / "tests/ui/native_res14_provider_translation_smoke.py").read_bytes()).hexdigest()
+          for name, row in selected["source_modules"].items():
+              if row["kind"] == "python-source":
+                  path = (root / row["path"]).resolve(strict=True)
+                  assert path.is_relative_to(root / "src/carr_library")
+                  assert sha256(path.read_bytes()).hexdigest() == row["sha256"]
           def require_bound_wasapi(report, directory, receipt, startup, transcript):
               selected = receipt["render_capture"]
               assert selected["schema"] == 1 and selected["backend"] == "wasapi-loopback"

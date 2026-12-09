@@ -17,10 +17,15 @@ from ..providers import (BudgetLedger, JobApproval, ProfileStore, ProviderGatewa
                          TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER,
                          LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,
                          google_v3_parent)
-from ..research.export_file import _filename, _destination
+from ..research.export_file import _filename, _destination, export_completion, write_export
 from ..audio.jobs import publish_noreplace
 from .studio_dialog_language import accessible_caption, dialog_translator
 from .api_connection_labels import UK
+
+
+TRANSLATION_CONNECTION_CHANGED = (
+    'The selected translation connection changed or was removed. '
+    'Reopen AI/API connections and select it again.')
 
 
 def parse_budget(text):
@@ -28,9 +33,25 @@ def parse_budget(text):
         amount = Decimal(text)
     except InvalidOperation:
         raise ValueError('Enter a nonnegative decimal amount in USD.') from None
-    if not amount.is_finite() or amount < 0 or amount > 10000 or amount * 1000000 != (amount * 1000000).to_integral_value():
-        raise ValueError('Enter a USD amount from 0 to 10000 with at most six decimal places.')
-    return int(amount * 1000000)
+    message = 'Enter a USD amount from 0 to 10000 with at most six decimal places.'
+    if not amount.is_finite() or amount < 0 or amount > 10000:
+        raise ValueError(message)
+    if amount.is_zero():
+        return 0
+    # Decimal multiplication uses the ambient context: rounding or underflow
+    # can silently admit fractional micros or change a reviewed budget.
+    # Check the exact coefficient first, before any arithmetic or large power.
+    _, digits, exponent = amount.as_tuple()
+    scale = exponent + 6
+    if scale < 0:
+        excess = -scale
+        if excess >= len(digits) or any(digits[-excess:]):
+            raise ValueError(message)
+        digits, scale = digits[:-excess], 0
+    micros = 0
+    for digit in digits:
+        micros = micros * 10 + digit
+    return micros * 10 ** scale
 
 
 class ConnectionsController:
@@ -80,12 +101,18 @@ class ConnectionsController:
                 if not Path(temporary).exists() and output.exists() and os.path.samestat(output.stat(), published):
                     temporary = str(output)
                 raise
-        except Exception:
+        except Exception as failure:
             if completed:
                 state = f'Recover the complete result from {temporary}' if durable else f'A partial result may remain at {temporary}'
                 raise ProviderError(f'The provider completed but its output could not be saved. '
                     f'{state}. Operation {operation}; do not repeat the paid request.') from None
-            os.unlink(temporary)
+            try:
+                os.unlink(temporary)
+            except OSError as cleanup_error:
+                # Preserve the gateway's uncertain-charge or cancellation
+                # verdict when a temporary empty result cannot be removed.
+                failure.add_note('Temporary provider result cleanup failed: ' +
+                                 type(cleanup_error).__name__)
             raise
         return {'output': str(output), 'operation': operation,
                 'estimated_micros': estimate_micros, 'billed_cost': 'unknown'}
@@ -94,7 +121,8 @@ class ConnectionsController:
 def show_api_connections(frame):
     import wx
     t = dialog_translator(frame, UK)
-    controller = ConnectionsController(frame.library.root)
+    scoped_library = frame.library
+    controller = ConnectionsController(scoped_library.root)
 
     class Dialog(wx.Dialog):
         def __init__(self):
@@ -131,13 +159,19 @@ def show_api_connections(frame):
             self.profiles.Bind(wx.EVT_LISTBOX, self.describe)
             self.refresh()
 
-        def refresh(self):
+        def refresh(self, preferred_id=None):
+            previous_index = self.profiles.GetSelection()
+            if preferred_id is None and 0 <= previous_index < len(self.rows):
+                preferred_id = self.rows[previous_index].id
             self.rows = list(controller.store.profiles())
             self.profiles.SetItems([t('{name}: {provider}, {model}, {scope}',
                 name=p.name, provider=p.provider, model=p.model,
                 scope=t('local service' if p.local else 'remote, approval required')) for p in self.rows])
             if self.rows:
-                self.profiles.SetSelection(0)
+                fallback = max(0, min(previous_index, len(self.rows) - 1))
+                selection = next((index for index, profile in enumerate(self.rows)
+                                  if profile.id == preferred_id), fallback)
+                self.profiles.SetSelection(selection)
             self.describe()
 
         def selected(self):
@@ -283,7 +317,7 @@ def show_api_connections(frame):
                     controller.store.save(profile, secret=key or None)
             finally:
                 key = ''
-            self.refresh()
+            self.refresh(profile.id)
             self.status.SetValue(t('Profile saved. No credential test or generation request was sent.')
                                  + (' ' + controller.store.warning if controller.store.warning else ''))
             self.status.SetFocus()
@@ -293,12 +327,14 @@ def show_api_connections(frame):
                 self.configure()
             except Exception as exc:
                 self.status.SetValue(t(str(exc)))
+                self.status.SetFocus()
 
         def edit(self, event):
             try:
                 self.configure(self.selected())
             except Exception as exc:
                 self.status.SetValue(t(str(exc)))
+                self.status.SetFocus()
 
         def remove(self, event):
             try:
@@ -313,29 +349,49 @@ def show_api_connections(frame):
                 self.status.SetFocus()
             except Exception as exc:
                 self.status.SetValue(t(str(exc)))
+                self.status.SetFocus()
 
         def export(self, event):
             dialog = wx.FileDialog(self, t('Export profiles without API keys'), wildcard=t('JSON files (*.json)|*.json'), style=wx.FD_SAVE)
             try:
                 if dialog.ShowModal() != wx.ID_OK:
                     return
-                path = Path(dialog.GetPath())
+                path = dialog.GetPath()
             finally:
                 dialog.Destroy()
             try:
-                with path.open('x', encoding='utf-8') as output:
-                    json.dump(controller.store.export_profiles(), output, ensure_ascii=False, indent=2)
-                self.status.SetValue(t('Profiles exported without keys or credential references. Reconnect on the destination computer.'))
+                content = json.dumps(controller.store.export_profiles(), ensure_ascii=False, indent=2)
+                receipt = write_export(path, content, private_root=controller.root, require_absent=True)
+                self.status.SetValue(export_completion(t('Profiles exported without keys or credential references. Reconnect on the destination computer.'), receipt))
+                self.status.SetFocus()
             except Exception as exc:
                 self.status.SetValue(t(str(exc)))
+                self.status.SetFocus()
 
         def run(self, event):
             try:
                 profile = self.selected()
                 if profile.provider in TRANSLATION_PROVIDERS:
                     from .translation_dialog import show_translation
+                    def open_translation():
+                        # CallAfter runs after this modal has been destroyed.
+                        # Keep only the original library and immutable profile;
+                        # a changed account must never fall back to the first row.
+                        if not frame or getattr(frame, '_closing', False):
+                            return
+                        try:
+                            if (frame.library is not scoped_library
+                                    or Path(frame.library.root).absolute() != controller.root.absolute()):
+                                raise ProviderError('The selected library changed. Reopen translation before reviewing a request.')
+                            current = next((item for item in controller.store.profiles()
+                                            if item.id == profile.id), None)
+                            if current is None or current.fingerprint != profile.fingerprint:
+                                raise ProviderError(TRANSLATION_CONNECTION_CHANGED)
+                            show_translation(frame, initial_profile=current)
+                        except Exception as exc:
+                            frame.report(t(str(exc)))
                     self.EndModal(wx.ID_OK)
-                    wx.CallAfter(show_translation, frame)
+                    wx.CallAfter(open_translation)
                     return
                 index = self.choose('Task', list(profile.capabilities))
                 if index is None:

@@ -1,0 +1,831 @@
+"""Native keyboard provider selection, exact consent and restored derivatives.
+
+Only two owned numeric-loopback HTTP fixtures are used. Their deterministic
+responses are deliberately not model inference or translation-quality evidence.
+The optional portable NVDA observes its own generated speech with its unchanged
+No speech driver; audio synthesis, listening and physical devices are NOT_RUN.
+No application build/install, remote account, private input or paid API is used.
+"""
+from argparse import ArgumentParser
+from contextlib import ExitStack, contextmanager
+import ctypes
+from hashlib import sha256
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import importlib.metadata
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import sys
+from tempfile import TemporaryDirectory
+from threading import Thread
+from time import monotonic
+import traceback
+
+
+SOURCE_TEXT = 'The archive keeps this exact text.'
+DERIVATIVE = 'CONTROLLED LOCAL DERIVATIVE: ' + SOURCE_TEXT
+QUEUED_TEXT = 'Queued source requires a fresh decision after restore.'
+FIRST_NAME = 'First unused local translator'
+SECOND_NAME = 'Second selected local translator'
+QUEUED_TITLE = 'Queued before restore'
+
+
+@contextmanager
+def local_endpoint(*, selected):
+    """An actual bounded HTTP peer; an unused-profile request is a failure."""
+    calls, errors = [], []
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def send_value(self, value):
+            raw = json.dumps(value, ensure_ascii=False).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def record(self, method, body=None):
+            headers = dict(self.headers)
+            row = {'method': method, 'path': self.path, 'body': body,
+                   'headers': headers, 'client': self.client_address[0]}
+            calls.append(row)
+            assert selected, 'The first, unselected provider was contacted.'
+            assert row['client'] == '127.0.0.1'
+            assert not {'authorization', 'x-goog-api-key', 'xi-api-key'}.intersection(
+                key.casefold() for key in headers), 'A local request carried credentials.'
+
+        def do_GET(self):
+            try:
+                self.record('GET')
+                assert self.path == '/languages'
+                self.send_value([
+                    {'code': 'en', 'name': 'English', 'targets': ['uk']},
+                    {'code': 'uk', 'name': 'Ukrainian', 'targets': ['en']},
+                ])
+            except BaseException:
+                errors.append(traceback.format_exc())
+                self.send_error(400)
+
+        def do_POST(self):
+            try:
+                count = int(self.headers['Content-Length'])
+                assert 0 < count <= 4096
+                body = json.loads(self.rfile.read(count))
+                self.record('POST', body)
+                assert self.path == '/translate'
+                assert body == {'q': SOURCE_TEXT, 'source': 'en', 'target': 'uk', 'format': 'text'}
+                self.send_value({'translatedText': DERIVATIVE})
+            except BaseException:
+                errors.append(traceback.format_exc())
+                self.send_error(400)
+
+    server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    server.daemon_threads = True
+    thread = Thread(target=lambda: server.serve_forever(poll_interval=.02), daemon=True)
+    thread.start()
+    try:
+        yield {'endpoint': f'http://127.0.0.1:{server.server_port}',
+               'calls': calls, 'errors': errors}
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+        if thread.is_alive():
+            raise RuntimeError('Owned loopback fixture did not stop.')
+
+
+def files_below(folder):
+    return {path.relative_to(folder).as_posix(): sha256(path.read_bytes()).hexdigest()
+            for path in folder.rglob('*') if path.is_file()}
+
+
+def restored_export_evidence(before, after):
+    """Require exact payload bytes and the one documented authority transition."""
+    expected, actual = files_below(before), files_below(after)
+    if set(expected) != set(actual) or 'translation-provenance.json' not in expected:
+        raise AssertionError('The restored export inventory changed.')
+    for name in expected.keys() - {'translation-provenance.json'}:
+        if expected[name] != actual[name]:
+            raise AssertionError('The restored derivative payload changed: ' + name)
+    first = json.loads((before / 'translation-provenance.json').read_text(encoding='utf-8'))
+    second = json.loads((after / 'translation-provenance.json').read_text(encoding='utf-8'))
+    if first.pop('decoded_receipt_evidence', None) != ['ledger-bound']:
+        raise AssertionError('The original one-part export lacks live ledger evidence.')
+    if second.pop('decoded_receipt_evidence', None) != ['checkpoint-only']:
+        raise AssertionError('The restored export must declare checkpoint-only evidence.')
+    if first != second:
+        raise AssertionError('Restored export changed provenance outside its authority field.')
+    return {'payload_bytes': 'IDENTICAL', 'before': expected, 'after': actual,
+            'provenance_transition': {'decoded_receipt_evidence':
+                {'before': ['ledger-bound'], 'after': ['checkpoint-only']}}}
+
+
+def nvda_source_helper():
+    # -I deliberately removes the probe directory from sys.path. Load the
+    # established lifecycle helper by its admitted sibling source path.
+    path = Path(__file__).with_name('native_nvda_research_smoke.py')
+    spec = importlib.util.spec_from_file_location('res14_owned_nvda_capture', path)
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    return helper
+
+
+def nvda_probe_paths(report_path):
+    """Use absolute paths before a different executable changes its cwd."""
+    report = Path(report_path).resolve()
+    folder = report.parent / (report.stem + '-nvda')
+    return folder, folder / 'profile', folder / 'nvda.log'
+
+
+def native_confirmation_button(rows, *, affirmative):
+    """Resolve one owned enabled native button, never trust an ambiguous ID."""
+    captions = {'Yes', '&Yes', 'Так', '&Так'} if affirmative else {'No', '&No', 'Ні', '&Ні'}
+    ids = {0, 6, 5103} if affirmative else {0, 7, 5104}
+    matches = [row for row in rows if row['caption'] in captions and row['class'].lower() == 'button'
+               and row['owned'] and row['visible'] and row['enabled']]
+    if len(matches) != 1 or matches[0]['id'] not in ids:
+        raise AssertionError('Native confirmation button is ambiguous, disabled, unowned or contradictory.')
+    return matches[0]
+
+
+def retire_desktop(wx, gui, frame, retired, native, *, require_main_loop=True):
+    """Close once through production and wait for this frame's native death."""
+    if not retired:
+        hwnd = frame.GetHandle()
+        if not hwnd or not native.IsWindow(hwnd):
+            raise AssertionError('The provider desktop has no live native HWND.')
+        retired.update(source_hwnd=hwnd, wx_destroy_identity_observed=False, close_requested=False)
+
+        def observe_destroy(event):
+            if event.GetEventObject() is frame:
+                retired['wx_destroy_identity_observed'] = True
+            event.Skip()
+
+        frame.Bind(wx.EVT_WINDOW_DESTROY, observe_destroy)
+    if not retired['close_requested']:
+        gui.SetTopWindow(None)
+        if not frame.Close():
+            raise AssertionError('The provider desktop refused its normal close handler.')
+        retired.update(close_requested=True, frame_closing=bool(frame._closing),
+                       progress_closed=bool(frame.operation_progress.closed),
+                       progress_timer_stopped=not frame.operation_progress.timer.IsRunning())
+    if not all(retired[key] for key in ('frame_closing', 'progress_closed', 'progress_timer_stopped')):
+        raise AssertionError('The provider desktop did not stop progress before destruction.')
+    # A same-wrapper wx notification is diagnostic, not proof of HWND death.
+    yield (lambda: not native.IsWindow(retired['source_hwnd']), 'provider desktop completed native retirement', 20)
+    receipt = {key: retired[key] for key in ('source_hwnd', 'wx_destroy_identity_observed',
+                                           'close_requested', 'frame_closing',
+                                           'progress_closed', 'progress_timer_stopped')}
+    receipt.update(destroyed=not bool(native.IsWindow(retired['source_hwnd'])),
+                   main_loop_running=bool(gui.IsMainLoopRunning()),
+                   exit_on_frame_delete=bool(gui.GetExitOnFrameDelete()))
+    if (not receipt['destroyed'] or receipt['exit_on_frame_delete']
+            or require_main_loop and not receipt['main_loop_running']):
+        raise AssertionError('The provider desktop did not complete native retirement.')
+    return receipt
+
+
+def run_native(args, report):
+    import wx
+    from carr_library.application import LibraryApp
+    from carr_library.assistant.translation import TranslationService, translation_approval
+    from carr_library.library_backup import create_backup, restore_backup, verify_backup
+    from carr_library.providers import ProfileStore, ProviderProfile
+    from carr_library.ui.desktop_app import DesktopFrame
+    from carr_library.ui.api_connection_labels import UK as API_UK
+    from carr_library.ui.translation_labels import UK as TRANSLATION_UK
+    from carr_library.ui.studio_dialog_language import accessible_caption
+
+    checks, failures, actions = report['checks'], report['failures'], report['keyboard_events']
+    timers, frames, frame_lifetimes = [], [], {}
+    state = {'done': False, 'failed': False, 'pending': None}
+    nvda_process = nvda_events = nvda_identity = None
+    capture = None
+    foreground = ctypes.windll.user32.GetForegroundWindow
+    foreground.restype = ctypes.c_void_p
+    get_focus = ctypes.windll.user32.GetFocus
+    get_focus.restype = ctypes.c_void_p
+    user32 = ctypes.windll.user32
+    user32.GetWindowTextLengthW.argtypes = [ctypes.c_void_p]
+    user32.GetWindowTextW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
+    user32.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]
+    user32.GetDlgCtrlID.argtypes = [ctypes.c_void_p]
+    user32.GetDlgCtrlID.restype = ctypes.c_int
+    user32.GetClassNameW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
+    user32.GetClassNameW.restype = ctypes.c_int
+    for name in ('IsWindow', 'IsWindowVisible', 'IsWindowEnabled'):
+        fn = getattr(user32, name)
+        fn.argtypes = [ctypes.c_void_p]
+        fn.restype = ctypes.c_int
+    user32.IsChild.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    user32.IsChild.restype = ctypes.c_int
+
+    def checked(label, condition):
+        if not condition:
+            raise AssertionError(label)
+        checks.append(label)
+        print('PASS: ' + label, flush=True)
+
+    def fail(reason):
+        if state['failed']:
+            return
+        state['failed'] = True
+        failures.append(reason)
+        for frame in frames:
+            if frame:
+                frame.cancel_event.set()
+        # A native MessageBox has its own modal loop and is not necessarily a
+        # wx top-level object. Escape first; then unwind owned wx dialogs.
+        try:
+            if owned_foreground():
+                simulator.Char(wx.WXK_ESCAPE)
+        except BaseException:
+            failures.append('Failure-key cleanup: ' + traceback.format_exc())
+        for window in list(wx.GetTopLevelWindows()):
+            try:
+                if isinstance(window, wx.Dialog) and window.IsModal():
+                    window.EndModal(wx.ID_CANCEL)
+            except BaseException:
+                failures.append('Modal cleanup: ' + traceback.format_exc())
+        loop = gui.GetMainLoop()
+        if loop is not None:
+            loop.ScheduleExit(1)
+
+    class ProbeApp(wx.App):
+        def OnExceptionInMainLoop(self):
+            fail(traceback.format_exc())
+            return False
+
+    gui = ProbeApp(False)
+    gui.SetExitOnFrameDelete(False)
+    simulator = wx.UIActionSimulator()
+    checked('Actual Windows wx native controls', wx.Platform == '__WXMSW__')
+
+    def text_of(handle):
+        size = user32.GetWindowTextLengthW(handle)
+        if size > 65536:
+            raise ValueError('Native window text exceeds the fixture limit.')
+        buffer = ctypes.create_unicode_buffer(size + 1)
+        user32.GetWindowTextW(handle, buffer, len(buffer))
+        return buffer.value
+
+    def owned_foreground():
+        handle = foreground()
+        process = ctypes.c_ulong()
+        user32.GetWindowThreadProcessId(handle, ctypes.byref(process))
+        return handle if handle and process.value == os.getpid() else None
+
+    def press(key, modifiers=wx.MOD_NONE):
+        if not owned_foreground():
+            raise RuntimeError('The fixture does not own native foreground input.')
+        if not simulator.Char(key, modifiers):
+            raise RuntimeError('Windows rejected keyboard input.')
+        actions.append({'key': key, 'modifiers': modifiers})
+
+    def type_ascii(value):
+        value.encode('ascii')
+        if not owned_foreground() or not simulator.Text(value.encode('ascii')):
+            raise RuntimeError('Windows rejected typed fixture text.')
+        actions.append({'typed_ascii': value})
+
+    def wait(predicate, label, timeout=15):
+        yield predicate, label, timeout
+
+    def modal(title):
+        return next((window for window in wx.GetTopLevelWindows()
+                     if isinstance(window, wx.Dialog) and window.IsShown()
+                     and window.GetTitle() == title), None)
+
+    def named(window, name):
+        pending, found = [window], []
+        while pending:
+            child = pending.pop()
+            if child.GetName() == name:
+                found.append(child)
+            pending.extend(child.GetChildren())
+        if len(found) != 1:
+            raise AssertionError(f'Expected one native control {name!r}, found {len(found)}.')
+        return found[0]
+
+    def descendants(window):
+        pending = list(window.GetChildren())
+        while pending:
+            child = pending.pop()
+            yield child
+            pending.extend(child.GetChildren())
+
+    def label(value, *, api=False):
+        translations = API_UK if api else TRANSLATION_UK
+        return translations.get(value, value) if args.language == 'uk' else value
+
+    def control(dialog, caption, *, api=False):
+        return named(dialog, accessible_caption(label(caption, api=api)))
+
+    def focus(target, label_text):
+        checked('Keyboard target is available: ' + label_text,
+                target.IsShownOnScreen() and target.IsEnabled() and target.AcceptsFocusFromKeyboard())
+        for _ in range(90):
+            if wx.Window.FindFocus() == target:
+                return
+            previous = wx.Window.FindFocus()
+            press(wx.WXK_TAB)
+            yield from wait(lambda: wx.Window.FindFocus() != previous,
+                            'Native Tab advances focus: ' + label_text, 5)
+        raise AssertionError('Tab did not reach ' + label_text)
+
+    def activate(target, label_text):
+        yield from focus(target, label_text)
+        press(wx.WXK_SPACE)
+
+    def select_item(choice, index, label_text):
+        yield from focus(choice, label_text)
+        press(wx.WXK_HOME)
+        yield from wait(lambda: choice.GetSelection() == 0, label_text + ' selects first item')
+        for selected_index in range(1, index + 1):
+            press(wx.WXK_DOWN)
+            yield from wait(lambda value=selected_index: choice.GetSelection() == value,
+                            label_text + ' advances by Down')
+
+    def mark():
+        return len(capture.read_events(nvda_events)) if nvda_events is not None else 0
+
+    def speech_since(start, required, description):
+        if nvda_events is None:
+            return
+        def rows():
+            return [row for row in capture.read_events(nvda_events)[start:]
+                    if row.get('kind') == 'generated_speech'
+                    and row.get('focus', {}).get('process_id') == os.getpid()]
+        def matches():
+            actual = ' '.join(row.get('text', '') for row in rows()).casefold()
+            return all(part.casefold() in actual for part in required)
+        yield from wait(matches, 'Actual NVDA-generated text: ' + description, 20)
+        observed = rows()
+        checked('Owned NVDA identity: ' + description,
+                all(row.get('pid') == nvda_identity['pid'] and row.get('synth') == 'silence'
+                    for row in observed))
+        report['nvda_observations'].append({'description': description, 'required': required,
+            'events': [{'sequence': row['sequence'], 'text': row['text'],
+                        'focus': row['focus']} for row in observed]})
+
+    def read_focused_line():
+        checked('NVDA review stays in owned foreground', bool(owned_foreground()))
+        if not simulator.KeyDown(wx.WXK_INSERT):
+            raise RuntimeError('NVDA Insert modifier was rejected.')
+        try:
+            press(wx.WXK_UP)
+        finally:
+            simulator.KeyUp(wx.WXK_INSERT)
+        actions.append({'nvda': 'Insert+Up current line'})
+
+    menu_state = {}
+    def observe_menu_open(event):
+        if event.GetMenu() == menu_state.get('menu'):
+            menu_state['opened'] = True
+        event.Skip()
+
+    def observe_menu_highlight(event):
+        if menu_state.get('opened'):
+            menu_state['highlight'] = event.GetId()
+        event.Skip()
+
+    def open_menu(frame, item):
+        menu = item.GetMenu()
+        positions = [index for index in range(frame.menu_bar.GetMenuCount())
+                     if frame.menu_bar.GetMenu(index) == menu]
+        checked('Selected command belongs to one native menu', len(positions) == 1 and item.IsEnabled())
+        title = frame.menu_bar.GetMenuLabel(positions[0])
+        mnemonic = re.search(r'&(.)', title)
+        checked('Native menu has an ASCII access key', mnemonic is not None and mnemonic[1].isascii())
+        menu_state.clear()
+        menu_state.update(menu=menu, opened=False, highlight=None)
+        press(ord(mnemonic[1].upper()), wx.MOD_ALT)
+        yield from wait(lambda: menu_state['opened'], 'Native menu opened from its access key')
+        entries = [entry for entry in menu.GetMenuItems() if not entry.IsSeparator() and entry.IsEnabled()]
+        checked('Native menu target is bounded and unique', len(entries) <= 64 and entries.count(item) == 1)
+        press(wx.WXK_HOME)
+        yield from wait(lambda: menu_state['highlight'] == entries[0].GetId(), 'Home selects first menu item')
+        for entry in entries[:entries.index(item)]:
+            position = entries.index(entry) + 1
+            press(wx.WXK_DOWN)
+            yield from wait(lambda selected=entries[position].GetId(): menu_state['highlight'] == selected,
+                            'Down selects next native menu item')
+        checked('Exact intended command highlighted', menu_state['highlight'] == item.GetId())
+        press(wx.WXK_RETURN)
+
+    def native_confirmation(title):
+        handle = owned_foreground()
+        return handle if handle and text_of(handle) == title else None
+
+    def confirm(title, accept, required=()):
+        yield from wait(lambda: native_confirmation(title) is not None, 'Native confirmation: ' + title)
+        handle = native_confirmation(title)
+        content, controls = [], []
+        callback_type = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
+        def observed(child, _):
+            caption = text_of(child)
+            content.append(caption)
+            class_name = ctypes.create_unicode_buffer(256)
+            user32.GetClassNameW(child, class_name, len(class_name))
+            pid = ctypes.c_ulong()
+            user32.GetWindowThreadProcessId(child, ctypes.byref(pid))
+            controls.append({'hwnd': child, 'caption': caption, 'class': class_name.value,
+                'id': user32.GetDlgCtrlID(child),
+                'owned': bool(user32.IsChild(handle, child)) and pid.value == os.getpid(),
+                'visible': bool(user32.IsWindowVisible(child)),
+                'enabled': bool(user32.IsWindowEnabled(child))})
+            return 1
+        callback = callback_type(observed)
+        user32.EnumChildWindows.argtypes = [ctypes.c_void_p, callback_type, ctypes.c_void_p]
+        user32.EnumChildWindows(handle, callback, None)
+        body = '\n'.join(content)
+        checked('Native confirmation exposes the exact selected endpoint and task',
+                all(value in body for value in required))
+        wanted = native_confirmation_button(controls, affirmative=accept)
+        for _ in range(8):
+            focused = get_focus()
+            if focused == wanted['hwnd']:
+                break
+            press(wx.WXK_TAB)
+            yield from wait(lambda previous=focused: get_focus() != previous, 'Tab selects confirmation decision')
+        checked('Native confirmation decision is explicit', get_focus() == wanted['hwnd'])
+        report['consent_decisions'].append({'title': title, 'accepted': accept,
+                                            'button_id': wanted['id'], 'button_caption': wanted['caption'],
+                                            'button_hwnd': int(wanted['hwnd']), 'owned_handle': int(handle),
+                                            'required_content': list(required), 'observed_content': body})
+        press(wx.WXK_RETURN)
+        yield from wait(lambda: native_confirmation(title) is None, 'Native confirmation closed')
+
+    def attach_frame(library):
+        frame = DesktopFrame(library, ui_language=args.language)
+        frame.Bind(wx.EVT_MENU_OPEN, observe_menu_open)
+        frame.Bind(wx.EVT_MENU_HIGHLIGHT_ALL, observe_menu_highlight)
+        frame.SetSize((1250, 1000))
+        frame.Show()
+        frame.Raise()
+        frames.append(frame)
+        frame_lifetimes[id(frame)] = {}
+        gui.SetTopWindow(frame)
+        return frame
+
+    with ExitStack() as resources, TemporaryDirectory(prefix='res14-native-provider-') as temporary, \
+            local_endpoint(selected=False) as unused, local_endpoint(selected=True) as selected_server:
+        # Retain actual observations even when a later native step fails.
+        report['http_calls'] = {'unused_profile': unused['calls'],
+                                'selected_profile': selected_server['calls']}
+        report['http_errors_by_profile'] = {'unused_profile': unused['errors'],
+                                          'selected_profile': selected_server['errors']}
+        root = Path(temporary)
+        original_root = root / 'original-library'
+        library = LibraryApp(original_root)
+        workspace = library.create_workspace('Native provider source')
+        imported = library.add_text(workspace, 'Original source', SOURCE_TEXT)
+        original_bytes = library.assets.resolve(imported['asset']).read_bytes()
+        store = ProfileStore(library.root / 'api-connections.json')
+        first = store.save(ProviderProfile('a-unused', FIRST_NAME, 'libretranslate-local',
+            unused['endpoint'], 'controlled-unused-runtime', ('translation',), local=True))
+        second = store.save(ProviderProfile('b-selected', SECOND_NAME, 'libretranslate-local',
+            selected_server['endpoint'], 'controlled-selected-runtime', ('translation',), local=True))
+        checked('Two saved local profiles retain their order', store.profiles() == (first, second))
+        service = TranslationService(library.root)
+        checked('Opening profiles has no provider side effects', not unused['calls'] and not selected_server['calls'])
+        if args.nvda_root is not None:
+            capture = nvda_source_helper()
+            import prepare_nvda_portable as portable
+            manifest = portable.reviewed_tree_manifest(args.nvda_root.resolve(strict=True))
+            manifest_identity = portable._manifest_identity(manifest)
+            checked('Complete official portable NVDA matches its reviewed bytes',
+                    manifest_identity == {key: portable.PORTABLE_PIN[key]
+                        for key in ('files', 'total_bytes', 'manifest_sha256')})
+            executable_hash = sha256((args.nvda_root / 'nvda.exe').read_bytes()).hexdigest()
+            checked('Portable NVDA executable matches the exact pin',
+                    executable_hash == portable.PORTABLE_PIN['executable_sha256'])
+            nvda_folder, nvda_profile, nvda_log = nvda_probe_paths(args.report)
+            nvda_folder.mkdir(parents=False, exist_ok=False)
+            report['nvda_startup_paths'] = {'profile': str(nvda_profile), 'log': str(nvda_log)}
+            nvda_process, nvda_events, nvda_identity = capture.start_nvda(
+                args.nvda_root.resolve(strict=True), nvda_profile,
+                nvda_log, 'silence', ui_language=args.language)
+            def stop_nvda():
+                from carr_library.audio.capture_process import stop_owned_process
+                stop_owned_process(nvda_process)
+                report['nvda_process_stopped'] = True
+                after = portable._manifest_identity(portable.reviewed_tree_manifest(
+                    args.nvda_root.resolve(strict=True)))
+                checked('Portable NVDA bytes remain unchanged after the owned run', after == manifest_identity)
+            resources.callback(stop_nvda)
+            report.update(nvda_identity=nvda_identity, nvda_events=str(nvda_events),
+                          nvda_distribution={**manifest_identity, 'version': portable.VERSION,
+                                             'executable_sha256': executable_hash})
+        frame = attach_frame(library)
+
+        def sequence():
+            nonlocal frame, library, service
+            yield from wait(lambda: not frame.working and owned_foreground(), 'Native frame is ready')
+            wanted = 'Підключення ШІ та API...' if args.language == 'uk' else 'AI and API connections...'
+            matches = [item for index in range(frame.menu_bar.GetMenuCount())
+                       for item in frame.menu_bar.GetMenu(index).GetMenuItems()
+                       if item.GetItemLabelText() == wanted]
+            checked('Saved-provider command is unique', len(matches) == 1)
+            yield from open_menu(frame, matches[0])
+            yield from wait(lambda: modal(label('AI and API connections', api=True)) is not None,
+                            'Saved providers dialog opened')
+            connections = modal(label('AI and API connections', api=True))
+            profiles = control(connections, 'Saved provider accounts', api=True)
+            checked('Both saved providers are present', profiles.GetCount() == 2)
+            before = mark()
+            yield from select_item(profiles, 1, 'Second saved provider')
+            yield from speech_since(before, [SECOND_NAME], 'second saved provider')
+            before = mark()
+            yield from activate(control(connections, 'Run a re&viewed task', api=True), 'Run reviewed task')
+            title = label('Translation — selected text derivatives')
+            yield from wait(lambda: modal(title) is not None, 'Translation workspace opened')
+            dialog = modal(title)
+            provider = control(dialog, 'Translation &connection; Google Basic, Advanced or local')
+            checked('Translation retains the selected second profile', provider.GetSelection() == 1
+                    and provider.GetStringSelection().startswith(SECOND_NAME + ' — '))
+            checked('Handoff does not contact either provider', not unused['calls'] and not selected_server['calls'])
+            yield from focus(provider, 'Selected translation connection after handoff')
+            yield from speech_since(before, [SECOND_NAME], 'translation connection after handoff')
+            languages = control(dialog, '&Fetch languages')
+            yield from activate(languages, 'Fetch languages')
+            yield from confirm(label('Approve supported-language discovery'), False,
+                               [selected_server['endpoint']])
+            checked('Declined discovery sends no request', not unused['calls'] and not selected_server['calls'])
+            yield from activate(languages, 'Fetch languages again')
+            yield from confirm(label('Approve supported-language discovery'), True,
+                               [selected_server['endpoint']])
+            yield from wait(lambda: not frame.working and len(selected_server['calls']) == 1,
+                            'Approved discovery completed')
+            source = control(dialog, '&Source language')
+            target = control(dialog, 'Target &language')
+            source_index = next(i for i, item in enumerate(source.GetItems()) if item.startswith('en — '))
+            target_index = next(i for i, item in enumerate(target.GetItems()) if item.startswith('uk — '))
+            yield from select_item(source, source_index, 'English source')
+            yield from select_item(target, target_index, 'Ukrainian target')
+            text = control(dialog, 'Selected te&xt; originals remain unchanged')
+            yield from focus(text, 'Exact selected text')
+            press(ord('A'), wx.MOD_CONTROL)
+            type_ascii(SOURCE_TEXT)
+            yield from wait(lambda: text.GetValue() == SOURCE_TEXT, 'Exact text entered through keyboard')
+            yield from activate(control(dialog, '&Preview'), 'Preview exact task')
+            status = control(dialog, 'Preview, language inventory and charge status')
+            yield from wait(lambda: '"provider_name": "' + SECOND_NAME + '"' in status.GetValue(),
+                            'Preview identifies the selected provider')
+            checked('Preview keeps text local', len(selected_server['calls']) == 1 and not unused['calls'])
+            run = control(dialog, 'T&ranslate / resume')
+            yield from activate(run, 'Translate exact task')
+            yield from confirm(label('Approve exact text transfer'), False,
+                               [SECOND_NAME, selected_server['endpoint'], second.model, str(len(SOURCE_TEXT))])
+            checked('Declined exact task creates no job and sends no text', service.list() == ()
+                    and len(selected_server['calls']) == 1 and not unused['calls'])
+            yield from activate(run, 'Translate exact task again')
+            yield from confirm(label('Approve exact text transfer'), True,
+                               [SECOND_NAME, selected_server['endpoint'], second.model, str(len(SOURCE_TEXT))])
+            result = control(dialog, 'Accepted translation derivative; not a source quotation')
+            yield from wait(lambda: not frame.working and result.GetValue() == DERIVATIVE,
+                            'Approved exact response displayed')
+            completed, = service.list()
+            identity = completed['id']
+            job = service.jobs.load(identity)
+            checked('Completed job uses the selected profile fingerprint', job['approval']['profile_fingerprint'] == second.fingerprint)
+            checked('Exactly one text request follows explicit consent', len(selected_server['calls']) == 2
+                    and [row['method'] for row in selected_server['calls']] == ['GET', 'POST']
+                    and not unused['calls'] and not selected_server['errors'] and not unused['errors'])
+            checked('Original remains unchanged', library.assets.resolve(imported['asset']).read_bytes() == original_bytes)
+            before = mark()
+            yield from focus(result, 'Accepted derivative')
+            press(wx.WXK_HOME, wx.MOD_CONTROL)
+            if nvda_events is not None:
+                read_focused_line()
+            yield from speech_since(before, [DERIVATIVE], 'actual accepted derivative')
+            ledger, = service.gateway.ledger.report(identity)
+            checked('Local task has one settled zero-cost record', ledger['state'] == 'complete' and ledger['estimate_micros'] == 0)
+            report['task'] = {'id': identity, 'profile_fingerprint': second.fingerprint,
+                'source_sha256': sha256(SOURCE_TEXT.encode()).hexdigest(),
+                'derivative_sha256': sha256(DERIVATIVE.encode()).hexdigest(), 'ledger': ledger}
+            before_export = root / 'before-export'
+            checked('Completed derivative exports through production service', service.export(identity, before_export)['status'] == 'complete')
+            queued = service.submit(second, QUEUED_TEXT, 'en', 'uk', title=QUEUED_TITLE,
+                approval=translation_approval(second, QUEUED_TEXT, 'en', 'uk', 0))
+            queued_bytes = service.jobs.path(queued).read_bytes()
+            complete_bytes = service.jobs.path(identity).read_bytes()
+            checked('Queued fixture is durable without a second text request', service.jobs.load(queued)['status'] == 'queued'
+                    and len(selected_server['calls']) == 2)
+            yield from activate(control(dialog, 'Cl&ose'), 'Close translation workspace')
+            yield from wait(lambda: modal(title) is None, 'Translation workspace closed')
+            report['original_desktop_retirement'] = yield from retire_desktop(
+                wx, gui, frame, frame_lifetimes[id(frame)], user32)
+            backup = root / 'backup'
+            checksum = create_backup(library, backup)
+            verify_backup(backup, checksum)
+            expected_archive = files_below(backup)
+            detached = root / 'detached-original-library'
+            original_root.rename(detached)
+            restored_root = root / 'restored-library'
+            restore_backup(backup, restored_root, checksum)
+            checked('Restored library is independent of the original path', not original_root.exists()
+                    and restored_root.is_dir() and detached.is_dir())
+            checked('Live provider profiles and accounting authority were not transferred',
+                    not (restored_root / 'api-connections.json').exists()
+                    and not (restored_root / 'api-operations.sqlite').exists())
+            library = LibraryApp(restored_root)
+            service = TranslationService(restored_root)
+            checked('Completed and queued historical job bytes survive restore',
+                    service.jobs.path(identity).read_bytes() == complete_bytes
+                    and service.jobs.path(queued).read_bytes() == queued_bytes)
+            hit, = library.search(workspace, SOURCE_TEXT)
+            checked('Local original search remains available without a provider',
+                    SOURCE_TEXT in hit.quote and library.assets.resolve(imported['asset']).read_bytes() == original_bytes)
+            after_export = root / 'after-export'
+            service.export(identity, after_export)
+            export_evidence = restored_export_evidence(before_export, after_export)
+            checked('Restored payload bytes are exact and provenance declares lost ledger authority',
+                    export_evidence['payload_bytes'] == 'IDENTICAL')
+            frame = attach_frame(library)
+            yield from wait(lambda: not frame.working and owned_foreground(), 'Restored native frame is ready')
+            yield from open_menu(frame, frame.keyboard_commands.bindings['translation.text'].item)
+            yield from wait(lambda: modal(title) is not None, 'Restored translation workspace opened')
+            dialog = modal(title)
+            provider = control(dialog, 'Translation &connection; Google Basic, Advanced or local')
+            checked('Restored workspace has no silently connected profile', provider.GetCount() == 0
+                    and provider.GetSelection() == wx.NOT_FOUND)
+            for wanted_title, expected_text in (('Translation', DERIVATIVE), (QUEUED_TITLE, '')):
+                yield from activate(control(dialog, 'Saved &jobs'), 'Open historical jobs')
+                chooser_title = label('Translation jobs')
+                yield from wait(lambda: modal(chooser_title) is not None, 'Historical job chooser opened')
+                chooser = modal(chooser_title)
+                choices = [child for child in descendants(chooser) if isinstance(child, wx.ListBox)]
+                checked('Historical chooser has one native list', len(choices) == 1)
+                choices = choices[0]
+                index = next(i for i, value in enumerate(choices.GetItems()) if value.startswith(wanted_title + ';'))
+                yield from select_item(choices, index, 'Historical ' + wanted_title)
+                press(wx.WXK_RETURN)
+                yield from wait(lambda: modal(chooser_title) is None, 'Historical job selected')
+                result = control(dialog, 'Accepted translation derivative; not a source quotation')
+                checked('Historical derivative is displayed exactly: ' + wanted_title, result.GetValue() == expected_text)
+                if wanted_title == 'Translation':
+                    before = mark()
+                    yield from focus(result, 'Restored accepted derivative')
+                    press(wx.WXK_HOME, wx.MOD_CONTROL)
+                    if nvda_events is not None:
+                        read_focused_line()
+                    yield from speech_since(before, [DERIVATIVE], 'restored accepted derivative')
+                else:
+                    yield from activate(control(dialog, 'T&ranslate / resume'), 'Attempt historical queued resume')
+                    status = control(dialog, 'Preview, language inventory and charge status')
+                    yield from wait(lambda: not frame.working and 'moved/restored' in status.GetValue(),
+                                    'Moved job requires a new explicit decision')
+            checked('Restored incomplete job did not borrow old consent', len(selected_server['calls']) == 2
+                    and not unused['calls'] and service.jobs.path(queued).read_bytes() == queued_bytes)
+            checked('Completed output and backup remain unchanged after native reopening',
+                    service.jobs.path(identity).read_bytes() == complete_bytes and files_below(backup) == expected_archive)
+            report['restore'] = {'status': 'PASS', 'source_detached': True,
+                'original_sha256': sha256(original_bytes).hexdigest(), 'export': export_evidence,
+                'completed_job_sha256': sha256(complete_bytes).hexdigest(),
+                'queued_job_sha256': sha256(queued_bytes).hexdigest(),
+                'live_profile_authority_transferred': False, 'queued_resume': 'REFUSED',
+                'backup_operation': 'production service API', 'reopen_operation': 'native keyboard',
+                'keys': 'local profiles have no keys; no private credential used'}
+            yield from activate(control(dialog, 'Cl&ose'), 'Close restored translation')
+            yield from wait(lambda: modal(title) is None, 'Restored translation closed')
+            report['restored_desktop_retirement'] = yield from retire_desktop(
+                wx, gui, frame, frame_lifetimes[id(frame)], user32)
+            report['http_calls'] = {'unused_profile': unused['calls'], 'selected_profile': selected_server['calls']}
+            report['http_errors'] = unused['errors'] + selected_server['errors']
+            checked('No fixture HTTP errors', not report['http_errors'])
+            if nvda_events is not None:
+                rows = capture.read_events(nvda_events)
+                checked('NVDA observed actual native application focus', any(row.get('kind') == 'focus'
+                    and row.get('process_id') == os.getpid() for row in rows))
+                checked('Four independent NVDA-generated text observations completed', len(report['nvda_observations']) == 4)
+                report['nvda'] = 'GENERATED_TEXT_PASS'
+            report['status'] = 'PASS'
+            state['done'] = True
+            gui.ExitMainLoop()
+            yield from ()
+
+        driver = sequence()
+        def step():
+            if state['failed'] or state['done']:
+                return
+            try:
+                pending = state['pending']
+                if pending is not None:
+                    predicate, description, deadline = pending
+                    if predicate():
+                        checks.append(description)
+                        state['pending'] = None
+                    elif monotonic() >= deadline:
+                        raise TimeoutError(description)
+                if state['pending'] is None:
+                    predicate, description, timeout = next(driver)
+                    state['pending'] = predicate, description, monotonic() + timeout
+                timers.append(wx.CallLater(80, step))
+            except StopIteration:
+                if not state['done']:
+                    fail('Native sequence ended without its acceptance verdict.')
+            except BaseException:
+                fail(traceback.format_exc())
+
+        timers.append(wx.CallLater(300, step))
+        timers.append(wx.CallLater(args.timeout * 1000, fail, 'Provider native acceptance exceeded its total deadline.'))
+        try:
+            gui.MainLoop()
+        finally:
+            driver.close()
+            for timer in timers:
+                timer.Stop()
+            cleanup_loop = wx.GUIEventLoop()
+            activation = wx.EventLoopActivator(cleanup_loop)
+            for frame in frames:
+                try:
+                    retirement = retire_desktop(wx, gui, frame, frame_lifetimes[id(frame)], user32,
+                                                require_main_loop=False)
+                    for predicate, description, timeout in retirement:
+                        deadline = monotonic() + timeout
+                        while not predicate():
+                            if monotonic() >= deadline:
+                                raise TimeoutError(description)
+                            gui.Yield()
+                            gui.ProcessPendingEvents()
+                            cleanup_loop.ProcessIdle()
+                            wx.MilliSleep(10)
+                except BaseException:
+                    failures.append('Desktop retirement cleanup: ' + traceback.format_exc())
+            del activation
+    if report['status'] != 'PASS' or failures:
+        report['status'] = 'FAIL'
+        raise AssertionError('Native provider route failed; see retained failures.')
+
+
+def main(argv=None):
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--native', action='store_true')
+    parser.add_argument('--source-commit', required=True)
+    parser.add_argument('--language', choices=('en', 'uk'), default='en')
+    parser.add_argument('--report', type=Path, required=True)
+    parser.add_argument('--timeout', type=int, default=180)
+    parser.add_argument('--nvda-root', type=Path)
+    args = parser.parse_args(argv)
+    args.report = args.report.resolve()
+    if not 30 <= args.timeout <= 600:
+        parser.error('--timeout must be between 30 and 600 seconds.')
+    report = {'status': 'FAIL', 'language': args.language, 'checks': [], 'failures': [],
+              'keyboard_events': [], 'consent_decisions': [], 'nvda_observations': [],
+              'nvda': 'NOT_RUN', 'model_inference': 'NOT_RUN', 'language_quality': 'NOT_RUN',
+              'audio_synthesis': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN', 'human_listening': 'NOT_RUN',
+              'application_build': 'NOT_RUN', 'application_install': 'NOT_RUN',
+              'scope': 'native keyboard, selected local provider, exact consent and restored historical derivatives'}
+    code = 1
+    try:
+        if not args.native or sys.platform != 'win32':
+            report.update(status='NOT_RUN', reason='Explicit actual Windows source run required.')
+            code = 77
+        else:
+            project = Path(__file__).resolve().parents[2]
+            sys.path.insert(0, str(project / 'scripts'))
+            from windows_incremental_backup_smoke import source_checkout, source_module_proof, _blob
+            context = source_checkout(project / 'src', args.source_commit)
+            script = Path(__file__).resolve(strict=True)
+            if _blob(script.read_bytes()) != context['inventory'].get(script.relative_to(context['repository']).as_posix()):
+                raise AssertionError('The provider probe differs from its committed source.')
+            try:
+                importlib.metadata.distribution('universal-research-library')
+            except importlib.metadata.PackageNotFoundError:
+                pass
+            else:
+                raise AssertionError('The application must remain uninstalled for this source probe.')
+            sys.path[:0] = [str(context['source']), str(project)]
+            source_module_proof(context, [name for name in sys.modules
+                if name == 'carr_library' or name.startswith('carr_library.')])
+            report.update(source_commit=context['commit'], source_tree=context['tree'],
+                          probe_sha256=sha256(script.read_bytes()).hexdigest(), process_id=os.getpid())
+            from windows_nvda_reader_smoke import isolated_product_locations
+            with TemporaryDirectory(prefix='res14-provider-settings-') as settings, \
+                    isolated_product_locations(Path(settings)):
+                report['profile_isolation'] = {key: os.environ[key] for key in ('APPDATA', 'LOCALAPPDATA')}
+                run_native(args, report)
+            repeated = source_checkout(context['source'], args.source_commit)
+            if repeated['tree'] != context['tree']:
+                raise AssertionError('Source tree changed during native qualification.')
+            report['source_modules'] = source_module_proof(context, [name for name in sys.modules
+                if name == 'carr_library' or name.startswith('carr_library.')])
+            code = 0
+    except BaseException:
+        report['status'] = 'FAIL'
+        report['failures'].append(traceback.format_exc())
+    with args.report.open('x', encoding='utf-8', newline='\n') as stream:
+        json.dump(report, stream, ensure_ascii=False, indent=2)
+        stream.write('\n')
+    print(json.dumps(report, ensure_ascii=False), flush=True)
+    return code
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

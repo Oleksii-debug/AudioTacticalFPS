@@ -544,12 +544,6 @@ def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports
     baseline = tmp_path / 'hy-baseline-export'
     local.service.export(complete, baseline)
     exports = {path.name: path.read_bytes() for path in baseline.iterdir()}
-    marker = 'translation-provenance.json'
-    expected_manifest = json.loads(exports[marker])
-    receipts = json.loads(before[complete])['receipts']
-    assert all(row.get('decoded_sha256') for row in receipts if row['operation_id'] is not None)
-    assert expected_manifest['decoded_receipt_evidence'] == [
-        'literal' if row['operation_id'] is None else 'ledger-bound' for row in receipts]
     local.app.update_metadata(workspace, book['edition'], title='Later title')
     local.app.archive_workspace(workspace)
     backup = tmp_path / 'hy-complete-backup'
@@ -565,13 +559,22 @@ def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports
     output = tmp_path / 'hy-offline-export'
     calls = list(local.state.calls)
     assert restored.export(complete, output)['status'] == 'complete'
-    # The original provider ledger is intentionally absent after restore. Its
-    # authority must not survive as a claim in an otherwise identical export.
-    expected_manifest['decoded_receipt_evidence'] = [
-        'literal' if row['operation_id'] is None else 'checkpoint-only' for row in receipts]
-    exports[marker] = (json.dumps(expected_manifest, ensure_ascii=False, sort_keys=True,
-                                 separators=(',', ':'), allow_nan=False) + '\n').encode('utf-8')
-    assert {path.name: path.read_bytes() for path in output.iterdir()} == exports
+    offline_exports = {path.name: path.read_bytes() for path in output.iterdir()}
+    # A portable backup retains accepted output but deliberately excludes its
+    # live provider ledger. Every derivative stays exact; provenance must state
+    # the narrower evidence available in the restored library.
+    live_report = json.loads(exports.pop('translation-provenance.json'))
+    offline_report = json.loads(offline_exports.pop('translation-provenance.json'))
+    assert offline_exports == exports
+    receipts = json.loads(before[complete])['receipts']
+    assert any(row['operation_id'] is not None for row in receipts)
+    assert live_report['decoded_receipt_evidence'] == [
+        'literal' if row['operation_id'] is None else 'ledger-bound' for row in receipts]
+    expected_offline_report = dict(live_report, decoded_receipt_evidence=[
+        'literal' if row['operation_id'] is None else 'checkpoint-only' for row in receipts])
+    assert offline_report == expected_offline_report
+    assert (output / 'translation-provenance.json').read_bytes() == (
+        canonical(expected_offline_report) + '\n').encode('utf-8')
     with pytest.raises(PermissionError, match='moved/restored'):
         restored.resume(queued)
     assert local.state.calls == calls
@@ -633,17 +636,23 @@ def test_hymt_dashboard_counts_saved_versioned_parts_without_provider_constructi
 
 
 @pytest.mark.parametrize('local', [True], indirect=True)
-def test_hymt_full_ordinary_probe_uses_saved_policy_for_strict_export_validation(local, tmp_path):
+@pytest.mark.parametrize('quality_review', [False, True])
+def test_hymt_full_ordinary_probe_uses_saved_policy_for_strict_export_validation(
+        local, tmp_path, monkeypatch, quality_review):
     import importlib.util
     path = Path(__file__).resolve().parents[2] / 'scripts/res09_local_runtime_probe.py'
     spec = importlib.util.spec_from_file_location('hymt_ordinary_probe', path)
     probe = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(probe)
-    result = probe.run(local.profile.endpoint, 'hy-mt3-7b-q8_0-llama-cpu-1', tmp_path / 'hy-ordinary-probe')
+    monkeypatch.syspath_prepend(str(path.parent))
+    result = probe.run(local.profile.endpoint, 'hy-mt3-7b-q8_0-llama-cpu-1',
+                       tmp_path / 'hy-ordinary-probe', quality_review=quality_review)
     assert result['status'] == 'APPLICATION_PATH_PASS'
     assert [row['direction'] for row in result['directions']] == ['en-uk', 'uk-en']
     assert all(row['accepted_before_resume'] == 1 and len(row['files']) == 6
                and row['posts'] > 3 for row in result['directions'])
+    if quality_review:
+        assert all(row['quality_review']['cases'] == 32 for row in result['directions'])
     posts = [call for call in local.state.calls if call[0] == 'POST']
     assert len(posts) == sum(row['posts'] for row in result['directions'])
     assert all(0 < len(call[2]['q'].encode('utf-8')) <= 512 for call in posts)

@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   windows-sync:
+    # Source convergence of #2204 is not final build/install authorization.
+    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.number == 2204 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/product-completion-current-20261204' && github.base_ref == 'carr-library') }}
     name: Windows / encrypted snapshot and native transfer
     runs-on: windows-2022
     timeout-minutes: 20

@@ -26,13 +26,12 @@ def section_parts(section):
 
 
 def render_html(documents):
-    result = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Translation derivative</title></head><body><p>Machine translation derivative; original source retained.</p>'
+    result = '<!doctype html><html><head><meta charset="utf-8"><title>Translation derivative</title></head><body><p>Machine translation derivative; original source retained.</p>'
     for document in documents:
-        result += '\n<article><h1 lang="">' + escape(document['title']) + '</h1>'
+        result += '\n<article><h1>' + escape(document['title']) + '</h1>'
         for section in document['sections']:
             tag = {'heading': 'h2', 'paragraph': 'p', 'literal': 'pre'}[section['kind']]
-            target, source = ('', '') if section['kind'] == 'literal' else ('uk', 'en')
-            result += f'\n<section lang="{target}"><{tag}>{escape(section["translated"])}</{tag}><details lang="en"><summary>Original</summary><pre lang="{source}">{escape(section["text"])}</pre></details></section>'
+            result += f'\n<section><{tag}>{escape(section["translated"])}</{tag}><details><summary>Original</summary><pre>{escape(section["text"])}</pre></details></section>'
         result += '\n</article>'
     return result + '\n</body></html>'
 
@@ -75,7 +74,7 @@ def exported(tmp_path):
 
 def verify(folder, job, parts):
     probe.verify_export(folder, job)
-    probe.verify_export_details(folder, job, parts, section_parts)
+    probe.verify_export_details(folder, job, parts, section_parts, html_profile='legacy')
 
 
 def test_exact_all_exports(exported):
@@ -88,17 +87,6 @@ def mutate_export(exported, case):
     if case in ('bilingual', 'html'):
         name = 'bilingual.txt' if case == 'bilingual' else 'structured-bilingual.html'
         (folder/name).write_bytes(b'<script>unrelated</script>')
-    elif case.startswith('html_'):
-        name = 'structured-bilingual.html'
-        before, after = {
-            'html_target_language': ('<section lang="uk">', '<section lang="en">'),
-            'html_source_language': ('<pre lang="en">', '<pre lang="uk">'),
-            'html_literal_language': ('<section lang="">', '<section lang="uk">'),
-            'html_wrapper_language': ('<html lang="en">', '<html lang="uk">'),
-        }[case]
-        text = (folder/name).read_text(encoding='utf-8')
-        assert before in text
-        (folder/name).write_text(text.replace(before, after, 1), encoding='utf-8')
     elif case.startswith('narration'):
         name = 'translation.narration.json'
         value = read_json(folder/name)
@@ -127,7 +115,6 @@ def mutate_export(exported, case):
 
 
 @pytest.mark.parametrize('case', ['bilingual', 'html', 'narration_text', 'narration_source', 'narration_hash',
-    'html_target_language', 'html_source_language', 'html_literal_language', 'html_wrapper_language',
     'narration_edit', 'section_shift', 'profile_model', 'profile_endpoint', 'profile_provider', 'structure_hash', 'chunk_hash', 'chunk_order'])
 def test_rehashed_export_cannot_pass_acceptance(exported, case):
     mutate_export(exported, case)

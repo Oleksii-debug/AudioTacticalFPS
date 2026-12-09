@@ -113,6 +113,7 @@ class ResearchProfileTests(unittest.TestCase):
 class OwnedProcess:
     """A process-handle boundary fixture, never an NVDA replacement."""
     pid = 5321
+    args = ('owned-process-fixture',)
 
     def __init__(self, *, exit_code=0, timeout=False, already_exited=False):
         self.exit_code = exit_code
@@ -155,9 +156,11 @@ class OwnedShutdownTests(unittest.TestCase):
 
     def test_foreign_window_is_never_sent_quit_and_only_owned_handle_is_terminated(self):
         process, native, observed = OwnedProcess(), self.native(), {}
+        pump = Mock()
         with patch.object(support, "window_pid", return_value=9999), \
              self.assertRaisesRegex(AssertionError, "not owned"):
-            support.shutdown_owned_nvda(process, native, observed)
+            support.shutdown_owned_nvda(process, native, observed, pump_events=pump)
+        pump.assert_not_called()
         native.PostMessageW.assert_not_called()
         self.assertEqual(process.terminated, 1)
         self.assertEqual(process.waits, [10])
@@ -207,6 +210,60 @@ class OwnedShutdownTests(unittest.TestCase):
              self.assertRaisesRegex(AssertionError, "successfully"):
             support.shutdown_owned_nvda(process, native, observed)
         self.assertEqual(native.PostMessageW.call_count, 1)
+        self.assertEqual(process.terminated, 0)
+        self.assertEqual(observed["status"], "FAIL")
+
+    def test_owned_gui_events_can_release_the_process_without_forced_exit(self):
+        process, native, observed = OwnedProcess(timeout=True), self.native(), {}
+        deliveries = []
+
+        def pump():
+            native.PostMessageW.assert_called_once_with(68, 0x0012, 0, 0)
+            deliveries.append('owned event queue')
+            if len(deliveries) == 2:
+                process.returncode = 0
+
+        with patch.object(support, "window_pid", return_value=process.pid):
+            support.shutdown_owned_nvda(process, native, observed, pump_events=pump)
+        self.assertEqual(process.waits, [.05])
+        self.assertEqual(process.terminated, 0)
+        self.assertEqual(observed["status"], "PASS")
+        self.assertEqual(observed["exit_code"], 0)
+        self.assertEqual(observed["event_pump_calls"], 2)
+        self.assertFalse(observed["forced_termination"])
+
+    def test_gui_pumping_does_not_extend_the_fifteen_second_deadline(self):
+        process, native, observed = OwnedProcess(timeout=True), self.native(), {}
+        pump = Mock()
+        with patch.object(support, "window_pid", return_value=process.pid), \
+             patch.object(support, "monotonic", side_effect=[100, 100, 100, 115]), \
+             self.assertRaises(subprocess.TimeoutExpired) as failure:
+            support.shutdown_owned_nvda(process, native, observed, pump_events=pump)
+        self.assertEqual(failure.exception.timeout, 15)
+        self.assertEqual(process.waits, [.05, 10])
+        pump.assert_called_once_with()
+        self.assertEqual(process.terminated, 1)
+        self.assertEqual(observed["status"], "FAIL")
+        self.assertTrue(observed["forced_termination"])
+
+    def test_gui_event_failure_remains_failure_after_owned_cleanup(self):
+        process, native, observed = OwnedProcess(timeout=True), self.native(), {}
+        first = RuntimeError('owned event dispatch failed')
+        with patch.object(support, "window_pid", return_value=process.pid), \
+             self.assertRaises(RuntimeError) as failure:
+            support.shutdown_owned_nvda(process, native, observed,
+                                       pump_events=Mock(side_effect=first))
+        self.assertIs(failure.exception, first)
+        self.assertEqual(process.terminated, 1)
+        self.assertEqual(process.waits, [10])
+        self.assertEqual(observed["status"], "FAIL")
+
+    def test_gui_pump_cannot_turn_a_nonzero_exit_into_pass(self):
+        process, native, observed = OwnedProcess(), self.native(), {}
+        with patch.object(support, "window_pid", return_value=process.pid), \
+             self.assertRaisesRegex(AssertionError, "successfully"):
+            support.shutdown_owned_nvda(process, native, observed,
+                pump_events=lambda: setattr(process, 'returncode', 7))
         self.assertEqual(process.terminated, 0)
         self.assertEqual(observed["status"], "FAIL")
 
@@ -860,6 +917,127 @@ class FreshCopyPublicationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             research.fresh_copy_status('Before', 'Quote copied from NVDA synthetic library.',
                                        'unqualified-locale', 'NVDA synthetic library')
+
+
+class NativeSearchContinuationTests(unittest.TestCase):
+    def fixture(self, *, restored=True):
+        state = SimpleNamespace(working=True, count=0, focus=None, next_enabled=False, now=0)
+        results = SimpleNamespace(GetCount=lambda: state.count)
+        next_page = SimpleNamespace(IsEnabled=lambda: state.next_enabled)
+        wx = SimpleNamespace(MOD_ALT=8, Window=SimpleNamespace(FindFocus=lambda: state.focus))
+        press, mark, receipt = Mock(), Mock(), {}
+
+        def wait(predicate, label, timeout=12):
+            yield predicate, label, timeout
+
+        driver = research.await_search_result(wx, state, results, next_page, press,
+            mark, wait, receipt, restored=restored, clock=lambda: state.now)
+        return SimpleNamespace(state=state, results=results, next_page=next_page,
+            wx=wx, press=press, mark=mark, receipt=receipt, driver=driver)
+
+    def test_empty_page_requires_real_next_key_and_original_result_focus_with_one_deadline(self):
+        f = self.fixture()
+        first, label, seconds = next(f.driver)
+        self.assertEqual(seconds, 20)
+        self.assertIn('empty source page', label)
+        self.assertFalse(first())
+        f.state.next_enabled = True
+        self.assertFalse(first())  # A still-running page cannot accept another key.
+        f.state.working = False
+        self.assertTrue(first())
+        f.press.assert_not_called()
+        f.state.now = 2
+        final, label, seconds = next(f.driver)
+        self.assertEqual((label, seconds), ('source search and result focus', 18))
+        f.mark.assert_called_once_with('results')
+        f.press.assert_called_once_with(ord('P'), f.wx.MOD_ALT)
+        self.assertFalse(final())
+        f.state.count = 1
+        self.assertFalse(final())
+        f.state.focus = f.results
+        f.state.working = True
+        self.assertFalse(final())
+        f.state.working = False
+        self.assertTrue(final())
+        f.state.count = 2
+        self.assertFalse(final())
+        f.state.count = 1
+        with self.assertRaises(StopIteration):
+            next(f.driver)
+        self.assertEqual(f.receipt, dict(empty_first_page=True, first_page_results=0,
+            native_next_page_key='Alt+P', result_count=1, result_focus=True,
+            shared_deadline_seconds=20))
+
+    def test_expired_initial_deadline_never_sends_continuation_or_grants_new_budget(self):
+        f = self.fixture()
+        next(f.driver)
+        f.state.working = False
+        f.state.next_enabled = True
+        f.state.now = 20
+        with self.assertRaisesRegex(TimeoutError, 'source search and result focus'):
+            next(f.driver)
+        f.press.assert_not_called()
+        self.assertNotIn('result_focus', f.receipt)
+
+    def test_failed_native_continuation_key_cannot_receive_success_receipt(self):
+        f = self.fixture()
+        first, _, _ = next(f.driver)
+        f.state.working = False
+        f.state.next_enabled = True
+        self.assertTrue(first())
+        f.press.side_effect = RuntimeError('Native foreground input refused')
+        with self.assertRaisesRegex(RuntimeError, 'foreground input refused'):
+            next(f.driver)
+        self.assertNotIn('native_next_page_key', f.receipt)
+        self.assertNotIn('result_focus', f.receipt)
+
+    def test_small_original_journey_keeps_result_assertion_without_next_key(self):
+        f = self.fixture(restored=False)
+        final, label, seconds = next(f.driver)
+        self.assertEqual((label, seconds), ('source search and result focus', 20))
+        self.assertFalse(final())
+        f.state.working, f.state.count, f.state.focus = False, 1, f.results
+        self.assertTrue(final())
+        with self.assertRaises(StopIteration):
+            next(f.driver)
+        f.press.assert_not_called()
+        f.mark.assert_not_called()
+
+    def test_target_created_first_can_follow_an_empty_restored_source_page(self):
+        # A small real library reproduces the same edition-order boundary as
+        # the 520-original native case, without repeating its bulk import.
+        import shutil
+        from carr_library.application import LibraryApp
+        from carr_library.library_backup import restore_backup
+        from carr_library.search.federated import FederatedSearch
+
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            library = LibraryApp(root / 'original')
+            workspace = library.create_workspace('Source continuation regression')
+            source = library.add_text(workspace, 'NVDA source title', research.RAW_SOURCE,
+                                      edition_id=research.SOURCE_EDITION)
+            for index in range(2):
+                library.add_text(workspace, f'Archive {index}', f'Independent source {index}.',
+                                 edition_id=f'nvda-archive-{index:04d}')
+            original = library.assets.resolve(source['asset']).read_bytes()
+            archive = root / 'backup'
+            digest = library.backup(archive)
+            shutil.rmtree(library.root)
+            restored = LibraryApp(restore_backup(archive, root / 'restored', digest))
+            service = FederatedSearch(restored)
+            first = service.search_page((workspace,), 'Railway', result_mode='short', page_budget=2)
+            self.assertEqual((first.scanned_segments, first.session.hits), (2, ()))
+            self.assertIsNotNone(first.next_cursor)
+            second = service.search_page((workspace,), 'Railway', result_mode='short',
+                                         page_budget=2, cursor=first.next_cursor)
+            self.assertEqual(second.scanned_segments, 1)
+            self.assertIsNone(second.next_cursor)
+            self.assertEqual(len(second.session.hits), 1)
+            hit, = second.session.hits
+            self.assertTrue(hit.result.verified)
+            self.assertEqual(service.copy(hit, 'quote'), research.QUOTE)
+            self.assertEqual(restored.assets.resolve(source['asset']).read_bytes(), original)
 
 
 if __name__ == "__main__":

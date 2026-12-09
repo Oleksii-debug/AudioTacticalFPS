@@ -38,7 +38,10 @@ class LocalTransport:
     def post(self, profile, route, payload, headers, **kwargs):
         body = json.loads(payload)
         self.calls.append(('text', body))
-        return json.dumps({'translatedText': body['q'].strip()}).encode()
+        response = {'translatedText': body['q'].strip()}
+        if body['source'] == 'auto':
+            response['detectedLanguage'] = {'language': 'en', 'confidence': 100}
+        return json.dumps(response).encode()
 
 
 @pytest.fixture
