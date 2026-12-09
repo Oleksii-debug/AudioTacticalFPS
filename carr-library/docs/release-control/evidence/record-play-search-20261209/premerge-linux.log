@@ -1,0 +1,1213 @@
+﻿2026-12-09T22:15:34.4633151Z Current runner version: '2.338.2'
+2026-12-09T22:15:34.4658192Z ##[group]Runner Image Provisioner
+2026-12-09T22:15:34.4659115Z Hosted Compute Agent
+2026-12-09T22:15:34.4659752Z Version: 20261111.635
+2026-12-09T22:15:34.4660395Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-09T22:15:34.4661115Z Build Date: 2026-11-11T01:49:01Z
+2026-12-09T22:15:34.4661869Z Worker ID: {3aa7f8db-2a77-46aa-bc7b-219b8407f1df}
+2026-12-09T22:15:34.4662556Z Region: us-east-1
+2026-12-09T22:15:34.4663087Z Cloud: AWS
+2026-12-09T22:15:34.4663647Z ##[endgroup]
+2026-12-09T22:15:34.4665674Z ##[group]Operating System
+2026-12-09T22:15:34.4666452Z Ubuntu
+2026-12-09T22:15:34.4666997Z 24.04.5
+2026-12-09T22:15:34.4667817Z LTS
+2026-12-09T22:15:34.4668350Z ##[endgroup]
+2026-12-09T22:15:34.4668893Z ##[group]Runner Image
+2026-12-09T22:15:34.4669551Z Image: ubuntu-24.04
+2026-12-09T22:15:34.4670108Z Version: 20261129.29.1
+2026-12-09T22:15:34.4671709Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-09T22:15:34.4673457Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-09T22:15:34.4674437Z ##[endgroup]
+2026-12-09T22:15:34.4675543Z ##[group]GITHUB_TOKEN Permissions
+2026-12-09T22:15:34.4678190Z Contents: read
+2026-12-09T22:15:34.4678757Z Metadata: read
+2026-12-09T22:15:34.4679389Z ##[endgroup]
+2026-12-09T22:15:34.4681440Z Secret source: Actions
+2026-12-09T22:15:34.4682480Z Cache mode: write
+2026-12-09T22:15:34.4683202Z Prepare workflow directory
+2026-12-09T22:15:34.5092083Z Prepare all required actions
+2026-12-09T22:15:34.5165923Z Getting action download info
+2026-12-09T22:15:34.7841536Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-09T22:15:36.3448230Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-09T22:15:36.5415887Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-09T22:15:36.8146429Z Complete job name: ubuntu-24.04 / ordinary workflow source regressions
+2026-12-09T22:15:36.8880369Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-09T22:15:36.8881655Z with:
+2026-12-09T22:15:36.8882340Z   ref: 5cd70504b209bc4da658fec7a771b0a01b842086
+2026-12-09T22:15:36.8883281Z   persist-credentials: false
+2026-12-09T22:15:36.8884127Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-09T22:15:36.8890925Z   token: ***
+2026-12-09T22:15:36.8891600Z   ssh-strict: true
+2026-12-09T22:15:36.8892248Z   ssh-user: git
+2026-12-09T22:15:36.8892877Z   clean: true
+2026-12-09T22:15:36.8893584Z   sparse-checkout-cone-mode: true
+2026-12-09T22:15:36.8894347Z   fetch-depth: 1
+2026-12-09T22:15:36.8895023Z   fetch-tags: false
+2026-12-09T22:15:36.8895692Z   show-progress: true
+2026-12-09T22:15:36.8896359Z   lfs: false
+2026-12-09T22:15:36.8897055Z   submodules: false
+2026-12-09T22:15:36.8897874Z   set-safe-directory: true
+2026-12-09T22:15:36.8898661Z   allow-unsafe-pr-checkout: false
+2026-12-09T22:15:36.8899594Z env:
+2026-12-09T22:15:36.8900174Z   PYTHONUTF8: 1
+2026-12-09T22:15:36.8900954Z   PYTHONUNBUFFERED: 1
+2026-12-09T22:15:36.8901652Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T22:15:36.8902505Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-09T22:15:36.8903279Z   HF_HUB_OFFLINE: 1
+2026-12-09T22:15:36.8903972Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-09T22:15:36.8904716Z   TRANSFORMERS_OFFLINE: 1
+2026-12-09T22:15:36.8905521Z   DO_NOT_TRACK: 1
+2026-12-09T22:15:36.8906208Z ##[endgroup]
+2026-12-09T22:15:40.7686712Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-09T22:15:40.7688355Z ##[group]Getting Git version info
+2026-12-09T22:15:40.7688868Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-09T22:15:40.7689595Z [command]/usr/bin/git version
+2026-12-09T22:15:41.0277164Z git version 2.56.1
+2026-12-09T22:15:41.0291546Z ##[endgroup]
+2026-12-09T22:15:41.0299042Z Temporarily overriding HOME='/home/runner/work/_temp/ff7ee933-e4a3-44b0-a9e6-81d04b81e445' before making global git config changes
+2026-12-09T22:15:41.0299745Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T22:15:41.0303371Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-09T22:15:41.0697821Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-09T22:15:41.0700106Z ##[group]Determining repository object format
+2026-12-09T22:15:41.0700921Z ##[endgroup]
+2026-12-09T22:15:41.0701444Z ##[group]Initializing the repository
+2026-12-09T22:15:41.0704288Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-09T22:15:41.1474532Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-09T22:15:41.1475308Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-09T22:15:41.1475949Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-09T22:15:41.1476327Z hint: call:
+2026-12-09T22:15:41.1476610Z hint:
+2026-12-09T22:15:41.1476966Z hint: 	git config --global init.defaultBranch <name>
+2026-12-09T22:15:41.1477280Z hint:
+2026-12-09T22:15:41.1477970Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-09T22:15:41.1478554Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-09T22:15:41.1479122Z hint:
+2026-12-09T22:15:41.1479444Z hint: 	git branch -m <name>
+2026-12-09T22:15:41.1479804Z hint:
+2026-12-09T22:15:41.1480265Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-09T22:15:41.1480957Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-09T22:15:41.1493985Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-09T22:15:41.1533579Z ##[endgroup]
+2026-12-09T22:15:41.1534119Z ##[group]Disabling automatic garbage collection
+2026-12-09T22:15:41.1535557Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-09T22:15:41.1558652Z ##[endgroup]
+2026-12-09T22:15:41.1559556Z ##[group]Setting up auth
+2026-12-09T22:15:41.1559941Z Removing SSH command configuration
+2026-12-09T22:15:41.1562638Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T22:15:41.1589383Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T22:15:41.5408448Z Removing HTTP extra header
+2026-12-09T22:15:41.5412173Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T22:15:41.5439261Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T22:15:41.5592703Z Removing includeIf entries pointing to credentials config files
+2026-12-09T22:15:41.5596498Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T22:15:41.5622129Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T22:15:41.5772275Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-d7e1a3e8-3733-4179-82a6-99a98116467e.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-09T22:15:41.5803435Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-d7e1a3e8-3733-4179-82a6-99a98116467e.config
+2026-12-09T22:15:41.5826261Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-d7e1a3e8-3733-4179-82a6-99a98116467e.config
+2026-12-09T22:15:41.5850150Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-d7e1a3e8-3733-4179-82a6-99a98116467e.config
+2026-12-09T22:15:41.5872238Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-d7e1a3e8-3733-4179-82a6-99a98116467e.config
+2026-12-09T22:15:41.5892598Z ##[endgroup]
+2026-12-09T22:15:41.5893235Z ##[group]Fetching the repository
+2026-12-09T22:15:41.5897991Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 5cd70504b209bc4da658fec7a771b0a01b842086
+2026-12-09T22:15:50.9107188Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-09T22:15:50.9108195Z  * branch            5cd70504b209bc4da658fec7a771b0a01b842086 -> FETCH_HEAD
+2026-12-09T22:15:50.9115650Z [command]/usr/bin/git rev-parse --verify --quiet 5cd70504b209bc4da658fec7a771b0a01b842086^{object}
+2026-12-09T22:15:50.9136796Z 5cd70504b209bc4da658fec7a771b0a01b842086
+2026-12-09T22:15:50.9142425Z ##[endgroup]
+2026-12-09T22:15:50.9142996Z ##[group]Determining the checkout info
+2026-12-09T22:15:50.9143651Z ##[endgroup]
+2026-12-09T22:15:50.9144985Z [command]/usr/bin/git sparse-checkout disable
+2026-12-09T22:15:50.9208859Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-09T22:15:50.9231419Z ##[group]Checking out the ref
+2026-12-09T22:15:50.9234037Z [command]/usr/bin/git checkout --progress --force 5cd70504b209bc4da658fec7a771b0a01b842086
+2026-12-09T22:15:51.7505354Z Note: switching to '5cd70504b209bc4da658fec7a771b0a01b842086'.
+2026-12-09T22:15:51.7505861Z 
+2026-12-09T22:15:51.7506087Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-09T22:15:51.7506522Z changes and commit them, and you can discard any commits you make in this
+2026-12-09T22:15:51.7506945Z state without impacting any branches by switching back to a branch.
+2026-12-09T22:15:51.7507198Z 
+2026-12-09T22:15:51.7507376Z If you want to create a new branch to retain commits you create, you may
+2026-12-09T22:15:51.7508201Z do so (now or later) by using -c with the switch command. Example:
+2026-12-09T22:15:51.7508523Z 
+2026-12-09T22:15:51.7508741Z   git switch -c <new-branch-name>
+2026-12-09T22:15:51.7509018Z 
+2026-12-09T22:15:51.7509210Z Or undo this operation with:
+2026-12-09T22:15:51.7509415Z 
+2026-12-09T22:15:51.7509567Z   git switch -
+2026-12-09T22:15:51.7509711Z 
+2026-12-09T22:15:51.7509975Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-09T22:15:51.7510268Z 
+2026-12-09T22:15:51.7510600Z HEAD is now at 5cd7050 Receive current recording selection fixes and qualify the complete preview handoff
+2026-12-09T22:15:51.7546405Z ##[endgroup]
+2026-12-09T22:15:51.7592065Z [command]/usr/bin/git log -1 --format=%H
+2026-12-09T22:15:51.7613494Z 5cd70504b209bc4da658fec7a771b0a01b842086
+2026-12-09T22:15:51.7619151Z ##[group]Removing auth
+2026-12-09T22:15:51.7619623Z Removing SSH command configuration
+2026-12-09T22:15:51.7622702Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T22:15:51.7648840Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T22:15:51.7811330Z Removing HTTP extra header
+2026-12-09T22:15:51.7814107Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T22:15:51.7838894Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T22:15:51.7994475Z Removing includeIf entries pointing to credentials config files
+2026-12-09T22:15:51.7996903Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T22:15:51.8020235Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-09T22:15:51.8021036Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-09T22:15:51.8021637Z includeif.gitdir:/github/workspace/.git.path
+2026-12-09T22:15:51.8022068Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-09T22:15:51.8027326Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-09T22:15:51.8045079Z /home/runner/work/_temp/git-credentials-d7e1a3e8-3733-4179-82a6-99a98116467e.config
+2026-12-09T22:15:51.8052157Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-d7e1a3e8\-3733\-4179\-82a6\-99a98116467e\.config
+2026-12-09T22:15:51.8077319Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-09T22:15:51.8094892Z /home/runner/work/_temp/git-credentials-d7e1a3e8-3733-4179-82a6-99a98116467e.config
+2026-12-09T22:15:51.8101900Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-d7e1a3e8\-3733\-4179\-82a6\-99a98116467e\.config
+2026-12-09T22:15:51.8128644Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-09T22:15:51.8147032Z /github/runner_temp/git-credentials-d7e1a3e8-3733-4179-82a6-99a98116467e.config
+2026-12-09T22:15:51.8151000Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-d7e1a3e8\-3733\-4179\-82a6\-99a98116467e\.config
+2026-12-09T22:15:51.8188438Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-09T22:15:51.8224890Z /github/runner_temp/git-credentials-d7e1a3e8-3733-4179-82a6-99a98116467e.config
+2026-12-09T22:15:51.8229633Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-d7e1a3e8\-3733\-4179\-82a6\-99a98116467e\.config
+2026-12-09T22:15:51.8252861Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T22:15:51.8403367Z Removing credentials config '/home/runner/work/_temp/git-credentials-d7e1a3e8-3733-4179-82a6-99a98116467e.config'
+2026-12-09T22:15:51.8409145Z ##[endgroup]
+2026-12-09T22:15:51.8604804Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-09T22:15:51.8605143Z with:
+2026-12-09T22:15:51.8605373Z   python-version: 3.11
+2026-12-09T22:15:51.8605612Z   architecture: x64
+2026-12-09T22:15:51.8605815Z   check-latest: false
+2026-12-09T22:15:51.8607977Z   token: ***
+2026-12-09T22:15:51.8608290Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-09T22:15:51.8608643Z   update-environment: true
+2026-12-09T22:15:51.8608883Z   allow-prereleases: false
+2026-12-09T22:15:51.8609097Z   freethreaded: false
+2026-12-09T22:15:51.8609342Z env:
+2026-12-09T22:15:51.8609538Z   PYTHONUTF8: 1
+2026-12-09T22:15:51.8609786Z   PYTHONUNBUFFERED: 1
+2026-12-09T22:15:51.8610040Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T22:15:51.8610274Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-09T22:15:51.8610551Z   HF_HUB_OFFLINE: 1
+2026-12-09T22:15:51.8610766Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-09T22:15:51.8611000Z   TRANSFORMERS_OFFLINE: 1
+2026-12-09T22:15:51.8611320Z   DO_NOT_TRACK: 1
+2026-12-09T22:15:51.8611540Z ##[endgroup]
+2026-12-09T22:15:51.9446882Z ##[group]Installed versions
+2026-12-09T22:15:52.1456250Z Successfully set up CPython (3.11.18)
+2026-12-09T22:15:52.1457088Z ##[endgroup]
+2026-12-09T22:15:52.1558404Z ##[group]Run set -euo pipefail
+2026-12-09T22:15:52.1559196Z [36;1mset -euo pipefail[0m
+2026-12-09T22:15:52.1559686Z [36;1mmkdir -p workflow-regression-results[0m
+2026-12-09T22:15:52.1560100Z [36;1mpython -B - <<'PY'[0m
+2026-12-09T22:15:52.1560461Z [36;1mimport importlib.metadata as metadata[0m
+2026-12-09T22:15:52.1560989Z [36;1mimport json, os, platform, subprocess, sys, tomllib[0m
+2026-12-09T22:15:52.1561468Z [36;1mfrom pathlib import Path[0m
+2026-12-09T22:15:52.1562047Z [36;1mproject = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project'][0m
+2026-12-09T22:15:52.1562753Z [36;1msubprocess.check_call([sys.executable, '-m', 'pip', 'install',[0m
+2026-12-09T22:15:52.1563331Z [36;1m                       *project['dependencies'], 'pytest==9.0.2'])[0m
+2026-12-09T22:15:52.1563909Z [36;1massert not list(metadata.distributions(name=project['name']))[0m
+2026-12-09T22:15:52.1564684Z [36;1mhead = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()[0m
+2026-12-09T22:15:52.1565300Z [36;1massert head == os.environ['GITHUB_SHA'][0m
+2026-12-09T22:15:52.1565873Z [36;1mPath('workflow-regression-results/source.json').write_text(json.dumps({[0m
+2026-12-09T22:15:52.1566555Z [36;1m    'commit': head, 'python': sys.version, 'platform': platform.platform(),[0m
+2026-12-09T22:15:52.1567171Z [36;1m    'scope': 'source regressions with controlled audio driver',[0m
+2026-12-09T22:15:52.1568083Z [36;1m    'native_device_nvda_installed_acceptance': 'NOT_RUN'}, indent=2) + '\n', encoding='utf-8')[0m
+2026-12-09T22:15:52.1568863Z [36;1mwith open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:[0m
+2026-12-09T22:15:52.1569597Z [36;1m    stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')[0m
+2026-12-09T22:15:52.1570200Z [36;1mPY[0m
+2026-12-09T22:15:52.1570546Z [36;1mpython -m pip check[0m
+2026-12-09T22:15:52.1571097Z [36;1mpython -m pip list --format=json > workflow-regression-results/dependencies.json[0m
+2026-12-09T22:15:52.9700723Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-09T22:15:52.9701217Z env:
+2026-12-09T22:15:52.9701440Z   PYTHONUTF8: 1
+2026-12-09T22:15:52.9701661Z   PYTHONUNBUFFERED: 1
+2026-12-09T22:15:52.9701910Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T22:15:52.9702161Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-09T22:15:52.9702408Z   HF_HUB_OFFLINE: 1
+2026-12-09T22:15:52.9702647Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-09T22:15:52.9702882Z   TRANSFORMERS_OFFLINE: 1
+2026-12-09T22:15:52.9703102Z   DO_NOT_TRACK: 1
+2026-12-09T22:15:52.9703448Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:15:52.9703812Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-09T22:15:52.9704187Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:15:52.9704516Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:15:52.9704852Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:15:52.9705355Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-09T22:15:52.9705679Z ##[endgroup]
+2026-12-09T22:15:57.5883223Z Collecting pypdf==7.1.1
+2026-12-09T22:15:57.6845016Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-09T22:15:57.7695477Z Collecting pypdfium2==5.13.0
+2026-12-09T22:15:57.7936677Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-12-09T22:15:57.8390844Z Collecting python-docx==1.2.0
+2026-12-09T22:15:57.8625878Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-09T22:15:57.8815090Z Collecting platformdirs==4.10.0
+2026-12-09T22:15:57.9049654Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-09T22:15:57.9257893Z Collecting filelock==3.29.0
+2026-12-09T22:15:57.9490914Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-09T22:15:58.0538577Z Collecting Pillow==13.0.0
+2026-12-09T22:15:58.0765986Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-12-09T22:15:58.0952697Z Collecting defusedxml==0.7.1
+2026-12-09T22:15:58.1345574Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-09T22:15:58.1530275Z Collecting bibtexparser==2.1.0
+2026-12-09T22:15:58.1768497Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-09T22:15:58.1936709Z Collecting pylatexenc==2.11
+2026-12-09T22:15:58.2182980Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-09T22:15:58.2400210Z Collecting quickjs-ng==0.18.0.2
+2026-12-09T22:15:58.2635138Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-12-09T22:15:58.2864481Z Collecting pytest==9.0.2
+2026-12-09T22:15:58.3096449Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-09T22:15:58.4658237Z Collecting lxml>=3.1.0 (from python-docx==1.2.0)
+2026-12-09T22:15:58.4888822Z   Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.6 kB)
+2026-12-09T22:15:58.5061882Z Collecting typing_extensions>=4.9.0 (from python-docx==1.2.0)
+2026-12-09T22:15:58.5292088Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-09T22:15:58.5456618Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-09T22:15:58.5702730Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-09T22:15:58.5874596Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-09T22:15:58.6140525Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-09T22:15:58.6287811Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-09T22:15:58.6526929Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-09T22:15:58.6703838Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-09T22:15:58.6933214Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-09T22:15:58.7212591Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-09T22:15:58.7948865Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-12-09T22:15:58.9014008Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 48.3 MB/s  0:00:00
+2026-12-09T22:15:58.9262838Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-09T22:15:58.9518914Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-09T22:15:58.9778119Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-09T22:15:59.0018100Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-12-09T22:15:59.0370927Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 205.5 MB/s  0:00:00
+2026-12-09T22:15:59.0604542Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-09T22:15:59.0846242Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-09T22:15:59.1175023Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-09T22:15:59.1509921Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-12-09T22:15:59.1723300Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 124.5 MB/s  0:00:00
+2026-12-09T22:15:59.1958623Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-09T22:15:59.2218895Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-09T22:15:59.2465046Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-09T22:15:59.2715036Z Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+2026-12-09T22:15:59.3178799Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 111.5 MB/s  0:00:00
+2026-12-09T22:15:59.3410823Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-09T22:15:59.3657418Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-09T22:15:59.3713716Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 241.8 MB/s  0:00:00
+2026-12-09T22:15:59.3955750Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-09T22:15:59.8519871Z Installing collected packages: pylatexenc, typing_extensions, quickjs-ng, pypdfium2, pypdf, pygments, pluggy, platformdirs, Pillow, packaging, lxml, iniconfig, filelock, defusedxml, bibtexparser, python-docx, pytest
+2026-12-09T22:16:01.3173252Z 
+2026-12-09T22:16:01.3184774Z Successfully installed Pillow-13.0.0 bibtexparser-2.1.0 defusedxml-0.7.1 filelock-3.29.0 iniconfig-2.3.1 lxml-6.2.1 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytest-9.0.2 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing_extensions-4.16.0
+2026-12-09T22:16:01.5300847Z No broken requirements found.
+2026-12-09T22:16:01.6852217Z ##[group]Run set -euo pipefail
+2026-12-09T22:16:01.6852519Z [36;1mset -euo pipefail[0m
+2026-12-09T22:16:01.6852792Z [36;1mpython -B scripts/ci_check.py \[0m
+2026-12-09T22:16:01.6853138Z [36;1m  tests/ui/test_recording_preview_lifecycle.py \[0m
+2026-12-09T22:16:01.6853450Z [36;1m  tests/ui/test_recording_dialog.py \[0m
+2026-12-09T22:16:01.6853758Z [36;1m  tests/audio/test_playback.py \[0m
+2026-12-09T22:16:01.6854072Z [36;1m  2>&1 | tee workflow-regression-results/recording.log[0m
+2026-12-09T22:16:01.6884069Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-09T22:16:01.6884443Z env:
+2026-12-09T22:16:01.6884673Z   PYTHONUTF8: 1
+2026-12-09T22:16:01.6884949Z   PYTHONUNBUFFERED: 1
+2026-12-09T22:16:01.6885221Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T22:16:01.6885485Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-09T22:16:01.6885739Z   HF_HUB_OFFLINE: 1
+2026-12-09T22:16:01.6885975Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-09T22:16:01.6886344Z   TRANSFORMERS_OFFLINE: 1
+2026-12-09T22:16:01.6886585Z   DO_NOT_TRACK: 1
+2026-12-09T22:16:01.6886854Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:01.6887239Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-09T22:16:01.6887760Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:01.6888093Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:01.6888503Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:01.6888847Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-09T22:16:01.6889427Z   PYTHONPATH: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/src:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:01.6889957Z ##[endgroup]
+2026-12-09T22:16:01.9058611Z RUN: required suite: tests/ui/test_recording_preview_lifecycle.py
+2026-12-09T22:16:03.0311330Z ============================= test session starts ==============================
+2026-12-09T22:16:03.0312238Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-09T22:16:03.0312778Z cachedir: .pytest_cache
+2026-12-09T22:16:03.0313811Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:03.0314271Z configfile: pyproject.toml
+2026-12-09T22:16:03.0314613Z collecting ... collected 2 items
+2026-12-09T22:16:03.0314888Z 
+2026-12-09T22:16:03.0315344Z tests/ui/test_recording_preview_lifecycle.py::test_saved_take_remains_playable_after_repeated_capture[False] PASSED [ 50%]
+2026-12-09T22:16:03.0316270Z tests/ui/test_recording_preview_lifecycle.py::test_saved_take_remains_playable_after_repeated_capture[True] PASSED [100%]
+2026-12-09T22:16:03.0316810Z 
+2026-12-09T22:16:03.0317083Z ------------- generated xml file: /tmp/carr-ci-iec4rdgu/junit.xml --------------
+2026-12-09T22:16:03.0317897Z ============================= slowest 5 durations ==============================
+2026-12-09T22:16:03.0318602Z 0.04s call     tests/ui/test_recording_preview_lifecycle.py::test_saved_take_remains_playable_after_repeated_capture[True]
+2026-12-09T22:16:03.0319471Z 0.02s call     tests/ui/test_recording_preview_lifecycle.py::test_saved_take_remains_playable_after_repeated_capture[False]
+2026-12-09T22:16:03.0320343Z 0.01s setup    tests/ui/test_recording_preview_lifecycle.py::test_saved_take_remains_playable_after_repeated_capture[False]
+2026-12-09T22:16:03.0321461Z 0.01s setup    tests/ui/test_recording_preview_lifecycle.py::test_saved_take_remains_playable_after_repeated_capture[True]
+2026-12-09T22:16:03.0322161Z 0.00s teardown tests/ui/test_recording_preview_lifecycle.py::test_saved_take_remains_playable_after_repeated_capture[True]
+2026-12-09T22:16:03.0322631Z ============================== 2 passed in 0.63s ===============================
+2026-12-09T22:16:03.0323137Z PASS: tests/ui/test_recording_preview_lifecycle.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.13
+2026-12-09T22:16:03.0323886Z RUN: required suite: tests/ui/test_recording_dialog.py
+2026-12-09T22:16:03.9349471Z ============================= test session starts ==============================
+2026-12-09T22:16:03.9350409Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-09T22:16:03.9350996Z cachedir: .pytest_cache
+2026-12-09T22:16:03.9351565Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:03.9352071Z configfile: pyproject.toml
+2026-12-09T22:16:03.9352435Z collecting ... collected 35 items
+2026-12-09T22:16:03.9352673Z 
+2026-12-09T22:16:03.9353165Z tests/ui/test_recording_dialog.py::test_discovery_never_records_or_automatically_selects_even_a_single_microphone PASSED [  2%]
+2026-12-09T22:16:03.9354049Z tests/ui/test_recording_dialog.py::test_start_waits_for_recording_silence_then_passes_explicit_device_and_options PASSED [  5%]
+2026-12-09T22:16:03.9354996Z tests/ui/test_recording_dialog.py::test_stop_or_cancel_while_waiting_for_silence_never_opens_microphone[stop_recording] PASSED [  8%]
+2026-12-09T22:16:03.9356080Z tests/ui/test_recording_dialog.py::test_stop_or_cancel_while_waiting_for_silence_never_opens_microphone[cancel_recording] PASSED [ 11%]
+2026-12-09T22:16:03.9357053Z tests/ui/test_recording_dialog.py::test_close_active_capture_waits_for_cleanup_without_releasing_recording_hold PASSED [ 14%]
+2026-12-09T22:16:03.9358121Z tests/ui/test_recording_dialog.py::test_partial_silence_admission_failure_releases_existing_holds_and_does_not_record PASSED [ 17%]
+2026-12-09T22:16:03.9358986Z tests/ui/test_recording_dialog.py::test_exceptional_modal_exit_retains_audio_hold_until_capture_future_completes PASSED [ 20%]
+2026-12-09T22:16:03.9359829Z tests/ui/test_recording_dialog.py::test_progress_observer_failure_cannot_turn_retained_recording_into_failed_work[start] PASSED [ 22%]
+2026-12-09T22:16:03.9360481Z tests/ui/test_recording_dialog.py::test_progress_observer_failure_cannot_turn_retained_recording_into_failed_work[succeed] PASSED [ 25%]
+2026-12-09T22:16:03.9361154Z tests/ui/test_recording_dialog.py::test_detached_waiting_prepare_never_touches_destroyed_controls_or_opens_capture PASSED [ 28%]
+2026-12-09T22:16:03.9361741Z tests/ui/test_recording_dialog.py::test_pending_native_cleanup_retains_holds_after_future_and_modal_completion PASSED [ 31%]
+2026-12-09T22:16:03.9362321Z tests/ui/test_recording_dialog.py::test_cleanup_retry_start_failure_keeps_existing_owner_and_quiet_holds PASSED [ 34%]
+2026-12-09T22:16:03.9362901Z tests/ui/test_recording_dialog.py::test_library_switch_cancels_capture_and_ignores_saved_result_on_new_root PASSED [ 37%]
+2026-12-09T22:16:03.9363471Z tests/ui/test_recording_dialog.py::test_cancelled_pending_playback_cannot_open_during_recording PASSED [ 40%]
+2026-12-09T22:16:03.9364033Z tests/ui/test_recording_dialog.py::test_unchanged_verified_selection_starts_only_after_media_handoff PASSED [ 42%]
+2026-12-09T22:16:03.9364598Z tests/ui/test_recording_dialog.py::test_changed_or_cleared_recording_choice_retires_queued_preview[1] PASSED [ 45%]
+2026-12-09T22:16:03.9365220Z tests/ui/test_recording_dialog.py::test_changed_or_cleared_recording_choice_retires_queued_preview[-1] PASSED [ 48%]
+2026-12-09T22:16:03.9365762Z tests/ui/test_recording_dialog.py::test_returning_to_the_same_recording_does_not_revive_queued_preview PASSED [ 51%]
+2026-12-09T22:16:03.9366334Z tests/ui/test_recording_dialog.py::test_replacing_saved_inventory_retires_preview_even_with_same_id_and_index PASSED [ 54%]
+2026-12-09T22:16:03.9367118Z tests/ui/test_recording_dialog.py::test_use_selected_recording_retires_pending_preview_before_verification PASSED [ 57%]
+2026-12-09T22:16:03.9367897Z tests/ui/test_recording_dialog.py::test_preview_verifies_original_record_id_if_inventory_changes_before_worker PASSED [ 60%]
+2026-12-09T22:16:03.9368518Z tests/ui/test_recording_dialog.py::test_handoff_action_rechecks_selection_even_without_a_choice_event PASSED [ 62%]
+2026-12-09T22:16:03.9369272Z tests/ui/test_recording_dialog.py::test_native_selection_read_cannot_revive_a_request_closed_during_that_read PASSED [ 65%]
+2026-12-09T22:16:03.9369829Z tests/ui/test_recording_dialog.py::test_native_installer_uses_shared_semantic_registry_and_is_idempotent PASSED [ 68%]
+2026-12-09T22:16:03.9370420Z tests/ui/test_recording_dialog.py::test_detached_quiet_wait_releases_new_hold_without_reusing_old_completed_future PASSED [ 71%]
+2026-12-09T22:16:03.9371088Z tests/ui/test_recording_dialog.py::test_monitoring_requires_checkbox_and_explicit_fresh_output_without_automatic_selection PASSED [ 74%]
+2026-12-09T22:16:03.9371703Z tests/ui/test_recording_dialog.py::test_default_capture_passes_pause_controls_but_no_output_authority PASSED [ 77%]
+2026-12-09T22:16:03.9372257Z tests/ui/test_recording_dialog.py::test_pause_request_is_not_acknowledged_until_actual_worker_notice PASSED [ 80%]
+2026-12-09T22:16:03.9372805Z tests/ui/test_recording_dialog.py::test_stop_while_paused_disables_resume_and_keeps_hold_until_worker_completion PASSED [ 82%]
+2026-12-09T22:16:03.9373442Z tests/ui/test_recording_dialog.py::test_stale_recording_phase_does_not_touch_native_controls_or_clear_retained_holds[generation] PASSED [ 85%]
+2026-12-09T22:16:03.9374143Z tests/ui/test_recording_dialog.py::test_stale_recording_phase_does_not_touch_native_controls_or_clear_retained_holds[library] PASSED [ 88%]
+2026-12-09T22:16:03.9374784Z tests/ui/test_recording_dialog.py::test_stale_recording_phase_does_not_touch_native_controls_or_clear_retained_holds[detached] PASSED [ 91%]
+2026-12-09T22:16:03.9375434Z tests/ui/test_recording_dialog.py::test_recording_language_preserves_explicit_device_and_saved_title[en] PASSED [ 94%]
+2026-12-09T22:16:03.9375967Z tests/ui/test_recording_dialog.py::test_recording_language_preserves_explicit_device_and_saved_title[uk] PASSED [ 97%]
+2026-12-09T22:16:03.9376507Z tests/ui/test_recording_dialog.py::test_recording_translation_catalog_and_format_fields PASSED [100%]
+2026-12-09T22:16:03.9376798Z 
+2026-12-09T22:16:03.9376972Z ------------- generated xml file: /tmp/carr-ci-r0q0dn29/junit.xml --------------
+2026-12-09T22:16:03.9377333Z ============================= slowest 5 durations ==============================
+2026-12-09T22:16:03.9377981Z 0.06s call     tests/ui/test_recording_dialog.py::test_native_installer_uses_shared_semantic_registry_and_is_idempotent
+2026-12-09T22:16:03.9378550Z 0.02s setup    tests/ui/test_recording_dialog.py::test_recording_language_preserves_explicit_device_and_saved_title[uk]
+2026-12-09T22:16:03.9379158Z 0.02s setup    tests/ui/test_recording_dialog.py::test_monitoring_requires_checkbox_and_explicit_fresh_output_without_automatic_selection
+2026-12-09T22:16:03.9379778Z 0.02s setup    tests/ui/test_recording_dialog.py::test_progress_observer_failure_cannot_turn_retained_recording_into_failed_work[start]
+2026-12-09T22:16:03.9380342Z 0.02s setup    tests/ui/test_recording_dialog.py::test_changed_or_cleared_recording_choice_retires_queued_preview[1]
+2026-12-09T22:16:03.9380780Z ============================== 35 passed in 0.68s ==============================
+2026-12-09T22:16:03.9381242Z PASS: tests/ui/test_recording_dialog.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.90
+2026-12-09T22:16:03.9381699Z RUN: required suite: tests/audio/test_playback.py
+2026-12-09T22:16:04.8391033Z ============================= test session starts ==============================
+2026-12-09T22:16:04.8391864Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-09T22:16:04.8392491Z cachedir: .pytest_cache
+2026-12-09T22:16:04.8392857Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:04.8393244Z configfile: pyproject.toml
+2026-12-09T22:16:04.8393501Z collecting ... collected 36 items
+2026-12-09T22:16:04.8393671Z 
+2026-12-09T22:16:04.8394014Z tests/audio/test_playback.py::test_windows_abi_uses_fixed_width_fields_on_every_test_host PASSED [  2%]
+2026-12-09T22:16:04.8394701Z tests/audio/test_playback.py::test_streaming_pause_seek_resume_stop_is_bounded_and_preserves_source[False] PASSED [  5%]
+2026-12-09T22:16:04.8395290Z tests/audio/test_playback.py::test_streaming_pause_seek_resume_stop_is_bounded_and_preserves_source[True] PASSED [  8%]
+2026-12-09T22:16:04.8395880Z tests/audio/test_playback.py::test_natural_completion_releases_buffers_and_reports_exact_position PASSED [ 11%]
+2026-12-09T22:16:04.8396421Z tests/audio/test_playback.py::test_mutated_source_stops_and_cleans_up_without_rewriting_it PASSED [ 13%]
+2026-12-09T22:16:04.8396935Z tests/audio/test_playback.py::test_device_removal_is_reported_and_cleanup_is_attempted PASSED [ 16%]
+2026-12-09T22:16:04.8397743Z tests/audio/test_playback.py::test_worker_cleanup_failure_blocks_stop_close_and_replay[False] PASSED [ 19%]
+2026-12-09T22:16:04.8398276Z tests/audio/test_playback.py::test_worker_cleanup_failure_blocks_stop_close_and_replay[True] PASSED [ 22%]
+2026-12-09T22:16:04.8398828Z tests/audio/test_playback.py::test_seek_bounds_are_checked_before_enqueuing[True] PASSED [ 25%]
+2026-12-09T22:16:04.8399317Z tests/audio/test_playback.py::test_seek_bounds_are_checked_before_enqueuing[-1] PASSED [ 27%]
+2026-12-09T22:16:04.8399797Z tests/audio/test_playback.py::test_seek_bounds_are_checked_before_enqueuing[nan] PASSED [ 30%]
+2026-12-09T22:16:04.8400300Z tests/audio/test_playback.py::test_seek_bounds_are_checked_before_enqueuing[inf] PASSED [ 33%]
+2026-12-09T22:16:04.8400784Z tests/audio/test_playback.py::test_seek_bounds_are_checked_before_enqueuing[1.1] PASSED [ 36%]
+2026-12-09T22:16:04.8401300Z tests/audio/test_playback.py::test_native_dword_counter_wrap_and_alternative_time_formats PASSED [ 38%]
+2026-12-09T22:16:04.8401822Z tests/audio/test_playback.py::test_ctypes_buffers_remain_owned_until_reset_unprepare_close PASSED [ 41%]
+2026-12-09T22:16:04.8402430Z tests/audio/test_playback.py::test_failed_native_cleanup_retains_driver_owned_memory_and_blocks_new_opens PASSED [ 44%]
+2026-12-09T22:16:04.8403197Z tests/audio/test_playback.py::test_failed_open_cleanup_is_not_lost_before_backend_assignment PASSED [ 47%]
+2026-12-09T22:16:04.8403902Z tests/audio/test_playback.py::test_native_write_failure_still_unprepares_the_allocated_header PASSED [ 50%]
+2026-12-09T22:16:04.8404595Z tests/audio/test_playback.py::test_closed_player_cannot_restart_or_leak_worker PASSED [ 52%]
+2026-12-09T22:16:04.8405213Z tests/audio/test_playback.py::test_native_endpoint_never_queues_pcm_beyond_b[False] PASSED [ 55%]
+2026-12-09T22:16:04.8405772Z tests/audio/test_playback.py::test_native_endpoint_never_queues_pcm_beyond_b[True] PASSED [ 58%]
+2026-12-09T22:16:04.8406403Z tests/audio/test_playback.py::test_invalid_endpoint_preserves_existing_worker[True] PASSED [ 61%]
+2026-12-09T22:16:04.8406996Z tests/audio/test_playback.py::test_invalid_endpoint_preserves_existing_worker[-0.1] PASSED [ 63%]
+2026-12-09T22:16:04.8407810Z tests/audio/test_playback.py::test_invalid_endpoint_preserves_existing_worker[nan] PASSED [ 66%]
+2026-12-09T22:16:04.8408445Z tests/audio/test_playback.py::test_invalid_endpoint_preserves_existing_worker[1.1] PASSED [ 69%]
+2026-12-09T22:16:04.8409137Z tests/audio/test_playback.py::test_invalid_endpoint_preserves_existing_worker[0.1] PASSED [ 72%]
+2026-12-09T22:16:04.8409815Z tests/audio/test_playback.py::test_direct_seek_respects_active_endpoint PASSED [ 75%]
+2026-12-09T22:16:04.8410566Z tests/audio/test_playback.py::test_playback_time_outside_float_domain_is_a_readable_validation_error[huge-positive] PASSED [ 77%]
+2026-12-09T22:16:04.8411667Z tests/audio/test_playback.py::test_playback_time_outside_float_domain_is_a_readable_validation_error[huge-negative] PASSED [ 80%]
+2026-12-09T22:16:04.8412506Z tests/audio/test_playback.py::test_reversed_subframe_interval_does_not_interrupt_native_worker PASSED [ 83%]
+2026-12-09T22:16:04.8413244Z tests/audio/test_playback.py::test_wrapper_rejects_reversed_subframe_before_backend[False] PASSED [ 86%]
+2026-12-09T22:16:04.8414094Z tests/audio/test_playback.py::test_wrapper_rejects_reversed_subframe_before_backend[True] PASSED [ 88%]
+2026-12-09T22:16:04.8414917Z tests/audio/test_playback.py::test_completion_is_published_once_after_device_release[0-0-False] PASSED [ 91%]
+2026-12-09T22:16:04.8415643Z tests/audio/test_playback.py::test_completion_is_published_once_after_device_release[0-0-True] PASSED [ 94%]
+2026-12-09T22:16:04.8416402Z tests/audio/test_playback.py::test_completion_is_published_once_after_device_release[0.2-0.35-False] PASSED [ 97%]
+2026-12-09T22:16:04.8417216Z tests/audio/test_playback.py::test_completion_is_published_once_after_device_release[0.2-0.35-True] PASSED [100%]
+2026-12-09T22:16:04.8417967Z 
+2026-12-09T22:16:04.8418227Z ------------- generated xml file: /tmp/carr-ci-ahza68gf/junit.xml --------------
+2026-12-09T22:16:04.8418699Z ============================= slowest 5 durations ==============================
+2026-12-09T22:16:04.8419329Z 0.08s call     tests/audio/test_playback.py::test_ctypes_buffers_remain_owned_until_reset_unprepare_close
+2026-12-09T22:16:04.8420118Z 0.07s call     tests/audio/test_playback.py::test_streaming_pause_seek_resume_stop_is_bounded_and_preserves_source[False]
+2026-12-09T22:16:04.8420975Z 0.07s call     tests/audio/test_playback.py::test_streaming_pause_seek_resume_stop_is_bounded_and_preserves_source[True]
+2026-12-09T22:16:04.8421831Z 0.03s call     tests/audio/test_playback.py::test_natural_completion_releases_buffers_and_reports_exact_position
+2026-12-09T22:16:04.8422584Z 0.03s call     tests/audio/test_playback.py::test_worker_cleanup_failure_blocks_stop_close_and_replay[True]
+2026-12-09T22:16:04.8423244Z ============================== 36 passed in 0.69s ==============================
+2026-12-09T22:16:04.8423866Z PASS: tests/audio/test_playback.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.90
+2026-12-09T22:16:04.8424487Z Required suites complete: 3; passed=3; failed=0
+2026-12-09T22:16:04.8547390Z ##[group]Run set -euo pipefail
+2026-12-09T22:16:04.8548204Z [36;1mset -euo pipefail[0m
+2026-12-09T22:16:04.8548502Z [36;1mpython -B scripts/ci_check.py \[0m
+2026-12-09T22:16:04.8548876Z [36;1m  tests/audio/test_res08_repeat_arming.py \[0m
+2026-12-09T22:16:04.8549172Z [36;1m  tests/audio/test_player.py \[0m
+2026-12-09T22:16:04.8549474Z [36;1m  tests/audio/test_playback_configuration.py \[0m
+2026-12-09T22:16:04.8549871Z [36;1m  tests/audio/test_res08_player_state_commit.py \[0m
+2026-12-09T22:16:04.8550181Z [36;1m  tests/audio/test_res08_playback_source.py \[0m
+2026-12-09T22:16:04.8550507Z [36;1m  tests/test_res08_playlist_snapshot.py \[0m
+2026-12-09T22:16:04.8550822Z [36;1m  tests/audio/test_bounded_seek.py \[0m
+2026-12-09T22:16:04.8551136Z [36;1m  2>&1 | tee workflow-regression-results/player.log[0m
+2026-12-09T22:16:04.8582447Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-09T22:16:04.8582851Z env:
+2026-12-09T22:16:04.8583332Z   PYTHONUTF8: 1
+2026-12-09T22:16:04.8583601Z   PYTHONUNBUFFERED: 1
+2026-12-09T22:16:04.8583844Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T22:16:04.8584115Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-09T22:16:04.8584364Z   HF_HUB_OFFLINE: 1
+2026-12-09T22:16:04.8584591Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-09T22:16:04.8584855Z   TRANSFORMERS_OFFLINE: 1
+2026-12-09T22:16:04.8585080Z   DO_NOT_TRACK: 1
+2026-12-09T22:16:04.8585455Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:04.8585856Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-09T22:16:04.8586226Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:04.8586720Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:04.8587053Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:04.8587389Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-09T22:16:04.8588115Z   PYTHONPATH: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/src:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:04.8588706Z ##[endgroup]
+2026-12-09T22:16:04.9072424Z RUN: required suite: tests/audio/test_res08_repeat_arming.py
+2026-12-09T22:16:05.6376573Z ============================= test session starts ==============================
+2026-12-09T22:16:05.6377310Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-09T22:16:05.6378080Z cachedir: .pytest_cache
+2026-12-09T22:16:05.6378595Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:05.6379131Z configfile: pyproject.toml
+2026-12-09T22:16:05.6379513Z collecting ... collected 48 items
+2026-12-09T22:16:05.6379724Z 
+2026-12-09T22:16:05.6380196Z tests/audio/test_res08_repeat_arming.py::test_configured_idle_range_does_not_autoplay[0.7-False-completed] PASSED [  2%]
+2026-12-09T22:16:05.6381088Z tests/audio/test_res08_repeat_arming.py::test_configured_idle_range_does_not_autoplay[0.7-False-stopped] PASSED [  4%]
+2026-12-09T22:16:05.6381965Z tests/audio/test_res08_repeat_arming.py::test_configured_idle_range_does_not_autoplay[0.7-True-completed] PASSED [  6%]
+2026-12-09T22:16:05.6382829Z tests/audio/test_res08_repeat_arming.py::test_configured_idle_range_does_not_autoplay[0.7-True-stopped] PASSED [  8%]
+2026-12-09T22:16:05.6383712Z tests/audio/test_res08_repeat_arming.py::test_configured_idle_range_does_not_autoplay[1.0-False-completed] PASSED [ 10%]
+2026-12-09T22:16:05.6384573Z tests/audio/test_res08_repeat_arming.py::test_configured_idle_range_does_not_autoplay[1.0-False-stopped] PASSED [ 12%]
+2026-12-09T22:16:05.6385532Z tests/audio/test_res08_repeat_arming.py::test_configured_idle_range_does_not_autoplay[1.0-True-completed] PASSED [ 14%]
+2026-12-09T22:16:05.6386407Z tests/audio/test_res08_repeat_arming.py::test_configured_idle_range_does_not_autoplay[1.0-True-stopped] PASSED [ 16%]
+2026-12-09T22:16:05.6387448Z tests/audio/test_res08_repeat_arming.py::test_late_completion_cannot_restart_a_stopped_loop[stop] PASSED [ 18%]
+2026-12-09T22:16:05.6388518Z tests/audio/test_res08_repeat_arming.py::test_late_completion_cannot_restart_a_stopped_loop[close] PASSED [ 20%]
+2026-12-09T22:16:05.6389338Z tests/audio/test_res08_repeat_arming.py::test_late_completion_cannot_restart_a_stopped_loop[sleep] PASSED [ 22%]
+2026-12-09T22:16:05.6390144Z tests/audio/test_res08_repeat_arming.py::test_failed_repeat_is_not_retried_each_timer_tick[missing] PASSED [ 25%]
+2026-12-09T22:16:05.6390988Z tests/audio/test_res08_repeat_arming.py::test_failed_repeat_is_not_retried_each_timer_tick[changed] PASSED [ 27%]
+2026-12-09T22:16:05.6391797Z tests/audio/test_res08_repeat_arming.py::test_failed_repeat_is_not_retried_each_timer_tick[device] PASSED [ 29%]
+2026-12-09T22:16:05.6392607Z tests/audio/test_res08_repeat_arming.py::test_paused_range_changes_are_atomic_and_explicit_seek_arms[8000] PASSED [ 31%]
+2026-12-09T22:16:05.6393556Z tests/audio/test_res08_repeat_arming.py::test_paused_range_changes_are_atomic_and_explicit_seek_arms[22050] PASSED [ 33%]
+2026-12-09T22:16:05.6394476Z tests/audio/test_res08_repeat_arming.py::test_paused_range_changes_are_atomic_and_explicit_seek_arms[44100] PASSED [ 35%]
+2026-12-09T22:16:05.6395359Z tests/audio/test_res08_repeat_arming.py::test_paused_range_changes_are_atomic_and_explicit_seek_arms[48000] PASSED [ 37%]
+2026-12-09T22:16:05.6396227Z tests/audio/test_res08_repeat_arming.py::test_paused_range_changes_are_atomic_and_explicit_seek_arms[96000] PASSED [ 39%]
+2026-12-09T22:16:05.6397042Z tests/audio/test_res08_repeat_arming.py::test_clear_active_loop_restores_natural_queue_advance PASSED [ 41%]
+2026-12-09T22:16:05.6398076Z tests/audio/test_res08_repeat_arming.py::test_explicit_seek_resumes_playlist_after_idle[False-stop] PASSED [ 43%]
+2026-12-09T22:16:05.6399071Z tests/audio/test_res08_repeat_arming.py::test_explicit_seek_resumes_playlist_after_idle[False-borrowed_return] PASSED [ 45%]
+2026-12-09T22:16:05.6399949Z tests/audio/test_res08_repeat_arming.py::test_explicit_seek_resumes_playlist_after_idle[True-stop] PASSED [ 47%]
+2026-12-09T22:16:05.6400757Z tests/audio/test_res08_repeat_arming.py::test_explicit_seek_resumes_playlist_after_idle[True-borrowed_return] PASSED [ 50%]
+2026-12-09T22:16:05.6401591Z tests/audio/test_res08_repeat_arming.py::test_seek_after_stop_keeps_explicit_one_shot_endpoint[0.7] PASSED [ 52%]
+2026-12-09T22:16:05.6402459Z tests/audio/test_res08_repeat_arming.py::test_seek_after_stop_keeps_explicit_one_shot_endpoint[1.0] PASSED [ 54%]
+2026-12-09T22:16:05.6403258Z tests/audio/test_res08_repeat_arming.py::test_refused_seek_after_stop_does_not_arm_playlist PASSED [ 56%]
+2026-12-09T22:16:05.6404043Z tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-8000] PASSED [ 58%]
+2026-12-09T22:16:05.6404915Z tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-11025] PASSED [ 60%]
+2026-12-09T22:16:05.6405800Z tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-22050] PASSED [ 62%]
+2026-12-09T22:16:05.6406708Z tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-44100] PASSED [ 64%]
+2026-12-09T22:16:05.6407801Z tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-48000] PASSED [ 66%]
+2026-12-09T22:16:05.6408543Z tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-96000] PASSED [ 68%]
+2026-12-09T22:16:05.6409135Z tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-192000] PASSED [ 70%]
+2026-12-09T22:16:05.6409751Z tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[True-8000] PASSED [ 72%]
+2026-12-09T22:16:05.6410511Z tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[True-11025] PASSED [ 75%]
+2026-12-09T22:16:05.6411243Z tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[True-22050] PASSED [ 77%]
+2026-12-09T22:16:05.6411882Z tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[True-44100] PASSED [ 79%]
+2026-12-09T22:16:05.6412463Z tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[True-48000] PASSED [ 81%]
+2026-12-09T22:16:05.6413030Z tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[True-96000] PASSED [ 83%]
+2026-12-09T22:16:05.6413634Z tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[True-192000] PASSED [ 85%]
+2026-12-09T22:16:05.6414215Z tests/audio/test_res08_repeat_arming.py::test_minimum_ab_extent_is_measured_in_frames[8000] PASSED [ 87%]
+2026-12-09T22:16:05.6414730Z tests/audio/test_res08_repeat_arming.py::test_minimum_ab_extent_is_measured_in_frames[11025] PASSED [ 89%]
+2026-12-09T22:16:05.6415279Z tests/audio/test_res08_repeat_arming.py::test_minimum_ab_extent_is_measured_in_frames[22050] PASSED [ 91%]
+2026-12-09T22:16:05.6415770Z tests/audio/test_res08_repeat_arming.py::test_minimum_ab_extent_is_measured_in_frames[44100] PASSED [ 93%]
+2026-12-09T22:16:05.6416285Z tests/audio/test_res08_repeat_arming.py::test_minimum_ab_extent_is_measured_in_frames[48000] PASSED [ 95%]
+2026-12-09T22:16:05.6416798Z tests/audio/test_res08_repeat_arming.py::test_minimum_ab_extent_is_measured_in_frames[96000] PASSED [ 97%]
+2026-12-09T22:16:05.6417305Z tests/audio/test_res08_repeat_arming.py::test_minimum_ab_extent_is_measured_in_frames[192000] PASSED [100%]
+2026-12-09T22:16:05.6417926Z 
+2026-12-09T22:16:05.6418108Z ------------- generated xml file: /tmp/carr-ci-f04dl2u1/junit.xml --------------
+2026-12-09T22:16:05.6418498Z ============================= slowest 5 durations ==============================
+2026-12-09T22:16:05.6419008Z 0.01s call     tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[True-192000]
+2026-12-09T22:16:05.6419589Z 0.01s call     tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-192000]
+2026-12-09T22:16:05.6420173Z 0.01s call     tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[True-96000]
+2026-12-09T22:16:05.6420770Z 0.01s call     tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-96000]
+2026-12-09T22:16:05.6421388Z 0.01s call     tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-44100]
+2026-12-09T22:16:05.6421897Z ============================== 48 passed in 0.50s ==============================
+2026-12-09T22:16:05.6422364Z PASS: tests/audio/test_res08_repeat_arming.py: junit_passed=48, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.73
+2026-12-09T22:16:05.6422803Z RUN: required suite: tests/audio/test_player.py
+2026-12-09T22:16:06.0997209Z ============================= test session starts ==============================
+2026-12-09T22:16:06.0998035Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-09T22:16:06.0998455Z cachedir: .pytest_cache
+2026-12-09T22:16:06.0998824Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:06.0999192Z configfile: pyproject.toml
+2026-12-09T22:16:06.0999468Z collecting ... collected 37 items
+2026-12-09T22:16:06.0999600Z 
+2026-12-09T22:16:06.0999921Z tests/audio/test_player.py::test_pcm_preflight_pause_resume_seek_stop_and_close[False] PASSED [  2%]
+2026-12-09T22:16:06.1000449Z tests/audio/test_player.py::test_pcm_preflight_pause_resume_seek_stop_and_close[True] PASSED [  5%]
+2026-12-09T22:16:06.1000928Z tests/audio/test_player.py::test_invalid_seek_rejected_before_device_call[-1] PASSED [  8%]
+2026-12-09T22:16:06.1001609Z tests/audio/test_player.py::test_invalid_seek_rejected_before_device_call[nan] PASSED [ 10%]
+2026-12-09T22:16:06.1002106Z tests/audio/test_player.py::test_invalid_seek_rejected_before_device_call[inf] PASSED [ 13%]
+2026-12-09T22:16:06.1002580Z tests/audio/test_player.py::test_invalid_seek_rejected_before_device_call[2] PASSED [ 16%]
+2026-12-09T22:16:06.1003041Z tests/audio/test_player.py::test_invalid_seek_rejected_before_device_call[True] PASSED [ 18%]
+2026-12-09T22:16:06.1003470Z tests/audio/test_player.py::test_truncated_wav_fails_before_playback PASSED [ 21%]
+2026-12-09T22:16:06.1004035Z tests/audio/test_player.py::test_native_cleanup_failure_remains_visible_without_losing_handle_owner PASSED [ 24%]
+2026-12-09T22:16:06.1004561Z tests/audio/test_player.py::test_invalid_new_source_keeps_existing_controller_state PASSED [ 27%]
+2026-12-09T22:16:06.1005119Z tests/audio/test_player.py::test_bounded_playlist_does_not_autoplay_and_advances_only_after_natural_end PASSED [ 29%]
+2026-12-09T22:16:06.1005653Z tests/audio/test_player.py::test_playlist_replacement_is_atomic_and_detects_changed_recording PASSED [ 32%]
+2026-12-09T22:16:06.1006124Z tests/audio/test_player.py::test_ab_repeat_uses_native_endpoints_and_preserves_pause PASSED [ 35%]
+2026-12-09T22:16:06.1007081Z tests/audio/test_player.py::test_invalid_repeat_cannot_change_current_range[bounds0] PASSED [ 37%]
+2026-12-09T22:16:06.1007733Z tests/audio/test_player.py::test_invalid_repeat_cannot_change_current_range[bounds1] PASSED [ 40%]
+2026-12-09T22:16:06.1008221Z tests/audio/test_player.py::test_invalid_repeat_cannot_change_current_range[bounds2] PASSED [ 43%]
+2026-12-09T22:16:06.1008709Z tests/audio/test_player.py::test_invalid_repeat_cannot_change_current_range[bounds3] PASSED [ 45%]
+2026-12-09T22:16:06.1009417Z tests/audio/test_player.py::test_invalid_repeat_cannot_change_current_range[bounds4] PASSED [ 48%]
+2026-12-09T22:16:06.1009968Z tests/audio/test_player.py::test_sleep_timer_has_priority_over_repeat_and_queue_and_runs_while_paused PASSED [ 51%]
+2026-12-09T22:16:06.1010516Z tests/audio/test_player.py::test_segments_preserve_pause_and_invalid_replacement_keeps_current_map PASSED [ 54%]
+2026-12-09T22:16:06.1011061Z tests/audio/test_player.py::test_output_selection_survives_playlist_repeat_and_segment_navigation PASSED [ 56%]
+2026-12-09T22:16:06.1011646Z tests/audio/test_player.py::test_empty_playlist_replacement_releases_device_without_closing_controller PASSED [ 59%]
+2026-12-09T22:16:06.1012224Z tests/audio/test_player.py::test_same_tick_sleep_remaining_never_exceeds_the_requested_duration[small-binade] PASSED [ 62%]
+2026-12-09T22:16:06.1012865Z tests/audio/test_player.py::test_same_tick_sleep_remaining_never_exceeds_the_requested_duration[near-power-two] PASSED [ 64%]
+2026-12-09T22:16:06.1013441Z tests/audio/test_player.py::test_same_tick_sleep_remaining_never_exceeds_the_requested_duration[large-binade] PASSED [ 67%]
+2026-12-09T22:16:06.1013995Z tests/audio/test_player.py::test_exact_sleep_deadline_and_borrowed_configuration_are_not_shifted PASSED [ 70%]
+2026-12-09T22:16:06.1014526Z tests/audio/test_player.py::test_dense_segments_navigate_without_skipping_and_preserve_pause PASSED [ 72%]
+2026-12-09T22:16:06.1015010Z tests/audio/test_player.py::test_segment_frame_rejection_is_atomic[segments0] PASSED [ 75%]
+2026-12-09T22:16:06.1015482Z tests/audio/test_player.py::test_segment_frame_rejection_is_atomic[segments1] PASSED [ 78%]
+2026-12-09T22:16:06.1016091Z tests/audio/test_player.py::test_segment_frame_rejection_is_atomic[segments2] PASSED [ 81%]
+2026-12-09T22:16:06.1016717Z tests/audio/test_player.py::test_segment_canonical_frame_mapping_survives_borrowed_player PASSED [ 83%]
+2026-12-09T22:16:06.1017370Z tests/audio/test_player.py::test_reenqueued_replacement_does_not_inherit_navigation[3200] PASSED [ 86%]
+2026-12-09T22:16:06.1018351Z tests/audio/test_player.py::test_reenqueued_replacement_does_not_inherit_navigation[8000] PASSED [ 89%]
+2026-12-09T22:16:06.1019069Z tests/audio/test_player.py::test_reenqueued_replacement_does_not_inherit_navigation[16000] PASSED [ 91%]
+2026-12-09T22:16:06.1019919Z tests/audio/test_player.py::test_reenqueued_same_identity_preserves_navigation_only_for_default_start[None] PASSED [ 94%]
+2026-12-09T22:16:06.1020822Z tests/audio/test_player.py::test_reenqueued_same_identity_preserves_navigation_only_for_default_start[0.1] PASSED [ 97%]
+2026-12-09T22:16:06.1021632Z tests/audio/test_player.py::test_reenqueued_replacement_does_not_admit_old_queue_identity PASSED [100%]
+2026-12-09T22:16:06.1022030Z 
+2026-12-09T22:16:06.1022363Z ------------- generated xml file: /tmp/carr-ci-o659wpo6/junit.xml --------------
+2026-12-09T22:16:06.1022916Z ============================= slowest 5 durations ==============================
+2026-12-09T22:16:06.1023554Z 0.01s call     tests/audio/test_player.py::test_segment_canonical_frame_mapping_survives_borrowed_player
+2026-12-09T22:16:06.1024245Z 0.01s call     tests/audio/test_player.py::test_dense_segments_navigate_without_skipping_and_preserve_pause
+2026-12-09T22:16:06.1025267Z 0.01s call     tests/audio/test_player.py::test_segments_preserve_pause_and_invalid_replacement_keeps_current_map
+2026-12-09T22:16:06.1026142Z 0.01s call     tests/audio/test_player.py::test_output_selection_survives_playlist_repeat_and_segment_navigation
+2026-12-09T22:16:06.1026857Z 0.00s call     tests/audio/test_player.py::test_ab_repeat_uses_native_endpoints_and_preserves_pause
+2026-12-09T22:16:06.1027686Z ============================== 37 passed in 0.26s ==============================
+2026-12-09T22:16:06.1028337Z PASS: tests/audio/test_player.py: junit_passed=37, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.46
+2026-12-09T22:16:06.1029011Z RUN: required suite: tests/audio/test_playback_configuration.py
+2026-12-09T22:16:06.4849669Z ============================= test session starts ==============================
+2026-12-09T22:16:06.4850601Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-09T22:16:06.4851053Z cachedir: .pytest_cache
+2026-12-09T22:16:06.4851378Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:06.4851753Z configfile: pyproject.toml
+2026-12-09T22:16:06.4852022Z collecting ... collected 7 items
+2026-12-09T22:16:06.4852237Z 
+2026-12-09T22:16:06.4852770Z tests/audio/test_playback_configuration.py::test_borrowed_player_restores_queue_selection_loop_segments_and_exact_deadline_without_play PASSED [ 14%]
+2026-12-09T22:16:06.4853454Z tests/audio/test_playback_configuration.py::test_return_does_not_extend_an_expired_original_sleep_deadline PASSED [ 28%]
+2026-12-09T22:16:06.4854133Z tests/audio/test_playback_configuration.py::test_changed_original_bytes_refuse_restore_even_when_size_and_mtime_are_restored[queued] PASSED [ 42%]
+2026-12-09T22:16:06.4854976Z tests/audio/test_playback_configuration.py::test_changed_original_bytes_refuse_restore_even_when_size_and_mtime_are_restored[selected] PASSED [ 57%]
+2026-12-09T22:16:06.4855617Z tests/audio/test_playback_configuration.py::test_restore_requires_original_player_and_validated_navigation PASSED [ 71%]
+2026-12-09T22:16:06.4856262Z tests/audio/test_playback_configuration.py::test_unreleased_device_stops_snapshot_before_file_work_or_queue_change PASSED [ 85%]
+2026-12-09T22:16:06.4856879Z tests/audio/test_playback_configuration.py::test_configuration_hashing_obeys_the_callers_actual_cancellation PASSED [100%]
+2026-12-09T22:16:06.4857191Z 
+2026-12-09T22:16:06.4857378Z ------------- generated xml file: /tmp/carr-ci-n7lutcib/junit.xml --------------
+2026-12-09T22:16:06.4858012Z ============================= slowest 5 durations ==============================
+2026-12-09T22:16:06.4858474Z 0.02s call     tests/audio/test_playback_configuration.py::test_restore_requires_original_player_and_validated_navigation
+2026-12-09T22:16:06.4859118Z 0.01s call     tests/audio/test_playback_configuration.py::test_borrowed_player_restores_queue_selection_loop_segments_and_exact_deadline_without_play
+2026-12-09T22:16:06.4859797Z 0.01s call     tests/audio/test_playback_configuration.py::test_return_does_not_extend_an_expired_original_sleep_deadline
+2026-12-09T22:16:06.4860503Z 0.01s call     tests/audio/test_playback_configuration.py::test_changed_original_bytes_refuse_restore_even_when_size_and_mtime_are_restored[queued]
+2026-12-09T22:16:06.4861204Z 0.01s call     tests/audio/test_playback_configuration.py::test_changed_original_bytes_refuse_restore_even_when_size_and_mtime_are_restored[selected]
+2026-12-09T22:16:06.4861704Z ============================== 7 passed in 0.17s ===============================
+2026-12-09T22:16:06.4862171Z PASS: tests/audio/test_playback_configuration.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.38
+2026-12-09T22:16:06.4862713Z RUN: required suite: tests/audio/test_res08_player_state_commit.py
+2026-12-09T22:16:06.8185816Z ============================= test session starts ==============================
+2026-12-09T22:16:06.8186744Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-09T22:16:06.8187427Z cachedir: .pytest_cache
+2026-12-09T22:16:06.8188178Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:06.8188592Z configfile: pyproject.toml
+2026-12-09T22:16:06.8188857Z collecting ... collected 20 items
+2026-12-09T22:16:06.8189005Z 
+2026-12-09T22:16:06.8189321Z tests/audio/test_res08_player_state_commit.py::test_precancel_never_stops_or_reads[False-capture] PASSED [  5%]
+2026-12-09T22:16:06.8189964Z tests/audio/test_res08_player_state_commit.py::test_precancel_never_stops_or_reads[False-restore] PASSED [ 10%]
+2026-12-09T22:16:06.8190682Z tests/audio/test_res08_player_state_commit.py::test_precancel_never_stops_or_reads[True-capture] PASSED [ 15%]
+2026-12-09T22:16:06.8191446Z tests/audio/test_res08_player_state_commit.py::test_precancel_never_stops_or_reads[True-restore] PASSED [ 20%]
+2026-12-09T22:16:06.8192046Z tests/audio/test_res08_player_state_commit.py::test_cancel_after_final_snapshot[capture] PASSED [ 25%]
+2026-12-09T22:16:06.8192698Z tests/audio/test_res08_player_state_commit.py::test_cancel_after_final_snapshot[restore] PASSED [ 30%]
+2026-12-09T22:16:06.8193215Z tests/audio/test_res08_player_state_commit.py::test_empty_success_and_deadline[capture] PASSED [ 35%]
+2026-12-09T22:16:06.8193721Z tests/audio/test_res08_player_state_commit.py::test_empty_success_and_deadline[restore] PASSED [ 40%]
+2026-12-09T22:16:06.8194292Z tests/audio/test_res08_player_state_commit.py::test_ab_failure_preserves_previous_configuration[set-starting] PASSED [ 45%]
+2026-12-09T22:16:06.8194924Z tests/audio/test_res08_player_state_commit.py::test_ab_failure_preserves_previous_configuration[set-playing] PASSED [ 50%]
+2026-12-09T22:16:06.8195555Z tests/audio/test_res08_player_state_commit.py::test_ab_failure_preserves_previous_configuration[set-paused] PASSED [ 55%]
+2026-12-09T22:16:06.8196168Z tests/audio/test_res08_player_state_commit.py::test_ab_failure_preserves_previous_configuration[clear-starting] PASSED [ 60%]
+2026-12-09T22:16:06.8196795Z tests/audio/test_res08_player_state_commit.py::test_ab_failure_preserves_previous_configuration[clear-playing] PASSED [ 65%]
+2026-12-09T22:16:06.8197424Z tests/audio/test_res08_player_state_commit.py::test_ab_failure_preserves_previous_configuration[clear-paused] PASSED [ 70%]
+2026-12-09T22:16:06.8198216Z tests/audio/test_res08_player_state_commit.py::test_ab_success_retains_pause_and_correct_bounds[set-playing] PASSED [ 75%]
+2026-12-09T22:16:06.8198860Z tests/audio/test_res08_player_state_commit.py::test_ab_success_retains_pause_and_correct_bounds[set-paused] PASSED [ 80%]
+2026-12-09T22:16:06.8199456Z tests/audio/test_res08_player_state_commit.py::test_ab_success_retains_pause_and_correct_bounds[set-stopped] PASSED [ 85%]
+2026-12-09T22:16:06.8200046Z tests/audio/test_res08_player_state_commit.py::test_ab_success_retains_pause_and_correct_bounds[clear-playing] PASSED [ 90%]
+2026-12-09T22:16:06.8200667Z tests/audio/test_res08_player_state_commit.py::test_ab_success_retains_pause_and_correct_bounds[clear-paused] PASSED [ 95%]
+2026-12-09T22:16:06.8201330Z tests/audio/test_res08_player_state_commit.py::test_ab_success_retains_pause_and_correct_bounds[clear-stopped] PASSED [100%]
+2026-12-09T22:16:06.8201700Z 
+2026-12-09T22:16:06.8201900Z ------------- generated xml file: /tmp/carr-ci-l8_6w89l/junit.xml --------------
+2026-12-09T22:16:06.8202299Z ============================= slowest 5 durations ==============================
+2026-12-09T22:16:06.8202731Z 0.00s setup    tests/audio/test_res08_player_state_commit.py::test_precancel_never_stops_or_reads[False-capture]
+2026-12-09T22:16:06.8203274Z 0.00s setup    tests/audio/test_res08_player_state_commit.py::test_precancel_never_stops_or_reads[False-restore]
+2026-12-09T22:16:06.8203790Z 0.00s setup    tests/audio/test_res08_player_state_commit.py::test_cancel_after_final_snapshot[capture]
+2026-12-09T22:16:06.8204317Z 0.00s setup    tests/audio/test_res08_player_state_commit.py::test_precancel_never_stops_or_reads[True-capture]
+2026-12-09T22:16:06.8204891Z 0.00s setup    tests/audio/test_res08_player_state_commit.py::test_ab_failure_preserves_previous_configuration[set-paused]
+2026-12-09T22:16:06.8205375Z ============================== 20 passed in 0.13s ==============================
+2026-12-09T22:16:06.8205851Z PASS: tests/audio/test_res08_player_state_commit.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.33
+2026-12-09T22:16:06.8206388Z RUN: required suite: tests/audio/test_res08_playback_source.py
+2026-12-09T22:16:09.2066173Z ============================= test session starts ==============================
+2026-12-09T22:16:09.2067411Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-09T22:16:09.2068249Z cachedir: .pytest_cache
+2026-12-09T22:16:09.2068943Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:09.2069507Z configfile: pyproject.toml
+2026-12-09T22:16:09.2069875Z collecting ... collected 208 items
+2026-12-09T22:16:09.2070097Z 
+2026-12-09T22:16:09.2070573Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-False-1-8000] PASSED [  0%]
+2026-12-09T22:16:09.2071679Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-False-1-44100] PASSED [  0%]
+2026-12-09T22:16:09.2072603Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-False-1-48000] PASSED [  1%]
+2026-12-09T22:16:09.2073581Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-False-1-192000] PASSED [  1%]
+2026-12-09T22:16:09.2074538Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-False-2-8000] PASSED [  2%]
+2026-12-09T22:16:09.2075510Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-False-2-44100] PASSED [  2%]
+2026-12-09T22:16:09.2076411Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-False-2-48000] PASSED [  3%]
+2026-12-09T22:16:09.2077322Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-False-2-192000] PASSED [  3%]
+2026-12-09T22:16:09.2078568Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-True-1-8000] PASSED [  4%]
+2026-12-09T22:16:09.2079524Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-True-1-44100] PASSED [  4%]
+2026-12-09T22:16:09.2080485Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-True-1-48000] PASSED [  5%]
+2026-12-09T22:16:09.2081422Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-True-1-192000] PASSED [  5%]
+2026-12-09T22:16:09.2082368Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-True-2-8000] PASSED [  6%]
+2026-12-09T22:16:09.2083489Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-True-2-44100] PASSED [  6%]
+2026-12-09T22:16:09.2084415Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-True-2-48000] PASSED [  7%]
+2026-12-09T22:16:09.2085435Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-True-2-192000] PASSED [  7%]
+2026-12-09T22:16:09.2086439Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-False-1-8000] PASSED [  8%]
+2026-12-09T22:16:09.2087453Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-False-1-44100] PASSED [  8%]
+2026-12-09T22:16:09.2088754Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-False-1-48000] PASSED [  9%]
+2026-12-09T22:16:09.2089785Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-False-1-192000] PASSED [  9%]
+2026-12-09T22:16:09.2090808Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-False-2-8000] PASSED [ 10%]
+2026-12-09T22:16:09.2091757Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-False-2-44100] PASSED [ 10%]
+2026-12-09T22:16:09.2092761Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-False-2-48000] PASSED [ 11%]
+2026-12-09T22:16:09.2093819Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-False-2-192000] PASSED [ 11%]
+2026-12-09T22:16:09.2095016Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-True-1-8000] PASSED [ 12%]
+2026-12-09T22:16:09.2096022Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-True-1-44100] PASSED [ 12%]
+2026-12-09T22:16:09.2097043Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-True-1-48000] PASSED [ 12%]
+2026-12-09T22:16:09.2098266Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-True-1-192000] PASSED [ 13%]
+2026-12-09T22:16:09.2099381Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-True-2-8000] PASSED [ 13%]
+2026-12-09T22:16:09.2100405Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-True-2-44100] PASSED [ 14%]
+2026-12-09T22:16:09.2101414Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-True-2-48000] PASSED [ 14%]
+2026-12-09T22:16:09.2102453Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-True-2-192000] PASSED [ 15%]
+2026-12-09T22:16:09.2103416Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-False-1-8000] PASSED [ 15%]
+2026-12-09T22:16:09.2104367Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-False-1-44100] PASSED [ 16%]
+2026-12-09T22:16:09.2105499Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-False-1-48000] PASSED [ 16%]
+2026-12-09T22:16:09.2106464Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-False-1-192000] PASSED [ 17%]
+2026-12-09T22:16:09.2107438Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-False-2-8000] PASSED [ 17%]
+2026-12-09T22:16:09.2108545Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-False-2-44100] PASSED [ 18%]
+2026-12-09T22:16:09.2109660Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-False-2-48000] PASSED [ 18%]
+2026-12-09T22:16:09.2110606Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-False-2-192000] PASSED [ 19%]
+2026-12-09T22:16:09.2111606Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-True-1-8000] PASSED [ 19%]
+2026-12-09T22:16:09.2112540Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-True-1-44100] PASSED [ 20%]
+2026-12-09T22:16:09.2113487Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-True-1-48000] PASSED [ 20%]
+2026-12-09T22:16:09.2114461Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-True-1-192000] PASSED [ 21%]
+2026-12-09T22:16:09.2115397Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-True-2-8000] PASSED [ 21%]
+2026-12-09T22:16:09.2116371Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-True-2-44100] PASSED [ 22%]
+2026-12-09T22:16:09.2117311Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-True-2-48000] PASSED [ 22%]
+2026-12-09T22:16:09.2118482Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-True-2-192000] PASSED [ 23%]
+2026-12-09T22:16:09.2119523Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-False-1-8000] PASSED [ 23%]
+2026-12-09T22:16:09.2120497Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-False-1-44100] PASSED [ 24%]
+2026-12-09T22:16:09.2121745Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-False-1-48000] PASSED [ 24%]
+2026-12-09T22:16:09.2122846Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-False-1-192000] PASSED [ 25%]
+2026-12-09T22:16:09.2123866Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-False-2-8000] PASSED [ 25%]
+2026-12-09T22:16:09.2124893Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-False-2-44100] PASSED [ 25%]
+2026-12-09T22:16:09.2125887Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-False-2-48000] PASSED [ 26%]
+2026-12-09T22:16:09.2126897Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-False-2-192000] PASSED [ 26%]
+2026-12-09T22:16:09.2128210Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-True-1-8000] PASSED [ 27%]
+2026-12-09T22:16:09.2129203Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-True-1-44100] PASSED [ 27%]
+2026-12-09T22:16:09.2130226Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-True-1-48000] PASSED [ 28%]
+2026-12-09T22:16:09.2131202Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-True-1-192000] PASSED [ 28%]
+2026-12-09T22:16:09.2132188Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-True-2-8000] PASSED [ 29%]
+2026-12-09T22:16:09.2133162Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-True-2-44100] PASSED [ 29%]
+2026-12-09T22:16:09.2134193Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-True-2-48000] PASSED [ 30%]
+2026-12-09T22:16:09.2135205Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-True-2-192000] PASSED [ 30%]
+2026-12-09T22:16:09.2136349Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-False-1-8000] PASSED [ 31%]
+2026-12-09T22:16:09.2137385Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-False-1-44100] PASSED [ 31%]
+2026-12-09T22:16:09.2138611Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-False-1-48000] PASSED [ 32%]
+2026-12-09T22:16:09.2139704Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-False-1-192000] PASSED [ 32%]
+2026-12-09T22:16:09.2140741Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-False-2-8000] PASSED [ 33%]
+2026-12-09T22:16:09.2141767Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-False-2-44100] PASSED [ 33%]
+2026-12-09T22:16:09.2142785Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-False-2-48000] PASSED [ 34%]
+2026-12-09T22:16:09.2143791Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-False-2-192000] PASSED [ 34%]
+2026-12-09T22:16:09.2144892Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-True-1-8000] PASSED [ 35%]
+2026-12-09T22:16:09.2145943Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-True-1-44100] PASSED [ 35%]
+2026-12-09T22:16:09.2146961Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-True-1-48000] PASSED [ 36%]
+2026-12-09T22:16:09.2148249Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-True-1-192000] PASSED [ 36%]
+2026-12-09T22:16:09.2149320Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-True-2-8000] PASSED [ 37%]
+2026-12-09T22:16:09.2150305Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-True-2-44100] PASSED [ 37%]
+2026-12-09T22:16:09.2151316Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-True-2-48000] PASSED [ 37%]
+2026-12-09T22:16:09.2151989Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-True-2-192000] PASSED [ 38%]
+2026-12-09T22:16:09.2152625Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-False-1-8000] PASSED [ 38%]
+2026-12-09T22:16:09.2153464Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-False-1-44100] PASSED [ 39%]
+2026-12-09T22:16:09.2154087Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-False-1-48000] PASSED [ 39%]
+2026-12-09T22:16:09.2154711Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-False-1-192000] PASSED [ 40%]
+2026-12-09T22:16:09.2155359Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-False-2-8000] PASSED [ 40%]
+2026-12-09T22:16:09.2155957Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-False-2-44100] PASSED [ 41%]
+2026-12-09T22:16:09.2156625Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-False-2-48000] PASSED [ 41%]
+2026-12-09T22:16:09.2157237Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-False-2-192000] PASSED [ 42%]
+2026-12-09T22:16:09.2158173Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-True-1-8000] PASSED [ 42%]
+2026-12-09T22:16:09.2158948Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-True-1-44100] PASSED [ 43%]
+2026-12-09T22:16:09.2159546Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-True-1-48000] PASSED [ 43%]
+2026-12-09T22:16:09.2160200Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-True-1-192000] PASSED [ 44%]
+2026-12-09T22:16:09.2160790Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-True-2-8000] PASSED [ 44%]
+2026-12-09T22:16:09.2161382Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-True-2-44100] PASSED [ 45%]
+2026-12-09T22:16:09.2161981Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-True-2-48000] PASSED [ 45%]
+2026-12-09T22:16:09.2162608Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-True-2-192000] PASSED [ 46%]
+2026-12-09T22:16:09.2163255Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-False-1-8000] PASSED [ 46%]
+2026-12-09T22:16:09.2163949Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-False-1-44100] PASSED [ 47%]
+2026-12-09T22:16:09.2164581Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-False-1-48000] PASSED [ 47%]
+2026-12-09T22:16:09.2165211Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-False-1-192000] PASSED [ 48%]
+2026-12-09T22:16:09.2165856Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-False-2-8000] PASSED [ 48%]
+2026-12-09T22:16:09.2166572Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-False-2-44100] PASSED [ 49%]
+2026-12-09T22:16:09.2167197Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-False-2-48000] PASSED [ 49%]
+2026-12-09T22:16:09.2167993Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-False-2-192000] PASSED [ 50%]
+2026-12-09T22:16:09.2168643Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-True-1-8000] PASSED [ 50%]
+2026-12-09T22:16:09.2169281Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-True-1-44100] PASSED [ 50%]
+2026-12-09T22:16:09.2169936Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-True-1-48000] PASSED [ 51%]
+2026-12-09T22:16:09.2170557Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-True-1-192000] PASSED [ 51%]
+2026-12-09T22:16:09.2171179Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-True-2-8000] PASSED [ 52%]
+2026-12-09T22:16:09.2171813Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-True-2-44100] PASSED [ 52%]
+2026-12-09T22:16:09.2172444Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-True-2-48000] PASSED [ 53%]
+2026-12-09T22:16:09.2173077Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-True-2-192000] PASSED [ 53%]
+2026-12-09T22:16:09.2173737Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-False-1-8000] PASSED [ 54%]
+2026-12-09T22:16:09.2174388Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-False-1-44100] PASSED [ 54%]
+2026-12-09T22:16:09.2175061Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-False-1-48000] PASSED [ 55%]
+2026-12-09T22:16:09.2175787Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-False-1-192000] PASSED [ 55%]
+2026-12-09T22:16:09.2176453Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-False-2-8000] PASSED [ 56%]
+2026-12-09T22:16:09.2177130Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-False-2-44100] PASSED [ 56%]
+2026-12-09T22:16:09.2177949Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-False-2-48000] PASSED [ 57%]
+2026-12-09T22:16:09.2178641Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-False-2-192000] PASSED [ 57%]
+2026-12-09T22:16:09.2179307Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-True-1-8000] PASSED [ 58%]
+2026-12-09T22:16:09.2179960Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-True-1-44100] PASSED [ 58%]
+2026-12-09T22:16:09.2180616Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-True-1-48000] PASSED [ 59%]
+2026-12-09T22:16:09.2181354Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-True-1-192000] PASSED [ 59%]
+2026-12-09T22:16:09.2182058Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-True-2-8000] PASSED [ 60%]
+2026-12-09T22:16:09.2182735Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-True-2-44100] PASSED [ 60%]
+2026-12-09T22:16:09.2183497Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-True-2-48000] PASSED [ 61%]
+2026-12-09T22:16:09.2184181Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-True-2-192000] PASSED [ 61%]
+2026-12-09T22:16:09.2184970Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-False-1-8000] PASSED [ 62%]
+2026-12-09T22:16:09.2185614Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-False-1-44100] PASSED [ 62%]
+2026-12-09T22:16:09.2186239Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-False-1-48000] PASSED [ 62%]
+2026-12-09T22:16:09.2186905Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-False-1-192000] PASSED [ 63%]
+2026-12-09T22:16:09.2187663Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-False-2-8000] PASSED [ 63%]
+2026-12-09T22:16:09.2188317Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-False-2-44100] PASSED [ 64%]
+2026-12-09T22:16:09.2188957Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-False-2-48000] PASSED [ 64%]
+2026-12-09T22:16:09.2189562Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-False-2-192000] PASSED [ 65%]
+2026-12-09T22:16:09.2190195Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-True-1-8000] PASSED [ 65%]
+2026-12-09T22:16:09.2190779Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-True-1-44100] PASSED [ 66%]
+2026-12-09T22:16:09.2191392Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-True-1-48000] PASSED [ 66%]
+2026-12-09T22:16:09.2191999Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-True-1-192000] PASSED [ 67%]
+2026-12-09T22:16:09.2192636Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-True-2-8000] PASSED [ 67%]
+2026-12-09T22:16:09.2193237Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-True-2-44100] PASSED [ 68%]
+2026-12-09T22:16:09.2193853Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-True-2-48000] PASSED [ 68%]
+2026-12-09T22:16:09.2194462Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-True-2-192000] PASSED [ 69%]
+2026-12-09T22:16:09.2195083Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-False-1-8000] PASSED [ 69%]
+2026-12-09T22:16:09.2195723Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-False-1-44100] PASSED [ 70%]
+2026-12-09T22:16:09.2196370Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-False-1-48000] PASSED [ 70%]
+2026-12-09T22:16:09.2197050Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-False-1-192000] PASSED [ 71%]
+2026-12-09T22:16:09.2197831Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-False-2-8000] PASSED [ 71%]
+2026-12-09T22:16:09.2198485Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-False-2-44100] PASSED [ 72%]
+2026-12-09T22:16:09.2199117Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-False-2-48000] PASSED [ 72%]
+2026-12-09T22:16:09.2199816Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-False-2-192000] PASSED [ 73%]
+2026-12-09T22:16:09.2200564Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-True-1-8000] PASSED [ 73%]
+2026-12-09T22:16:09.2201248Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-True-1-44100] PASSED [ 74%]
+2026-12-09T22:16:09.2201915Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-True-1-48000] PASSED [ 74%]
+2026-12-09T22:16:09.2202560Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-True-1-192000] PASSED [ 75%]
+2026-12-09T22:16:09.2203207Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-True-2-8000] PASSED [ 75%]
+2026-12-09T22:16:09.2203866Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-True-2-44100] PASSED [ 75%]
+2026-12-09T22:16:09.2204546Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-True-2-48000] PASSED [ 76%]
+2026-12-09T22:16:09.2205211Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-True-2-192000] PASSED [ 76%]
+2026-12-09T22:16:09.2205870Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-False-1-8000] PASSED [ 77%]
+2026-12-09T22:16:09.2206556Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-False-1-44100] PASSED [ 77%]
+2026-12-09T22:16:09.2207431Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-False-1-48000] PASSED [ 78%]
+2026-12-09T22:16:09.2208291Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-False-1-192000] PASSED [ 78%]
+2026-12-09T22:16:09.2208984Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-False-2-8000] PASSED [ 79%]
+2026-12-09T22:16:09.2209713Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-False-2-44100] PASSED [ 79%]
+2026-12-09T22:16:09.2210460Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-False-2-48000] PASSED [ 80%]
+2026-12-09T22:16:09.2211130Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-False-2-192000] PASSED [ 80%]
+2026-12-09T22:16:09.2211817Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-True-1-8000] PASSED [ 81%]
+2026-12-09T22:16:09.2212485Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-True-1-44100] PASSED [ 81%]
+2026-12-09T22:16:09.2213145Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-True-1-48000] PASSED [ 82%]
+2026-12-09T22:16:09.2213837Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-True-1-192000] PASSED [ 82%]
+2026-12-09T22:16:09.2214498Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-True-2-8000] PASSED [ 83%]
+2026-12-09T22:16:09.2215139Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-True-2-44100] PASSED [ 83%]
+2026-12-09T22:16:09.2215844Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-True-2-48000] PASSED [ 84%]
+2026-12-09T22:16:09.2216504Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-True-2-192000] PASSED [ 84%]
+2026-12-09T22:16:09.2217214Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-False-1-8000] PASSED [ 85%]
+2026-12-09T22:16:09.2217957Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-False-1-44100] PASSED [ 85%]
+2026-12-09T22:16:09.2218560Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-False-1-48000] PASSED [ 86%]
+2026-12-09T22:16:09.2219223Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-False-1-192000] PASSED [ 86%]
+2026-12-09T22:16:09.2219843Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-False-2-8000] PASSED [ 87%]
+2026-12-09T22:16:09.2220451Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-False-2-44100] PASSED [ 87%]
+2026-12-09T22:16:09.2221053Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-False-2-48000] PASSED [ 87%]
+2026-12-09T22:16:09.2221654Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-False-2-192000] PASSED [ 88%]
+2026-12-09T22:16:09.2222293Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-True-1-8000] PASSED [ 88%]
+2026-12-09T22:16:09.2222937Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-True-1-44100] PASSED [ 89%]
+2026-12-09T22:16:09.2223541Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-True-1-48000] PASSED [ 89%]
+2026-12-09T22:16:09.2224144Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-True-1-192000] PASSED [ 90%]
+2026-12-09T22:16:09.2224859Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-True-2-8000] PASSED [ 90%]
+2026-12-09T22:16:09.2225574Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-True-2-44100] PASSED [ 91%]
+2026-12-09T22:16:09.2226250Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-True-2-48000] PASSED [ 91%]
+2026-12-09T22:16:09.2226932Z tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-True-2-192000] PASSED [ 92%]
+2026-12-09T22:16:09.2227666Z tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback[False-1-8000] PASSED [ 92%]
+2026-12-09T22:16:09.2228225Z tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback[False-1-44100] PASSED [ 93%]
+2026-12-09T22:16:09.2228806Z tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback[False-1-48000] PASSED [ 93%]
+2026-12-09T22:16:09.2229379Z tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback[False-1-192000] PASSED [ 94%]
+2026-12-09T22:16:09.2229975Z tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback[False-2-8000] PASSED [ 94%]
+2026-12-09T22:16:09.2230520Z tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback[False-2-44100] PASSED [ 95%]
+2026-12-09T22:16:09.2231056Z tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback[False-2-48000] PASSED [ 95%]
+2026-12-09T22:16:09.2231633Z tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback[False-2-192000] PASSED [ 96%]
+2026-12-09T22:16:09.2232199Z tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback[True-1-8000] PASSED [ 96%]
+2026-12-09T22:16:09.2232736Z tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback[True-1-44100] PASSED [ 97%]
+2026-12-09T22:16:09.2233311Z tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback[True-1-48000] PASSED [ 97%]
+2026-12-09T22:16:09.2233883Z tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback[True-1-192000] PASSED [ 98%]
+2026-12-09T22:16:09.2234458Z tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback[True-2-8000] PASSED [ 98%]
+2026-12-09T22:16:09.2235001Z tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback[True-2-44100] PASSED [ 99%]
+2026-12-09T22:16:09.2235537Z tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback[True-2-48000] PASSED [ 99%]
+2026-12-09T22:16:09.2236088Z tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback[True-2-192000] PASSED [100%]
+2026-12-09T22:16:09.2236411Z 
+2026-12-09T22:16:09.2236602Z ------------- generated xml file: /tmp/carr-ci-bp2hhtdz/junit.xml --------------
+2026-12-09T22:16:09.2237009Z ============================= slowest 5 durations ==============================
+2026-12-09T22:16:09.2237620Z 0.02s call     tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-True-2-192000]
+2026-12-09T22:16:09.2238485Z 0.02s call     tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-True-2-192000]
+2026-12-09T22:16:09.2239168Z 0.02s call     tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-False-2-192000]
+2026-12-09T22:16:09.2239756Z 0.02s call     tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-True-1-192000]
+2026-12-09T22:16:09.2240393Z 0.02s call     tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-True-1-192000]
+2026-12-09T22:16:09.2240845Z ============================= 208 passed in 2.17s ==============================
+2026-12-09T22:16:09.2241309Z PASS: tests/audio/test_res08_playback_source.py: junit_passed=208, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.40
+2026-12-09T22:16:09.2241785Z RUN: required suite: tests/test_res08_playlist_snapshot.py
+2026-12-09T22:16:09.5166344Z ============================= test session starts ==============================
+2026-12-09T22:16:09.5167008Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-09T22:16:09.5167948Z cachedir: .pytest_cache
+2026-12-09T22:16:09.5168305Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:09.5168694Z configfile: pyproject.toml
+2026-12-09T22:16:09.5168993Z collecting ... collected 35 items
+2026-12-09T22:16:09.5169141Z 
+2026-12-09T22:16:09.5169440Z tests/test_res08_playlist_snapshot.py::test_original_selection_is_fixed[append-set_playlist] PASSED [  2%]
+2026-12-09T22:16:09.5169969Z tests/test_res08_playlist_snapshot.py::test_original_selection_is_fixed[append-enqueue] PASSED [  5%]
+2026-12-09T22:16:09.5170486Z tests/test_res08_playlist_snapshot.py::test_original_selection_is_fixed[remove-set_playlist] PASSED [  8%]
+2026-12-09T22:16:09.5171030Z tests/test_res08_playlist_snapshot.py::test_original_selection_is_fixed[remove-enqueue] PASSED [ 11%]
+2026-12-09T22:16:09.5171544Z tests/test_res08_playlist_snapshot.py::test_original_selection_is_fixed[replace-set_playlist] PASSED [ 14%]
+2026-12-09T22:16:09.5172082Z tests/test_res08_playlist_snapshot.py::test_original_selection_is_fixed[replace-enqueue] PASSED [ 17%]
+2026-12-09T22:16:09.5172592Z tests/test_res08_playlist_snapshot.py::test_original_selection_is_fixed[reverse-set_playlist] PASSED [ 20%]
+2026-12-09T22:16:09.5173109Z tests/test_res08_playlist_snapshot.py::test_original_selection_is_fixed[reverse-enqueue] PASSED [ 22%]
+2026-12-09T22:16:09.5173651Z tests/test_res08_playlist_snapshot.py::test_original_selection_is_fixed[clear-set_playlist] PASSED [ 25%]
+2026-12-09T22:16:09.5174161Z tests/test_res08_playlist_snapshot.py::test_original_selection_is_fixed[clear-enqueue] PASSED [ 28%]
+2026-12-09T22:16:09.5174671Z tests/test_res08_playlist_snapshot.py::test_original_selection_is_fixed[overflow-set_playlist] PASSED [ 31%]
+2026-12-09T22:16:09.5175285Z tests/test_res08_playlist_snapshot.py::test_original_selection_is_fixed[overflow-enqueue] PASSED [ 34%]
+2026-12-09T22:16:09.5175805Z tests/test_res08_playlist_snapshot.py::test_missing_file_is_atomic[set_playlist] PASSED [ 37%]
+2026-12-09T22:16:09.5176274Z tests/test_res08_playlist_snapshot.py::test_missing_file_is_atomic[enqueue] PASSED [ 40%]
+2026-12-09T22:16:09.5176739Z tests/test_res08_playlist_snapshot.py::test_limit_before_io[set_playlist-257] PASSED [ 42%]
+2026-12-09T22:16:09.5177182Z tests/test_res08_playlist_snapshot.py::test_limit_before_io[enqueue-256] PASSED [ 45%]
+2026-12-09T22:16:09.5177824Z tests/test_res08_playlist_snapshot.py::test_timer_rejects_bad_number[huge] PASSED [ 48%]
+2026-12-09T22:16:09.5178513Z tests/test_res08_playlist_snapshot.py::test_timer_rejects_bad_number[negative-huge] PASSED [ 51%]
+2026-12-09T22:16:09.5179205Z tests/test_res08_playlist_snapshot.py::test_timer_rejects_bad_number[nan] PASSED [ 54%]
+2026-12-09T22:16:09.5179782Z tests/test_res08_playlist_snapshot.py::test_timer_rejects_bad_number[inf] PASSED [ 57%]
+2026-12-09T22:16:09.5180507Z tests/test_res08_playlist_snapshot.py::test_timer_rejects_bad_number[negative-inf] PASSED [ 60%]
+2026-12-09T22:16:09.5181141Z tests/test_res08_playlist_snapshot.py::test_timer_rejects_bad_number[bool] PASSED [ 62%]
+2026-12-09T22:16:09.5181810Z tests/test_res08_playlist_snapshot.py::test_timer_rejects_bad_number[zero] PASSED [ 65%]
+2026-12-09T22:16:09.5182444Z tests/test_res08_playlist_snapshot.py::test_timer_rejects_bad_number[negative] PASSED [ 68%]
+2026-12-09T22:16:09.5183131Z tests/test_res08_playlist_snapshot.py::test_timer_rejects_bad_number[above-max] PASSED [ 71%]
+2026-12-09T22:16:09.5183757Z tests/test_res08_playlist_snapshot.py::test_loop_rejects_bad_number[huge] PASSED [ 74%]
+2026-12-09T22:16:09.5184399Z tests/test_res08_playlist_snapshot.py::test_loop_rejects_bad_number[negative-huge] PASSED [ 77%]
+2026-12-09T22:16:09.5185053Z tests/test_res08_playlist_snapshot.py::test_loop_rejects_bad_number[nan] PASSED [ 80%]
+2026-12-09T22:16:09.5185493Z tests/test_res08_playlist_snapshot.py::test_loop_rejects_bad_number[inf] PASSED [ 82%]
+2026-12-09T22:16:09.5185932Z tests/test_res08_playlist_snapshot.py::test_loop_rejects_bad_number[bool] PASSED [ 85%]
+2026-12-09T22:16:09.5186480Z tests/test_res08_playlist_snapshot.py::test_loop_rejects_bad_number[empty] PASSED [ 88%]
+2026-12-09T22:16:09.5186921Z tests/test_res08_playlist_snapshot.py::test_loop_rejects_bad_number[inverted] PASSED [ 91%]
+2026-12-09T22:16:09.5187391Z tests/test_res08_playlist_snapshot.py::test_valid_timer[1] PASSED        [ 94%]
+2026-12-09T22:16:09.5187991Z tests/test_res08_playlist_snapshot.py::test_valid_timer[60] PASSED       [ 97%]
+2026-12-09T22:16:09.5188398Z tests/test_res08_playlist_snapshot.py::test_valid_timer[604800] PASSED   [100%]
+2026-12-09T22:16:09.5188651Z 
+2026-12-09T22:16:09.5188823Z ------------- generated xml file: /tmp/carr-ci-mhs03gt1/junit.xml --------------
+2026-12-09T22:16:09.5189192Z ============================= slowest 5 durations ==============================
+2026-12-09T22:16:09.5189682Z 0.00s setup    tests/test_res08_playlist_snapshot.py::test_original_selection_is_fixed[append-set_playlist]
+2026-12-09T22:16:09.5190190Z 0.00s setup    tests/test_res08_playlist_snapshot.py::test_original_selection_is_fixed[remove-enqueue]
+2026-12-09T22:16:09.5190689Z 0.00s setup    tests/test_res08_playlist_snapshot.py::test_original_selection_is_fixed[append-enqueue]
+2026-12-09T22:16:09.5191164Z 0.00s setup    tests/test_res08_playlist_snapshot.py::test_loop_rejects_bad_number[bool]
+2026-12-09T22:16:09.5191623Z 0.00s setup    tests/test_res08_playlist_snapshot.py::test_loop_rejects_bad_number[negative-huge]
+2026-12-09T22:16:09.5192047Z ============================== 35 passed in 0.09s ==============================
+2026-12-09T22:16:09.5192515Z PASS: tests/test_res08_playlist_snapshot.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30
+2026-12-09T22:16:09.5192956Z RUN: required suite: tests/audio/test_bounded_seek.py
+2026-12-09T22:16:09.8497568Z ============================= test session starts ==============================
+2026-12-09T22:16:09.8498163Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-09T22:16:09.8498603Z cachedir: .pytest_cache
+2026-12-09T22:16:09.8498965Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:09.8499313Z configfile: pyproject.toml
+2026-12-09T22:16:09.8499626Z collecting ... collected 24 items
+2026-12-09T22:16:09.8499771Z 
+2026-12-09T22:16:09.8500010Z tests/audio/test_bounded_seek.py::test_one_shot_seek_preserves_end[0] PASSED [  4%]
+2026-12-09T22:16:09.8500431Z tests/audio/test_bounded_seek.py::test_one_shot_seek_preserves_end[0.3] PASSED [  8%]
+2026-12-09T22:16:09.8500846Z tests/audio/test_bounded_seek.py::test_one_shot_seek_preserves_end[0.6] PASSED [ 12%]
+2026-12-09T22:16:09.8501295Z tests/audio/test_bounded_seek.py::test_one_shot_seek_past_end_does_not_interrupt[0.60001] PASSED [ 16%]
+2026-12-09T22:16:09.8501812Z tests/audio/test_bounded_seek.py::test_one_shot_seek_past_end_does_not_interrupt[0.8] PASSED [ 20%]
+2026-12-09T22:16:09.8502300Z tests/audio/test_bounded_seek.py::test_one_shot_seek_past_end_does_not_interrupt[1] PASSED [ 25%]
+2026-12-09T22:16:09.8502799Z tests/audio/test_bounded_seek.py::test_repeat_seek_outside_range_requires_explicit_clear[0] PASSED [ 29%]
+2026-12-09T22:16:09.8503305Z tests/audio/test_bounded_seek.py::test_repeat_seek_outside_range_requires_explicit_clear[0.199875] PASSED [ 33%]
+2026-12-09T22:16:09.8503842Z tests/audio/test_bounded_seek.py::test_repeat_seek_outside_range_requires_explicit_clear[0.700125] PASSED [ 37%]
+2026-12-09T22:16:09.8504361Z tests/audio/test_bounded_seek.py::test_repeat_seek_outside_range_requires_explicit_clear[1] PASSED [ 41%]
+2026-12-09T22:16:09.8504935Z tests/audio/test_bounded_seek.py::test_repeat_seek_preserves_end_and_pause[0.2] PASSED [ 45%]
+2026-12-09T22:16:09.8505377Z tests/audio/test_bounded_seek.py::test_repeat_seek_preserves_end_and_pause[0.4] PASSED [ 50%]
+2026-12-09T22:16:09.8505874Z tests/audio/test_bounded_seek.py::test_repeat_seek_preserves_end_and_pause[0.7] PASSED [ 54%]
+2026-12-09T22:16:09.8506408Z tests/audio/test_bounded_seek.py::test_repeat_seek_subframe_rounds_to_same_boundary[0.19999-0.2] PASSED [ 58%]
+2026-12-09T22:16:09.8507163Z tests/audio/test_bounded_seek.py::test_repeat_seek_subframe_rounds_to_same_boundary[0.70001-0.7] PASSED [ 62%]
+2026-12-09T22:16:09.8507876Z tests/audio/test_bounded_seek.py::test_restored_selection_does_not_inherit_borrowed_endpoint PASSED [ 66%]
+2026-12-09T22:16:09.8508357Z tests/audio/test_bounded_seek.py::test_invalid_position_does_not_touch_device[bool] PASSED [ 70%]
+2026-12-09T22:16:09.8508855Z tests/audio/test_bounded_seek.py::test_invalid_position_does_not_touch_device[nan] PASSED [ 75%]
+2026-12-09T22:16:09.8509363Z tests/audio/test_bounded_seek.py::test_invalid_position_does_not_touch_device[inf] PASSED [ 79%]
+2026-12-09T22:16:09.8509860Z tests/audio/test_bounded_seek.py::test_invalid_position_does_not_touch_device[negative] PASSED [ 83%]
+2026-12-09T22:16:09.8510353Z tests/audio/test_bounded_seek.py::test_invalid_position_does_not_touch_device[huge-int] PASSED [ 87%]
+2026-12-09T22:16:09.8510866Z tests/audio/test_bounded_seek.py::test_full_recording_seek_preserves_existing_behavior PASSED [ 91%]
+2026-12-09T22:16:09.8511370Z tests/audio/test_bounded_seek.py::test_clearing_stopped_loop_releases_obsolete_endpoint PASSED [ 95%]
+2026-12-09T22:16:09.8511877Z tests/audio/test_bounded_seek.py::test_clear_without_loop_does_not_restart_bounded_playback PASSED [100%]
+2026-12-09T22:16:09.8512158Z 
+2026-12-09T22:16:09.8512370Z ------------- generated xml file: /tmp/carr-ci-hy3srfkv/junit.xml --------------
+2026-12-09T22:16:09.8512726Z ============================= slowest 5 durations ==============================
+2026-12-09T22:16:09.8513088Z 0.00s setup    tests/audio/test_bounded_seek.py::test_one_shot_seek_preserves_end[0]
+2026-12-09T22:16:09.8513525Z 0.00s setup    tests/audio/test_bounded_seek.py::test_one_shot_seek_preserves_end[0.3]
+2026-12-09T22:16:09.8514060Z 0.00s setup    tests/audio/test_bounded_seek.py::test_invalid_position_does_not_touch_device[bool]
+2026-12-09T22:16:09.8514548Z 0.00s setup    tests/audio/test_bounded_seek.py::test_repeat_seek_subframe_rounds_to_same_boundary[0.19999-0.2]
+2026-12-09T22:16:09.8515137Z 0.00s setup    tests/audio/test_bounded_seek.py::test_repeat_seek_subframe_rounds_to_same_boundary[0.70001-0.7]
+2026-12-09T22:16:09.8515538Z ============================== 24 passed in 0.13s ==============================
+2026-12-09T22:16:09.8515995Z PASS: tests/audio/test_bounded_seek.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.33
+2026-12-09T22:16:09.8516413Z Required suites complete: 7; passed=7; failed=0
+2026-12-09T22:16:09.8632355Z ##[group]Run set -euo pipefail
+2026-12-09T22:16:09.8632717Z [36;1mset -euo pipefail[0m
+2026-12-09T22:16:09.8632981Z [36;1mpython -B scripts/ci_check.py \[0m
+2026-12-09T22:16:09.8633323Z [36;1m  tests/search/test_source_pagination.py \[0m
+2026-12-09T22:16:09.8633639Z [36;1m  tests/search/test_federated_pagination.py \[0m
+2026-12-09T22:16:09.8633960Z [36;1m  tests/research/test_outline_export.py \[0m
+2026-12-09T22:16:09.8634283Z [36;1m  tests/e2e/test_research_workflow_roundtrip.py \[0m
+2026-12-09T22:16:09.8634602Z [36;1m  2>&1 | tee workflow-regression-results/research.log[0m
+2026-12-09T22:16:09.8663361Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-09T22:16:09.8664111Z env:
+2026-12-09T22:16:09.8664333Z   PYTHONUTF8: 1
+2026-12-09T22:16:09.8664690Z   PYTHONUNBUFFERED: 1
+2026-12-09T22:16:09.8664939Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T22:16:09.8665201Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-09T22:16:09.8665461Z   HF_HUB_OFFLINE: 1
+2026-12-09T22:16:09.8665803Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-09T22:16:09.8666059Z   TRANSFORMERS_OFFLINE: 1
+2026-12-09T22:16:09.8666294Z   DO_NOT_TRACK: 1
+2026-12-09T22:16:09.8666545Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:09.8667027Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-09T22:16:09.8667388Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:09.8667884Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:09.8668218Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:09.8668543Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-09T22:16:09.8669140Z   PYTHONPATH: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/src:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:09.8669642Z ##[endgroup]
+2026-12-09T22:16:09.9141837Z RUN: required suite: tests/search/test_source_pagination.py
+2026-12-09T22:16:13.6881525Z ============================= test session starts ==============================
+2026-12-09T22:16:13.6882285Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-09T22:16:13.6883160Z cachedir: .pytest_cache
+2026-12-09T22:16:13.6883588Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:13.6884039Z configfile: pyproject.toml
+2026-12-09T22:16:13.6884415Z collecting ... collected 23 items
+2026-12-09T22:16:13.6884655Z 
+2026-12-09T22:16:13.6885058Z tests/search/test_source_pagination.py::test_real_601_edition_catalog_all_results_reachable_and_exact PASSED [  4%]
+2026-12-09T22:16:13.6885921Z tests/search/test_source_pagination.py::test_one_source_more_than_one_hundred_matches_and_reopen PASSED [  8%]
+2026-12-09T22:16:13.6886778Z tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[phrase] PASSED [ 13%]
+2026-12-09T22:16:13.6887864Z tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[word] PASSED [ 17%]
+2026-12-09T22:16:13.6888663Z tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[terms] PASSED [ 21%]
+2026-12-09T22:16:13.6889680Z tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[advanced] PASSED [ 26%]
+2026-12-09T22:16:13.6890432Z tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[thematic] PASSED [ 30%]
+2026-12-09T22:16:13.6891311Z tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[semantic] PASSED [ 34%]
+2026-12-09T22:16:13.6892264Z tests/search/test_source_pagination.py::test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions[query] PASSED [ 39%]
+2026-12-09T22:16:13.6893199Z tests/search/test_source_pagination.py::test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions[scope] PASSED [ 43%]
+2026-12-09T22:16:13.6894386Z tests/search/test_source_pagination.py::test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions[filter] PASSED [ 47%]
+2026-12-09T22:16:13.6895283Z tests/search/test_source_pagination.py::test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions[presentation] PASSED [ 52%]
+2026-12-09T22:16:13.6896203Z tests/search/test_source_pagination.py::test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions[catalog] PASSED [ 56%]
+2026-12-09T22:16:13.6897066Z tests/search/test_source_pagination.py::test_cancelled_page_preserves_previous_selection_and_cursor_retry PASSED [ 60%]
+2026-12-09T22:16:13.6898147Z tests/search/test_source_pagination.py::test_changed_original_is_a_hard_integrity_error PASSED [ 65%]
+2026-12-09T22:16:13.6898942Z tests/search/test_source_pagination.py::test_character_budget_does_not_load_next_oversized_source PASSED [ 69%]
+2026-12-09T22:16:13.6899719Z tests/search/test_source_pagination.py::test_strict_cursor_shape_and_current_authorization PASSED [ 73%]
+2026-12-09T22:16:13.6900574Z tests/search/test_source_pagination.py::test_native_incompatible_cursor_preserves_verified_previous_selection[ordinal] PASSED [ 78%]
+2026-12-09T22:16:13.6901536Z tests/search/test_source_pagination.py::test_native_incompatible_cursor_preserves_verified_previous_selection[page-id] PASSED [ 82%]
+2026-12-09T22:16:13.6902619Z tests/search/test_source_pagination.py::test_native_incompatible_cursor_preserves_verified_previous_selection[edition-surrogate] PASSED [ 86%]
+2026-12-09T22:16:13.6903525Z tests/search/test_source_pagination.py::test_presentation_deduplicates_adjacent_page_boundary PASSED [ 91%]
+2026-12-09T22:16:13.6904422Z tests/search/test_source_pagination.py::test_mismatched_active_asset_is_not_silently_filtered_from_complete_search PASSED [ 95%]
+2026-12-09T22:16:13.6905330Z tests/search/test_source_pagination.py::test_catalog_only_edition_is_allowed_without_an_active_source_revision PASSED [100%]
+2026-12-09T22:16:13.6905845Z 
+2026-12-09T22:16:13.6906107Z ------------- generated xml file: /tmp/carr-ci-ncz6af6g/junit.xml --------------
+2026-12-09T22:16:13.6906665Z ============================= slowest 5 durations ==============================
+2026-12-09T22:16:13.6907669Z 2.20s call     tests/search/test_source_pagination.py::test_real_601_edition_catalog_all_results_reachable_and_exact
+2026-12-09T22:16:13.6908505Z 0.73s call     tests/search/test_source_pagination.py::test_one_source_more_than_one_hundred_matches_and_reopen
+2026-12-09T22:16:13.6909332Z 0.04s setup    tests/search/test_source_pagination.py::test_real_601_edition_catalog_all_results_reachable_and_exact
+2026-12-09T22:16:13.6910194Z 0.02s call     tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[thematic]
+2026-12-09T22:16:13.6911273Z 0.02s call     tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[advanced]
+2026-12-09T22:16:13.6911952Z ============================== 23 passed in 3.54s ==============================
+2026-12-09T22:16:13.6996479Z PASS: tests/search/test_source_pagination.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.79
+2026-12-09T22:16:13.6999045Z RUN: required suite: tests/search/test_federated_pagination.py
+2026-12-09T22:16:14.8040668Z ============================= test session starts ==============================
+2026-12-09T22:16:14.8041606Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-09T22:16:14.8042170Z cachedir: .pytest_cache
+2026-12-09T22:16:14.8042630Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:14.8043226Z configfile: pyproject.toml
+2026-12-09T22:16:14.8043575Z collecting ... collected 9 items
+2026-12-09T22:16:14.8043765Z 
+2026-12-09T22:16:14.8044294Z tests/search/test_federated_pagination.py::test_more_than_twenty_libraries_can_be_visited_without_unbounded_handles PASSED [ 11%]
+2026-12-09T22:16:14.8045385Z tests/search/test_federated_pagination.py::test_continuation_finishes_current_library_before_advancing PASSED [ 22%]
+2026-12-09T22:16:14.8046053Z tests/search/test_federated_pagination.py::test_portable_continuation_cannot_rebind_selected_scope[query] PASSED [ 33%]
+2026-12-09T22:16:14.8046898Z tests/search/test_federated_pagination.py::test_portable_continuation_cannot_rebind_selected_scope[order] PASSED [ 44%]
+2026-12-09T22:16:14.8048023Z tests/search/test_federated_pagination.py::test_portable_continuation_cannot_rebind_selected_scope[filter] PASSED [ 55%]
+2026-12-09T22:16:14.8048893Z tests/search/test_federated_pagination.py::test_portable_continuation_cannot_rebind_selected_scope[root] PASSED [ 66%]
+2026-12-09T22:16:14.8049721Z tests/search/test_federated_pagination.py::test_failed_or_cancelled_next_page_preserves_current_authority PASSED [ 77%]
+2026-12-09T22:16:14.8050589Z tests/search/test_federated_pagination.py::test_whole_query_budget_can_be_explicitly_configured_above_one_minute PASSED [ 88%]
+2026-12-09T22:16:14.8051533Z tests/search/test_federated_pagination.py::test_cancellation_callback_validation_does_not_turn_into_arbitrary_exception PASSED [100%]
+2026-12-09T22:16:14.8052071Z 
+2026-12-09T22:16:14.8052294Z ------------- generated xml file: /tmp/carr-ci-v56e92l0/junit.xml --------------
+2026-12-09T22:16:14.8052847Z ============================= slowest 5 durations ==============================
+2026-12-09T22:16:14.8053524Z 0.37s call     tests/search/test_federated_pagination.py::test_more_than_twenty_libraries_can_be_visited_without_unbounded_handles
+2026-12-09T22:16:14.8054344Z 0.15s call     tests/search/test_federated_pagination.py::test_continuation_finishes_current_library_before_advancing
+2026-12-09T22:16:14.8055226Z 0.04s setup    tests/search/test_federated_pagination.py::test_more_than_twenty_libraries_can_be_visited_without_unbounded_handles
+2026-12-09T22:16:14.8056088Z 0.03s call     tests/search/test_federated_pagination.py::test_portable_continuation_cannot_rebind_selected_scope[root]
+2026-12-09T22:16:14.8056902Z 0.03s call     tests/search/test_federated_pagination.py::test_failed_or_cancelled_next_page_preserves_current_authority
+2026-12-09T22:16:14.8057752Z ============================== 9 passed in 0.88s ===============================
+2026-12-09T22:16:14.8061332Z PASS: tests/search/test_federated_pagination.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.11
+2026-12-09T22:16:14.8063285Z RUN: required suite: tests/research/test_outline_export.py
+2026-12-09T22:16:15.2589477Z ============================= test session starts ==============================
+2026-12-09T22:16:15.2590256Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-09T22:16:15.2591042Z cachedir: .pytest_cache
+2026-12-09T22:16:15.2591393Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:15.2591793Z configfile: pyproject.toml
+2026-12-09T22:16:15.2592070Z collecting ... collected 25 items
+2026-12-09T22:16:15.2592223Z 
+2026-12-09T22:16:15.2592558Z tests/research/test_outline_export.py::test_real_historical_quotes_locators_notes_and_tags PASSED [  4%]
+2026-12-09T22:16:15.2593129Z tests/research/test_outline_export.py::test_preorder_preserves_sibling_positions_and_id_tiebreak PASSED [  8%]
+2026-12-09T22:16:15.2593915Z tests/research/test_outline_export.py::test_subtree_can_be_selected_without_its_ancestors_or_siblings PASSED [ 12%]
+2026-12-09T22:16:15.2594445Z tests/research/test_outline_export.py::test_empty_topic_is_a_meaningful_document PASSED [ 16%]
+2026-12-09T22:16:15.2595002Z tests/research/test_outline_export.py::test_archived_or_unknown_selection_rejected[hidden] PASSED [ 20%]
+2026-12-09T22:16:15.2595515Z tests/research/test_outline_export.py::test_archived_or_unknown_selection_rejected[hidden-child] PASSED [ 24%]
+2026-12-09T22:16:15.2596072Z tests/research/test_outline_export.py::test_archived_or_unknown_selection_rejected[missing] PASSED [ 28%]
+2026-12-09T22:16:15.2596704Z tests/research/test_outline_export.py::test_deep_hierarchy_uses_numbered_paths_and_never_heading_level_seven PASSED [ 32%]
+2026-12-09T22:16:15.2597250Z tests/research/test_outline_export.py::test_untrusted_topic_names_stay_inside_inline_code PASSED [ 36%]
+2026-12-09T22:16:15.2598090Z tests/research/test_outline_export.py::test_corrupt_or_cross_scope_evidence_never_returns_partial_outline[payload] PASSED [ 40%]
+2026-12-09T22:16:15.2598733Z tests/research/test_outline_export.py::test_corrupt_or_cross_scope_evidence_never_returns_partial_outline[metadata] PASSED [ 44%]
+2026-12-09T22:16:15.2599374Z tests/research/test_outline_export.py::test_corrupt_or_cross_scope_evidence_never_returns_partial_outline[raw] PASSED [ 48%]
+2026-12-09T22:16:15.2599989Z tests/research/test_outline_export.py::test_corrupt_or_cross_scope_evidence_never_returns_partial_outline[cross-workspace] PASSED [ 52%]
+2026-12-09T22:16:15.2600572Z tests/research/test_outline_export.py::test_revoked_metadata_authority_fails PASSED [ 56%]
+2026-12-09T22:16:15.2601083Z tests/research/test_outline_export.py::test_source_is_rechecked_when_the_verified_row_is_rendered PASSED [ 60%]
+2026-12-09T22:16:15.2601628Z tests/research/test_outline_export.py::test_corrupt_evidence_in_an_excluded_archive_is_not_exported PASSED [ 64%]
+2026-12-09T22:16:15.2602200Z tests/research/test_outline_export.py::test_cancel_before_query_and_during_historical_read PASSED [ 68%]
+2026-12-09T22:16:15.2602716Z tests/research/test_outline_export.py::test_cancel_after_formatting_still_returns_no_document PASSED [ 72%]
+2026-12-09T22:16:15.2603405Z tests/research/test_outline_export.py::test_limits_reject_before_source_reads[MAX_TOPICS-4-topic limit] PASSED [ 76%]
+2026-12-09T22:16:15.2604194Z tests/research/test_outline_export.py::test_limits_reject_before_source_reads[MAX_EVIDENCE-2-evidence limit] PASSED [ 80%]
+2026-12-09T22:16:15.2604991Z tests/research/test_outline_export.py::test_limits_reject_before_source_reads[MAX_BYTES-1-source snapshots] PASSED [ 84%]
+2026-12-09T22:16:15.2605654Z tests/research/test_outline_export.py::test_exact_utf8_output_limit_is_enforced PASSED [ 88%]
+2026-12-09T22:16:15.2606162Z tests/research/test_outline_export.py::test_topic_limit_applies_to_selected_subtree PASSED [ 92%]
+2026-12-09T22:16:15.2606639Z tests/research/test_outline_export.py::test_excessive_tags_fail_safely PASSED [ 96%]
+2026-12-09T22:16:15.2607144Z tests/research/test_outline_export.py::test_requires_caller_transaction_and_existing_authorized_scope PASSED [100%]
+2026-12-09T22:16:15.2607441Z 
+2026-12-09T22:16:15.2607792Z ------------- generated xml file: /tmp/carr-ci-k473c2wd/junit.xml --------------
+2026-12-09T22:16:15.2608220Z ============================= slowest 5 durations ==============================
+2026-12-09T22:16:15.2608644Z 0.01s setup    tests/research/test_outline_export.py::test_real_historical_quotes_locators_notes_and_tags
+2026-12-09T22:16:15.2609231Z 0.01s setup    tests/research/test_outline_export.py::test_limits_reject_before_source_reads[MAX_BYTES-1-source snapshots]
+2026-12-09T22:16:15.2609817Z 0.01s setup    tests/research/test_outline_export.py::test_deep_hierarchy_uses_numbered_paths_and_never_heading_level_seven
+2026-12-09T22:16:15.2610339Z 0.01s setup    tests/research/test_outline_export.py::test_empty_topic_is_a_meaningful_document
+2026-12-09T22:16:15.2611413Z 0.01s setup    tests/research/test_outline_export.py::test_limits_reject_before_source_reads[MAX_EVIDENCE-2-evidence limit]
+2026-12-09T22:16:15.2611865Z ============================== 25 passed in 0.24s ==============================
+2026-12-09T22:16:15.2612331Z PASS: tests/research/test_outline_export.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45
+2026-12-09T22:16:15.2612852Z RUN: required suite: tests/e2e/test_research_workflow_roundtrip.py
+2026-12-09T22:16:16.1451541Z ============================= test session starts ==============================
+2026-12-09T22:16:16.1452243Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-09T22:16:16.1453189Z cachedir: .pytest_cache
+2026-12-09T22:16:16.1453758Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:16.1454256Z configfile: pyproject.toml
+2026-12-09T22:16:16.1454546Z collecting ... collected 1 item
+2026-12-09T22:16:16.1454692Z 
+2026-12-09T22:16:16.1455214Z tests/e2e/test_research_workflow_roundtrip.py::test_result_modes_metadata_tags_and_backup_keep_the_same_historical_quote PASSED [100%]
+2026-12-09T22:16:16.1455642Z 
+2026-12-09T22:16:16.1455845Z ------------- generated xml file: /tmp/carr-ci-08w_di0l/junit.xml --------------
+2026-12-09T22:16:16.1456233Z ============================= slowest 5 durations ==============================
+2026-12-09T22:16:16.1456776Z 0.23s call     tests/e2e/test_research_workflow_roundtrip.py::test_result_modes_metadata_tags_and_backup_keep_the_same_historical_quote
+2026-12-09T22:16:16.1457407Z 0.00s setup    tests/e2e/test_research_workflow_roundtrip.py::test_result_modes_metadata_tags_and_backup_keep_the_same_historical_quote
+2026-12-09T22:16:16.1458274Z 0.00s teardown tests/e2e/test_research_workflow_roundtrip.py::test_result_modes_metadata_tags_and_backup_keep_the_same_historical_quote
+2026-12-09T22:16:16.1458811Z ============================== 1 passed in 0.66s ===============================
+2026-12-09T22:16:16.1459308Z PASS: tests/e2e/test_research_workflow_roundtrip.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.88
+2026-12-09T22:16:16.1459780Z Required suites complete: 4; passed=4; failed=0
+2026-12-09T22:16:16.1584172Z ##[group]Run git diff --exit-code HEAD
+2026-12-09T22:16:16.1584496Z [36;1mgit diff --exit-code HEAD[0m
+2026-12-09T22:16:16.1612554Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-09T22:16:16.1612867Z env:
+2026-12-09T22:16:16.1613162Z   PYTHONUTF8: 1
+2026-12-09T22:16:16.1613392Z   PYTHONUNBUFFERED: 1
+2026-12-09T22:16:16.1613665Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T22:16:16.1613938Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-09T22:16:16.1614188Z   HF_HUB_OFFLINE: 1
+2026-12-09T22:16:16.1614424Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-09T22:16:16.1614668Z   TRANSFORMERS_OFFLINE: 1
+2026-12-09T22:16:16.1614967Z   DO_NOT_TRACK: 1
+2026-12-09T22:16:16.1615243Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:16.1615625Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-09T22:16:16.1616007Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:16.1616458Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:16.1616815Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:16.1617149Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-09T22:16:16.1617854Z   PYTHONPATH: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/src:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:16.1618415Z ##[endgroup]
+2026-12-09T22:16:16.7098368Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-09T22:16:16.7098759Z with:
+2026-12-09T22:16:16.7099114Z   name: recording-playlist-research-ubuntu-24.04-5cd70504b209bc4da658fec7a771b0a01b842086
+2026-12-09T22:16:16.7099583Z   path: carr-library/workflow-regression-results/
+2026-12-09T22:16:16.7100004Z   if-no-files-found: error
+2026-12-09T22:16:16.7100232Z   retention-days: 14
+2026-12-09T22:16:16.7100487Z   compression-level: 6
+2026-12-09T22:16:16.7100709Z   overwrite: false
+2026-12-09T22:16:16.7100940Z   include-hidden-files: false
+2026-12-09T22:16:16.7101208Z   archive: true
+2026-12-09T22:16:16.7101420Z env:
+2026-12-09T22:16:16.7101630Z   PYTHONUTF8: 1
+2026-12-09T22:16:16.7101850Z   PYTHONUNBUFFERED: 1
+2026-12-09T22:16:16.7102118Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T22:16:16.7102400Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-09T22:16:16.7102651Z   HF_HUB_OFFLINE: 1
+2026-12-09T22:16:16.7102884Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-09T22:16:16.7103212Z   TRANSFORMERS_OFFLINE: 1
+2026-12-09T22:16:16.7103471Z   DO_NOT_TRACK: 1
+2026-12-09T22:16:16.7103737Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:16.7104093Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-09T22:16:16.7104537Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:16.7104876Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:16.7105260Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T22:16:16.7105624Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-09T22:16:16.7106175Z   PYTHONPATH: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/src:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-09T22:16:16.7106851Z ##[endgroup]
+2026-12-09T22:16:16.8318593Z With the provided path, there will be 5 files uploaded
+2026-12-09T22:16:16.8319101Z Artifact name is valid!
+2026-12-09T22:16:16.8319378Z Root directory input is valid!
+2026-12-09T22:16:17.2273758Z Uploading artifact: recording-playlist-research-ubuntu-24.04-5cd70504b209bc4da658fec7a771b0a01b842086.zip
+2026-12-09T22:16:17.2299939Z Beginning upload of artifact content to blob storage
+2026-12-09T22:16:17.3463219Z Uploaded bytes 10659
+2026-12-09T22:16:17.3636093Z Finished uploading artifact content to blob storage!
+2026-12-09T22:16:17.3636662Z SHA256 digest of uploaded artifact is ed6c898ac991f322adc97f51bdb8264ec943b57c86b781c40b707dba4d1edf3b
+2026-12-09T22:16:17.3637265Z Finalizing artifact upload
+2026-12-09T22:16:17.7537332Z Artifact recording-playlist-research-ubuntu-24.04-5cd70504b209bc4da658fec7a771b0a01b842086 successfully finalized. Artifact ID 16340383556
+2026-12-09T22:16:17.7538723Z Artifact recording-playlist-research-ubuntu-24.04-5cd70504b209bc4da658fec7a771b0a01b842086 has been successfully uploaded! Final size is 10659 bytes. Artifact ID is 16340383556
+2026-12-09T22:16:17.7539998Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48418220182/artifacts/16340383556
+2026-12-09T22:16:17.7671440Z Post job cleanup.
+2026-12-09T22:16:17.8790892Z Post job cleanup.
+2026-12-09T22:16:17.9452324Z [command]/usr/bin/git version
+2026-12-09T22:16:17.9483358Z git version 2.56.1
+2026-12-09T22:16:17.9511248Z Temporarily overriding HOME='/home/runner/work/_temp/0305dd75-ec68-43f9-a644-26752ba35d59' before making global git config changes
+2026-12-09T22:16:17.9512101Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T22:16:17.9515927Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-09T22:16:17.9542320Z Removing SSH command configuration
+2026-12-09T22:16:17.9547880Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T22:16:17.9572346Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T22:16:17.9752415Z Removing HTTP extra header
+2026-12-09T22:16:17.9758394Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T22:16:17.9783769Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T22:16:17.9950803Z Removing includeIf entries pointing to credentials config files
+2026-12-09T22:16:17.9956421Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T22:16:17.9984887Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T22:16:18.0291636Z Cleaning up orphan processes

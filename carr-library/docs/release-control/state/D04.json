@@ -132,7 +132,8 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48415866492",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/acceptance/plan2-current-source-20261209/README_UK.md",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/evidence/three-plan-continuation-20261209/RESULT_UK.md",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/evidence/res04-native-disk-reserve-20261209/qualification.json"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/evidence/res04-native-disk-reserve-20261209/qualification.json",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/evidence/record-play-search-20261209/qualification.json"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185287949/job/147898583692",
@@ -157,7 +158,7 @@
       "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3751",
       "blocker": null,
       "next_action": "Consume existing postmerge run48419273887 on b864948b851952a955bd72561752f30c62793106, verifying 14 entire suites and preserved #3745 late-cancel generation checks; compare current receiver material dependencies. D04-B/C still require authorized physical Windows microphone/output, actual monitoring, manual NVDA and independent listening; preserve historical DONE and do not duplicate CI.",
-      "updated_utc": "2026-12-09T22:13:54Z",
+      "updated_utc": "2026-12-09T22:31:36Z",
       "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48419273887",
       "component_completions": [
         {
@@ -259,6 +260,23 @@
             "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/4502c5788202f045f2915dd1167e4d5da6b54db2/carr-library/docs/evidence/plan2-publication-modal-20261209/manifest.json"
           ],
           "updated_utc": "2026-12-09T22:33:42Z",
+          "whole_criterion_promoted": false
+        },
+        {
+          "id": "pr3751-recording-preview-lifecycle-20261209",
+          "status": "DONE",
+          "tested_sha": "b864948b851952a955bd72561752f30c62793106",
+          "integrated_sha": "b864948b851952a955bd72561752f30c62793106",
+          "readback_sha": "b864948b851952a955bd72561752f30c62793106",
+          "verified_scope": "DONE saved-take preview after capture through actual Start and Preview callbacks, two distinct saved recordings and exact PCM; retain reusable player through Stop and final-modal close. Exact mergedb864:82 recording cases on each Windows/Linux runner, plus independent refused/slow Stop and five-line selection-cancel compatibility review. Complete combined source gate:329Windows/519Linux across14 modules per OS, zero failures/skips. Controlled driver; no physical input/output, acoustic, native NVDA, installed or wholePlan2 acceptance.",
+          "evidence_urls": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3751",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/b864948b851952a955bd72561752f30c62793106",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48418220182",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/evidence/record-play-search-20261209/qualification.json",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48419273887"
+          ],
+          "updated_utc": "2026-12-09T22:31:36Z",
           "whole_criterion_promoted": false
         }
       ]

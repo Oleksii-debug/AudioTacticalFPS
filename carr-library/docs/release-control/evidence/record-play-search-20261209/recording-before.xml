@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.409" timestamp="2026-12-09T22:07:55.035423+00:00" hostname="0c39c4e8e89d"><testcase classname="tests.ui.test_recording_preview_lifecycle" name="test_saved_take_remains_playable_after_repeated_capture[False]" time="0.023"><failure message="carr_library.audio.playback.PlaybackError: The audio player is closed.">view = namespace(handlers=namespace(cancel_content_request=&lt;function build.&lt;locals&gt;.cancel_content_request at 0x7f1021df1260&gt;...est_saved_take_remains_playab0/recorded.wav', 'audio': {'duration_seconds': 1.0, 'sample_rate': 24000, 'channels': 1}})
+tmp_path = PosixPath('/tmp/d0fe-plan2-lifecycle-baseline/test_saved_take_remains_playab0')
+previous_preview = False
+
+    @pytest.mark.parametrize('previous_preview', [False, True])
+    def test_saved_take_remains_playable_after_repeated_capture(view, tmp_path, previous_preview):
+        recorded = tmp_path / 'recorded.wav'
+        samples = b'\x11\x00' * 24000
+        with wave.open(str(recorded), 'wb') as stream:
+            stream.setparams((1, 2, 24000, 0, 'NONE', 'PCM'))
+            stream.writeframes(samples)
+        before = recorded.read_bytes()
+        player = WavePlayer()
+        player.native, devices = player_fixture()
+        view.result['path'] = str(recorded)
+        view.values['player'] = player
+        view.handlers = handlers(view.values)
+        discovered(view)
+        view.progress.ready = view.parent.ready = True
+        try:
+            if previous_preview:
+                player.play(recorded)
+                wait(player.native, lambda status: status.state == 'playing')
+            for _ in range(2):
+                view.handlers.start()
+                assert all(device.closed and not device.active for device in devices)
+                view.executor.finish()
+                assert view.values['status'].value.startswith('Saved and verified.')
+                assert all(hold.closed for hold in view.progress.holds + view.parent.holds)
+                # Listen to saved recording uses this same WavePlayer instance.
+                # Its real PCMPlayer must admit another request after capture.
+&gt;               player.play(view.result['path'])
+
+tests/ui/test_recording_preview_lifecycle.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/player.py:129: in play
+    checked = self._start(item.path, start_seconds=start_seconds, end_seconds=end_seconds,
+src/carr_library/audio/player.py:144: in _start
+    self.native.play(selected, start_seconds=start_seconds, end_seconds=end_seconds,
+src/carr_library/audio/playback.py:358: in play
+    return self._play(path, start_seconds=start_seconds, end_seconds=end_seconds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;carr_library.audio.playback.PCMPlayer object at 0x7f10223d39b0&gt;
+path = PosixPath('/tmp/d0fe-plan2-lifecycle-baseline/test_saved_take_remains_playab0/recorded.wav')
+
+    def _play(self, path, *, start_seconds, end_seconds, device_id, start_paused, generation):
+        if self._closed:
+            if self._cleanup_error is not None:
+                raise PlaybackError("The audio device did not release playback. Restart the application before continuing: " + self._cleanup_error)
+&gt;           raise PlaybackError("The audio player is closed.")
+E           carr_library.audio.playback.PlaybackError: The audio player is closed.
+
+src/carr_library/audio/playback.py:367: PlaybackError</failure></testcase><testcase classname="tests.ui.test_recording_preview_lifecycle" name="test_saved_take_remains_playable_after_repeated_capture[True]" time="0.032"><failure message="carr_library.audio.playback.PlaybackError: The audio player is closed.">view = namespace(handlers=namespace(cancel_content_request=&lt;function build.&lt;locals&gt;.cancel_content_request at 0x7f10221c6ac0&gt;...est_saved_take_remains_playab1/recorded.wav', 'audio': {'duration_seconds': 1.0, 'sample_rate': 24000, 'channels': 1}})
+tmp_path = PosixPath('/tmp/d0fe-plan2-lifecycle-baseline/test_saved_take_remains_playab1')
+previous_preview = True
+
+    @pytest.mark.parametrize('previous_preview', [False, True])
+    def test_saved_take_remains_playable_after_repeated_capture(view, tmp_path, previous_preview):
+        recorded = tmp_path / 'recorded.wav'
+        samples = b'\x11\x00' * 24000
+        with wave.open(str(recorded), 'wb') as stream:
+            stream.setparams((1, 2, 24000, 0, 'NONE', 'PCM'))
+            stream.writeframes(samples)
+        before = recorded.read_bytes()
+        player = WavePlayer()
+        player.native, devices = player_fixture()
+        view.result['path'] = str(recorded)
+        view.values['player'] = player
+        view.handlers = handlers(view.values)
+        discovered(view)
+        view.progress.ready = view.parent.ready = True
+        try:
+            if previous_preview:
+                player.play(recorded)
+                wait(player.native, lambda status: status.state == 'playing')
+            for _ in range(2):
+                view.handlers.start()
+                assert all(device.closed and not device.active for device in devices)
+                view.executor.finish()
+                assert view.values['status'].value.startswith('Saved and verified.')
+                assert all(hold.closed for hold in view.progress.holds + view.parent.holds)
+                # Listen to saved recording uses this same WavePlayer instance.
+                # Its real PCMPlayer must admit another request after capture.
+&gt;               player.play(view.result['path'])
+
+tests/ui/test_recording_preview_lifecycle.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/player.py:129: in play
+    checked = self._start(item.path, start_seconds=start_seconds, end_seconds=end_seconds,
+src/carr_library/audio/player.py:144: in _start
+    self.native.play(selected, start_seconds=start_seconds, end_seconds=end_seconds,
+src/carr_library/audio/playback.py:358: in play
+    return self._play(path, start_seconds=start_seconds, end_seconds=end_seconds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;carr_library.audio.playback.PCMPlayer object at 0x7f102243a540&gt;
+path = PosixPath('/tmp/d0fe-plan2-lifecycle-baseline/test_saved_take_remains_playab1/recorded.wav')
+
+    def _play(self, path, *, start_seconds, end_seconds, device_id, start_paused, generation):
+        if self._closed:
+            if self._cleanup_error is not None:
+                raise PlaybackError("The audio device did not release playback. Restart the application before continuing: " + self._cleanup_error)
+&gt;           raise PlaybackError("The audio player is closed.")
+E           carr_library.audio.playback.PlaybackError: The audio player is closed.
+
+src/carr_library/audio/playback.py:367: PlaybackError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,137 @@
+RUN: required suite: tests/ui/test_recording_preview_lifecycle.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/d0fe839bea84/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/ui/test_recording_preview_lifecycle.py::test_saved_take_remains_playable_after_repeated_capture[False] PASSED [ 50%]
+tests/ui/test_recording_preview_lifecycle.py::test_saved_take_remains_playable_after_repeated_capture[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-mahc52kr/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.03s call     tests/ui/test_recording_preview_lifecycle.py::test_saved_take_remains_playable_after_repeated_capture[True]
+0.03s call     tests/ui/test_recording_preview_lifecycle.py::test_saved_take_remains_playable_after_repeated_capture[False]
+0.01s setup    tests/ui/test_recording_preview_lifecycle.py::test_saved_take_remains_playable_after_repeated_capture[False]
+0.01s setup    tests/ui/test_recording_preview_lifecycle.py::test_saved_take_remains_playable_after_repeated_capture[True]
+0.00s teardown tests/ui/test_recording_preview_lifecycle.py::test_saved_take_remains_playable_after_repeated_capture[True]
+============================== 2 passed in 0.36s ===============================
+PASS: tests/ui/test_recording_preview_lifecycle.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62
+RUN: required suite: tests/ui/test_recording_dialog.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/d0fe839bea84/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 44 items
+
+tests/ui/test_recording_dialog.py::test_discovery_never_records_or_automatically_selects_even_a_single_microphone PASSED [  2%]
+tests/ui/test_recording_dialog.py::test_start_waits_for_recording_silence_then_passes_explicit_device_and_options PASSED [  4%]
+tests/ui/test_recording_dialog.py::test_stop_or_cancel_while_waiting_for_silence_never_opens_microphone[stop_recording] PASSED [  6%]
+tests/ui/test_recording_dialog.py::test_stop_or_cancel_while_waiting_for_silence_never_opens_microphone[cancel_recording] PASSED [  9%]
+tests/ui/test_recording_dialog.py::test_close_active_capture_waits_for_cleanup_without_releasing_recording_hold PASSED [ 11%]
+tests/ui/test_recording_dialog.py::test_partial_silence_admission_failure_releases_existing_holds_and_does_not_record PASSED [ 13%]
+tests/ui/test_recording_dialog.py::test_exceptional_modal_exit_retains_audio_hold_until_capture_future_completes PASSED [ 15%]
+tests/ui/test_recording_dialog.py::test_progress_observer_failure_cannot_turn_retained_recording_into_failed_work[start] PASSED [ 18%]
+tests/ui/test_recording_dialog.py::test_progress_observer_failure_cannot_turn_retained_recording_into_failed_work[succeed] PASSED [ 20%]
+tests/ui/test_recording_dialog.py::test_cancel_after_saved_recording_verification_prevents_queued_use_or_playback[cancel_recording-preview] PASSED [ 22%]
+tests/ui/test_recording_dialog.py::test_cancel_after_saved_recording_verification_prevents_queued_use_or_playback[cancel_recording-use] PASSED [ 25%]
+tests/ui/test_recording_dialog.py::test_cancel_after_saved_recording_verification_prevents_queued_use_or_playback[close-preview] PASSED [ 27%]
+tests/ui/test_recording_dialog.py::test_cancel_after_saved_recording_verification_prevents_queued_use_or_playback[close-use] PASSED [ 29%]
+tests/ui/test_recording_dialog.py::test_saved_recording_verification_keeps_ordinary_successful_selection[preview] PASSED [ 31%]
+tests/ui/test_recording_dialog.py::test_saved_recording_verification_keeps_ordinary_successful_selection[use] PASSED [ 34%]
+tests/ui/test_recording_dialog.py::test_cancel_after_committed_capture_keeps_verified_recording_visible PASSED [ 36%]
+tests/ui/test_recording_dialog.py::test_saved_preview_rechecks_cancellation_after_native_audio_readiness[cancel_recording] PASSED [ 38%]
+tests/ui/test_recording_dialog.py::test_saved_preview_rechecks_cancellation_after_native_audio_readiness[close] PASSED [ 40%]
+tests/ui/test_recording_dialog.py::test_detached_waiting_prepare_never_touches_destroyed_controls_or_opens_capture PASSED [ 43%]
+tests/ui/test_recording_dialog.py::test_pending_native_cleanup_retains_holds_after_future_and_modal_completion PASSED [ 45%]
+tests/ui/test_recording_dialog.py::test_cleanup_retry_start_failure_keeps_existing_owner_and_quiet_holds PASSED [ 47%]
+tests/ui/test_recording_dialog.py::test_library_switch_cancels_capture_and_ignores_saved_result_on_new_root PASSED [ 50%]
+tests/ui/test_recording_dialog.py::test_cancelled_pending_playback_cannot_open_during_recording PASSED [ 52%]
+tests/ui/test_recording_dialog.py::test_unchanged_verified_selection_starts_only_after_media_handoff PASSED [ 54%]
+tests/ui/test_recording_dialog.py::test_changed_or_cleared_recording_choice_retires_queued_preview[1] PASSED [ 56%]
+tests/ui/test_recording_dialog.py::test_changed_or_cleared_recording_choice_retires_queued_preview[-1] PASSED [ 59%]
+tests/ui/test_recording_dialog.py::test_returning_to_the_same_recording_does_not_revive_queued_preview PASSED [ 61%]
+tests/ui/test_recording_dialog.py::test_replacing_saved_inventory_retires_preview_even_with_same_id_and_index PASSED [ 63%]
+tests/ui/test_recording_dialog.py::test_use_selected_recording_retires_pending_preview_before_verification PASSED [ 65%]
+tests/ui/test_recording_dialog.py::test_preview_verifies_original_record_id_if_inventory_changes_before_worker PASSED [ 68%]
+tests/ui/test_recording_dialog.py::test_handoff_action_rechecks_selection_even_without_a_choice_event PASSED [ 70%]
+tests/ui/test_recording_dialog.py::test_native_selection_read_cannot_revive_a_request_closed_during_that_read PASSED [ 72%]
+tests/ui/test_recording_dialog.py::test_native_installer_uses_shared_semantic_registry_and_is_idempotent PASSED [ 75%]
+tests/ui/test_recording_dialog.py::test_detached_quiet_wait_releases_new_hold_without_reusing_old_completed_future PASSED [ 77%]
+tests/ui/test_recording_dialog.py::test_monitoring_requires_checkbox_and_explicit_fresh_output_without_automatic_selection PASSED [ 79%]
+tests/ui/test_recording_dialog.py::test_default_capture_passes_pause_controls_but_no_output_authority PASSED [ 81%]
+tests/ui/test_recording_dialog.py::test_pause_request_is_not_acknowledged_until_actual_worker_notice PASSED [ 84%]
+tests/ui/test_recording_dialog.py::test_stop_while_paused_disables_resume_and_keeps_hold_until_worker_completion PASSED [ 86%]
+tests/ui/test_recording_dialog.py::test_stale_recording_phase_does_not_touch_native_controls_or_clear_retained_holds[generation] PASSED [ 88%]
+tests/ui/test_recording_dialog.py::test_stale_recording_phase_does_not_touch_native_controls_or_clear_retained_holds[library] PASSED [ 90%]
+tests/ui/test_recording_dialog.py::test_stale_recording_phase_does_not_touch_native_controls_or_clear_retained_holds[detached] PASSED [ 93%]
+tests/ui/test_recording_dialog.py::test_recording_language_preserves_explicit_device_and_saved_title[en] PASSED [ 95%]
+tests/ui/test_recording_dialog.py::test_recording_language_preserves_explicit_device_and_saved_title[uk] PASSED [ 97%]
+tests/ui/test_recording_dialog.py::test_recording_translation_catalog_and_format_fields PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-a77uc3uj/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/ui/test_recording_dialog.py::test_native_installer_uses_shared_semantic_registry_and_is_idempotent
+0.02s call     tests/ui/test_recording_dialog.py::test_saved_preview_rechecks_cancellation_after_native_audio_readiness[cancel_recording]
+0.01s setup    tests/ui/test_recording_dialog.py::test_recording_language_preserves_explicit_device_and_saved_title[en]
+0.01s setup    tests/ui/test_recording_dialog.py::test_detached_quiet_wait_releases_new_hold_without_reusing_old_completed_future
+0.01s setup    tests/ui/test_recording_dialog.py::test_native_selection_read_cannot_revive_a_request_closed_during_that_read
+============================== 44 passed in 0.74s ==============================
+PASS: tests/ui/test_recording_dialog.py: junit_passed=44, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.00
+RUN: required suite: tests/audio/test_playback.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/d0fe839bea84/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 36 items
+
+tests/audio/test_playback.py::test_windows_abi_uses_fixed_width_fields_on_every_test_host PASSED [  2%]
+tests/audio/test_playback.py::test_streaming_pause_seek_resume_stop_is_bounded_and_preserves_source[False] PASSED [  5%]
+tests/audio/test_playback.py::test_streaming_pause_seek_resume_stop_is_bounded_and_preserves_source[True] PASSED [  8%]
+tests/audio/test_playback.py::test_natural_completion_releases_buffers_and_reports_exact_position PASSED [ 11%]
+tests/audio/test_playback.py::test_mutated_source_stops_and_cleans_up_without_rewriting_it PASSED [ 13%]
+tests/audio/test_playback.py::test_device_removal_is_reported_and_cleanup_is_attempted PASSED [ 16%]
+tests/audio/test_playback.py::test_worker_cleanup_failure_blocks_stop_close_and_replay[False] PASSED [ 19%]
+tests/audio/test_playback.py::test_worker_cleanup_failure_blocks_stop_close_and_replay[True] PASSED [ 22%]
+tests/audio/test_playback.py::test_seek_bounds_are_checked_before_enqueuing[True] PASSED [ 25%]
+tests/audio/test_playback.py::test_seek_bounds_are_checked_before_enqueuing[-1] PASSED [ 27%]
+tests/audio/test_playback.py::test_seek_bounds_are_checked_before_enqueuing[nan] PASSED [ 30%]
+tests/audio/test_playback.py::test_seek_bounds_are_checked_before_enqueuing[inf] PASSED [ 33%]
+tests/audio/test_playback.py::test_seek_bounds_are_checked_before_enqueuing[1.1] PASSED [ 36%]
+tests/audio/test_playback.py::test_native_dword_counter_wrap_and_alternative_time_formats PASSED [ 38%]
+tests/audio/test_playback.py::test_ctypes_buffers_remain_owned_until_reset_unprepare_close PASSED [ 41%]
+tests/audio/test_playback.py::test_failed_native_cleanup_retains_driver_owned_memory_and_blocks_new_opens PASSED [ 44%]
+tests/audio/test_playback.py::test_failed_open_cleanup_is_not_lost_before_backend_assignment PASSED [ 47%]
+tests/audio/test_playback.py::test_native_write_failure_still_unprepares_the_allocated_header PASSED [ 50%]
+tests/audio/test_playback.py::test_closed_player_cannot_restart_or_leak_worker PASSED [ 52%]
+tests/audio/test_playback.py::test_native_endpoint_never_queues_pcm_beyond_b[False] PASSED [ 55%]
+tests/audio/test_playback.py::test_native_endpoint_never_queues_pcm_beyond_b[True] PASSED [ 58%]
+tests/audio/test_playback.py::test_invalid_endpoint_preserves_existing_worker[True] PASSED [ 61%]
+tests/audio/test_playback.py::test_invalid_endpoint_preserves_existing_worker[-0.1] PASSED [ 63%]
+tests/audio/test_playback.py::test_invalid_endpoint_preserves_existing_worker[nan] PASSED [ 66%]
+tests/audio/test_playback.py::test_invalid_endpoint_preserves_existing_worker[1.1] PASSED [ 69%]
+tests/audio/test_playback.py::test_invalid_endpoint_preserves_existing_worker[0.1] PASSED [ 72%]
+tests/audio/test_playback.py::test_direct_seek_respects_active_endpoint PASSED [ 75%]
+tests/audio/test_playback.py::test_playback_time_outside_float_domain_is_a_readable_validation_error[huge-positive] PASSED [ 77%]
+tests/audio/test_playback.py::test_playback_time_outside_float_domain_is_a_readable_validation_error[huge-negative] PASSED [ 80%]
+tests/audio/test_playback.py::test_reversed_subframe_interval_does_not_interrupt_native_worker PASSED [ 83%]
+tests/audio/test_playback.py::test_wrapper_rejects_reversed_subframe_before_backend[False] PASSED [ 86%]
+tests/audio/test_playback.py::test_wrapper_rejects_reversed_subframe_before_backend[True] PASSED [ 88%]
+tests/audio/test_playback.py::test_completion_is_published_once_after_device_release[0-0-False] PASSED [ 91%]
+tests/audio/test_playback.py::test_completion_is_published_once_after_device_release[0-0-True] PASSED [ 94%]
+tests/audio/test_playback.py::test_completion_is_published_once_after_device_release[0.2-0.35-False] PASSED [ 97%]
+tests/audio/test_playback.py::test_completion_is_published_once_after_device_release[0.2-0.35-True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-e0ijv0sx/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.07s call     tests/audio/test_playback.py::test_streaming_pause_seek_resume_stop_is_bounded_and_preserves_source[True]
+0.07s call     tests/audio/test_playback.py::test_streaming_pause_seek_resume_stop_is_bounded_and_preserves_source[False]
+0.03s call     tests/audio/test_playback.py::test_natural_completion_releases_buffers_and_reports_exact_position
+0.03s call     tests/audio/test_playback.py::test_mutated_source_stops_and_cleans_up_without_rewriting_it
+0.03s call     tests/audio/test_playback.py::test_native_endpoint_never_queues_pcm_beyond_b[True]
+============================== 36 passed in 0.64s ==============================
+PASS: tests/audio/test_playback.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.86
+Required suites complete: 3; passed=3; failed=0
