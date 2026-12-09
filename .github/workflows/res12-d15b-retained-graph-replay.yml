@@ -1,0 +1,163 @@
+name: RES-12 preserved actual graph model-free Windows and Linux replay
+'on':
+  push:
+    branches:
+    - res12/graph-retained-replay-20261209
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: res12-retained-graph-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+        - windows-2022
+        - ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES12_TESTED_SHA: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+    - name: Preserve exact checkout bytes
+      working-directory: .
+      run: git config --global core.autocrlf false
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout: 'carr-library/src
+
+          carr-library/tests
+
+          carr-library/scripts
+
+          carr-library/packaging
+
+          carr-library/bootstrap
+
+          '
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.11'
+        architecture: x64
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        artifact-ids: '16291851334'
+        run-id: '48311909234'
+        repository: ${{ github.repository }}
+        github-token: ${{ github.token }}
+        merge-multiple: true
+        path: carr-library/res12-preserved-input
+    - name: Admit exact source and source-only dependencies; no model acquisition
+      run: "set -euo pipefail\nmkdir -p res12-source-results\ntest \"$(git rev-parse HEAD)\" = \"$RES12_TESTED_SHA\"\ntest\
+        \ \"$(git rev-parse HEAD:carr-library/src)\" = f13f2f4187680356ab2874b3060855176ff158ce\ngit rev-parse HEAD > res12-source-results/tested-commit.txt\n\
+        git rev-parse HEAD:carr-library/src > res12-source-results/source-tree.txt\nif [[ \"$RUNNER_OS\" == Windows ]]; then\n\
+        \  python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock\n  python -m pip install\
+        \ --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock\n  python -m pip install --only-binary=:all:\
+        \ reportlab==4.4.9 zstandard==0.25.0\nelse\n  python -B - <<'PYDEPS'\nimport subprocess,sys,tomllib\nfrom pathlib\
+        \ import Path\nproject=tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']\nsubprocess.check_call([sys.executable,'-m','pip','install',*project['dependencies'],\n\
+        \    *project['optional-dependencies']['sync'],'pytest==9.0.2','reportlab==4.4.9','zstandard==0.25.0'])\nPYDEPS\n\
+        fi\npython -B - <<'PYADMIT'\nimport importlib.metadata as m,json,os,platform,sys\nfrom pathlib import Path\nassert\
+        \ not list(m.distributions(name='universal-research-library'))\nwith open(os.environ['GITHUB_ENV'],'a',encoding='utf-8')\
+        \ as stream:\n    stream.write('PYTHONPATH='+os.pathsep.join(str(Path(p).resolve()) for p in ('src','.','scripts'))+'\\\
+        n')\n    stream.write('CARR_RES12_PORTABLE_INPUT='+str(Path('res12-preserved-input').resolve())+'\\n')\nPath('res12-source-results/runtime.json').write_text(json.dumps(dict(\n\
+        \    python=sys.version,os=platform.system(),scope='model-free replay of exact preserved public Windows data',\n \
+        \   producer_run=48311909234,producer_source='e749913c3bca7f6d1a540f064dfd33747efd3198',\n    producer_artifact=16291851334,producer_archive_sha256='91d4e18375c6d84e3502ed60782e69825f49d05940075d8d83f08fafe215cfca',\n\
+        \    original_direct_snapshots='TRANSPORT_INCOMPLETE; excluded',\n    selected_captures=['v1-protected','v2-protected'],restore_routes=['direct','protected'],\n\
+        \    model_downloads='NOT_RUN',model_inference='NOT_RUN',application_installation='NOT_RUN'),indent=2)+'\\n')\nPYADMIT\n\
+        python -m pip check\npython -m pip list --format=json > res12-source-results/dependencies.json\n"
+    - name: Verify the separate pinned audio runtime without installing the application
+      id: runtime
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: 'python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path(''src'').resolve());
+        import importlib.metadata as m; assert not list(m.distributions(name=''universal-research-library''))"
+
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+        $audioRoot = Join-Path $env:RUNNER_TEMP ''res04-studio-pinned-audio''
+
+        New-Item -ItemType Directory -Force $audioRoot | Out-Null
+
+        $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES;
+        print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+        $archive = Join-Path $audioRoot ''ffmpeg-pinned.zip''
+
+        Invoke-WebRequest -Uri $pin.url -OutFile $archive
+
+        if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+        -ne $pin.sha256) { throw ''Pinned FFmpeg archive mismatch.'' }
+
+        $audioBin = Join-Path $audioRoot ''audio-runtime''
+
+        python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+        Copy-Item -LiteralPath (Join-Path $audioBin ''ffmpeg-runtime.json'') -Destination res12-source-results/ffmpeg-runtime.json
+
+        $binary = Join-Path $audioBin ''ffmpeg.exe''
+
+        "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+        $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+        & $binary -version | Set-Content res12-source-results/ffmpeg-version.txt
+
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+        python -c "import json,platform,sys,wx; print(json.dumps(dict(python=sys.version,platform=platform.platform(),wx=wx.version())))"
+        | Set-Content res12-source-results/native-environment.json
+
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+        '
+    - name: Prepare local Linux encoder
+      if: runner.os == 'Linux'
+      run: "set -euo pipefail\nif ! command -v ffmpeg >/dev/null; then\n  sudo apt-get update\n  sudo apt-get install -y --no-install-recommends\
+        \ ffmpeg\nfi\nffmpeg -version\n"
+    - name: Recover only authenticated omitted receipt bytes and replay each graph through both restore routes
+      run: "set -euo pipefail\npython -B -m pytest -q -s --import-mode=importlib --junitxml=res12-source-results/retained-replay.xml\
+        \ scripts/qualification/res12/qualify_portable_graph.py -k preserved_data_transport_routes 2>&1 | tee res12-source-results/retained-replay.txt\n\
+        python -B - <<'PYVERIFY'\nimport json,os,platform,xml.etree.ElementTree as ET\nfrom pathlib import Path\nfolder=Path('res12-source-results')\n\
+        cases=list(ET.parse(folder/'retained-replay.xml').iter('testcase'))\nassert len(cases)==4 and len({c.get('name') for\
+        \ c in cases})==4\nassert not any(c.find(key) is not None for c in cases for key in ('failure','error','skipped'))\n\
+        lines=(folder/'retained-replay.txt').read_text(encoding='utf-8-sig').splitlines()\ndef rows(marker): return [json.loads(line.split(marker,1)[1])\
+        \ for line in lines if marker in line]\nrecoveries=rows('PORTABLE_TRANSPORT_RECOVERY: ')\nassert len(recoveries)==2\
+        \ and {r['capture_case'] for r in recoveries}=={'v1-protected','v2-protected'}\nassert all(r['status']=='PASS' and\
+        \ not r['manifest_changed'] and not r['receipt_regenerated']\n           and r['inference_calls']==0 and len(r['recovered'])==1\
+        \ and r['exact_sidecars']==225 for r in recoveries)\nreplays=rows('PORTABLE_GRAPH_REPLAY: ')\nassert len(replays)==4\
+        \ and {r['case'] for r in replays}=={'v1-direct','v1-protected','v2-direct','v2-protected'}\nassert {(r['capture_case'],r['restore_route'])\
+        \ for r in replays}=={(case,route) for case in ('v1-protected','v2-protected') for route in ('direct','protected')}\n\
+        assert all(r['status']=='PASS' and r['source_os']=='Windows' and r['restored_os']==platform.system()\n           and\
+        \ r['producer_source']=='e749913c3bca7f6d1a540f064dfd33747efd3198'\n           and r['consumer_source']==os.environ['RES12_TESTED_SHA']\
+        \ and r['exact_sidecars']==225\n           and r['saved_asr_outputs']==88 and r['original_absent'] and r['read_only_pdf_render_calls']==1\n\
+        \           and r['restored_asr_calls']==r['restored_translation_calls']==r['restored_synthesis_calls']==r['restored_ocr_calls']==0\n\
+        \           and r['runtime_activation']=='REFUSED' and r['actual_audio_decode']=='PASS' for r in replays)\n(folder/'verified-retained-replays.json').write_text(json.dumps(dict(recoveries=recoveries,replays=replays),indent=2)+'\\\
+        n')\nPYVERIFY\ntest \"$(git rev-parse HEAD)\" = \"$RES12_TESTED_SHA\"\ngit diff --exit-code -- src tests scripts\n"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      if: always()
+      with:
+        name: res12-retained-graph-replay-${{ matrix.os }}-${{ github.sha }}
+        path: carr-library/res12-source-results/
+        include-hidden-files: true
+        if-no-files-found: error
+        retention-days: 7
