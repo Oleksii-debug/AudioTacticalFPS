@@ -12,6 +12,8 @@ import pytest
 from carr_library.audio.capture_types import AudioCancelled, AudioCleanupPending
 from carr_library.audio.recording import RecordingOptions, RecordingState
 from carr_library.audio.playback_devices import PlaybackDevice
+from carr_library.ui.recording_labels import RECORDING_UK
+from carr_library.ui.studio_dialog_language import dialog_translator
 
 
 class Control:
@@ -84,7 +86,8 @@ def handlers(values):
     result = ', '.join(repr(name) + ': ' + name for name in sorted(names)) + ", 'detach': detach"
     factory = ast.parse('def build(' + ', '.join(values) + '):\n    return {' + result + '}\n')
     factory.body[0].body[:0] = definitions + ast.parse('def detach():\n    nonlocal alive\n    alive = False\n').body
-    namespace = {'RecordingOptions': RecordingOptions, 'RecordingState': RecordingState, 'AudioCancelled': AudioCancelled, 'AudioCleanupPending': AudioCleanupPending, 'time': time, 'threading': threading}
+    namespace = {'RecordingOptions': RecordingOptions, 'RecordingState': RecordingState, 'AudioCancelled': AudioCancelled, 'AudioCleanupPending': AudioCleanupPending, 'time': time, 'threading': threading,
+                 'tr': dialog_translator(values['frame'], RECORDING_UK)}
     exec(compile(ast.fix_missing_locations(factory), str(source), 'exec'), namespace)
     return SimpleNamespace(**namespace['build'](**values))
 
@@ -442,3 +445,44 @@ def test_stale_recording_phase_does_not_touch_native_controls_or_clear_retained_
     view.handlers.release_when_stopped()
     view.executor.finish()
     assert view.progress.holds[0].closed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_recording_language_preserves_explicit_device_and_saved_title(view, language):
+    view.values['frame'].ui_language = language
+    view.handlers = handlers(view.values)
+    tr = dialog_translator(view.values['frame'], RECORDING_UK)
+    view.handlers.start()
+    assert view.values['status'].value == tr('Select a microphone before Start.')
+    discovered(view)
+    assert view.values['microphone'].items == ['Explicit microphone (selected)']
+    assert view.values['status'].value == tr('Choose a microphone explicitly, then Start. Device discovery did not record audio.')
+    view.progress.ready = view.parent.ready = True
+    view.handlers.start()
+    view.executor.finish()
+    assert view.values['status'].value == tr('Saved and verified. The recording is retained as a new Studio input.')
+    assert view.captures[0][1]['title'] == 'My recording'
+    assert '/private/retained.wav' in view.values['details'].value
+    assert view.values['saved'].items == ['My recording (2026-11-27T01:00:00)']
+
+
+def test_recording_translation_catalog_and_format_fields():
+    from string import Formatter
+    source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/recording_dialog.py'
+    module = ast.parse(source.read_text(encoding='utf-8'))
+    keys = {node.args[0].value for node in ast.walk(module)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+            and node.func.id == 'tr' and node.args
+            and isinstance(node.args[0], ast.Constant)
+            and isinstance(node.args[0].value, str)}
+    assert keys <= RECORDING_UK.keys()
+    assert {'Local microphone recording', 'Recording operation progress', 'Start recording',
+            'Pause recording', 'Resume recording', 'Stop and save recording',
+            'Cancel unfinished recording', 'Close'} <= keys
+    for key, translation in RECORDING_UK.items():
+        assert key != translation
+        fields = lambda text: sorted((name, spec, conv or '') for _, name, spec, conv in
+                                     Formatter().parse(text) if name is not None)
+        assert fields(key) == fields(translation)
+    key = 'Windows executable (*.exe)|*.exe|All files|*'
+    assert RECORDING_UK[key].split('|')[1::2] == key.split('|')[1::2]
