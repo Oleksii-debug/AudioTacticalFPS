@@ -20,7 +20,7 @@ HARNESS = PROBE.load('provider_jobs_native_speech_contract',
 
 
 @pytest.fixture(params=('en', 'uk'))
-def hybrid_read(request):
+def hybrid_read(request, monkeypatch):
     """An already-focused edit and synthetic speech; never native acceptance."""
     language = request.param
     template = ('Provider plan: {completed}/{total} completed; {status}. '
@@ -33,10 +33,11 @@ def hybrid_read(request):
     spoken = expected.replace('/', ' слеш ' if language == 'uk' else ' slash ')
     fixture = SimpleNamespace(language=language, translate=translate, expected=expected,
         value=expected, selection='', selected_value=expected, spoken=spoken, emit=True,
+        reader_ready=True, reader_closed=[], reader_arguments=None,
         kind='synth_speech', product_pid=33, calls=[], assertions=[], events=[{
             'sequence': 10, 'kind': 'synth_speech', 'pid': 22, 'synth': 'espeak',
             'focus': {'process_id': 33}, 'text': spoken}])
-    control = SimpleNamespace(GetValue=lambda: fixture.value,
+    control = SimpleNamespace(GetValue=lambda: fixture.value, GetHandle=lambda: 0x100000001,
                               GetStringSelection=lambda: fixture.selection)
 
     def wait(predicate, label, timeout=12):
@@ -60,17 +61,42 @@ def hybrid_read(request):
             fixture.events.append({'sequence': 11, 'kind': fixture.kind, 'pid': 22,
                 'synth': 'espeak', 'focus': {'process_id': fixture.product_pid}, 'text': fixture.spoken})
 
+    class Reader:
+        def __init__(self, *arguments):
+            fixture.calls.append('reader')
+            fixture.reader_arguments = arguments
+            assert arguments[-3:] == (control, fixture.expected, True)
+        def __call__(self):
+            fixture.calls.append('read')
+            if fixture.reader_ready and fixture.emit:
+                fixture.events.append({'sequence': 11, 'kind': fixture.kind, 'pid': 22,
+                    'synth': 'espeak', 'focus': {'process_id': fixture.product_pid}, 'text': fixture.spoken})
+            return fixture.reader_ready
+        def close(self, *, suppress_errors=False):
+            fixture.calls.append('close')
+            fixture.reader_closed.append(suppress_errors)
+
+    native = SimpleNamespace(GetForegroundWindow=lambda: 0x200000001)
+    simulator = object()
+    support = SimpleNamespace(native_functions=lambda: native, NativeReadAll=Reader,
+        window_pid=lambda api, hwnd: PROBE.os.getpid())
+    def loader(name, path):
+        assert path == PROBE.CHECKOUT / 'scripts/windows_nvda_reader_smoke.py'
+        return support
+    monkeypatch.setattr(PROBE, 'load', loader)
+
     def speech(after, parts, label):
         fixture.calls.append('speech')
-        fixture.assertions.append((after, parts, label))
         def observed():
             # Use the unchanged real harness's owned-PID/engine/sequence filter.
             rows = HARNESS.speech_rows(fixture.events, after, nvda_pid=22, product_pid=33)
             return HARNESS.speech_matches(rows, parts)
         yield from wait(observed, 'actual fresh whole-result speech', 15)
+        fixture.assertions.append((after, parts, label))
 
     fixture.context = SimpleNamespace(args=SimpleNamespace(ui_language=language),
-        frame=SimpleNamespace(status=control), wx=SimpleNamespace(MOD_CONTROL=2),
+        frame=SimpleNamespace(status=control), report={},
+        wx=SimpleNamespace(MOD_CONTROL=2, UIActionSimulator=lambda: simulator),
         wait=wait, focus=focus, mark=mark, press=press, speech=speech)
     return fixture
 
@@ -81,10 +107,12 @@ def run_hybrid_read(fixture):
         assert predicate(), label
 
 
-def test_already_focused_completion_requires_native_full_selection_and_fresh_speech(hybrid_read):
+def test_already_focused_completion_requires_native_full_read_and_fresh_speech(hybrid_read):
     run_hybrid_read(hybrid_read)
-    assert hybrid_read.calls == ['focus', 'mark', ('press', ord('A'), 2), 'speech']
-    assert hybrid_read.selection == hybrid_read.expected
+    assert hybrid_read.calls == ['focus', 'reader', 'mark', 'speech', 'read', 'close']
+    assert hybrid_read.reader_arguments[-3:] == (hybrid_read.context.frame.status, hybrid_read.expected, True)
+    assert hybrid_read.reader_arguments[3] is hybrid_read.context.report['hybrid_result_keyboard']
+    assert hybrid_read.reader_closed == [False] and hybrid_read.selection == ''
     after, parts, label = hybrid_read.assertions[0]
     assert after == 10 and label == 'whole HYBRID result'
     assert ('завершено 2 слеш 2' if hybrid_read.language == 'uk'
@@ -100,14 +128,14 @@ def test_incomplete_status_is_not_reread_as_a_complete_plan(hybrid_read, status)
     assert not hybrid_read.calls
 
 
-def test_partial_native_selection_does_not_count_as_whole_result(hybrid_read):
-    hybrid_read.selected_value = hybrid_read.expected[:12]
-    with pytest.raises(AssertionError, match='full selection'):
+def test_incomplete_native_read_does_not_count_as_whole_result(hybrid_read):
+    hybrid_read.reader_ready = False
+    with pytest.raises(AssertionError, match='fresh whole-result speech'):
         run_hybrid_read(hybrid_read)
-    assert not hybrid_read.assertions
+    assert not hybrid_read.assertions and hybrid_read.reader_closed == [True]
 
 
-@pytest.mark.parametrize('defect', ('stale', 'wrong_completed', 'wrong_total', 'generated_only', 'foreign_focus'))
+@pytest.mark.parametrize('defect', ('stale', 'wrong_completed', 'wrong_total', 'generated_only', 'foreign_focus', 'selection_count'))
 def test_whole_result_rejects_stale_partial_or_unowned_speech(hybrid_read, defect):
     if defect == 'stale':
         hybrid_read.emit = False
@@ -120,6 +148,8 @@ def test_whole_result_rejects_stale_partial_or_unowned_speech(hybrid_read, defec
         hybrid_read.kind = 'generated_speech'
     elif defect == 'foreign_focus':
         hybrid_read.product_pid = 44
+    elif defect == 'selection_count':
+        hybrid_read.spoken = '132 characters selected'
     with pytest.raises(AssertionError, match='fresh whole-result speech'):
         run_hybrid_read(hybrid_read)
 
