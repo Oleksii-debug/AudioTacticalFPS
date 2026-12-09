@@ -654,6 +654,7 @@ def main():
             frame.Raise()
 
             def sequence():
+                nonlocal frame
                 yield from wait(lambda: not frame.working and frame.evidence is not None
                                 and frame.evidence.displayed is not None
                                 and frame.evidence.displayed.evidence_id == evidence_id,
@@ -679,6 +680,20 @@ def main():
                     check("NVDA observed actual provider native focus objects",
                           any(row["kind"] == "focus" and row.get("process_id") == os.getpid()
                               for row in captured))
+                    # Ordinary close retires the production progress presenter
+                    # before wx deletes native controls. Raw Destroy bypasses
+                    # EVT_CLOSE and can leave its timer targeting dead windows.
+                    gui.SetExitOnFrameDelete(False)
+                    closing_frame = frame
+                    retired = [False]
+                    def observe_destroy(event):
+                        if event.GetEventObject() is closing_frame:
+                            retired[0] = True
+                        event.Skip()
+                    closing_frame.Bind(wx.EVT_WINDOW_DESTROY, observe_destroy)
+                    closing_frame.Close()
+                    yield from wait(lambda: retired[0], "ordinary provider desktop close")
+                    frame = None
                     report["status"] = "PASS"
                     gui.ExitMainLoop()
                     return
@@ -862,6 +877,8 @@ def main():
                                                 if r["kind"] == event_kind])
             if frame is not None:
                 frame.cancel_event.set()
+                if args.provider_connections:
+                    frame.operation_progress.close()
                 frame.executor.shutdown(wait=True, cancel_futures=True)
                 frame.Destroy()
                 frame = None
@@ -877,6 +894,8 @@ def main():
         if support is not None and frame is not None:
             try:
                 frame.cancel_event.set()
+                if args.provider_connections:
+                    frame.operation_progress.close()
                 frame.executor.shutdown(wait=True, cancel_futures=True)
                 frame.Destroy()
                 frame = None
