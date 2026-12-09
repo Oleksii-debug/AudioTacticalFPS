@@ -6,42 +6,64 @@
   "states": [
     {
       "id": "D01-A",
-      "status": "UNRECONCILED",
-      "candidate_sha": null,
+      "status": "IN_PROGRESS",
+      "candidate_sha": "6d9fa14217b1479a3c198736c1ca3cfff256be1c",
       "evidence_urls": [],
-      "known_evidence": [],
-      "verified_scope": null,
+      "known_evidence": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2960",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3265",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3399",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3458",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3466",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3475",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47770547256",
+        "https://github.com/Oleksii-debug/kx-47/actions/runs/47031186306"
+      ],
+      "verified_scope": "Програмна реєстрація та відмови OmniVoice/OpenVoice інтегровані. Точний історичний Windows інференс на синтетичному дозволеному матеріалі; права OmniVoice тільки noncommercial; OpenVoice proof старішої ревізії. Не переносити native evidence на змінені залежності.",
       "pending_pr": null,
       "pending_run": null,
-      "blocker": null,
-      "next_action": "Звірити наявні первинні докази з повним критерієм; зарахувати відповідні без повтору або зафіксувати точний незакритий критерій і candidate.",
-      "updated_utc": "2026-12-08T23:27:41Z"
+      "blocker": "Не підтверджено свіжий комплект OpenVoice на поточному коді та повні права конкретного комплекту для поставки. Локальні KX-47 runtime/ONNX/Piper відсутні.",
+      "next_action": "Виконати інтегрований scripts/res01_openvoice_bilingual.py зі справжніми локальними дозволеними комплектами; окремо звірити права активів. Не повторювати історичний source audit.",
+      "updated_utc": "2026-12-09T00:04:32Z"
     },
     {
       "id": "D01-B",
-      "status": "UNRECONCILED",
-      "candidate_sha": null,
-      "evidence_urls": [],
-      "known_evidence": [],
-      "verified_scope": null,
+      "status": "DONE",
+      "candidate_sha": "d11ac03ccda67813289832c4b4cf85a6b9e58bc8",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2960",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2961",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47770547256",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47770547256/artifacts/16038663725"
+      ],
+      "known_evidence": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48028451441"
+      ],
+      "verified_scope": "Точний інтегрований функціональний scope D01-B: synthetic authorized English reference → one registered OmniVoice AVX2 profile → en/uk; 44.58 s, 1069920 frames, chapter-1 cancellation, resume 5 calls, selective edit 1, exact replay 0; saved/reopened project, WAV/MP3/stems/SRT/chapters verified. Exact diagnostic SHA 4ad3d0e2915a1c153f102955f4e0c5bb8fbeed11, product src tree 64f956f06328a09d73d19882a14c56e44391bc32 = d11ac03; #2960 merged 2751f143061f2251bf270da00b98e9cff4c9d63e. Six dependency blobs checked against merge; evidence archive SHA256 fe0b0c4cf960b27e2414555b6d43a83f34530b242c252b279c6619e2926702f9. Exact scope only, not current common release candidate: kx47_omnivoice.py, production.py, jobs.py, runtime_settings.py, ui/audio_studio.py changed since exact run; engines.py unchanged. Quality, human reference, NVDA and commercial clearance excluded; D01-C separate.",
       "pending_pr": null,
       "pending_run": null,
       "blocker": null,
-      "next_action": "Звірити наявні первинні докази з повним критерієм; зарахувати відповідні без повтору або зафіксувати точний незакритий критерій і candidate.",
-      "updated_utc": "2026-12-08T23:27:41Z"
+      "next_action": "For shared release candidate repeat impacted actual route, not merely transfer this historical scoped DONE; reconcile #2204/#3307 with RES-15. Reuse integrated OpenVoice probe as independent alternative.",
+      "updated_utc": "2026-12-09T00:04:32Z"
     },
     {
       "id": "D01-C",
-      "status": "UNRECONCILED",
-      "candidate_sha": null,
+      "status": "BLOCKED",
+      "candidate_sha": "d11ac03ccda67813289832c4b4cf85a6b9e58bc8",
       "evidence_urls": [],
-      "known_evidence": [],
-      "verified_scope": null,
+      "known_evidence": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2984",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3002",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3041",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3088",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47770547256"
+      ],
+      "verified_scope": "Independent ASR executed: en 0% WER; short uk 66.67–100%, long varied uk 12.77–17.02% WER across identical generated bytes; duration experiment did not reduce aggregate short WER (83.33%). Quality not accepted; ASR not human listening.",
       "pending_pr": null,
       "pending_run": null,
-      "blocker": null,
-      "next_action": "Звірити наявні первинні докази з повним критерієм; зарахувати відповідні без повтору або зафіксувати точний незакритий критерій і candidate.",
-      "updated_utc": "2026-12-08T23:27:41Z"
+      "blocker": "Потрібні незалежні дозволені людські записи, сліпе прослуховування/тембр/наголоси/подача, approved quality thresholds and exact rights; current short UK ASR results insufficient and OmniVoice weights noncommercial. No user private material in CI.",
+      "next_action": "Кваліфікувати реальний Piper→OpenVoice на однаковому незалежному корпусі, порівняти ASR і людську оцінку; приймати якість тільки за фактичними порогами й правами.",
+      "updated_utc": "2026-12-09T00:04:32Z"
     }
   ]
 }
