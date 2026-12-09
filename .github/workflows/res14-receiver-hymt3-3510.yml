@@ -1,0 +1,82 @@
+name: RES-14 receiver Hy-MT3 source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - '.github/workflows/res14-receiver-hymt3-3510.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event.pull_request.head.ref == 'res14/diag-3510-hymt3-complete-20261209'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '91c38794319526a0329aa6a054bee9cc169d2873'
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record exact candidate and install only declared source test dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res14-hymt3-results
+          test "$(git rev-parse HEAD)" = "91c38794319526a0329aa6a054bee9cc169d2873"
+          git rev-parse HEAD | tee res14-hymt3-results/tested-commit.txt
+          python - <<'PY'
+          import importlib.metadata as m
+          from pathlib import Path
+          import subprocess, sys, tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'], 'pytest==9.0.2', 'packaging==26.4', 'filelock==3.29.0'])
+          try:
+              m.distribution(project['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('The application must not be installed for source qualification.')
+          PY
+      - name: Complete reviewed local setup, context compatibility and synthetic publication cohorts
+        run: |
+          set -euo pipefail
+          python -B -m pytest --noconftest -ra -q tests/packaging/test_local_translation_setup.py tests/packaging/test_res09_native_context_wire.py tests/packaging/test_res14_staged_wheel_runtime.py tests/packaging/test_windows_bundle.py tests/packaging/test_res14_sbom_authority.py tests/packaging/test_res14_bundle_publication.py tests/packaging/test_res14_final_bundle_admission.py --junitxml=res14-hymt3-results/results.xml 2>&1 | tee res14-hymt3-results/results.txt
+          python - <<'PY'
+          from collections import Counter
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-hymt3-results/results.xml').getroot().iter('testcase'))
+          counts = Counter(c.get('classname', '').split('.')[2] if c.get('classname', '').startswith('tests.packaging.') else next((part for part in c.get('classname', '').split('.') if part.startswith('test_')), '') for c in cases)
+          required = {'test_local_translation_setup', 'test_res09_native_context_wire', 'test_res14_staged_wheel_runtime', 'test_windows_bundle', 'test_res14_sbom_authority', 'test_res14_bundle_publication', 'test_res14_final_bundle_admission'}
+          assert set(counts) == required, counts
+          assert counts['test_local_translation_setup'] >= 47, counts
+          assert counts['test_res09_native_context_wire'] >= 6, counts
+          assert not any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped')), counts
+          assert len({(c.get('classname'), c.get('name')) for c in cases}) == len(cases)
+          print('Complete source cohort:', len(cases), 'passed;', dict(counts))
+          PY
+          git diff --exit-code HEAD --
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-receiver-hymt3-${{ matrix.os }}
+          path: carr-library/res14-hymt3-results/
+          if-no-files-found: warn
+          retention-days: 7
