@@ -524,6 +524,21 @@ class SyncService:
                                             content_cancelled=content_cancelled) as (_, _, result):
             return result
 
+    def preview_merge(self, sources, *, passwords=None, cancelled=lambda: False,
+                      content_cancelled=None, on_status=None):
+        """Verify two snapshots and preview their keep-both collection."""
+        from .collection import preview_merge
+        return preview_merge(self, sources, passwords=passwords, cancelled=cancelled,
+                             content_cancelled=content_cancelled, on_status=on_status)
+
+    def merge_snapshots(self, review, new_destination, *, keep_both=False, passwords=None,
+                        cancelled=lambda: False, content_cancelled=None, on_status=None):
+        """Publish complete separately usable histories in one new collection."""
+        from .collection import merge_snapshots
+        return merge_snapshots(self, review, new_destination, keep_both=keep_both,
+                               passwords=passwords, cancelled=cancelled,
+                               content_cancelled=content_cancelled, on_status=on_status)
+
     def restore(self, folder, token, new_destination, password=None, *,
                 cancelled=lambda: False, content_cancelled=None, on_status=None):
         published, durable = False, False

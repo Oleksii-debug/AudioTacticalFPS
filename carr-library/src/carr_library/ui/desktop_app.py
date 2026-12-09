@@ -1149,6 +1149,15 @@ class DesktopFrame(WorkspaceFrame):
         from ..ingest.writer_guard import _private_root, _regular_if_present
 
         path = Path(path).absolute()
+        from ..sync.collection import is_collection
+        if is_collection(path):
+            context = self._library_context()
+            from .snapshot_merge import select_collection_member
+            path = select_collection_member(self, path)
+            if path is None:
+                self._return_library_focus(context)
+                return False
+            self._require_library_context(context)
         if not (path / 'library.sqlite').is_file():
             raise ValueError(self._library_text('Choose an existing research-library data folder containing library.sqlite.'))
 

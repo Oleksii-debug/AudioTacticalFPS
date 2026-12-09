@@ -578,6 +578,10 @@ class NativePortableSync:
         self.publish_button = self._button(buttons, 'Publish snapshot…', self._publish)
         self.verify_button = self._button(buttons, 'Verify code…', self._verify)
         self.restore_button = self._button(buttons, 'Restore to new folder…', self._restore)
+        from .studio_dialog_language import dialog_translator
+        from .snapshot_merge import _UK as merge_labels
+        merge_text = dialog_translator(frame, merge_labels)
+        self.merge_button = self._button(buttons, merge_text('Merge verified snapshots'), self._merge)
         self.cancel_button = self._button(buttons, 'Cancel operation', lambda event: self.controller.cancel())
         self.close_button = self._button(buttons, 'Close', self._close, wx.ID_CLOSE)
         layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
@@ -690,6 +694,17 @@ class NativePortableSync:
         finally:
             password = None
 
+    def _merge(self, event=None):
+        try:
+            self.controller._ready()
+            from .snapshot_merge import SnapshotMergeDialog
+            dialog = SnapshotMergeDialog(self.frame, owner=self.window,
+                service=self.controller.service, first_folder=self.folder.GetValue(),
+                first_token=self.token.GetValue())
+            dialog.show_modal()
+        except Exception as error:
+            self.controller._error(error)
+
     def _restore(self, event=None):
         if not self._window_alive:
             return
@@ -717,7 +732,7 @@ class NativePortableSync:
             return
         for control in (self.folder, self.browse, self.history, self.label, self.encrypt, self.token,
                         self.destination, self.parent_button, self.refresh_button, self.publish_button,
-                        self.verify_button):
+                        self.verify_button, self.merge_button):
             control.Enable(not busy)
         self.restore_button.Enable(not busy and self.controller.inspection is not None)
         self.cancel_button.Enable(busy)

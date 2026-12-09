@@ -160,6 +160,8 @@ class LibraryApp:
         self.root = guard_data_directory(data_dir)
         if optional_present(self.root / '.restore-incomplete'):
             raise ValueError('This restore is incomplete. Restore again to a new directory.')
+        if optional_present(self.root / 'snapshot-collection.json'):
+            raise ValueError('This is a snapshot collection. Open its folder in the desktop and select a member.')
         self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
         if self.root.is_symlink():
             raise ValueError('Choose a local data directory, not a symbolic link.')
@@ -168,6 +170,8 @@ class LibraryApp:
         # inspection and mkdir(exist_ok=True). Refuse before any data writes.
         if optional_present(self.root / '.restore-incomplete'):
             raise ValueError('This restore is incomplete. Restore again to a new directory.')
+        if optional_present(self.root / 'snapshot-collection.json'):
+            raise ValueError('This is a snapshot collection. Open its folder in the desktop and select a member.')
         self.database = self.root / 'library.sqlite'
         self.assets_dir = self.root / 'originals'
         self.assets_dir.mkdir(mode=0o700, exist_ok=True)
