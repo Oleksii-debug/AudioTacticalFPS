@@ -699,6 +699,9 @@ class OmniVoiceEngine:
         return limit
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
+        # Do not reuse takes admitted before final PCM content verification.
+        # Keep receiver-specific keys distinct from canonical revisions and
+        # retain separate identities for the four existing synthesis routes.
         manifest, languages = self._selected(voice, cancelled)
         cfg = manifest.settings
         if 'runtime_family' in cfg:
@@ -707,19 +710,19 @@ class OmniVoiceEngine:
                 _languages(languages, frozenset(codes))
             self._current_registration(manifest)
             return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
-                    'local_profile_id': self.profile_id, 'adapter': 'omnivoice-avx2-fma-1',
+                    'local_profile_id': self.profile_id, 'adapter': 'omnivoice-avx2-fma-4',
                     'runtime_family': cfg['runtime_family'], 'runtime': runtime_id()}
         with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
                       device=cfg['device'], runtime=cfg['runtime']) as (_, _, _, codes):
             _languages(languages, codes)
         identity = {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
                     'local_profile_id': self.profile_id,
-                    'adapter': 'kx47-omnivoice-cpu-avx2-1' if cfg['runtime'] == _cpu.RUNTIME_ID else 'kx47-omnivoice-4'}
+                    'adapter': 'kx47-omnivoice-cpu-avx2-4' if cfg['runtime'] == _cpu.RUNTIME_ID else 'kx47-omnivoice-7'}
         if cfg['runtime'] != _cpu.RUNTIME_ID:
             native, _ = _runtime_spec(cfg['device'], runtime_sha=cfg['runtime'])
             if native == _AVX2_NATIVE:
                 limit, steps = _synthesis_policy(native)
-                identity.update(adapter='kx47-omnivoice-5-avx2-quality',
+                identity.update(adapter='kx47-omnivoice-7-avx2-quality',
                                 synthesis_steps=steps, segment_limit=limit)
         self._current_registration(manifest)
         return identity
