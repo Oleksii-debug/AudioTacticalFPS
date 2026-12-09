@@ -1,0 +1,158 @@
+{
+  "schema": "res11-prospective-source-contract-review/1",
+  "status": "CORRECTIONS_TESTED_AWAITING_COORDINATOR_REVIEW",
+  "reviewer": "/root/prospective_corpus_author",
+  "role_limit": "Technical admission and workflow review only. The reviewer authored the prospective corpus and is not an independent label reviewer.",
+  "reviewed_base_commit": "3c4ffc4b95ea70272c370cbc715e79628894dccb",
+  "approved_runtime_source_commit": "27abb23a768aa4c03cc4b100cb4668fe7a89bed3",
+  "approved_runtime_map_sha256": "07705f94d17d07ba04e37e96081dcb02943faae23be2cf4748e43b26b6d77eed",
+  "canonical_runtime_map_encoding": "JSON sorted keys, compact separators, ensure_ascii=True; encode ASCII.",
+  "runtime_comparisons": [
+    {
+      "path": "src/carr_library/application.py",
+      "approved_sha256": "19d235d67d4e1b670bddfcfa2e589952a6760fe17b268fec8a194a5f47a41c13",
+      "current_sha256": "19d235d67d4e1b670bddfcfa2e589952a6760fe17b268fec8a194a5f47a41c13",
+      "exact_equal": true
+    },
+    {
+      "path": "src/carr_library/search/thematic.py",
+      "approved_sha256": "7adb0a3ea02af41caa5c252325760c43c511f2d349103da03ecb37a3e193ae94",
+      "current_sha256": "7adb0a3ea02af41caa5c252325760c43c511f2d349103da03ecb37a3e193ae94",
+      "exact_equal": true
+    },
+    {
+      "path": "src/carr_library/semantic.py",
+      "approved_sha256": "10e42f2f2a41e7365d0109f830a130225178b4b6fae60b7fdeb51200f1c6967a",
+      "current_sha256": "10e42f2f2a41e7365d0109f830a130225178b4b6fae60b7fdeb51200f1c6967a",
+      "exact_equal": true
+    },
+    {
+      "path": "src/carr_library/semantic_cache.py",
+      "approved_sha256": "79939044d8d8c35fb127ad89eb077f789918d348c9a6104e16a1540334e38e86",
+      "current_sha256": "79939044d8d8c35fb127ad89eb077f789918d348c9a6104e16a1540334e38e86",
+      "exact_equal": true
+    },
+    {
+      "path": "src/carr_library/search/semantic_windows.py",
+      "approved_sha256": "6c82c8b729cf762f2bdffa6c7486e9b724e7461bdb3fa4b94e7eedc164ce868d",
+      "current_sha256": "6c82c8b729cf762f2bdffa6c7486e9b724e7461bdb3fa4b94e7eedc164ce868d",
+      "exact_equal": true
+    },
+    {
+      "path": "src/carr_library/search/semantic_prominence.py",
+      "approved_sha256": "074376f45a1d064f6692410cf88d5ae6b2e7dd5e352946f95061ce01b701f642",
+      "current_sha256": "074376f45a1d064f6692410cf88d5ae6b2e7dd5e352946f95061ce01b701f642",
+      "exact_equal": true
+    },
+    {
+      "path": "src/carr_library/search/semantic_numeric.py",
+      "approved_sha256": "6b1cbf0889ff067b8c5f0197c48904ea74c43be96a75d28117dee2587f90dd12",
+      "current_sha256": "6b1cbf0889ff067b8c5f0197c48904ea74c43be96a75d28117dee2587f90dd12",
+      "exact_equal": true
+    },
+    {
+      "path": "scripts/evaluate_retrieval.py",
+      "approved_sha256": "8efea9f5e9eab85b9cc46f16fada2296c1fe476f9c2a2f85632c347f3d19c2f3",
+      "current_sha256": "8efea9f5e9eab85b9cc46f16fada2296c1fe476f9c2a2f85632c347f3d19c2f3",
+      "exact_equal": true
+    },
+    {
+      "path": "scripts/verify_retrieval_receipt.py",
+      "approved_sha256": "1e728a2a939454fec71b89e472e88b72d3cd886b86aac466a1a2af11f145a8b3",
+      "current_sha256": "1e728a2a939454fec71b89e472e88b72d3cd886b86aac466a1a2af11f145a8b3",
+      "exact_equal": true
+    },
+    {
+      "path": "packaging/windows-semantic-cp311.lock",
+      "approved_sha256": "85d04bb4ae6ffbb7f34e2fc0ae9c96467a11ed78a07c9a2cd9a9797903e680d7",
+      "current_sha256": "85d04bb4ae6ffbb7f34e2fc0ae9c96467a11ed78a07c9a2cd9a9797903e680d7",
+      "exact_equal": true
+    }
+  ],
+  "model_acquisition_helper": {
+    "path": "carr-library/packaging/model_bundle.py",
+    "exact_equal_to_approved_receiver": true,
+    "sha256": "04aa7ca357b69c7ec870c1edaaa8fd16dc625d9cc262d97219d59dc2007aca2e"
+  },
+  "admission_corrections": [
+    "Require a nonempty, whitespace-trimmed author identity and exclude it from both distinct independent reviewer IDs.",
+    "Pin the complete ten-path runtime map to the approved receiver digest before checking current file bytes; rebinding an altered file hash cannot approve it."
+  ],
+  "initial_execution": {
+    "path": "carr-library/docs/acceptance/res11-topic-prospective-20261209/source-contract-review/initial-three-suites.xml",
+    "sha256": "13aa58340e35507337ca05e5bb406c3ec57e94ddf14f4abde7e664caa0433b30",
+    "counts": {
+      "tests": 334,
+      "errors": 0,
+      "failures": 1,
+      "skipped": 0,
+      "passed": 333,
+      "cases_by_suite": {
+        "tests.search.test_res11_prospective_qualification": 23,
+        "tests.search.test_res11_rank_receipt": 268,
+        "tests.search.test_retrieval_evaluation": 43
+      }
+    }
+  },
+  "initial_failure": {
+    "nodeid": "tests/search/test_res11_rank_receipt.py::test_evaluator_emits_actual_rank_order_without_text",
+    "reason": "The unchanged legacy test adapter LibraryApp.add_text did not accept the frozen evaluator’s existing edition keyword. The strict runner and JUnit checker both rejected the run.",
+    "test_only_correction": "Accept edition=None and explicitly assert None for this V1 fixture; retain original identity, source and returned-rank assertions.",
+    "frozen_evaluator_changed": false
+  },
+  "corrected_execution": {
+    "path": "carr-library/docs/acceptance/res11-topic-prospective-20261209/source-contract-review/corrected-receipt-and-qualification.xml",
+    "sha256": "d6f9806037b9cc22eb316b2650ca4073b3ce98820938b58a51bfc81247255721",
+    "counts": {
+      "tests": 291,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 291,
+      "cases_by_suite": {
+        "tests.search.test_res11_prospective_qualification": 23,
+        "tests.search.test_res11_rank_receipt": 268
+      }
+    }
+  },
+  "final_distinct_passing_coverage": 334,
+  "coverage_explanation": "291 passing cases from the corrected full receipt and qualification suites supersede the corresponding initial results. The 43 unchanged evaluator cases passed initially and were not rerun. No cases were skipped, deselected or excluded to obtain a pass.",
+  "qualification_suite_cases": 23,
+  "added_regression_cases": 7,
+  "strict_execution_commands": [
+    "PYTHONPATH=src:. PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B scripts/res15_check_junit.py --pytest -q -p no:cacheprovider tests/search/test_res11_prospective_qualification.py tests/search/test_retrieval_evaluation.py tests/search/test_res11_rank_receipt.py --junitxml=/tmp/res11-prospective-review-contracts.xml",
+    "python -B scripts/res15_check_junit.py /tmp/res11-prospective-review-contracts.xml",
+    "PYTHONPATH=src:. PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B scripts/res15_check_junit.py --pytest -q -p no:cacheprovider tests/search/test_res11_prospective_qualification.py tests/search/test_res11_rank_receipt.py --junitxml=/tmp/res11-prospective-review-corrected.xml",
+    "python -B scripts/res15_check_junit.py /tmp/res11-prospective-review-corrected.xml"
+  ],
+  "workflow_checks": {
+    "yaml_parsed": true,
+    "manifest_only_trigger_unchanged": true,
+    "manifest_absent": true,
+    "input_admission_precedes_acquisition": true,
+    "inherited_windows_environment_exact_equal": true,
+    "inherited_step_objects_exact_equal": [
+      "Install hash-locked dependencies and prove source origin",
+      "Acquire and seal the exact approved MiniLM bundle",
+      "Enforce process-scoped native outbound isolation for actual evaluation",
+      "Verify native outbound rules remained active through actual evaluation",
+      "Restore only owned native firewall state"
+    ],
+    "strict_pytest_and_junit_check": true,
+    "source_audit_artifacts_uploaded_always": true
+  },
+  "unchanged": [
+    "Frozen protocol and its nineteen numeric gates",
+    "Seven approved runtime modules",
+    "Existing evaluator and receipt verifier",
+    "Approved model/profile and Windows lock",
+    "All prospective document text, queries, labels and strata"
+  ],
+  "not_run": [
+    "Prospective semantic inference",
+    "Inspection of real model rankings",
+    "Prospective numeric gate verdict",
+    "Independent label adjudication",
+    "Final independent primary-evidence review"
+  ]
+}

@@ -1,0 +1,534 @@
+{
+  "schema": "res11-existing-topical-label-comparison/1",
+  "review_sha256": "4c28cdf338a5407e06ea16d41465789f5bc7878eb830f462180a34e7a0337056",
+  "packet_sha256": "853b9517f55ac872853a9e91e7377d9a86237126f1b4b780f315cafb325cc5f4",
+  "primary_model_job": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48290860519/job/148257647830",
+  "fixtures": [
+    {
+      "fixture": "res11_retrieval_gold_v1.json",
+      "fixture_sha256": "fcec3da96b0c744a10ca81f49f6737b077a4e1567e405037330e5a64c9389217",
+      "counts": {
+        "queries": 24,
+        "exact_clear_match": 24,
+        "gold_has_context_only": 0,
+        "gold_outside_clear_or_context": 0,
+        "clear_missing_from_gold": 0,
+        "negative_queries": 6,
+        "negative_with_clear": 0,
+        "negative_with_context_only": 0,
+        "candidate_nonempty_original_negative": 4
+      },
+      "clear_vs_context_differences": []
+    },
+    {
+      "fixture": "res11_uk_morphology_revision_holdout_20261205.json",
+      "fixture_sha256": "6a0ebb188f5c11d2ba3d2ac68c13e98b9792c53f907168e8b0dd20f5d89f32e6",
+      "counts": {
+        "queries": 24,
+        "exact_clear_match": 16,
+        "gold_has_context_only": 8,
+        "gold_outside_clear_or_context": 0,
+        "clear_missing_from_gold": 0,
+        "negative_queries": 8,
+        "negative_with_clear": 0,
+        "negative_with_context_only": 0,
+        "candidate_nonempty_original_negative": 2
+      },
+      "clear_vs_context_differences": [
+        {
+          "original_query_ordinal": 5,
+          "clear": [
+            "herb-2008-uk",
+            "herb-2017-en",
+            "herb-2017-sk"
+          ],
+          "context_only": [
+            "herb-method"
+          ],
+          "original_gold": [
+            "herb-2008-uk",
+            "herb-2017-en",
+            "herb-2017-sk",
+            "herb-method"
+          ]
+        },
+        {
+          "original_query_ordinal": 6,
+          "clear": [
+            "water-2012-sk",
+            "water-2021-en",
+            "water-2021-uk"
+          ],
+          "context_only": [
+            "water-method"
+          ],
+          "original_gold": [
+            "water-2012-sk",
+            "water-2021-en",
+            "water-2021-uk",
+            "water-method"
+          ]
+        },
+        {
+          "original_query_ordinal": 7,
+          "clear": [
+            "manuscript-1996-en",
+            "manuscript-2010-sk",
+            "manuscript-2010-uk"
+          ],
+          "context_only": [
+            "manuscript-method"
+          ],
+          "original_gold": [
+            "manuscript-1996-en",
+            "manuscript-2010-sk",
+            "manuscript-2010-uk",
+            "manuscript-method"
+          ]
+        },
+        {
+          "original_query_ordinal": 8,
+          "clear": [
+            "acoustic-2004-en",
+            "acoustic-2018-sk",
+            "acoustic-2018-uk"
+          ],
+          "context_only": [
+            "acoustic-method"
+          ],
+          "original_gold": [
+            "acoustic-2004-en",
+            "acoustic-2018-sk",
+            "acoustic-2018-uk",
+            "acoustic-method"
+          ]
+        },
+        {
+          "original_query_ordinal": 15,
+          "clear": [
+            "herb-2008-uk",
+            "herb-2017-en",
+            "herb-2017-sk"
+          ],
+          "context_only": [
+            "herb-method"
+          ],
+          "original_gold": [
+            "herb-2008-uk",
+            "herb-2017-en",
+            "herb-2017-sk",
+            "herb-method"
+          ]
+        },
+        {
+          "original_query_ordinal": 16,
+          "clear": [
+            "acoustic-2004-en",
+            "acoustic-2018-sk",
+            "acoustic-2018-uk"
+          ],
+          "context_only": [
+            "acoustic-method"
+          ],
+          "original_gold": [
+            "acoustic-2004-en",
+            "acoustic-2018-sk",
+            "acoustic-2018-uk",
+            "acoustic-method"
+          ]
+        },
+        {
+          "original_query_ordinal": 21,
+          "clear": [
+            "water-2012-sk",
+            "water-2021-en",
+            "water-2021-uk"
+          ],
+          "context_only": [
+            "water-method"
+          ],
+          "original_gold": [
+            "water-2012-sk",
+            "water-2021-en",
+            "water-2021-uk",
+            "water-method"
+          ]
+        },
+        {
+          "original_query_ordinal": 22,
+          "clear": [
+            "manuscript-1996-en",
+            "manuscript-2010-sk",
+            "manuscript-2010-uk"
+          ],
+          "context_only": [
+            "manuscript-method"
+          ],
+          "original_gold": [
+            "manuscript-1996-en",
+            "manuscript-2010-sk",
+            "manuscript-2010-uk",
+            "manuscript-method"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "retrieval_edition_unseen_topic_uk_en_sk.json",
+      "fixture_sha256": "6c00f0189df8bf0365fcfb952b573461800510d72a54b236bef1bf5f95994101",
+      "counts": {
+        "queries": 24,
+        "exact_clear_match": 4,
+        "gold_has_context_only": 20,
+        "gold_outside_clear_or_context": 0,
+        "clear_missing_from_gold": 0,
+        "negative_queries": 4,
+        "negative_with_clear": 0,
+        "negative_with_context_only": 0,
+        "candidate_nonempty_original_negative": 0
+      },
+      "clear_vs_context_differences": [
+        {
+          "original_query_ordinal": 1,
+          "clear": [
+            "lh1",
+            "lh2",
+            "lh4"
+          ],
+          "context_only": [
+            "lh3"
+          ],
+          "original_gold": [
+            "lh1",
+            "lh2",
+            "lh3",
+            "lh4"
+          ]
+        },
+        {
+          "original_query_ordinal": 2,
+          "clear": [
+            "lh1",
+            "lh2",
+            "lh4"
+          ],
+          "context_only": [
+            "lh3"
+          ],
+          "original_gold": [
+            "lh1",
+            "lh2",
+            "lh3",
+            "lh4"
+          ]
+        },
+        {
+          "original_query_ordinal": 3,
+          "clear": [
+            "lh3"
+          ],
+          "context_only": [
+            "lh1",
+            "lh2",
+            "lh4"
+          ],
+          "original_gold": [
+            "lh1",
+            "lh2",
+            "lh3",
+            "lh4"
+          ]
+        },
+        {
+          "original_query_ordinal": 4,
+          "clear": [
+            "lh4"
+          ],
+          "context_only": [
+            "lh1",
+            "lh2",
+            "lh3"
+          ],
+          "original_gold": [
+            "lh1",
+            "lh2",
+            "lh3",
+            "lh4"
+          ]
+        },
+        {
+          "original_query_ordinal": 5,
+          "clear": [],
+          "context_only": [
+            "lh1",
+            "lh2",
+            "lh3",
+            "lh4"
+          ],
+          "original_gold": [
+            "lh1",
+            "lh2",
+            "lh3",
+            "lh4"
+          ]
+        },
+        {
+          "original_query_ordinal": 6,
+          "clear": [
+            "tm1",
+            "tm2",
+            "tm4"
+          ],
+          "context_only": [
+            "tm3"
+          ],
+          "original_gold": [
+            "tm1",
+            "tm2",
+            "tm3",
+            "tm4"
+          ]
+        },
+        {
+          "original_query_ordinal": 7,
+          "clear": [
+            "tm2"
+          ],
+          "context_only": [
+            "tm1",
+            "tm3",
+            "tm4"
+          ],
+          "original_gold": [
+            "tm1",
+            "tm2",
+            "tm3",
+            "tm4"
+          ]
+        },
+        {
+          "original_query_ordinal": 8,
+          "clear": [
+            "tm3"
+          ],
+          "context_only": [
+            "tm1",
+            "tm2",
+            "tm4"
+          ],
+          "original_gold": [
+            "tm1",
+            "tm2",
+            "tm3",
+            "tm4"
+          ]
+        },
+        {
+          "original_query_ordinal": 9,
+          "clear": [
+            "tm4"
+          ],
+          "context_only": [
+            "tm1",
+            "tm2",
+            "tm3"
+          ],
+          "original_gold": [
+            "tm1",
+            "tm2",
+            "tm3",
+            "tm4"
+          ]
+        },
+        {
+          "original_query_ordinal": 10,
+          "clear": [],
+          "context_only": [
+            "tm1",
+            "tm2",
+            "tm3",
+            "tm4"
+          ],
+          "original_gold": [
+            "tm1",
+            "tm2",
+            "tm3",
+            "tm4"
+          ]
+        },
+        {
+          "original_query_ordinal": 11,
+          "clear": [
+            "sh1"
+          ],
+          "context_only": [
+            "sh2",
+            "sh3",
+            "sh4"
+          ],
+          "original_gold": [
+            "sh1",
+            "sh2",
+            "sh3",
+            "sh4"
+          ]
+        },
+        {
+          "original_query_ordinal": 12,
+          "clear": [
+            "sh2"
+          ],
+          "context_only": [
+            "sh1",
+            "sh3",
+            "sh4"
+          ],
+          "original_gold": [
+            "sh1",
+            "sh2",
+            "sh3",
+            "sh4"
+          ]
+        },
+        {
+          "original_query_ordinal": 13,
+          "clear": [
+            "sh3"
+          ],
+          "context_only": [
+            "sh1",
+            "sh2",
+            "sh4"
+          ],
+          "original_gold": [
+            "sh1",
+            "sh2",
+            "sh3",
+            "sh4"
+          ]
+        },
+        {
+          "original_query_ordinal": 14,
+          "clear": [
+            "sh4"
+          ],
+          "context_only": [
+            "sh1",
+            "sh2",
+            "sh3"
+          ],
+          "original_gold": [
+            "sh1",
+            "sh2",
+            "sh3",
+            "sh4"
+          ]
+        },
+        {
+          "original_query_ordinal": 15,
+          "clear": [
+            "sh1",
+            "sh2",
+            "sh3"
+          ],
+          "context_only": [
+            "sh4"
+          ],
+          "original_gold": [
+            "sh1",
+            "sh2",
+            "sh3",
+            "sh4"
+          ]
+        },
+        {
+          "original_query_ordinal": 16,
+          "clear": [
+            "vo1",
+            "vo2",
+            "vo4"
+          ],
+          "context_only": [
+            "vo3"
+          ],
+          "original_gold": [
+            "vo1",
+            "vo2",
+            "vo3",
+            "vo4"
+          ]
+        },
+        {
+          "original_query_ordinal": 17,
+          "clear": [
+            "vo1",
+            "vo2",
+            "vo4"
+          ],
+          "context_only": [
+            "vo3"
+          ],
+          "original_gold": [
+            "vo1",
+            "vo2",
+            "vo3",
+            "vo4"
+          ]
+        },
+        {
+          "original_query_ordinal": 18,
+          "clear": [
+            "vo3"
+          ],
+          "context_only": [
+            "vo1",
+            "vo2",
+            "vo4"
+          ],
+          "original_gold": [
+            "vo1",
+            "vo2",
+            "vo3",
+            "vo4"
+          ]
+        },
+        {
+          "original_query_ordinal": 19,
+          "clear": [
+            "vo4"
+          ],
+          "context_only": [
+            "vo1",
+            "vo2",
+            "vo3"
+          ],
+          "original_gold": [
+            "vo1",
+            "vo2",
+            "vo3",
+            "vo4"
+          ]
+        },
+        {
+          "original_query_ordinal": 20,
+          "clear": [],
+          "context_only": [
+            "vo1",
+            "vo2",
+            "vo3",
+            "vo4"
+          ],
+          "original_gold": [
+            "vo1",
+            "vo2",
+            "vo3",
+            "vo4"
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": "Comparison of unchanged labels with independently supplied clear/context judgments. No gold, ranks, thresholds, or prior metrics are changed. This does not turn old data into a new prospective holdout.",
+  "review_limit": "Independent agent review with prior aggregate exposure; not human or fully blind.",
+  "qualification": "NOT_DECIDED"
+}
