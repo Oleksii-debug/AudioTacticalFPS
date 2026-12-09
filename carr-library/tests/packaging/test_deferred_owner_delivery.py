@@ -96,6 +96,7 @@ def test_archive_omits_local_only_wheels_and_rehydrates_exact_original(complete,
         assert archive.read("Universal-Research-Library/payload/bundle-manifest.json") == before["bundle-manifest.json"]
         cmd = archive.read("Universal-Research-Library/SetupOnThisPC.cmd")
         assert b"--interactive --with-audio" in cmd and b"payload\\runtime\\python.exe" in cmd
+        assert b"\r\nchcp 65001 >nul <nul\r\n" in cmd
         assert b"\n" not in cmd.replace(b"\r\n", b"")
     plan = setup.admit(extracted)
     calls = []

@@ -84,7 +84,7 @@ def instructions(source_commit):
 
 def entrypoint():
     return (
-        '@echo off\r\nsetlocal\r\nchcp 65001 >nul\r\n'
+        '@echo off\r\nsetlocal\r\nchcp 65001 >nul <nul\r\n'
         'cd /d "%~dp0"\r\n'
         'if not exist "%~dp0payload\\runtime\\python.exe" (\r\n'
         '  echo Розпакуйте весь архів у нову папку перед встановленням.\r\n'

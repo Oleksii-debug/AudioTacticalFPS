@@ -17,6 +17,7 @@ SPEC = importlib.util.spec_from_file_location('native_online_input_qualification
 probe = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(probe)
 support = probe.load('native_online_input_support', ROOT / 'scripts/qualify_owner_setup_cmd.py')
+builder = probe.load('native_online_input_delivery', ROOT / 'packaging/create_deferred_delivery.py')
 
 
 @pytest.mark.parametrize('answer', ['NO', 'YES'])
@@ -30,10 +31,21 @@ def test_actual_owned_cmd_preserves_interactive_answer(tmp_path, answer):
     script = root / 'read_input.py'
     script.write_text('import json\nvalue = input("CONSENT: ")\n'
                       'print("\\nRECEIVED=" + json.dumps(value), flush=True)\n', encoding='utf-8')
-    batch = ('@echo off\r\nsetlocal\r\nchcp 65001 >nul\r\ncd /d "%~dp0"\r\n'
-             '"' + sys.executable + '" -I -B -X utf8 "%~dp0read_input.py" %*\r\n'
-             'set "PROBE_INPUT_EXIT=%ERRORLEVEL%"\r\npause\r\nexit /b %PROBE_INPUT_EXIT%\r\n')
-    (root / 'SetupOnThisPC.cmd').write_bytes(batch.encode('utf-8'))
+    batch = builder.entrypoint()
+    executable = b'"%~dp0payload\\runtime\\python.exe"'
+    original_script = b'"%~dp0setup_deferred_install.py"'
+    invocations = [line for line in batch.splitlines(keepends=True)
+                   if line.startswith(executable + b' ')]
+    assert len(invocations) == 1 and invocations[0].count(original_script) == 1
+    invocation = invocations[0]
+    replacement = invocation.replace(executable, ('"' + sys.executable + '"').encode('utf-8'), 1)
+    replacement = replacement.replace(original_script, b'"%~dp0read_input.py"', 1)
+    # Keep the generated chcp, cd, guard, exit handling and pause byte-for-byte.
+    # This inert file satisfies the guard; only the substituted host Python runs.
+    sentinel = root / 'payload/runtime/python.exe'
+    sentinel.parent.mkdir(parents=True)
+    sentinel.write_bytes(b'Not executable: native input probe guard sentinel.\r\n')
+    (root / 'SetupOnThisPC.cmd').write_bytes(batch.replace(invocation, replacement, 1))
     name = 'input-' + answer.lower()
     incoming = evidence / (name + '.stdin')
     expected = (answer + '\r\n\r\n').encode('ascii')
