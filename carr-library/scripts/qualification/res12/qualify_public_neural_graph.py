@@ -23,7 +23,7 @@ import pytest
 from carr_library import library_backup, transcription_service
 from carr_library.application import LibraryApp
 from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
-from carr_library.assistant.translation_qwen import ADAPTER, MODEL
+from carr_library.assistant.translation_qwen import ADAPTER, MODEL, CONTEXT_TOKENS, MAX_OUTPUT_TOKENS
 from carr_library.assistant.translation_state import job_parts
 from carr_library.assistant.translation_structure import capture_library, source_text
 from carr_library.audio import capture_process
@@ -72,9 +72,9 @@ def local_qwen(tmp_path_factory):
     with (folder / 'server.log').open('xb') as output:
         process = capture_process.start_owned_process([
             str(server), '--host', '127.0.0.1', '--port', '18089',
-            '--model', str(model), '--alias', MODEL, '--ctx-size', '4096',
+            '--model', str(model), '--alias', MODEL, '--ctx-size', str(CONTEXT_TOKENS),
             '--threads', '2', '--n-gpu-layers', '0', '--temp', '0',
-            '--seed', '42', '--n-predict', '512'],
+            '--seed', '42', '--n-predict', str(MAX_OUTPUT_TOKENS)],
             stdout=output, stderr=output, cwd=folder, env=environment)
         try:
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
