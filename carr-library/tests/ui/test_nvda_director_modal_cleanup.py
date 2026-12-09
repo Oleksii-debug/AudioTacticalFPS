@@ -1,10 +1,14 @@
 """Pure contracts for choosing a single modal on director failure."""
 from contextlib import redirect_stdout
+from concurrent.futures import ThreadPoolExecutor
 import importlib.util
 from io import StringIO
 import json
 from pathlib import Path
+from queue import Queue
 from tempfile import TemporaryDirectory
+from threading import Event
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
@@ -149,6 +153,94 @@ class DirectorBoundedUnwindTests(unittest.TestCase):
 
 
 class DirectorDiagnosticsTests(unittest.TestCase):
+    def test_observes_actual_studio_worker_future_and_deferred_completion_without_dispatch(self):
+        from carr_library.audio.engines import VoiceRegistry
+        from carr_library.ui.audio_studio import AudioStudioDialog, StudioController
+
+        entered, released, callbacks = Event(), Event(), Queue()
+        calls, accepted, errors = [], [], []
+
+        class InstalledEngine:
+            id = "sapi5"
+
+            def voices(self, *, cancelled):
+                # These synthetic private locals must never enter a snapshot.
+                private_text = "synthetic-private-narration-must-not-be-recorded"
+                command = ["custom-private-worker", "--private-argument", private_text]
+                calls.append("enumerate")
+                entered.set()
+                if not released.wait(3):
+                    raise TimeoutError("Controlled worker was not released.")
+                return ()
+
+        class Control:
+            enabled = True
+
+            def Disable(self):
+                self.enabled = False
+
+            def Enable(self, value=True):
+                self.enabled = bool(value)
+
+        with TemporaryDirectory() as temporary, ThreadPoolExecutor(
+                max_workers=1, thread_name_prefix="audio-studio") as executor:
+            view = AudioStudioDialog.__new__(AudioStudioDialog)
+            view.dialog = SimpleNamespace(IsBeingDeleted=lambda: False)
+            view.controller = StudioController(private_root=Path(temporary), registry=VoiceRegistry([InstalledEngine()]))
+            view.executor, view.cancelled = executor, Event()
+            view.busy = view.closed = view.close_pending = False
+            view.controls, view.cancel_button = [Control()], Control()
+            view.playback, view.windows_playback_controls = SimpleNamespace(native=object()), []
+            view.wx, view._error = SimpleNamespace(CallAfter=callbacks.put), errors.append
+            observation = _probe.DirectorDiscoveryObservation(view.dialog)
+            try:
+                self.assertTrue(view._run("discover", lambda: view.controller.voices(cancelled=view.cancelled.is_set),
+                                          accepted.append, stop_playback=False, quiet=True))
+                self.assertTrue(entered.wait(2))
+                observation.observe()
+                running = observation.snapshot()["latest"]
+                self.assertEqual(running["engine_identity"], "sapi5")
+                self.assertEqual(running["future"], {"running": True, "done": False, "cancelled": False})
+                self.assertTrue(running["studio"]["busy"])
+                self.assertFalse(running["voice_inventory_cached"])
+                self.assertFalse(released.is_set())
+                self.assertFalse(view.cancelled.is_set())
+                self.assertFalse(view.controls[0].enabled)
+                self.assertEqual(calls, ["enumerate"])
+                self.assertEqual(accepted, [])
+                released.set()
+                callback = callbacks.get(timeout=2)
+                observation.observe()
+                completed = observation.snapshot()["latest"]
+                self.assertTrue(completed["future"]["done"])
+                self.assertTrue(completed["studio"]["busy"])
+                self.assertTrue(completed["voice_inventory_cached"])
+                self.assertEqual(accepted, [])
+                callback()
+                observation.observe()
+                self.assertFalse(observation.snapshot()["latest"]["studio"]["busy"])
+                self.assertTrue(view.controls[0].enabled)
+                self.assertEqual(accepted, [()])
+                self.assertEqual(errors, [])
+                self.assertEqual(calls, ["enumerate"])
+                self.assertNotIn(temporary, json.dumps(observation.snapshot()))
+                self.assertNotIn("synthetic-private-narration", json.dumps(observation.snapshot()))
+                self.assertNotIn("--private-argument", json.dumps(observation.snapshot()))
+                self.assertNotIn("custom-private-worker", json.dumps(observation.snapshot()))
+            finally:
+                released.set()
+
+    def test_executable_observation_redacts_private_path_and_keeps_system_architecture(self):
+        observer = _probe.DirectorDiscoveryObservation
+        private = r"C:\Private\Private voice reference\custom-private-name.exe"
+        identity = observer.executable_identity(private)
+        self.assertEqual(identity["path"], "redacted-executable")
+        self.assertEqual(identity["path_sha256"], _probe.sha256(private.encode("utf-8")).hexdigest())
+        self.assertNotIn("Private", json.dumps(identity))
+        with patch.dict(_probe.os.environ, {"SystemRoot": r"C:\Windows"}):
+            system = observer.executable_identity(r"C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe")
+        self.assertEqual(system["path"], "%SystemRoot%/SysWOW64/WindowsPowerShell/v1.0/powershell.exe")
+
     def test_native_fault_diagnostics_leave_other_threads_to_the_hang_watchdog(self):
         # Stop at the platform boundary: this exercises actual probe startup
         # and failure cleanup without importing wx or starting native processes.

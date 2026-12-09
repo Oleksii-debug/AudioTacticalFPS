@@ -32,6 +32,7 @@ import shutil
 import subprocess
 import sys
 import sysconfig
+import threading
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 import traceback
@@ -45,6 +46,112 @@ DRAFT = "Unsaved NVDA research note remains separate."
 # wanted source after every "nvda-archive-..." fixture so continuation is always
 # exercised, instead of randomly assuming it falls in the first 500 segments.
 SOURCE_EDITION = "nvda-source-edition"
+
+
+class DirectorDiscoveryObservation:
+    """Observe the real discovery worker without changing its work or deadline.
+
+    Capture only control flags, future state and bounded code locations. Never
+    serialize frame locals, command arguments, voice records or private paths.
+    This runs on the normal GUI timer, not a native COM exception handler.
+    """
+
+    def __init__(self, dialog):
+        self.dialog, self.view, self.future = dialog, None, None
+        self.started = monotonic()
+        self.latest, self.transitions = {}, []
+
+    @staticmethod
+    def executable_identity(value):
+        if not isinstance(value, (str, Path)):
+            return None
+        path = os.fspath(value)
+        normalized = path.replace("\\", "/")
+        name = normalized.rsplit("/", 1)[-1]
+        # A registered executable's directory or name can itself be private.
+        public = name.casefold() if name.casefold() in {
+            "powershell.exe", "python.exe", "python", "ffmpeg.exe", "ffmpeg",
+            "espeak-ng.exe", "espeak-ng"} else "redacted-executable"
+        system = os.environ.get("SystemRoot", "").replace("\\", "/").rstrip("/")
+        relative = normalized[len(system):].lstrip("/") if system and normalized.casefold().startswith(system.casefold() + "/") else ""
+        if relative.casefold() in {"system32/windowspowershell/v1.0/powershell.exe",
+                                   "syswow64/windowspowershell/v1.0/powershell.exe"}:
+            public = "%SystemRoot%/" + relative
+        return {"path": public, "path_sha256": sha256(path.encode("utf-8")).hexdigest()}
+
+    def observe(self):
+        now = monotonic()
+        row = {"elapsed_seconds": round(now - self.started, 3), "stage": "worker_not_observed"}
+        try:
+            frames = sys._current_frames()
+            threads = {t.ident: t for t in threading.enumerate()}
+            for identity, top in frames.items():
+                chain, current = [], top
+                while current is not None and len(chain) < 64:
+                    chain.append(current)
+                    current = current.f_back
+                owners = [f.f_locals.get("self") for f in chain
+                          if f.f_globals.get("__name__") == "carr_library.ui.audio_studio"]
+                if not any(getattr(owner, "dialog", None) is self.dialog for owner in owners):
+                    continue
+                self.view = next(owner for owner in owners if getattr(owner, "dialog", None) is self.dialog)
+                thread = threads.get(identity)
+                if thread is None or not thread.name.startswith("audio-studio_"):
+                    continue
+                row.update(stage="studio_worker", thread_id=identity, native_thread_id=thread.native_id)
+                row["stack"] = [{"module": f.f_globals.get("__name__"), "function": f.f_code.co_name,
+                                 "line": f.f_lineno} for f in chain
+                                if f.f_globals.get("__name__", "").startswith(("carr_library.", "concurrent.futures.", "threading"))][:24]
+                for f in chain:
+                    module, function = f.f_globals.get("__name__"), f.f_code.co_name
+                    if module == "concurrent.futures.thread" and function == "run":
+                        self.future = getattr(f.f_locals.get("self"), "future", self.future)
+                    if module == "carr_library.audio.engines" and function == "voices":
+                        engine = f.f_locals.get("engine") or f.f_locals.get("self")
+                        engine_id = getattr(engine, "id", None)
+                        if isinstance(engine_id, str):
+                            row["engine_identity"] = (engine_id if engine_id in {
+                                "sapi5", "sapi5-32", "espeak-ng", "flite", "managed-profile"}
+                                else "sha256:" + sha256(engine_id.encode("utf-8")).hexdigest())
+                    if module == "carr_library.audio.engines" and function == "_run":
+                        row["stage"] = "engine_subprocess"
+                        command = f.f_locals.get("command")
+                        if isinstance(command, (list, tuple)) and command:
+                            row["executable"] = self.executable_identity(command[0])
+                        started, budget = f.f_locals.get("started"), f.f_locals.get("timeout")
+                        if isinstance(started, (int, float)):
+                            row["engine_elapsed_seconds"] = round(now - started, 3)
+                        if isinstance(budget, (int, float)):
+                            row["engine_budget_seconds"] = budget
+                        process = f.f_locals.get("process")
+                        row["process_id"] = getattr(process, "pid", None)
+                        row["last_observed_returncode"] = getattr(process, "returncode", None)
+            if self.view is not None:
+                row["studio"] = {key: bool(getattr(self.view, key)) for key in ("busy", "closed", "close_pending")}
+                row["studio"]["cancel_requested"] = self.view.cancelled.is_set()
+                registry = self.view.controller.registry
+                row["registry_created"] = registry is not None
+                row["voice_inventory_cached"] = registry is not None and getattr(registry, "_voices", None) is not None
+            if self.future is not None:
+                # The pinned concurrent.futures state is one atomic read;
+                # three separate status calls can straddle worker completion.
+                state = self.future._state
+                row["future_state"] = state
+                row["future"] = {"running": state == "RUNNING", "done": state in {
+                    "FINISHED", "CANCELLED", "CANCELLED_AND_NOTIFIED"},
+                    "cancelled": state in {"CANCELLED", "CANCELLED_AND_NOTIFIED"}}
+            key = {k: v for k, v in row.items() if k not in {"elapsed_seconds", "engine_elapsed_seconds", "stack"}}
+            previous = self.transitions[-1].get("state") if self.transitions else None
+            if key != previous and len(self.transitions) < 64:
+                self.transitions.append({"elapsed_seconds": row["elapsed_seconds"], "state": key})
+        except Exception as exc:
+            # Observation must never replace a product result or its failure.
+            row["observation_error_type"] = type(exc).__name__
+        self.latest = row
+
+    def snapshot(self):
+        return {"latest": self.latest, "transitions": self.transitions,
+                "private_values_recorded": False, "product_actions_invoked": False}
 
 
 def director_modal_to_close(modals, stack, foreground_handle):
@@ -1304,7 +1411,16 @@ def main():
                     plan = named(studio, label("plan"))
                     check("actual editable detached script", studio.IsModal() and script.IsEditable()
                           and script.GetValue() == original and not plan.IsEditable())
-                    yield from wait(script.IsEnabled, "Studio voice discovery settled", 30)
+                    discovery = DirectorDiscoveryObservation(studio)
+                    state["director_discovery"] = discovery
+                    def discovery_settled():
+                        discovery.observe()
+                        enabled = script.IsEnabled()
+                        discovery.latest["script_enabled"] = bool(enabled)
+                        return enabled
+                    yield from wait(discovery_settled, "Studio voice discovery settled", 30)
+                    report.setdefault("director_discovery_observations", []).append(discovery.snapshot())
+                    state.pop("director_discovery", None)
                     yield from walk(script, "director_script_" + str(index))
                     yield from speech("director_script_" + str(index), [label("script")],
                                       "Studio editable script " + str(index))
@@ -1429,6 +1545,11 @@ def main():
                             report["checks"].append(label)
                             pending[0] = None
                         elif monotonic() >= deadline:
+                            if label == "Studio voice discovery settled" and "director_discovery" in state:
+                                # The predicate just observed the real worker at
+                                # this same unchanged deadline, before cleanup.
+                                report.setdefault("director_discovery_observations", []).append(
+                                    state["director_discovery"].snapshot())
                             raise TimeoutError(label)
                     if pending[0] is None:
                         predicate, label, seconds = next(driver)

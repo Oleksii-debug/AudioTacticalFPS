@@ -1,33 +1,8 @@
 name: RES-06 actual NVDA director from uninstalled source
 
 on:
-  pull_request:
-    branches: ['res14/receive-product-privacy-https-20261208']
-    paths:
-      - '.github/workflows/res06-nvda-director-source.yml'
-      - '.github/scripts/*windows_nvda*'
-      - 'carr-library/src/carr_library/assistant/**'
-      - 'carr-library/src/carr_library/audio/**'
-      - 'carr-library/src/carr_library/application.py'
-      - 'carr-library/src/carr_library/runtime_settings.py'
-      - 'carr-library/src/carr_library/ui/assistant*.py'
-      - 'carr-library/src/carr_library/ui/audio_studio*.py'
-      - 'carr-library/src/carr_library/ui/desktop_app.py'
-      - 'carr-library/src/carr_library/ui/job_control_state.py'
-      - 'carr-library/src/carr_library/ui/progress_labels.py'
-      - 'carr-library/tests/ui/native_nvda_research_smoke.py'
-      - 'carr-library/tests/ui/nvda_capture_plugin.py'
-      - 'carr-library/tests/ui/test_nvda*.py'
-      - 'carr-library/tests/ui/test_windows*.py'
-      - 'carr-library/tests/ui/test_wdk_devcon_contract.ps1'
-      - 'carr-library/scripts/windows_nvda_reader_smoke.py'
-      - 'carr-library/scripts/windows_render_endpoints.py'
-      - 'carr-library/scripts/windows_wasapi_capture.py'
-      - 'carr-library/scripts/prepare_nvda_acceptance.ps1'
-      - 'carr-library/scripts/nvda_*.py'
-      - 'carr-library/packaging/windows-cp311.lock'
-      - 'carr-library/packaging/windows-sync-test-cp311.lock'
-      - 'carr-library/pyproject.toml'
+  push:
+    branches: ['res12/d06-voice-discovery-diagnostic-20261209']
 
 permissions:
   contents: read
@@ -38,12 +13,12 @@ concurrency:
 
 jobs:
   native-nvda-source:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'push' && github.ref == 'refs/heads/res12/d06-voice-discovery-diagnostic-20261209'
     runs-on: windows-2022
     strategy:
       fail-fast: false
       matrix:
-        language: [en, uk]
+        language: [uk]
     timeout-minutes: 60
     defaults:
       run:
