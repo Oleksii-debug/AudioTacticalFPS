@@ -40,6 +40,7 @@ NVDA_VERSION = "2026.3.2"
 QUOTE = "Railway libraries support academic research."
 RAW_SOURCE = QUOTE + " Український оригінал залишається незмінним."
 DRAFT = "Unsaved NVDA research note remains separate."
+RESTORED_TARGET_EDITION = "f" * 32
 
 
 def fresh_copy_status(before, current, language, library):
@@ -228,7 +229,7 @@ def owned_source_support():
 NativeReadAll = owned_source_support().NativeReadAll
 
 
-def import_synthetic_scan(library, workspace, root, output):
+def import_synthetic_scan(library, workspace, root, output, *, edition_id=None):
     """Actual PDF OCR; independent synthetic oracle, not human acceptance."""
     from PIL import Image, ImageDraw, ImageFont
     from reportlab.lib.utils import ImageReader
@@ -256,7 +257,8 @@ def import_synthetic_scan(library, workspace, root, output):
     config = Config(languages="eng+ukr", dpi=200, timeout=90)
     candidate = library.import_file(
         workspace, source, title="NVDA source title",
-        authors=("NVDA synthetic author",), language="en", config=config)
+        authors=("NVDA synthetic author",), language="en", config=config,
+        edition_id=edition_id)
     request_id = candidate["request_id"]
     assert candidate["state"] == "quarantined" and not candidate["verified"], candidate
     assert library.browse(workspace) == () and library.search(workspace, "Railway") == ()
@@ -499,6 +501,10 @@ def main():
             "context": "Verified original source context" if en else "Перевірений контекст оригінального джерела",
             "quote": "Copy quotation" if en else "Копіювати цитату",
             "status": "Search Center status" if en else "Стан центру пошуку",
+            "next_page": "Next source search page" if en else "Наступна сторінка пошуку джерел",
+            "next_page_spoken": "Next source" if en else "Наступна сторінка",
+            "continuation": ("Choose Next source page to continue; an empty page is not exhaustion."
+                             if en else "Для продовження виберіть наступну сторінку джерел; порожня сторінка не означає завершення пошуку."),
         }
 
         # Each yielded condition is bounded independently; modal windows run
@@ -539,11 +545,18 @@ def main():
             library_name = "NVDA synthetic library"
             workspace = library.create_workspace(library_name)
             topic = library.create_topic(workspace, "NVDA synthetic topic")
+            # Use ordinary import identities to place the target after all 519
+            # other restored editions. The real bounded UI inspects 500 source
+            # segments per request. Random IDs made the former one-page probe
+            # intermittently miss a valid target in the final source window.
+            target_edition = RESTORED_TARGET_EDITION if args.restored_library else None
             if args.ocr_restored_library:
-                imported, report["ocr_source"] = import_synthetic_scan(library, workspace, root, output)
+                imported, report["ocr_source"] = import_synthetic_scan(
+                    library, workspace, root, output, edition_id=target_edition)
             else:
                 imported = library.add_text(workspace, "NVDA source title", RAW_SOURCE,
-                                            authors=("NVDA synthetic author",), language="en")
+                                            authors=("NVDA synthetic author",), language="en",
+                                            edition_id=target_edition)
             hit, = library.search(workspace, "Railway")
             if args.ocr_restored_library:
                 assert hit.verified, "OCR publication did not grant reviewed quotation authority."
@@ -568,7 +581,7 @@ def main():
                     other = library.add_text(
                         workspace, f"Independent synthetic edition {index:04d}",
                         f"Restored independent archive document {index:04d}.",
-                        language="en")
+                        language="en", edition_id=f"{index:032x}")
                     asset = other["asset"]
                     originals[asset] = sha256(library.assets.resolve(asset).read_bytes()).hexdigest()
                 if len(originals) != 520:
@@ -591,8 +604,11 @@ def main():
                                    for asset in originals}
                 with library.read(workspace) as db:
                     count = db.execute("SELECT count(*) FROM catalog_edition").fetchone()[0]
+                    target_position = db.execute(
+                        "SELECT count(*) FROM catalog_edition WHERE workspace=? AND id COLLATE BINARY<=?",
+                        (workspace, imported["edition"])).fetchone()[0]
                     integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
-                if (restored_assets != originals or count != 520 or integrity != "ok"
+                if (restored_assets != originals or count != 520 or target_position != 520 or integrity != "ok"
                         or library.evidence(workspace, topic) != before_evidence
                         or archive_inventory() != before_archive):
                     raise AssertionError("Restored source, edition, evidence or archive identity differs.")
@@ -618,6 +634,8 @@ def main():
                     "result_equal": True, "distinct_ephemeral_refs": True,
                     "context_equal": True, "copy_equal": True, "manifest_sha256": manifest_sha,
                     "sqlite_integrity": integrity,
+                    "target_edition": imported["edition"],
+                    "target_catalog_position": target_position,
                     "corpus": ("one scanned PDF and 519 TXT originals" if args.ocr_restored_library
                                else "520 distinct synthetic TXT originals"),
                 }
@@ -668,6 +686,7 @@ def main():
                 results = named(center, captions["results"])
                 details = named(center, captions["details"])
                 status_control = named(center, captions["status"])
+                next_button = named(center, captions["next_page"])
                 check("native accelerator opens the production Search Center", center.IsModal())
                 yield from wait(lambda: wx.Window.FindFocus() == query, "initial query focus")
                 yield from speech("open", [captions["center"], captions["query"]], "dialog and search input")
@@ -687,8 +706,53 @@ def main():
                 yield from wait(lambda: query.GetValue() == "Railway", "typed query")
                 mark("results")
                 press(wx.WXK_RETURN)
+                pages = report["native_source_search_pages"] = []
+                for page_number in range(1, 3):
+                    # Completion is observed through real controls. Before an
+                    # input event is delivered, focus remains on query/Next,
+                    # so an old empty page cannot satisfy the next request.
+                    def search_page_settled():
+                        focus = wx.Window.FindFocus()
+                        report["last_source_search_observation"] = dict(
+                            page=page_number, working=bool(frame.working),
+                            results=results.GetCount(), continuation=next_button.IsEnabled(),
+                            focus=focus.GetName() if focus is not None else None,
+                            status=status_control.GetValue())
+                        return not frame.working and (
+                            (results.GetCount() == 1 and focus == results)
+                            or (results.GetCount() == 0 and next_button.IsEnabled()
+                                and focus == status_control))
+                    yield from wait(search_page_settled,
+                        f"source search page {page_number} completion", 20)
+                    pages.append(dict(page=page_number, results=results.GetCount(),
+                                      continuation=next_button.IsEnabled(),
+                                      status=status_control.GetValue()))
+                    if results.GetCount():
+                        break
+                    check("empty source page exposes readable continuation",
+                          not status_control.IsEditable()
+                          and captions["continuation"] in status_control.GetValue())
+                    yield from read_source(status_control, status_control.GetValue(),
+                        f"continuation_{page_number}", [captions["continuation"]],
+                        "empty page retains more source windows")
+                    mark(f"next_page_{page_number}")
+                    for _ in range(16):
+                        if wx.Window.FindFocus() == next_button:
+                            break
+                        press(wx.WXK_TAB, wx.MOD_SHIFT)
+                        yield from wait(lambda: True, "native continuation Shift+Tab delivery", 2)
+                    check("native keyboard reaches the enabled next source page",
+                          wx.Window.FindFocus() == next_button and next_button.IsEnabled())
+                    yield from speech(f"next_page_{page_number}", [captions["next_page_spoken"], "button"],
+                                      "next source page action")
+                    mark("results")
+                    press(wx.WXK_SPACE)
                 yield from wait(lambda: not frame.working and results.GetCount() == 1
                                 and wx.Window.FindFocus() == results, "source search and result focus", 20)
+                if args.restored_library:
+                    check("native search reaches the deterministic target beyond 500 sources",
+                          [(page["results"], page["continuation"]) for page in pages]
+                          == [(0, True), (1, False)])
                 yield from speech("results", ["NVDA source title", "NVDA synthetic author"], "source result identity")
                 mark("details")
                 press(wx.WXK_TAB)

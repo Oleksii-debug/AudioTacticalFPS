@@ -152,6 +152,56 @@ def source_hit(state):
     return state.controller.rows[index]
 
 
+def test_restored_native_target_after_500_sources_requires_real_continuation(tmp_path):
+    """Reproduce the former native probe's random first-page assumption.
+
+    Real source publication and the actual SearchCenter execute unchanged.
+    Only the native control boundary is represented by View, as above.
+    """
+    app = LibraryApp(tmp_path / 'native-pagination')
+    workspace = app.create_workspace('NVDA synthetic library')
+    topic = app.create_topic(workspace, 'NVDA synthetic topic')
+    source = 'Railway libraries support academic research. Український оригінал залишається незмінним.'
+    target = app.add_text(workspace, 'NVDA source title', source,
+                          authors=('NVDA synthetic author',), language='en',
+                          edition_id='f' * 32)
+    for index in range(519):
+        imported = app.add_text(workspace, f'Independent synthetic edition {index:04d}',
+            f'Restored independent archive document {index:04d}.', language='en',
+            edition_id=f'{index:032x}')
+        assert imported['state'] == 'complete'
+    from carr_library.ui.search_labels import search_caption
+    for language in ('en', 'uk'):
+        frame, view = Frame(app, workspace, topic), View()
+        frame.ui_language = language
+        continuation = []
+        view.set_continuation = continuation.append
+        controller = SearchCenter(frame, view)
+        controller.search_page(SearchOptions((workspace,), 'Railway'))
+        # 500 published source segments were searched. The source at ordered
+        # position 520 is genuinely outside this first request, not lost.
+        assert not frame.working and not controller.running
+        assert controller.rows == () and view.labels == () and view.focus == 'status'
+        assert continuation[-1] is True and controller.next_cursor is not None
+        assert search_caption(
+            'Choose Next source page to continue; an empty page is not exhaustion.', language
+        ) in view.messages[-1]
+        assert search_caption(
+            ' This request inspected {segments} segments in {scanned} of {selected} selected libraries. '
+            'Relevance is local to each bounded source window. ', language
+        ).format(segments=500, scanned=1, selected=1) in view.messages[-1]
+        controller.next_page()
+        hit, = controller.rows
+        assert hit.result.edition_id == target['edition']
+        assert hit.result.quote == 'Railway libraries support academic research.' and hit.result.verified
+        assert view.focus == 'results' and continuation[-1] is False
+        assert controller.next_cursor is None
+        assert hit.result.quote in view.details
+        assert controller.service.context(hit).page(0).raw_text == source
+        assert app.assets.resolve(target['asset']).read_text() == source
+        assert all(thread != get_ident() for thread in frame.worker_threads)
+
+
 def test_only_explicit_libraries_default_current_and_no_implicit_all(center):
     rows = center.app.workspaces()
     assert default_libraries(rows, center.frame.active) == (center.one,)
