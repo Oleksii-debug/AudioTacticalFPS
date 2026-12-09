@@ -204,8 +204,8 @@ def callbacks(frame, controller, service, chosen, document, wx, completed):
         return current_job, busy, status.value, widget_threads
     return run, close, state
 ''').body[0]
-    factory.body[-1:-1] = [helpers[name] for name in ('report', 'stopped', 'scope_current', 'begin', 'run', 'close')]
-    namespace = dict(Decimal=Decimal, Path=Path, Event=Event, Control=Control,
+    factory.body[-1:-1] = [helpers[name] for name in ('report', 'stopped', 'scope_current', 'begin', 'selected_terminology', 'run', 'close')]
+    namespace = dict(vars(translation_dialog), Decimal=Decimal, Path=Path, Event=Event, Control=Control,
                      SimpleNamespace=SimpleNamespace,
                      t=translation_dialog.dialog_translator(None, translation_dialog.UK))
     from threading import get_ident

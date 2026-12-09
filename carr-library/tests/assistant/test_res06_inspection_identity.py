@@ -140,3 +140,53 @@ def test_short_read_never_yields_receipt(tmp_path,monkeypatch):
     monkeypatch.setattr(jobs,'verified_reader',reader)
     with pytest.raises(RuntimeError,match='truncated'):
         inspect(path)
+
+
+@pytest.mark.parametrize('change', ['replace', 'append', 'remove', 'hardlink', 'unchanged'])
+def test_final_nonstopping_probe_preserves_source_authority(tmp_path, monkeypatch, change):
+    path = pcm(tmp_path / 'source.wav')
+    before = path.read_bytes()
+    replacement = pcm(tmp_path / 'replacement.wav', rate=48000)
+    old_reader = jobs.verified_reader
+    depth, closed, mutated = 0, False, False
+
+    @contextmanager
+    def reader(value, **kwargs):
+        nonlocal depth, closed
+        depth += 1
+        try:
+            with old_reader(value, **kwargs) as stream:
+                yield stream
+        finally:
+            depth -= 1
+            if depth == 0:
+                closed = True
+
+    def probe():
+        nonlocal mutated
+        if closed and not mutated:
+            mutated = True
+            if change == 'replace':
+                replacement.replace(path)
+            elif change == 'append':
+                with path.open('ab') as stream:
+                    stream.write(b'changed')
+            elif change == 'remove':
+                path.unlink()
+            elif change == 'hardlink':
+                try:
+                    (tmp_path / 'alias.wav').hardlink_to(path)
+                except OSError:
+                    pytest.skip('hard links unavailable')
+        return False
+
+    monkeypatch.setattr(jobs, 'verified_reader', reader)
+    if change == 'unchanged':
+        result = inspect(path, cancelled=probe)
+        assert result['sha256'] == sha256(before).hexdigest()
+        assert result['playback_started'] is False
+        assert path.read_bytes() == before
+    else:
+        with pytest.raises((RuntimeError, FileNotFoundError), match='changed|No such file|cannot find'):
+            inspect(path, cancelled=probe)
+    assert mutated

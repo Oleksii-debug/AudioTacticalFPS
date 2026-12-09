@@ -124,7 +124,8 @@ def _run_callback():
     source = Path(translation_dialog.__file__)
     tree = ast.parse(source.read_text(encoding='utf-8'))
     show = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'show_translation')
-    run = next(node for node in show.body if isinstance(node, ast.FunctionDef) and node.name == 'run')
+    helpers = {node.name: node for node in show.body if isinstance(node, ast.FunctionDef)}
+    run = helpers['run']
     factory = ast.parse('''
 def factory(controller, values, job_title, rate, glossary, wx, begin, report, controls):
     current_job = None
@@ -134,10 +135,10 @@ def factory(controller, values, job_title, rate, glossary, wx, begin, report, co
     dialog = object()
     return run
 ''').body[0]
-    factory.body.insert(1, run)
+    factory.body[-1:-1] = [helpers['selected_terminology'], run]
     from decimal import Decimal
-    namespace = {'Decimal': Decimal, 'Mock': Mock,
-                 't': translation_dialog.dialog_translator(None, translation_dialog.UK)}
+    namespace = dict(vars(translation_dialog), Decimal=Decimal, Mock=Mock,
+                     t=translation_dialog.dialog_translator(None, translation_dialog.UK))
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])), str(source), 'exec'), namespace)
     return namespace['factory']
 
@@ -181,3 +182,41 @@ def test_native_approval_does_not_launch_after_modal_selection_changes(tmp_path,
     assert str(report.call_args.args[0]) == (
         'Library changed.' if change == 'library' else
         'The selected text, account or glossary changed during approval. Preview it again.')
+
+
+@pytest.mark.parametrize('change', ['terms', 'clear', 'source'])
+def test_exact_local_terminology_cannot_change_during_modal_approval(tmp_path, change):
+    from carr_library.assistant.models import canonical
+    from carr_library.assistant.translation_state import text_hash
+    from carr_library.providers import HYMT_CONTEXT_MODEL
+    from carr_library.ui.translation_terminology import terminology_key
+    account = ProviderProfile('local-translator', 'Local Hy-MT3', 'libretranslate-local',
+        'http://127.0.0.1:55123', HYMT_CONTEXT_MODEL, ('translation',), local=True)
+    current = [account, 'The broken spring needs repair.', 'en', 'uk', '0']
+    terms = [[['broken spring', 'зламана пружина']]]
+    service = Mock(root=tmp_path)
+    service.preview.return_value = {'estimated_cost': '0', 'language_catalog_sha256': 'b' * 64,
+        'terminology': terms, 'terminology_sha256': text_hash(canonical(terms))}
+    controller = TranslationController(tmp_path, service=service)
+    key = terminology_key(*current[:4], None)
+    controller.terminology_selection = (key, canonical(terms))
+    title, rate, glossary = Mock(), Mock(), Mock()
+    title.GetValue.return_value, rate.GetValue.return_value, glossary.GetValue.return_value = 'Title', '', ''
+    controller.preview(*current, title='Title', terminology=terms)
+    approvals = []
+    def approve(message, *args):
+        approvals.append(message)
+        if change == 'terms':
+            controller.terminology_selection = (key, canonical([[['broken spring', 'пошкоджена пружина']]]))
+        elif change == 'clear':
+            controller.terminology_selection = None
+        else:
+            current[1] += ' Changed.'
+        return 1
+    wx = SimpleNamespace(MessageBox=approve, YES=1, YES_NO=2, NO_DEFAULT=4, ICON_QUESTION=8)
+    begin, report, controls = Mock(), Mock(), Mock()
+    _run_callback()(controller, lambda: tuple(current), title, rate, glossary, wx, begin, report, controls)(None)
+    assert len(approvals) == 1 and text_hash(canonical(terms)) in approvals[0]
+    begin.assert_not_called()
+    service.submit.assert_not_called()
+    assert 'terminology' in str(report.call_args.args[0]).lower()

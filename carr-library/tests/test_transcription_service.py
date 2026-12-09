@@ -1215,3 +1215,29 @@ def test_converted_provenance_rejects_impossible_pcm_frame_extent_without_io(
     # Metadata-only admission must reject an impossible claim even before PCM read.
     with pytest.raises(ValueError, match='cannot fit in the retained WAV byte count'):
         validate_definition(value)
+
+
+def test_new_pause_is_published_after_stale_controls_under_worker_lock(prepared_environment, monkeypatch):
+    app, manifest, source, settings = prepared_environment()
+    identity = app.prepare([source], manifest, settings)
+    job = app._job(identity)
+    (job / 'pause.flag').write_bytes(b'')
+    (job / 'stop.flag').write_bytes(b'')
+    events = []
+
+    def publish_new_pause():
+        assert not (job / 'pause.flag').exists()
+        assert not (job / 'stop.flag').exists()
+        app.control(identity, 'pause')
+        events.append('new pause')
+
+    def inspect_runtime(*args, **kwargs):
+        assert (job / 'pause.flag').read_bytes() == b''
+        assert not (job / 'stop.flag').exists()
+        events.append('runtime verification')
+        raise ValueError('controlled boundary before model launch')
+
+    monkeypatch.setattr(service, 'review_runtime', inspect_runtime)
+    with pytest.raises(ValueError, match='controlled boundary before model launch'):
+        app.run(identity, manifest, controls_ready=publish_new_pause)
+    assert events == ['new pause', 'runtime verification']

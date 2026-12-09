@@ -8,6 +8,7 @@ from dataclasses import replace
 import pytest
 
 from carr_library.citations.anchors import Identity, Locator, Metadata, make_anchor, format_citation
+from carr_library.catalog.ris_preview import preview_ris
 from carr_library.research.anchored_export import SavedEvidence, export_saved
 
 FORMATS = ('text', 'markdown', 'csv', 'ris', 'bibtex')
@@ -68,6 +69,14 @@ def test_export_reopen_retains_locator_and_separates_notes(tmp_path, format):
         assert 'edition unknown' in reopened and 'edition 2' in reopened
         assert 'printed page unknown' in reopened and 'printed page 99' not in reopened
     elif format == 'ris':
+        # The actual strict importer rejects untagged numbered preambles that
+        # the locator-only reader below would otherwise silently ignore.
+        hints = preview_ris(path.read_bytes())
+        assert len(hints) == 2
+        assert [hint.titles for hint in hints] == [('Research source',)] * 2
+        assert [hint.authors for hint in hints] == [('Автор',)] * 2
+        assert [hint.editions for hint in hints] == [(), ('2',)]
+        assert all(hint.metadata_verified is False for hint in hints)
         # Minimal independent line reader; not Zotero itself.
         references = []
         for line in reopened.splitlines():
