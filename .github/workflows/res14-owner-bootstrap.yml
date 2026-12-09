@@ -453,7 +453,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $env:RESONANCE_OWNER_OUTPUT = Join-Path $env:RUNNER_TEMP 'Resonance Owner Application Ω'
           $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'Резонанс Owner Profile Ω'
-          $env:TEMP = Join-Path $env:RUNNER_TEMP 'resonance-owner-temp'
+          $env:TEMP = Join-Path $env:RUNNER_TEMP 'Резонанс temporary Ω'
           $env:TMP = $env:TEMP
           New-Item -ItemType Directory $env:LOCALAPPDATA, $env:TEMP | Out-Null
           $preserve = @'
