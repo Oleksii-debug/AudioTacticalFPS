@@ -819,8 +819,13 @@ def main():
                     crash_script = """
 import os, sys
 from pathlib import Path
-sys.path.insert(0, sys.argv[1])
+checkout = Path(sys.argv[1]).resolve(strict=True)
+sys.path[:0] = [str(checkout / "src"), str(checkout)]
+import bootstrap
 from carr_library import library_backup
+if (Path(bootstrap.__file__).resolve().parent != checkout / "bootstrap"
+        or Path(library_backup.__file__).resolve() != checkout / "src/carr_library/library_backup.py"):
+    raise RuntimeError("Restore worker did not import the admitted checkout.")
 destination = Path(sys.argv[3])
 original = library_backup.file_jobs.publish_noreplace
 def publish(source, target, **kwargs):
@@ -832,10 +837,15 @@ library_backup.file_jobs.publish_noreplace = publish
 library_backup.restore_backup(sys.argv[2], destination, sys.argv[4])
 os._exit(74)
 """
-                    child = subprocess.run(
+                    # Keep the native event loop responsive while the separate
+                    # process completes or hits its existing hard deadline.
+                    child_future = frame.executor.submit(
+                        subprocess.run,
                         [sys.executable, "-I", "-B", "-c", crash_script,
-                         str(checkout / "src"), str(second_archive), str(interrupted), second_digest],
+                         str(checkout), str(second_archive), str(interrupted), second_digest],
                         timeout=120, check=False)
+                    yield from wait(child_future.done, "bounded restore worker exit", 125)
+                    child = child_future.result()
                     from carr_library import library_backup as recovery
                     check("restore worker exited abruptly after actual database publication",
                           child.returncode == 73 and (interrupted / recovery.INCOMPLETE).is_file())
