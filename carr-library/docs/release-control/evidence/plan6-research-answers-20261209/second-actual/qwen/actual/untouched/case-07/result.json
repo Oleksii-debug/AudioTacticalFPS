@@ -1,0 +1,68 @@
+{
+  "abstention_matches_requested_template": null,
+  "all_automatic_checks_pass": true,
+  "checks": {
+    "abstention_has_no_claims": true,
+    "every_claim_has_current_source": true,
+    "expected_fact_sources_referenced": true,
+    "forbidden_substrings": true,
+    "required_substrings": true,
+    "status": true
+  },
+  "claims": [
+    {
+      "evidence": [
+        "E1"
+      ],
+      "source_ids": [
+        "larch-2020"
+      ],
+      "text": "The 2020 edition permits a maximum stacking height of 4 box levels."
+    },
+    {
+      "evidence": [
+        "E2"
+      ],
+      "source_ids": [
+        "larch-2026"
+      ],
+      "text": "The 2026 edition permits a maximum stacking height of 6 box levels."
+    }
+  ],
+  "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+  "expected_facts_for_independent_review": [
+    {
+      "evidence_ids": [
+        "larch-2020"
+      ],
+      "meaning": "The 2020 edition permits at most 4 box levels."
+    },
+    {
+      "evidence_ids": [
+        "larch-2026"
+      ],
+      "meaning": "The 2026 edition permits at most 6 box levels."
+    }
+  ],
+  "expected_status": "answer",
+  "id": "edition-en-stacking-levels",
+  "language": "en",
+  "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+  "mode": "answer",
+  "model_calls": 1,
+  "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+  "operation_id": "65a5632281c842b880aa69b08dec1514",
+  "original_bytes_unchanged": true,
+  "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+  "reason": "",
+  "request_sha256": "28af1e3dffb3f68ffd98ab764d29e5aaffecf6abcfee1000acd40b02db708733",
+  "requested_language": "en",
+  "saved_note_id": "05824166e4004d21b6a4c48b7055308b",
+  "seconds": 24.8202,
+  "source_identity_checks": "PASS",
+  "source_ids_referenced": [
+    "larch-2020",
+    "larch-2026"
+  ],
+  "status": "AUTOMATIC_CHECKS_PASS"
+}

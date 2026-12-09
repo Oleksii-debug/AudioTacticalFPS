@@ -1,0 +1,90 @@
+{
+  "claims": [
+    {
+      "evidence": [
+        "E1"
+      ],
+      "text": "Перегляд журналу створення резервних копій проводиться кожні 6 днів."
+    },
+    {
+      "evidence": [
+        "E2"
+      ],
+      "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні."
+    }
+  ],
+  "input": {
+    "language": "uk",
+    "mode": "summary",
+    "question": "Підсумуй дві процедури перевірки резервних копій та їхню періодичність. Не змішуй процедури або джерела.",
+    "sources": [
+      {
+        "anchor": {
+          "end": 122,
+          "identity": {
+            "asset_sha256": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+            "edition_id": "backup-log",
+            "revision": "7c54756a4238fa7a8f62c69f6392bfb1f4fa668b21d7c53e1051d915eacbdc5f",
+            "workspace": "48d4bca4040a42be968550a24b396564"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Картка перегляду журналу копій",
+            "volume": null
+          },
+          "quote": "Журнал створення резервних копій переглядають кожні 6 днів. Перегляд журналу не є перевіркою фактичного відновлення даних.",
+          "raw_length": 122,
+          "raw_sha256": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+          "start": 0
+        },
+        "evidence_checksum": "ca67df7fa3dc9efbdb8924811e56637fa71481e75960b099ad433f45aac2e81e",
+        "evidence_id": "d5a37716045941608044bb87cd5af63b",
+        "key": "E1"
+      },
+      {
+        "anchor": {
+          "end": 141,
+          "identity": {
+            "asset_sha256": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+            "edition_id": "backup-restore",
+            "revision": "b4adc2502753a3e2b286e5e1b07e2e69516f0421f2e86e7a7ed35d584a87bfbd",
+            "workspace": "48d4bca4040a42be968550a24b396564"
+          },
+          "locator": {
+            "index": 1,
+            "kind": "logical_segment",
+            "printed": null,
+            "verified": false
+          },
+          "metadata": {
+            "author": null,
+            "edition": null,
+            "title": "Картка перевірки відновлення копії",
+            "volume": null
+          },
+          "quote": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні. Це окрема процедура, яку не замінює перегляд журналу створення копій.",
+          "raw_length": 141,
+          "raw_sha256": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+          "start": 0
+        },
+        "evidence_checksum": "46d292ba2ddcdea607a8fe9ecbeefbe1f4604a80cc712cca2b3c86352e66bdd4",
+        "evidence_id": "46894a8318214a89b1e85f60792c4dfb",
+        "key": "E2"
+      }
+    ],
+    "topic": "198489b1273a4a278243df632a6bca83",
+    "workspace": "48d4bca4040a42be968550a24b396564"
+  },
+  "model": "qwen2.5-7b-instruct-q4_k_m",
+  "operation_id": "faa9894a4c6a43b98d827f6ece9989b3",
+  "reason": "",
+  "request_sha256": "93cb9b7817711d6750e51313a7325c06ef0e19157f2b56b04682147d143e4ca8",
+  "status": "answer"
+}

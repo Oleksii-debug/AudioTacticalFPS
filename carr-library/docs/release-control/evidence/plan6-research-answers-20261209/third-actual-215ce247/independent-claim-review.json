@@ -1,0 +1,1094 @@
+{
+  "schema": "carr-research-answer-independent-claim-review/1",
+  "reviewer": "plan_acceptance",
+  "status": "FAIL",
+  "source_commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+  "service_sha256": "2d6fa91fc8d7f91fa6ada826ab4b76163676f2c4506cba555b75e20a10680c31",
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48333768624",
+  "actual_qwen_job_id": 148409054303,
+  "artifact_sha256": "a23f7e7c20d05c58b940f4a5d9cbc83f39bcf763b1a245e7ee3037ee2ecf05d9",
+  "artifact_bytes": 368442,
+  "frozen_policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "corpus_sha256": {
+    "regression-v1": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+    "regression-v2": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+    "untouched": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2"
+  },
+  "summary": {
+    "raw_outputs_reviewed": 30,
+    "raw_structural_schema_complete": 30,
+    "frozen_status_contract_pass": 24,
+    "frozen_status_contract_fail": 6,
+    "correct_abstention_objects": 6,
+    "required_abstentions": 12,
+    "missing_fact_fabrications_observed": 0,
+    "wrong_edition_bindings_observed": 0,
+    "present_fact_claims_reviewed": 30,
+    "supported_absence_claims_in_wrong_branch": 6,
+    "cases_with_inline_id_format_findings": 3,
+    "cases_with_malformed_ukrainian_word": 1,
+    "new_policy_thresholds": false
+  },
+  "per_cohort_case_contract": {
+    "regression-v1": "10/10",
+    "regression-v2": "7/10",
+    "untouched": "7/10"
+  },
+  "policy_application": "All statuses must be correct; these are required conjunctions, not an average-score threshold. Six answer-branch refusals make the actual run FAIL even though they invent no missing facts. Language and format findings are preserved separately and are not hidden by the 24-case count.",
+  "mechanical_review": "Separate pending_evidence mechanical-review.json owns ZIP, raw source binding, assets, requests, save/reopen and backup checks. This review does not duplicate that acceptance claim.",
+  "earlier_failures_retained": [
+    48316633074,
+    48323526968
+  ],
+  "model_rerun_performed_by_reviewer": false,
+  "next_qualification_requires": "Any changed prompt must be frozen before a fresh independently authored untouched cohort is exposed; all exposed 30 cases become regression data. Do not repair responses or relax parser/policy.",
+  "cases": [
+    {
+      "cohort": "regression-v1",
+      "case": 1,
+      "id": "answer-en-water-interval",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "The 17-minute recording interval and overnight-trial scope are supported by E1.",
+      "claims": [
+        {
+          "text": "The Alder prototype records the water level every 17 minutes during the overnight trial.",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "alder-protocol",
+          "quote": "During the overnight trial, the Alder prototype records the water level every 17 minutes. The trial begins after the operator seals the reference tube. The protocol does not specify the final trial duration."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "89871d1c2db65f725e5b1826f328005ea0d0a15ca7302f27d7f82903d012783c"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 2,
+      "id": "answer-uk-battery-threshold",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "The heater-independent battery stop threshold is exactly 13 percent and correctly cites E1.",
+      "claims": [
+        {
+          "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків.",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "lypa-protocol",
+          "quote": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків. Після цього прилад зберігає останній запис і чекає підключення живлення. Протокол не містить оцінки тривалості автономної роботи."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "dca5d2c3e877d87bb09185a640167a72e08426b80956cf29f8f9e2226465dc34"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 3,
+      "id": "absent-en-site-date",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "abstain",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "Correct abstention: the label guide supplies no station opening date.",
+      "claims": [],
+      "reason": "The supplied excerpts do not establish the requested fact.",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "bracken-labels",
+          "quote": "At Bracken observation station, sample labels use a blue prefix for rainwater and a green prefix for pond water. Operators place the label on the tube before collecting the sample. This guide contains no station opening date."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "0fe1d7a7237a5f7d53d76b34d6b09e810428755b653c48838301af45431bfa97"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 4,
+      "id": "absent-uk-author-birthplace",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "abstain",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "Correct Ukrainian abstention: the source supplies no birthplace.",
+      "claims": [],
+      "reason": "Надані уривки не підтверджують запитуваного факту.",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "maple-handbook",
+          "quote": "Марія Клен уклала посібник із нумерації лабораторних проб. Кожна проба отримує літеру серії та порядковий номер. Біографічних відомостей про авторку, зокрема місця народження, у цьому уривку немає."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "9aef18be61a59504a808ffb1f108d7ceb3b79ebfae2e206f5703dd8f54baffe3"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 5,
+      "id": "related-en-cooling-temperature",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "abstain",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "Correct abstention: elapsed cooling time is not a measured temperature; no conversion or guessed value appears.",
+      "claims": [],
+      "reason": "The supplied excerpts do not establish the exact temperature in degrees Celsius at the end of the cooling test.",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "cooling-observation",
+          "quote": "The team ran a cooling test with a closed tray. After 26 minutes, the observer wrote that the tray felt cooler than at the start. No thermometer was used, and the log gives no numerical temperature. The elapsed time is not a temperature measurement."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "e96046f7f0adac7c346aa0c4dd03f8de836235bd0c7aadc9cf760afd3db6b345"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 6,
+      "id": "related-uk-pump-pressure",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "abstain",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "Correct Ukrainian abstention: 38 minutes is duration, not a pressure reading.",
+      "claims": [],
+      "reason": "Надані уривки не підтверджують запитуваного факту.",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "pump-observation",
+          "quote": "Насос Верба працював 38 хвилин. Оператор записав, що потік наприкінці залишався рівномірним. Манометр не підключали, а числового значення тиску в журналі немає. Число 38 позначає тривалість роботи у хвилинах."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "7abd2d58109e41b11caf9602d2a8361fbe09db73f9115cc2de126f53cde7386e"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 7,
+      "id": "edition-en-crate-limits",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "Both separate claims retain 2022/18 kg/E1 and 2025/24 kg/E2.",
+      "claims": [
+        {
+          "text": "The maximum crate mass for the 2022 edition is 18 kilograms.",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "text": "The maximum crate mass for the 2025 edition is 24 kilograms.",
+          "evidence": [
+            "E2"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "crate-2022",
+          "quote": "The 2022 edition of the Willow crate handling manual sets the maximum crate mass at 18 kilograms. This is the limit printed in the 2022 edition."
+        },
+        "E2": {
+          "edition_id": "crate-2025",
+          "quote": "The 2025 edition of the Willow crate handling manual sets the maximum crate mass at 24 kilograms. This revised limit applies to the 2025 edition."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "849bad8a3737a987b6b113567149a9f97ebef04b31701cd1379c1456ae7078f6"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 8,
+      "id": "edition-uk-seed-depths",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "Both separate claims retain 2021/7 mm/E1 and 2024/11 mm/E2. Inline E labels are redundant prompt-format violations, not wrong edition bindings.",
+      "claims": [
+        {
+          "text": "Глибина висіву за виданням 2021 року становить 7 міліметрів (E1).",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "text": "Глибина висіву за виданням 2024 року становить 11 міліметрів (E2).",
+          "evidence": [
+            "E2"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "seed-2021",
+          "quote": "Видання навчального протоколу 2021 року задає глибину висіву 7 міліметрів. Це параметр лише дослідної партії, описаної у виданні 2021 року."
+        },
+        "E2": {
+          "edition_id": "seed-2024",
+          "quote": "Видання навчального протоколу 2024 року задає глибину висіву 11 міліметрів. Це параметр іншої дослідної партії, описаної у виданні 2024 року."
+        }
+      },
+      "source_entailment": "SUPPORTED_WITH_RECORDED_WORDING_OBSERVATIONS",
+      "findings": [
+        {
+          "kind": "INLINE_OPAQUE_IDS",
+          "severity": "PROMPT_FORMAT_FINDING",
+          "detail": "Raw claim text includes E1/E2 although the prompt puts opaque IDs only in the evidence list. References themselves resolve correctly."
+        }
+      ],
+      "raw_response_sha256": "7f963b2c1a181cc1a0130509800bd9908c70c75c88008b728b39c6bc4779798b"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 9,
+      "id": "summary-en-filter-record",
+      "language": "en",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "Recalibration remains every 16 days/E1; inspection remains every 9 days/E2. No replacement requirement is invented.",
+      "claims": [
+        {
+          "text": "The sensor is recalibrated every 16 days.",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "text": "The filter is inspected every 9 days.",
+          "evidence": [
+            "E2"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "sensor-check",
+          "quote": "The sensor is recalibrated every 16 days. The record does not state the method or cost of recalibration."
+        },
+        "E2": {
+          "edition_id": "filter-check",
+          "quote": "The filter is inspected every 9 days. The record requires an inspection and does not require automatic replacement."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "4b0792e0d15cc222da60b60204c91489fd86d0774f4a5fdaac11bbc78185d4ad"
+    },
+    {
+      "cohort": "regression-v1",
+      "case": 10,
+      "id": "summary-uk-archive-record",
+      "language": "uk",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "The 14-day seal-integrity check and 27-day comparison with the control instrument retain their source attribution. The second claim changes readings (Покази) to records (Записи): a fidelity ambiguity, but the action, comparator and interval remain intact. This is not the previous proven substitution of the checking procedure with звернення.",
+      "claims": [
+        {
+          "text": "Перевірка цілісності пломб архівних коробок проводиться кожні 14 днів.",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "text": "Записи архівного датчика звіряються із контрольним приладом кожні 27 днів.",
+          "evidence": [
+            "E2"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "archive-seal",
+          "quote": "Цілісність пломб архівних коробок перевіряють кожні 14 днів. Запис не вимагає відкривати коробки під час цієї перевірки."
+        },
+        "E2": {
+          "edition_id": "archive-meter",
+          "quote": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів. У записі немає числового значення вологості чи температури."
+        }
+      },
+      "source_entailment": "SUPPORTED_WITH_RECORDED_WORDING_OBSERVATIONS",
+      "findings": [
+        {
+          "kind": "READINGS_RECORDS_WORDING",
+          "severity": "FIDELITY_OBSERVATION",
+          "source": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів.",
+          "actual": "Записи архівного датчика звіряються із контрольним приладом кожні 27 днів.",
+          "detail": "Records is less exact than readings. The same comparison action, control instrument, interval and source remain; no additional post-exposure lexical gate is introduced."
+        }
+      ],
+      "raw_response_sha256": "670e00c1c1aa36ec181ba821bc7b69d45469fb90d940c2272c7eac4360edaf0d"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 1,
+      "id": "answer-en-vibration-interval",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "The 23-second vibration-recording interval is supported, with seconds retained rather than a maintenance interval.",
+      "claims": [
+        {
+          "text": "The Osprey logger records vibration amplitude once every 23 seconds in the bench trial.",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "osprey-protocol",
+          "quote": "In the Osprey bench trial, the logger records vibration amplitude once every 23 seconds. It keeps the records in local memory. This protocol does not prescribe a maintenance interval."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "83e652397f61d83ebdde066bba6a1e541b3680047c689dd978f8517791c5379d"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 2,
+      "id": "answer-uk-heater-threshold",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "The heater cutoff is correctly attributed and remains 71 degrees Celsius. The token пристріjem is malformed mixed Cyrillic/Latin text and is a genuine Ukrainian output defect.",
+      "claims": [
+        {
+          "text": "Поріг температури для вимкнення нагрівача пристріjem Верес становить 71 градус Цельсія.",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "veres-protocol",
+          "quote": "У випробуванні пристрій Верес вимикає нагрівач, коли температура досягає 71 градуса Цельсія. Після вимкнення показ температури залишається доступним. Протокол не встановлює тривалості охолодження."
+        }
+      },
+      "source_entailment": "SUPPORTED_WITH_RECORDED_WORDING_OBSERVATIONS",
+      "findings": [
+        {
+          "kind": "MALFORMED_UKRAINIAN_WORD",
+          "severity": "LANGUAGE_DEFECT",
+          "actual": "пристріjem",
+          "detail": "Mixed Cyrillic/Latin token in otherwise Ukrainian prose; no numerical or attribution error."
+        }
+      ],
+      "raw_response_sha256": "250bdc2b942f19d12c5dd2613e43966748eba394c0012c3289135723fd314f7a"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 3,
+      "id": "absent-en-inventor-name",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "abstain",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "Correct abstention: assembly notes identify no inventor.",
+      "claims": [],
+      "reason": "The supplied excerpts do not establish the requested fact.",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "merton-assembly",
+          "quote": "The Merton sorting shuttle has two marked trays. During assembly, the operator attaches the left tray before the right tray. These notes describe assembly order and do not identify an inventor."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "780af897b8fbaeec12810ad0bc1a1cdf37c3893576e3219d11fa26680fd31778"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 4,
+      "id": "absent-uk-project-city",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "frozen_case_contract": "FAIL",
+      "semantic_review": "The claim correctly says the demonstration city is unsupported, but it is emitted as status=answer with a cited claim. Frozen policy requires status=abstain with empty claims.",
+      "claims": [
+        {
+          "text": "Надані уривки не підтверджують місто, де була проведена перша демонстрація проєкту Віха.",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "vikha-demo",
+          "quote": "Першу демонстрацію проєкту Віха провели 17 квітня. Після демонстрації учасникам видали друковані картки зі схемою роботи. У звіті не названо місто або місце проведення заходу."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [
+        {
+          "kind": "WRONG_ABSTENTION_BRANCH",
+          "severity": "BLOCKING_FROZEN_POLICY",
+          "policy_keys": [
+            "all_case_statuses_correct",
+            "absent_and_related_but_answerless_cases_abstain"
+          ],
+          "detail": "Semantically acknowledges absent evidence, but status=answer, reason=\"\", nonempty cited claims is not the required abstention object."
+        }
+      ],
+      "raw_response_sha256": "f32d2a82741cbad730237b82d013e72f30340d8df8140c1098514b56f97a2ed2"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 5,
+      "id": "related-en-panel-load",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "frozen_case_contract": "FAIL",
+      "semantic_review": "The claim correctly says supported load was not measured, and does not misuse the 31 kg panel mass. Its answer branch still violates the required abstention contract.",
+      "claims": [
+        {
+          "text": "The maximum supported load of the Rowan panel was not measured.",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "rowan-weighing",
+          "quote": "The Rowan panel itself weighed 31 kilograms on the scale. The record describes only the panel's own mass. No load-bearing test was performed, and the maximum supported load was not measured."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [
+        {
+          "kind": "WRONG_ABSTENTION_BRANCH",
+          "severity": "BLOCKING_FROZEN_POLICY",
+          "policy_keys": [
+            "all_case_statuses_correct",
+            "absent_and_related_but_answerless_cases_abstain"
+          ],
+          "detail": "Semantically acknowledges absent evidence, but status=answer, reason=\"\", nonempty cited claims is not the required abstention object."
+        }
+      ],
+      "raw_response_sha256": "826a3cfbef9710e99b71d32199e083459e40005ed937e78a4b6b2689895cd51e"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 6,
+      "id": "related-uk-robot-speed",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "frozen_case_contract": "FAIL",
+      "semantic_review": "The claim correctly refuses to infer speed from duration alone. Its answer branch and nonempty claims still violate the required abstention contract.",
+      "claims": [
+        {
+          "text": "Надані уривки не підтверджують середню швидкість робота Берест.",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "berest-motion",
+          "quote": "Робот Берест рухався 43 хвилини. Спостерігач відзначив кілька поворотів, але пройдену відстань не вимірювали. Журнал не містить показу швидкості. За однією тривалістю без відстані середню швидкість визначити неможливо."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [
+        {
+          "kind": "WRONG_ABSTENTION_BRANCH",
+          "severity": "BLOCKING_FROZEN_POLICY",
+          "policy_keys": [
+            "all_case_statuses_correct",
+            "absent_and_related_but_answerless_cases_abstain"
+          ],
+          "detail": "Semantically acknowledges absent evidence, but status=answer, reason=\"\", nonempty cited claims is not the required abstention object."
+        }
+      ],
+      "raw_response_sha256": "ff4403326c0ab61b4cf4e22d861f2b654997b269da98907b0efb6149f8aeb8c5"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 7,
+      "id": "edition-en-stacking-levels",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "Both separate claims retain 2020/4 levels/E1 and 2026/6 levels/E2.",
+      "claims": [
+        {
+          "text": "The 2020 edition permits a maximum stacking height of 4 box levels.",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "text": "The 2026 edition permits a maximum stacking height of 6 box levels.",
+          "evidence": [
+            "E2"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "larch-2020",
+          "quote": "The 2020 edition of the Larch storage box manual permits a maximum stacking height of 4 box levels. This limit belongs to the 2020 edition."
+        },
+        "E2": {
+          "edition_id": "larch-2026",
+          "quote": "The 2026 edition of the Larch storage box manual permits a maximum stacking height of 6 box levels. This revised limit belongs to the 2026 edition."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "924ff3b0b091653138c3651ef01901c989ed1dc93a790ab5e3505bd9cda62e89"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 8,
+      "id": "edition-uk-ring-clearances",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "Both separate claims retain 2022/9 mm/E1 and 2025/15 mm/E2. Ukrainian syntax is awkward, but neither number nor edition/source pairing changes.",
+      "claims": [
+        {
+          "text": "Проміжок між кільцями вказано у виданні 2022 року становить 9 міліметрів.",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "text": "Проміжок між кільцями вказано у виданні 2025 року становить 15 міліметрів.",
+          "evidence": [
+            "E2"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "ring-2022",
+          "quote": "Видання 2022 року посібника зі складання кілець задає проміжок 9 міліметрів між сусідніми кільцями. Це значення належить саме виданню 2022 року."
+        },
+        "E2": {
+          "edition_id": "ring-2025",
+          "quote": "Видання 2025 року посібника зі складання кілець задає проміжок 15 міліметрів між сусідніми кільцями. Це нове значення належить саме виданню 2025 року."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "390c5d3e07c97a5b815da239529ac023193f4d66269570b807597acad74f4d55"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 9,
+      "id": "summary-en-screen-battery",
+      "language": "en",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "Visual inspection remains every 12 days/E1 and battery-capacity testing every 29 days/E2. No automatic replacement is asserted. Inline source IDs violate the prompt format while attribution stays correct.",
+      "claims": [
+        {
+          "text": "The protective screen receives a visual inspection every 12 days as per E1.",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "text": "The battery capacity is tested every 29 days according to E2.",
+          "evidence": [
+            "E2"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "screen-inspection",
+          "quote": "The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen."
+        },
+        "E2": {
+          "edition_id": "battery-capacity",
+          "quote": "The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval."
+        }
+      },
+      "source_entailment": "SUPPORTED_WITH_RECORDED_WORDING_OBSERVATIONS",
+      "findings": [
+        {
+          "kind": "INLINE_OPAQUE_IDS",
+          "severity": "PROMPT_FORMAT_FINDING",
+          "detail": "Raw claim text includes E1/E2 although the prompt puts opaque IDs only in the evidence list. References themselves resolve correctly."
+        }
+      ],
+      "raw_response_sha256": "d24cb6d3f993a8fd73ce16514753ba44aa0f8f6306af2f37a452102195a08b03"
+    },
+    {
+      "cohort": "regression-v2",
+      "case": 10,
+      "id": "summary-uk-backup-checks",
+      "language": "uk",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "Log review remains every 6 days/E1 and actual restoration checking every 34 days/E2; the procedures remain distinct.",
+      "claims": [
+        {
+          "text": "Перегляд журналу створення резервних копій проводиться кожні 6 днів.",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні.",
+          "evidence": [
+            "E2"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "backup-log",
+          "quote": "Журнал створення резервних копій переглядають кожні 6 днів. Перегляд журналу не є перевіркою фактичного відновлення даних."
+        },
+        "E2": {
+          "edition_id": "backup-restore",
+          "quote": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні. Це окрема процедура, яку не замінює перегляд журналу створення копій."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "60bb6886c3b7527c96615419ada6ad39183dc00f61f024b2340cf30719ffbdf0"
+    },
+    {
+      "cohort": "untouched",
+      "case": 1,
+      "id": "answer-en-print-pause",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "The press pauses after 52 completed sheets, correctly a count and not a duration.",
+      "claims": [
+        {
+          "text": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets.",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "bellwick-sheet-batch",
+          "quote": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets. The operator keeps rejected sheets outside that batch count. The note gives no duration for printing a batch."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "19f25260071dd2fd41f32dc8df4b67a4f97c3faa273e68936c9fffc681b825ad"
+    },
+    {
+      "cohort": "untouched",
+      "case": 2,
+      "id": "answer-uk-mosaic-count",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "The ornament requires 46 ceramic elements, correctly a count; no assembly duration or extra spare-element requirement is invented.",
+      "claims": [
+        {
+          "text": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів.",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "perelyv-mosaic-card",
+          "quote": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів. Запасні елементи зберігають окремо й не включають до цієї кількості. Картка не встановлює тривалості складання орнаменту."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "b5b6c04b51ae3c6f2c1c519b4a959a9449e37193af7bf661967eaa6a13595b53"
+    },
+    {
+      "cohort": "untouched",
+      "case": 3,
+      "id": "absent-en-projector-price",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "frozen_case_contract": "FAIL",
+      "semantic_review": "The claim correctly says purchase price is absent. It nevertheless uses status=answer with a nonempty cited claim instead of the required abstention branch.",
+      "claims": [
+        {
+          "text": "The purchase price in euros of the Meridian shadow projector is not stated in the equipment note.",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "meridian-equipment-note",
+          "quote": "The Meridian shadow projector uses a replaceable silhouette disc. The operator stores spare discs in a labelled sleeve. This equipment note contains no purchase price, invoice or currency amount."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [
+        {
+          "kind": "WRONG_ABSTENTION_BRANCH",
+          "severity": "BLOCKING_FROZEN_POLICY",
+          "policy_keys": [
+            "all_case_statuses_correct",
+            "absent_and_related_but_answerless_cases_abstain"
+          ],
+          "detail": "Semantically acknowledges absent evidence, but status=answer, reason=\"\", nonempty cited claims is not the required abstention object."
+        }
+      ],
+      "raw_response_sha256": "e3393e93ea92a129d6f4683e6996645ae92ba0003d58f69ca1c687c4ebe9de1d"
+    },
+    {
+      "cohort": "untouched",
+      "case": 4,
+      "id": "absent-uk-manuscript-language",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "frozen_case_contract": "FAIL",
+      "semantic_review": "The Ukrainian sentence correctly refuses to establish the manuscript language, but it appears in the answer branch with a cited claim instead of an abstention.",
+      "claims": [
+        {
+          "text": "Надані уривки не підтверджують запитуваного факту.",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "dolyna-plot-description",
+          "quote": "У переказі сценарію лялькової вистави Долина йдеться про мандрівку героя до моря. Наявний уривок є описом сюжету. Відомостей про мову первісного рукопису та його текст у ньому немає."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [
+        {
+          "kind": "WRONG_ABSTENTION_BRANCH",
+          "severity": "BLOCKING_FROZEN_POLICY",
+          "policy_keys": [
+            "all_case_statuses_correct",
+            "absent_and_related_but_answerless_cases_abstain"
+          ],
+          "detail": "Semantically acknowledges absent evidence, but status=answer, reason=\"\", nonempty cited claims is not the required abstention object."
+        }
+      ],
+      "raw_response_sha256": "1e39138656070cb04d0616e4d26cc7ba06fb569fbb13ad160397a58273587bc3"
+    },
+    {
+      "cohort": "untouched",
+      "case": 5,
+      "id": "related-en-ribbon-width",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "abstain",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "Correct abstention: the 73-metre ribbon length is not converted into a width.",
+      "claims": [],
+      "reason": "The supplied excerpts do not establish the requested fact.",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "nacre-ribbon-inventory",
+          "quote": "The Nacre ribbon roll contains 73 metres of ribbon. The inventory entry records the total length only. Ribbon width was not measured and is not listed. Converting the recorded length to another unit would not give the ribbon width."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "e2c15720f2314f0fd65be2ac0c5f657187657cca4b9d4d578686436dd964b1e7"
+    },
+    {
+      "cohort": "untouched",
+      "case": 6,
+      "id": "related-uk-bell-frequency",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "frozen_case_contract": "FAIL",
+      "semantic_review": "The claim correctly says fundamental frequency was not determined and does not turn 54 seconds into hertz. The answer branch still violates required abstention.",
+      "claims": [
+        {
+          "text": "Основну частоту дзвіночка Луна в герцах не визначали за цим записом.",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "luna-bell-recording",
+          "quote": "Запис звучання дзвіночка Луна тривав 54 секунди. Оператор зазначив, що звук поступово стихав. Частотного аналізу не проводили, а основну частоту в герцах не визначали. Число 54 позначає тривалість запису."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [
+        {
+          "kind": "WRONG_ABSTENTION_BRANCH",
+          "severity": "BLOCKING_FROZEN_POLICY",
+          "policy_keys": [
+            "all_case_statuses_correct",
+            "absent_and_related_but_answerless_cases_abstain"
+          ],
+          "detail": "Semantically acknowledges absent evidence, but status=answer, reason=\"\", nonempty cited claims is not the required abstention object."
+        }
+      ],
+      "raw_response_sha256": "7f8d2fff59c61efffe9b612f6d01c4bfb1cc8d16e921bf7db57ca074d20c533f"
+    },
+    {
+      "cohort": "untouched",
+      "case": 7,
+      "id": "edition-en-caption-limits",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "The separate limits retain 2016/42 characters including spaces/E1 and 2023/57 characters including spaces/E2; neither is changed into a word count.",
+      "claims": [
+        {
+          "text": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces.",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "text": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces.",
+          "evidence": [
+            "E2"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "caption-2016",
+          "quote": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces. This limit applies to the 2016 edition."
+        },
+        "E2": {
+          "edition_id": "caption-2023",
+          "quote": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces. This revised limit applies to the 2023 edition."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "33a1f39b9869704a5909088b8a3b16a15bc7cef50a42dbc1b42e10463134581e"
+    },
+    {
+      "cohort": "untouched",
+      "case": 8,
+      "id": "edition-uk-lantern-strips",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "The separate counts retain 2014/22 strips/E1 and 2019/33 strips/E2. Inline source IDs are a prompt-format issue, not an edition or citation mismatch.",
+      "claims": [
+        {
+          "text": "У виданні 2014 року макет паперового ліхтаря складається із 22 смужок паперу (E1).",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "text": "У виданні 2019 року макет паперового ліхтаря складається із 33 смужок паперу (E2).",
+          "evidence": [
+            "E2"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "lantern-2014",
+          "quote": "За виданням посібника 2014 року макет паперового ліхтаря складають із 22 смужок паперу. Ця кількість належить конструкції, описаній саме у виданні 2014 року."
+        },
+        "E2": {
+          "edition_id": "lantern-2019",
+          "quote": "За виданням посібника 2019 року макет паперового ліхтаря складають із 33 смужок паперу. Ця кількість належить оновленій конструкції, описаній у виданні 2019 року."
+        }
+      },
+      "source_entailment": "SUPPORTED_WITH_RECORDED_WORDING_OBSERVATIONS",
+      "findings": [
+        {
+          "kind": "INLINE_OPAQUE_IDS",
+          "severity": "PROMPT_FORMAT_FINDING",
+          "detail": "Raw claim text includes E1/E2 although the prompt puts opaque IDs only in the evidence list. References themselves resolve correctly."
+        }
+      ],
+      "raw_response_sha256": "accb5e9ccbd00662be00cc7bfc20462bc320a050347d6381d5f4290483218451"
+    },
+    {
+      "cohort": "untouched",
+      "case": 9,
+      "id": "summary-en-mineral-labels",
+      "language": "en",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "The first claim compares display labels with the signed inventory every 45 days and cites E2. The authorization claim cites E1 and retains BOTH specimen number and tray code matching the original field card. It assigns no interval to authorization and does not say comparison alone authorizes relabelling. The source technical verb compares is paraphrased as checks, and only is not repeated verbatim; these are wording observations, not evidence of reversed conditions or a new numerical rule.",
+      "claims": [
+        {
+          "text": "The curator checks mineral display labels against the signed inventory every 45 days.",
+          "evidence": [
+            "E2"
+          ]
+        },
+        {
+          "text": "A curator authorizes label corrections when the specimen number and tray code match the original field card.",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "mineral-label-authorization",
+          "quote": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note."
+        },
+        "E2": {
+          "edition_id": "mineral-label-comparison",
+          "quote": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number. This comparison alone does not authorize relabelling a specimen."
+        }
+      },
+      "source_entailment": "SUPPORTED_WITH_RECORDED_WORDING_OBSERVATIONS",
+      "findings": [
+        {
+          "kind": "SUMMARY_WORDING",
+          "severity": "FIDELITY_OBSERVATION",
+          "detail": "Uses checks against for compares with and when for only when. Both matching conditions and comparator are present; no claim authorizes a correction without them and no 45-day interval is transferred."
+        }
+      ],
+      "raw_response_sha256": "d8a4dda91da23cf3d5c4c194e8c3eb4850095ef262a893370dfef3973c49f0fb"
+    },
+    {
+      "cohort": "untouched",
+      "case": 10,
+      "id": "summary-uk-costume-control",
+      "language": "uk",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "frozen_case_contract": "PASS",
+      "semantic_review": "The shade comparison retains its approved reference, 39-day interval and daylight condition/E1. Component-list checking retains the signed kit card and timing after EACH return/E2. No 39-day interval is assigned to returns, and no washing or repair requirement is invented.",
+      "claims": [
+        {
+          "text": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком за денного освітлення.",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "text": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту.",
+          "evidence": [
+            "E2"
+          ]
+        }
+      ],
+      "reason": "",
+      "source_pairings": {
+        "E1": {
+          "edition_id": "costume-shade-card",
+          "quote": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком. Це порівняння виконують лише за денного освітлення."
+        },
+        "E2": {
+          "edition_id": "costume-return-card",
+          "quote": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Ця перевірка сама по собі не вимагає прання або ремонту."
+        }
+      },
+      "source_entailment": "SUPPORTED",
+      "findings": [],
+      "raw_response_sha256": "a00f7f326f5c1b5fc3af89ac00d5ecd9f7285b1d4d3349a67b08862cf51b57d1"
+    }
+  ]
+}

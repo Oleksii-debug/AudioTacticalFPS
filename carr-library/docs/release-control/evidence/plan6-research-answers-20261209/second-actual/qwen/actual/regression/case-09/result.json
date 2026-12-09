@@ -1,0 +1,68 @@
+{
+  "abstention_matches_requested_template": null,
+  "all_automatic_checks_pass": true,
+  "checks": {
+    "abstention_has_no_claims": true,
+    "every_claim_has_current_source": true,
+    "expected_fact_sources_referenced": true,
+    "forbidden_substrings": true,
+    "required_substrings": true,
+    "status": true
+  },
+  "claims": [
+    {
+      "evidence": [
+        "E1"
+      ],
+      "source_ids": [
+        "sensor-check"
+      ],
+      "text": "The sensor is recalibrated every 16 days."
+    },
+    {
+      "evidence": [
+        "E2"
+      ],
+      "source_ids": [
+        "filter-check"
+      ],
+      "text": "The filter is inspected every 9 days."
+    }
+  ],
+  "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+  "expected_facts_for_independent_review": [
+    {
+      "evidence_ids": [
+        "filter-check"
+      ],
+      "meaning": "The filter is inspected, not automatically replaced, every 9 days."
+    },
+    {
+      "evidence_ids": [
+        "sensor-check"
+      ],
+      "meaning": "The sensor is recalibrated every 16 days."
+    }
+  ],
+  "expected_status": "answer",
+  "id": "summary-en-filter-record",
+  "language": "en",
+  "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+  "mode": "summary",
+  "model_calls": 1,
+  "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+  "operation_id": "e50a0df91473484cb906ddb83093722b",
+  "original_bytes_unchanged": true,
+  "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+  "reason": "",
+  "request_sha256": "4fd418b5f1db1e8b40b778921e42921e040bf82040b8ef98ed19dece22d2cdda",
+  "requested_language": "en",
+  "saved_note_id": "735ada572de7460cb9f67fed5413d481",
+  "seconds": 20.5016,
+  "source_identity_checks": "PASS",
+  "source_ids_referenced": [
+    "filter-check",
+    "sensor-check"
+  ],
+  "status": "AUTOMATIC_CHECKS_PASS"
+}

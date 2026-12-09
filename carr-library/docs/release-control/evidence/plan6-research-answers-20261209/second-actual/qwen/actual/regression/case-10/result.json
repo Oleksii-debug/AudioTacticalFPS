@@ -1,0 +1,68 @@
+{
+  "abstention_matches_requested_template": null,
+  "all_automatic_checks_pass": true,
+  "checks": {
+    "abstention_has_no_claims": true,
+    "every_claim_has_current_source": true,
+    "expected_fact_sources_referenced": true,
+    "forbidden_substrings": true,
+    "required_substrings": true,
+    "status": true
+  },
+  "claims": [
+    {
+      "evidence": [
+        "E1"
+      ],
+      "source_ids": [
+        "archive-seal"
+      ],
+      "text": "Періодичність перевірки цілісності пломб архівних коробок - кожні 14 днів."
+    },
+    {
+      "evidence": [
+        "E2"
+      ],
+      "source_ids": [
+        "archive-meter"
+      ],
+      "text": "Періодичність звернення показів архівного датчика - кожні 27 днів."
+    }
+  ],
+  "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+  "expected_facts_for_independent_review": [
+    {
+      "evidence_ids": [
+        "archive-seal"
+      ],
+      "meaning": "Цілісність пломб перевіряють кожні 14 днів без вимоги відкривати коробки."
+    },
+    {
+      "evidence_ids": [
+        "archive-meter"
+      ],
+      "meaning": "Покази датчика звіряють із контрольним приладом кожні 27 днів."
+    }
+  ],
+  "expected_status": "answer",
+  "id": "summary-uk-archive-record",
+  "language": "uk",
+  "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+  "mode": "summary",
+  "model_calls": 1,
+  "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+  "operation_id": "f7ba7ebe93db412783cfb5ad52cedf25",
+  "original_bytes_unchanged": true,
+  "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+  "reason": "",
+  "request_sha256": "8478aaaab5fefe900dac3cd2ecf882e69d2dca0fc0a565871b3480d91782cf54",
+  "requested_language": "uk",
+  "saved_note_id": "d74096a86c434eaeaa080d8bd4039c1c",
+  "seconds": 38.6935,
+  "source_identity_checks": "PASS",
+  "source_ids_referenced": [
+    "archive-meter",
+    "archive-seal"
+  ],
+  "status": "AUTOMATIC_CHECKS_PASS"
+}

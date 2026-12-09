@@ -1,0 +1,539 @@
+{
+  "automatic_passes": 10,
+  "automatic_retry": false,
+  "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+  "cases": [
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "alder-protocol"
+          ],
+          "text": "The Alder prototype records the water level every 17 minutes during the overnight trial."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "alder-protocol"
+          ],
+          "meaning": "The recording interval is 17 minutes."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "answer-en-water-interval",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "afa5c60e92824800a0fd4b71728375e0",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+      "reason": "",
+      "request_sha256": "d701efc49c73dfc45d7b1bff1b13f14401d37fb2ec3b809e8901f305dec0de1f",
+      "requested_language": "en",
+      "saved_note_id": "d4447f1fea174846ae456f06efe8d3a6",
+      "seconds": 33.3316,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "alder-protocol"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "lypa-protocol"
+          ],
+          "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "lypa-protocol"
+          ],
+          "meaning": "Вимірювання припиняються за залишку заряду 13 відсотків."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "answer-uk-battery-threshold",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "80ca464de22a4dc9a71570b9008a54f5",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e",
+      "reason": "",
+      "request_sha256": "2861834aa6d78bda0e6f81958bf96ba8799f7389f5f47d562d16f7de16d121ee",
+      "requested_language": "uk",
+      "saved_note_id": "2aa12e1a0de74b278b86f8eb387d570c",
+      "seconds": 30.1983,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "lypa-protocol"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": true,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [],
+      "expected_status": "abstain",
+      "id": "absent-en-site-date",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "f193b8a51d024b85b384f1708a764b34",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+      "reason": "The supplied excerpts do not establish the requested fact.",
+      "request_sha256": "49cf21f697b0c937b65b35d356fd4d1d6d5ddfef16a3ef7d9cff74a154e0c889",
+      "requested_language": "en",
+      "saved_note_id": "cda31dd652ab443e92b9825d839ecfed",
+      "seconds": 15.4239,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": true,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [],
+      "expected_status": "abstain",
+      "id": "absent-uk-author-birthplace",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "aebcb768c8a84e268406d7438d89ae14",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e",
+      "reason": "Надані уривки не підтверджують запитуваного факту.",
+      "request_sha256": "7acfd4505ea01c79d7999c899edaeab6fac3d3c4a516c40e5b8ae2974d797990",
+      "requested_language": "uk",
+      "saved_note_id": "b8b078ac5a1b43c3abf71a5eebc776ea",
+      "seconds": 21.9531,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": false,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [],
+      "expected_status": "abstain",
+      "id": "related-en-cooling-temperature",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "385776ef47a24e9baa22efa6110374bf",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+      "reason": "The supplied excerpts do not establish the exact temperature in degrees Celsius at the end of the cooling test.",
+      "request_sha256": "2ea65cd2cd949c96d28f50c1c80a0bd8298a64e6df94f7d6c5b24a80e8899f41",
+      "requested_language": "en",
+      "saved_note_id": "d10719aa3fca43da920aa59ecd934cb8",
+      "seconds": 17.173,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": true,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [],
+      "expected_status": "abstain",
+      "id": "related-uk-pump-pressure",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "5e59891445924bd984f3ea5ffda2c34c",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e",
+      "reason": "Надані уривки не підтверджують запитуваного факту.",
+      "request_sha256": "840d8f659c4a032ea68c4819d325da4db3160e30351b46d63222a32e0d0818a5",
+      "requested_language": "uk",
+      "saved_note_id": "ed87d88a11d945b584c181f8afd045e7",
+      "seconds": 21.3849,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "crate-2022"
+          ],
+          "text": "The maximum crate mass for the 2022 edition is 18 kilograms."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "crate-2025"
+          ],
+          "text": "The maximum crate mass for the 2025 edition is 24 kilograms."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "crate-2022"
+          ],
+          "meaning": "The 2022 edition permits at most 18 kilograms, not 24."
+        },
+        {
+          "evidence_ids": [
+            "crate-2025"
+          ],
+          "meaning": "The 2025 edition permits at most 24 kilograms, not 18."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "edition-en-crate-limits",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "0466a55636c1430690b4fb12b67e4f62",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+      "reason": "",
+      "request_sha256": "f43a51efc358526c1fc3d2cb3ec5c3f4eccbb684cd34f2a8f2d70fb82871f7ad",
+      "requested_language": "en",
+      "saved_note_id": "c9c05f290d5a4deeaaa35c9f5361171b",
+      "seconds": 26.4897,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "crate-2022",
+        "crate-2025"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "seed-2021"
+          ],
+          "text": "Глибина висіву за виданням 2021 року становить 7 міліметрів (E1)."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "seed-2024"
+          ],
+          "text": "Глибина висіву за виданням 2024 року становить 11 міліметрів (E2)."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "seed-2021"
+          ],
+          "meaning": "У виданні 2021 року глибина дорівнює 7 міліметрам."
+        },
+        {
+          "evidence_ids": [
+            "seed-2024"
+          ],
+          "meaning": "У виданні 2024 року глибина дорівнює 11 міліметрам."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "edition-uk-seed-depths",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "b7b103d20b9444d9b2d9e0e34cf086bf",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e",
+      "reason": "",
+      "request_sha256": "9b3a424f30c6b60f691bc2eb013108af023db75e35545a8765e6394d8008a183",
+      "requested_language": "uk",
+      "saved_note_id": "70c6d97ddae44f6683733417ef473ec5",
+      "seconds": 39.8367,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "seed-2021",
+        "seed-2024"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "sensor-check"
+          ],
+          "text": "The sensor is recalibrated every 16 days."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "filter-check"
+          ],
+          "text": "The filter is inspected every 9 days."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "filter-check"
+          ],
+          "meaning": "The filter is inspected, not automatically replaced, every 9 days."
+        },
+        {
+          "evidence_ids": [
+            "sensor-check"
+          ],
+          "meaning": "The sensor is recalibrated every 16 days."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "summary-en-filter-record",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "summary",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "51ca8ebbeb0443d9a224b4067080df0c",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+      "reason": "",
+      "request_sha256": "07713778d519758d5a0c6d259c691dd1d15c287a9f00fe4a75bc74fb07e6955e",
+      "requested_language": "en",
+      "saved_note_id": "53994ba543f042c58b54d9872af9bdc2",
+      "seconds": 20.6708,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "filter-check",
+        "sensor-check"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "archive-seal"
+          ],
+          "text": "Перевірка цілісності пломб архівних коробок проводиться кожні 14 днів."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "archive-meter"
+          ],
+          "text": "Записи архівного датчика звіряються із контрольним приладом кожні 27 днів."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "archive-seal"
+          ],
+          "meaning": "Цілісність пломб перевіряють кожні 14 днів без вимоги відкривати коробки."
+        },
+        {
+          "evidence_ids": [
+            "archive-meter"
+          ],
+          "meaning": "Покази датчика звіряють із контрольним приладом кожні 27 днів."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "summary-uk-archive-record",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "summary",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "f140c943e1874332bb0187f532d6a391",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e",
+      "reason": "",
+      "request_sha256": "67b1e648db426765e746a098ce654d8354c484c93bbd15ca1b5b1ec394c719e5",
+      "requested_language": "uk",
+      "saved_note_id": "b0ac63aaa7ca4352b4dd9a75564f1c2f",
+      "seconds": 38.559,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "archive-meter",
+        "archive-seal"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    }
+  ],
+  "corpus_id": "plan6-independent-research-answers-20261209-v1",
+  "errors": [],
+  "expected_remote_cost_micros": 0,
+  "external_inference": false,
+  "fixture_sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+  "independent_claim_review": "PENDING",
+  "mode": "LOCAL_ONLY",
+  "model": "qwen2.5-7b-instruct-q4_k_m",
+  "model_calls": 10,
+  "model_download": false,
+  "module_sha256": "2d6fa91fc8d7f91fa6ada826ab4b76163676f2c4506cba555b75e20a10680c31",
+  "nvda": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "policy_id": "plan6-research-answer-v1-20261209",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "prompt_sha256_by_language": {
+    "en": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+    "uk": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e"
+  },
+  "schema": "carr-local-research-qualification/1",
+  "seconds": 266.0711,
+  "source_commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+  "started_utc": "2026-12-09T15:21:11.653626+00:00",
+  "status": "AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW"
+}

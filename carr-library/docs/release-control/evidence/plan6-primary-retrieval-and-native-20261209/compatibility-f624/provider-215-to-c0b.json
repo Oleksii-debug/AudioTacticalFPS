@@ -1,0 +1,67 @@
+{
+  "schema": "plan6-local-json-provider-compatibility/1",
+  "reviewer": "/root/plan_acceptance",
+  "tested_model_source": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+  "observed_receiver": "c0b67b543ca7bb201b747458dbd9834965245bea",
+  "old_provider_blob": "e4ebd6494b267e3c4e1c6c12ae9d71c71cb7966f",
+  "receiver_provider_blob": "1e25483926dd4f657c75cd40cbb64be3f8369506",
+  "status": "SOURCE_COMPATIBLE_FOR_EXISTING_LOCAL_JSON_LLM_PATH",
+  "actual_new_model_execution": "NOT_RUN_BY_THIS_REVIEW",
+  "unchanged_relevant_methods": [
+    "ProviderProfile.header",
+    "ProviderProfile.fingerprint",
+    "ProviderProfile.credential_binding",
+    "ProviderProfile.from_dict",
+    "ProfileStore.header",
+    "ProfileStore.__init__",
+    "ProfileStore._discard_key",
+    "ProfileStore.profiles",
+    "ProfileStore.save",
+    "ProfileStore.save_google_token",
+    "ProfileStore._save_locked",
+    "ProfileStore.remove",
+    "ProfileStore._remove_locked",
+    "ProfileStore.export_profiles",
+    "ProviderRequest.header",
+    "ProviderRequest.__post_init__",
+    "ProviderRequest.fingerprint",
+    "JobApproval.header",
+    "JobApproval.__post_init__",
+    "BudgetLedger.header",
+    "BudgetLedger.__init__",
+    "BudgetLedger._db",
+    "BudgetLedger._operation_guard",
+    "BudgetLedger.reserve",
+    "BudgetLedger.cancel_before_send",
+    "BudgetLedger._cancel_before_send_locked",
+    "BudgetLedger.finish",
+    "BudgetLedger._finish_locked",
+    "BudgetLedger.translation_receipts",
+    "BudgetLedger.report",
+    "BudgetLedger.reconcile_no_charge"
+  ],
+  "changed_methods": [
+    "ProviderProfile.__post_init__",
+    "_response_budget",
+    "DirectTransport.post",
+    "DirectTransport._send",
+    "ProviderGateway.perform",
+    "ProviderGateway._perform_reserved"
+  ],
+  "new_methods": [
+    "ProfileStore.preview_import",
+    "ProfileStore.import_profiles"
+  ],
+  "reasoning": [
+    "ProviderProfile dataclass shape, fingerprint and parsing unchanged. Existing openai-compatible capabilities tuple(llm) remains admitted exactly; newly admitted transcription/voice-cloning branches are not selected by research profiles.",
+    "ProfileStore profiles/save/remove/export and all prior helpers AST-identical. Newly added approved profile import methods are not called by either answer harness or native research flow.",
+    "ProviderRequest schema/validation/fingerprint, JobApproval and every BudgetLedger method AST-identical. The new ProviderAudioRequest branch is false for the existing text ProviderRequest. Transport options for text still contain only cancelled, plus the same conditional credential expiry.",
+    "DirectTransport JSON Content-Type default remains application/json. For /chat/completions, audio_upload is false; body remains the same raw JSON bytes, Accept remains application/json, request headers and local cancellation/response-wait/response-budget branches are unchanged. Multipart encoding and audio response handling are not selected.",
+    "New provider_capabilities/API settings UI are not entered by the existing local saved research command; tested profile selection still comes from unchanged ProfileStore.profiles."
+  ],
+  "limits": [
+    "This is a bounded source compatibility assessment, not an actual new Qwen run or proof of the new audio capabilities.",
+    "Final integration must compare the elected receiver again; current receiver is not elected here.",
+    "Separately changed extractors and pagination require the existing D11/D12 evidence review; this report covers only the answer/provider route."
+  ]
+}

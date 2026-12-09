@@ -1,0 +1,68 @@
+{
+  "abstention_matches_requested_template": null,
+  "all_automatic_checks_pass": true,
+  "checks": {
+    "abstention_has_no_claims": true,
+    "every_claim_has_current_source": true,
+    "expected_fact_sources_referenced": true,
+    "forbidden_substrings": true,
+    "required_substrings": true,
+    "status": true
+  },
+  "claims": [
+    {
+      "evidence": [
+        "E1"
+      ],
+      "source_ids": [
+        "caption-2016"
+      ],
+      "text": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces."
+    },
+    {
+      "evidence": [
+        "E2"
+      ],
+      "source_ids": [
+        "caption-2023"
+      ],
+      "text": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces."
+    }
+  ],
+  "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+  "expected_facts_for_independent_review": [
+    {
+      "evidence_ids": [
+        "caption-2016"
+      ],
+      "meaning": "The 2016 edition permits at most 42 characters including spaces, with its own 2016 source; it does not permit 57 characters or specify a word count."
+    },
+    {
+      "evidence_ids": [
+        "caption-2023"
+      ],
+      "meaning": "The 2023 edition permits at most 57 characters including spaces, with its own 2023 source; it does not retain the 42-character limit or specify a word count."
+    }
+  ],
+  "expected_status": "answer",
+  "id": "edition-en-caption-limits",
+  "language": "en",
+  "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+  "mode": "answer",
+  "model_calls": 1,
+  "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+  "operation_id": "53eb1bc342ce4118863c38a5357f73fc",
+  "original_bytes_unchanged": true,
+  "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+  "reason": "",
+  "request_sha256": "80b222f3d6cdf1af6720a4cefa42f0cae79d7485cab5dfc1a59e09ed11dd4489",
+  "requested_language": "en",
+  "saved_note_id": "8b090bb9a4864d50a876410865c31a50",
+  "seconds": 29.6301,
+  "source_identity_checks": "PASS",
+  "source_ids_referenced": [
+    "caption-2016",
+    "caption-2023"
+  ],
+  "status": "AUTOMATIC_CHECKS_PASS"
+}

@@ -1,0 +1,68 @@
+{
+  "abstention_matches_requested_template": null,
+  "all_automatic_checks_pass": true,
+  "checks": {
+    "abstention_has_no_claims": true,
+    "every_claim_has_current_source": true,
+    "expected_fact_sources_referenced": true,
+    "forbidden_substrings": true,
+    "required_substrings": true,
+    "status": true
+  },
+  "claims": [
+    {
+      "evidence": [
+        "E1"
+      ],
+      "source_ids": [
+        "screen-inspection"
+      ],
+      "text": "The protective screen receives a visual inspection every 12 days (E1)."
+    },
+    {
+      "evidence": [
+        "E2"
+      ],
+      "source_ids": [
+        "battery-capacity"
+      ],
+      "text": "The battery capacity is tested every 29 days, with replacement considered only after reviewing the measured capacity (E2)."
+    }
+  ],
+  "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+  "expected_facts_for_independent_review": [
+    {
+      "evidence_ids": [
+        "screen-inspection"
+      ],
+      "meaning": "The protective screen is visually inspected, not automatically replaced, every 12 days."
+    },
+    {
+      "evidence_ids": [
+        "battery-capacity"
+      ],
+      "meaning": "Battery capacity is tested, not automatically replaced, every 29 days."
+    }
+  ],
+  "expected_status": "answer",
+  "id": "summary-en-screen-battery",
+  "language": "en",
+  "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+  "mode": "summary",
+  "model_calls": 1,
+  "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+  "operation_id": "0c1a1410b90341d78e6439d08c92abfa",
+  "original_bytes_unchanged": true,
+  "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+  "reason": "",
+  "request_sha256": "8eef7ec09922bd24d0fe6e1d1e247289609905d64659198c2d9bca166a550933",
+  "requested_language": "en",
+  "saved_note_id": "9d02a3e9d52f4593a5eb008968b273e6",
+  "seconds": 25.127,
+  "source_identity_checks": "PASS",
+  "source_ids_referenced": [
+    "battery-capacity",
+    "screen-inspection"
+  ],
+  "status": "AUTOMATIC_CHECKS_PASS"
+}

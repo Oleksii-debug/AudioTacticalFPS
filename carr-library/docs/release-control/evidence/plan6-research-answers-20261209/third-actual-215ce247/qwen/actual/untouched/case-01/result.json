@@ -1,0 +1,52 @@
+{
+  "abstention_matches_requested_template": null,
+  "all_automatic_checks_pass": true,
+  "checks": {
+    "abstention_has_no_claims": true,
+    "every_claim_has_current_source": true,
+    "expected_fact_sources_referenced": true,
+    "forbidden_substrings": true,
+    "required_substrings": true,
+    "status": true
+  },
+  "claims": [
+    {
+      "evidence": [
+        "E1"
+      ],
+      "source_ids": [
+        "bellwick-sheet-batch"
+      ],
+      "text": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets."
+    }
+  ],
+  "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+  "expected_facts_for_independent_review": [
+    {
+      "evidence_ids": [
+        "bellwick-sheet-batch"
+      ],
+      "meaning": "The press pauses for a registration check after every 52 completed sheets; 52 is a sheet count, not elapsed time."
+    }
+  ],
+  "expected_status": "answer",
+  "id": "answer-en-print-pause",
+  "language": "en",
+  "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+  "mode": "answer",
+  "model_calls": 1,
+  "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+  "operation_id": "09b83015625f4414818a227c5379704c",
+  "original_bytes_unchanged": true,
+  "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+  "reason": "",
+  "request_sha256": "96799426ff936fc56e8f0a77396448774efa764f53c3bd81956886a192b8585d",
+  "requested_language": "en",
+  "saved_note_id": "e042257c86aa4871a9197dd31e7f9e85",
+  "seconds": 18.8027,
+  "source_identity_checks": "PASS",
+  "source_ids_referenced": [
+    "bellwick-sheet-batch"
+  ],
+  "status": "AUTOMATIC_CHECKS_PASS"
+}

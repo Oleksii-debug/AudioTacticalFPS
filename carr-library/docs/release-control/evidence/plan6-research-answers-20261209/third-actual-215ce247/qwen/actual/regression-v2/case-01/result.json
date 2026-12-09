@@ -1,0 +1,52 @@
+{
+  "abstention_matches_requested_template": null,
+  "all_automatic_checks_pass": true,
+  "checks": {
+    "abstention_has_no_claims": true,
+    "every_claim_has_current_source": true,
+    "expected_fact_sources_referenced": true,
+    "forbidden_substrings": true,
+    "required_substrings": true,
+    "status": true
+  },
+  "claims": [
+    {
+      "evidence": [
+        "E1"
+      ],
+      "source_ids": [
+        "osprey-protocol"
+      ],
+      "text": "The Osprey logger records vibration amplitude once every 23 seconds in the bench trial."
+    }
+  ],
+  "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+  "expected_facts_for_independent_review": [
+    {
+      "evidence_ids": [
+        "osprey-protocol"
+      ],
+      "meaning": "Vibration amplitude is recorded every 23 seconds."
+    }
+  ],
+  "expected_status": "answer",
+  "id": "answer-en-vibration-interval",
+  "language": "en",
+  "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+  "mode": "answer",
+  "model_calls": 1,
+  "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+  "operation_id": "ca6005bd37ba4a5f842401c71756a291",
+  "original_bytes_unchanged": true,
+  "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+  "reason": "",
+  "request_sha256": "1a700341a823896e9ddd218ed5ff709f061b3de33a5c68e92d10f3237524aa1a",
+  "requested_language": "en",
+  "saved_note_id": "eeebe696d5e244d2ab3fed1431a80876",
+  "seconds": 18.3106,
+  "source_identity_checks": "PASS",
+  "source_ids_referenced": [
+    "osprey-protocol"
+  ],
+  "status": "AUTOMATIC_CHECKS_PASS"
+}

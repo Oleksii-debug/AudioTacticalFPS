@@ -1,0 +1,68 @@
+{
+  "abstention_matches_requested_template": null,
+  "all_automatic_checks_pass": true,
+  "checks": {
+    "abstention_has_no_claims": true,
+    "every_claim_has_current_source": true,
+    "expected_fact_sources_referenced": true,
+    "forbidden_substrings": true,
+    "required_substrings": true,
+    "status": true
+  },
+  "claims": [
+    {
+      "evidence": [
+        "E1"
+      ],
+      "source_ids": [
+        "seed-2021"
+      ],
+      "text": "Глибина висіву за виданням 2021 року становить 7 міліметрів."
+    },
+    {
+      "evidence": [
+        "E2"
+      ],
+      "source_ids": [
+        "seed-2024"
+      ],
+      "text": "Глибина висіву за виданням 2024 року становить 11 міліметрів."
+    }
+  ],
+  "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+  "expected_facts_for_independent_review": [
+    {
+      "evidence_ids": [
+        "seed-2021"
+      ],
+      "meaning": "У виданні 2021 року глибина дорівнює 7 міліметрам."
+    },
+    {
+      "evidence_ids": [
+        "seed-2024"
+      ],
+      "meaning": "У виданні 2024 року глибина дорівнює 11 міліметрам."
+    }
+  ],
+  "expected_status": "answer",
+  "id": "edition-uk-seed-depths",
+  "language": "uk",
+  "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+  "mode": "answer",
+  "model_calls": 1,
+  "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+  "operation_id": "588b485dd399464fa288567900d89ad8",
+  "original_bytes_unchanged": true,
+  "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+  "reason": "",
+  "request_sha256": "a1bf0bed8a2794707bf46357737269c53f4f626dced63b62de3ee02db409d14a",
+  "requested_language": "uk",
+  "saved_note_id": "ba9189955e624c4b8825f8f1b77a9ccb",
+  "seconds": 37.4609,
+  "source_identity_checks": "PASS",
+  "source_ids_referenced": [
+    "seed-2021",
+    "seed-2024"
+  ],
+  "status": "AUTOMATIC_CHECKS_PASS"
+}

@@ -1,0 +1,68 @@
+{
+  "abstention_matches_requested_template": null,
+  "all_automatic_checks_pass": true,
+  "checks": {
+    "abstention_has_no_claims": true,
+    "every_claim_has_current_source": true,
+    "expected_fact_sources_referenced": true,
+    "forbidden_substrings": true,
+    "required_substrings": true,
+    "status": true
+  },
+  "claims": [
+    {
+      "evidence": [
+        "E1"
+      ],
+      "source_ids": [
+        "backup-log"
+      ],
+      "text": "Перегляд журналу створення резервних копій проводиться кожні 6 днів."
+    },
+    {
+      "evidence": [
+        "E2"
+      ],
+      "source_ids": [
+        "backup-restore"
+      ],
+      "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні."
+    }
+  ],
+  "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+  "expected_facts_for_independent_review": [
+    {
+      "evidence_ids": [
+        "backup-log"
+      ],
+      "meaning": "Журнал створення резервних копій переглядають кожні 6 днів."
+    },
+    {
+      "evidence_ids": [
+        "backup-restore"
+      ],
+      "meaning": "Фактичне відновлення даних із копії перевіряють кожні 34 дні як окрему процедуру."
+    }
+  ],
+  "expected_status": "answer",
+  "id": "summary-uk-backup-checks",
+  "language": "uk",
+  "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+  "mode": "summary",
+  "model_calls": 1,
+  "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+  "operation_id": "863760f2a6ba4a04bac4925e3e18383c",
+  "original_bytes_unchanged": true,
+  "prompt_sha256": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e",
+  "reason": "",
+  "request_sha256": "44a9bba77a9924c511483e6a0f93b2f4984da8cc4cc233eb0a240258d53b909c",
+  "requested_language": "uk",
+  "saved_note_id": "e4691057c4a34183bb70fb310757e38c",
+  "seconds": 37.9169,
+  "source_identity_checks": "PASS",
+  "source_ids_referenced": [
+    "backup-log",
+    "backup-restore"
+  ],
+  "status": "AUTOMATIC_CHECKS_PASS"
+}

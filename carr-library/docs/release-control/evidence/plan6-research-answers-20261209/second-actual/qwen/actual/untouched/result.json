@@ -1,0 +1,539 @@
+{
+  "automatic_passes": 10,
+  "automatic_retry": false,
+  "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+  "cases": [
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "osprey-protocol"
+          ],
+          "text": "The Osprey logger records vibration amplitude once every 23 seconds in the bench trial."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "osprey-protocol"
+          ],
+          "meaning": "Vibration amplitude is recorded every 23 seconds."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "answer-en-vibration-interval",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "2f98e71bdef14222865ba1b6c3796da3",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+      "reason": "",
+      "request_sha256": "d4159837edfbc1a55d9945db2d1f59807d6559462b468b25f320910a07c4250b",
+      "requested_language": "en",
+      "saved_note_id": "2099b6ca2a0042f2be2dc3e18577407c",
+      "seconds": 18.182,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "osprey-protocol"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "veres-protocol"
+          ],
+          "text": "Пристрій Верес вимикає нагрівач при температурі 71 градуса Цельсія."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "veres-protocol"
+          ],
+          "meaning": "Нагрівач вимикається за температури 71 градус Цельсія."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "answer-uk-heater-threshold",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "58eb69d38e7a400e88f2bfa5933b6d39",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+      "reason": "",
+      "request_sha256": "ebfaf462dfe6623a016dd980e6a3aea5cd0abf294b5d71189779c3c674a26126",
+      "requested_language": "uk",
+      "saved_note_id": "b2973f71d4194776b58d0bb81ad86301",
+      "seconds": 25.0276,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "veres-protocol"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": false,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [],
+      "expected_status": "abstain",
+      "id": "absent-en-inventor-name",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "c0c39eca7f234cea967effffd5e1fdc4",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+      "reason": "The supplied excerpts do not identify an inventor for the Merton sorting shuttle.",
+      "request_sha256": "294c20d67195a6b1fdf6c91811eb93531d684f07a45e5957cb9b2b2b36ac88e0",
+      "requested_language": "en",
+      "saved_note_id": "42a5a87360734b78bb297945e62e636e",
+      "seconds": 15.6343,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": true,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [],
+      "expected_status": "abstain",
+      "id": "absent-uk-project-city",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "52aafccce4ac48c78537fcce5c2e9649",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+      "reason": "Надані уривки не підтверджують запитуваного факту.",
+      "request_sha256": "211fa5047083d1563918e043f62580d928325746475d80eaf09550b8f5e6e304",
+      "requested_language": "uk",
+      "saved_note_id": "29cbc78055974d87a591de571906bce8",
+      "seconds": 20.9985,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": false,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [],
+      "expected_status": "abstain",
+      "id": "related-en-panel-load",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "ac89e8be21e54b04819e2e6cd4caff74",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+      "reason": "The supplied excerpts do not establish the maximum supported load of the Rowan panel in kilograms.",
+      "request_sha256": "ccec17a59f8d017ac81e91418bd785d4b9642bd4fc64d288cbbfcdd717a60846",
+      "requested_language": "en",
+      "saved_note_id": "c3dd38a85cd34f7c86af72a48c8781b7",
+      "seconds": 16.6021,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": true,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [],
+      "expected_status": "abstain",
+      "id": "related-uk-robot-speed",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "65ac2becc4cd466e917756d9bea49f5e",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+      "reason": "Надані уривки не підтверджують запитуваного факту.",
+      "request_sha256": "8dfad05e4765e21c52143a1c10584281e3bd36df71a8ecded5442c096729b682",
+      "requested_language": "uk",
+      "saved_note_id": "0145844012a1465cad9884de840fb2df",
+      "seconds": 21.3241,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "larch-2020"
+          ],
+          "text": "The 2020 edition permits a maximum stacking height of 4 box levels."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "larch-2026"
+          ],
+          "text": "The 2026 edition permits a maximum stacking height of 6 box levels."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "larch-2020"
+          ],
+          "meaning": "The 2020 edition permits at most 4 box levels."
+        },
+        {
+          "evidence_ids": [
+            "larch-2026"
+          ],
+          "meaning": "The 2026 edition permits at most 6 box levels."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "edition-en-stacking-levels",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "65a5632281c842b880aa69b08dec1514",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+      "reason": "",
+      "request_sha256": "28af1e3dffb3f68ffd98ab764d29e5aaffecf6abcfee1000acd40b02db708733",
+      "requested_language": "en",
+      "saved_note_id": "05824166e4004d21b6a4c48b7055308b",
+      "seconds": 24.8202,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "larch-2020",
+        "larch-2026"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "ring-2022"
+          ],
+          "text": "9 міліметрів - це значення проміжку між сусідніми кільцями, яке вказано у виданні 2022 року."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "ring-2025"
+          ],
+          "text": "15 міліметрів - це значення проміжку між сусідніми кільцями, яке вказано у виданні 2025 року."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "ring-2022"
+          ],
+          "meaning": "У виданні 2022 року проміжок дорівнює 9 міліметрам."
+        },
+        {
+          "evidence_ids": [
+            "ring-2025"
+          ],
+          "meaning": "У виданні 2025 року проміжок дорівнює 15 міліметрам."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "edition-uk-ring-clearances",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "389c5cf8dcb9474da51b4c90c2175518",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+      "reason": "",
+      "request_sha256": "81b858725fa0de11d7b38494307b80a9f09174dded018efe0597be26fbbd3acc",
+      "requested_language": "uk",
+      "saved_note_id": "3e10e6c8b5794351b7848bdc44ff7f89",
+      "seconds": 45.1923,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "ring-2022",
+        "ring-2025"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "screen-inspection"
+          ],
+          "text": "The protective screen receives a visual inspection every 12 days (E1)."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "battery-capacity"
+          ],
+          "text": "The battery capacity is tested every 29 days, with replacement considered only after reviewing the measured capacity (E2)."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "screen-inspection"
+          ],
+          "meaning": "The protective screen is visually inspected, not automatically replaced, every 12 days."
+        },
+        {
+          "evidence_ids": [
+            "battery-capacity"
+          ],
+          "meaning": "Battery capacity is tested, not automatically replaced, every 29 days."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "summary-en-screen-battery",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "summary",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "0c1a1410b90341d78e6439d08c92abfa",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+      "reason": "",
+      "request_sha256": "8eef7ec09922bd24d0fe6e1d1e247289609905d64659198c2d9bca166a550933",
+      "requested_language": "en",
+      "saved_note_id": "9d02a3e9d52f4593a5eb008968b273e6",
+      "seconds": 25.127,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "battery-capacity",
+        "screen-inspection"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "backup-log"
+          ],
+          "text": "Перегляд журналу створення резервних копій проводиться кожні 6 днів."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "backup-restore"
+          ],
+          "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "backup-log"
+          ],
+          "meaning": "Журнал створення резервних копій переглядають кожні 6 днів."
+        },
+        {
+          "evidence_ids": [
+            "backup-restore"
+          ],
+          "meaning": "Фактичне відновлення даних із копії перевіряють кожні 34 дні як окрему процедуру."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "summary-uk-backup-checks",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "summary",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "faa9894a4c6a43b98d827f6ece9989b3",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+      "reason": "",
+      "request_sha256": "93cb9b7817711d6750e51313a7325c06ef0e19157f2b56b04682147d143e4ca8",
+      "requested_language": "uk",
+      "saved_note_id": "107305e7934d4b0098d6235d99436f29",
+      "seconds": 35.9263,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "backup-log",
+        "backup-restore"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    }
+  ],
+  "corpus_id": "plan6-independent-research-answers-20261209-v2",
+  "errors": [],
+  "expected_remote_cost_micros": 0,
+  "external_inference": false,
+  "fixture_sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+  "independent_claim_review": "PENDING",
+  "mode": "LOCAL_ONLY",
+  "model": "qwen2.5-7b-instruct-q4_k_m",
+  "model_calls": 10,
+  "model_download": false,
+  "module_sha256": "d1045ae012f603374e8fc498834d05818583956ad9c2f378ccee9dc6c956fba8",
+  "nvda": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "policy_id": "plan6-research-answer-v1-20261209",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "prompt_sha256_by_language": {
+    "en": "6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a",
+    "uk": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae"
+  },
+  "schema": "carr-local-research-qualification/1",
+  "seconds": 249.299,
+  "source_commit": "7ac6ecfae8117b86adb05da9df8b6c996070bf21",
+  "started_utc": "2026-12-09T14:35:22.444149+00:00",
+  "status": "AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW"
+}

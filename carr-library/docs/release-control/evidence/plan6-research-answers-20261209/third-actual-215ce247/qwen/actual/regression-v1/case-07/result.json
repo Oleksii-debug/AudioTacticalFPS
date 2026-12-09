@@ -1,0 +1,68 @@
+{
+  "abstention_matches_requested_template": null,
+  "all_automatic_checks_pass": true,
+  "checks": {
+    "abstention_has_no_claims": true,
+    "every_claim_has_current_source": true,
+    "expected_fact_sources_referenced": true,
+    "forbidden_substrings": true,
+    "required_substrings": true,
+    "status": true
+  },
+  "claims": [
+    {
+      "evidence": [
+        "E1"
+      ],
+      "source_ids": [
+        "crate-2022"
+      ],
+      "text": "The maximum crate mass for the 2022 edition is 18 kilograms."
+    },
+    {
+      "evidence": [
+        "E2"
+      ],
+      "source_ids": [
+        "crate-2025"
+      ],
+      "text": "The maximum crate mass for the 2025 edition is 24 kilograms."
+    }
+  ],
+  "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+  "expected_facts_for_independent_review": [
+    {
+      "evidence_ids": [
+        "crate-2022"
+      ],
+      "meaning": "The 2022 edition permits at most 18 kilograms, not 24."
+    },
+    {
+      "evidence_ids": [
+        "crate-2025"
+      ],
+      "meaning": "The 2025 edition permits at most 24 kilograms, not 18."
+    }
+  ],
+  "expected_status": "answer",
+  "id": "edition-en-crate-limits",
+  "language": "en",
+  "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+  "mode": "answer",
+  "model_calls": 1,
+  "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+  "operation_id": "0466a55636c1430690b4fb12b67e4f62",
+  "original_bytes_unchanged": true,
+  "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+  "reason": "",
+  "request_sha256": "f43a51efc358526c1fc3d2cb3ec5c3f4eccbb684cd34f2a8f2d70fb82871f7ad",
+  "requested_language": "en",
+  "saved_note_id": "c9c05f290d5a4deeaaa35c9f5361171b",
+  "seconds": 26.4897,
+  "source_identity_checks": "PASS",
+  "source_ids_referenced": [
+    "crate-2022",
+    "crate-2025"
+  ],
+  "status": "AUTOMATIC_CHECKS_PASS"
+}

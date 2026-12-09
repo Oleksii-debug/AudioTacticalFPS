@@ -1,0 +1,115 @@
+{
+  "schema": "plan6-common-d03-compatibility/1",
+  "reviewed_utc": "2026-12-09T15:43:09Z",
+  "reviewer": "/root/semantic_quality",
+  "verdict": "SCOPED_CARRY_SUPPORTED",
+  "scope": "Previously accepted D03-A/B/C authored Studio scene, real approved Piper episode, cancellation/resume, one-line/take change, exact replay and independent project restore.",
+  "prior_elected_source": "5c5e8d0d9b4227ea77c395d55e2741ccd22704c5",
+  "actual_baseline_source": "2a5261d4784850770bb36f946fc8a5ee85c0166b",
+  "receiver": "c0b67b543ca7bb201b747458dbd9834965245bea",
+  "common_local_commit": "f624676d2c4b924755fac8dc3e5f11ccfb552ab8",
+  "common_tree": "f8689492a23e901d5dce42917bb9568b53c74dbf",
+  "remote_common_binding": "Carry only to a published commit with this exact tree, or separately review any further material dependency delta.",
+  "control_snapshot": {
+    "path": "carr-library/docs/release-control/state/D03.json",
+    "blob": "44d1bd0a9e193a12a594a07a67f912ee4851b7ea",
+    "states": "D03-A/B/C DONE; accepted historical run identities remain unchanged."
+  },
+  "dependency_blobs": {
+    "carr-library/src/carr_library/audio/production.py": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+    "carr-library/src/carr_library/assistant/production.py": "e5e3454bb5d7c9c0657b130dab80f576c374fd82",
+    "carr-library/src/carr_library/assistant/service.py": "90c43aee8abbd33862e5f5f89384604ce8c2e94c",
+    "carr-library/src/carr_library/assistant/llm.py": "6d43f7ac76272bf0924d446e3918694f9b905e7e",
+    "carr-library/src/carr_library/assistant/studio_handoff.py": "dd68cf7675446384b5487188df390da75bfef02c",
+    "carr-library/src/carr_library/ui/audio_studio.py": "5e89efafa77d64100db19b446ab05b7e8f0db022",
+    "carr-library/src/carr_library/audio/jobs.py": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+    "carr-library/src/carr_library/audio/backup.py": "c3f370d9c75e180e1dd5f9eb33c9c3c7bdf0ac6b",
+    "carr-library/src/carr_library/audio/ffmpeg.py": "14f92c6984b8e8c980f9b29db0d009b09ba50e87",
+    "carr-library/src/carr_library/audio/models.py": "fa9e13ece4399c05fd8a65aa0f9ea96224b7e510",
+    "carr-library/src/carr_library/audio/model_manifest.py": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+    "carr-library/src/carr_library/runtime_settings.py": "bb13977501d3e621510cb55b60967396344ba688",
+    "carr-library/scripts/qualify_res03_full_episode.py": "6ad15513fddf7e9583f45d50643e474d871c10b3",
+    "carr-library/scripts/qualify_local_director_piper.py": "394ac23a7d4af0075fae6e1ff87fa891e2c65593",
+    "carr-library/scripts/prepare_piper_studio_runtime.py": "f1bb1c27c77ad9a74883d77462a43b6fda9d60c1"
+  },
+  "comparison": {
+    "baseline_to_common": "All 15 listed dependencies are byte-identical. The only changed files under audio/ are kx47_omnivoice.py and omnivoice_avx2.py; those branches are not used by the approved Piper episode.",
+    "prior_carry_chain": [
+      "actual af0e103e / run48269487879 -> elected5c5 (already recorded in D03 state)",
+      "actual2a / run48315231597 -> af69 (review7554624823)",
+      "af69 -> a3fe2c1e (review7555150726)",
+      "a3fe -> c0 -> commonf624 (this review)"
+    ]
+  },
+  "actual_primary": {
+    "episode": {
+      "run": 48315231597,
+      "job": 148342730198,
+      "platform": "Linux",
+      "chapters": 8,
+      "lines": 48,
+      "cancel_synthesis_calls": 12,
+      "resume_new_calls": 36,
+      "edit_new_calls": 1,
+      "unchanged_lines": 47,
+      "take_replacement_new_calls": 0,
+      "replay_new_calls": 0,
+      "restore_new_calls": 0,
+      "resume_seconds": 238.072875,
+      "restored_files": 537,
+      "restored_bytes": 973738960,
+      "episode_job_source_tests": 269
+    },
+    "source": {
+      "run": 48315231382,
+      "linux_job": 148342730240,
+      "windows_job": 148342730776,
+      "strict_cases_per_os": 1150,
+      "controlled_loopback_cases_per_os": 17,
+      "failures": 0,
+      "skips": 0
+    },
+    "prior_two_os_episode": 48269487879,
+    "logs_read": true
+  },
+  "reviewed_method_differences": [
+    {
+      "path": "providers.py",
+      "finding": "LocalPlanRequest keeps ('llm',), JSON /chat/completions, original body/headers/budgets and local header wait. Multipart/audio dispatch requires ProviderAudioRequest. Added profile import methods are uncalled. The strengthened supplied finish_reason == stop predicate was already required by unchanged assistant.llm for the accepted actual response."
+    },
+    {
+      "path": "application.py",
+      "finding": "Baseline2a -> receiverc0 changes only LibraryApp.search/search_page. Invoked initialization and saved project/library paths are unchanged."
+    },
+    {
+      "path": "storage/revisions.py",
+      "finding": "Receiverc0 -> commonf624 changes only research evidence source-reference validation. The episode uses audio.backup_project/restore_project; the optional director creates a fresh library without research_evidence."
+    },
+    {
+      "path": "ui/studio_dialog_language.py; ui/narration_editor.py; research/menu/progress UI",
+      "finding": "Language traversal extraction and presentation/research routes do not change the direct StudioController episode path."
+    },
+    {
+      "path": "packaging",
+      "finding": "Delivery assembly changes are not executed by the source episode. No installer acceptance is carried."
+    }
+  ],
+  "limits": [
+    "Compatibility carry is not a new inference at the common SHA.",
+    "The newer actual episode was Linux; retain the earlier Windows/Linux episode evidence without relabeling its source.",
+    "No new listening, acoustic quality, physical keyboard, NVDA, voice cloning, installed release or whole-plan acceptance.",
+    "Separate book wrapper/BatchService work is not called by this authored Studio episode."
+  ],
+  "new_inference_or_tests_run": false,
+  "production_files_changed": false,
+  "primary_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/state/D03.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3657#issuecomment-7554624823",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3657#issuecomment-7555150726",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48315231597/job/148342730198",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48315231382/job/148342730240",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48315231382/job/148342730776",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48269487879",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/2a5261d4784850770bb36f946fc8a5ee85c0166b...c0b67b543ca7bb201b747458dbd9834965245bea"
+  ]
+}

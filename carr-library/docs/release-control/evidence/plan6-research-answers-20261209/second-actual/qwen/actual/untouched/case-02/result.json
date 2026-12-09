@@ -1,0 +1,52 @@
+{
+  "abstention_matches_requested_template": null,
+  "all_automatic_checks_pass": true,
+  "checks": {
+    "abstention_has_no_claims": true,
+    "every_claim_has_current_source": true,
+    "expected_fact_sources_referenced": true,
+    "forbidden_substrings": true,
+    "required_substrings": true,
+    "status": true
+  },
+  "claims": [
+    {
+      "evidence": [
+        "E1"
+      ],
+      "source_ids": [
+        "veres-protocol"
+      ],
+      "text": "Пристрій Верес вимикає нагрівач при температурі 71 градуса Цельсія."
+    }
+  ],
+  "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+  "expected_facts_for_independent_review": [
+    {
+      "evidence_ids": [
+        "veres-protocol"
+      ],
+      "meaning": "Нагрівач вимикається за температури 71 градус Цельсія."
+    }
+  ],
+  "expected_status": "answer",
+  "id": "answer-uk-heater-threshold",
+  "language": "uk",
+  "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+  "mode": "answer",
+  "model_calls": 1,
+  "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+  "operation_id": "58eb69d38e7a400e88f2bfa5933b6d39",
+  "original_bytes_unchanged": true,
+  "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+  "reason": "",
+  "request_sha256": "ebfaf462dfe6623a016dd980e6a3aea5cd0abf294b5d71189779c3c674a26126",
+  "requested_language": "uk",
+  "saved_note_id": "b2973f71d4194776b58d0bb81ad86301",
+  "seconds": 25.0276,
+  "source_identity_checks": "PASS",
+  "source_ids_referenced": [
+    "veres-protocol"
+  ],
+  "status": "AUTOMATIC_CHECKS_PASS"
+}

@@ -1,0 +1,7 @@
+# Plan 6: exact retrieval and native evidence checkpoint
+
+The ordinary semantic candidate 358764 passed calibration and the frozen legacy gate on Windows. The first independent composed candidate fbdc1acd failed the unchanged selected-edition Recall@5 requirement: 21/24 versus required 24/24. Its other independent numerical gates, source identities and owned isolation cleanup passed. The original source reports and independent audit are retained exactly; this checkpoint does not accept D12-B or the whole Plan 6.
+
+The native Alt+A correction 17758 passed actual Windows keyboard/UIA/MSAA checks in English and Ukrainian, using an explicitly synthetic no-network model transport. It is not a Qwen quality, NVDA or physical-keyboard claim. The f624 compatibility receipts carry only the stated historical component scopes. The local profile-import fixture was first invoked through an inappropriate offline wrapper and failed its loopback setup; that log is retained. The existing declared res15_check_junit wrapper subsequently passed all 15 loopback cases without source or assertion changes, alongside 424 accepted offline cases.
+
+The historical prospective 11/19 numerical failure is a separate unchanged-runtime experiment and remains FAIL. Its protocol, chronology and relationship to the independently frozen policy are reviewed explicitly. No failure is erased and no acceptance threshold is changed.

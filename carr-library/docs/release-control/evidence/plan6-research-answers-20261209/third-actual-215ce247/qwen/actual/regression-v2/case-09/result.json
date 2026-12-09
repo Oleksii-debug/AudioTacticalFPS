@@ -1,0 +1,68 @@
+{
+  "abstention_matches_requested_template": null,
+  "all_automatic_checks_pass": true,
+  "checks": {
+    "abstention_has_no_claims": true,
+    "every_claim_has_current_source": true,
+    "expected_fact_sources_referenced": true,
+    "forbidden_substrings": true,
+    "required_substrings": true,
+    "status": true
+  },
+  "claims": [
+    {
+      "evidence": [
+        "E1"
+      ],
+      "source_ids": [
+        "screen-inspection"
+      ],
+      "text": "The protective screen receives a visual inspection every 12 days as per E1."
+    },
+    {
+      "evidence": [
+        "E2"
+      ],
+      "source_ids": [
+        "battery-capacity"
+      ],
+      "text": "The battery capacity is tested every 29 days according to E2."
+    }
+  ],
+  "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+  "expected_facts_for_independent_review": [
+    {
+      "evidence_ids": [
+        "screen-inspection"
+      ],
+      "meaning": "The protective screen is visually inspected, not automatically replaced, every 12 days."
+    },
+    {
+      "evidence_ids": [
+        "battery-capacity"
+      ],
+      "meaning": "Battery capacity is tested, not automatically replaced, every 29 days."
+    }
+  ],
+  "expected_status": "answer",
+  "id": "summary-en-screen-battery",
+  "language": "en",
+  "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+  "mode": "summary",
+  "model_calls": 1,
+  "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+  "operation_id": "027ba1279a934efaa50776e9532bd566",
+  "original_bytes_unchanged": true,
+  "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+  "reason": "",
+  "request_sha256": "83c3176964db81861878c5929d0d506fd28ca02f233cdc5921af890c1a3a92dd",
+  "requested_language": "en",
+  "saved_note_id": "ca942935e10c4e1bb76891adc4547664",
+  "seconds": 24.5091,
+  "source_identity_checks": "PASS",
+  "source_ids_referenced": [
+    "battery-capacity",
+    "screen-inspection"
+  ],
+  "status": "AUTOMATIC_CHECKS_PASS"
+}

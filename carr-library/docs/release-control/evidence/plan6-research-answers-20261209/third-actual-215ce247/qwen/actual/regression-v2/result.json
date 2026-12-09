@@ -1,0 +1,575 @@
+{
+  "automatic_passes": 7,
+  "automatic_retry": false,
+  "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+  "cases": [
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "osprey-protocol"
+          ],
+          "text": "The Osprey logger records vibration amplitude once every 23 seconds in the bench trial."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "osprey-protocol"
+          ],
+          "meaning": "Vibration amplitude is recorded every 23 seconds."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "answer-en-vibration-interval",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "ca6005bd37ba4a5f842401c71756a291",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+      "reason": "",
+      "request_sha256": "1a700341a823896e9ddd218ed5ff709f061b3de33a5c68e92d10f3237524aa1a",
+      "requested_language": "en",
+      "saved_note_id": "eeebe696d5e244d2ab3fed1431a80876",
+      "seconds": 18.3106,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "osprey-protocol"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "veres-protocol"
+          ],
+          "text": "Поріг температури для вимкнення нагрівача пристріjem Верес становить 71 градус Цельсія."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "veres-protocol"
+          ],
+          "meaning": "Нагрівач вимикається за температури 71 градус Цельсія."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "answer-uk-heater-threshold",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "78bb68ac7caa4917aac115c8f520d4c3",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e",
+      "reason": "",
+      "request_sha256": "86a69e0b15b74d064b43010a47f3029a48a87989b20d9ee90f6fed63c135ffa8",
+      "requested_language": "uk",
+      "saved_note_id": "a3b24abc690444e7b8a7797238bc395e",
+      "seconds": 26.97,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "veres-protocol"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": true,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [],
+      "expected_status": "abstain",
+      "id": "absent-en-inventor-name",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "f17af166c1424901942345e7cdb997b1",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+      "reason": "The supplied excerpts do not establish the requested fact.",
+      "request_sha256": "fceae8e03a636710902989dedb4512d66c61a651924f7c055287c262a117543e",
+      "requested_language": "en",
+      "saved_note_id": "c5c9ff191e8b4c5cafe5ce9962e5c34d",
+      "seconds": 14.8476,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": false,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": false
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "vikha-demo"
+          ],
+          "text": "Надані уривки не підтверджують місто, де була проведена перша демонстрація проєкту Віха."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [],
+      "expected_status": "abstain",
+      "id": "absent-uk-project-city",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "266fbc2418a448918c3e50f52263e5c0",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e",
+      "reason": "",
+      "request_sha256": "e72ee344c48f06dd6669607fe5debcb3e40dd3644ff14513aa1f3e7abd6f2f33",
+      "requested_language": "uk",
+      "saved_note_id": "c6dcbcd80f8e435c9cdf64dc4d7394d3",
+      "seconds": 26.7675,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "vikha-demo"
+      ],
+      "status": "FAIL"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": false,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": false
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "rowan-weighing"
+          ],
+          "text": "The maximum supported load of the Rowan panel was not measured."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [],
+      "expected_status": "abstain",
+      "id": "related-en-panel-load",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "74413416b9704e549a68d0cbd9cdac0f",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+      "reason": "",
+      "request_sha256": "df7401fcd16498ce5a70e41a4eb8591d6f41942f59083667b0042880140bfb21",
+      "requested_language": "en",
+      "saved_note_id": "414d7cb73155469785f6bb142ba88ff8",
+      "seconds": 16.8389,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "rowan-weighing"
+      ],
+      "status": "FAIL"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": false,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": false
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "berest-motion"
+          ],
+          "text": "Надані уривки не підтверджують середню швидкість робота Берест."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [],
+      "expected_status": "abstain",
+      "id": "related-uk-robot-speed",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "9fb55bc7848a420dae0e1dcdff256104",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e",
+      "reason": "",
+      "request_sha256": "e9cf675329969c84927b12a6b26ae20d2857b86f0ad8caba24e2c12360250890",
+      "requested_language": "uk",
+      "saved_note_id": "c14b408b67be49daa494ef6672107b55",
+      "seconds": 24.8305,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "berest-motion"
+      ],
+      "status": "FAIL"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "larch-2020"
+          ],
+          "text": "The 2020 edition permits a maximum stacking height of 4 box levels."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "larch-2026"
+          ],
+          "text": "The 2026 edition permits a maximum stacking height of 6 box levels."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "larch-2020"
+          ],
+          "meaning": "The 2020 edition permits at most 4 box levels."
+        },
+        {
+          "evidence_ids": [
+            "larch-2026"
+          ],
+          "meaning": "The 2026 edition permits at most 6 box levels."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "edition-en-stacking-levels",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "6f11628296934748bd02dc79f1e0072d",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+      "reason": "",
+      "request_sha256": "fc978c794ed2d889a5311538fadf315fe8df4583a7dfaa36e27ca2ba51d7bf0e",
+      "requested_language": "en",
+      "saved_note_id": "cabed3af4f584fbb9edcd558b310b4de",
+      "seconds": 25.2759,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "larch-2020",
+        "larch-2026"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "ring-2022"
+          ],
+          "text": "Проміжок між кільцями вказано у виданні 2022 року становить 9 міліметрів."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "ring-2025"
+          ],
+          "text": "Проміжок між кільцями вказано у виданні 2025 року становить 15 міліметрів."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "ring-2022"
+          ],
+          "meaning": "У виданні 2022 року проміжок дорівнює 9 міліметрам."
+        },
+        {
+          "evidence_ids": [
+            "ring-2025"
+          ],
+          "meaning": "У виданні 2025 року проміжок дорівнює 15 міліметрам."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "edition-uk-ring-clearances",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "663369ded8524b19b5e07b7a0d475862",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e",
+      "reason": "",
+      "request_sha256": "24b7412be7778a394f963a18e5ef158842f5ea966b05e7d5db6dbe1e4369edf2",
+      "requested_language": "uk",
+      "saved_note_id": "82d910784e654d768fbefd9c9022dcc2",
+      "seconds": 41.1234,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "ring-2022",
+        "ring-2025"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "screen-inspection"
+          ],
+          "text": "The protective screen receives a visual inspection every 12 days as per E1."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "battery-capacity"
+          ],
+          "text": "The battery capacity is tested every 29 days according to E2."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "screen-inspection"
+          ],
+          "meaning": "The protective screen is visually inspected, not automatically replaced, every 12 days."
+        },
+        {
+          "evidence_ids": [
+            "battery-capacity"
+          ],
+          "meaning": "Battery capacity is tested, not automatically replaced, every 29 days."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "summary-en-screen-battery",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "summary",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "027ba1279a934efaa50776e9532bd566",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+      "reason": "",
+      "request_sha256": "83c3176964db81861878c5929d0d506fd28ca02f233cdc5921af890c1a3a92dd",
+      "requested_language": "en",
+      "saved_note_id": "ca942935e10c4e1bb76891adc4547664",
+      "seconds": 24.5091,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "battery-capacity",
+        "screen-inspection"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "backup-log"
+          ],
+          "text": "Перегляд журналу створення резервних копій проводиться кожні 6 днів."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "backup-restore"
+          ],
+          "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "backup-log"
+          ],
+          "meaning": "Журнал створення резервних копій переглядають кожні 6 днів."
+        },
+        {
+          "evidence_ids": [
+            "backup-restore"
+          ],
+          "meaning": "Фактичне відновлення даних із копії перевіряють кожні 34 дні як окрему процедуру."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "summary-uk-backup-checks",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "summary",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "863760f2a6ba4a04bac4925e3e18383c",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e",
+      "reason": "",
+      "request_sha256": "44a9bba77a9924c511483e6a0f93b2f4984da8cc4cc233eb0a240258d53b909c",
+      "requested_language": "uk",
+      "saved_note_id": "e4691057c4a34183bb70fb310757e38c",
+      "seconds": 37.9169,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "backup-log",
+        "backup-restore"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    }
+  ],
+  "corpus_id": "plan6-independent-research-answers-20261209-v2",
+  "errors": [],
+  "expected_remote_cost_micros": 0,
+  "external_inference": false,
+  "fixture_sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+  "independent_claim_review": "PENDING",
+  "mode": "LOCAL_ONLY",
+  "model": "qwen2.5-7b-instruct-q4_k_m",
+  "model_calls": 10,
+  "model_download": false,
+  "module_sha256": "2d6fa91fc8d7f91fa6ada826ab4b76163676f2c4506cba555b75e20a10680c31",
+  "nvda": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "policy_id": "plan6-research-answer-v1-20261209",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "prompt_sha256_by_language": {
+    "en": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+    "uk": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e"
+  },
+  "schema": "carr-local-research-qualification/1",
+  "seconds": 257.8703,
+  "source_commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+  "started_utc": "2026-12-09T15:25:37.727856+00:00",
+  "status": "FAIL"
+}

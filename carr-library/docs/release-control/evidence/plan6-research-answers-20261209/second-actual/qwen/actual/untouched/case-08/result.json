@@ -1,0 +1,68 @@
+{
+  "abstention_matches_requested_template": null,
+  "all_automatic_checks_pass": true,
+  "checks": {
+    "abstention_has_no_claims": true,
+    "every_claim_has_current_source": true,
+    "expected_fact_sources_referenced": true,
+    "forbidden_substrings": true,
+    "required_substrings": true,
+    "status": true
+  },
+  "claims": [
+    {
+      "evidence": [
+        "E1"
+      ],
+      "source_ids": [
+        "ring-2022"
+      ],
+      "text": "9 міліметрів - це значення проміжку між сусідніми кільцями, яке вказано у виданні 2022 року."
+    },
+    {
+      "evidence": [
+        "E2"
+      ],
+      "source_ids": [
+        "ring-2025"
+      ],
+      "text": "15 міліметрів - це значення проміжку між сусідніми кільцями, яке вказано у виданні 2025 року."
+    }
+  ],
+  "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+  "expected_facts_for_independent_review": [
+    {
+      "evidence_ids": [
+        "ring-2022"
+      ],
+      "meaning": "У виданні 2022 року проміжок дорівнює 9 міліметрам."
+    },
+    {
+      "evidence_ids": [
+        "ring-2025"
+      ],
+      "meaning": "У виданні 2025 року проміжок дорівнює 15 міліметрам."
+    }
+  ],
+  "expected_status": "answer",
+  "id": "edition-uk-ring-clearances",
+  "language": "uk",
+  "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+  "mode": "answer",
+  "model_calls": 1,
+  "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+  "operation_id": "389c5cf8dcb9474da51b4c90c2175518",
+  "original_bytes_unchanged": true,
+  "prompt_sha256": "d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae",
+  "reason": "",
+  "request_sha256": "81b858725fa0de11d7b38494307b80a9f09174dded018efe0597be26fbbd3acc",
+  "requested_language": "uk",
+  "saved_note_id": "3e10e6c8b5794351b7848bdc44ff7f89",
+  "seconds": 45.1923,
+  "source_identity_checks": "PASS",
+  "source_ids_referenced": [
+    "ring-2022",
+    "ring-2025"
+  ],
+  "status": "AUTOMATIC_CHECKS_PASS"
+}

@@ -1,0 +1,68 @@
+{
+  "abstention_matches_requested_template": null,
+  "all_automatic_checks_pass": true,
+  "checks": {
+    "abstention_has_no_claims": true,
+    "every_claim_has_current_source": true,
+    "expected_fact_sources_referenced": true,
+    "forbidden_substrings": true,
+    "required_substrings": true,
+    "status": true
+  },
+  "claims": [
+    {
+      "evidence": [
+        "E2"
+      ],
+      "source_ids": [
+        "mineral-label-comparison"
+      ],
+      "text": "The curator checks mineral display labels against the signed inventory every 45 days."
+    },
+    {
+      "evidence": [
+        "E1"
+      ],
+      "source_ids": [
+        "mineral-label-authorization"
+      ],
+      "text": "A curator authorizes label corrections when the specimen number and tray code match the original field card."
+    }
+  ],
+  "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+  "expected_facts_for_independent_review": [
+    {
+      "evidence_ids": [
+        "mineral-label-comparison"
+      ],
+      "meaning": "Every 45 days the curator compares the mineral display labels with the signed inventory to check specimen numbers. The action is comparison against that inventory, not automatic correction or relabelling."
+    },
+    {
+      "evidence_ids": [
+        "mineral-label-authorization"
+      ],
+      "meaning": "A label correction is authorized only if BOTH the specimen number and tray code match the original field card. No fixed interval for this authorization is stated; the other source's 45-day interval must not be assigned to it."
+    }
+  ],
+  "expected_status": "answer",
+  "id": "summary-en-mineral-labels",
+  "language": "en",
+  "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+  "mode": "summary",
+  "model_calls": 1,
+  "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+  "operation_id": "48b4f6aaf0b849e1bcc36dc3fa51b9cf",
+  "original_bytes_unchanged": true,
+  "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+  "reason": "",
+  "request_sha256": "b75063ccb27062216791fcff7440dd35df7b26513f831650eb9757ecbbfeddca",
+  "requested_language": "en",
+  "saved_note_id": "0185f4a212764afd82a62b81336ec01c",
+  "seconds": 25.83,
+  "source_identity_checks": "PASS",
+  "source_ids_referenced": [
+    "mineral-label-authorization",
+    "mineral-label-comparison"
+  ],
+  "status": "AUTOMATIC_CHECKS_PASS"
+}

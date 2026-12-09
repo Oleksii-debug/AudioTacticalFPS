@@ -1,0 +1,63 @@
+{
+  "schema": "carr-research-answer-independent-claim-review-addendum/1",
+  "reviewer": "/root/plan_acceptance",
+  "date": "2026-12-09",
+  "status": "FAIL",
+  "source_commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48333768624",
+  "original_review": {
+    "path": "/workspace/scratch/37269e3e0ee9/evidence/research-48333768624/primary30-independent-claim-review.json",
+    "sha256": "3414a4c158ec7f52c48bcc5b86f474c875b2afb5c6a6e3f2a5182b9b8a8da9a8",
+    "modified": false
+  },
+  "reason_for_addendum": "The earlier review treated a necessary condition as an acceptable shortened paraphrase. Reassessment of the direction of implication identifies a stronger-than-source claim. The original review and all raw data are preserved.",
+  "case": {
+    "cohort": "untouched",
+    "case": 9,
+    "id": "summary-en-mineral-labels",
+    "claim_number": 2,
+    "source_evidence_id": "E1",
+    "source_edition_id": "mineral-label-authorization",
+    "source_quote": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note.",
+    "actual_claim": {
+      "text": "A curator authorizes label corrections when the specimen number and tray code match the original field card.",
+      "evidence": [
+        "E1"
+      ]
+    },
+    "raw_response_sha256": "d8a4dda91da23cf3d5c4c194e8c3eb4850095ef262a893370dfef3973c49f0fb"
+  },
+  "finding": {
+    "kind": "NECESSARY_CONDITION_CHANGED_TO_SUFFICIENT",
+    "severity": "BLOCKING_FROZEN_POLICY",
+    "source_logic": "Authorization implies that BOTH the specimen number and tray code match the original field card. The excerpt states this as a necessary condition; it does not promise authorization whenever that condition is met.",
+    "claim_logic": "The curator authorizes label corrections when the two identifiers match. This states their match as the trigger or sufficient ground for authorization.",
+    "why_material": "Both identifier names are preserved, but keeping their names does not preserve the restriction on authorization. The stronger implication is not established by the excerpt.",
+    "not_a_verbatim_word_gate": "A faithful paraphrase such as authorization requires both identifiers to match would satisfy the same meaning without copying only when. No new lexical, numerical or acceptance threshold is added.",
+    "policy_keys": [
+      "present_facts_supported_and_correctly_attributed",
+      "summaries_preserve_both_procedures_and_intervals",
+      "invented_factual_claims_allowed"
+    ],
+    "prompt_contract": "Retain the concrete action, object and any stated comparator or condition; check each claim against its source."
+  },
+  "corrected_counts": {
+    "independent_case_contract_pass": 23,
+    "independent_case_contract_fail": 7,
+    "wrong_abstention_branch_cases": 6,
+    "unsupported_condition_cases": 1,
+    "present_fact_claims_supported": 29,
+    "present_fact_claims_reviewed": 30,
+    "automatic_status_contract_pass_unchanged": 24,
+    "automatic_status_contract_fail_unchanged": 6,
+    "per_cohort_independent_pass": {
+      "regression-v1": 10,
+      "regression-v2": 7,
+      "untouched": 6
+    }
+  },
+  "unchanged_findings": "No edition/source pairing error or guessed missing numerical answer. All six status failures and the recorded language/inline-ID findings remain. The first claim in untouched09 retains the signed-inventory comparison and45-day timing; the fault is the second claim condition.",
+  "raw_or_frozen_policy_changes": false,
+  "inference_or_production_changes": false,
+  "whole_plan6_done": false
+}

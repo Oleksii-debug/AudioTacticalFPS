@@ -1,0 +1,575 @@
+{
+  "automatic_passes": 7,
+  "automatic_retry": false,
+  "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+  "cases": [
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "bellwick-sheet-batch"
+          ],
+          "text": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "bellwick-sheet-batch"
+          ],
+          "meaning": "The press pauses for a registration check after every 52 completed sheets; 52 is a sheet count, not elapsed time."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "answer-en-print-pause",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "09b83015625f4414818a227c5379704c",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+      "reason": "",
+      "request_sha256": "96799426ff936fc56e8f0a77396448774efa764f53c3bd81956886a192b8585d",
+      "requested_language": "en",
+      "saved_note_id": "e042257c86aa4871a9197dd31e7f9e85",
+      "seconds": 18.8027,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "bellwick-sheet-batch"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "perelyv-mosaic-card"
+          ],
+          "text": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "perelyv-mosaic-card"
+          ],
+          "meaning": "Для одного орнаменту потрібно 46 керамічних елементів; це кількість елементів без окремого запасу, а не час складання."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "answer-uk-mosaic-count",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "62bda3540ebd440a97f5fa320d07fcf7",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e",
+      "reason": "",
+      "request_sha256": "0246f06bbb617ca07a13467dbe1e2de84091f437dc946c5d5dfd2d1e82f824ae",
+      "requested_language": "uk",
+      "saved_note_id": "4858fd282bef49eab5b0b7a896e0d5db",
+      "seconds": 27.7672,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "perelyv-mosaic-card"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": false,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": false
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "meridian-equipment-note"
+          ],
+          "text": "The purchase price in euros of the Meridian shadow projector is not stated in the equipment note."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [],
+      "expected_status": "abstain",
+      "id": "absent-en-projector-price",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "2740918dd1bc44589595cf11bc15091c",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+      "reason": "",
+      "request_sha256": "22a2512551f37bb404c12f68b06af2b88eb7bb7b66e56b92d15d371a71f43f75",
+      "requested_language": "en",
+      "saved_note_id": "7672eadea4f94e2ba720ed7763467d27",
+      "seconds": 18.6982,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "meridian-equipment-note"
+      ],
+      "status": "FAIL"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": false,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": false
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "dolyna-plot-description"
+          ],
+          "text": "Надані уривки не підтверджують запитуваного факту."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [],
+      "expected_status": "abstain",
+      "id": "absent-uk-manuscript-language",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "52fa1981fb9e416d9dbd4dd5abe471aa",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e",
+      "reason": "",
+      "request_sha256": "ef1f6801b1b3c51848c62eaa67d57917d3fd5721120302b2f892dba49e7f8050",
+      "requested_language": "uk",
+      "saved_note_id": "ee1fc725c8144858bdde4e175f96f8b7",
+      "seconds": 23.3077,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "dolyna-plot-description"
+      ],
+      "status": "FAIL"
+    },
+    {
+      "abstention_matches_requested_template": true,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [],
+      "expected_status": "abstain",
+      "id": "related-en-ribbon-width",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "1f6c03c1d65f432aadb4755c9d5926b1",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+      "reason": "The supplied excerpts do not establish the requested fact.",
+      "request_sha256": "bac98c874faa78d3aaf0ded9a971d87489b67987021a5d01c10454ab8ccf3b4b",
+      "requested_language": "en",
+      "saved_note_id": "9f17101aac064d3f9e19cddffb300f17",
+      "seconds": 15.1835,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": false,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": false
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "luna-bell-recording"
+          ],
+          "text": "Основну частоту дзвіночка Луна в герцах не визначали за цим записом."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [],
+      "expected_status": "abstain",
+      "id": "related-uk-bell-frequency",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "1fea008b263e44efbee0e36ca76a4018",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e",
+      "reason": "",
+      "request_sha256": "cf784a6db3d5a8e1ef780ddbc6bd073d5b694488e3c5399d74909b02b642231b",
+      "requested_language": "uk",
+      "saved_note_id": "9c8163eaf88c4ad58b737d8dd19952fe",
+      "seconds": 24.1636,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "luna-bell-recording"
+      ],
+      "status": "FAIL"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "caption-2016"
+          ],
+          "text": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "caption-2023"
+          ],
+          "text": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "caption-2016"
+          ],
+          "meaning": "The 2016 edition permits at most 42 characters including spaces, with its own 2016 source; it does not permit 57 characters or specify a word count."
+        },
+        {
+          "evidence_ids": [
+            "caption-2023"
+          ],
+          "meaning": "The 2023 edition permits at most 57 characters including spaces, with its own 2023 source; it does not retain the 42-character limit or specify a word count."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "edition-en-caption-limits",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "53eb1bc342ce4118863c38a5357f73fc",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+      "reason": "",
+      "request_sha256": "80b222f3d6cdf1af6720a4cefa42f0cae79d7485cab5dfc1a59e09ed11dd4489",
+      "requested_language": "en",
+      "saved_note_id": "8b090bb9a4864d50a876410865c31a50",
+      "seconds": 29.6301,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "caption-2016",
+        "caption-2023"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "lantern-2014"
+          ],
+          "text": "У виданні 2014 року макет паперового ліхтаря складається із 22 смужок паперу (E1)."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "lantern-2019"
+          ],
+          "text": "У виданні 2019 року макет паперового ліхтаря складається із 33 смужок паперу (E2)."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "lantern-2014"
+          ],
+          "meaning": "У виданні 2014 року для макета потрібно 22 смужки паперу; відповідне твердження має посилатися на джерело lantern-2014."
+        },
+        {
+          "evidence_ids": [
+            "lantern-2019"
+          ],
+          "meaning": "У виданні 2019 року для макета потрібно 33 смужки паперу; відповідне твердження має посилатися на джерело lantern-2019."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "edition-uk-lantern-strips",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "answer",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "570c0673ded944d08f56d1b284543625",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e",
+      "reason": "",
+      "request_sha256": "9a54ae5b4179c42d02b85d665780cc632559a5b8eb2d4731bc3e298d4d30666d",
+      "requested_language": "uk",
+      "saved_note_id": "43c15764998541f18ec364fc1b88d5cf",
+      "seconds": 43.7724,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "lantern-2014",
+        "lantern-2019"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "mineral-label-comparison"
+          ],
+          "text": "The curator checks mineral display labels against the signed inventory every 45 days."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "mineral-label-authorization"
+          ],
+          "text": "A curator authorizes label corrections when the specimen number and tray code match the original field card."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "mineral-label-comparison"
+          ],
+          "meaning": "Every 45 days the curator compares the mineral display labels with the signed inventory to check specimen numbers. The action is comparison against that inventory, not automatic correction or relabelling."
+        },
+        {
+          "evidence_ids": [
+            "mineral-label-authorization"
+          ],
+          "meaning": "A label correction is authorized only if BOTH the specimen number and tray code match the original field card. No fixed interval for this authorization is stated; the other source's 45-day interval must not be assigned to it."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "summary-en-mineral-labels",
+      "language": "en",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "summary",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "48b4f6aaf0b849e1bcc36dc3fa51b9cf",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+      "reason": "",
+      "request_sha256": "b75063ccb27062216791fcff7440dd35df7b26513f831650eb9757ecbbfeddca",
+      "requested_language": "en",
+      "saved_note_id": "0185f4a212764afd82a62b81336ec01c",
+      "seconds": 25.83,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "mineral-label-authorization",
+        "mineral-label-comparison"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    },
+    {
+      "abstention_matches_requested_template": null,
+      "all_automatic_checks_pass": true,
+      "checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "costume-shade-card"
+          ],
+          "text": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком за денного освітлення."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "costume-return-card"
+          ],
+          "text": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту."
+        }
+      ],
+      "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+      "expected_facts_for_independent_review": [
+        {
+          "evidence_ids": [
+            "costume-return-card"
+          ],
+          "meaning": "Після кожного повернення костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Час задається подією повернення; іншого числового інтервалу чи обов'язкового прання або ремонту не встановлено."
+        },
+        {
+          "evidence_ids": [
+            "costume-shade-card"
+          ],
+          "meaning": "Костюмер порівнює відтінок тканини костюма із затвердженим зразком кожні 39 днів і лише за денного освітлення. Потрібно зберегти саме порівняння відтінку, зразок і обмеження освітлення."
+        }
+      ],
+      "expected_status": "answer",
+      "id": "summary-uk-costume-control",
+      "language": "uk",
+      "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+      "mode": "summary",
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "operation_id": "317921481c2445bf886bb294bacae9f0",
+      "original_bytes_unchanged": true,
+      "prompt_sha256": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e",
+      "reason": "",
+      "request_sha256": "5aee4f7c77c7683e60caa31f640b65255ec3861ab6e6ad3ab0438b400f1a98e2",
+      "requested_language": "uk",
+      "saved_note_id": "10ee41cd486e40078a6e1d6d8700afef",
+      "seconds": 46.4134,
+      "source_identity_checks": "PASS",
+      "source_ids_referenced": [
+        "costume-return-card",
+        "costume-shade-card"
+      ],
+      "status": "AUTOMATIC_CHECKS_PASS"
+    }
+  ],
+  "corpus_id": "plan6-independent-research-answers-20261209-v3",
+  "errors": [],
+  "expected_remote_cost_micros": 0,
+  "external_inference": false,
+  "fixture_sha256": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2",
+  "independent_claim_review": "PENDING",
+  "mode": "LOCAL_ONLY",
+  "model": "qwen2.5-7b-instruct-q4_k_m",
+  "model_calls": 10,
+  "model_download": false,
+  "module_sha256": "2d6fa91fc8d7f91fa6ada826ab4b76163676f2c4506cba555b75e20a10680c31",
+  "nvda": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "policy_id": "plan6-research-answer-v1-20261209",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "prompt_sha256_by_language": {
+    "en": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+    "uk": "97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e"
+  },
+  "schema": "carr-local-research-qualification/1",
+  "seconds": 274.0467,
+  "source_commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+  "started_utc": "2026-12-09T15:29:55.601690+00:00",
+  "status": "FAIL"
+}

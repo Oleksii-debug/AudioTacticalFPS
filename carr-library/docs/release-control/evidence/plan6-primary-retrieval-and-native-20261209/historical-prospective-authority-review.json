@@ -1,0 +1,73 @@
+{
+  "schema": "plan6-prospective-authority-review/1",
+  "reviewed_utc": "2026-12-09T15:43:09Z",
+  "reviewer": "/root/semantic_quality",
+  "conclusion": "The historical 8 PASS / 11 FAIL result is mandatory and immutable for its own baseline qualification. No primary authority makes its nineteen comparisons an additional regression dependency of the separately pre-frozen policy09ae qualification for the changed #3652/current composition.",
+  "historical": {
+    "protocol_sha256": "e7f1bb2efee36f133fd6966f6b8bbe2897ca49a30a45b67f031a9ceb7a822ba0",
+    "protocol_commit": "25b52e3293d9ed1a8052045d707a704aa909c9a2",
+    "protocol_git_blob": "dca12d1bc28e740b5a83a5201442d7cb1cd00cc0",
+    "corrected_corpus_commit": "7d8c12c943c440379c4762061e3fbb99637ba172",
+    "manifest_source": "c4aa549038b598c0635c2f1754e0d3c2a3ee93eb",
+    "runtime_reference": "27abb23a768aa4c03cc4b100cb4668fe7a89bed3",
+    "runtime_map_sha256": "07705f94d17d07ba04e37e96081dcb02943faae23be2cf4748e43b26b6d77eed",
+    "run": 48319594065,
+    "mandatory_numeric_comparisons": 19,
+    "passed": 8,
+    "failed": 11,
+    "scope": "Unchanged approved MiniLM .25, 64 synthetic documents and 80 UK/EN information needs; exact edition metrics."
+  },
+  "authority_findings": [
+    "Current D12-B GATES entry is identical to first f858a1aa: approved real engine, independent corpus, measured relevance/MRR/recall/precision/FPR and accepted thresholds; it does not name nineteen numbers or PR3672.",
+    "Protocol review APPROVE_BEFORE_AUTHORING is valid; the unchanged proposal status is not a reason to dismiss it. Approved scope is the declared unchanged runtime/sample; existing_GATES_criterion_modified=false.",
+    "Permitted historical successors require exact runtime/evaluator/verifier/model/lock equality. The consumer rejects rebinding a changed runtime and does not mutate D12 state or accepted gates.",
+    "Protocol after_failure explicitly allows a new untouched prospective set or an explicitly separate already-frozen holdout. Its original gold, thresholds and failure must remain unchanged.",
+    "PR3672 explicitly excludes qualification of separately calibrated PR3652. PR3307 coordination calls the prospective lane complementary and says original GATES unchanged.",
+    "Observed current D12 state contains our prior freeze9646/c94, but no prospective3672/e7f1/25b52/c4aa dependency."
+  ],
+  "new_policy": {
+    "id": "plan6-source-discovery-20261209-v1",
+    "sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+    "published_source": "fbdc1acd77f3a06b0eebe250e11ef81342609e3a",
+    "freeze_evidence": [
+      {
+        "commit": "9646f77efa70e558159043123fe8449b4a6e02e6",
+        "utc": "2026-12-09T12:59:25Z",
+        "evidence": "Local immutable Git object; all independent/legacy numeric limits already match final policy."
+      },
+      {
+        "commit": "c94eeaee8a289ab72728c07619148fd0742d14ab",
+        "utc": "2026-12-09T13:06:51Z",
+        "evidence": "Local immutable Git object; complete policy bytes equal final09ae. Only V3 citation/nonclaim amended from9646."
+      },
+      {
+        "commit": "25b52e3293d9ed1a8052045d707a704aa909c9a2",
+        "utc": "2026-12-09T13:26:58Z",
+        "evidence": "GitHub primary commit metadata for the separate historical protocol."
+      }
+    ],
+    "qualification_at_review": "PENDING"
+  },
+  "metric_boundary": "The policies are not numerical supersets: historical edition recall/nDCG/multi-source P@5 and language/near-domain FPR differ from current same-first-five work metrics, explicit selected-edition recall, latency and original-five regression. A current policy09ae PASS cannot be reported as correction or PASS of the historical eleven failed comparisons.",
+  "required_final_record": "Bind any final current-candidate acceptance to policy09ae and its independent sample/run; preserve historical c4aa 11/19 FAIL separately without reclassification. No additional historical inference is required solely by the reviewed authority.",
+  "observed_control_blobs": {
+    "gates": "7055864c8f01875aa13bb622278910cfa94ccb85",
+    "d12": "c73bd40526e02ff9324428c0223e49ab65d060b5"
+  },
+  "corpus_or_query_labels_read": false,
+  "inference_run": false,
+  "production_or_control_changed": false,
+  "primary_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f858a1aa48c2f814a76a2cdd3168e1e61b557399/carr-library/docs/release-control/GATES.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/GATES.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/state/D12.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/25b52e3293d9ed1a8052045d707a704aa909c9a2/carr-library/docs/acceptance/res11-topic-prospective-20261209/protocol.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/25b52e3293d9ed1a8052045d707a704aa909c9a2/carr-library/docs/acceptance/res11-topic-prospective-20261209/protocol-review-candidate-convergence.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/c4aa549038b598c0635c2f1754e0d3c2a3ee93eb/carr-library/docs/acceptance/res11-topic-prospective-20261209/QUALIFICATION_INPUTS.md",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/c4aa549038b598c0635c2f1754e0d3c2a3ee93eb/carr-library/docs/acceptance/res11-topic-prospective-20261209/qualification-manifest.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3672",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3672#issuecomment-7554627219",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307#issuecomment-7552623346",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/fbdc1acd77f3a06b0eebe250e11ef81342609e3a/carr-library/tests/search/fixtures/plan6_acceptance_policy_v1.json"
+  ]
+}

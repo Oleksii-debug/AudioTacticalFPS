@@ -1,0 +1,11 @@
+# Second research-answer qualification: FAIL
+
+Exact source `7ac6ecfae8117b86adb05da9df8b6c996070bf21` made twenty actual local Qwen calls in run [48323526968](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48323526968): ten exposed v1 regression cases and ten then-untouched v2 cases. Every case made one request; no retry or output replacement occurred. The unchanged acceptance policy requires independent factual review in addition to the automatic checks.
+
+The automatic gate passed 20/20. Independent review passed 19/20 cases and 19/20 generated claims, with all eight abstentions justified. Regression case10 changes the meaning of a technical procedure while retaining its number and source ID. This is a material summary failure. Untouched case09 also repeats opaque source IDs inside claim prose, a separate format defect. The overall qualification is **FAIL**. Neither successful schemas and anchors nor the then-untouched 10/10 subgroup override that failure.
+
+`qwen/` preserves every original artifact member, including exact request, response, selected-source input, model draft and result bytes. The original machine aggregate still records independent review as pending; it is not rewritten. `paired-independent-claim-review.json` and its Markdown counterpart contain the subsequent independent verdict. `manifest.json` binds all 142 Qwen and eight native artifact members, their ZIP digests, source identity, frozen data and review hashes. No model weights, archives, audio or user corpus are included.
+
+The same candidate's 19 strict source suites passed 449 tests without failure or skip. The Windows native probe passed 53 checks per language and 222 registry contracts. That probe explicitly used synthetic model transport and programmatic controls: it provides no physical-keyboard, NVDA or human-listening acceptance. Its full original reports remain under `native/`.
+
+The [first actual failure](../first-actual/manifest.json) remains unchanged. The intervening automatic old-prompt run48319489701 is separately identified in the manifest and remains FAIL. A subsequent general prompt change requires a new untouched cohort before further inference; exposed v1 and v2 remain regression cohorts. These finite synthetic observations do not establish universal factual or linguistic correctness.

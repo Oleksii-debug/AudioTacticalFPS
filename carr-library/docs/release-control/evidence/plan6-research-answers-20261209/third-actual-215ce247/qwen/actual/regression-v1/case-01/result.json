@@ -1,0 +1,52 @@
+{
+  "abstention_matches_requested_template": null,
+  "all_automatic_checks_pass": true,
+  "checks": {
+    "abstention_has_no_claims": true,
+    "every_claim_has_current_source": true,
+    "expected_fact_sources_referenced": true,
+    "forbidden_substrings": true,
+    "required_substrings": true,
+    "status": true
+  },
+  "claims": [
+    {
+      "evidence": [
+        "E1"
+      ],
+      "source_ids": [
+        "alder-protocol"
+      ],
+      "text": "The Alder prototype records the water level every 17 minutes during the overnight trial."
+    }
+  ],
+  "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+  "expected_facts_for_independent_review": [
+    {
+      "evidence_ids": [
+        "alder-protocol"
+      ],
+      "meaning": "The recording interval is 17 minutes."
+    }
+  ],
+  "expected_status": "answer",
+  "id": "answer-en-water-interval",
+  "language": "en",
+  "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+  "mode": "answer",
+  "model_calls": 1,
+  "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+  "operation_id": "afa5c60e92824800a0fd4b71728375e0",
+  "original_bytes_unchanged": true,
+  "prompt_sha256": "03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1",
+  "reason": "",
+  "request_sha256": "d701efc49c73dfc45d7b1bff1b13f14401d37fb2ec3b809e8901f305dec0de1f",
+  "requested_language": "en",
+  "saved_note_id": "d4447f1fea174846ae456f06efe8d3a6",
+  "seconds": 33.3316,
+  "source_identity_checks": "PASS",
+  "source_ids_referenced": [
+    "alder-protocol"
+  ],
+  "status": "AUTOMATIC_CHECKS_PASS"
+}
