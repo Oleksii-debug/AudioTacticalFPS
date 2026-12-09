@@ -187,8 +187,36 @@ def source_summary(rows):
             'cases_with_hits': sum(r['source_verified_hits'] > 0 for r in rows)}
 
 
+def load_selections(raw, fixture, docs, queries):
+    """Explicit UI-equivalent edition choices; never infer a choice from gold labels.
+
+    The separate sidecar binds the exact immutable fixture and contains one
+    document ID or null for each query. A null selects the complete fixture
+    library. Metadata labels such as a year are never identities or filters.
+    """
+    if raw is None:
+        return None
+    if type(raw) is not bytes or not 0 < len(raw) <= 1024 * 1024:
+        raise ValueError('Selection sidecar must be bounded immutable bytes.')
+    data = json.loads(raw, object_pairs_hook=unique_object)
+    if (type(data) is not dict
+            or set(data) != {'schema', 'fixture_sha256', 'selected_editions'}
+            or data['schema'] != 'carr-retrieval-selection/1'
+            or data['fixture_sha256'] != sha256(fixture).hexdigest()
+            or type(data['selected_editions']) is not list
+            or len(data['selected_editions']) != len(queries)):
+        raise ValueError('Selection sidecar identity or query count mismatch.')
+    selected = data['selected_editions']
+    for identity, (_, _, relevant) in zip(selected, queries):
+        if identity is not None and (type(identity) is not str or identity not in docs):
+            raise ValueError('Selection sidecar contains an unknown edition identity.')
+        if identity is not None and not relevant <= {identity}:
+            raise ValueError('Scoped gold labels include an unselected edition.')
+    return tuple(selected)
+
+
 def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None, minimum_prominence=None,
-             diagnostic_numeric_evidence=False):
+             diagnostic_numeric_evidence=False, minimum_query_similarity=None, selection_raw=None):
     _validate_k(k)
     if type(thematic_only) is not bool or thematic_only != (model_dir is None):
         raise ValueError('Choose exactly one evaluation mode: local model or thematic only.')
@@ -203,7 +231,13 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         validate_prominence(minimum_prominence)
         if thematic_only:
             raise ValueError('Diagnostic prominence requires a model.')
+    if minimum_query_similarity is not None:
+        from carr_library.semantic import validate_query_similarity
+        validate_query_similarity(minimum_query_similarity)
+        if thematic_only:
+            raise ValueError('Diagnostic query similarity requires a model.')
     docs, queries, works = load_gold(raw, with_works=True)
+    selections = load_selections(selection_raw, raw, docs, queries)
     document_ordinals = {identity: i for i, identity in enumerate(docs, 1)}
     work_ordinals = {}
     document_work_ordinals = []
@@ -241,12 +275,15 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                       else semantic.OfflineSemanticRanker(model_dir, minimum_similarity=minimum_similarity))
             if minimum_prominence is not None:
                 ranker.minimum_prominence = minimum_prominence
+            if minimum_query_similarity is not None:
+                ranker.minimum_query_similarity = minimum_query_similarity
             if diagnostic_numeric_evidence:
                 ranker.diagnostic_numeric_cutoff = k
             load_ms = (perf_counter() - started) * 1000
         app = application.LibraryApp(Path(tmp) / 'library', semantic_ranker=ranker)
         workspace = app.create_workspace('Retrieval evaluation')
         by_edition = {}
+        edition_by_identity = {}
         revisions = {}
         for identity, original in docs.items():
             # Independent projections must use identical tie-break identities.
@@ -274,6 +311,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                     or imported.get('asset') != sha256(original.encode('utf-8')).hexdigest()):
                 raise RuntimeError('Gold import did not preserve original source identity.')
             by_edition[edition] = identity
+            edition_by_identity[identity] = edition
             revisions[edition] = imported['id']
         for index, (language, query, relevant) in enumerate(queries):
             for mode in cases:
@@ -282,13 +320,18 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                                 if ranker is not None else nullcontext(None))
                 with observe_rank as real_rank:
                     started = perf_counter()
-                    hits = app.search(workspace, query, mode=mode, limit=100, on_status=statuses.append)
+                    selected = selections[index] if selections is not None else None
+                    selection = {} if selected is None else {'edition_id': edition_by_identity[selected]}
+                    hits = app.search(workspace, query, mode=mode, limit=100,
+                                      on_status=statuses.append, **selection)
                     elapsed = (perf_counter() - started) * 1000
                 if statuses or (real_rank is not None and
                                 real_rank.call_count != (1 if mode == 'semantic' else 0)):
                     raise RuntimeError('Requested retrieval mode did not complete as declared.')
                 if any(hit.revision != revisions.get(hit.edition_id) for hit in hits):
                     raise RuntimeError('Returned result failed original-source verification: wrong imported revision.')
+                if selected is not None and any(hit.edition_id != edition_by_identity[selected] for hit in hits):
+                    raise RuntimeError('Returned result escaped the explicitly selected edition.')
                 ranked = verify_hit_sources(app, workspace, docs, by_edition, hits, works=works)
                 row = {'ordinal': index + 1, 'language': language,
                        'milliseconds': elapsed, 'source_verified_hits': len(ranked),
@@ -313,7 +356,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                      else 'NOT_EXERCISED')
     if thematic_only:
         source_evidence['semantic'] = {'status': 'NOT_RUN', 'verified_hits': 0, 'cases_with_hits': 0}
-    return {'schema': 'carr-retrieval-evaluation/1', 'fixture_sha256': sha256(raw).hexdigest(),
+    report = {'schema': 'carr-retrieval-evaluation/1', 'fixture_sha256': sha256(raw).hexdigest(),
             'model': model_manifest, 'model_identity': model_id,
             'executed_modes': list(cases), 'semantic_status': 'NOT_RUN' if thematic_only else 'EXECUTED',
             'harness_sha256': sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -344,6 +387,16 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                              'by_language': {lang: aggregate([r for r in rows if r['language'] == lang])
                                              for lang in languages}}
                       for mode, rows in cases.items()}}
+    # Older receipts keep their exact shape unless one of the explicit new
+    # qualification inputs is selected. No legacy metric or fixture is changed.
+    if ranker is not None and getattr(ranker, 'minimum_query_similarity', None) is not None:
+        report['runtime_profile']['minimum_query_similarity'] = ranker.minimum_query_similarity
+        report['runtime_profile']['diagnostic_query_similarity_override'] = minimum_query_similarity is not None
+    if selections is not None:
+        report['selection_sha256'] = sha256(selection_raw).hexdigest()
+        report['selected_edition_ordinals'] = [document_ordinals[key] if key is not None else None
+                                               for key in selections]
+    return report
 
 
 def main():
@@ -357,6 +410,10 @@ def main():
                         help='Diagnostic model threshold only; never changes the application default')
     parser.add_argument('--minimum-prominence', type=float,
                         help='Diagnostic query prominence only (0 to 2); never changes the application default')
+    parser.add_argument('--minimum-query-similarity', type=float,
+                        help='Diagnostic whole-query admission only (0 to 1); per-document cutoff unchanged')
+    parser.add_argument('--selections', type=Path,
+                        help='Explicit selected-edition sidecar bound to the exact fixture; no inferred scopes')
     parser.add_argument('--diagnostic-numeric-evidence', action='store_true',
                         help='Opt-in same-work promotion inside the first k editions; no change to default')
     args = parser.parse_args()
@@ -369,6 +426,13 @@ def main():
             or not 0 <= args.minimum_prominence <= 2):
         parser.error('--minimum-prominence requires --model-dir and a finite number from 0 to 2')
     diagnostic = {} if args.minimum_prominence is None else {'minimum_prominence': args.minimum_prominence}
+    if args.minimum_query_similarity is not None:
+        if args.thematic_only or not 0 <= args.minimum_query_similarity <= 1:
+            parser.error('--minimum-query-similarity requires --model-dir and a finite number from 0 to 1')
+        diagnostic['minimum_query_similarity'] = args.minimum_query_similarity
+    if args.selections is not None:
+        with args.selections.open('rb') as stream:
+            diagnostic['selection_raw'] = stream.read(1024 * 1024 + 1)
     with args.fixture.open('rb') as stream:
         raw = stream.read(1024 * 1024 + 1)
     print(json.dumps(evaluate(raw, args.model_dir, args.k, thematic_only=args.thematic_only,

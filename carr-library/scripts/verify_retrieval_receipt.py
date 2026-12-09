@@ -10,7 +10,7 @@ import json
 import math
 from pathlib import Path
 
-from evaluate_retrieval import aggregate, load_gold, score, source_summary, unique_object
+from evaluate_retrieval import aggregate, load_gold, load_selections, score, source_summary, unique_object
 
 
 def require(condition, message):
@@ -58,10 +58,21 @@ def same_metrics(actual, expected):
             and all(same_metric(actual[k], v, k) for k, v in expected.items()))
 
 
-def verify(raw, report):
+def verify(raw, report, *, selection_raw=None):
     require(type(report) is dict, 'Invalid receipt object.')
     docs, queries, works = load_gold(raw, with_works=True)
     identities = tuple(docs)
+    selections = load_selections(selection_raw, raw, docs, queries)
+    scoped_fields = {'selection_sha256', 'selected_edition_ordinals'}
+    if selections is None:
+        require(not scoped_fields.intersection(report),
+                'Scoped receipt requires its exact selection sidecar.')
+    else:
+        ordinals = {identity: i for i, identity in enumerate(identities, 1)}
+        expected = [ordinals[key] if key is not None else None for key in selections]
+        require(report.get('selection_sha256') == sha256(selection_raw).hexdigest()
+                and same_execution_identity(report.get('selected_edition_ordinals'), expected),
+                'Selection receipt identity mismatch.')
     require(report.get('schema') == 'carr-retrieval-evaluation/1'
             and report.get('ranking_evidence') == 'FIXTURE_DOCUMENT_ORDINALS_V1',
             'Ranking evidence missing or unsupported.')
@@ -106,6 +117,9 @@ def verify(raw, report):
             require(type(order) is list and len(order) <= 100
                     and all(type(n) is int and 1 <= n <= len(docs) for n in order),
                     'Invalid returned document ordinals.')
+            if selections is not None and selections[i - 1] is not None:
+                require(all(identities[n - 1] == selections[i - 1] for n in order),
+                        'Reported ranking escaped the selected edition.')
             require(same(row.get('source_verified_hits'), len(order)), 'Source hit count mismatch.')
             ms = row.get('milliseconds')
             require(finite(ms) and ms >= 0,
@@ -151,14 +165,19 @@ def same_execution_identity(a, b):
     return (a is None or type(a) in (str, bool, int)) and a == b
 
 
-def compare_axes(first_raw, first, second_raw, second):
+def compare_axes(first_raw, first, second_raw, second, *,
+                 first_selection_raw=None, second_selection_raw=None):
     docs_a, queries_a, works_a = load_gold(first_raw, with_works=True)
     docs_b, queries_b, works_b = load_gold(second_raw, with_works=True)
     require(list(docs_a.items()) == list(docs_b.items())
             and works_a == works_b
             and [(l, q) for l, q, _ in queries_a] == [(l, q) for l, q, _ in queries_b],
             'Axes have different document or query order/content or work/edition metadata.')
-    a, b = verify(first_raw, first), verify(second_raw, second)
+    a = verify(first_raw, first, selection_raw=first_selection_raw)
+    b = verify(second_raw, second, selection_raw=second_selection_raw)
+    require(same_execution_identity(first.get('selected_edition_ordinals'),
+                                    second.get('selected_edition_ordinals')),
+            'Axes have different explicit edition selections.')
     # Timing and cache observations are not identity or ranking invariants.
     for key in ('k', 'model_identity', 'model', 'harness_sha256', 'module_sha256',
                 'versions', 'runtime_profile', 'executed_modes'):
@@ -174,9 +193,13 @@ def main():
     parser.add_argument('--report', required=True, type=Path)
     parser.add_argument('--other-fixture', type=Path)
     parser.add_argument('--other-report', type=Path)
+    parser.add_argument('--selections', type=Path)
+    parser.add_argument('--other-selections', type=Path)
     args = parser.parse_args()
     if (args.other_fixture is None) != (args.other_report is None):
         parser.error('Supply both other fixture and other report.')
+    if args.other_selections is not None and args.other_fixture is None:
+        parser.error('--other-selections requires the other fixture and report.')
 
     def read(path, maximum):
         with path.open('rb') as stream:
@@ -190,12 +213,15 @@ def main():
         return data
 
     raw, receipt = read(args.fixture, 1024 * 1024), report(args.report)
-    ranks = verify(raw, receipt)
+    selections = read(args.selections, 1024 * 1024) if args.selections else None
+    ranks = verify(raw, receipt, selection_raw=selections)
     result = {'ranking_metrics': 'MATCH', 'cases': {m: len(r) for m, r in ranks.items()},
               'engine_execution': 'NOT_REVERIFIED', 'source_integrity': 'NOT_REVERIFIED'}
     if args.other_fixture is not None:
         differences = compare_axes(raw, receipt, read(args.other_fixture, 1024 * 1024),
-                                   report(args.other_report))
+                                   report(args.other_report), first_selection_raw=selections,
+                                   second_selection_raw=(read(args.other_selections, 1024 * 1024)
+                                                         if args.other_selections else None))
         result['different_rank_ordinals'] = differences
         result['axis_rank_identity'] = 'DIFFERENT' if any(differences.values()) else 'MATCH'
     print(json.dumps(result, allow_nan=False))

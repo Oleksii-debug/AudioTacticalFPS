@@ -1,7 +1,7 @@
 name: RES-11 receiver MiniLM evidence and exact model
 on:
   push:
-    branches: ['resonance/res11-receiver-minilm-evidence-20261209', 'resonance/res11-semantic-question-support-20261209']
+    branches: ['resonance/res11-receiver-minilm-evidence-20261209', 'resonance/res11-semantic-question-support-20261209', 'res11/plan6-semantic-completion-20261209']
     paths: ['carr-library/**', '.github/workflows/res11-receiver-minilm-evidence.yml']
 permissions:
   contents: read
@@ -72,6 +72,8 @@ jobs:
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 \
             tests/search/test_retrieval_evaluation.py \
+            tests/search/test_res11_query_admission.py \
+            tests/search/test_res11_quality_contract.py \
             tests/search/test_res11_window_join_controls.py \
             tests/search/test_thematic_semantic_windows.py \
             tests/search/test_thematic_hybrid_fusion.py \
@@ -210,6 +212,12 @@ jobs:
         $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
         if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
         @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
+    - name: Calibrate whole-query admission on the separate fixed calibration corpus only
+      timeout-minutes: 12
+      run: |
+        $ErrorActionPreference = 'Stop'
+        & $env:CARR_SOURCE_PYTHON -B scripts/calibrate_query_admission.py --calibration tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json --model-dir $env:CARR_TEST_MODEL_DIR --k 5 --output res11-model-results/query-admission-calibration.json | Tee-Object res11-model-results/query-admission-selection.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Evaluate gold and both holdout axes sequentially
       timeout-minutes: 20
       run: |

@@ -97,12 +97,21 @@ def _unit(vector):
     return tuple(value / norm for value in vector)
 
 
+def validate_query_similarity(value):
+    """Validate an optional whole-query gate, separately from per-hit admission."""
+    if value is not None and (type(value) not in (int, float)
+                              or not 0 <= value <= 1):
+        raise ValueError('Invalid query similarity threshold.')
+
+
 class OfflineSemanticRanker:
     """Pinned FastEmbed CPU inference, with complete token coverage checks."""
-    def __init__(self, directory, manifest=None, *, minimum_similarity=0.25):
+    def __init__(self, directory, manifest=None, *, minimum_similarity=0.25,
+                 minimum_query_similarity=None):
         if (type(minimum_similarity) not in (int, float)
                 or not 0 <= minimum_similarity <= 1):
             raise ValueError('Invalid similarity threshold.')
+        validate_query_similarity(minimum_query_similarity)
         with _verified_model_bundle(directory, manifest) as root:
             if importlib.metadata.version('fastembed') != '0.9.1':
                 raise ValueError('This model runtime requires the pinned FastEmbed 0.9.1.')
@@ -117,6 +126,7 @@ class OfflineSemanticRanker:
                                         local_files_only=True, providers=['CPUExecutionProvider'],
                                         threads=2)
         self.minimum_similarity = float(minimum_similarity)
+        self.minimum_query_similarity = minimum_query_similarity
         self.directory = root
         self.cache = None
         self.cache_statistics = {}
@@ -141,6 +151,8 @@ class OfflineSemanticRanker:
     def rank(self, query, candidates, *, cancelled=lambda: False, timeout=60.0, cache=None):
         if not callable(cancelled) or type(timeout) not in (int, float) or not 0 < timeout <= 60:
             raise ValueError('Invalid semantic runtime budget.')
+        query_floor = getattr(self, 'minimum_query_similarity', None)
+        validate_query_similarity(query_floor)
         deadline = monotonic() + timeout
         latched = False
 
@@ -245,6 +257,15 @@ class OfflineSemanticRanker:
         scored = [(key, math.fsum(a * b for a, b in zip(query_vector, vector)))
                   for key, vector in zip(keys, document_vectors)]
         check()
+        # A low-scoring unrelated query can otherwise return many weak hits.
+        # Require one anchor in this authorized source scope when an independently
+        # calibrated floor is selected. Once admitted, retain the original
+        # per-document cutoff and ordering, including weaker cross-language hits.
+        # Unlike prominence, this does not depend on the median or number of
+        # unrelated documents. It is still a retrieval heuristic, not entailment.
+        if query_floor is not None and max(score for _, score in scored) < query_floor:
+            check()
+            return []
         # Similarity is a retrieval heuristic, never a probability or source
         # verification. Existing BM25/RRF supplies the lexical fallback.
         prominence = getattr(self, 'minimum_prominence', None)
