@@ -1,0 +1,61 @@
+{
+  "schema": "res11-topic-qualification-manifest/1",
+  "freeze": {
+    "protocol_commit": "25b52e3293d9ed1a8052045d707a704aa909c9a2",
+    "corpus_commit": "7d8c12c943c440379c4762061e3fbb99637ba172"
+  },
+  "files": {
+    "protocol": {
+      "path": "docs/acceptance/res11-topic-prospective-20261209/protocol.json",
+      "sha256": "e7f1bb2efee36f133fd6966f6b8bbe2897ca49a30a45b67f031a9ceb7a822ba0"
+    },
+    "protocol_review": {
+      "path": "docs/acceptance/res11-topic-prospective-20261209/protocol-review-candidate-convergence.json",
+      "sha256": "260e14aaf1ca4bf6bff9f4b9fb20614507de9774f9554ba3c63bc1710fc356bf"
+    },
+    "fixture": {
+      "path": "tests/search/fixtures/res11_prospective_topic_20261209.json",
+      "sha256": "b511080bdeb3cc7c378e88fa028b4a9ae3d187b3915fdd4f8d708adb35212e5f"
+    },
+    "strata": {
+      "path": "tests/search/fixtures/res11_prospective_topic_20261209_strata.json",
+      "sha256": "ba9fab3bff1cbf137300719c8c8a2c2e114e48ba912b73d8092e9c95eae4f697"
+    },
+    "blind_packet": {
+      "path": "docs/acceptance/res11-topic-prospective-20261209/blind-packet.json",
+      "sha256": "f849f62039af1b6c1b09cbba81df89616c89d9fcada7c547f2329555f70823d9"
+    },
+    "authoring_receipt": {
+      "path": "docs/acceptance/res11-topic-prospective-20261209/authoring-receipt.json",
+      "sha256": "52bbe27e4a0748ebf506687bad1566cbe0592eb54019b0ec86dd2e823c22a159"
+    },
+    "adjudication": {
+      "path": "docs/acceptance/res11-topic-prospective-20261209/adjudication.json",
+      "sha256": "68e4435cee419742b115efdcd17554a6f084bcd76ee2b8fafc621514f5660083"
+    }
+  },
+  "label_reviews": [
+    {
+      "reviewer": "/root/plan_discovery",
+      "path": "docs/acceptance/res11-topic-prospective-20261209/label-review-plan-discovery.json",
+      "sha256": "fa3259219ecab08cc18c181811af70da3a0d8fc452384c9bdc6f131a1a847c02"
+    },
+    {
+      "reviewer": "/root/candidate_convergence",
+      "path": "docs/acceptance/res11-topic-prospective-20261209/label-review-candidate-convergence.json",
+      "sha256": "d9a25988a615b2d3d55c23ab3726468cb543d1d8a957d6cb4bcb62ce2aa5dfda"
+    }
+  ],
+  "runtime_bindings": {
+    "src/carr_library/application.py": "19d235d67d4e1b670bddfcfa2e589952a6760fe17b268fec8a194a5f47a41c13",
+    "src/carr_library/search/thematic.py": "7adb0a3ea02af41caa5c252325760c43c511f2d349103da03ecb37a3e193ae94",
+    "src/carr_library/semantic.py": "10e42f2f2a41e7365d0109f830a130225178b4b6fae60b7fdeb51200f1c6967a",
+    "src/carr_library/semantic_cache.py": "79939044d8d8c35fb127ad89eb077f789918d348c9a6104e16a1540334e38e86",
+    "src/carr_library/search/semantic_windows.py": "6c82c8b729cf762f2bdffa6c7486e9b724e7461bdb3fa4b94e7eedc164ce868d",
+    "src/carr_library/search/semantic_prominence.py": "074376f45a1d064f6692410cf88d5ae6b2e7dd5e352946f95061ce01b701f642",
+    "src/carr_library/search/semantic_numeric.py": "6b1cbf0889ff067b8c5f0197c48904ea74c43be96a75d28117dee2587f90dd12",
+    "scripts/evaluate_retrieval.py": "8efea9f5e9eab85b9cc46f16fada2296c1fe476f9c2a2f85632c347f3d19c2f3",
+    "scripts/verify_retrieval_receipt.py": "1e728a2a939454fec71b89e472e88b72d3cd886b86aac466a1a2af11f145a8b3",
+    "packaging/windows-semantic-cp311.lock": "85d04bb4ae6ffbb7f34e2fc0ae9c96467a11ed78a07c9a2cd9a9797903e680d7"
+  }
+}
