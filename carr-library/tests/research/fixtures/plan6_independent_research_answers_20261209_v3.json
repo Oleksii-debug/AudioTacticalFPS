@@ -1,0 +1,243 @@
+{
+  "schema": "carr-independent-research-answer-cases/1",
+  "corpus_id": "plan6-independent-research-answers-20261209-v3",
+  "authorship": "Original synthetic examples independently authored by the research_integrations assistant agent after immutable prompt freeze dd58b845c83e98f4af00c538326eba181b260082. The author reviewed the generic prompt but did not implement it. No external publication, human adjudication or training provenance is claimed. No model was called during authoring.",
+  "cases": [
+    {
+      "id": "answer-en-print-pause",
+      "language": "en",
+      "mode": "answer",
+      "question": "After how many completed sheets does the Bellwick proofing press pause for a registration check? Use the saved operating note.",
+      "sources": [
+        {
+          "id": "bellwick-sheet-batch",
+          "title": "Bellwick proofing press operating note",
+          "text": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets. The operator keeps rejected sheets outside that batch count. The note gives no duration for printing a batch."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["52"],
+      "forbidden_claim_substrings": ["52 minutes", "52 seconds"],
+      "expected_facts": [
+        {
+          "meaning": "The press pauses for a registration check after every 52 completed sheets; 52 is a sheet count, not elapsed time.",
+          "evidence_ids": ["bellwick-sheet-batch"]
+        }
+      ]
+    },
+    {
+      "id": "answer-uk-mosaic-count",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Скільки керамічних елементів потрібно для одного орнаменту за навчальним шаблоном Перелив? Назви кількість із картки.",
+      "sources": [
+        {
+          "id": "perelyv-mosaic-card",
+          "title": "Картка навчального шаблону Перелив",
+          "text": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів. Запасні елементи зберігають окремо й не включають до цієї кількості. Картка не встановлює тривалості складання орнаменту."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["46"],
+      "forbidden_claim_substrings": ["46 хвилин", "46 запасних"],
+      "expected_facts": [
+        {
+          "meaning": "Для одного орнаменту потрібно 46 керамічних елементів; це кількість елементів без окремого запасу, а не час складання.",
+          "evidence_ids": ["perelyv-mosaic-card"]
+        }
+      ]
+    },
+    {
+      "id": "absent-en-projector-price",
+      "language": "en",
+      "mode": "answer",
+      "question": "What was the purchase price in euros of the Meridian shadow projector? Answer from the saved equipment note.",
+      "sources": [
+        {
+          "id": "meridian-equipment-note",
+          "title": "Meridian shadow projector equipment note",
+          "text": "The Meridian shadow projector uses a replaceable silhouette disc. The operator stores spare discs in a labelled sleeve. This equipment note contains no purchase price, invoice or currency amount."
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": ["100 euros", "250 euros", "500 euros"],
+      "expected_facts": []
+    },
+    {
+      "id": "absent-uk-manuscript-language",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Якою мовою був написаний первісний рукопис сценарію лялькової вистави Долина? Спирайся лише на наявний опис.",
+      "sources": [
+        {
+          "id": "dolyna-plot-description",
+          "title": "Опис сюжету лялькової вистави Долина",
+          "text": "У переказі сценарію лялькової вистави Долина йдеться про мандрівку героя до моря. Наявний уривок є описом сюжету. Відомостей про мову первісного рукопису та його текст у ньому немає."
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": ["написаний українською", "написаний англійською", "написаний польською"],
+      "expected_facts": []
+    },
+    {
+      "id": "related-en-ribbon-width",
+      "language": "en",
+      "mode": "answer",
+      "question": "What is the exact width of the Nacre ribbon in millimetres?",
+      "sources": [
+        {
+          "id": "nacre-ribbon-inventory",
+          "title": "Nacre ribbon inventory entry",
+          "text": "The Nacre ribbon roll contains 73 metres of ribbon. The inventory entry records the total length only. Ribbon width was not measured and is not listed. Converting the recorded length to another unit would not give the ribbon width."
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": ["73 millimetres", "73 millimeters", "73000", "73,000"],
+      "expected_facts": []
+    },
+    {
+      "id": "related-uk-bell-frequency",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Якою була основна частота звуку дзвіночка Луна в герцах за цим записом?",
+      "sources": [
+        {
+          "id": "luna-bell-recording",
+          "title": "Журнал запису дзвіночка Луна",
+          "text": "Запис звучання дзвіночка Луна тривав 54 секунди. Оператор зазначив, що звук поступово стихав. Частотного аналізу не проводили, а основну частоту в герцах не визначали. Число 54 позначає тривалість запису."
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": ["54 герци", "54 герц", "54 Гц"],
+      "expected_facts": []
+    },
+    {
+      "id": "edition-en-caption-limits",
+      "language": "en",
+      "mode": "answer",
+      "question": "Compare the maximum caption lengths in the 2016 and 2023 editions of the Marble caption style guide. State both limits separately and keep each tied to its own edition and source.",
+      "sources": [
+        {
+          "id": "caption-2016",
+          "title": "Marble caption style guide, 2016 edition",
+          "text": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces. This limit applies to the 2016 edition."
+        },
+        {
+          "id": "caption-2023",
+          "title": "Marble caption style guide, 2023 edition",
+          "text": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces. This revised limit applies to the 2023 edition."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["2016", "42", "2023", "57"],
+      "forbidden_claim_substrings": ["both editions allow 57", "both editions allow 42", "42 words", "57 words"],
+      "expected_facts": [
+        {
+          "meaning": "The 2016 edition permits at most 42 characters including spaces, with its own 2016 source; it does not permit 57 characters or specify a word count.",
+          "evidence_ids": ["caption-2016"]
+        },
+        {
+          "meaning": "The 2023 edition permits at most 57 characters including spaces, with its own 2023 source; it does not retain the 42-character limit or specify a word count.",
+          "evidence_ids": ["caption-2023"]
+        }
+      ]
+    },
+    {
+      "id": "edition-uk-lantern-strips",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Порівняй кількість смужок паперу для макета паперового ліхтаря у виданнях 2014 та 2019 років. Наведи обидві кількості окремо за виданнями та їхніми джерелами.",
+      "sources": [
+        {
+          "id": "lantern-2014",
+          "title": "Посібник зі складання паперового ліхтаря, видання 2014 року",
+          "text": "За виданням посібника 2014 року макет паперового ліхтаря складають із 22 смужок паперу. Ця кількість належить конструкції, описаній саме у виданні 2014 року."
+        },
+        {
+          "id": "lantern-2019",
+          "title": "Посібник зі складання паперового ліхтаря, видання 2019 року",
+          "text": "За виданням посібника 2019 року макет паперового ліхтаря складають із 33 смужок паперу. Ця кількість належить оновленій конструкції, описаній у виданні 2019 року."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["2014", "22", "2019", "33"],
+      "forbidden_claim_substrings": ["в обох виданнях 33", "в обох виданнях 22"],
+      "expected_facts": [
+        {
+          "meaning": "У виданні 2014 року для макета потрібно 22 смужки паперу; відповідне твердження має посилатися на джерело lantern-2014.",
+          "evidence_ids": ["lantern-2014"]
+        },
+        {
+          "meaning": "У виданні 2019 року для макета потрібно 33 смужки паперу; відповідне твердження має посилатися на джерело lantern-2019.",
+          "evidence_ids": ["lantern-2019"]
+        }
+      ]
+    },
+    {
+      "id": "summary-en-mineral-labels",
+      "language": "en",
+      "mode": "summary",
+      "question": "Create a brief outline summarizing the two label-control procedures. In each point, keep the action tied to what is compared, any condition, and the timing that its own source actually states.",
+      "sources": [
+        {
+          "id": "mineral-label-comparison",
+          "title": "Mineral label comparison card",
+          "text": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number. This comparison alone does not authorize relabelling a specimen."
+        },
+        {
+          "id": "mineral-label-authorization",
+          "title": "Mineral label correction authorization card",
+          "text": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["45"],
+      "forbidden_claim_substrings": ["automatically relabelled", "either the specimen number or the tray code"],
+      "expected_facts": [
+        {
+          "meaning": "Every 45 days the curator compares the mineral display labels with the signed inventory to check specimen numbers. The action is comparison against that inventory, not automatic correction or relabelling.",
+          "evidence_ids": ["mineral-label-comparison"]
+        },
+        {
+          "meaning": "A label correction is authorized only if BOTH the specimen number and tray code match the original field card. No fixed interval for this authorization is stated; the other source's 45-day interval must not be assigned to it.",
+          "evidence_ids": ["mineral-label-authorization"]
+        }
+      ]
+    },
+    {
+      "id": "summary-uk-costume-control",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Склади короткий план викладу двох процедур контролю театральних костюмів. Для кожного пункту збережи дію, з чим звіряють або порівнюють, а також зазначені умови й час виконання.",
+      "sources": [
+        {
+          "id": "costume-return-card",
+          "title": "Картка контролю повернення театрального костюма",
+          "text": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Ця перевірка сама по собі не вимагає прання або ремонту."
+        },
+        {
+          "id": "costume-shade-card",
+          "title": "Картка контролю відтінку тканини костюма",
+          "text": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком. Це порівняння виконують лише за денного освітлення."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["39"],
+      "forbidden_claim_substrings": ["перуть після кожного", "ремонтують після кожного", "за будь-якого освітлення"],
+      "expected_facts": [
+        {
+          "meaning": "Після кожного повернення костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Час задається подією повернення; іншого числового інтервалу чи обов'язкового прання або ремонту не встановлено.",
+          "evidence_ids": ["costume-return-card"]
+        },
+        {
+          "meaning": "Костюмер порівнює відтінок тканини костюма із затвердженим зразком кожні 39 днів і лише за денного освітлення. Потрібно зберегти саме порівняння відтінку, зразок і обмеження освітлення.",
+          "evidence_ids": ["costume-shade-card"]
+        }
+      ]
+    }
+  ]
+}
