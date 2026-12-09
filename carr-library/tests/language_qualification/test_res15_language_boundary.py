@@ -85,3 +85,25 @@ def test_controller_shows_declaration_and_execution_without_auto_binding():
     assert controller.matrix.summary()['qualified_entries'] == 0
     assert all(c.declaration_status is not None and c.declaration_detail is not None
                for entry in controller.matrix.entries for c in entry.capabilities)
+
+@pytest.mark.parametrize('capability', ['indexing', 'lexical_retrieval', 'semantic_retrieval'])
+def test_indexing_and_retrieval_observations_do_not_qualify_each_other(capability):
+    controller = LanguageMatrixController()
+    english = controller.catalog.search('Англійська')[0]
+    assert len(controller.filter(capability='indexing', status='untested')) == 135
+    assert controller.filter(capability='indexing', status='verified') == ()
+    reports = _reports(controller.catalog, english.id, capability)
+    controller.set_evidence(reports)
+    row, = controller.filter(capability=capability, status='executed')
+    assert row.language.id == english.id
+    assert row.capability(capability).observations == reports
+    assert row.capability(capability).declaration_status == 'untested'
+    for other in {'indexing', 'lexical_retrieval', 'semantic_retrieval'} - {capability}:
+        assert row.capability(other).status == 'untested'
+        assert row.capability(other).observations == ()
+        assert controller.filter(capability=other, status='executed') == ()
+    controller.set_inventory(InstalledVoiceInventory((_voice(646),), (), 'synthetic'))
+    row, = controller.filter(capability=capability, status='executed')
+    assert row.capability(capability).observations == reports
+    assert controller.matrix.summary()['qualified_entries'] == 0
+    assert controller.matrix.summary()['execution_observations'] == 2

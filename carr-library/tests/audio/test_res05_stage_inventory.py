@@ -56,11 +56,13 @@ def test_missing_root_is_not_an_empty_inventory(tmp_path):
         music._stage_budget(tmp_path / 'missing', lambda: False)
 
 
-def test_regular_root_is_not_an_empty_inventory(tmp_path):
+@pytest.mark.parametrize('live', [False, True])
+def test_regular_root_is_not_an_empty_inventory(tmp_path, live):
     path = tmp_path / 'file'
     path.write_bytes(b'123')
-    with pytest.raises(NotADirectoryError):
-        music._stage_budget(path, lambda: False)
+    with pytest.raises(NotADirectoryError, match='staging directory'):
+        music._stage_budget(path, lambda: False, live=live)
+    assert path.read_bytes() == b'123'
 
 
 def test_linked_root_is_rejected(tmp_path):
