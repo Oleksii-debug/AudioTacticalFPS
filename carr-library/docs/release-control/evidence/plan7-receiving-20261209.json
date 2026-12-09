@@ -1,0 +1,162 @@
+{
+  "schema": "resonance-plan7-receiving-evidence/1",
+  "recorded_utc": "2026-12-09T14:53:13Z",
+  "scope": "Independent D15 storage/native evidence and bounded receiving-candidate compatibility. Existing DONE scopes are preserved; original snapshot merge and D14 completion remain separate.",
+  "graph": {
+    "tested_source": "d0f96e3bd784ccb44662b9cf54e6c921e6af99cb",
+    "integrated_source": "95b484ad8c8336d6b2f3db986b20c195e3d49192",
+    "pull_request": 3638,
+    "run": 48315997621,
+    "results": [
+      {
+        "os": "Linux",
+        "job": 148345419038,
+        "source_pass": 44,
+        "actual_graph_pass": 4,
+        "artifact_id": 16291834062,
+        "zip_sha256": "1c9189bffb78ceb84fb4f38b47f03feeefb95e188bfacdf4f71cd1d12342f1e5",
+        "graph_receipt_sha256": "65b6ca70014ec79eee9927515d4b403307fd76a6e8ea25ec97bb2936aebde027"
+      },
+      {
+        "os": "Windows",
+        "job": 148345418003,
+        "source_pass": 44,
+        "actual_graph_pass": 4,
+        "artifact_id": 16292673676,
+        "zip_sha256": "4cad001fd0838cd544a22330133b18ca629948ebc06feed20e6598756f4fc576",
+        "graph_receipt_sha256": "51008c7d13f61e304c1ef8e15d75400168db9a6b5f53e27e3949fb0c72948218"
+      }
+    ],
+    "observations_per_os": {
+      "library_formats": 2,
+      "restore_modes": [
+        "direct",
+        "protected"
+      ],
+      "actual_asr_jobs": 4,
+      "asr_input_pairs": 8,
+      "asr_output_pairs": 32,
+      "qwen_completions": 12,
+      "piper_calls": 8,
+      "translation_payload_pairs": 24,
+      "pid_bound_crash_receipts": 4,
+      "restore_time_inference_attempts": 0,
+      "restore_time_process_attempts": 0
+    },
+    "limits": [
+      "Public Small ASR through production supplied-manifest admission/service/completion and backup; private D07 inference/diarization and model quality NOT_RUN.",
+      "Four canonical provenance manifests intentionally change ledger-bound to checkpoint-only after relocation.",
+      "The protected restore follows interrupted plain restore; interruption inside the protected decoder is not claimed."
+    ]
+  },
+  "ordinary_recovery": {
+    "tested_source": "5fbb41d5aac4bacbb1e751aa767b1c801a9a23e1",
+    "receiving_commit": "647cbf3fc5b3228e31b1a2cb3bf8d0409c1e1775",
+    "reviewed_merge_source": "eafcf1c86f7ef99222f80ee72ab486e99fc46340",
+    "receiving_tree": "03807443a3b5fb9b3dc99785da22b4f76829e984",
+    "pull_request": 3677,
+    "run": 48319750693,
+    "exact_blobs": {
+      ".github/workflows/res12-application-recovery.yml": "58c3c2a11624575b10d9a7c686a84ff03252676c",
+      "carr-library/tests/ui/native_application_recovery_smoke.py": "32abe06408b4ecae1dfbcda3dc859452157b1faa",
+      "carr-library/tests/ui/test_native_application_recovery.py": "8fe0d571b625754af1c00cd86f8166178c6fe5dc"
+    },
+    "results": [
+      {
+        "language": "en",
+        "job": 148358716323,
+        "source_pass": 456,
+        "nvda_records": 787,
+        "artifact_id": 16293848121,
+        "zip_sha256": "b1738de9f515eedb5909e82a91e7db28f17401049b5f0db575809efb80fdfafe"
+      },
+      {
+        "language": "uk",
+        "job": 148358716245,
+        "source_pass": 456,
+        "nvda_records": 802,
+        "artifact_id": 16293158136,
+        "zip_sha256": "28217514a4069ad030d0b196e741301f19474c450f155140c0868695fa4fefb4"
+      }
+    ],
+    "observations_per_locale": {
+      "source_and_helper_hashes": 299,
+      "hash_bound_child_receipts": 4,
+      "bound_audio_recordings": 4,
+      "independent_folder_address_observations": 4,
+      "product_exit_codes": [
+        73,
+        0,
+        0,
+        0
+      ],
+      "normal_nvda_exit": 0
+    },
+    "preserved_failure": "3829 English run48314081439 is FAILURE: the application correctly refused a source-overlapping restore destination; the prior folder observer had not verified the shell's actual navigation. No failure is relabelled.",
+    "limits": [
+      "Exact modifier edge release and independent UIA/MSAA address observation retain the original fifteen-second navigation bound.",
+      "These accepted blobs must survive later merge branches; an older one-tick address helper does not inherit this evidence."
+    ]
+  },
+  "backup_permissions": {
+    "tested_source": "035b8388a97401830b80c8d100ff157e2de32cd4",
+    "receiving_commit": "7da77229bb9b8e4ec9846c2e68fb194d9366128b",
+    "pull_request": 3648,
+    "run": 48318969529,
+    "results": [
+      {
+        "language": "en",
+        "job": 148356335482,
+        "source_pass": 444,
+        "native_checks": 257,
+        "artifact_id": 16293492636,
+        "zip_sha256": "6027622741d86167b6d6d42b7f1de39fe35fd60d71fd3c634c726f1b89b0f93b"
+      },
+      {
+        "language": "uk",
+        "job": 148356336401,
+        "source_pass": 444,
+        "native_checks": 255,
+        "artifact_id": 16294565887,
+        "zip_sha256": "bfbcfa17eeda8b006af28f7709a83924cbef28cab445e1020d54f9403e4723e1"
+      }
+    ],
+    "observations_per_locale": {
+      "source_and_helper_hashes": 300,
+      "actual_folder_choices": 5,
+      "bound_speech_assertions": 6,
+      "actual_vault_companion_checks": 24,
+      "owned_tcp_requests": 3,
+      "remote_or_paid_requests": 0,
+      "normal_nvda_exit": 0
+    },
+    "review": "Untouched actual Open later/Відкрити пізніше defaults were observed and refused by Enter, then separately reopened explicitly. Actual TaskDialog No control ID was0 in both locales. Keys were removed and owned HWNDs retired."
+  },
+  "receiving_compatibility": {
+    "candidate": "95b484ad8c8336d6b2f3db986b20c195e3d49192",
+    "source_tree": "c446fa560cb53f1f5567d9475841e6ddc26f4ae1",
+    "verdict": "ACCEPT_SCOPED_D15_B",
+    "basis": [
+      "18/20 executed model/storage core blobs remain identical to a2d16463; separate LLM finish_reason validation does not alter Qwen/translation/gateway/transport AST.",
+      "Renderer and assistant changes have exact2a5261 qualified source run48315231382,1150+17 per OS, plus actual Linux episode48315231597.",
+      "OCR changes have exact91561c qualified run48317792938,1241 cases across28 modules per OS,16 actual Tesseract rotation/default cases and2 restored rotation cases;14 relevant production blobs identical on95b.",
+      "The two assistant_dialog differences beyond the accepted director candidate are Ukrainian reapproval captions and Escape on the existing Close button. Whole current handlers43 and saved-job review17 passed; the native folder helper module added15, total75.",
+      "At exact95b, complete test_backup_unified_audio18 and test_res12_real_complete_graph4 passed with zero failures/skips."
+    ],
+    "local_resource_failure": "Earlier unchanged full-graph cases at72069 failed when the temporary volume had1,860,972,544 free bytes against the unchanged1,879,048,192 reserve. Moving only task TMPDIR to the larger root volume passed all4 at the same source, and subsequent exact95b complete22 passed. Thresholds, production admission and test assertions were not changed.",
+    "inherited_routes": "D03 renderer/service and D11 retained-source/citation compatibility were reviewed at this checkpoint with their exact qualified deltas; no new Windows model,5kcapacity, final installed, physical or human-quality run is claimed.",
+    "not_a_latest_head_claim": true
+  },
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3638",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3648",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3677",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48315997621",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48319750693",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48318969529",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48315231382",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48315231597",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48317792938"
+  ],
+  "whole_plan_status": "IN_PROGRESS"
+}
