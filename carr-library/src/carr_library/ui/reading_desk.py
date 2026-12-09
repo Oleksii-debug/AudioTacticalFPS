@@ -7,7 +7,6 @@ independent of wx so navigation and persistence failures can be exercised.
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-import stat
 import threading
 
 from ..reader.reading_desk import ReadingDesk
@@ -582,9 +581,12 @@ class ReadingActions:
             raise ValueError('Open a library first.')
         return _Scope(frame.library, *frame.active)
 
+    def _current(self, scope):
+        return (self.frame.library is scope.library and self.frame.active == scope.ids
+                and not getattr(self.frame, '_closing', False))
+
     def _guard(self, scope):
-        if (self.frame.library is not scope.library or self.frame.active != scope.ids
-                or getattr(self.frame, '_closing', False)):
+        if not self._current(scope):
             raise ValueError('The library or research topic changed. Open the reader again.')
         with scope.library.read(scope.workspace) as db:
             if scope.topic is not None:
@@ -677,15 +679,25 @@ class ReadingActions:
                 return
             self._guard(scope)
 
+            def stopped():
+                self._guard(scope)
+                return self.frame.cancel_event.is_set()
+
             def save():
                 self._authorize(scope)
                 state = self.state_factory(scope.library.root)
                 content = state.export_state(scope.workspace)
                 return self._run(scope, lambda: write_export(path, content, private_root=scope.library.root,
-                    approval=approval, cancelled=self.frame.cancel_event.is_set))
-            self.frame.run_job(self._text('Exporting reading state'), lambda: self._run(scope, save),
-                lambda receipt: self.frame.report(export_completion(
-                    self._text('Reading positions and page bookmarks exported.'), receipt)))
+                    approval=approval, cancelled=stopped))
+
+            def done(receipt):
+                # The writer has already settled. A later Cancel cannot undo
+                # that receipt, but it does not belong to another active scope.
+                if self._current(scope):
+                    self.frame.report(export_completion(
+                        self._text('Reading positions and page bookmarks exported.'), receipt))
+
+            self.frame.run_job(self._text('Exporting reading state'), lambda: self._run(scope, save), done)
         except Exception as exc:
             self.frame.report(self._text('Reading state was not exported: {error}', error=self._text(str(exc))))
 
@@ -696,18 +708,18 @@ class ReadingActions:
             if path is None:
                 return
             self._guard(scope)
+            translate = reader_translator(self.frame)
 
             def load():
+                from ..reader.narration_text import read_document
+
                 self._authorize(scope)
-                info = path.lstat()
-                if (not stat.S_ISREG(info.st_mode) or path.is_symlink() or info.st_nlink != 1
-                        or bool(getattr(info, 'st_file_attributes', 0) & 0x400)
-                        or not 0 < info.st_size <= MAX_BYTES):
+                try:
+                    raw = read_document(path, byte_budget=MAX_BYTES)
+                except ValueError as exc:
+                    raise ValueError(translate(str(exc))) from None
+                if not raw:
                     raise ValueError(f'Choose an ordinary reading-state JSON file no larger than {MAX_BYTES // 1024 // 1024} MiB.')
-                with path.open('rb') as source:
-                    raw = source.read(MAX_BYTES + 1)
-                if len(raw) != info.st_size or len(raw) > MAX_BYTES:
-                    raise ValueError('The reading-state file changed while opening it.')
                 content = raw.decode('utf-8')
                 state, desks = self.state_factory(scope.library.root), {}
 
@@ -727,9 +739,12 @@ class ReadingActions:
                 return self._run(scope, lambda: state.import_state(scope.workspace, content, validate,
                                                                   cancelled=stopped))
 
-            self.frame.run_job(self._text('Importing and validating reading state'), lambda: self._run(scope, load),
-                lambda count: self.frame.report(self._text(
-                    'Reading state imported: {count} entries. Existing bookmarks were kept.', count=count)))
+            def done(count):
+                if self._current(scope):
+                    self.frame.report(self._text(
+                        'Reading state imported: {count} entries. Existing bookmarks were kept.', count=count))
+
+            self.frame.run_job(self._text('Importing and validating reading state'), lambda: self._run(scope, load), done)
         except Exception as exc:
             self.frame.report(self._text('Reading state was not imported: {error}', error=self._text(str(exc))))
 
