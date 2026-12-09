@@ -103,7 +103,16 @@ def test_snapshot_native_windows_timestamp_preserved_edit(tmp_path, monkeypatch,
         os.utime(asset, ns=(info.st_atime_ns, info.st_mtime_ns))
         assert jobs.file_identity(asset.stat()) == original_identity
         with asset.open('rb') as stream:
-            assert native_file_metadata.stream_change_time(stream) != original_stamp
+            changed_stamp = native_file_metadata.stream_change_time(stream)
+            changed = stream.read()
+        # Actual bytes establish the mutation even when native stamps coincide;
+        # the required backup rejection below must still be exercised.
+        assert changed == expected[::-1]
+        assert hashlib.sha256(changed).digest() != hashlib.sha256(expected).digest()
+        print(json.dumps({'member': member, 'native_stamp_before': original_stamp,
+                          'native_stamp_after': changed_stamp,
+                          'sha256_before': hashlib.sha256(expected).hexdigest(),
+                          'sha256_after': hashlib.sha256(changed).hexdigest()}), flush=True)
     with pytest.raises(ValueError, match='changed after it was read'):
         backup.backup_project(project, target, on_status=progress)
     assert mutated and asset.read_bytes() == expected[::-1]
@@ -116,6 +125,8 @@ def test_snapshot_native_windows_timestamp_preserved_edit(tmp_path, monkeypatch,
 @pytest.mark.parametrize('member', MEMBERS)
 @pytest.mark.parametrize('native_enabled', [False, True])
 def test_snapshot_native_recheck_does_not_read_audio_twice(tmp_path, monkeypatch, member, native_enabled):
+    # Keep the existing case IDs while checking the required bounded second
+    # pass: one streamed copy and one final content settlement, with no extras.
     from contextlib import contextmanager
     project, asset, target = setup_snapshot(tmp_path, monkeypatch, member)
     expected = asset.read_bytes()
@@ -142,9 +153,76 @@ def test_snapshot_native_recheck_does_not_read_audio_twice(tmp_path, monkeypatch
             else:
                 yield stream
     monkeypatch.setattr(backup, 'verified_reader', observe)
+    monkeypatch.setattr(jobs, 'verified_reader', observe)
     backup.backup_project(project, target)
-    assert len(opens) == (2 if native_enabled else 1)
-    assert sum(reads) == len(expected)
+    assert len(opens) == (3 if native_enabled else 2)
+    assert sum(reads) == 2 * len(expected)
+    assert_archive(target, member, expected)
+
+
+@pytest.mark.parametrize('member', MEMBERS[:2])
+def test_snapshot_stable_stamp_after_copy(tmp_path, monkeypatch, member):
+    # Reproduce the original asset/cache failures using real byte writes and
+    # the same portable Windows identity model as the existing tests above.
+    def ordinary(info):
+        return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, 0
+    monkeypatch.setattr(jobs, 'file_identity', ordinary)
+    monkeypatch.setattr(backup, 'file_identity', ordinary)
+    stamp = lambda stream: 7
+    monkeypatch.setattr(backup, 'stream_change_time', stamp)
+    monkeypatch.setattr(native_file_metadata, 'stream_change_time', stamp)
+    # Preserve the exact callback, required rejection, cleanup, successful
+    # retry and archive assertions shared with the actual Windows cases.
+    test_snapshot_native_windows_timestamp_preserved_edit(tmp_path, monkeypatch, member)
+
+
+def test_snapshot_stop_during_final_content_read_preserves_source(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from threading import Event
+    member = MEMBERS[0]
+    project, asset, target = setup_snapshot(tmp_path, monkeypatch, member)
+    expected = asset.read_bytes()
+    stop = Event()
+    real_reader = jobs.verified_reader
+    final_read_started = False
+    reads = []
+
+    def legacy_observer():
+        assert not final_read_started, 'A mutation-capable observer ran after final verification began.'
+        return False
+
+    class Observed:
+        def __init__(self, stream):
+            self.stream = stream
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+        def read(self, size):
+            nonlocal final_read_started
+            raw = self.stream.read(size)
+            if raw:
+                final_read_started = True
+                reads.append(len(raw))
+                stop.set()
+            return raw
+
+    @contextmanager
+    def observe(path, **kwargs):
+        with real_reader(path, **kwargs) as stream:
+            yield Observed(stream) if path == asset else stream
+
+    # The initial ZIP copy uses backup.verified_reader. This wraps only the
+    # final sha256_file read, so Stop arrives during real content settlement.
+    monkeypatch.setattr(jobs, 'verified_reader', observe)
+    with pytest.raises(jobs.RenderCancelled):
+        backup.backup_project(project, target, cancelled=legacy_observer,
+                              content_cancelled=stop.is_set)
+    assert final_read_started and reads == [len(expected)] and stop.is_set()
+    assert asset.read_bytes() == expected
+    assert not target.exists()
+    assert not list(tmp_path.glob('.audio-snapshot-*'))
+    monkeypatch.setattr(jobs, 'verified_reader', real_reader)
+    stop.clear()
+    backup.backup_project(project, target, content_cancelled=stop.is_set)
     assert_archive(target, member, expected)
 
 

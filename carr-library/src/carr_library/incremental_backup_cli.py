@@ -72,20 +72,21 @@ def main(argv=None):
             from .application import LibraryApp
             app = LibraryApp(root)
             result = repository.create_snapshot(app, args.repository,
-                parent=args.parent_sha256, max_bytes=args.max_bytes, cancelled=stopped.is_set)
+                parent=args.parent_sha256, max_bytes=args.max_bytes, cancelled=stopped.is_set,
+                content_cancelled=stopped.is_set)
         elif args.command == 'list':
             result = {'snapshots': repository.list_snapshots(args.repository, cancelled=stopped.is_set),
                       'payloads_verified': False,
                       'notice': 'Listing is not verification. Keep each snapshot SHA256 independently.'}
         elif args.command == 'verify':
             result = repository.verify_snapshot(args.repository, args.snapshot_sha256,
-                                                cancelled=stopped.is_set)
+                cancelled=stopped.is_set, content_cancelled=stopped.is_set)
         elif args.command == 'materialize':
             result = repository.materialize_snapshot(args.repository, args.snapshot_sha256,
-                args.output, cancelled=stopped.is_set)
+                args.output, cancelled=stopped.is_set, content_cancelled=stopped.is_set)
         else:
             result = repository.restore_snapshot(args.repository, args.snapshot_sha256,
-                args.output, cancelled=stopped.is_set)
+                args.output, cancelled=stopped.is_set, content_cancelled=stopped.is_set)
         _emit(result)
         return 0
     except InterruptedError as exc:
