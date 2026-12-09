@@ -1,0 +1,68 @@
+{
+  "verdict": "SOURCE_FIX_QUALIFIED; CAMPAIGN_INTEGRATION_REQUIRES_DELIBERATE_FREEZE",
+  "reviewed_at": "2026-12-09T22:23:57.604325+00:00",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "Read-only PR/workflow freeze review and isolated deterministic wire/4 adaptation of the pre-existing generic span-set duplicate identity fix.",
+  "pr_3748": {
+    "head": "a379cc4444265e1b8085e59ff2c6428312e3fd12",
+    "branch": "res11/assessment-span-set-identity-20261209",
+    "original_base": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+    "disposition": "Its wire/3 identity location and tests require the local wire/4 adaptation; do not mechanically receive the old patch as the current source."
+  },
+  "pr_3668": {
+    "head": "d064ec6d07486d79fa0eb4b8f7973b8f597f5ae2",
+    "branch": "res11/plan6-research-answer-20261209",
+    "api_base_sha": "496d9d2c66a396cf1661ea25552d9a36a916d591",
+    "updated_at": "2026-12-09T22:21:43Z",
+    "immutable_runtime_freeze": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+    "runtime_freeze_tree": "1b5108f4f1456e8392b1c4463f7061334bc50b28",
+    "comparison": "d064 is one direct successor commit of a26; it changes campaign/reporting/data artifacts, not local_answers.py. The per-source span duplicate identity bug remains on exact d064."
+  },
+  "latest_coordination_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3668#issuecomment-7567725485",
+  "workflow_freeze": {
+    "path": ".github/workflows/res11-local-research-answers.yml",
+    "old_v7_sha256": "62209365d231edab036bd1d2c3e2df1e6ab74e4b3642481c6302788b7f65e7f6",
+    "current_campaign_path": "carr-library/docs/evidence/res11-local-research-answers-20261209/campaign-v8.json",
+    "current_campaign_sha256": "007479fe5903812f4a947f61e85115ab52302b22e48fc2d5a09ddf5ac181853b",
+    "bound_service_blob": "ebf954cf0e535ad835e798e203794ac0bfa25323",
+    "bound_service_sha256": "4ffadb52d8f9aa33111e241b09f002d98e2cb9c046c0c03c2c6c4b13aff12e85",
+    "policy": "Intentional exact-source freeze. These hashes are gates, not stale placeholders that may be refreshed merely to make CI green.",
+    "enforcement": [
+      "Push to the parent research branch matches this workflow.",
+      "source-contracts executes preflight before source tests; actual-qwen depends on source-contracts.",
+      "load_campaign checks exact campaign SHA256, wire version, unchanged policy and bounds, every pinned source SHA256 and Git blob.",
+      "Source bindings are checked before cohort fixture decoding.",
+      "Fresh-author provenance binds the exact implementation freeze commit and service SHA256, and requires author_begin after remote source readback.",
+      "current_source requires exact HEAD and no tracked diff; ancestry binds the immutable freeze commit/tree."
+    ],
+    "effect_of_local_fix": "The corrected service hash differs from the v8 pin. Existing frozen v8 eligibility is not valid for this changed service under the current loader.",
+    "safe_integration_path": "Receive the tiny qualified correction into the deliberate source successor. Preserve the active d064 first campaign and all original results. Reconcile source-freeze/provenance explicitly with its owner; changing campaign/source hashes alone is insufficient. No model run is requested or performed by this work."
+  },
+  "local_adaptation": {
+    "worktree": "/workspace/scratch/1184bf40204f/answer-wire4-fix",
+    "base": "d064ec6d07486d79fa0eb4b8f7973b8f597f5ae2",
+    "source_blob": "25bde7b18c09da812e38bf76d9b7c3fa1c758c2c",
+    "source_sha256": "9f7ee65fd05b5c741c26291ee86857173fc71d6857a965006be3d01c35cb418c",
+    "test_blob": "9d36cf91d5b9fcb6c7850e993b815cc643e4200f",
+    "test_sha256": "a31a30b6ad84a834fd349ce4ca91a973ab97a1d9bf1e48dac2af2e91d8638e4d",
+    "change": "bound.append((ref['source_id'], tuple(basis))) becomes bound.append((ref['source_id'], tuple(sorted(basis)))) after unchanged span validation.",
+    "adapted_tests": "Same six self-authored synthetic service tests; use wire/4 parts/missing and grouped source/span evidence. Abstain duplicate spans are compared across a supported part and the missing item.",
+    "baseline": "4 PASS / 2 FAIL / 0 ERROR / 0 SKIP; answer-reversed and abstain-reversed return without the required duplicate ValueError.",
+    "corrected": "172 PASS / 0 FAIL / 0 ERROR / 0 SKIP; 6 new +104 existing local-answer +62 existing provider-schema cases.",
+    "ast_proof": "Whole-module AST equals baseline after inversely replacing the one sorted(basis) expression. All prompt/schema/approval/persistence/gateway/limit code is unchanged.",
+    "evidence": "qualification.json; baseline.log/xml; final.log/xml; baseline-command.json; final-command.json; wire4-span-set.patch",
+    "published": false,
+    "model_calls": 0,
+    "campaign_runs": 0
+  },
+  "exposure_disclosure": {
+    "fact": "The broad GitHub compare response fetched all d064 patches, including v8 data artifacts, and an overbroad print was truncated by the tool. Visible review context contained manifest/source/reporting information. No v8 case file was intentionally opened; no new model prompt/schema/policy is authored here.",
+    "constraint": "Do not count this agent as untouched-corpus author or independent data reviewer. This fix and its six generic synthetic cases predate the v8 change and do not depend on corpus facts."
+  },
+  "not_claimed": [
+    "No model semantic quality acceptance.",
+    "No native UI acceptance.",
+    "No whole-plan DONE.",
+    "No GitHub writes, push, merge, or campaign dispatch by this agent."
+  ]
+}

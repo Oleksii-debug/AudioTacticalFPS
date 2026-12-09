@@ -472,7 +472,9 @@ def _parse(value, selected):
                            or spans[key].source_key != ref['source_id'] for key in basis)
                     or len(set(basis)) != len(basis)):
                 raise ValueError('The assessment needs distinct exact spans of its stated source.')
-            bound.append((ref['source_id'], tuple(basis)))
+            # Authentic spans form a set for duplicate identity. Keep the
+            # response order intact and canonicalize only this comparison key.
+            bound.append((ref['source_id'], tuple(sorted(basis))))
         identity = part, tuple(sorted(bound))
         if identity in seen:
             raise ValueError('A factual assessment item may not be duplicated.')

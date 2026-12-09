@@ -1,0 +1,102 @@
+{
+  "schema": "resonance-scoped-independent-review/1",
+  "verdict": "SCOPED_ACCEPT",
+  "reviewer": "plan_discovery",
+  "scope": "Wire4 assessment duplicate identity only; source-local span membership is an unordered set for comparison, without mutating response order.",
+  "base_commit": "d064ec6d07486d79fa0eb4b8f7973b8f597f5ae2",
+  "source": {
+    "path": "carr-library/src/carr_library/research/local_answers.py",
+    "baseline_sha256": "4ffadb52d8f9aa33111e241b09f002d98e2cb9c046c0c03c2c6c4b13aff12e85",
+    "final_sha256": "9f7ee65fd05b5c741c26291ee86857173fc71d6857a965006be3d01c35cb418c",
+    "final_git_blob": "25bde7b18c09da812e38bf76d9b7c3fa1c758c2c"
+  },
+  "tests": {
+    "path": "carr-library/tests/research/test_assessment_span_identity.py",
+    "sha256": "a31a30b6ad84a834fd349ce4ca91a973ab97a1d9bf1e48dac2af2e91d8638e4d",
+    "git_blob": "9d36cf91d5b9fcb6c7850e993b815cc643e4200f"
+  },
+  "change_audit": {
+    "entire_file_matches_baseline_after_exact_one_line_and_comment_change": true,
+    "changed_ast_nodes": [
+      "_parse"
+    ],
+    "changed_expression": "bound.append((ref['source_id'], tuple(sorted(basis))))",
+    "outer_source_sort_preexisting": true,
+    "source_and_span_authentication_precedes_identity": true,
+    "response_source_ref_order_preserved": true,
+    "response_span_order_preserved": true,
+    "research_prompt_and_both_system_strings_byte_identical": true,
+    "research_schema_and_request_byte_identical": true,
+    "wire_schema_unchanged": "carr-research-draft/4",
+    "stored_schema_unchanged": "carr-research-draft/1",
+    "stored_parser_save_reopen_authority_ledger_unchanged": true,
+    "historical_wire3_note": "Exact d064 baseline rejects inbound wire3; existing legacy test covers that and stored schema1 save/reopen. This patch changes neither behavior. No claim is made for a separate newer historical-wire3 parser."
+  },
+  "primary_receipts_read_not_reexecuted": {
+    "baseline": {
+      "path": "/workspace/scratch/1184bf40204f/answer-wire4-evidence/baseline.xml",
+      "sha256": "b2c11591eac3f2d1c8c309082fa9c27af04b307123c719b6a5e71b408b31d8a5",
+      "tests": 6,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    "final": {
+      "path": "/workspace/scratch/1184bf40204f/answer-wire4-evidence/final.xml",
+      "sha256": "dcad5e47105fe7be04cd37fb166b25c54e40c42b23823c1a5efe7b5c74d18a66",
+      "tests": 172,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "baseline_failures": [
+      "answer-reversed duplicate accepted",
+      "abstain-reversed duplicate accepted"
+    ]
+  },
+  "independent_execution": {
+    "script": "/workspace/scratch/1184bf40204f/answer-wire4-evidence/independent_wire4_identity_repro.py",
+    "script_sha256": "5bbb318141bb04264f0757675e8d8f24aafaadb134840386fb0771ba54363478",
+    "command": [
+      "/workspace/scratch/38fb8a8a81dc/plan6-env/bin/python",
+      "-B",
+      "/workspace/scratch/1184bf40204f/answer-wire4-evidence/independent_wire4_identity_repro.py",
+      "/workspace/scratch/1184bf40204f/answer-wire4-fix"
+    ],
+    "baseline_arg": "--baseline",
+    "baseline_result": {
+      "cases": 24,
+      "passed": 12,
+      "failed": 12,
+      "exit": 1,
+      "sha256": "caf50ad10fe03108876b8d7c7e4d443289ca77479dca6b8f22d98b9d0d161593"
+    },
+    "final_result": {
+      "cases": 24,
+      "passed": 24,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "3c6d2d89033e5df9a4acabe13935075e4afaffb949cf73ebadb5990a1364ba13"
+    },
+    "coverage": "Two self-authored sources, two exact spans each: all eight outer-source/inner-span ordering combinations for answer and abstain (16 duplicate refusals); distinct requirement, span membership, source identity, or source membership for both statuses (8 valid controls). Claim citation order remains as supplied.",
+    "models_called": false,
+    "heldout_data_read": false,
+    "library_or_source_mutated": false
+  },
+  "six_new_service_cases_reviewed": {
+    "coverage": "answer/abstain x exact/reversed duplicates; distinct requirement or span membership accepted with actual LibraryApp/gateway/profile/ledger/save/reopen and synthetic transport.",
+    "reject_path": "one call, no retry/save; original response and authenticated evidence unchanged",
+    "limitation": "The six durable service tests use one source; they do not themselves exercise simultaneous outer source and inner span permutation."
+  },
+  "more_cases_assessment": {
+    "blocking_additional_tests_required": false,
+    "reason": "The concrete multi-source permutation gap was independently exercised by the 24-case parser matrix. Existing full tests already cover joint-source save/backup/reopen, borrowed spans, repeated sources, and restored source authenticity. The exact runtime diff leaves those mechanisms unchanged.",
+    "durable_action": "Retain the independent matrix and receipts with this review; avoid repeating the full suite. If promoting this matrix into tests later, one joint-source permutation regression is meaningful, rather than duplicating the full service campaign."
+  },
+  "acceptance_limits": [
+    "No semantic answer quality claim, heldout promotion, CEU or whole-plan DONE.",
+    "Review applies only to the exact final source/test hashes above on d064.",
+    "If the implementation owner advances to another parser/layout, transplant the identity-only expression and recheck the concrete diff; do not overwrite newer schema or historical handling with this older whole file."
+  ],
+  "findings": []
+}

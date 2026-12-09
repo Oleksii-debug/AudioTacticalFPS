@@ -1,0 +1,90 @@
+{
+  "status": "SOURCE_CORRECTION_READY_FOR_INDEPENDENT_REVIEW",
+  "observed_at": "2026-12-09T22:22:48.212758+00:00",
+  "base_sha": "d064ec6d07486d79fa0eb4b8f7973b8f597f5ae2",
+  "immutable_wire4_source_freeze": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+  "original_pr_3748_head": "a379cc4444265e1b8085e59ff2c6428312e3fd12",
+  "source_path": "carr-library/src/carr_library/research/local_answers.py",
+  "source_sha256": "9f7ee65fd05b5c741c26291ee86857173fc71d6857a965006be3d01c35cb418c",
+  "source_blob": "25bde7b18c09da812e38bf76d9b7c3fa1c758c2c",
+  "baseline_source_sha256": "4ffadb52d8f9aa33111e241b09f002d98e2cb9c046c0c03c2c6c4b13aff12e85",
+  "test_path": "carr-library/tests/research/test_assessment_span_identity.py",
+  "test_sha256": "a31a30b6ad84a834fd349ce4ca91a973ab97a1d9bf1e48dac2af2e91d8638e4d",
+  "test_blob": "9d36cf91d5b9fcb6c7850e993b815cc643e4200f",
+  "patch_sha256": "ba45488634be522f9c5ce9acc094205a4655a0c807ead89f4522777c0dc1cef4",
+  "semantic_delta": "Only the inner authentic span-set comparison identity is sorted after original validation. Original wire data order is not mutated.",
+  "ast_audit": "The complete module AST equals baseline after inversely replacing the single sorted(basis) expression. All schema, prompt, gateway, provider, approval, persistence, limits and previous validations are unchanged.",
+  "tests": {
+    "baseline": {
+      "tests": 6,
+      "passed": 4,
+      "failures": [
+        "test_duplicate_part_rejects_every_span_order_without_retry_or_save[answer-reversed]",
+        "test_duplicate_part_rejects_every_span_order_without_retry_or_save[abstain-reversed]"
+      ],
+      "errors": [],
+      "skipped": [],
+      "modules": {
+        "tests.research.test_assessment_span_identity": 6
+      },
+      "junit_sha256": "b2c11591eac3f2d1c8c309082fa9c27af04b307123c719b6a5e71b408b31d8a5",
+      "log_sha256": "0322244b3fd0db8c6cef27e89bfa27dfd03bbda4ad51aeff54a1755867550e74",
+      "command": {
+        "source_head": "d064ec6d07486d79fa0eb4b8f7973b8f597f5ae2",
+        "source_sha256": "4ffadb52d8f9aa33111e241b09f002d98e2cb9c046c0c03c2c6c4b13aff12e85",
+        "test_sha256": "a31a30b6ad84a834fd349ce4ca91a973ab97a1d9bf1e48dac2af2e91d8638e4d",
+        "command": [
+          "/workspace/scratch/b385f3b6c0c0/plan6-venv/bin/python",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/research/test_assessment_span_identity.py",
+          "--junitxml=/workspace/scratch/1184bf40204f/answer-wire4-evidence/baseline.xml"
+        ],
+        "cwd": "/workspace/scratch/1184bf40204f/answer-wire4-fix/carr-library",
+        "exit_code": 1
+      }
+    },
+    "final": {
+      "tests": 172,
+      "passed": 172,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "modules": {
+        "tests.research.test_assessment_span_identity": 6,
+        "tests.research.test_local_answers": 104,
+        "tests.e2e.test_provider_research_schema": 62
+      },
+      "junit_sha256": "dcad5e47105fe7be04cd37fb166b25c54e40c42b23823c1a5efe7b5c74d18a66",
+      "log_sha256": "aa2477702b3d02a7c220732fe2e342fbca83f8b60e89ef529b08a04f00bcc653",
+      "command": {
+        "source_head": "d064ec6d07486d79fa0eb4b8f7973b8f597f5ae2",
+        "source_sha256": "9f7ee65fd05b5c741c26291ee86857173fc71d6857a965006be3d01c35cb418c",
+        "test_sha256": "a31a30b6ad84a834fd349ce4ca91a973ab97a1d9bf1e48dac2af2e91d8638e4d",
+        "command": [
+          "/workspace/scratch/b385f3b6c0c0/plan6-venv/bin/python",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/research/test_assessment_span_identity.py",
+          "tests/research/test_local_answers.py",
+          "tests/e2e/test_provider_research_schema.py",
+          "--junitxml=/workspace/scratch/1184bf40204f/answer-wire4-evidence/final.xml"
+        ],
+        "cwd": "/workspace/scratch/1184bf40204f/answer-wire4-fix/carr-library",
+        "exit_code": 0
+      }
+    }
+  },
+  "model_calls": 0,
+  "campaign_runs": 0,
+  "remote_writes": 0,
+  "limitations": [
+    "Local deterministic source contracts do not certify Qwen semantic quality or native UI acceptance.",
+    "No automatic carry-forward of the frozen v8 campaign to this different service hash.",
+    "No new branch or commit has been published."
+  ]
+}

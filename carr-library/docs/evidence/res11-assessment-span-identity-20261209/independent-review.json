@@ -1,0 +1,82 @@
+{
+  "schema": "res11-assessment-span-identity-independent-review/1",
+  "reviewed_at_utc": "2026-12-09T21:59:51.566701+00:00",
+  "reviewer": "/root/plan_discovery",
+  "decision": "SCOPED_ACCEPT",
+  "scope": "Canonical identity for duplicate factual assessment items only.",
+  "base_commit": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+  "reviewed_paths": [
+    "carr-library/src/carr_library/research/local_answers.py",
+    "carr-library/tests/research/test_assessment_span_identity.py"
+  ],
+  "baseline_source_git_blob": "04485778b7cde8c91e7f75e711f959f4500fa727",
+  "candidate_source_git_blob": "930afdcb529e221606e9b8a2af23f187aff3c22c",
+  "baseline_source_sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+  "candidate_source_sha256": "36e78a5d1f7fb1a073df80f83dc5c2f2fcd46bf9ad20ce198b74e60cb7bdfd9a",
+  "new_tests_sha256": "178af2e66bc95abcdca8e5193619b948cf8d289f5b38c1e8b3c2730464c1701a",
+  "full_source_equivalence_except_one_identity_line_and_two_comments": true,
+  "exactly_unchanged": [
+    "SYSTEM",
+    "SUMMARY_SYSTEM",
+    "research_prompt",
+    "research_schema",
+    "research_request",
+    "SCHEMA carr-research-draft/3",
+    "STORED_SCHEMA carr-research-draft/1",
+    "_parse_stored_draft",
+    "generate_research authority and one-call ledger",
+    "render_research",
+    "save_research",
+    "bounds and prior source/span ownership checks"
+  ],
+  "independently_executed": {
+    "counterexample": "/workspace/scratch/1184bf40204f/plan6_validation/reproduce_assessment_permutation.py",
+    "command": [
+      "/workspace/scratch/38fb8a8a81dc/plan6-env/bin/python",
+      "-B",
+      "/workspace/scratch/1184bf40204f/plan6_validation/reproduce_assessment_permutation.py",
+      "/workspace/scratch/1184bf40204f/answer-fix"
+    ],
+    "candidate_exit_code": 0,
+    "observed": [
+      "same-order duplicate rejected",
+      "permuted duplicate rejected"
+    ],
+    "baseline_previously_observed": "At baseline09297b the permuted duplicate was accepted as answer while exact duplicate was rejected."
+  },
+  "independently_inspected_primary_receipts": {
+    "baseline": {
+      "file": "baseline.xml",
+      "sha256": "69d7703c39b5d599210b9f749bc2bfc7f2eef145c585bbf9f30a0679510fdfe0",
+      "total": 6,
+      "passed": 4,
+      "failed": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    "candidate": {
+      "file": "final.xml",
+      "sha256": "68114aea40913a8e851b190fa8f6cfbf39ce75c145b9e12510dc989093eb8375",
+      "total": 159,
+      "passed": 159,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "note": "Root executed suites. Reviewer independently recomputed XML counts and read the concrete baseline failures; full suites were not duplicated."
+  },
+  "new_cases_review": {
+    "duplicates": "answer/abstain crossed with exact/reversed order; each checks one synthetic transport call, immutable response, no note publication",
+    "valid_cases": "Different requirement or genuinely different span membership remains accepted, with unchanged response/source and actual save/reopen",
+    "different_source_invariant": "Span keys are validated against declared source before identity. Source ID remains in the tuple. Distinct sources with their own valid spans cannot collapse; borrowed spans remain rejected. Existing full two-source tests cover normal generation, borrowed basis/citation refusal and restored-reference checks.",
+    "additional_cases_required": false
+  },
+  "findings": [],
+  "integration_condition": "Commit only the two reviewed paths. Exclude unrelated working-tree deletion docs/acceptance/STANDARD_INSTALLER_EMPTY_MAINTENANCE_20261128.md.",
+  "limits": [
+    "No model inference or held-out corpus access.",
+    "No quality, D12-B, V3-08 or whole Plan 6 promotion.",
+    "Branch-consistency and future multi-source schema proposals remain separate.",
+    "Review binds exact candidate source hash; prior accepted scopes are unchanged."
+  ]
+}
