@@ -725,7 +725,9 @@ def shutdown_owned_nvda(process, native, observation):
     observation.update(status='FAIL', owned_pid=process.pid, forced_termination=False)
     try:
         require(process.poll() is None, 'The owned NVDA stopped before controlled shutdown.')
-        hwnd = native.FindWindowW('wxWindowClassNR', 'NVDA')
+        # wxWindowClassNR is NVDA's compatibility message window. Ordinary
+        # EVT_CLOSE must reach the actual wxPython MainFrame.
+        hwnd = native.FindWindowW('wxWindowNR', 'NVDA')
         require(hwnd and window_pid(native, hwnd) == process.pid,
                 'Refusing to send quit to an NVDA window not owned by this probe.')
         observation['window_handle'] = int(hwnd)

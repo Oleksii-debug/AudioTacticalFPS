@@ -148,7 +148,7 @@ class OwnedShutdownTests(unittest.TestCase):
         process, native, observed = OwnedProcess(), self.native(), {}
         with patch.object(support, "window_pid", return_value=process.pid):
             support.shutdown_owned_nvda(process, native, observed)
-        native.FindWindowW.assert_called_once_with('wxWindowClassNR', 'NVDA')
+        native.FindWindowW.assert_called_once_with('wxWindowNR', 'NVDA')
         native.PostMessageW.assert_called_once_with(68, 0x0010, 0, 0)
         self.assertEqual(process.terminated, 0)
         self.assertEqual(process.waits, [15])
@@ -175,6 +175,21 @@ class OwnedShutdownTests(unittest.TestCase):
         native.PostMessageW.assert_not_called()
         self.assertEqual(process.terminated, 1)
         self.assertEqual(observed["status"], "FAIL")
+
+    def test_compatibility_message_window_cannot_substitute_for_main_frame(self):
+        process, native, observed = OwnedProcess(), self.native(), {}
+        windows = {('wxWindowClassNR', 'NVDA'): 91}
+        native.FindWindowW.side_effect = lambda cls, title: windows.get((cls, title), 0)
+        with patch.object(support, "window_pid", return_value=process.pid) as owner, \
+             self.assertRaisesRegex(AssertionError, "not owned"):
+            support.shutdown_owned_nvda(process, native, observed)
+        native.FindWindowW.assert_called_once_with('wxWindowNR', 'NVDA')
+        owner.assert_not_called()
+        native.PostMessageW.assert_not_called()
+        self.assertEqual(process.terminated, 1)
+        self.assertEqual(process.waits, [10])
+        self.assertEqual(observed, dict(status="FAIL", owned_pid=process.pid,
+            forced_termination=True, exit_code=-15))
 
     def test_rejected_close_is_failure_even_when_owned_fallback_stops_process(self):
         process, native, observed = OwnedProcess(), self.native(posts=False), {}
