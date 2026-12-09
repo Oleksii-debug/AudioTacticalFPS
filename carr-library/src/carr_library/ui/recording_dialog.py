@@ -541,14 +541,22 @@ def show_recording(frame, *, on_selected=None):
         index = saved.GetSelection()
         if busy or not current() or not 0 <= index < len(records):
             return
-        selected_id = records[index]['id']
+        selected = records[index]
+        selected_id = selected['id']
         generation += 1
+        current_generation = generation
         cancel_content_request()
         cancelled.clear()
-        current_generation = generation
         def complete(value):
             nonlocal selected_result
-            if operation_cancelled() or generation != current_generation:
+            if operation_cancelled() or closing or generation != current_generation:
+                raise AudioCancelled('Saved recording selection cancelled before use.')
+            # The native choice read may re-enter Close or selection handlers.
+            # Do not publish a verified row that is no longer the user's choice.
+            selection = saved.GetSelection()
+            if (operation_cancelled() or closing or generation != current_generation
+                    or selection != index or not 0 <= index < len(records)
+                    or records[index] is not selected or selected['id'] != selected_id):
                 raise AudioCancelled('Saved recording selection cancelled before use.')
             if on_selected is not None:
                 on_selected(value)

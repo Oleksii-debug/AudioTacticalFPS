@@ -1223,6 +1223,7 @@ def main():
                              "План виробництва; точні ролі, вказівки й локальний результат"),
                     "close": ("Close", "Закрити"),
                     "studio_close": ("Close Audio Studio", "Закрити аудіостудію"),
+                    "studio_cancel": ("Cancel studio operation", "Скасувати операцію студії"),
                     "unsaved_title": ("Unsaved Audio Studio changes", "Незбережені зміни аудіостудії"),
                     "unsaved_question": ("Save this project before continuing", "Зберегти цей проєкт перед продовженням"),
                 }
@@ -1651,9 +1652,13 @@ def main():
                     state["director_modal_stack"].append(studio)
                     script = named(studio, label("script"))
                     plan = named(studio, label("plan"))
-                    check("actual editable detached script", studio.IsModal() and script.IsEditable()
+                    check("actual editable detached script", studio.IsModal() and script.IsEditable() and script.IsEnabled()
                           and script.GetValue() == original and not plan.IsEditable())
-                    yield from wait(script.IsEnabled, "Studio voice discovery settled", 30)
+                    discovery_cancel = named(studio, label("studio_cancel"))
+                    state["director_voice_discovery_control"] = discovery_cancel
+                    yield from wait(lambda: script.IsEnabled() and not discovery_cancel.IsEnabled(),
+                                    "Studio voice discovery settled", 30)
+                    state.pop("director_voice_discovery_control", None)
                     yield from walk(script, "director_script_" + str(index))
                     yield from speech("director_script_" + str(index), [label("script")],
                                       "Studio editable script " + str(index))
@@ -1783,7 +1788,8 @@ def main():
                             if args.journey == "director" and label == "Studio voice discovery settled":
                                 try:
                                     report["voice_discovery_timeout"] = director_voice_discovery_snapshot(
-                                        state["director_modal_stack"], waiting_control=getattr(predicate, "__self__", None))
+                                        state["director_modal_stack"], waiting_control=state.get(
+                                            "director_voice_discovery_control", getattr(predicate, "__self__", None)))
                                 except Exception as exc:
                                     report["voice_discovery_timeout"] = {"unavailable": type(exc).__name__}
                             raise TimeoutError(label)

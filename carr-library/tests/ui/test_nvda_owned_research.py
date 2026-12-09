@@ -551,6 +551,18 @@ class DirectorDiscoveryDiagnosticTests(unittest.TestCase):
         self.assertIn("TimeoutError: Studio voice discovery settled", namespace["failures"][0])
         self.assertNotIn("private diagnostic failure", namespace["failures"][0])
 
+    def test_composed_discovery_predicate_retains_the_exact_pending_control(self):
+        namespace, snapshot = self.step_fixture()
+        cancel_control = object()
+        namespace["state"]["director_voice_discovery_control"] = cancel_control
+        namespace["pending"][0] = (lambda: False, "Studio voice discovery settled", 0)
+        namespace["step"]()
+        snapshot.assert_called_once_with(namespace["state"]["director_modal_stack"],
+                                         waiting_control=cancel_control)
+        self.assertIn("TimeoutError: Studio voice discovery settled", namespace["failures"][0])
+        self.assertEqual(namespace["report"]["checks"], [])
+        namespace["wx"].CallLater.assert_not_called()
+
     def test_success_and_unrelated_timeouts_do_not_collect_diagnostic(self):
         for options in ({"ready": True}, {"journey": "research"}, {"label": "another gate"}):
             with self.subTest(options=options):

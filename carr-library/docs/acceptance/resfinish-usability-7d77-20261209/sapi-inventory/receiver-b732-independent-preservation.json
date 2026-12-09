@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "observed_at_utc": "2026-12-09T23:10:48.888384+00:00",
+  "status": "CLEAN_THREE_WAY_SOURCE_COMPOSITION_WITH_PRESERVATION_VERIFIED",
+  "remote_pr_head": "86dd75ccb737ea3c41a58180de31f1f963db47a9",
+  "local_reviewed_head": "352b6b5dc9703288e08868c89f978c9ad8b6029d",
+  "actual_receiver": "b73294faec309faf5ce61b3362a057478e8ac6c3",
+  "merge_base": "2241bcf4a0394c650b2e9370a5337efe2a2c3484",
+  "merge_tree": "19b048156f1e7667a370f5319f10b4e594560f0c",
+  "actual_ref_method": "git ls-remote origin refs/heads/res14/receive-product-privacy-https-20261208; fetched exact object with --no-write-fetch-head",
+  "merge_method": "git merge-tree --write-tree --messages; no checkout, working-tree/index modification or commit",
+  "overlapping_non_doc_paths": [
+    "carr-library/src/carr_library/ui/narration_editor.py",
+    "carr-library/src/carr_library/ui/studio_labels.py"
+  ],
+  "critical_checks": [
+    "All non-overlapping local changed source/test/workflow blobs are preserved byte-for-byte in the merge tree.",
+    "read_aloud AST is exactly the reviewed local implementation retaining capture(), pending_text and native-to-source offsets.",
+    "Receiver nested-error translation calls are all retained.",
+    "Both complete Studio localization dictionaries are retained with no duplicate keys or changed values.",
+    "SAPI engines.py has identical Git blob b8be804f1654580fd434c90bee715fd452596519 at local and receiver heads."
+  ],
+  "local_blob_preservation": [
+    {
+      "path": ".github/workflows/resfinish-usability-7d77.yml",
+      "merge_exact_ours": true,
+      "ours_sha256": "602e55141620738c4f96e064dd75032cf6a256294d272c726f245af64598ce20",
+      "merged_sha256": "602e55141620738c4f96e064dd75032cf6a256294d272c726f245af64598ce20"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "merge_exact_ours": true,
+      "ours_sha256": "86e323d7bcd14f8698e854845b44d37c548fe7f6f06344ca453e7012c1218e34",
+      "merged_sha256": "86e323d7bcd14f8698e854845b44d37c548fe7f6f06344ca453e7012c1218e34"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "merge_exact_ours": true,
+      "ours_sha256": "40352a1be7945f1691a1b43de2cf7a57d1da7068e1082d7659b7341dc5d56b6f",
+      "merged_sha256": "40352a1be7945f1691a1b43de2cf7a57d1da7068e1082d7659b7341dc5d56b6f"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/narration_editor.py",
+      "merge_exact_ours": false,
+      "ours_sha256": "529e6e6ae78bcbe9711a398bfc5109695c7cdaee5df388e327b2ef85ec404660",
+      "merged_sha256": "0464258bf479e535df4821818a80a7e6bf651ae0f2f67eca5316ce2c839be4dc"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "merge_exact_ours": false,
+      "ours_sha256": "e4fee317f96e45387995239fa34fdafa1f28e473be1f98ea20b3fb9cf03d6576",
+      "merged_sha256": "671cf4740365a3f98b0ce23e2b39c1fd016feff18bb758717c488df7cc68e085"
+    },
+    {
+      "path": "carr-library/tests/operations/test_resources.py",
+      "merge_exact_ours": true,
+      "ours_sha256": "6df7aebfa02c71a219bd279221d04153dc208695c2a54cfd21c6ace1aec329b3",
+      "merged_sha256": "6df7aebfa02c71a219bd279221d04153dc208695c2a54cfd21c6ace1aec329b3"
+    },
+    {
+      "path": "carr-library/tests/ui/native_narration_source_handoff.py",
+      "merge_exact_ours": true,
+      "ours_sha256": "f7a8553db0e808078c0a0aee938cdffbd9449eca145ad89a59f5c898c8ff3915",
+      "merged_sha256": "f7a8553db0e808078c0a0aee938cdffbd9449eca145ad89a59f5c898c8ff3915"
+    },
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "merge_exact_ours": true,
+      "ours_sha256": "f2991f4b166f25ffdb52964fbf6e168559031f3a10f0328f0b6e408475eaa7bf",
+      "merged_sha256": "f2991f4b166f25ffdb52964fbf6e168559031f3a10f0328f0b6e408475eaa7bf"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_studio_entry_locale.py",
+      "merge_exact_ours": true,
+      "ours_sha256": "84e7617fc042f7a905554402ac5744004722d50afaf811c475cca5c991d9e211",
+      "merged_sha256": "84e7617fc042f7a905554402ac5744004722d50afaf811c475cca5c991d9e211"
+    },
+    {
+      "path": "carr-library/tests/ui/test_narration_editor.py",
+      "merge_exact_ours": true,
+      "ours_sha256": "3642ad2b5a45db3578c7e799cb931a1e9371f1a76eb9ca936a9d2daf04b61922",
+      "merged_sha256": "3642ad2b5a45db3578c7e799cb931a1e9371f1a76eb9ca936a9d2daf04b61922"
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+      "merge_exact_ours": true,
+      "ours_sha256": "5b1119c6f54ded8ac3d2f284c9170dee8466a05169ca4d4c11df9c02e2c28b61",
+      "merged_sha256": "5b1119c6f54ded8ac3d2f284c9170dee8466a05169ca4d4c11df9c02e2c28b61"
+    },
+    {
+      "path": "carr-library/tests/ui/test_studio_voice_discovery_editing.py",
+      "merge_exact_ours": true,
+      "ours_sha256": "39d86417943cd3fcd6f9049d84e66f338077282401812fc3a32325aa2d7c0ef0",
+      "merged_sha256": "39d86417943cd3fcd6f9049d84e66f338077282401812fc3a32325aa2d7c0ef0"
+    }
+  ],
+  "receiver_changed_seams": [
+    "Subtitle export pins source/project/generation across modal and worker delivery; TranscriptionSession extra guards default to None and do not alter our Studio runner signature.",
+    "Music generation binds chosen local manifest digest across deferred dialogs; our Studio discovery allowance remains restricted to its own operation token.",
+    "Media conversion export focus correction is outside the edited narration/Studio worker paths.",
+    "Schema health now forwards its deadline into backup content traversal; ci_check only adds two existing loopback suite admissions."
+  ],
+  "risks": [
+    "Receiver may advance again; this review binds b73294fa only.",
+    "Actual 86dd first-party wheel/source-native receipts remain exact86dd evidence; new receiver production/ci_check bytes need explicit new qualification or bounded carry.",
+    "No broad tests were rerun by this review. A clean textual merge is not a claim that all receiver features passed combined runtime tests."
+  ],
+  "blockers_in_merge_preservation": []
+}

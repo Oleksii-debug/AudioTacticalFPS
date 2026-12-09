@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "status": "ACCEPT_SOURCE_PATCH_AND_REQUIRED_NATIVE_GATE",
+  "reviewed_at_utc": "2026-12-09T23:16:28.603810+00:00",
+  "scope": "Independent immutable SAPI inventory deadline source review and exact draft Windows source/installed inventory qualification gate. Actual native qualification after this change is pending.",
+  "source_commit": "8b39a938da5d5488ff03a12a3ce3c5436fe458c9",
+  "base_commit": "352b6b5dc9703288e08868c89f978c9ad8b6029d",
+  "source_files": [
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "sha256": "cbd20f8314aab8ab87a6ca207675dc904094878e98e67f7d90a1e6562ae96a55",
+      "git_blob": "3e465faca88007bccf216dd55644a27bd827b712"
+    },
+    {
+      "path": "carr-library/tests/audio/test_sapi_inventory_deadline.py",
+      "sha256": "4b674d7b2ebe57c163870cae3a0efe6b21562d72880f873400c453447ba72d9a",
+      "git_blob": "95b419b68145147411b9cb58e16708bd5f4f1c4b"
+    }
+  ],
+  "semantic_delta_proof": {
+    "result": "PASS",
+    "method": "Parsed whole before/after engines.py ASTs; reversed only the constructor keyword/default and assignment, two voices-only timeout selections, explicit InterruptedError handler, and added class docstring. Whole remaining module AST exactly equals base.",
+    "changes": [
+      "inventory_timeout=10 is a separate constructor option validated with existing positive-finite _timeout.",
+      "PowerShell voices and native voices use inventory_timeout; speak/render preserve self.timeout.",
+      "InterruptedError propagates before availability fallback, preventing canceled discovery from entering native fallback."
+    ]
+  },
+  "preserved_contracts": [
+    "Shared _run, process admission and synchronous family cleanup are unchanged. Fallback starts only after the prior _run finally has reaped its owned family; the real owned-helper regression asserts this boundary.",
+    "SAPI record/default/native-mode state remains staged until complete validation and final cancellation check. Timeout does not publish an available empty or partial catalogue.",
+    "VoiceRegistry propagates cancellation and records engine-unavailable notices for genuine timeout/failure; saved voice identities are not silently replaced.",
+    "The pre-existing explicit native mode, stable hashed voice identifiers, default resolution, token-bound cache identity, language checks and completed-render verification are unchanged.",
+    "Synthesis default remains 300 seconds and configured synthesis allowances remain independent. Tests exercise successful synthetic-helper rendering longer than the inventory allowance on both transports."
+  ],
+  "portable_evidence": {
+    "validation_path": "/workspace/scratch/7d77b6777852/sapi-inventory-7d77-validation/validation.json",
+    "validation_sha256": "b45b0f64af443be6a2762c00a25542a45b03147f4873fa95cd43905cbfe37697",
+    "before": {
+      "passed": 2,
+      "failed": 12,
+      "skipped": 0
+    },
+    "after": {
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    "existing_four_modules": {
+      "passed": 165,
+      "failed": 0,
+      "skipped": 1,
+      "skip_reason": "Actual SAPI synthesis requires Windows.",
+      "modules": [
+        "tests/audio/test_engines.py",
+        "tests/audio/test_engine_boundaries.py",
+        "tests/audio/test_sapi_native_worker_admission.py",
+        "tests/audio/test_engine_profiles.py"
+      ]
+    },
+    "source_test_scope": "Real owned Python helper processes and request/reply files. Helper transport and responses are controlled; this does not qualify real SAPI COM or actual speech synthesis.",
+    "original_files": [
+      {
+        "path": "before.log",
+        "bytes": 13781,
+        "sha256": "38c65aa7ee8de918b4c36af70a6e2424c8abd91850256923a4bd2136117fee09"
+      },
+      {
+        "path": "after.log",
+        "bytes": 99,
+        "sha256": "408e4c482200ae381f2925b20f8ed0d574e453633beed860a04fcf78b96025ca"
+      },
+      {
+        "path": "full-relevant.log",
+        "bytes": 437,
+        "sha256": "000c41c345897a4b5657ad8f19a3502dd4a82e079603155e92ff66a6a20f1995"
+      },
+      {
+        "path": "commit-message.txt",
+        "bytes": 1200,
+        "sha256": "2ebe9a99eb164d3e630139651ebd029e27aded6a1cfba0768bb5a5349629b4fd"
+      }
+    ]
+  },
+  "native_gate_draft": {
+    "file_identity": {
+      "carr-library/tests/audio/test_sapi_inventory_native.py": {
+        "sha256": "48632bde41ee4490324db87b7c5ad10f51874dd1997c483a34db841810a4fa8f",
+        "bytes": 3989
+      },
+      ".github/workflows/resfinish-usability-7d77.yml": {
+        "sha256": "14c336b440d54beeed09682284b1397f775c1fa4e3ee4774fdeacfd4d6fe59a6",
+        "bytes": 20856
+      }
+    },
+    "reviewed_cases": [
+      "Ordinary real SAPI engine inventory must return nonempty usable uniquely identified voices.",
+      "The second case injects only primary TimeoutError, then invokes the real isolated native COM worker and validates its actual inventory.",
+      "Ordinary and forced-fallback inventories must share at least one canonical actual voice ID; sapi5:default cannot satisfy the gate."
+    ],
+    "source_and_installed": "The same explicit one-test Windows module runs once before application installation and once in ci_check --installed. The installed child verifies all declared Python file identities and package origins.",
+    "receipt_binding": "EXPECTED_SOURCE and SAPI_NATIVE_* survive ci_check environment forwarding. Receipt paths are absolute. Workflow verifies exact commit/engine hash, scenario order, nonempty real voices, common identity, configured budgets, native fallback and installed engine origin before wheel admission.",
+    "artifact_gate": "First-party artifact upload remains conditional on successful final admission. Required source and installed SAPI receipts fail closed; an empty catalogue cannot turn mere UI settlement into a usable-voice PASS.",
+    "budget_review": {
+      "native_step_minutes_each": 3,
+      "installed_portable_cohort_minutes": 5,
+      "job_minutes": 20,
+      "request_allowance_seconds": 10,
+      "ordinary_plus_forced_fallback_request_allowances_seconds": 30,
+      "observed_old_installed_module_seconds": 76.69,
+      "old_observation_source": "plan_inventory original 484242 retained ci_check elapsed_seconds fields; this is module duration sum, not full Actions step wall time.",
+      "note": "The new native steps have separate 3-minute caps. Existing 18-module installed execution took 76.69 seconds; the additional 14-case portable module fits within the existing 5-minute cap. Owned cleanup remains required and is not shortened to fit a nominal deadline."
+    },
+    "expected_portable_cohort": "19 complete modules: the selected resource/reader/Studio cohort plus the 14-case deadline module. Receiver additions can increase the pre-existing case count; this review does not fix a composed-head total to the old 646-case cohort.",
+    "future_receipt_claim": "PASS_SAPI5_INVENTORY_AND_NATIVE_FALLBACK_ONLY; no installed wx/NVDA/synthesis claim."
+  },
+  "genuine_prior_timing": {
+    "receipt_path": "/workspace/scratch/7d77b6777852/verification/sapi-settlement-313-original-log-timings.json",
+    "sha256": "e46a0ead0ef6b1a349b1f01a2563e7296f43687cc6396a2cdf3be991b730c648",
+    "en_remaining_wait_seconds": [
+      "12.0533124",
+      "0.9033727"
+    ],
+    "uk_remaining_wait_seconds": [
+      "23.8972728",
+      "0.8780292"
+    ],
+    "interpretation": "Successful older first-open discovery could spend more than 10 seconds in the observed overall wait. No per-transport timings were retained. Ten seconds is a new configurable per-request policy, not a threshold proven above every legitimate Windows cold-start time."
+  },
+  "receiver_compatibility": {
+    "reviewed_receiver": "b73294faec309faf5ce61b3362a057478e8ac6c3",
+    "engine_blob_before_change": "b8be804f1654580fd434c90bee715fd452596519",
+    "result": "Engine source is byte-identical between receiver and donor base; no overlapping engine edit was found. Other receiver preservation is recorded separately."
+  },
+  "limitations": [
+    "Full default registry discovery may use 3 SAPI requests plus other adapters and cleanup. This patch makes no aggregate 30-second promise and does not increase the Director 30-second gate.",
+    "A legitimately slow provider may now time out and be reported unavailable. Required actual Windows source/installed nonempty inventory gates test availability on the qualification runner, not every user machine.",
+    "Actual new Windows inventory and Director results are pending. Prior 86dd wheel and 313 Director PASS receipts cannot establish new engine native success.",
+    "Full Windows bundle, physical keyboard/listening and speech/model inference remain outside this review.",
+    "No broad retest, test rerun, product edit or publication was performed by this independent reviewer."
+  ],
+  "blockers_in_reviewed_source_and_gate": []
+}

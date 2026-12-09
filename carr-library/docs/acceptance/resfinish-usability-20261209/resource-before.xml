@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.355" timestamp="2026-12-09T22:06:54.186130+00:00" hostname="0c39c4e8e89d"><testcase classname="tests.operations.test_resources" name="test_capacity_freed_after_deadline_does_not_start_late_worker" time="0.032"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'cpu_slots'&#10;  Actual message: 'Timed out waiting for shared resources; heavy work was not started.'">broker = &lt;carr_library.operations.broker.ResourceBroker object at 0x7f305e0c2900&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f305dc3fb30&gt;
+
+    def test_capacity_freed_after_deadline_does_not_start_late_worker(broker, monkeypatch):
+        import carr_library.operations.broker as module
+        holder = broker.reserve(ResourceRequest(cpu_slots=2), operation_id='holder', timeout=0)
+        holder.__enter__()
+        clock, released = [0.0], []
+        def delayed_release(seconds):
+            assert 0 &lt; seconds &lt;= .01
+            # Native lock and checkpoint reads may already exceed 10 ms on Windows.
+            # Hold only the broker's scheduling clock still until its first blocked
+            # wait, then free real capacity strictly after the waiting deadline.
+            clock[0] += seconds + .02
+            holder.__exit__(None, None, None)
+            released.append(True)
+        monkeypatch.setattr(module, 'time', SimpleNamespace(
+            monotonic=lambda: clock[0], sleep=delayed_release, time=time.time))
+        try:
+            with pytest.raises(ResourceTimeout, match='cpu_slots'):
+&gt;               with broker.reserve(ResourceRequest(), operation_id='too-late', timeout=.01):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/operations/test_resources.py:251: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;carr_library.operations.broker.ResourceBroker object at 0x7f305e0c2900&gt;
+request = ResourceRequest(cpu_slots=1, memory_bytes=0, gpu_device=None, gpu_memory_bytes=0, disk_bytes=0, disk_path=None, devices=(), additional_disks=())
+
+    @contextmanager
+    def reserve(self, request, *, operation_id, cancelled=lambda: False, timeout=60, run_timeout=None):
+        if not isinstance(request, ResourceRequest) or not callable(cancelled):
+            raise TypeError('Admission requires a typed request and a cancellation callback.')
+        _token(operation_id, 'operation identity')
+        timeout = _seconds(timeout, 'Admission wait timeout')
+        run_timeout = _seconds(run_timeout, 'Execution timeout', allow_none=True)
+        if cancelled():
+            raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
+        disks, volumes = [], []
+        for incoming, amount in request.disks:
+            path = local_path(incoming, exists=True)
+            regular(path, directory=True)
+            disks.append((path, amount))
+            volumes.append(str(path.stat().st_dev))
+        if disks:
+            offset = int(request.disk_path is not None)
+            request = replace(request, disk_path=disks[0][0] if offset else None,
+                              additional_disks=tuple(disks[offset:]))
+        deadline, lease, attempted = time.monotonic() + timeout, None, False
+        # Cover the admission gate exit too: a release error after publication
+        # must not strand a reservation before the first checkpoint.
+        with _close_stage_resource(None, label='Resource reservation',
+                                   close=lambda _: lease.release() if lease is not None else None):
+            while lease is None:
+                if cancelled():
+                    raise ResourceCancelled('Resource admission was cancelled while waiting.')
+                if attempted and time.monotonic() &gt;= deadline:
+&gt;                   raise ResourceTimeout('Timed out waiting for shared resources; heavy work was not started.')
+E                   carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.
+
+src/carr_library/operations/broker.py:559: ResourceTimeout
+
+During handling of the above exception, another exception occurred:
+
+broker = &lt;carr_library.operations.broker.ResourceBroker object at 0x7f305e0c2900&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f305dc3fb30&gt;
+
+    def test_capacity_freed_after_deadline_does_not_start_late_worker(broker, monkeypatch):
+        import carr_library.operations.broker as module
+        holder = broker.reserve(ResourceRequest(cpu_slots=2), operation_id='holder', timeout=0)
+        holder.__enter__()
+        clock, released = [0.0], []
+        def delayed_release(seconds):
+            assert 0 &lt; seconds &lt;= .01
+            # Native lock and checkpoint reads may already exceed 10 ms on Windows.
+            # Hold only the broker's scheduling clock still until its first blocked
+            # wait, then free real capacity strictly after the waiting deadline.
+            clock[0] += seconds + .02
+            holder.__exit__(None, None, None)
+            released.append(True)
+        monkeypatch.setattr(module, 'time', SimpleNamespace(
+            monotonic=lambda: clock[0], sleep=delayed_release, time=time.time))
+        try:
+&gt;           with pytest.raises(ResourceTimeout, match='cpu_slots'):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'cpu_slots'
+E             Actual message: 'Timed out waiting for shared resources; heavy work was not started.'
+
+tests/operations/test_resources.py:250: AssertionError</failure></testcase><testcase classname="tests.operations.test_resources" name="test_disk_timeout_keeps_observed_cause_after_last_poll" time="0.014"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'actual free disk reserve'&#10;  Actual message: 'Timed out waiting for shared resources; heavy work was not started.'">broker = &lt;carr_library.operations.broker.ResourceBroker object at 0x7f305dbff140&gt;
+tmp_path = PosixPath('/home/agent/resonance-7d77-tests/resource-before/test_disk_timeout_keeps_observ0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f305dbff3b0&gt;
+
+    def test_disk_timeout_keeps_observed_cause_after_last_poll(broker, tmp_path, monkeypatch):
+        import carr_library.operations.broker as module
+        clock, sleeps, observed_paths = [0.0], [], []
+        private = tmp_path / 'PRIVATE-output'
+        private.mkdir()
+    
+        def full_volume(path):
+            observed_paths.append(Path(path))
+            return SimpleNamespace(total=1000, used=1000, free=0)
+    
+        def oversleep(seconds):
+            sleeps.append(seconds)
+            clock[0] += seconds + .02
+    
+        monkeypatch.setattr(module, 'shutil', SimpleNamespace(disk_usage=full_volume))
+        monkeypatch.setattr(module, 'time', SimpleNamespace(
+            monotonic=lambda: clock[0], sleep=oversleep, time=time.time))
+        with pytest.raises(ResourceTimeout, match='actual free disk reserve') as raised:
+&gt;           with broker.reserve(ResourceRequest(disk_bytes=1, disk_path=private),
+                                operation_id='full-volume', timeout=.01):
+
+tests/operations/test_resources.py:278: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;carr_library.operations.broker.ResourceBroker object at 0x7f305dbff140&gt;
+request = ResourceRequest(cpu_slots=1, memory_bytes=0, gpu_device=None, gpu_memory_bytes=0, disk_bytes=1, disk_path=PosixPath('/...resonance-7d77-tests/resource-before/test_disk_timeout_keeps_observ0/PRIVATE-output'), devices=(), additional_disks=())
+
+    @contextmanager
+    def reserve(self, request, *, operation_id, cancelled=lambda: False, timeout=60, run_timeout=None):
+        if not isinstance(request, ResourceRequest) or not callable(cancelled):
+            raise TypeError('Admission requires a typed request and a cancellation callback.')
+        _token(operation_id, 'operation identity')
+        timeout = _seconds(timeout, 'Admission wait timeout')
+        run_timeout = _seconds(run_timeout, 'Execution timeout', allow_none=True)
+        if cancelled():
+            raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
+        disks, volumes = [], []
+        for incoming, amount in request.disks:
+            path = local_path(incoming, exists=True)
+            regular(path, directory=True)
+            disks.append((path, amount))
+            volumes.append(str(path.stat().st_dev))
+        if disks:
+            offset = int(request.disk_path is not None)
+            request = replace(request, disk_path=disks[0][0] if offset else None,
+                              additional_disks=tuple(disks[offset:]))
+        deadline, lease, attempted = time.monotonic() + timeout, None, False
+        # Cover the admission gate exit too: a release error after publication
+        # must not strand a reservation before the first checkpoint.
+        with _close_stage_resource(None, label='Resource reservation',
+                                   close=lambda _: lease.release() if lease is not None else None):
+            while lease is None:
+                if cancelled():
+                    raise ResourceCancelled('Resource admission was cancelled while waiting.')
+                if attempted and time.monotonic() &gt;= deadline:
+&gt;                   raise ResourceTimeout('Timed out waiting for shared resources; heavy work was not started.')
+E                   carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.
+
+src/carr_library/operations/broker.py:559: ResourceTimeout
+
+During handling of the above exception, another exception occurred:
+
+broker = &lt;carr_library.operations.broker.ResourceBroker object at 0x7f305dbff140&gt;
+tmp_path = PosixPath('/home/agent/resonance-7d77-tests/resource-before/test_disk_timeout_keeps_observ0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f305dbff3b0&gt;
+
+    def test_disk_timeout_keeps_observed_cause_after_last_poll(broker, tmp_path, monkeypatch):
+        import carr_library.operations.broker as module
+        clock, sleeps, observed_paths = [0.0], [], []
+        private = tmp_path / 'PRIVATE-output'
+        private.mkdir()
+    
+        def full_volume(path):
+            observed_paths.append(Path(path))
+            return SimpleNamespace(total=1000, used=1000, free=0)
+    
+        def oversleep(seconds):
+            sleeps.append(seconds)
+            clock[0] += seconds + .02
+    
+        monkeypatch.setattr(module, 'shutil', SimpleNamespace(disk_usage=full_volume))
+        monkeypatch.setattr(module, 'time', SimpleNamespace(
+            monotonic=lambda: clock[0], sleep=oversleep, time=time.time))
+&gt;       with pytest.raises(ResourceTimeout, match='actual free disk reserve') as raised:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'actual free disk reserve'
+E         Actual message: 'Timed out waiting for shared resources; heavy work was not started.'
+
+tests/operations/test_resources.py:277: AssertionError</failure></testcase></testsuite></testsuites>

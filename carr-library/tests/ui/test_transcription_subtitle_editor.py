@@ -310,3 +310,282 @@ def test_all_format_export_reports_zero_duration_before_picker(project, tmp_path
     assert not dialog.session.busy and dialog.controller.project == project
     assert 'cue-000002' in dialog.status.GetValue()
     assert ('нульову тривалість' if language == 'uk' else 'zero duration') in dialog.status.GetValue()
+
+
+@pytest.fixture
+def export_dialog(project, tmp_path, monkeypatch):
+    """Real editor/session and six-file exporter; only native choices are controlled."""
+    from carr_library.ui import research_actions
+    private = tmp_path / 'private'
+    private.mkdir()
+    parent = tmp_path / 'exports'
+    parent.mkdir()
+    dialog, frame, pump, closed = dialog_fixture(project, private)
+    controller, session = dialog.controller, dialog.session
+    session.report = dialog.report
+    events, hooks = [], {}
+    destination = parent / 'approved-original'
+    successor = deepcopy(project)
+    successor['id'], successor['source']['job_id'] = 'd' * 32, 'e' * 32
+    successor['cues'][0]['text'] = 'Different successor words.'
+    successor_path = tmp_path / 'successor.json'
+    edits.save_project(successor, successor_path, private_root=private)
+    successor_loaded = edits.load_project(successor_path)
+
+    def replace_project():
+        controller.accept_open(successor_path, successor_loaded)
+        dialog.refresh()
+
+    def fire(phase):
+        events.append(phase)
+        hook = hooks.pop(phase, None)
+        if hook is not None:
+            hook()
+
+    class Picker:
+        def __init__(self, *args, **kwargs):
+            fire('construct')
+        def ShowModal(self):
+            fire('show')
+            return 1
+        def GetPath(self):
+            fire('read')
+            return str(parent)
+        def Destroy(self):
+            fire('destroy')
+
+    def name(*args, **kwargs):
+        fire('name')
+        return destination.name
+
+    def native():
+        fire('text-construct')
+        return SimpleNamespace(text=name)
+
+    dialog.wx.DirDialog = Picker
+    dialog.wx.ID_OK, dialog.wx.DD_DEFAULT_STYLE, dialog.wx.DD_DIR_MUST_EXIST = 1, 2, 4
+    monkeypatch.setattr(research_actions, 'NativeDialogs', native)
+    return SimpleNamespace(**locals())
+
+
+@pytest.mark.parametrize('phase', ['show', 'name'])
+def test_export_never_publishes_a_saved_successor_selected_inside_native_choice(export_dialog, phase):
+    h = export_dialog
+    h.hooks[phase] = h.replace_project
+    h.dialog.export()
+    if h.frame.pending is not None:
+        h.frame.finish()
+        h.pump()
+    actual = (json.loads((h.destination / 'subtitle-project.json').read_text(encoding='utf-8'))
+              if h.destination.exists() else None)
+    assert actual is None, actual
+    assert not h.frame.calls
+    assert h.controller.project == h.successor
+    assert h.project['id'] == 'a' * 32 and h.project['source']['job_id'] == 'b' * 32
+
+
+@pytest.mark.parametrize('phase', ['construct', 'show', 'read', 'destroy', 'text-construct', 'name'])
+def test_export_rechecks_project_at_every_native_boundary(export_dialog, phase):
+    h = export_dialog
+    h.hooks[phase] = h.replace_project
+    h.dialog.export()
+    assert not h.frame.calls and not h.destination.exists()
+    assert getattr(h.dialog, '_export_request', None) is None
+    if phase == 'construct':
+        assert 'show' not in h.events and 'read' not in h.events
+    if phase == 'show':
+        assert 'read' not in h.events
+    if phase in ('construct', 'show', 'read', 'destroy', 'text-construct'):
+        assert 'name' not in h.events
+    assert h.events.count('destroy') == 1
+
+
+def _revoke_export(h, change):
+    if change == 'revision':
+        h.controller.revise(0, text='Explicit new revision', start='00:00:00.100',
+                            end='00:00:01.500', speakers='')
+        h.dialog.refresh()
+    elif change == 'same-bytes-new-object':
+        h.controller.project = deepcopy(h.controller.project)
+    elif change == 'in-place-cue':
+        h.controller.project['cues'][0]['text'] = 'Changed mutable cue'
+    elif change == 'pending-fields':
+        h.dialog.fields['text'].SetValue('Unapplied new words')
+    elif change == 'controller':
+        h.dialog.controller = ui.SubtitleController(h.project, private_root=h.private)
+    elif change == 'session':
+        h.dialog.session = session_fixture(h.private)[0]
+    elif change == 'generation':
+        h.session.generation += 1
+    elif change == 'private-root':
+        h.controller.private_root = h.tmp_path / 'other-private'
+    elif change == 'library':
+        h.frame.library = SimpleNamespace(root=h.private)
+    elif change == 'library-root':
+        h.frame.library.root = h.tmp_path / 'other-library'
+    elif change == 'window':
+        h.dialog.dialog = object()
+    elif change == 'closed':
+        h.session.closed = True
+    elif change == 'close-request':
+        h.session.close_requested = True
+    elif change == 'stop':
+        h.session.cancel.set()
+    else:
+        raise AssertionError(change)
+
+
+@pytest.mark.parametrize('change', [
+    'revision', 'same-bytes-new-object', 'in-place-cue', 'pending-fields', 'controller', 'session',
+    'generation', 'private-root', 'library', 'library-root', 'window', 'closed', 'close-request', 'stop',
+])
+def test_export_never_adopts_changed_review_or_session(export_dialog, change):
+    h = export_dialog
+    h.hooks['name'] = lambda: _revoke_export(h, change)
+    h.dialog.export()
+    assert not h.frame.calls and not h.destination.exists()
+    assert getattr(h.dialog, '_export_request', None) is None
+
+
+@pytest.mark.parametrize('phase', ['construct', 'show', 'read', 'destroy', 'text-construct', 'name'])
+def test_export_modal_reentry_keeps_one_actual_export(export_dialog, phase):
+    h = export_dialog
+    h.hooks[phase] = h.dialog.export
+    h.dialog.export()
+    assert len(h.frame.calls) == 1 and h.events.count('construct') == h.events.count('name') == 1
+    h.frame.finish()
+    h.pump()
+    exported = json.loads((h.destination / 'subtitle-project.json').read_text(encoding='utf-8'))
+    assert exported == h.project
+    assert len(list(h.destination.iterdir())) == 6
+    assert getattr(h.dialog, '_export_request', None) is None
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_current_export_applies_pending_edit_and_preserves_all_formats_and_receipts(export_dialog, language):
+    h = export_dialog
+    h.dialog.t = lambda message, **values: (ui._UK.get(message, message) if language == 'uk'
+                                           else message).format(**values)
+    h.dialog.fields['text'].SetValue('Reviewed current words. Привіт.')
+    h.dialog.export()
+    reviewed = deepcopy(h.controller.project)
+    h.frame.finish()
+    h.pump()
+    exported = json.loads((h.destination / 'subtitle-project.json').read_text(encoding='utf-8'))
+    assert exported == reviewed and exported['cues'][0]['text'] == 'Reviewed current words. Привіт.'
+    receipt = json.loads((h.destination / 'edited-export.json').read_text(encoding='utf-8'))
+    assert receipt['source'] == h.project['source'] and receipt['inference_performed'] is False
+    assert {path.name for path in h.destination.iterdir()} == {
+        'transcript.txt', 'transcript.srt', 'transcript.vtt', 'transcript.json',
+        'subtitle-project.json', 'edited-export.json'}
+    assert all(sha256((h.destination / row['path']).read_bytes()).hexdigest() == row['sha256']
+               for row in receipt['outputs'])
+    assert ('Експортовано 6' if language == 'uk' else 'Exported 6') in h.dialog.status.GetValue()
+
+
+@pytest.mark.parametrize('change', ['revision', 'controller', 'session', 'private-root'])
+def test_export_worker_refuses_source_or_root_changed_after_admission(export_dialog, change):
+    h = export_dialog
+    h.dialog.export()
+    _revoke_export(h, change)
+    before = h.dialog.status.GetValue()
+    h.frame.finish()
+    h.pump()
+    assert not h.destination.exists() and h.dialog.status.GetValue() == before
+    assert not h.session.busy
+
+
+@pytest.mark.parametrize('outcome', ['success', 'failure'])
+def test_export_late_result_or_error_cannot_replace_successor_status(export_dialog, outcome):
+    h = export_dialog
+    if outcome == 'failure':
+        h.destination.mkdir()
+    h.dialog.export()
+    operation, done, failed = h.frame.pending
+    try:
+        value = operation()
+    except Exception as exc:
+        value, complete = exc, failed
+    else:
+        complete = done
+    h.replace_project()
+    h.dialog.status.ChangeValue('New project owns this status')
+    h.frame.working = False
+    complete(value)
+    h.pump()
+    assert h.dialog.status.GetValue() == 'New project owns this status'
+    assert not h.session.busy and h.controller.project == h.successor
+
+
+def test_export_current_failure_remains_visible_and_new_attempt_can_start(export_dialog):
+    h = export_dialog
+    h.destination.mkdir()
+    h.dialog.export()
+    h.frame.finish()
+    h.pump()
+    assert 'A local file could not be accessed' in h.dialog.status.GetValue()
+    assert not h.session.busy and getattr(h.dialog, '_export_request', None) is None
+    h.destination.rmdir()
+    h.dialog.export()
+    h.frame.finish()
+    h.pump()
+    assert (h.destination / 'transcript.vtt').is_file()
+
+
+@pytest.mark.parametrize('phase', ['construct', 'show', 'read', 'destroy', 'text-construct', 'name'])
+def test_stale_native_export_error_never_overwrites_current_status(export_dialog, phase):
+    h = export_dialog
+    def change_then_fail():
+        h.replace_project()
+        h.dialog.status.ChangeValue('New current source status')
+        raise RuntimeError('Old native export failure')
+    h.hooks[phase] = change_then_fail
+    h.dialog.export()
+    assert h.dialog.status.GetValue() == 'New current source status'
+    assert not h.frame.calls and getattr(h.dialog, '_export_request', None) is None
+
+
+@pytest.mark.parametrize('change', ['frame-busy', 'stop', 'pending-fields'])
+def test_export_native_error_after_busy_stop_or_new_draft_is_silent(export_dialog, change):
+    h = export_dialog
+    def newer_owner_then_fail():
+        if change == 'frame-busy':
+            h.frame.working = True
+        elif change == 'stop':
+            h.session.cancel.set()
+        else:
+            h.dialog.fields['text'].SetValue('New unapplied review text')
+        h.dialog.status.ChangeValue('New owner status')
+        raise RuntimeError('Old native export failure')
+    h.hooks['name'] = newer_owner_then_fail
+    h.dialog.export()
+    assert h.dialog.status.GetValue() == 'New owner status'
+    assert not h.frame.calls and not h.destination.exists()
+    assert getattr(h.dialog, '_export_request', None) is None
+
+
+def test_export_worker_error_preserves_later_unapplied_draft_status(export_dialog):
+    h = export_dialog
+    h.destination.mkdir()
+    h.dialog.export()
+    operation, done, failed = h.frame.pending
+    with pytest.raises(FileExistsError) as failure:
+        operation()
+    h.dialog.fields['text'].SetValue('New unapplied review text')
+    h.dialog.status.ChangeValue('New draft status')
+    h.frame.working = False
+    failed(failure.value)
+    h.pump()
+    assert h.dialog.status.GetValue() == 'New draft status'
+    assert h.dialog.fields['text'].GetValue() == 'New unapplied review text'
+    assert not h.session.busy and not list(h.destination.iterdir())
+
+
+def test_export_initial_apply_error_remains_visible_for_current_input(export_dialog):
+    h = export_dialog
+    h.dialog.fields['start'].SetValue('not-a-time')
+    with pytest.raises(ValueError) as failure:
+        edits.parse_timestamp('not-a-time')
+    h.dialog.export()
+    assert h.dialog.status.GetValue() == ui._error_text(failure.value)
+    assert h.controller.project == h.project and not h.frame.calls and not h.destination.exists()

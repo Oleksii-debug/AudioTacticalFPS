@@ -307,6 +307,7 @@ jobs:
             tests/ui/test_audio_clips.py \
             tests/audio/test_managed_projects.py \
             tests/ui/test_audio_studio.py \
+            tests/ui/test_studio_voice_discovery_editing.py \
             tests/audio/test_input_asset_backup.py 2>&1 | tee res05-favorite-results/source-tests.txt
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
           git diff --exit-code HEAD -- src bootstrap tests scripts packaging pyproject.toml

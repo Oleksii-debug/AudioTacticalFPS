@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "base_source": "54e6d3ab3e253afae12063f768c1f546d968acae",
+  "scope": "Read-only Studio voice discovery keeps editing and durable save usable; cancellation and stale replies cannot replace the active selection.",
+  "tested_files_sha256": {
+    "carr-library/src/carr_library/ui/audio_studio.py": "cb0ef69ae1809bcf5741130944cf72d064a33f2372a93128824719eca52af6dc",
+    "carr-library/src/carr_library/ui/studio_labels.py": "e4fee317f96e45387995239fa34fdafa1f28e473be1f98ea20b3fb9cf03d6576",
+    "carr-library/tests/ui/native_nvda_research_smoke.py": "e1ba5c607be09ac8303f9d24d4632705e2516c9492ea39bfde04709457dc0cc1",
+    "carr-library/tests/ui/test_audio_studio_entry_locale.py": "84e7617fc042f7a905554402ac5744004722d50afaf811c475cca5c991d9e211",
+    "carr-library/tests/ui/test_studio_voice_discovery_editing.py": "aec652df541fc5fdde19fb79bac98f7153227893282c2612fd457ab87cf55f7d"
+  },
+  "baseline": {
+    "failed": 9,
+    "passed": 3,
+    "skipped": 0,
+    "note": "The final12-case regression ran against the exact base audio_studio.py, then fixed bytes were restored."
+  },
+  "qualified_source": {
+    "platform": "linux",
+    "python": "3.12.16",
+    "complete_modules": 8,
+    "passed": 257,
+    "failed": 0,
+    "skipped": 0,
+    "subtest_reports": 6,
+    "command": "python -B scripts/ci_check.py tests/ui/test_studio_voice_discovery_editing.py tests/ui/test_audio_studio.py tests/ui/test_audio_studio_entry_locale.py tests/ui/test_save_all_current_drafts.py tests/ui/test_audio_playback_controls.py tests/ui/test_managed_playback_queue.py tests/ui/test_res13_studio_progress_titles.py tests/ui/test_nvda_director_modal_cleanup.py"
+  },
+  "native_windows_nvda": "NOT_RUN",
+  "existing_native_failure": {
+    "run": 48408716608,
+    "language": "uk",
+    "status": "FAIL_PRESERVED",
+    "deadline_seconds": 30,
+    "note": "Probe still requires actual discovery settlement via the operation Cancel control. Enabled editing alone is not settlement. No new native PASS claimed."
+  },
+  "evidence_sha256": {
+    "baseline.log": "aa9edbb88986f0270a7cf6bfbe23a6b200e20b59566177039c4ed02b3d09ee45",
+    "source.log": "d615880bf9674734e74afdd0f1d769143b55e5f19d4ad3727b688d323be01073"
+  }
+}

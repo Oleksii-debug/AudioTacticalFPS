@@ -1,0 +1,226 @@
+{
+  "schema": 1,
+  "status": "ACCEPT_SCOPED_FOR_FIRST_PARTY_WHEEL",
+  "reviewer": "upstream_inventory independent automated artifact/source reviewer",
+  "reviewed_at_utc": "2026-12-09T22:58:56.635840+00:00",
+  "scope": "Exact first-party application wheel from run 48424207009 attempt 1; selected source and installed contract qualification plus source-only native narration handoff. No whole-product or installed-native release acceptance.",
+  "source_commit": "86dd75ccb737ea3c41a58180de31f1f963db47a9",
+  "source_tree": "d8913d52cff3dd1834d9672576fc8507afb64e2e",
+  "workflow_run": {
+    "id": 48424207009,
+    "attempt": 1,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48424207009",
+    "linux_job": 148733309556,
+    "windows_job": 148733310248
+  },
+  "artifact": {
+    "id": 16343922687,
+    "name": "resonance-first-party-wheel-86dd75ccb737ea3c41a58180de31f1f963db47a9-1",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48424207009/artifacts/16343922687",
+    "bytes": 3116767,
+    "sha256": "ddc7757e3d231baeda76af3b0b15b109532a08e0643468c5fec01ca3d002c0b3",
+    "created_at": "2026-12-09T22:53:10Z",
+    "expires_at": "2026-12-16T22:53:08Z",
+    "entries": 3,
+    "checks": [
+      "Original downloaded ZIP length and SHA256 exactly match GitHub metadata.",
+      "ZIP CRC verified; exactly one WHL, wheel-source-proof.json and wheel-qualification.json; unique safe regular member names.",
+      "Both proof JSON files are byte-identical to their copies in the separately verified Windows diagnostic artifact."
+    ]
+  },
+  "wheel": {
+    "file": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "bytes": 3170300,
+    "sha256": "e38cf2c555b1a3c9ceb102bd47fe39e717077e25db2050634ba2c631af1b1fe1",
+    "archive_entries": 612,
+    "record_rows": 612,
+    "source_payload_files": 595,
+    "declared_python_files": 523,
+    "dist_info_license_files": 12,
+    "name": "universal-research-library",
+    "version": "0.2.0.dev3",
+    "requires_python": ">=3.11",
+    "wheel_tag": "py3-none-any",
+    "purelib": true,
+    "generator": "setuptools (84.2.1)",
+    "entry_points": {
+      "console_scripts": {
+        "research-library": "carr_library.__main__:main",
+        "research-library-bibliography": "carr_library.bibliography_cli:main",
+        "research-library-ocr-models": "carr_library.extract.ocr_model_catalog:main",
+        "research-library-trust": "carr_library.security.__main__:main"
+      },
+      "gui_scripts": {
+        "research-library-desktop": "carr_library.__main__:main"
+      }
+    }
+  },
+  "independent_binary_checks": [
+    "Replayed the immutable committed packaging/source_wheel.py verifier against the downloaded WHL and exact Git commit; reproduced every field in original wheel-source-proof.json.",
+    "Independently checked every one of 612 RECORD entries: exact member set, strong digest and byte size for every ordinary member, and the blank self record. ZIP CRC, duplicate and case-folded names, paths, encryption and file modes were checked.",
+    "Every admitted runtime, data and license byte is bound to the committed package recipe and Git blob. Independently mapped all 523 shipped Python files to their exact committed source bytes.",
+    "Verified metadata name/version, Python requirement, wheel tag and purelib flag; compared all dependency and extra declarations semantically against pyproject.toml and checked exact console/gui entry points.",
+    "No unexpected roots, dependency wheels, compiled native runtimes, model binaries or bytecode were present. Existing tracked vendored source and its licenses are included; this is not a claim that every source file is original first-party code."
+  ],
+  "executed_gate_evidence": {
+    "reader": "plan_inventory was the sole original job-log/native-receipt reader; this reviewer cross-checked its immutable retained gate receipt against the independently downloaded artifact and exact source.",
+    "receipt_commit": "329dca3737702d6676ae80f084ddf338dc124df7",
+    "receipt_path": "carr-library/docs/acceptance/resfinish-usability-7d77-20261209/run-48424207009/gate-receipt.json",
+    "receipt_sha256": "673de12af191d0afb44760cc0defbf9d7d53bab06ba0a0b0e03ec2f1717663bd",
+    "linux_source": {
+      "modules": 18,
+      "passed": 646,
+      "failed": 0,
+      "skipped": 0
+    },
+    "windows_source": {
+      "modules": 18,
+      "passed": 646,
+      "failed": 0,
+      "skipped": 0
+    },
+    "windows_installed": {
+      "modules": 18,
+      "passed": 646,
+      "failed": 0,
+      "skipped": 0,
+      "same_cohort_as_source": true,
+      "declared_python_identity_count_in_each_of_18_modules": 523
+    },
+    "count_note": "The same 646 selected contracts were exercised in three environments/modes; totals are not asserted to be 1938 distinct test cases.",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+    "interpreter": "D:\\a\\_temp\\resfinish-usability-python-48424207009-1\\Scripts\\python.exe",
+    "installed_package_roots": {
+      "carr_library": "D:\\a\\_temp\\resfinish-usability-python-48424207009-1\\Lib\\site-packages\\carr_library",
+      "bootstrap": "D:\\a\\_temp\\resfinish-usability-python-48424207009-1\\Lib\\site-packages\\bootstrap"
+    },
+    "pip_check": "PASS: No broken requirements found in both original job-log phases",
+    "source_native_handoff": {
+      "en": {
+        "status": "PASS",
+        "unique_checks": 36,
+        "deadline_seconds": 30,
+        "cases": [
+          "unchanged",
+          "edited"
+        ],
+        "source_modules_before": 57,
+        "source_modules_after": 113,
+        "bootstrap_modules_before": 4,
+        "bootstrap_modules_after": 4,
+        "source_unchanged": true,
+        "owned_top_level_windows_remaining": 0,
+        "probe_sha256": "f7a8553db0e808078c0a0aee938cdffbd9449eca145ad89a59f5c898c8ff3915"
+      },
+      "uk": {
+        "status": "PASS",
+        "unique_checks": 36,
+        "deadline_seconds": 30,
+        "cases": [
+          "unchanged",
+          "edited"
+        ],
+        "source_modules_before": 57,
+        "source_modules_after": 113,
+        "bootstrap_modules_before": 4,
+        "bootstrap_modules_after": 4,
+        "source_unchanged": true,
+        "owned_top_level_windows_remaining": 0,
+        "probe_sha256": "f7a8553db0e808078c0a0aee938cdffbd9449eca145ad89a59f5c898c8ff3915"
+      }
+    },
+    "source_inventory": {
+      "entries": 3052,
+      "file_map_unchanged": true,
+      "note": "Primary log reader confirmed exact parsed before.files == after.files and both commit identities. Original JSON hashes differ because before includes source_tree and after includes unchanged=true; the receipt bytes are not asserted equal."
+    },
+    "windows_diagnostic_artifact": {
+      "id": 16345455306,
+      "bytes": 371450,
+      "sha256": "671ebd07c71465f65d429e1f337fc423ce5791ae29d352aa8e88c9123f0f7721"
+    }
+  },
+  "workflow_review": [
+    "Exact github.sha checkout, contents:read permission, pinned actions, limited source branch/path trigger, no persisted checkout credentials, bounded job and step deadlines.",
+    "Windows dependencies and build tools are admitted with binary-only hash-locked installation into a fresh Python 3.11 isolated environment. Source contracts and both native locales precede application installation.",
+    "The first-party wheel is built offline with no dependency build or download, verified against exact Git, then installed offline with no dependencies and no bytecode compilation.",
+    "Installed contracts use an isolated child interpreter, installed package pre-import and origin/file identity guards. The final gate rechecks source inventory, installed file bytes, source-bound wheel proof and unchanged wheel digest.",
+    "The downloadable wheel artifact is gated on successful final admission and contains only the WHL and two proof files. Always-uploaded diagnostics exclude the WHL.",
+    "Linux direct dependencies are pinned but the transitive dependency closure is not hash-locked; the downloadable wheel admission and installed qualification here are Windows gates."
+  ],
+  "reviewed_source_inputs": {
+    ".github/workflows/resfinish-usability-7d77.yml": {
+      "local_copy": "workflow.yml",
+      "sha256": "602e55141620738c4f96e064dd75032cf6a256294d272c726f245af64598ce20",
+      "git_blob": "9a3f6b58497992dc3fb47954976c7c4888c5101f"
+    },
+    "carr-library/packaging/source_wheel.py": {
+      "local_copy": "source_wheel.py",
+      "sha256": "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c",
+      "git_blob": "8e74ae23a7f299824dcee67c326580738be98651"
+    },
+    "carr-library/pyproject.toml": {
+      "local_copy": "pyproject.toml",
+      "sha256": "dd70d763391c6cb89e8d683d5d990a0409674a9c20029d99fc0f4a1ae5dc629c",
+      "git_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0"
+    },
+    "carr-library/scripts/ci_check.py": {
+      "local_copy": "ci_check.py",
+      "sha256": "1b32e71540dbf062e39af35491ef46227a8b479e7c790c7126e6d2edcb1fd6bf",
+      "git_blob": "d58f16e9831863a553cf3bebe7f0e4d35349190c"
+    }
+  },
+  "limitations": {
+    "installed_native": "NOT_RUN",
+    "nvda": "NOT_RUN_IN_THIS_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "speech_synthesis": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "full_windows_bundle": "NOT_BUILT",
+    "installed_product_release": "NOT_CLAIMED",
+    "whole_product": "IN_PROGRESS",
+    "dependency_note": "The wheel requires separately supplied compatible dependencies; this archive is the qualified application wheel, not a complete standalone Windows installer.",
+    "no_rerun": "The independent reviewer downloaded only the first-party wheel artifact and performed read-only archive/source/metadata checks. No test, installation or native run was repeated.",
+    "revision_note": "Acceptance binds only the exact 86dd75 source/wheel. Earlier Director/NVDA receipts and future commits require their own explicit evidence or bounded source carry."
+  },
+  "local_evidence": {
+    "artifact-metadata.json": {
+      "bytes": 822,
+      "sha256": "0add6929420982cb01fa5d35e9f3098461563b89f4167653b954da64fee7480a"
+    },
+    "first-party-wheel-artifact.zip": {
+      "bytes": 3116767,
+      "sha256": "ddc7757e3d231baeda76af3b0b15b109532a08e0643468c5fec01ca3d002c0b3"
+    },
+    "universal_research_library-0.2.0.dev3-py3-none-any.whl": {
+      "bytes": 3170300,
+      "sha256": "e38cf2c555b1a3c9ceb102bd47fe39e717077e25db2050634ba2c631af1b1fe1"
+    },
+    "wheel-source-proof.json": {
+      "bytes": 362,
+      "sha256": "0a5d48c18f0c4c6ccdad117e701c8a95d53563793c8ef977e7837c3687c30a8a"
+    },
+    "wheel-qualification.json": {
+      "bytes": 1160,
+      "sha256": "63b79e75f9dcae029f5f79cf3d29e40715e9e7b268868b45baaf80e5838f8e10"
+    },
+    "independent-wheel-validation.json": {
+      "bytes": 67793,
+      "sha256": "7096cf8ea421997baf0ac924a4f606112d1e0ee9b3c6031e353e34d669e44626"
+    },
+    "executed-gate-receipt.json": {
+      "bytes": 8368,
+      "sha256": "673de12af191d0afb44760cc0defbf9d7d53bab06ba0a0b0e03ec2f1717663bd"
+    },
+    "reviewed-source.json": {
+      "bytes": 1029,
+      "sha256": "4c61971b4cef99b61420aca9a02445d7e976ffc87b315519a140ec7c885ec79d"
+    },
+    "check_wheel.py": {
+      "bytes": 10760,
+      "sha256": "f1355044b326649abcf0b7e08732780816eee4d29fb8ea0029105cde409beecf"
+    }
+  },
+  "blockers_within_reviewed_scope": []
+}
