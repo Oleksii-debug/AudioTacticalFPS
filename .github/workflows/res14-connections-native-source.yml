@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: res14-connections-native-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref == 'refs/heads/resonance/plan7-complete-original-20261209' }}
 
 jobs:
   native-connections:

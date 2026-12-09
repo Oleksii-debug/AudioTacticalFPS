@@ -6,6 +6,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sqlite3
+from types import SimpleNamespace
 
 import pytest
 
@@ -81,3 +82,43 @@ def test_native_oracle_refuses_changed_or_partial_evidence(completed, fault):
         review['unapproved_text'] = request.text
     with pytest.raises(AssertionError):
         validate((chosen, request, output, review, operations))
+
+
+def account_list(checked, *, caret=1):
+    class CheckListBox:
+        def GetCount(self):
+            return 2
+
+        def IsChecked(self, index):
+            return index in checked
+
+        def GetSelection(self):
+            return caret
+
+        def GetSelections(self):
+            raise AssertionError('A checklist caret is not its checked-account selection.')
+
+    return SimpleNamespace(CheckListBox=CheckListBox), CheckListBox()
+
+
+def test_live_account_observer_reads_checks_before_dialog_result_is_committed():
+    wx, control = account_list((1,))
+    # wxMultiChoiceDialog.GetSelections still returns its initial cached result
+    # at this point; only the real control exposes the user's pending checks.
+    cached_dialog_result = ()
+    assert cached_dialog_result != (1,)
+    assert load_helper().verify_live_allowed_accounts(wx, control, (1,)) == (1,)
+
+
+@pytest.mark.parametrize('checked', [(), (0,), (0, 1)])
+def test_live_account_observer_refuses_wrong_checks_even_with_right_caret(checked):
+    wx, control = account_list(checked)
+    assert control.GetSelection() == 1
+    with pytest.raises(AssertionError, match='reviewed accounts'):
+        load_helper().verify_live_allowed_accounts(wx, control, (1,))
+
+
+def test_live_account_observer_reads_actual_multiselect_list_when_not_checklist():
+    wx, _ = account_list(())
+    control = SimpleNamespace(GetSelections=lambda: (1,))
+    assert load_helper().verify_live_allowed_accounts(wx, control, (1,)) == (1,)

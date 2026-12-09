@@ -251,3 +251,61 @@ def test_stage_budget_refuses_incomplete_or_extended_lifetime(probe, fault):
             budget.finish('merge' if fault == 'wrong_stage' else 'preferences')
             if fault == 'duplicate':
                 budget.begin('preferences')
+
+
+def test_failure_unwinds_active_child_before_disabled_parent_and_keeps_outer_exit(probe):
+    calls, scheduled, errors = [], [], []
+
+    class Dialog:
+        def __init__(self, name, enabled):
+            self.name, self.enabled, self.live = name, enabled, True
+
+        def IsModal(self):
+            return self.live
+
+        def IsShown(self):
+            return self.live
+
+        def IsEnabled(self):
+            return self.enabled
+
+        def EndModal(self, value):
+            assert self.enabled, 'Ending a suspended parent modal loop is invalid.'
+            assert value == 5101
+            calls.append(self.name)
+            self.live = False
+
+    parent, child = Dialog('settings', False), Dialog('allowed accounts', True)
+    wx = SimpleNamespace(Dialog=Dialog, ID_CANCEL=5101,
+        GetTopLevelWindows=lambda: [parent, child])
+    loop = SimpleNamespace(ScheduleExit=lambda code: calls.append(('outer', code)))
+    gui = SimpleNamespace(IsMainLoopRunning=lambda: True, GetMainLoop=lambda: loop)
+    probe.unwind_failed_dialogs(wx, gui, escape=lambda: calls.append('escape'),
+        schedule=scheduled.append, record_error=errors.append)
+    assert calls == [('outer', 1), 'allowed accounts'] and not errors
+    assert parent.live and len(scheduled) == 1
+    # The caller returns through the child ShowModal/finally before the next
+    # scheduled callback observes an enabled parent, exactly as wx requires.
+    parent.enabled = True
+    scheduled.pop(0)()
+    assert calls == [('outer', 1), 'allowed accounts', ('outer', 1), 'settings']
+    assert not parent.live and not errors and len(scheduled) == 1
+    gui.IsMainLoopRunning = lambda: False
+    scheduled.pop(0)()
+    assert not scheduled and calls[-1] == 'settings'
+
+
+def test_native_cleanup_error_does_not_skip_outer_failure_exit_or_next_unwind(probe):
+    calls, scheduled, errors = [], [], []
+    wx = SimpleNamespace(Dialog=type('Dialog', (), {}), ID_CANCEL=5101,
+        GetTopLevelWindows=lambda: [])
+    gui = SimpleNamespace(IsMainLoopRunning=lambda: True,
+        GetMainLoop=lambda: SimpleNamespace(ScheduleExit=lambda code: calls.append(code)))
+
+    def broken_common_dialog_escape():
+        raise RuntimeError('owned common dialog refused cleanup')
+
+    probe.unwind_failed_dialogs(wx, gui, escape=broken_common_dialog_escape,
+        schedule=scheduled.append, record_error=errors.append)
+    assert calls == [1] and len(scheduled) == 1
+    assert len(errors) == 1 and 'owned common dialog refused cleanup' in errors[0]

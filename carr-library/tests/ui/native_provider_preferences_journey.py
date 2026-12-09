@@ -17,6 +17,18 @@ SAVED = 'Connection preferences saved. No task or network access was approved.'
 CAPTION = 'Installed adapter capabilities; model quality and provider rights require separate review.'
 
 
+def verify_live_allowed_accounts(wx, control, expected):
+    """Read the actual list; the dialog caches its result only after OK."""
+    if isinstance(control, wx.CheckListBox):
+        selected = tuple(index for index in range(control.GetCount())
+                         if control.IsChecked(index))
+    else:
+        selected = tuple(control.GetSelections())
+    if selected != tuple(expected):
+        raise AssertionError('Keyboard did not choose only the reviewed accounts.')
+    return selected
+
+
 def verify_review(value, profile, text, answer, operations, *, request, output):
     """Independent retained evidence must identify the exact nonfirst default."""
     expected = {'id': profile.id, 'fingerprint': profile.fingerprint}
@@ -151,7 +163,7 @@ def run_preferences_journey(context):
     yield from o.tick('native allowed account caret')
     o.press(wx.WXK_SPACE)
     yield from o.tick('native allowed account check')
-    o.require(tuple(allowed.GetSelections()) == (1,), 'Keyboard did not choose only the second account.')
+    verify_live_allowed_accounts(wx, lists[0], (1,))
     o.press(wx.WXK_RETURN)
     yield from o.wait(lambda: not o.shown(allowed), 'native allowed accounts accepted')
     yield from o.read_status(state['dialog'], SAVED, 'saved exact allowed account')

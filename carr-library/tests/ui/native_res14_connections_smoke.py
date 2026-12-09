@@ -103,6 +103,44 @@ def require(condition, message):
         raise AssertionError(message)
 
 
+def unwind_failed_dialogs(wx, gui, *, escape, schedule, record_error):
+    """Unwind one active modal loop at a time, retaining the outer failure exit."""
+    if not gui.IsMainLoopRunning():
+        return
+    # This request must survive any exception while closing a native dialog.
+    try:
+        outer = gui.GetMainLoop()
+        require(outer is not None, 'The failed native scenario has no main loop.')
+        outer.ScheduleExit(1)
+    except BaseException:
+        record_error(traceback.format_exc())
+    try:
+        active = []
+        for window in list(wx.GetTopLevelWindows()):
+            if not isinstance(window, wx.Dialog):
+                continue
+            try:
+                if window.IsModal() and window.IsShown() and window.IsEnabled():
+                    active.append(window)
+            except RuntimeError:
+                # The production finally may already have deleted the proxy.
+                continue
+        require(len(active) <= 1, 'Multiple enabled native modal dialogs remained during failure.')
+        if active:
+            # A disabled parent still owns a suspended modal loop. Ending it
+            # before its active child returns can raise a wx assertion.
+            active[0].EndModal(wx.ID_CANCEL)
+        else:
+            # Native common dialogs can own a separate OS loop. The callback
+            # checks foreground PID before submitting an actual Escape.
+            escape()
+    except BaseException:
+        record_error(traceback.format_exc())
+    # Let the current child ShowModal/finally unwind before touching its parent.
+    schedule(lambda: unwind_failed_dialogs(wx, gui, escape=escape,
+        schedule=schedule, record_error=record_error))
+
+
 def validate_request(path, headers, raw):
     """The controlled peer admits exactly the reviewed synthetic operation."""
     require(path == "/v1/chat/completions", "Unexpected native provider route.")
@@ -358,7 +396,8 @@ def main():
             # finally. A partial checkpoint never serves as a PASS verdict.
             report["last_stage"] = stage
             (output / "partial-result.json").write_text(json.dumps(
-                {**report, "status": "IN_PROGRESS"}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                {**report, "status": "FAIL" if report["failures"] else "IN_PROGRESS"},
+                ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
         def check(name, condition):
             require(condition, name)
@@ -371,25 +410,34 @@ def main():
                 return
             state["failed"] = True
             report["failures"].append(reason)
+            report["status"] = "FAIL"
+            checkpoint("Native scenario failed before cleanup")
+            print("FAIL: " + reason, flush=True)
+
+            def cleanup_error(detail):
+                report["failures"].append(detail)
+                checkpoint("Native failure cleanup reported an error")
+                print("FAIL during native cleanup: " + detail, flush=True)
+
             reader = state.pop("reader", None)
             if reader is not None:
-                reader.close(suppress_errors=True)
+                try:
+                    reader.close(suppress_errors=True)
+                except BaseException:
+                    cleanup_error(traceback.format_exc())
             for timer in timers:
                 timer.Stop()
-            # Native common dialogs need an actual owned Escape before the
-            # wx outer loop can be asked to exit.
-            try:
+
+            def owned_escape():
                 hwnd = native.GetForegroundWindow()
                 if hwnd and support.window_pid(native, hwnd) == os.getpid():
                     simulator.Char(wx.WXK_ESCAPE)
-                for window in list(wx.GetTopLevelWindows()):
-                    if isinstance(window, wx.Dialog) and window.IsModal():
-                        window.EndModal(wx.ID_CANCEL)
-                outer = gui.GetMainLoop()
-                if outer is not None:
-                    outer.ScheduleExit()
-            except BaseException:
-                report["failures"].append(traceback.format_exc())
+
+            def after_unwind(callback):
+                timers.append(wx.CallLater(100, callback))
+
+            unwind_failed_dialogs(wx, gui, escape=owned_escape,
+                schedule=after_unwind, record_error=cleanup_error)
 
         class ProbeApp(wx.App):
             def OnExceptionInMainLoop(self):
