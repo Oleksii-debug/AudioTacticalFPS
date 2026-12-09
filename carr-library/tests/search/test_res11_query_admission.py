@@ -70,8 +70,8 @@ def test_exact_boundary_is_inclusive():
 
 def test_product_default_is_the_predeclared_calibration_selection():
     signature = inspect.signature(semantic.OfflineSemanticRanker)
-    assert signature.parameters['minimum_query_similarity'].default == .40
-    assert semantic.DEFAULT_QUERY_SIMILARITY == .40
+    assert signature.parameters['minimum_query_similarity'].default == .435
+    assert semantic.DEFAULT_QUERY_SIMILARITY == .435
     assert signature.parameters['minimum_similarity'].default == .25
 
 

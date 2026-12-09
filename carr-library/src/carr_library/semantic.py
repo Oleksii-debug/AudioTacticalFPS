@@ -105,10 +105,11 @@ def validate_query_similarity(value):
         raise ValueError('Invalid query similarity threshold.')
 
 
-# Selected before independent qualification by the fixed calibration protocol.
-# Run 48309094676, source a837ebb94368192db416858d73579d952f16be1f.
+# Selected before independent qualification from the frozen calibration corpus.
+# Run 48309094676 established the coarse stage; the uniform refinement to 0.435
+# is reproduced in docs/acceptance/evidence/res11-query-floor-refinement-20261209/.
 # This profile is a retrieval candidate; it is not answerability verification.
-DEFAULT_QUERY_SIMILARITY = 0.40
+DEFAULT_QUERY_SIMILARITY = 0.435
 
 
 def cosine_scores(query_vector, keys, document_vectors):

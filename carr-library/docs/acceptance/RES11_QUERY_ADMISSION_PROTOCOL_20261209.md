@@ -1,8 +1,8 @@
 # Plan 6: source discovery and query admission
 
-Status: **actual .40-only candidate fails the frozen legacy gate; .40 plus .30
-same-window concept coverage is the next candidate; independent qualification
-NOT_RUN**. This document fixes the method before the
+Status: **the .40-only and .40/.30 candidates failed the frozen legacy gate;
+the next frozen candidate is query .435 / same-window bigram .30 / hit .25;
+independent qualification NOT_RUN**. This document fixes the method before the
 new independent cohort is exposed to its implementer. It changes no legacy
 fixture or acceptance threshold and makes no D12-B DONE claim.
 
@@ -155,6 +155,50 @@ The Windows qualification workflow keeps the original five evaluations and
 process-scoped outbound firewall assertions before and after calibration and
 inference. It creates no application wheel or installer and publishes no model
 weights or personal library data.
+
+## Latest frozen candidate: uniform calibration refinement to .435
+
+The .40/.30 bigram-only native run `48321775016`, source
+`121171eb467f29a30711340aba66aff68e357340`, retained all original positive
+metrics but still failed the pooled topic limit at 2/18. Calibration reproduced
+twelve positives and four negatives. Both source jobs passed 728 tests in 16
+modules; native before/after outbound rules and owned cleanup passed. Artifact
+`16293074162`, ZIP SHA256
+`835f587355e70b0ad7bc8f1206f33e94da0b79868eb4a0b6438cb6b9dd996312`, preserves all
+six reports. Its inline post-inference confirmation encountered a script import
+path error; independent recomputation confirmed calibration PASS and legacy FAIL.
+The workflow-only import fix does not excuse that quality failure.
+
+Three follow-up hypotheses remain diagnostic history. A mandatory contextless
+unigram gate improved calibration to two negatives but lost a legacy positive
+and left topic FPR at 2/18; it was rejected. Contextual raw and residual token
+representations from the same sealed graph gave no eligible calibration
+improvement; they were rejected. A fixed equal-weight geometric score retained
+all calibration positives and three negatives but requires extra unit embeddings.
+None of these additional channels is a production change in this candidate.
+
+The integrator preregistered a uniform .005 refinement within the already
+calibration-selected [.40, .45] interval, keeping the .30 bigram gate and the
+same overall/per-language positive-loss guard and FPR/precision/lower-floor
+selector. **.435** is the smallest eligible floor with three of twelve negative
+queries admitted and all twelve positives retained. .450 loses a positive and
+is rejected. The result ties the geometric alternative on calibration; the
+predeclared cost tie-break prefers the existing query+bigram implementation.
+This choice was frozen before any .435 legacy execution and before exposing the
+new qualification cohort.
+
+Production therefore changes only the whole-query default from .40 to **.435**.
+The bigram floor remains .30, the hit cutoff .25, and diverse ranking is unchanged.
+Model files, tokenizer, allocator, threads, ordinary full-text batch and phrase
+batches remain unchanged. Native full-path calibration must retain all twelve
+positives overall/per language and admit at most three negatives, followed by
+the unchanged original-five regression gate. The untouched-cohort p95 limit
+remains 2000 ms. No D12-B completion is inferred from calibration.
+
+The frozen refinement protocol, exact original calibration probe, complete grid,
+reproduction script and rejected-hypothesis evidence are retained under
+`evidence/res11-query-floor-refinement-20261209/`. Protocol SHA256:
+`2a265ba5ba7b1c2218d3cba77a650732e3cd31a3c04c33b8e5012d8f834228af`.
 
 ## Additive quality accounting
 
