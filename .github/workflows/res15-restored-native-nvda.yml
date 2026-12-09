@@ -2,7 +2,7 @@ name: RES-15 actual NVDA on restored 520-edition library
 
 on:
   push:
-    branches: ['resonance/res15-restored-native-nvda-20261209']
+    branches: ['resonance/native-search-settlement-20261209']
 permissions:
   contents: read
 
@@ -138,7 +138,8 @@ jobs:
                      "test_nvda_process_ownership.py", "test_nvda_portable_setup.py",
                      "test_nvda_distribution_admission.py", "test_windows_audio_session_observer.py",
                      "test_nvda_installed_research.py", "test_nvda_audio_sidecar.py",
-                     "test_nvda_pcm_observer.py", "test_nvda_feed_integration.py")
+                     "test_nvda_pcm_observer.py", "test_nvda_feed_integration.py",
+                     "test_nvda_failure_diagnostics.py")
           for pattern in modules:
               cases = loader.discover("tests/ui", pattern=pattern)
               assert cases.countTestCases() > 0, pattern

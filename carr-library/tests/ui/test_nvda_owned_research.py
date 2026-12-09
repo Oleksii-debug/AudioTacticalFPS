@@ -294,10 +294,13 @@ class NativeFailureRegressionTests(unittest.TestCase):
         outer = SimpleNamespace(ScheduleExit=lambda: actions.append("outer exit"))
         namespace = dict(failures=failures, state=state,
             timers=[SimpleNamespace(Stop=lambda: actions.append("timer stopped"))],
-            wx=SimpleNamespace(Dialog=Modal, ID_CANCEL=0, GetTopLevelWindows=lambda: [Modal()]),
+            wx=SimpleNamespace(Dialog=Modal, ID_CANCEL=0, GetTopLevelWindows=lambda: [Modal()],
+                               Window=SimpleNamespace(FindFocus=lambda: None)),
             gui=SimpleNamespace(GetMainLoop=lambda: outer,
                 ExitMainLoop=lambda: actions.append("ineffective active-loop exit")),
-            traceback=research.traceback)
+            traceback=research.traceback, report={}, frame=None, json=research.json,
+            failure_diagnostics=lambda *args: research.failure_diagnostics(*args, thread_frames={}),
+            print=lambda *args, **kwargs: None)
         tree = ast.parse(Path(research.__file__).read_text(encoding="utf-8"))
         node, = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "fail"]
         exec(compile(ast.Module(body=[node], type_ignores=[]), research.__file__, "exec"), namespace)
@@ -307,6 +310,7 @@ class NativeFailureRegressionTests(unittest.TestCase):
         self.assertIn("timer stopped", actions)
         self.assertIn(("modal", 0), actions)
         self.assertNotIn("ineffective active-loop exit", actions)
+        self.assertEqual(namespace['report']['failure_diagnostics']['verdict'], 'DIAGNOSTIC_ONLY')
 
     def test_primary_reason_survives_all_cleanup_errors_and_repeated_watchdog(self):
         failures, actions, state = [], [], {}
@@ -321,10 +325,13 @@ class NativeFailureRegressionTests(unittest.TestCase):
             EndModal = broken('modal')
         state['native_reader'] = SimpleNamespace(close=broken('keys'))
         outer = SimpleNamespace(ScheduleExit=broken('outer'))
+        def observer_failure(*args):
+            raise RuntimeError('observer failure must not mask the original failure')
         namespace = dict(failures=failures, state=state,
             timers=[SimpleNamespace(Stop=broken('timer'))],
             wx=SimpleNamespace(Dialog=Modal, ID_CANCEL=0, GetTopLevelWindows=lambda: [Modal()]),
-            gui=SimpleNamespace(GetMainLoop=lambda: outer), traceback=research.traceback)
+            gui=SimpleNamespace(GetMainLoop=lambda: outer), traceback=research.traceback,
+            report={}, frame=None, failure_diagnostics=observer_failure)
         tree = ast.parse(Path(research.__file__).read_text(encoding='utf-8'))
         node, = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == 'fail']
         exec(compile(ast.Module(body=[node], type_ignores=[]), research.__file__, 'exec'), namespace)
@@ -334,6 +341,7 @@ class NativeFailureRegressionTests(unittest.TestCase):
         self.assertEqual(failures[0], 'original speech timeout')
         self.assertEqual(len(failures), 5)
         self.assertNotIn('later watchdog', failures)
+        self.assertEqual(namespace['report']['failure_diagnostics'], {'observation_error': 'RuntimeError'})
 
 
 class VoiceObservationTests(unittest.TestCase):
