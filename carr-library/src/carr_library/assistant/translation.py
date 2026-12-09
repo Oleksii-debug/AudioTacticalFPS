@@ -17,7 +17,7 @@ from .models import canonical, local_path
 from .state import now, read_json, regular
 from .translation_state import (
     ADVANCED_CACHE_SCHEMA, ADVANCED_SCHEMA, CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, LOCAL_SCHEMA, MAX_CACHE_BYTES,
-    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, HYMT_SCHEMA, HYMT_MODEL, profile_splitter, job_splitter,
+    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, HYMT_SCHEMA, HYMT_MODEL, HYMT_NEW_CONTEXT_SCHEMA, HYMT_CONTEXT_SCHEMAS, profile_splitter, job_splitter,
     MAX_OUTPUT_CHARACTERS, SCHEMA, STRUCTURED_SCHEMA, TranslationStore, job_parts, is_advanced_job,
     allocations, approval_from_dict, rendered_translation, split_text, text_hash, validate_language_cache)
 from .translation_structure import parts_and_mask, structure_hash, validate_structure, export_structure
@@ -48,7 +48,7 @@ def _cache_schema(profile):
             ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
 
 
-def translation_approval(profile, value, source, target, budget_micros, *, glossary='', structure=None):
+def translation_approval(profile, value, source, target, budget_micros, *, glossary='', structure=None, background=None):
     """Only call after the user reviews these exact data and integer USD bound."""
     if not isinstance(profile, ProviderProfile) or profile.provider not in TRANSLATION_PROVIDERS:
         raise ValueError('Choose an installed translation adapter and explicit connection profile.')
@@ -56,8 +56,9 @@ def translation_approval(profile, value, source, target, budget_micros, *, gloss
     if local and (type(budget_micros) is not int or budget_micros != 0):
         raise ValueError('The local translator uses zero remote reservation; enter a zero budget.')
     structure = _local_structure(profile, value, structure)
-    parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider, profile.model))
-    hashes = tuple(translation_request(profile, part, source, target, glossary=glossary).fingerprint(profile)
+    parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider, profile.model,
+            schema=HYMT_NEW_CONTEXT_SCHEMA if background is not None else None))
+    hashes = tuple(translation_request(profile, part, source, target, glossary=glossary, background=background).fingerprint(profile)
                    for part, remote in zip(parts, mask) if remote)
     return JobApproval(uuid4().hex, profile.fingerprint, hashes,
                        budget_micros=budget_micros, max_calls=len(hashes),
@@ -172,13 +173,18 @@ class TranslationService:
         self.jobs.save_cache(profile, value, before_publish=admit)
         return tuple(rows)
 
-    def preview(self, profile, value, source, target, *, rate_per_million=None, glossary='', structure=None):
+    def preview(self, profile, value, source, target, *, rate_per_million=None, glossary='', structure=None, background=None):
         self._current_profile(profile)
         structure = _local_structure(profile, value, structure)
-        parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider, profile.model))
-        first = next(part for part, remote in zip(parts, mask) if remote)
+        parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider, profile.model,
+            schema=HYMT_NEW_CONTEXT_SCHEMA if background is not None else None))
         billable = sum(len(part) for part, remote in zip(parts, mask) if remote)
-        translation_request(profile, first, source, target, glossary=glossary)
+        if not any(mask):
+            raise ValueError('Choose at least one nonempty translation fragment.')
+        for part, remote in zip(parts, mask):
+            if remote:
+                translation_request(profile, part, source, target, glossary=glossary, background=background)
+        context = {'background': background} if background is not None else {}
         rows = self.languages(profile)
         sources = {row['language'] for row in rows if row.get('source', True)}
         targets = {row['language'] for row in rows if row.get('target', True)}
@@ -202,7 +208,7 @@ class TranslationService:
                     Decimal('0.000001'), rounding=ROUND_UP))
             except (InvalidOperation, ValueError, TypeError):
                 raise ValueError('Enter a finite nonnegative price per million characters in USD.') from None
-        return {'source_sha256': text_hash(value), 'characters': len(value),
+        return {**context, 'source_sha256': text_hash(value), 'characters': len(value),
             'calls': sum(mask), 'chunks': len(parts), 'billable_characters': billable,
             'structure_sha256': None if structure is None else structure_hash(structure),
             'documents': 1 if structure is None else len(structure['documents']),
@@ -215,19 +221,24 @@ class TranslationService:
                 if structure is None else 'ordered documents, exact original sections, paragraph boundaries and explicit heading levels; other layout and translation quality are not qualified')}
 
     def submit(self, profile, value, source, target, *, approval, title='Translation', glossary='',
-               structure=None, cancelled=lambda: False):
+               structure=None, cancelled=lambda: False, expected_language_catalog_sha256=None, background=None):
         if cancelled():
             raise InterruptedError('Translation preparation cancelled before a job was committed.')
         structure = _local_structure(profile, value, structure)
         if structure is not None:
             structure = _json_value(validate_structure(structure, value))
             self._verify_structure_sources(structure, cancelled=cancelled)
-        preview = self.preview(profile, value, source, target, glossary=glossary, structure=structure)
+        preview = self.preview(profile, value, source, target, glossary=glossary, structure=structure, background=background)
+        if (expected_language_catalog_sha256 is not None
+                and preview['language_catalog_sha256'] != expected_language_catalog_sha256):
+            raise PermissionError('The reviewed translation language inventory changed. Preview it again.')
         if not isinstance(approval, JobApproval):
             raise PermissionError('Review a fresh exact translation approval.')
-        parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider, profile.model))
+        parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider, profile.model,
+            schema=HYMT_NEW_CONTEXT_SCHEMA if background is not None else None))
         stamp = now()
-        schema = (HYMT_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER and profile.model == HYMT_MODEL else
+        schema = (HYMT_NEW_CONTEXT_SCHEMA if background is not None else
+                  HYMT_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER and profile.model == HYMT_MODEL else
                   QWEN_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
                   LOCAL_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
                   STRUCTURED_SCHEMA if structure is not None else
@@ -239,7 +250,9 @@ class TranslationService:
             'language_catalog_sha256': preview['language_catalog_sha256'],
             'approval': _json_value(asdict(approval)), 'allocations': allocations(parts, approval.budget_micros, mask=mask),
             'receipts': [], 'pending': None}
-        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA):
+        if schema in HYMT_CONTEXT_SCHEMAS:
+            job['background'] = background
+        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS):
             job['glossary'] = glossary
         if structure is not None:
             job['structure'] = structure
@@ -361,7 +374,8 @@ class TranslationService:
                 index = pending['index']
                 expected = translation_request(
                     profile, job_parts(job)[0][index], job['source_language'],
-                    job['target_language'], glossary=job.get('glossary', ''))
+                    job['target_language'], glossary=job.get('glossary', ''),
+                    background=job.get('background'))
                 if (row is None or row['state'] != 'cancelled_before_send' or row['job'] != identity
                         or row['request_hash'] != expected.fingerprint(profile)
                         or row['estimate_micros'] != job['allocations'][index]):
@@ -403,7 +417,8 @@ class TranslationService:
                             from .translation_local import require_pair
                             local_pairs = self._local_catalog(job, profile)
                         request = translation_request(profile, chunk, job['source_language'],
-                                                      job['target_language'], glossary=job.get('glossary', ''))
+                                                      job['target_language'], glossary=job.get('glossary', ''),
+                    background=job.get('background'))
                         if cancelled():
                             raise InterruptedError('Translation cancelled before request intent.')
                         operation = identity + '_' + str(index)
@@ -530,6 +545,12 @@ class TranslationService:
                         if job['profile']['provider'] == QWEN_TRANSLATION_PROVIDER else
                         'LibreTranslate selected loopback origin; credentials forbidden'),
                     billed_cost='zero remote reservation; runtime operating costs not measured')
+            if job['schema'] in HYMT_CONTEXT_SCHEMAS:
+                # The exact background remains in the local checkpoint; export
+                # records its identity without exposing it as a new document.
+                report.update(schema='carr-translation-export/5',
+                    local_protocol='Hy-MT3 explicit background /translate-context',
+                    background_sha256=text_hash(job['background']))
             # A provenance manifest is the final complete-export marker.
             marker = 'translation-provenance.json'
             payloads[marker] = canonical(report) + '\n'
