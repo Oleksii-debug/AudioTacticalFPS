@@ -194,6 +194,8 @@ jobs:
             originals = {'original.txt':'Railway exact {source} & Україна.\nSecond source line.\n',
                 'reference.ris':'TY  - BOOK\nTI  - Reviewed {reference} & Україна\nAU  - Suggested Author\nLA  - uk\nDO  - 10.0000/not-opened\nER  -\n',
                 'invalid-reference.json':'{invalid local reference'}
+            # The native fixture writes this RIS with Windows text-mode newlines.
+            originals['reference.ris']=originals['reference.ris'].replace('\n','\r\n')
             assert data['original_sha256']=={name:hashlib.sha256(text.encode('utf-8')).hexdigest() for name,text in originals.items()}
             assert data['saved_evidence_count']==1
             quotation='Railway exact {source} & Україна.'
