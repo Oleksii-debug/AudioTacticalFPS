@@ -406,7 +406,22 @@ jobs:
               binding = player["player_device_binding"]
               assert binding["status"] == "PASS" and binding["before"] == binding["after"]
               assert binding["before"]["endpoint_id"] == endpoint_id
+              before = binding["before"]
+              assert before["inventory_api"] == "carr_library.audio.playback.output_devices"
+              assert before["api"] == "waveOutMessage DRV_QUERYFUNCTIONINSTANCEID"
+              assert before["observation_passes"] == 2
+              assert before["inventory"] == before["verified_inventory"]
               selected = binding["before"]["selected"]
+              assert helper.select_explicit_device(before["inventory"], endpoint_id) == selected
+              for key, value in (("interface_query", selected["interface"]),
+                                 ("endpoint_query", selected["endpoint_id"])):
+                  query = selected[key]
+                  assert query["size_result"] == query["id_result"] == 0
+                  assert query["value"] == value and value
+                  assert type(query["bytes"]) is int and query["bytes"] % 2 == 0
+                  assert query["bytes"] >= len((value + "\0").encode("utf-16-le"))
+                  assert query["bytes"] <= (4096 if key == "endpoint_query" else 65536)
+              assert selected["endpoint_query"]["bytes"] == len((selected["endpoint_id"] + "\0").encode("utf-16-le"))
               assert selected["endpoint_id"].casefold() == endpoint_id.casefold()
               assert selected["index"] == player["player_started"]["device_id"]
               assert selected["name"] == player["player_started"]["device_name"]

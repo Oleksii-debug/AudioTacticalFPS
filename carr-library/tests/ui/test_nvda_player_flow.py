@@ -1,4 +1,5 @@
 """Pure evidence-admission tests; these do not claim Windows, NVDA or playback."""
+import ctypes
 import importlib.util
 import json
 import math
@@ -99,6 +100,168 @@ def test_native_endpoint_size_and_terminator_are_verified():
             probe.endpoint_text(invalid)
 
 
+@pytest.fixture
+def native_player_inventory(monkeypatch):
+    """Exercise the probe's real ctypes calls with bounded native-memory fixtures."""
+    from carr_library.audio import playback, playback_devices
+
+    state = SimpleNamespace(calls=[], inventories=0, endpoint={0: 'other-endpoint', 1: 'chosen-endpoint'},
+                            interface='shared-adapter-interface', failure=None, size_override='valid',
+                            endpoint_raw=None, second_change=None, now=100., expire=False, count=2,
+                            buffers={})
+    actual_addressof = ctypes.addressof
+
+    def retained_address(value):
+        address = actual_addressof(value)
+        state.buffers[address] = value
+        return address
+
+    class Message:
+        def __call__(self, handle, command, first, second):
+            index = handle.value or 0
+            state.calls.append((index, command))
+            assert command in (0x80c, 0x80d, 2065, 2066)
+            if state.expire:
+                state.now = 103.
+            if index == 1 and command == state.failure:
+                return 8
+            is_endpoint = command in (2065, 2066)
+            value = state.endpoint[index] if is_endpoint else state.interface
+            if state.inventories == 2 and state.second_change == ('endpoint' if is_endpoint else 'interface'):
+                value += '-changed'
+            raw = value.encode('utf-16-le') + b'\0\0'
+            if is_endpoint and index == 1 and state.endpoint_raw is not None:
+                raw = state.endpoint_raw
+            if command in (0x80d, 2066):
+                assert second == 0
+                expected_type = ctypes.c_size_t if is_endpoint else ctypes.c_uint32
+                # Assert the allocation before a full-width native write.
+                assert type(state.buffers[first]) is expected_type
+                if index == 1 and is_endpoint and state.size_override is None:
+                    return 0  # Successful API result without an actual size write.
+                size = (state.size_override if index == 1 and is_endpoint
+                        and state.size_override != 'valid' else len(raw))
+                ctypes.cast(first, ctypes.POINTER(expected_type)).contents.value = size
+            else:
+                assert second >= len(raw)
+                ctypes.memmove(first, raw, len(raw))
+            return 0
+
+    native = SimpleNamespace(waveOutMessage=Message())
+    def dll(name, *, winmode):
+        assert name == 'winmm.dll' and winmode == 0x0800
+        return native
+
+    def player_devices():
+        state.inventories += 1
+        name = 'Same friendly name'
+        if state.inventories == 2 and state.second_change == 'name':
+            name += ' changed'
+        rows = tuple(playback.OutputDevice(index, name, 2, True) for index in range(state.count))
+        return tuple(reversed(rows)) if state.inventories == 2 and state.second_change == 'order' else rows
+
+    def monitoring_devices(**kwargs):
+        raise AssertionError('The separate monitoring/rebind API is not the player route.')
+
+    monkeypatch.setattr(playback, 'output_devices', player_devices)
+    monkeypatch.setattr(playback_devices, 'output_devices', monitoring_devices)
+    monkeypatch.setattr(probe.ctypes, 'WinDLL', dll, raising=False)
+    monkeypatch.setattr(probe.ctypes, 'addressof', retained_address)
+    monkeypatch.setattr(probe.sys, 'platform', 'win32')
+    monkeypatch.setattr(probe, 'monotonic', lambda: state.now)
+    state.native = native
+    return state
+
+
+def test_actual_player_inventory_binds_unique_endpoint_when_adapter_interfaces_match(native_player_inventory):
+    state, receipt = native_player_inventory, {}
+    observed = probe.observe_player_device('chosen-endpoint', receipt=receipt)
+    assert observed is receipt and state.inventories == observed['observation_passes'] == 2
+    assert observed['inventory_api'] == 'carr_library.audio.playback.output_devices'
+    assert observed['inventory'] == observed['verified_inventory']
+    assert [row['interface'] for row in observed['inventory']] == ['shared-adapter-interface'] * 2
+    assert [row['endpoint_id'] for row in observed['inventory']] == ['other-endpoint', 'chosen-endpoint']
+    selected = observed['selected']
+    assert selected['index'] == 1 and selected['name'] == 'Same friendly name'
+    assert selected['channels'] == 2 and selected['sample_accurate_position'] is True
+    assert selected['interface_query'] == dict(size_result=0, id_result=0,
+        bytes=len(('shared-adapter-interface' + '\0').encode('utf-16-le')), value='shared-adapter-interface')
+    assert selected['endpoint_query'] == dict(size_result=0, id_result=0,
+        bytes=len(('chosen-endpoint' + '\0').encode('utf-16-le')), value='chosen-endpoint')
+    assert state.calls == [(index, command) for _ in range(2) for index in range(2)
+                           for command in (0x80d, 0x80c, 2066, 2065)]
+    assert state.native.waveOutMessage.argtypes == [ctypes.c_void_p, ctypes.c_uint32,
+                                                    ctypes.c_size_t, ctypes.c_size_t]
+
+
+def test_native_duplicate_endpoint_is_refused_and_raw_inventory_is_retained(native_player_inventory):
+    state, receipt = native_player_inventory, {}
+    state.endpoint[0] = state.endpoint[1]
+    with pytest.raises(AssertionError, match='no unique'):
+        probe.observe_player_device('chosen-endpoint', receipt=receipt)
+    assert receipt['observation_passes'] == 2 and 'selected' not in receipt
+    assert len(receipt['inventory']) == len(receipt['verified_inventory']) == 2
+    assert all(row['endpoint_id'] == 'chosen-endpoint' for row in receipt['inventory'])
+
+
+@pytest.mark.parametrize('command', [0x80d, 0x80c, 2066, 2065])
+def test_native_identity_query_failure_never_falls_back_to_name_or_first_device(native_player_inventory, command):
+    state, receipt = native_player_inventory, {}
+    state.failure = command
+    with pytest.raises(AssertionError, match='no unique|stable interface'):
+        probe.observe_player_device('chosen-endpoint', receipt=receipt)
+    assert 'selected' not in receipt and receipt['observation_passes'] == 2
+    query = receipt['inventory'][1]['endpoint_query' if command in (2065, 2066) else 'interface_query']
+    assert query['size_result' if command in (0x80d, 2066) else 'id_result'] == 8
+    assert query['value'] is None
+
+
+@pytest.mark.parametrize('size', [None, 0, 1, 3, 4098])
+def test_native_endpoint_size_must_be_written_bounded_and_aligned(native_player_inventory, size):
+    state, receipt = native_player_inventory, {}
+    state.size_override = size
+    with pytest.raises(AssertionError, match='identity byte count'):
+        probe.observe_player_device('chosen-endpoint', receipt=receipt)
+    assert (1, 2065) not in state.calls and 'selected' not in receipt
+    assert receipt['inventory'][1]['endpoint_query']['bytes'] == (0 if size is None else size)
+
+
+@pytest.mark.parametrize('raw', [b'\x61\0\x62\0', b'\0\xd8\0\0', b'\x61\0\0\0\x62\0\0\0'])
+def test_native_endpoint_requires_complete_valid_utf16_identity(native_player_inventory, raw):
+    state, receipt = native_player_inventory, {}
+    state.endpoint_raw = raw
+    with pytest.raises((AssertionError, UnicodeError)):
+        probe.observe_player_device('chosen-endpoint', receipt=receipt)
+    assert 'selected' not in receipt and receipt['inventory'][1]['endpoint_query']['value'] is None
+
+
+@pytest.mark.parametrize('changed', ['endpoint', 'interface', 'name', 'order'])
+def test_any_native_inventory_change_between_passes_refuses_binding(native_player_inventory, changed):
+    state, receipt = native_player_inventory, {}
+    state.second_change = changed
+    with pytest.raises(AssertionError, match='complete WinMM player inventory changed'):
+        probe.observe_player_device('chosen-endpoint', receipt=receipt)
+    assert state.inventories == receipt['observation_passes'] == 2
+    assert receipt['inventory'] != receipt['verified_inventory'] and 'selected' not in receipt
+
+
+def test_expired_native_query_never_issues_the_next_device_query(native_player_inventory):
+    state, receipt = native_player_inventory, {}
+    state.expire = True
+    with pytest.raises(AssertionError, match='time budget'):
+        probe.observe_player_device('chosen-endpoint', receipt=receipt)
+    assert state.calls == [(0, 0x80d)] and 'selected' not in receipt
+    assert receipt['inventory'][0]['interface_query']['size_result'] == 0
+
+
+def test_excessive_actual_player_inventory_is_refused_before_string_queries(native_player_inventory):
+    state = native_player_inventory
+    state.count = 129
+    with pytest.raises(AssertionError, match='bounded real WinMM player inventory'):
+        probe.observe_player_device('chosen-endpoint')
+    assert not state.calls
+
+
 def make_wave(path, samples, *, floating=False):
     code = 'f' if floating else 'h'
     values = samples if floating else [round(v * 32767) for v in samples]
@@ -173,7 +336,7 @@ def test_main_keeps_failure_even_after_a_late_lifecycle_error(monkeypatch, tmp_p
     assert result['physical_keyboard'] == 'NOT_RUN'
 
 
-def test_raw_winmm_diagnostic_distinguishes_shared_interface_from_unique_endpoints():
+def test_raw_winmm_diagnostic_distinguishes_shared_interface_from_unique_endpoints(monkeypatch):
     import ctypes
     from carr_library.audio import playback_devices as devices
 
@@ -188,11 +351,24 @@ def test_raw_winmm_diagnostic_distinguishes_shared_interface_from_unique_endpoin
         probe.DRV_QUERYFUNCTIONINSTANCEIDSIZE: probe.DRV_QUERYFUNCTIONINSTANCEID,
     }
 
+    buffers = {}
+    actual_addressof = ctypes.addressof
+
+    def retained_address(value):
+        address = actual_addressof(value)
+        buffers[address] = value
+        return address
+
+    monkeypatch.setattr(probe.ctypes, 'addressof', retained_address)
+
     def query(handle, command, first, second):
         index = handle.value or 0
         data = (values[index, size_commands.get(command, command)] + '\0').encode('utf-16-le')
         if command in size_commands:
-            ctypes.cast(first, ctypes.POINTER(ctypes.c_uint32)).contents.value = len(data)
+            expected_type = (ctypes.c_size_t if command == probe.DRV_QUERYFUNCTIONINSTANCEIDSIZE
+                             else ctypes.c_uint32)
+            assert type(buffers[first]) is expected_type
+            ctypes.cast(first, ctypes.POINTER(expected_type)).contents.value = len(data)
         else:
             assert second == len(data)
             ctypes.memmove(first, data, len(data))

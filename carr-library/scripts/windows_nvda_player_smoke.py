@@ -110,7 +110,9 @@ def observe_raw_winmm(count, query, endpoint_id, *, check=lambda: None):
     )
 
     def identity(index, size_command, value_command, maximum, decoder):
-        size = ctypes.c_uint32(0xffffffff)
+        # Endpoint size uses size_t; the older interface query writes ULONG.
+        size = (ctypes.c_size_t(0) if size_command == DRV_QUERYFUNCTIONINSTANCEIDSIZE
+                else ctypes.c_uint32(0xffffffff))
         check()
         code = int(query(ctypes.c_void_p(index), size_command, ctypes.addressof(size), 0))
         check()
@@ -184,34 +186,82 @@ def raw_winmm_diagnostic(endpoint_id):
     return observe_raw_winmm(count, query, endpoint_id, check=check)
 
 
-def observe_player_device(endpoint_id):
-    """Bind real waveOut IDs to the exact MMDevice endpoint without guessing names."""
-    from carr_library.audio.playback_devices import output_devices
+def observe_player_device(endpoint_id, *, receipt=None):
+    """Bind the actual player's waveOut inventory to one exact MMDevice endpoint.
+
+    DEVICEINTERFACE identifies the adapter and can be shared by its endpoints.
+    FUNCTIONINSTANCEID identifies the endpoint used by the existing WASAPI
+    receipt. The separate monitoring/rebind inventory keeps its own guards.
+    """
+    from carr_library.audio.playback import output_devices
+    from carr_library.audio.playback_devices import (
+        DRV_QUERYDEVICEINTERFACE, DRV_QUERYDEVICEINTERFACESIZE,
+        MAX_ENUMERATION_SECONDS, MAX_INTERFACE_BYTES, _text,
+    )
     require(sys.platform == 'win32', 'WinMM endpoint binding requires Windows.')
+    receipt = {} if receipt is None else receipt
+    receipt.update(inventory=[], verified_inventory=[], observation_passes=0,
+                   inventory_api='carr_library.audio.playback.output_devices',
+                   api='waveOutMessage DRV_QUERYFUNCTIONINSTANCEID', endpoint_id=endpoint_id)
     dll = ctypes.WinDLL('winmm.dll', winmode=0x0800)
     query = dll.waveOutMessage
     query.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_size_t, ctypes.c_size_t]
     query.restype = ctypes.c_uint32
-    rows = []
-    for device in output_devices():
-        row = asdict(device)
-        size = ctypes.c_size_t(0)
-        code = int(query(ctypes.c_void_p(device.index), DRV_QUERYFUNCTIONINSTANCEIDSIZE,
-                         ctypes.addressof(size), 0))
-        row.update(endpoint_id=None, size_result=code, endpoint_bytes=int(size.value))
-        if code == 0:
-            require(4 <= size.value <= 4096 and size.value % 2 == 0,
-                    'WinMM returned an invalid endpoint-ID byte count.')
-            buffer = ctypes.create_string_buffer(size.value)
-            ctypes.memset(ctypes.addressof(buffer), 0xff, size.value)
-            code = int(query(ctypes.c_void_p(device.index), DRV_QUERYFUNCTIONINSTANCEID,
-                             ctypes.addressof(buffer), size.value))
-            row['id_result'] = code
-            if code == 0:
-                row['endpoint_id'] = endpoint_text(buffer.raw)
-        rows.append(row)
-    return dict(selected=select_explicit_device(rows, endpoint_id), inventory=rows,
-                api='waveOutMessage DRV_QUERYFUNCTIONINSTANCEID', endpoint_id=endpoint_id)
+    deadline = monotonic() + MAX_ENUMERATION_SECONDS
+
+    def check():
+        require(monotonic() < deadline, 'WinMM player endpoint discovery exceeded its time budget.')
+
+    def string(index, size_message, text_message, *, size, observed, maximum, decode, allow_empty=False):
+        check()
+        code = int(query(ctypes.c_void_p(index), size_message, ctypes.addressof(size), 0))
+        observed.update(size_result=code, bytes=int(size.value), id_result=None, value=None)
+        check()
+        if code != 0:
+            return observed
+        if size.value == 0 and allow_empty:
+            observed['value'] = ''
+            return observed
+        require(2 <= size.value <= maximum and size.value % 2 == 0,
+                'WinMM returned an invalid native identity byte count.')
+        buffer = ctypes.create_string_buffer(size.value)
+        ctypes.memset(ctypes.addressof(buffer), 0xff, size.value)
+        check()
+        observed['id_result'] = int(query(ctypes.c_void_p(index), text_message,
+                                          ctypes.addressof(buffer), size.value))
+        check()
+        if observed['id_result'] == 0:
+            observed['value'] = decode(buffer.raw)
+        return observed
+
+    inventories = (receipt['inventory'], receipt['verified_inventory'])
+    for rows in inventories:
+        check()
+        devices = output_devices()
+        check()
+        require(0 < len(devices) <= 128, 'No bounded real WinMM player inventory is available.')
+        for device in devices:
+            row = asdict(device)
+            row['index'] = row.pop('id')
+            require(type(row['index']) is int and 0 <= row['index'] < 128,
+                    'WinMM player returned an invalid explicit device ID.')
+            row.update(interface=None, endpoint_id=None, interface_query={}, endpoint_query={})
+            rows.append(row)
+            interface = string(row['index'], DRV_QUERYDEVICEINTERFACESIZE, DRV_QUERYDEVICEINTERFACE,
+                               size=ctypes.c_uint32(0xffffffff), observed=row['interface_query'],
+                               maximum=MAX_INTERFACE_BYTES, allow_empty=True,
+                               decode=lambda raw: _text(raw, 'playback interface'))
+            row['interface'] = interface['value']
+            endpoint = string(row['index'], DRV_QUERYFUNCTIONINSTANCEIDSIZE, DRV_QUERYFUNCTIONINSTANCEID,
+                              # Microsoft's endpoint example receives size_t; this must hold
+                              # a full pointer-width write on 64-bit Windows. Zero is invalid.
+                              size=ctypes.c_size_t(0), observed=row['endpoint_query'],
+                              maximum=4096, decode=endpoint_text)
+            row['endpoint_id'] = endpoint['value']
+        receipt['observation_passes'] += 1
+    require(inventories[0] == inventories[1], 'The complete WinMM player inventory changed during binding.')
+    receipt['selected'] = select_explicit_device(inventories[0], endpoint_id)
+    return receipt
 
 
 def synthetic_samples(*, rate=RATE, cycles=20, frequencies=FREQUENCIES):
@@ -358,8 +408,8 @@ def exercise_player(private, events, nvda, native, report, *, support):
         report['raw_winmm_identity'] = raw_winmm_diagnostic(endpoint['endpoint_id'])
     except Exception as exc:
         report['raw_winmm_identity'] = dict(status='OBSERVATION_FAILED', error_type=type(exc).__name__)
-    before_binding = observe_player_device(endpoint['endpoint_id'])
-    report['player_device_binding'] = dict(status='IN_PROGRESS', before=before_binding)
+    binding = report['player_device_binding'] = dict(status='IN_PROGRESS', before={}, after={})
+    before_binding = observe_player_device(endpoint['endpoint_id'], receipt=binding['before'])
     selected_device = before_binding['selected']
     original = private / 'Україна — player tone reference.wav'
     report['player_source'] = write_source(original)
@@ -564,9 +614,9 @@ def exercise_player(private, events, nvda, native, report, *, support):
             report['checks'].extend(['actual Escape restores stopped original playlist and native parent',
                                      'original recording remains byte-identical'])
             report['player_original_unchanged'] = True
-        after_binding = observe_player_device(endpoint['endpoint_id'])
+        after_binding = observe_player_device(endpoint['endpoint_id'], receipt=binding['after'])
         require(before_binding == after_binding, 'The WinMM endpoint binding changed during playback.')
-        report['player_device_binding'].update(status='PASS', after=after_binding)
+        binding['status'] = 'PASS'
         report['product_module_sha256'] = support.module_origins(report['mode'], required_modules=(
             'bootstrap', 'carr_library.application', 'carr_library.ui.desktop_app',
             'carr_library.audio.player', 'carr_library.audio.playback',
