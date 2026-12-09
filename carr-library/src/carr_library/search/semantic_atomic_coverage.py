@@ -73,7 +73,7 @@ def minimum_coverage(query_vectors, source_vectors, *, check=lambda: None):
     """Complete min/max coverage, including the legitimate25th query term."""
     if not query_vectors or not source_vectors:
         return None
-    if len(query_vectors) > MAX_QUERY_TERMS or len(source_vectors) > MATRIX_COLUMNS:
+    if len(query_vectors) > MAX_QUERY_TERMS or len(source_vectors) > MAX_SOURCE_SUPPORTS:
         raise SemanticCapacityExceeded("Atomic coverage matrix budget exceeded.")
     import numpy as np
     check()
