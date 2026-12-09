@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "scope": "DONE #3745 saved-recording preview/use cancellation after worker completion and native media readiness re-entry. Receiver current-selection/final-play guards and committed capture preservation retained. Exact source on actual Windows/Linux runners: 44 PASS, 0 FAIL, 0 SKIP each. Independent full-file composition review accepted; merged source/test blob readback matches reviewed version. No physical input/output, listening, installed NVDA or original Plan 2 completion is claimed.",
+  "status": "DONE",
+  "whole_plan_done": false,
+  "whole_criterion_promoted": false,
+  "source": {
+    "sha": "4a8fc6d6f9bf4728f43dc667292e0a72e5498405",
+    "tree": "b4899a6b41d568c962d605a4402c2975f760d803",
+    "receiver_before": "cd0d379e506e41ad80d7e224f9262c9655ae1a45",
+    "merge_sha": "7b9deaf8ef6aa55620c38aaebe0583733162cf0a",
+    "readback_matches": true,
+    "files": [
+      {
+        "path": "carr-library/src/carr_library/ui/recording_dialog.py",
+        "blob": "f0088a8a88cf472bbe4771adb9742485713efb5c",
+        "sha256": "269d7637ba709326fe35ffd8dc1d4f1e9e802aa620c19e730e760225760fb929"
+      },
+      {
+        "path": "carr-library/tests/ui/test_recording_dialog.py",
+        "blob": "a0797bd215d208a9baeca1cb0ecf9f46fe6a96ae",
+        "sha256": "dde2f1837d6eaf2428347b554a75123977f3a2c4d61218eb4d2edf8628951875"
+      }
+    ]
+  },
+  "diagnostic": {
+    "sha": "9ee8174e07c4cca1aa118bdc979c28d7cf2d9eed",
+    "run_id": 48417149268,
+    "source_binding": "4a8fc6d6f9bf4728f43dc667292e0a72e5498405",
+    "pre_and_post_source_diff_clean": true,
+    "command": "python scripts/ci_check.py tests/ui/test_recording_dialog.py",
+    "jobs": [
+      {
+        "os": "ubuntu-24.04",
+        "job_id": 148708269408,
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "primary_log": "linux.log"
+      },
+      {
+        "os": "windows-2022",
+        "job_id": 148708269773,
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "primary_log": "windows.log"
+      }
+    ],
+    "artifact_metadata": [
+      {
+        "id": 16340776487,
+        "name": "recording-cancel-windows-2022-9ee8174e07c4cca1aa118bdc979c28d7cf2d9eed",
+        "size_in_bytes": 2488,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16340776487",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16340776487/zip",
+        "expired": false,
+        "created_at": "2026-12-09T22:10:25Z",
+        "expires_at": "2026-12-16T22:10:25Z",
+        "updated_at": "2026-12-09T22:10:25Z",
+        "digest": "sha256:2f97ef331d5020280b6c7056e3afe8bda9356af639f22822e6c476c3db820732",
+        "workflow_run": {
+          "id": 48417149268,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "verification/res04-recording-cancel-7e304-20261209",
+          "head_sha": "9ee8174e07c4cca1aa118bdc979c28d7cf2d9eed"
+        }
+      },
+      {
+        "id": 16340521683,
+        "name": "recording-cancel-ubuntu-24.04-9ee8174e07c4cca1aa118bdc979c28d7cf2d9eed",
+        "size_in_bytes": 2436,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16340521683",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16340521683/zip",
+        "expired": false,
+        "created_at": "2026-12-09T22:10:24Z",
+        "expires_at": "2026-12-16T22:10:24Z",
+        "updated_at": "2026-12-09T22:10:24Z",
+        "digest": "sha256:8bf2e6367df81385ba99b5aac121de87385800489d14738c2afec77e3d10721b",
+        "workflow_run": {
+          "id": 48417149268,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "verification/res04-recording-cancel-7e304-20261209",
+          "head_sha": "9ee8174e07c4cca1aa118bdc979c28d7cf2d9eed"
+        }
+      }
+    ],
+    "artifact_zip_independently_downloaded": false
+  },
+  "independent_review": {
+    "verdict": "ACCEPT_SOURCE_COMPOSITION",
+    "reviewed_sha": "4a8fc6d6f9bf4728f43dc667292e0a72e5498405",
+    "reviewer": "delivery_path",
+    "source_delta_against_receiver": {
+      "additions": 5,
+      "deletions": 0
+    },
+    "reverse_removal_recovers_receiver_files_byte_for_byte": true,
+    "prior_test_functions_preserved": 29,
+    "cases_before_peer_composition": 35,
+    "cases_after_peer_composition": 44,
+    "prior_case_ids_missing": [],
+    "note": "The earlier predicted count of 45 was incorrect; actual logs collect 44, comprising all 35 prior cases and 9 peer cases."
+  },
+  "failure_history": [
+    {
+      "run_id": 48415803930,
+      "result": "collection failed: undeclared filelock dependency"
+    },
+    {
+      "run_id": 48416322937,
+      "result": "collection failed: undeclared filelock dependency"
+    }
+  ],
+  "earlier_acceptance": {
+    "run_id": 48416669029,
+    "source_sha": "7ce19e58ca1b19845262e2d555cf03264943b607",
+    "passed_per_os": 35
+  },
+  "unresolved_original_plan_gates": [
+    "D04-B physical recording/monitoring/edit/export on authorized Windows hardware",
+    "D04-C common-candidate manual keyboard/NVDA and independent listening"
+  ],
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3745",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7b9deaf8ef6aa55620c38aaebe0583733162cf0a",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48417149268",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/evidence/recording-cancel-20261209/qualification.json"
+  ],
+  "updated_utc": "2026-12-09T22:13:36Z"
+}
