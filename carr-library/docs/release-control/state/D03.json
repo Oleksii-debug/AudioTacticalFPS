@@ -54,21 +54,23 @@
     {
       "id": "D03-C",
       "status": "IN_PROGRESS",
-      "candidate_sha": "7bcc7fb857ad64a9005290f59dc46f434bdb4bcf",
+      "candidate_sha": "91a7164a07f63e796bff1fe47dab0c5edc3cf8c9",
       "evidence_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3512",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48197775147",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3509",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3505",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47944244182"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47944244182",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48198579407",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/91a7164a07f63e796bff1fe47dab0c5edc3cf8c9"
       ],
       "known_evidence": [],
-      "verified_scope": "Exact historical 9fbab2996f239c5fe9ba39405c207bbad13c915a real 8-chapter run covered cancel at 12, +36 resume, +1 edit, +0 alternate/replay/restore, 47 unchanged line hashes; D03-A/B accepted separately. Actual receiver #3307 at 896c352 lacked full harness, exact MP3 tail revision, typed assembly/preflight, short loudness/encoded geometry and PCM peak. #3512 candidate 7bcc7fb receives 18 exact donor blobs from 254db2abe5bbd1285818695043a0e4cdcf5a6159, plus branch-only Windows/Linux source qualification. Compare: 19 changed paths, 2 ahead/0 behind; no production.py/music/Studio UI overlap with #3509/#3505. New receiver run pending, real full episode NOT_RUN on this receiver; prior proof is not a new receiver PASS. Full episode workflow keeps its prior explicit branch trigger.",
+      "verified_scope": "Exact historical 9fbab2996f239c5fe9ba39405c207bbad13c915a real 8-chapter run covered cancel at 12, +36 resume, +1 edit, +0 alternate/replay/restore, 47 unchanged line hashes; D03-A/B accepted separately. Actual receiver #3307 at 896c352 lacked full harness, exact MP3 tail revision, typed assembly/preflight, short loudness/encoded geometry and PCM peak. #3512 candidate 7bcc7fb receives 18 exact donor blobs from 254db2abe5bbd1285818695043a0e4cdcf5a6159, plus branch-only Windows/Linux source qualification. Compare: 19 changed paths, 2 ahead/0 behind; no production.py/music/Studio UI overlap with #3509/#3505. New receiver run pending, real full episode NOT_RUN on this receiver; prior proof is not a new receiver PASS. Full episode workflow keeps its prior explicit branch trigger. First receiver source qualification 48197775147 FAILED on both OS; Windows 536 passed, 12 failed, one declared platform skip, four subtests passed. The 12 failures in test_master_loudness.py demonstrate missing terminal peak policy, including -8.89 dBTP exceeding explicit -9 dBTP. Candidate 91a7164 receives exact already-qualified master_loudness.py and mastering.py revision 5, plus exact donor import_text function only (UTF-32 BOM and NUL/malformed refusal), two UA import labels and 19 donor regression cases; preserves other receiver Studio behavior. New source gate verifies exact 19 import tests and permits only existing specifically declared Windows mutation skip, not PASS; native write denial remains separate. New run 48198579407 pending.",
       "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3512",
-      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48197775147",
+      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48198579407",
       "blocker": "RELEASE.json common candidate not yet elected. Compose qualified #3512 with #3509 production and #3505 music, other accepted relevant receiver dependencies; existing full episode and actual playback/listening checks on common candidate remain. No authorized private clone material or physical listening operator available; no duplicate model route.",
-      "next_action": "Read exact 48197775147 Windows/Linux source results; fix material receiver failures, receive necessary import controller tests and relevant dependencies without overlap, integrate accepted #3512 into #3307; reuse existing full-episode workflow on composed receiver after relevant #3509/#3505 dependencies accepted. Do not start installed/final workflow.",
-      "updated_utc": "2026-12-09T00:38:24Z"
+      "next_action": "Read run 48198579407 exact Windows/Linux source receipts; repair remaining material failures; resolve receiver composition with #3509/#3505 without overwriting their work; integrate #3512 only when evidence and dependencies permit. Execute existing full authored episode on compatible common candidate. No final build/install or private material.",
+      "updated_utc": "2026-12-09T00:44:14.065Z"
     }
   ]
 }
