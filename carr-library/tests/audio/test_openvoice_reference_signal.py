@@ -57,16 +57,26 @@ def test_new_admission_has_separate_cache_identity(monkeypatch, languages):
     engine = object.__new__(named.NamedOpenVoiceEngine)
     engine.profile_id = 'fixture'
     runtime = {'weights': 'fixture'}
-    manifest = SimpleNamespace(settings={'runtime': runtime}, cache_identity=lambda: {'source': 'fixture'})
+    manifest = SimpleNamespace(settings={'runtime': runtime}, cache_identity=lambda: {'source': 'fixture'},
+                               manifest_sha256='b' * 64)
+    registration = SimpleNamespace(enabled=True, engine=named.ENGINE, manifest_sha256=manifest.manifest_sha256)
+    engine.store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=lambda _: registration))
     carriers = {language: ('carrier:' + language, 'a' * 64) for language in languages}
     seen = []
     cancel = lambda: False
     monkeypatch.setattr(engine, '_selected', lambda voice, cancelled: (manifest, 'toolkit', carriers, 'profile'), raising=False)
     monkeypatch.setattr(engine, '_verified_carrier', lambda row, language, cancelled: seen.append((row, language, cancelled)), raising=False)
-    monkeypatch.setattr(named, 'openvoice_transfer_identity', lambda toolkit, *, cancelled: runtime)
+    def review_runtime(toolkit, *, cancelled):
+        assert toolkit == 'toolkit'
+        assert cancelled is cancel
+        seen.append(('runtime',))
+        return runtime
+    monkeypatch.setattr(named, 'openvoice_transfer_identity', review_runtime)
     result = engine.cache_identity('local-fixture:voice', cancelled=cancel)
     assert result == {'source': 'fixture', 'local_profile_id': 'fixture', 'adapter': 'kx47-registered-voice-5'}
-    assert seen == [(row, language, cancel) for language, row in carriers.items()]
+    expected = [(row, language, cancel) for language, row in carriers.items()]
+    # The expensive runtime review must occur once, bracketed by carrier checks.
+    assert seen == expected + [('runtime',)] + expected
 
 
 @pytest.mark.parametrize('width', [1, 2, 3, 4])

@@ -76,6 +76,7 @@ def test_named_final_boundary(tmp_path, monkeypatch, fault, volume):
         calls.append('synthesize')
         make_wav(path)
     def transfer(toolkit, carrier_path, embedding, ready, **kwargs):
+        calls.append('transfer')
         make_wav(ready,width=1 if fault=='width' else 2,truncate=fault=='truncated')
         if fault == 'runtime': model_identity['model']='changed'
         if fault == 'parent':
@@ -100,13 +101,22 @@ def test_named_final_boundary(tmp_path, monkeypatch, fault, volume):
     monkeypatch.setattr(named,'openvoice_transfer_identity',lambda *a,**k:model_identity)
     monkeypatch.setattr(named,'publish_noreplace',publish)
     monkeypatch.setattr(named,'_publish',publish,raising=False)
-    owner=SimpleNamespace(_selected=select,_verified_carrier=carrier,
-        carriers=SimpleNamespace(synthesize=carrier_synthesize))
+    # Exercise the actual adapter, including its initial runtime review.
+    owner = object.__new__(named.NamedOpenVoiceEngine)
+    owner.profile_id = 'fixture'
+    registration = SimpleNamespace(enabled=True, engine=named.ENGINE, manifest_sha256=manifest.manifest_sha256)
+    owner.store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=lambda _: registration))
+    owner._selected = select
+    owner._verified_carrier = carrier
+    owner.carriers = SimpleNamespace(synthesize=carrier_synthesize)
     if fault=='none':
-        assert named.NamedOpenVoiceEngine.synthesize(owner,'Тест',target,voice='v',language='uk',volume=volume,cancelled=cancelled)==target
+        assert owner.synthesize('Тест',target,voice='v',language='uk',volume=volume,cancelled=cancelled)==target
         assert target.is_file()
     else:
         with pytest.raises((ValueError,named.EngineUnavailable,InterruptedError)):
-            named.NamedOpenVoiceEngine.synthesize(owner,'Тест',target,voice='v',language='uk',volume=volume,cancelled=cancelled)
+            owner.synthesize('Тест',target,voice='v',language='uk',volume=volume,cancelled=cancelled)
         assert not target.exists()
         if fault=='early-cancel': assert not calls
+        if fault=='runtime':
+            # This is the late mutation test, not the initial admission test.
+            assert calls.count('synthesize') == calls.count('transfer') == 1
