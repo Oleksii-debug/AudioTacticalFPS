@@ -46,7 +46,8 @@ def _filename(name):
     # device aliases must not become a different destination on Windows.
     if (not name or name in ('.', '..') or name.rstrip(' .') != name
             or any(char in '<>:"/\\|?*' or ord(char) < 32
-                   or 127 <= ord(char) < 160 for char in name)
+                   or 127 <= ord(char) < 160 or 0xD800 <= ord(char) <= 0xDFFF
+                   for char in name)
             or PureWindowsPath(name).is_reserved()):
         raise ValueError('Choose an export filename without Windows device names, '
                          'reserved characters, or trailing spaces or dots.')
@@ -160,7 +161,8 @@ def _destination(path, private_root, check_cancelled=lambda: None, reject_existi
     # Inspect the original path before resolving it so that a junction or
     # symlink anywhere in a user-selected route is rejected, even outside the
     # library. Existing parents are required; exporting never creates them.
-    for parent in (path.parent, *path.parent.parents):
+    # Walk from the root so lstat cannot traverse an unchecked ancestor.
+    for parent in reversed(path.parents):
         info = parent.lstat()
         if _linked(info):
             raise ValueError('Choose an export folder without symbolic links or Windows reparse points.')
@@ -248,13 +250,39 @@ def validate_export_path_syntax(path):
     if (not isinstance(raw_path, str) or not raw_path
             or raw_path.replace('\\', '/').rsplit('/', 1)[-1] in ('', '.', '..')):
         raise ValueError('Choose an export filename, not an empty path or folder.')
+    # Inspect Windows spellings before pathlib can normalize aliases. This
+    # also rejects UNC and device namespaces on non-Windows test hosts.
+    normalized = raw_path.replace('\\', '/')
+    windows = PureWindowsPath(raw_path)
+    if (normalized.startswith('//') or normalized.startswith('/??/')
+            or (windows.drive and (len(windows.drive) != 2
+                                   or windows.drive[0] not in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+                                   or windows.drive[1] != ':' or not windows.root))
+            or (os.name == 'nt' and windows.root and not windows.drive)):
+        raise ValueError('Choose an export filename on a local drive, not a network or device path.')
+    for component in windows.parts:
+        if component not in (windows.anchor, '..'):
+            _filename(component)
     requested = Path(raw_path)
+    for component in requested.parts:
+        if component not in (requested.anchor, '..'):
+            _filename(component)
     _filename(requested.name)
     return requested
 
 
 def _export_paths(path, private_root):
-    return validate_export_path_syntax(path).absolute(), Path(private_root).absolute()
+    requested = validate_export_path_syntax(path).absolute()
+    if os.name == 'nt':
+        import ctypes
+        from ctypes import wintypes
+        drive_type = ctypes.WinDLL('kernel32', use_last_error=True).GetDriveTypeW
+        drive_type.argtypes, drive_type.restype = [wintypes.LPCWSTR], wintypes.UINT
+        # Match bibliography import: reject unavailable and remote drives
+        # before any parent lstat or content fingerprint can touch them.
+        if drive_type(requested.anchor) not in (2, 3, 5, 6):
+            raise ValueError('Choose an export filename on an available local drive.')
+    return requested, Path(private_root).absolute()
 
 
 def capture_export_destination(path, *, private_root, cancelled=lambda: False):
