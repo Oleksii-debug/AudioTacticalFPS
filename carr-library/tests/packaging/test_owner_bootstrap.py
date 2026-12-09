@@ -349,6 +349,11 @@ Write-Output ('RESONANCE_NATIVE_FIXTURE:'+($result|ConvertTo-Json -Compress)); e
         environment = dict(os.environ, RESONANCE_TEST_WORK=str(work), RESONANCE_TEST_ARCHIVE=str(archive),
                            RESONANCE_TEST_SIZE=str(size), RESONANCE_TEST_SHA=digest,
                            RESONANCE_TEST_OUTCOME=outcome, TEMP=str(work), TMP=str(work))
+        # Match the shipped CMD before entering Windows PowerShell, rather than
+        # inheriting PowerShell 7 module paths from the qualification runner.
+        assert 'set "PSModulePath="' in text.splitlines()
+        environment = {key: value for key, value in environment.items()
+                       if key.casefold() != "psmodulepath"}
         powershell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
         with tempfile.TemporaryFile() as output:
             child = start_owned_process([str(powershell), "-NoLogo", "-NoProfile", "-Command", script],
