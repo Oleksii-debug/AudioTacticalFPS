@@ -91,8 +91,8 @@ def _local_preflight(work: Path, commit: str) -> Path:
         raise ValueError("Choose a new build directory outside the checkout.")
     if subprocess.check_output(
             ["git", "status", "--porcelain=v1", "-z", "--untracked-files=all",
-             "--ignore-submodules=none"], cwd=ROOT):
-        raise ValueError("Use a clean checkout: tracked changes or untracked files remain.")
+             "--ignore-submodules=none", "--ignored=matching"], cwd=ROOT):
+        raise ValueError("Use a clean checkout: tracked changes, untracked or ignored files remain.")
     return destination
 
 
