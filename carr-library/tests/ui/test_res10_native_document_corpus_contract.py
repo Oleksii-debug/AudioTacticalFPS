@@ -282,9 +282,12 @@ def test_checked_text_entry_rejects_lost_truncated_or_foreign_input_with_evidenc
     assert len(sent) == 2, 'Never append more text or return success after a lost prefix.'
     assert diagnostic['completed_checks'] == 2
     assert diagnostic['target_length'] == len(target)
-    assert diagnostic['expected_length'] == 64 and diagnostic['expected_value'] == target[:64]
+    assert diagnostic['expected_length'] == 64
+    assert diagnostic['expected_value'] == target[:16] + '…' + target[48:64]
+    assert diagnostic['expected_value_truncated'] is True
     actual = None if fault == 'foreign-focus' else state['value']
-    assert diagnostic['observed_value'] == actual
+    assert diagnostic['observed_value'] == (None if actual is None else actual[:16] + '…' + actual[-16:])
+    assert diagnostic['observed_value_truncated'] is (actual is not None)
     assert diagnostic['observed_length'] == (None if actual is None else len(actual))
     assert diagnostic['first_differing_index'] == {
         'lost-character': 63, 'truncated-value': 50,
@@ -311,6 +314,53 @@ def test_checked_text_entry_stops_before_text_when_total_deadline_has_expired():
     diagnostic = json.loads(str(error.value).split(': ', 1)[1])
     assert cleared == [True] and diagnostic['completed_checks'] == 0
     assert diagnostic['expected_value'] == '' and diagnostic['observed_value'] is None
+
+
+@pytest.mark.parametrize('late_at', ['empty', 'first-chunk', 'last-chunk', 'before-next-send'])
+def test_checked_text_entry_rejects_late_success_and_never_sends_after_deadline(late_at):
+    target, sent = 'Ґ' * 64, []
+    state = {'value': '', 'time': 0, 'advance_after_check': False}
+    def send(text):
+        sent.append(text)
+        state['value'] += text
+    def read():
+        return state['value']
+    def clock():
+        if state['advance_after_check']:
+            state['advance_after_check'] = False
+            state['time'] = 21
+            return 19
+        return state['time']
+    def wait(predicate, seconds):
+        assert predicate(), 'The observed text is exact; only the total deadline fails.'
+        if len(sent) == {'empty': 0, 'first-chunk': 1, 'last-chunk': 2}.get(late_at):
+            state['time'] = 21
+        if late_at == 'before-next-send' and len(sent) == 1:
+            state['advance_after_check'] = True
+        return True
+    with pytest.raises(TimeoutError):
+        picker.checked_text_entry(target, clear=lambda: None, send_text=send,
+                                  read_value=read, wait=wait, clock=clock)
+    assert len(sent) == {'empty': 0, 'first-chunk': 1, 'last-chunk': 2,
+                         'before-next-send': 1}[late_at]
+
+
+def test_checked_text_entry_bounds_unicode_diagnostics_before_child_pipe_cleanup():
+    huge = '🙂' * 8192
+    def wait(predicate, seconds):
+        assert not predicate()
+        raise TimeoutError('Synthetic overlong edit value.')
+    with pytest.raises(TimeoutError) as error:
+        picker.checked_text_entry('Ґанок', clear=lambda: None, send_text=lambda _: None,
+                                  read_value=lambda: huge, wait=wait, clock=lambda: 0)
+    message = str(error.value)
+    assert len(message.encode('ascii')) < 2048
+    diagnostic = json.loads(message.split(': ', 1)[1])
+    assert diagnostic['expected_length'] == 0 and diagnostic['expected_value'] == ''
+    assert diagnostic['observed_length'] == 8192
+    assert diagnostic['observed_value_truncated'] is True
+    assert diagnostic['observed_value'] == '🙂' * 16 + '…' + '🙂' * 16
+    assert diagnostic['first_differing_index'] == 0
 
 
 @pytest.fixture(scope='module')

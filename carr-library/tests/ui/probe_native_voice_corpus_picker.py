@@ -34,7 +34,8 @@ def checked_text_entry(target, *, clear, send_text, read_value, wait, clock=time
             return observed == expected
         try:
             remaining = deadline - clock()
-            if remaining <= 0 or not wait(exact, min(8, remaining)):
+            if (remaining <= 0 or not wait(exact, min(8, remaining))
+                    or clock() >= deadline):
                 raise TimeoutError('The checked text deadline expired.')
         except TimeoutError as error:
             difference = None
@@ -42,10 +43,16 @@ def checked_text_entry(target, *, clear, send_text, read_value, wait, clock=time
                 difference = next((index for index, (a, b) in
                     enumerate(zip(expected, observed)) if a != b),
                     min(len(expected), len(observed)) if expected != observed else None)
+            def excerpt(value):
+                if type(value) is not str:
+                    return None
+                return value if len(value) <= 32 else value[:16] + '…' + value[-16:]
             diagnostic = {'stage': 'owned filename text entry',
-                'expected_length': len(expected), 'expected_value': expected,
+                'expected_length': len(expected), 'expected_value': excerpt(expected),
+                'expected_value_truncated': len(expected) > 32,
                 'observed_length': len(observed) if type(observed) is str else None,
-                'observed_value': observed[:8192] if type(observed) is str else None,
+                'observed_value': excerpt(observed),
+                'observed_value_truncated': type(observed) is str and len(observed) > 32,
                 'first_differing_index': difference, 'target_length': len(target),
                 'completed_checks': checks}
             raise TimeoutError('Native filename text did not match: '
@@ -56,6 +63,8 @@ def checked_text_entry(target, *, clear, send_text, read_value, wait, clock=time
     require('')
     chunks = 0
     for offset in range(0, len(target), 32):
+        if clock() >= deadline:
+            raise TimeoutError('Native filename text entry expired before the next chunk.')
         chunk = target[offset:offset + 32]
         send_text(chunk)
         require(target[:offset + len(chunk)])
