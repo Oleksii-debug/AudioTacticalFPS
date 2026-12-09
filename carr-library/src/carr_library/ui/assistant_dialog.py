@@ -650,19 +650,25 @@ def show_assistant(frame, *, production=None, on_ready=None):
         from uuid import uuid4
         from ..assistant.llm import local_plan_request, propose_local_plan
         from ..providers import BudgetLedger, JobApproval, ProfileStore, ProviderGateway
+        opening_revision = revision
+        opening_plan, opening_job, opening_results = plan, job_id, studio_results
         started = False
         proposal_modal_active = True
+
+        def original_state():
+            # Native modal dialogs pump events: do not replace a newer review,
+            # job or Studio result when an older picker returns.
+            return (alive and not busy and revision == opening_revision
+                    and plan is opening_plan and job_id == opening_job
+                    and studio_results is opening_results)
+
         try:
             scope = selected_scope()
             goal = instruction.GetValue()
             selected_inputs = input_identity()
             captured_selection = audio_selection
-            captured_revision = revision
-            captured_plan, captured_job, captured_results = plan, job_id, studio_results
             def require_current():
-                if (not alive or busy or not library_current() or captured_revision != revision
-                        or plan is not captured_plan or job_id != captured_job
-                        or studio_results is not captured_results
+                if (not original_state() or not library_current()
                         or selected_inputs != input_identity()):
                     raise ValueError(_('The goal or selected scope changed before the proposal was sent.'))
             source_arguments = {}
@@ -716,12 +722,12 @@ def show_assistant(frame, *, production=None, on_ready=None):
             require_current()
             approval = JobApproval(uuid4().hex, profile.fingerprint,
                 (request.fingerprint(profile),), allow_loopback=True)
+            started = True
             invalidate()
             model_goal = model_selection = None
             selected_revision = revision
             cancel.clear()
             change_busy('model')
-            started = True
             report(_('Waiting for the selected local model. No assistant operation has been approved.'))
             operation_id = uuid4().hex
             def work():
@@ -736,7 +742,10 @@ def show_assistant(frame, *, production=None, on_ready=None):
             if started:
                 change_busy(None)
                 invalidate()
-            if alive and not busy:
+                report(str(exc))
+            elif original_state():
+                # Clear only the stale review owned by this failed attempt.
+                invalidate()
                 report(str(exc))
             return
         finally:
