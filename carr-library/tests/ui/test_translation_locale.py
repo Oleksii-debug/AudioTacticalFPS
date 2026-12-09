@@ -3,6 +3,7 @@
 The service records the real controller's approved typed request. No provider,
 network call, translator model or native Windows widget is simulated as passed.
 """
+from dataclasses import replace
 from hashlib import sha256
 import sys
 from threading import Event
@@ -26,14 +27,17 @@ class PresentationService:
         self.profile = ProviderProfile('local-fixture', 'Локальний {account} & original',
             LOCAL_TRANSLATION_PROVIDER, 'http://127.0.0.1:5000', 'Synthetic {model}',
             ('translation',), local=True)
+        self.profiles = None
+        self.language_profiles = []
         self.calls = []
         self.jobs = N(load=lambda identity: {'source_text': SOURCE, 'receipts': [{'text': DERIVATIVE}]})
 
     def available_profiles(self):
-        return (self.profile,)
+        return tuple(self.profiles) if self.profiles is not None else (self.profile,)
 
     def languages(self, profile):
-        assert profile is self.profile
+        assert profile in self.available_profiles()
+        self.language_profiles.append(profile)
         return ({'language': 'en', 'name': 'English', 'targets': ['uk']},
                 {'language': 'uk', 'name': 'Українська', 'targets': ['en']})
 
@@ -57,7 +61,8 @@ class PresentationService:
 
 @pytest.fixture
 def open_workspace(tmp_path, monkeypatch):
-    def open_view(language, inspect, *, approve=lambda *args: True):
+    def open_view(language, inspect, *, approve=lambda *args: True,
+                  profiles=None, initial_profile=None):
         wx = ModuleType('wx')
         widgets, questions, queued = [], [], []
         constants = ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
@@ -128,6 +133,8 @@ def open_workspace(tmp_path, monkeypatch):
         wx.CallAfter = lambda callback, *args: queued.append((callback, args))
         monkeypatch.setitem(sys.modules, 'wx', wx)
         service = PresentationService(tmp_path)
+        if profiles is not None:
+            service.profiles = list(profiles)
         frame = N(library=N(root=tmp_path), ui_language=language, working=False,
                   _closing=False, cancel_event=Event(), jobs=[],
                   operation_progress=N(event=N(token=object()), update=Mock()))
@@ -146,10 +153,118 @@ def open_workspace(tmp_path, monkeypatch):
             return True
 
         frame.run_job = run_job
-        show_translation(frame, initial_text=SOURCE, title=TITLE, service=service)
+        show_translation(frame, initial_text=SOURCE, title=TITLE, service=service,
+                         initial_profile=service.profile if profiles is None and initial_profile is None else initial_profile)
         assert all(widget.destroyed for widget in widgets if widget.title)
         return service, frame, questions
     return open_view
+
+
+def translation_accounts():
+    local = ProviderProfile('local', 'Selected local account', LOCAL_TRANSLATION_PROVIDER,
+        'http://127.0.0.1:19090', 'Reviewed local runtime', ('translation',), local=True)
+    remote = ProviderProfile('remote', 'Selected remote account', 'google-translation-v2',
+        'https://translation.googleapis.com/language/translate/v2', 'nmt', ('translation',),
+        credential_ref='url-api-' + 'a' * 32)
+    return local, remote
+
+
+def caption(language, original):
+    from carr_library.ui.studio_dialog_language import accessible_caption
+    from carr_library.ui.translation_labels import UK
+    return accessible_caption(UK.get(original, original) if language == 'uk' else original)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('selected_kind', ['local', 'remote'])
+def test_handoff_opens_exact_second_account_and_still_requires_approval(
+        open_workspace, language, selected_kind):
+    local, remote = translation_accounts()
+    first, selected = (remote, local) if selected_kind == 'local' else (local, remote)
+    def inspect(view):
+        choice = view.find(caption(language, 'Translation &connection; Google Basic, Advanced or local'))
+        assert choice.GetSelection() == 1
+        assert view.service.language_profiles == [selected]
+        assert not view.service.calls and not view.frame.jobs and not view.questions
+        view.find('Task mode' if language == 'en' else 'Режим завдання').SetSelection(0 if selected.local else 1)
+        view.find(caption(language, 'Maximum approved reservation in USD; no default price')).ChangeValue('0')
+        view.click(caption(language, '&Preview'))
+        assert view.service.calls[0][1] == selected
+        view.click(caption(language, 'T&ranslate / resume'))
+        assert len(view.questions) == 1
+        assert selected.name in view.questions[0][0]
+        assert selected.endpoint in view.questions[0][0]
+        assert [row[0] for row in view.service.calls] == ['preview']
+        assert not view.frame.jobs
+    open_workspace(language, inspect, profiles=[first, selected], initial_profile=selected,
+                   approve=lambda *args: False)
+
+
+@pytest.mark.parametrize('change', ['missing', 'endpoint', 'model', 'name', 'credential'])
+def test_changed_handoff_never_falls_back_to_first_account(open_workspace, change):
+    local, remote = translation_accounts()
+    first, selected = (local, remote) if change == 'credential' else (remote, local)
+    updates = {
+        'endpoint': {'endpoint': 'http://127.0.0.1:19091'},
+        'model': {'model': 'Different runtime'},
+        'name': {'name': 'Different reviewed account name'},
+        'credential': {'credential_ref': 'url-api-' + 'b' * 32},
+    }
+    rows = [first] if change == 'missing' else [first, replace(selected, **updates[change])]
+    def inspect(view):
+        choice = view.find('Translation connection; Google Basic, Advanced or local')
+        assert choice.GetSelection() == view.wx.NOT_FOUND
+        assert not view.service.language_profiles
+        assert view.find('Preview, language inventory and charge status').value == (
+            'Choose an explicit Google or local translation profile in AI/API connections.')
+        view.click('Preview')
+        view.click('Translate / resume')
+        view.click('New translation')
+        assert choice.GetSelection() == view.wx.NOT_FOUND
+        assert view.find('Preview, language inventory and charge status').value == (
+            'Choose an explicit Google or local translation profile in AI/API connections.')
+        assert not view.service.calls and not view.frame.jobs and not view.questions
+    open_workspace('en', inspect, profiles=rows, initial_profile=selected)
+
+
+def test_explicit_new_choice_replaces_handoff_and_survives_reordered_refresh(open_workspace):
+    local, remote = translation_accounts()
+    def inspect(view):
+        choice = view.find('Translation connection; Google Basic, Advanced or local')
+        assert choice.GetSelection() == 1
+        # A new explicit dropdown choice must not be pinned to the handoff.
+        choice.SetSelection(0)
+        choice.bindings[view.wx.EVT_CHOICE](None)
+        view.service.profiles.reverse()
+        view.click('New translation')
+        assert choice.GetSelection() == 1
+        assert view.service.language_profiles == [local, remote, remote]
+        assert not view.service.calls and not view.frame.jobs and not view.questions
+    open_workspace('en', inspect, profiles=[remote, local], initial_profile=local)
+
+
+@pytest.mark.parametrize('change', ['removed', 'modified'])
+def test_new_translation_refuses_changed_current_account_then_allows_explicit_choice(
+        open_workspace, change):
+    local, remote = translation_accounts()
+    def inspect(view):
+        choice = view.find('Translation connection; Google Basic, Advanced or local')
+        assert choice.GetSelection() == 1
+        view.service.profiles = ([remote] if change == 'removed' else
+                                [remote, replace(local, model='New runtime')])
+        view.click('New translation')
+        assert choice.GetSelection() == view.wx.NOT_FOUND
+        view.click('Preview')
+        assert not view.service.calls and not view.frame.jobs and not view.questions
+        # The remaining account is usable only after the user chooses it.
+        choice.SetSelection(0)
+        choice.bindings[view.wx.EVT_CHOICE](None)
+        view.find('Maximum approved reservation in USD; no default price').ChangeValue('0')
+        view.find('Task mode').SetSelection(1)
+        view.click('Preview')
+        assert view.service.calls[0][1] == remote
+        assert not view.frame.jobs and not view.questions
+    open_workspace('en', inspect, profiles=[remote, local], initial_profile=local)
 
 
 @pytest.mark.parametrize('language,title,source_name,button_name', [

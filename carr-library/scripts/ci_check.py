@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SUITE_TIMEOUT_SECONDS = 600
 # Explicitly reviewed synthetic TCP fixtures; do not authorize a directory or arbitrary host.
 LOOPBACK_SUITES = frozenset((
+    'tests/e2e/test_res14_profile_restore.py',
     'tests/assistant/test_res06_durable_review_handoff.py',
     'tests/assistant/test_res06_local_budget_review_handoff.py',
     'tests/assistant/test_res06_local_wire_budget.py',
@@ -37,12 +38,17 @@ LOOPBACK_SUITES = frozenset((
     'tests/assistant/test_res09_gateway_loopback.py',
     'tests/assistant/test_res09_runtime_probe_wire.py',
     'tests/loopback/test_local_planning.py',
+    'tests/loopback/test_provider_file_transcription.py',
+    'tests/loopback/test_provider_media_wire.py',
     'tests/loopback/test_res14_provider_native_lifecycle.py',
+    'tests/loopback/test_res09_context_gateway.py',
     'tests/loopback/test_translation_local_adapter.py',
     'tests/loopback/test_translation_qwen_adapter.py',
+    'tests/loopback/test_res12_qwen_versioned_backup.py',
     'tests/packaging/test_local_model_setup.py',
     'tests/packaging/test_local_translation_setup.py',
     'tests/security/test_update_https.py',
+    'tests/ui/test_native_nvda_provider_flow.py',
 ))
 # Sampled live-file caps; each suite can retain at most this admitted prefix
 # per stream. Overshoot between polls is refused, never accepted as a pass.

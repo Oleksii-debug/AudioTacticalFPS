@@ -131,12 +131,14 @@ def factory(controller, values, job_title, rate, glossary, wx, begin, report, co
     structured_source = None
     background = Mock()
     background.GetValue.return_value = ''
+    task_mode = Mock()
+    task_mode.GetSelection.return_value = 1
     dialog = object()
     return run
 ''').body[0]
     factory.body.insert(1, run)
     from decimal import Decimal
-    namespace = {'Decimal': Decimal, 'Mock': Mock,
+    namespace = {'Decimal': Decimal, 'Mock': Mock, 'selected_mode': translation_dialog.selected_mode,
                  't': translation_dialog.dialog_translator(None, translation_dialog.UK)}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])), str(source), 'exec'), namespace)
     return namespace['factory']
@@ -150,7 +152,7 @@ def test_native_approval_does_not_launch_after_modal_selection_changes(tmp_path,
     current = [selected, 'Original source', 'en', 'uk', '1']
     title, rate, glossary = Mock(), Mock(), Mock()
     title.GetValue.return_value, rate.GetValue.return_value, glossary.GetValue.return_value = 'Title', '', GLOSSARY
-    controller.preview(*current, title='Title', glossary=GLOSSARY)
+    controller.preview(*current, title='Title', glossary=GLOSSARY, mode='APPROVED_REMOTE')
     moved = [False]
     approvals = []
     def values():

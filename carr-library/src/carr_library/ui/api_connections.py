@@ -135,7 +135,7 @@ def show_api_connections(frame):
             self.SetName(t('AI and API connections'))
             self.rows = []
             self.layout = wx.BoxSizer(wx.VERTICAL)
-            self.layout.Add(wx.StaticText(self, label=t('Default: LOCAL ONLY. Profiles do not enable automatic external requests.')), 0, wx.ALL, 8)
+            self.layout.Add(wx.StaticText(self, label=t('Profiles do not approve requests. Choose and review the mode for each task.')), 0, wx.ALL, 8)
             self.layout.Add(wx.StaticText(self, label=t('Saved provider accounts')), 0, wx.ALL, 8)
             self.profiles = wx.ListBox(self)
             self.profiles.SetName(t('Saved provider accounts'))
@@ -152,7 +152,7 @@ def show_api_connections(frame):
             for label, action in [('&Add profile', self.add), ('&Edit profile', self.edit),
                                   ('&Remove profile and key', self.remove), ('E&xport profiles', self.export),
                                   ('&Import profiles', self.import_profiles),
-                                  ('Capability &defaults', self.defaults), ('Capability &details', self.capabilities),
+                                  ('Capability &defaults', self.defaults), ('Capability de&tails', self.capabilities),
                                   ('Run a default ta&sk', self.run_default), ('Run a re&viewed task', self.run)]:
                 caption = t(label)
                 button = wx.Button(self, label=caption)

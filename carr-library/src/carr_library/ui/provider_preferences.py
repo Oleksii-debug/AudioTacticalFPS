@@ -17,6 +17,8 @@ UK = {
     'Music': 'Музика',
     'Sound effects': 'Звукові ефекти',
     'Translation': 'Переклад',
+    'Image text extraction': 'Розпізнавання тексту зображення',
+    'Voice cloning': 'Клонування голосу',
     'Default account: {capability}': 'Типове підключення: {capability}',
     'Selections do not approve a request. Each task still requires its exact data, account and budget review. No automatic fallback.':
         'Вибір підключення не дозволяє запит. Для кожного завдання потрібно підтвердити точні дані, обліковий запис і бюджет. Автоматичного переходу до іншого постачальника немає.',
@@ -31,7 +33,7 @@ UK = {
     'Cancel': 'Скасувати',
     'Capability &defaults': '&Типові підключення',
     'Run a default ta&sk': 'Запустити завдання з типовим &підключенням',
-    'Capability &details': '&Можливості підключення',
+    'Capability de&tails': '&Можливості підключення',
     'Provider capability details': 'Можливості підключення',
     'Close': 'Закрити',
     'Choose a task with a saved default account.': 'Виберіть завдання зі збереженим типовим підключенням.',
@@ -55,7 +57,8 @@ UK = {
         'Це завдання використовує вибране підключення. Збережені типові налаштування не змінюються.',
 }
 CAPABILITY_LABELS = dict(zip(CAPABILITIES, (
-    'Text reasoning', 'Speech synthesis', 'Speech recognition', 'Music', 'Sound effects', 'Translation')))
+    'Text reasoning', 'Speech synthesis', 'Speech recognition', 'Music', 'Sound effects', 'Translation',
+    'Image text extraction', 'Voice cloning')))
 MODE_LABELS = (
     'LOCAL ONLY — selected local services only',
     'APPROVED REMOTE — selected external service only',
@@ -154,13 +157,15 @@ def show_provider_preferences(frame, *, parent=None, root=None):
 
 def show_capability_details(frame, profile, *, parent=None):
     import wx
-    from ..provider_capabilities import capability_summary
+    import json
+    from ..provider_capabilities import profile_capabilities
     t = dialog_translator(frame, UK)
     dialog = wx.Dialog(parent or frame, title=t('Provider capability details'),
                        size=(850, 670), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     dialog.SetName(t('Provider capability details'))
     layout = wx.BoxSizer(wx.VERTICAL)
-    text = wx.TextCtrl(dialog, value=capability_summary(profile), style=wx.TE_MULTILINE | wx.TE_READONLY)
+    text = wx.TextCtrl(dialog, value=json.dumps(profile_capabilities(profile), ensure_ascii=False, indent=2),
+                       style=wx.TE_MULTILINE | wx.TE_READONLY)
     text.SetName(t('Provider capability details'))
     layout.Add(text, 1, wx.EXPAND | wx.ALL, 8)
     close = wx.Button(dialog, id=wx.ID_CLOSE, label=t('Close'))

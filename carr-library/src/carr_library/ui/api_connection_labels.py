@@ -7,8 +7,8 @@ UK = {
         "Вибране підключення перекладу змінено або видалено. Знову відкрийте підключення ШІ та API й виберіть його.",
     "AI and API connections":
         "Підключення ШІ та API",
-    "Default: LOCAL ONLY. Profiles do not enable automatic external requests.":
-        "Типово — лише локальна робота. Профілі не вмикають автоматичні зовнішні запити.",
+    "Profiles do not approve requests. Choose and review the mode for each task.":
+        "Профілі не дозволяють запити. Виберіть і перевірте режим для кожного завдання.",
     "Saved provider accounts":
         "Збережені підключення до постачальників",
     "Connection status":
