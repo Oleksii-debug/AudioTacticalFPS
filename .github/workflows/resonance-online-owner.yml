@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: resonance-online-owner-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   windows:
@@ -62,6 +62,8 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $suites = @(
             'tests/packaging/test_deferred_owner_delivery.py',
+            'tests/packaging/test_online_setup_qualification.py',
+            'tests/packaging/probe_online_setup_cmd_input.py',
             'tests/packaging/test_owner_delivery_assembly.py',
             'tests/packaging/test_res14_runtime_transfer_rights.py',
             'tests/packaging/test_local_install_setup.py',
