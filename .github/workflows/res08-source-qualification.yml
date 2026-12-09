@@ -183,6 +183,12 @@ jobs:
             $receipt = Get-Content -Raw -LiteralPath $json | ConvertFrom-Json
             if ($receipt.status -ne 'PASS' -or $receipt.execution_mode -ne 'source' -or $receipt.actual_ffmpeg -ne 'PASS' -or $receipt.output_format -ne $format -or $receipt.input_kind -ne 'stereo-wav' -or $receipt.selected_stream_index -ne 0 -or $receipt.exact_selected_signal -ne 'PASS' -or $receipt.exact_lossless_frames -ne 'PASS' -or $receipt.output.channels -ne 2 -or $receipt.output.sample_rate -ne 24000 -or $receipt.output.pcm_bits -ne 24 -or $receipt.output.decoded_frames -ne 6000 -or $receipt.physical_audio -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.nvda -ne 'NOT_RUN' -or $receipt.checks.Count -lt 38) { throw "Invalid stereo lossless source receipt: $format" }
           }
+      - name: Explicit multi-hour product conversion and reopen (opt-in branch only)
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && (startsWith(github.ref, 'refs/heads/resonance/res08-qualification-multihour-') || github.ref == 'refs/heads/resonance/res08-qualification-receive-export-20261208') }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py scripts/qualification/res08/test_multi_hour_conversion.py 2>&1 | Tee-Object res08-source-results/strict-multi-hour.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve source-only qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -289,6 +295,12 @@ jobs:
         run: |
           set -euo pipefail
           PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res03_master_playback_preflight.py tests/audio/test_job_integrity.py tests/audio/test_res12_reader_close.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_media_recovery.py 2>&1 | tee res08-linux-results/strict-studio-and-shared-recovery.txt
+      - name: Explicit multi-hour product conversion and reopen (opt-in branch only)
+        if: ${{ !cancelled() && (startsWith(github.ref, 'refs/heads/resonance/res08-qualification-multihour-') || github.ref == 'refs/heads/resonance/res08-qualification-receive-export-20261208') }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py scripts/qualification/res08/test_multi_hour_conversion.py 2>&1 | tee res08-linux-results/strict-multi-hour.txt
       - name: Preserve isolated Linux qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
