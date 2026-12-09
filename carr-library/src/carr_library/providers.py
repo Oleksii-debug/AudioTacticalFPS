@@ -645,10 +645,62 @@ class LocalContextTranslationRequest(LocalTranslationRequest):
                         'request': asdict(self)})
 
 
+def validate_terminology(source, terms):
+    """Exact, bounded, nonoverlapping phrase hints for one source fragment."""
+    if type(terms) is not tuple or not 1 <= len(terms) <= 8:
+        raise ValueError('Choose one to eight explicit terminology pairs.')
+    spans = []
+    for pair in terms:
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError('Each terminology pair must contain two strings.')
+        left, right = pair
+        for term in pair:
+            if (type(term) is not str or not term or term != term.strip()
+                    or not term.isprintable() or len(term.encode('utf-8')) > 160
+                    or any(marker in term for marker in ('[Background Information]', '[Source Text]', '<|', ' translates to '))):
+                raise ValueError('Invalid bounded terminology phrase.')
+        start = source.find(left)
+        if start < 0 or source.find(left, start + 1) >= 0 or len(left) >= len(source) // 2:
+            raise ValueError('Use a unique, source-proven phrase, not a complete reference.')
+        end = start + len(left)
+        if any(start < b and a < end for a, b in spans):
+            raise ValueError('Use nonoverlapping terminology phrases.')
+        spans.append((start, end))
+    if len(json.dumps(terms, ensure_ascii=False, separators=(',', ':')).encode('utf-8')) > 2048:
+        raise ValueError('Terminology exceeds its UTF-8 allowance.')
+
+
+@dataclass(frozen=True)
+class LocalTerminologyTranslationRequest(LocalTranslationRequest):
+    """Distinct opt-in wire and approval identity; never reinterpret background."""
+    terms: tuple[tuple[str, str], ...] = ()
+
+    def __post_init__(self):
+        super().__post_init__()
+        if (self.operation != 'text' or (self.source, self.target) not in (('en', 'uk'), ('uk', 'en'))
+                or len(self.text.encode('utf-8')) > 16384
+                or any(marker in self.text for marker in ('[Source Text]', '[Background Information]', '<|'))):
+            raise ProviderError('Choose an explicit bounded Hy-MT3 terminology fragment.')
+        try:
+            validate_terminology(self.text, self.terms)
+        except (ValueError, UnicodeError):
+            raise ProviderError('Choose exact, unique and bounded source terminology phrases.') from None
+
+    def fingerprint(self, profile):
+        _local_translation_wire(profile, self)
+        return _digest({'profile': profile.fingerprint, 'route': '/translate-terminology-v1',
+                        'request': asdict(self)})
+
+
 def _local_translation_wire(profile, request):
     from .assistant.translation_local import request as local_request
-    if profile.provider != LOCAL_TRANSLATION_PROVIDER or type(request) not in (LocalTranslationRequest, LocalContextTranslationRequest):
+    if profile.provider != LOCAL_TRANSLATION_PROVIDER or type(request) not in (LocalTranslationRequest, LocalContextTranslationRequest, LocalTerminologyTranslationRequest):
         raise ProviderError('Use the exact typed request for the local translator profile.')
+    if type(request) is LocalTerminologyTranslationRequest:
+        if profile.model != HYMT_CONTEXT_MODEL or not profile.local or profile.credential_ref:
+            raise ProviderError('Terminology requires the exact local Hy-MT3 profile without credentials.')
+        return '/translate-terminology-v1', {'q': request.text, 'source': request.source,
+                                            'target': request.target, 'format': 'text', 'terms': request.terms}
     if type(request) is LocalContextTranslationRequest:
         if profile.model != HYMT_CONTEXT_MODEL or not profile.local or profile.credential_ref:
             raise ProviderError('Explicit background requires the exact local Hy-MT3 profile without credentials.')
@@ -730,10 +782,16 @@ def google_glossary(profile, value, source):
     return value
 
 
-def translation_request(profile, text='', source='auto', target='en', operation='text', *, glossary='', background=None):
+def translation_request(profile, text='', source='auto', target='en', operation='text', *, glossary='', background=None, terms=None):
     """One version-aware factory for gateway, approvals and durable checkpoints."""
     if not isinstance(profile, ProviderProfile):
         raise ProviderError('Choose a typed Google Translation profile.')
+    if terms is not None:
+        if background is not None or type(glossary) is not str or glossary:
+            raise ProviderError('Local terminology cannot be combined with background or remote glossary.')
+        request = LocalTerminologyTranslationRequest(text, source, target, operation, terms)
+        _local_translation_wire(profile, request)
+        return request
     if background is not None:
         if type(glossary) is not str or glossary:
             raise ProviderError('Explicit background cannot be combined with a remote glossary.')
@@ -888,7 +946,7 @@ def decode_translation_response(request, raw, *, secret=None, profile=None):
                                  source=request.source, target=request.target)
         except (ValueError, TypeError, KeyError, IndexError, UnicodeError, RecursionError):
             raise ProviderError('Unsupported or incomplete Qwen translation; no result was accepted.') from None
-    if type(request) in (LocalTranslationRequest, LocalContextTranslationRequest):
+    if type(request) in (LocalTranslationRequest, LocalContextTranslationRequest, LocalTerminologyTranslationRequest):
         if not isinstance(profile, ProviderProfile) or secret is not None:
             raise ProviderError('Local translation response needs its exact profile and no credential.')
         _, body = _local_translation_wire(profile, request)
@@ -1190,7 +1248,7 @@ class DirectTransport:
             expected = (('/completion' if method == 'POST' else '/v1/models')
                         if profile.provider == QWEN_TRANSLATION_PROVIDER else
                         '/translate' if method == 'POST' else '/languages')
-            context_route = (method == 'POST' and route == '/translate-context'
+            context_route = (method == 'POST' and route in ('/translate-context', '/translate-terminology-v1')
                              and profile.provider == LOCAL_TRANSLATION_PROVIDER
                              and profile.model == HYMT_CONTEXT_MODEL
                              and profile.local and not profile.credential_ref)
@@ -1383,7 +1441,7 @@ class ProviderGateway:
             raise ProviderError('This profile does not provide the requested capability.')
         if ((profile.provider == 'google-translation-v2' and type(request) is not GoogleTranslationRequest)
                 or (profile.provider == 'google-translation-v3' and type(request) is not GoogleAdvancedTranslationRequest)
-                or (profile.provider == LOCAL_TRANSLATION_PROVIDER and type(request) not in (LocalTranslationRequest, LocalContextTranslationRequest))
+                or (profile.provider == LOCAL_TRANSLATION_PROVIDER and type(request) not in (LocalTranslationRequest, LocalContextTranslationRequest, LocalTerminologyTranslationRequest))
                 or (profile.provider == QWEN_TRANSLATION_PROVIDER and type(request) is not QwenTranslationRequest)
                 or (profile.provider not in TRANSLATION_PROVIDERS and isinstance(request, GoogleTranslationRequest))):
             raise ProviderError('Use the typed request for the selected provider adapter.')
@@ -1407,7 +1465,7 @@ class ProviderGateway:
             raise ProviderError('Provider operation cancelled before transmission.')
         if type(request) is QwenTranslationRequest:
             route, body = _qwen_translation_wire(profile, request)
-        elif type(request) in (LocalTranslationRequest, LocalContextTranslationRequest):
+        elif type(request) in (LocalTranslationRequest, LocalContextTranslationRequest, LocalTerminologyTranslationRequest):
             route, body = _local_translation_wire(profile, request)
         elif isinstance(request, GoogleAdvancedTranslationRequest):
             route, body = _advanced_wire(profile, request)
