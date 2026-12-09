@@ -8,6 +8,7 @@ import ctypes
 from ctypes import wintypes
 import os
 from pathlib import Path, PureWindowsPath
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -205,15 +206,23 @@ def picker_command_fixture(*, failure=None):
         return dict(sequence=sequence[0], focus=dict(role='BUTTON', hwnd=110,
                     process_id=pid), text=['Add files...'])
 
-    def pump(predicate, seconds=10):
+    def pump(predicate, seconds=10, *, observation=None):
+        started = clock[0]
         pump_count[0] += 1
         if pump_count[0] in (1, 2):
             # Each focus/speech wait is inside its own existing ten-second cap.
             clock[0] += 6
             trace.append('focus-ready' if pump_count[0] == 1 else 'speech-ready')
             if failure == ('focus' if pump_count[0] == 1 else 'speech'):
+                if observation is not None:
+                    observation.update(started=started, deadline=started + seconds,
+                                       finished=clock[0], status='DEADLINE_EXPIRED')
                 return False
-        return predicate()
+        ready = predicate()
+        if observation is not None:
+            observation.update(started=started, deadline=started + seconds,
+                               finished=clock[0], status='READY' if ready else 'DEADLINE_EXPIRED')
+        return ready
 
     def driver(owner, stages, records, watermark):
         assert owner == 100
@@ -254,14 +263,17 @@ def picker_command_fixture(*, failure=None):
         future.complete = True
         return True
 
-    namespace = dict(require=require, support=SimpleNamespace(read_events=read_events, spoken=spoken),
+    namespace = dict(require=require, support=SimpleNamespace(read_events=read_events, spoken=spoken,
+        window_pid=lambda native, hwnd: 77 if hwnd == 100 else 88), sys=sys,
+        native=SimpleNamespace(GetForegroundWindow=lambda: 100 if ownership[0] else 200),
         events=Path('synthetic-events'), pid=77, language='en', KEYS={},
         result=report, pump=pump, owned=lambda owner: owner is dialog and ownership[0],
         focused=lambda item: item is control,
         view=SimpleNamespace(dialog=dialog, buttons={'files': control}),
         ThreadPoolExecutor=lambda **kwargs: Worker(), drive_owned_pickers=driver,
         MEDIA={'en': {'files': 'Add files'}}, PICKER_CAPTIONS={'en': {'files': 'Add files...'}},
-        wx=SimpleNamespace(EVT_BUTTON=object(), WXK_SPACE=32), simulator=SimpleNamespace(Char=space))
+        wx=SimpleNamespace(EVT_BUTTON=object(), WXK_SPACE=32,
+            Window=SimpleNamespace(FindFocus=lambda: control)), simulator=SimpleNamespace(Char=space))
     tree = ast.parse(SOURCE.read_text(encoding='utf-8'), filename=str(SOURCE))
     definitions = []
     for name in ('button', 'picker_button'):
@@ -317,3 +329,73 @@ def test_missing_native_modal_still_fails_within_the_original_ten_seconds():
         load_driver(dialog)(dialog.owner, [('folder', TITLE, TARGET)], [], lambda: 10)
     assert 10 <= dialog.clock < 10.1
     assert not dialog.keyboard and not dialog.closed_on_failure
+
+
+def load_admission_pump(*, ready_at=None, yield_seconds=1, predicate_error=None):
+    """Use the actual pump with an owned synthetic clock and dispatcher."""
+    clock, calls = [100.0], []
+
+    def tick(seconds):
+        clock[0] += seconds
+
+    def require(condition, message):
+        if not condition:
+            raise AssertionError(message)
+
+    def predicate():
+        calls.append(clock[0])
+        if predicate_error is not None:
+            raise predicate_error
+        return ready_at is not None and clock[0] >= ready_at
+
+    namespace = dict(deadline=180.0, monotonic=lambda: clock[0], require=require,
+        gui=SimpleNamespace(Yield=lambda: tick(yield_seconds)),
+        wx=SimpleNamespace(MilliSleep=lambda milliseconds: tick(milliseconds / 1000)),
+        nvda=SimpleNamespace(poll=lambda: None))
+    tree = ast.parse(SOURCE.read_text(encoding='utf-8'), filename=str(SOURCE))
+    node, = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == 'pump']
+    exec(compile(ast.Module(body=[node], type_ignores=[]), str(SOURCE), 'exec'), namespace)
+    return SimpleNamespace(run=lambda receipt: namespace['pump'](predicate, observation=receipt),
+                           clock=clock, calls=calls)
+
+
+def test_admission_diagnostic_records_actual_fixed_deadline_and_dispatch():
+    fixture, receipt = load_admission_pump(ready_at=103), {}
+    assert fixture.run(receipt) is True
+    assert receipt['started'] == 100 and receipt['deadline'] == 110 and receipt['seconds'] == 10
+    assert receipt['status'] == 'READY' and receipt['dispatches'] == 3
+    assert receipt['before_dispatch'] < receipt['after_dispatch'] == fixture.calls[-1]
+    assert receipt['finished'] == fixture.clock[0] < receipt['deadline']
+
+
+def test_expired_admission_diagnostic_does_not_repeat_or_retroactively_accept_speech():
+    fixture, receipt = load_admission_pump(yield_seconds=6), {}
+    assert fixture.run(receipt) is False
+    assert receipt['deadline'] == 110 and receipt['dispatches'] == 2
+    assert receipt['status'] == 'DEADLINE_EXPIRED' and receipt['finished'] > receipt['deadline']
+    assert len(fixture.calls) == 2 and fixture.calls[-1] == receipt['after_dispatch']
+
+
+def test_admission_diagnostic_retains_primary_keyboard_interrupt():
+    primary = KeyboardInterrupt('Synthetic owned dispatcher interruption')
+    fixture, receipt = load_admission_pump(predicate_error=primary), {}
+    with pytest.raises(KeyboardInterrupt) as caught:
+        fixture.run(receipt)
+    assert caught.value is primary
+    assert receipt['status'] == 'ERROR' and receipt['finished'] == fixture.clock[0]
+    assert receipt['deadline'] == 110 and receipt['dispatches'] == 1
+
+
+def test_failed_fresh_speech_retains_watermark_focus_and_native_owner_without_arming():
+    fixture = picker_command_fixture(failure='speech')
+    with pytest.raises(AssertionError, match='Fresh actual NVDA speech absent'):
+        fixture.run()
+    admission, = fixture.report['action_admissions']
+    assert admission['status'] == 'FAIL' and admission['diagnostic_only'] is True
+    assert admission['native_acceptance'] == 'NOT_ESTABLISHED'
+    assert admission['after'] == admission['last_observed_sequence'] == 0
+    assert admission['owned_window'] == admission['final_native']['foreground_hwnd'] == 100
+    assert admission['target_hwnd'] == admission['final_native']['focus_hwnd'] == 110
+    assert admission['target_pid'] == admission['final_native']['foreground_pid'] == 77
+    assert admission['speech_wait']['deadline'] - admission['speech_wait']['started'] == 10
+    assert 'armed' not in fixture.trace and 'SPACE' not in fixture.trace

@@ -359,15 +359,36 @@ def extra_route(private, events, nvda, native, report, *, support):
         memory_bytes=1024**3, disk_bytes=256*1024**2, min_free_disk_bytes=32*1024**2))
     service = MediaConversionService(library.root, ffmpeg=ffmpeg, broker=broker)
 
-    def pump(predicate, seconds=10):
-        end = min(deadline, monotonic() + seconds)
-        while monotonic() < end:
-            gui.Yield()
-            require(nvda.poll() is None, 'Owned NVDA stopped.')
-            if predicate():
-                return True
-            wx.MilliSleep(20)
-        return False
+    def pump(predicate, seconds=10, *, observation=None):
+        started = monotonic()
+        end = min(deadline, started + seconds)
+        if observation is not None:
+            observation.update(started=started, deadline=end, seconds=seconds,
+                               status='WAITING', dispatches=0)
+        try:
+            while monotonic() < end:
+                if observation is not None:
+                    observation['before_dispatch'] = monotonic()
+                    observation['dispatches'] += 1
+                gui.Yield()
+                if observation is not None:
+                    observation['after_dispatch'] = monotonic()
+                require(nvda.poll() is None, 'Owned NVDA stopped.')
+                if predicate():
+                    if observation is not None:
+                        observation['status'] = 'READY'
+                    return True
+                wx.MilliSleep(20)
+            if observation is not None:
+                observation['status'] = 'DEADLINE_EXPIRED'
+            return False
+        except BaseException as error:
+            if observation is not None:
+                observation.update(status='ERROR', error=type(error).__name__ + ': ' + str(error))
+            raise
+        finally:
+            if observation is not None:
+                observation['finished'] = monotonic()
 
     def cleanup_pump(predicate, seconds=10):
         # A failed reader exit must not disable dispatch of the remaining
@@ -403,18 +424,53 @@ def extra_route(private, events, nvda, native, report, *, support):
         require(control.GetName() == name and control.IsEnabled(), 'Wrong/disabled action: ' + key)
         rows = support.read_events(events)
         after = rows[-1]['sequence'] if rows else 0
-        control.SetFocus()
-        require(pump(lambda: owned(dialog) and focused(control)), 'Owned native focus absent: ' + key)
+        admission = dict(stage=stage, action=key, after=after, clock='time.monotonic',
+                         diagnostic_only=True, native_acceptance='NOT_ESTABLISHED',
+                         status='WAITING', target_hwnd=int(control.GetHandle()),
+                         owned_window=int(dialog.GetHandle()), target_pid=pid,
+                         last_observed_sequence=after, focus_wait={}, speech_wait={})
+        result.setdefault('action_admissions', []).append(admission)
+
+        def native_snapshot():
+            foreground = int(native.GetForegroundWindow() or 0)
+            current = wx.Window.FindFocus()
+            return dict(foreground_hwnd=foreground,
+                        foreground_pid=support.window_pid(native, foreground) if foreground else 0,
+                        focus_hwnd=int(current.GetHandle()) if current is not None else 0)
+
+        admission['initial_native'] = native_snapshot()
         speech = None
         def announced():
             nonlocal speech
             for expected_name in dict.fromkeys((caption, name)):
-                speech = support.spoken(support.read_events(events), after, pid, text=name, name=expected_name)
+                observed_rows = support.read_events(events)
+                admission['last_observed_sequence'] = observed_rows[-1]['sequence'] if observed_rows else 0
+                speech = support.spoken(observed_rows, after, pid, text=name, name=expected_name)
                 if speech is not None:
+                    admission['matching_speech_sequence'] = speech['sequence']
                     return True
             return False
-        require(pump(announced), 'Fresh actual NVDA speech absent: ' + key)
-        require(owned(dialog) and focused(control), 'Focus changed before input.')
+        try:
+            control.SetFocus()
+            require(pump(lambda: owned(dialog) and focused(control), observation=admission['focus_wait']),
+                    'Owned native focus absent: ' + key)
+            require(pump(announced, observation=admission['speech_wait']),
+                    'Fresh actual NVDA speech absent: ' + key)
+            require(owned(dialog) and focused(control), 'Focus changed before input.')
+            admission['status'] = 'READY'
+        except BaseException as error:
+            admission.update(status='FAIL', error=type(error).__name__ + ': ' + str(error))
+            raise
+        finally:
+            primary = sys.exc_info()[1]
+            try:
+                admission['final_native'] = native_snapshot()
+            except BaseException as error:
+                admission['status'] = 'FAIL'
+                admission['snapshot_error'] = type(error).__name__ + ': ' + str(error)
+                if primary is None:
+                    raise
+                primary.add_note('Admission diagnostic snapshot also failed: ' + str(error))
         result['actions'].append(dict(stage=stage, action=key, caption=name, native_caption=caption,
             after=after, speech_sequence=speech['sequence'], focus=speech['focus'], text=speech['text'],
             owned_window=int(dialog.GetHandle()), keyboard='PENDING'))
