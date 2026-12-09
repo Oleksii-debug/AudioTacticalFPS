@@ -49,12 +49,12 @@ COLUMNS = frozenset(('bytes', 'sha256'))
 # This separate first-party wire revision executes only hash-admitted bytes.
 CONTEXT_SUPPORT = {
     "resonance_hymt3_protocol.py": {
-        "bytes": 12883,
-        "sha256": "cb1f439798aca2527d5eda00fc557a879c746fda4b3605f3888864b1d85fd54c"
+        "bytes": 15683,
+        "sha256": "301c4d4d9777e673830396d2607c3f62e3867625040cb4012c41e931acbf5e1f"
     },
     "resonance_hymt3_bridge.py": {
-        "bytes": 27983,
-        "sha256": "aa147082177b65af131eef4402b506dff9d94612441b6191cf58fc636c660784"
+        "bytes": 29834,
+        "sha256": "9c1a4aa47976cccec74ce58f548c00fe4660a286d5c2b3e95b43b534e14ea87c"
     }
 }
 
@@ -542,7 +542,7 @@ def run(manifest, *, cancelled=lambda: False, on_ready=lambda info: None,
         _cancel(cancelled)
         protocol = _protocol(context)
         bridge = _module('resonance_hymt3_bridge', context['resonance_hymt3_bridge.py'])
-        identity = {**identity, 'wire_revision': 'explicit-context/1',
+        identity = {**identity, 'wire_revision': 'explicit-context/1+terminology/1',
                     'context_protocol_sha256': _row(context['resonance_hymt3_protocol.py'])['sha256'],
                     'context_bridge_sha256': _row(context['resonance_hymt3_bridge.py'])['sha256']}
         executables = [root / name for name in value['files']
