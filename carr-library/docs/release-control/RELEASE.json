@@ -1,13 +1,14 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-08T23:40:38Z",
+  "updated_utc": "2026-12-09T00:32:00Z",
   "candidate_sha": null,
   "candidate_ref": null,
   "candidate_evidence_urls": [],
   "observed_heads": {
-    "resonance/cloud-handoff": "6d9fa14217b1479a3c198736c1ca3cfff256be1c",
+    "resonance/cloud-handoff": "683d3275a3e63a68939ed5388f9e60ec5ebef1dc",
     "carr-library": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
-    "resonance/product-completion-current-20261204": "c6d8bd37700be084f5efcc2cbaf6320aa37dd3d3"
+    "resonance/product-completion-current-20261204": "c6d8bd37700be084f5efcc2cbaf6320aa37dd3d3",
+    "res14/receive-product-privacy-https-20261208": "3393559393f52cadb809dacb6e196ea3da7cb67c"
   },
   "existing_product_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
   "receiver_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307",
@@ -15,17 +16,47 @@
   "accepted_directions": [],
   "routes": {
     "script_to_restored_scene": {
-      "status": "OPEN",
+      "status": "IN_PROGRESS",
       "candidate_sha": null,
-      "evidence_urls": []
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/9fbab2996f239c5fe9ba39405c207bbad13c915a",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47985141830",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3499",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48186650014"
+      ]
     },
     "document_to_restored_citation": {
-      "status": "OPEN",
+      "status": "IN_PROGRESS",
       "candidate_sha": null,
-      "evidence_urls": []
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2440",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567114808",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2489",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3508",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48196483914"
+      ]
     }
   },
-  "release_status": "OPEN",
+  "release_status": "IN_PROGRESS",
   "release_evidence_urls": [],
-  "next_action": "RES-15/14: reconcile existing #2204 + #3307 with accepted handoff/canonical changes, choose a compatible candidate SHA without new competing product branch; reuse exact existing proofs. Do not start final build without readiness and authorization."
+  "next_action": "RES-15/14: finish exact source CI and integrate #3504/#3508 only into existing #3307 receiver after checking overlapping changes. Reconcile remaining canonical/handoff dependencies, coordinate #3320 exact media proof into receiver without product-branch push, then elect compatible candidate and reuse both existing E2E probes plus missing native/quality evidence. Do not repeat accepted Plan 7 or start final build/install before D17-B and authorization.",
+  "receiver_reconciliation": {
+    "receiver_sha": "3393559393f52cadb809dacb6e196ea3da7cb67c",
+    "status": "IN_PROGRESS",
+    "pending_prs": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3504",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3508"
+    ],
+    "pending_runs": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48195677867",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48195677730",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48195677799",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48196483914"
+    ],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/e08610388fb938f6b40b7490032a8a46d1850eb5...1c0bc5b61292e42eb531051dd7382857a00f00c7",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/3393559393f52cadb809dacb6e196ea3da7cb67c...3a436914e7a52882a13ee8ef3f006dd74d5b8c6f"
+    ],
+    "blocker": "Receiver still lacks accepted canonical/handoff dependencies; source PRs are not yet integrated or fully qualified. Product branch push triggers owner installation workflow before D17-B authorization. Both common-candidate routes remain unaccepted; historical route proofs are scope-specific, not common-candidate verdicts."
+  }
 }
