@@ -9,9 +9,10 @@ from ..assistant.translation import (
     TranslationService, language_approval, translation_approval)
 from ..assistant.translation_state import MAX_SOURCE_CHARACTERS, rendered_translation
 from ..providers import (HYMT_CONTEXT_MODEL, LOCAL_TRANSLATION_PROVIDER,
-                         LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER)
+                         LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,
+                         ProviderProfile, TRANSLATION_PROVIDERS)
 from ..assistant.translation_structure import capture_text, source_text, structure_hash
-from .api_connections import parse_budget
+from .api_connections import parse_budget, TRANSLATION_CONNECTION_CHANGED
 from .studio_dialog_language import accessible_caption, dialog_translator
 from .translation_labels import UK
 
@@ -80,12 +81,15 @@ class TranslationController:
         return self.service.submit(profile, value, source, target, approval=approval, title=title, **options, **context)
 
 
-def show_translation(frame, *, initial_text='', title='Translation', service=None):
+def show_translation(frame, *, initial_text='', title='Translation', service=None, initial_profile=None):
     import wx
     t = dialog_translator(frame, UK)
     if (not isinstance(initial_text, str) or len(initial_text) > MAX_SOURCE_CHARACTERS
             or not isinstance(title, str) or not title.strip() or len(title) > 512):
         raise ValueError('Choose bounded selected text and a translation title.')
+    if initial_profile is not None and (not isinstance(initial_profile, ProviderProfile)
+            or initial_profile.provider not in TRANSLATION_PROVIDERS):
+        raise ValueError(TRANSLATION_CONNECTION_CHANGED)
     controller = TranslationController(frame.library.root, service=service)
     service = controller.service
     scoped_library = frame.library
@@ -230,12 +234,19 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             rate.ChangeValue('')
         controls()
 
-    def load_profiles():
+    def load_profiles(selected_profile=None):
         nonlocal profiles
         profiles = list(service.available_profiles())
+        index = 0
+        if selected_profile is not None:
+            index = next((i for i, item in enumerate(profiles)
+                          if item.id == selected_profile.id
+                          and item.fingerprint == selected_profile.fingerprint), None)
+            if index is None:
+                raise ValueError(TRANSLATION_CONNECTION_CHANGED)
         provider.SetItems([p.name + ' — ' + p.provider + (t(' — credential not connected') if not p.local and not p.credential_ref else '') for p in profiles])
         if profiles:
-            provider.SetSelection(0)
+            provider.SetSelection(index)
         load_languages()
 
     def scope_current():
@@ -614,7 +625,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                'uses an explicitly supplied IAM/ADC OAuth token and expiry in Windows Credential Manager. '
                'Advanced v3 verifies its project, location, general/nmt model and optional existing regional glossary. '
                'Choose selected text, retained documents or chapter ranges. Tested structure profiles retain paragraph boundaries and ATX heading levels; other layout and independent language quality are not guaranteed.')
-        load_profiles()
+        load_profiles(initial_profile)
         controls()
         dialog.ShowModal()
     finally:

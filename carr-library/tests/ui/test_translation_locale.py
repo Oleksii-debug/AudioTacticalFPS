@@ -57,7 +57,7 @@ class PresentationService:
 
 @pytest.fixture
 def open_workspace(tmp_path, monkeypatch):
-    def open_view(language, inspect, *, approve=lambda *args: True):
+    def open_view(language, inspect, *, approve=lambda *args: True, initial_profile=None, prepare=None):
         wx = ModuleType('wx')
         widgets, questions, queued = [], [], []
         constants = ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
@@ -128,6 +128,8 @@ def open_workspace(tmp_path, monkeypatch):
         wx.CallAfter = lambda callback, *args: queued.append((callback, args))
         monkeypatch.setitem(sys.modules, 'wx', wx)
         service = PresentationService(tmp_path)
+        if prepare is not None:
+            prepare(service)
         frame = N(library=N(root=tmp_path), ui_language=language, working=False,
                   _closing=False, cancel_event=Event(), jobs=[],
                   operation_progress=N(event=N(token=object()), update=Mock()))
@@ -146,8 +148,11 @@ def open_workspace(tmp_path, monkeypatch):
             return True
 
         frame.run_job = run_job
-        show_translation(frame, initial_text=SOURCE, title=TITLE, service=service)
-        assert all(widget.destroyed for widget in widgets if widget.title)
+        try:
+            show_translation(frame, initial_text=SOURCE, title=TITLE, service=service,
+                             **({'initial_profile': initial_profile} if initial_profile is not None else {}))
+        finally:
+            assert all(widget.destroyed for widget in widgets if widget.title)
         return service, frame, questions
     return open_view
 
@@ -167,6 +172,42 @@ def test_complete_dialog_localizes_names_without_sending_or_changing_source(
         assert view.dialog.escape_id == view.wx.ID_CLOSE
         assert not view.service.calls and not view.frame.jobs and not view.questions
     open_workspace(language, inspect)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_workspace_selects_exact_handed_connection_before_loading_languages(open_workspace, language):
+    from carr_library.providers import GOOGLE_TRANSLATION_ENDPOINT
+    first = ProviderProfile('remote-first', 'Remote first', 'google-translation-v2',
+                            GOOGLE_TRANSLATION_ENDPOINT, 'nmt', ('translation',))
+    selected = ProviderProfile('local-selected', 'Selected local', LOCAL_TRANSLATION_PROVIDER,
+        'http://127.0.0.1:18090', 'Selected local model', ('translation',), local=True)
+    def prepare(service):
+        service.profile = selected
+        service.available_profiles = lambda: (first, selected)
+    def inspect(view):
+        chooser = view.find('Translation connection; Google Basic, Advanced or local' if language == 'en'
+                            else 'Підключення перекладу; Google Basic, Advanced або локальне')
+        assert chooser.GetSelection() == 1
+        assert chooser.choices[1] == selected.name + ' — ' + selected.provider
+        assert not view.service.calls and not view.frame.jobs and not view.questions
+    open_workspace(language, inspect, initial_profile=selected, prepare=prepare)
+
+
+@pytest.mark.parametrize('change', ['missing', 'endpoint', 'model', 'name'])
+def test_workspace_refuses_changed_handoff_instead_of_selecting_first(open_workspace, change):
+    from dataclasses import replace
+    selected = ProviderProfile('local-selected', 'Selected local', LOCAL_TRANSLATION_PROVIDER,
+        'http://127.0.0.1:18090', 'Selected local model', ('translation',), local=True)
+    def prepare(service):
+        if change != 'missing':
+            values = {'endpoint': 'http://127.0.0.1:18091', 'model': 'Other model', 'name': 'Renamed'}
+            service.profile = replace(selected, **{change: values[change]})
+        def must_not_load(*args):
+            pytest.fail('A rejected handoff must not load another connection or language inventory.')
+        service.languages = must_not_load
+    with pytest.raises(ValueError, match='selected translation connection changed or was removed'):
+        open_workspace('uk', lambda view: pytest.fail('A rejected handoff must not open the workspace.'),
+                       initial_profile=selected, prepare=prepare)
 
 
 def test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title(open_workspace):

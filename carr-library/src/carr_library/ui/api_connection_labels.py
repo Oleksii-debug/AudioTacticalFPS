@@ -29,6 +29,10 @@ UK = {
         "зовнішній сервіс; потрібне погодження",
     "Select a saved provider profile.":
         "Виберіть збережений профіль постачальника.",
+    "The selected library changed. Reopen translation before reviewing a request.":
+        "Вибрана бібліотека змінилася. Знову відкрийте переклад перед переглядом запиту.",
+    "The selected translation connection changed or was removed. Reopen AI/API connections and select it again.":
+        "Вибране підключення перекладу змінено або видалено. Знову відкрийте підключення ШІ та API й виберіть його.",
     "No profiles. Local voices and local music do not require API keys.":
         "Профілів немає. Локальним голосам і локальній музиці ключі API не потрібні.",
     "{name}\nEndpoint: {endpoint}\nModel: {model}\nCapabilities: {capabilities}\nCredential: {credential}\nNo requests have been sent by opening this dialog.":

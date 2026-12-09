@@ -51,6 +51,8 @@ UK = {
     'Cl&ose': 'Закрити (&O)',
     'The selected library changed. Reopen translation before reviewing a request.':
         'Вибрана бібліотека змінилася. Знову відкрийте переклад перед переглядом запиту.',
+    'The selected translation connection changed or was removed. Reopen AI/API connections and select it again.':
+        'Вибране підключення перекладу змінено або видалено. Знову відкрийте підключення ШІ та API й виберіть його.',
     'Choose an explicit Google or local translation profile in AI/API connections.':
         'Виберіть конкретний профіль Google або локального перекладача в підключеннях ШІ/API.',
     'Explicitly fetch and choose a supported source/target language pair.':
