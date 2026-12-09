@@ -333,15 +333,19 @@ class ContextGatewayTest(unittest.TestCase):
         from carr_library.assistant.translation_state import HYMT_CONTEXT_SCHEMA
         self._exercise_context_job(backup=True, schema=HYMT_CONTEXT_SCHEMA)
 
-    def _exercise_context_job(self, *, backup, schema=None):
+    def test_terminology_job_pause_resume_and_backup(self):
+        self._exercise_context_job(backup=True, terminology=True)
+
+    def _exercise_context_job(self, *, backup, schema=None, terminology=False):
         from copy import deepcopy
         from hashlib import sha256
         from carr_library.library_backup import create_backup, restore_backup, verify_backup
         from carr_library.application import LibraryApp
-        from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
+        from carr_library.assistant.translation import TranslationService, language_approval, translation_approval, terminology_fragments
         from carr_library.assistant.translation_state import (
-            HYMT_CONTEXT_SCHEMA, HYMT_NEW_CONTEXT_SCHEMA, job_parts, validate_translation_job, text_hash)
-        schema = schema or HYMT_NEW_CONTEXT_SCHEMA
+            HYMT_CONTEXT_SCHEMA, HYMT_NEW_CONTEXT_SCHEMA, HYMT_TERMINOLOGY_SCHEMA, job_parts, validate_translation_job, text_hash)
+        from carr_library.assistant.models import canonical
+        schema = schema or (HYMT_TERMINOLOGY_SCHEMA if terminology else HYMT_NEW_CONTEXT_SCHEMA)
         from carr_library.providers import ProfileStore
         calls = []
         class Handler(BaseHTTPRequestHandler):
@@ -385,15 +389,30 @@ class ContextGatewayTest(unittest.TestCase):
                     text=(SENTENCE_CASE+'\n\n'+'Mechanical spring. '*80 if source=='en' else
                           'Пружина 17.\n\n'+'Механічна пружина. '*80)
                     background='Exact background 42'
+                    if terminology:
+                        if source=='uk':
+                            text = 'Пружина 17 у технічній системі.\n\n' + 'Механічна пружина. '*80
+                        fragments = terminology_fragments(p, text)
+                        left, right = ('mechanical spring', 'механічна пружина') if source=='en' else ('Пружина', 'Spring')
+                        hints = [None] * len(fragments)
+                        index = next(f['index'] for f in fragments if f['translatable'] and left in f['text'])
+                        hints[index] = [[left, right]]
+                        options = {'terminology': hints}
+                        changed = deepcopy(hints)
+                        changed[index][0][1] = 'Changed'
+                        changed_options = {'terminology': changed}
+                    else:
+                        options = {'background': background}
+                        changed_options = {'background': 'Changed'}
                     # Create a historical checkpoint with its original policy, then
                     # reopen it under the current unpatched production defaults.
                     with patch('carr_library.assistant.translation.HYMT_NEW_CONTEXT_SCHEMA', schema):
-                        preview=service.preview(p,text,source,target,background=background)
-                        self.assertEqual(preview['background'],background)
-                        permit=translation_approval(p,text,source,target,0,background=background)
+                        preview=service.preview(p,text,source,target,**options)
+                        self.assertEqual(preview['terminology' if terminology else 'background'], hints if terminology else background)
+                        permit=translation_approval(p,text,source,target,0,**options)
                         with self.assertRaises(ValueError):
-                            service.submit(p,text,source,target,approval=permit,background='Changed')
-                        jobid=service.submit(p,text,source,target,approval=permit,background=background)
+                            service.submit(p,text,source,target,approval=permit,**changed_options)
+                        jobid=service.submit(p,text,source,target,approval=permit,**options)
                     initial=service.jobs.load(jobid)
                     self.assertEqual(initial['schema'],schema)
                     alternate=deepcopy(initial)
@@ -402,7 +421,8 @@ class ContextGatewayTest(unittest.TestCase):
                         with self.assertRaises(ValueError):
                             validate_translation_job(alternate)
                     self.assertEqual(initial['source_text'],text)
-                    for key,value in [('background',None),('background','Changed'),('schema','carr-translation-job/4')]:
+                    invalid = [('terminology',None),('terminology',changed)] if terminology else [('background',None),('background','Changed')]
+                    for key,value in invalid + [('schema','carr-translation-job/4')]:
                         bad=deepcopy(initial);bad[key]=value
                         with self.assertRaises(ValueError):
                             validate_translation_job(bad)
@@ -414,7 +434,7 @@ class ContextGatewayTest(unittest.TestCase):
                     self.assertEqual(service.resume(jobid,cancelled=stop.is_set,progress=accepted)['status'],'paused')
                     self.assertEqual(len(calls),before+1)
                     paused=service.jobs.load(jobid)
-                    self.assertEqual(paused['background'],background)
+                    self.assertEqual(paused['terminology' if terminology else 'background'],hints if terminology else background)
                     self.assertGreater(len(paused['receipts']),0)
                     if backup:
                         snapshot = Path(tmp) / ('paused-backup-' + source)
@@ -438,18 +458,26 @@ class ContextGatewayTest(unittest.TestCase):
                     self.assertEqual(len(calls)-before,permit.max_calls)
                     finished=reopened.jobs.load(jobid)
                     self.assertEqual(finished['receipts'][:len(paused['receipts'])],paused['receipts'])
-                    for route,body in calls[before:]:
-                        self.assertEqual(route,'/translate-context')
-                        self.assertEqual(body['background'],background)
+                    for call_index,(route,body) in enumerate(calls[before:]):
+                        if terminology:
+                            remote_indexes = [i for i, remote in enumerate(job_parts(finished)[1]) if remote]
+                            item = hints[remote_indexes[call_index]]
+                            self.assertEqual(route,'/translate-terminology-v1' if item else '/translate')
+                            self.assertEqual(body.get('terms'),item)
+                        else:
+                            self.assertEqual(route,'/translate-context')
+                            self.assertEqual(body['background'],background)
                         self.assertEqual((body['source'],body['target']),(source,target))
                         self.assertLessEqual(len(body['q'].encode('utf-8')),512)
                     out=Path(tmp)/('export-'+source)
                     reopened.export(jobid,out)
                     self.assertEqual((out/'original.txt').read_bytes(),text.encode('utf-8'))
                     manifest=json.loads((out/'translation-provenance.json').read_text(encoding='utf-8'))
-                    self.assertEqual(manifest['schema'],'carr-translation-export/5')
-                    self.assertEqual(manifest['background_sha256'],text_hash(background))
-                    self.assertNotIn('background',manifest)
+                    self.assertEqual(manifest['schema'],'carr-translation-export/6' if terminology else 'carr-translation-export/5')
+                    key = 'terminology' if terminology else 'background'
+                    expected_digest = text_hash(canonical(hints) if terminology else background)
+                    self.assertEqual(manifest[key+'_sha256'],expected_digest)
+                    self.assertNotIn(key,manifest)
                     self.assertEqual(reopened.resume(jobid)['status'],'complete')
                     self.assertEqual(len(calls)-before,permit.max_calls)
                     self.assertTrue(all(row['estimate_micros']==0 for row in gateway.ledger.report(jobid)))
@@ -470,8 +498,8 @@ class ContextGatewayTest(unittest.TestCase):
                         restored.export(jobid, recovered_out)
                         recovered_manifest = json.loads((recovered_out /
                             'translation-provenance.json').read_text(encoding='utf-8'))
-                        self.assertEqual(recovered_manifest['background_sha256'], text_hash(background))
-                        self.assertNotIn('background', recovered_manifest)
+                        self.assertEqual(recovered_manifest[key+'_sha256'], expected_digest)
+                        self.assertNotIn(key, recovered_manifest)
                         self.assertFalse(recovered_manifest['quotation_authority'])
                         self.assertEqual(recovered_manifest['files'], manifest['files'])
                         for name, digest in manifest['files'].items():

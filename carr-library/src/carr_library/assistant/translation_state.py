@@ -49,6 +49,7 @@ HYMT_SCHEMAS = (HYMT_LEGACY_SCHEMA, HYMT_SCHEMA)
 HYMT_CONTEXT_SCHEMA = 'carr-translation-job/10'
 HYMT_NEW_CONTEXT_SCHEMA = 'carr-translation-job/11'
 HYMT_CONTEXT_SCHEMAS = (HYMT_CONTEXT_SCHEMA, HYMT_NEW_CONTEXT_SCHEMA)
+HYMT_TERMINOLOGY_SCHEMA = 'carr-translation-job/12'
 HYMT_MODEL = 'hy-mt3-7b-q8_0-llama-cpu-1'
 HYMT_CHUNK_BYTES = 512
 LOCAL_CACHE_SCHEMA = 'carr-translation-languages/3'
@@ -210,10 +211,10 @@ def _hymt_sentence_split_text(value):
 
 
 def profile_splitter(provider, model=None, *, schema=None):
-    if schema in HYMT_CONTEXT_SCHEMAS:
+    if schema in (*HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA):
         if provider != LOCAL_TRANSLATION_PROVIDER or model not in (None, HYMT_MODEL):
             raise ValueError('Explicit context requires the local Hy-MT3 translator.')
-        return (_hymt_sentence_split_text if schema == HYMT_NEW_CONTEXT_SCHEMA
+        return (_hymt_sentence_split_text if schema in (HYMT_NEW_CONTEXT_SCHEMA, HYMT_TERMINOLOGY_SCHEMA)
                 else _hymt_split_text)
     if provider == LOCAL_TRANSLATION_PROVIDER and model == HYMT_MODEL:
         if schema not in (None, *HYMT_SCHEMAS):
@@ -231,7 +232,7 @@ def profile_splitter(provider, model=None, *, schema=None):
 
 def is_hymt_job(value):
     profile = value.get('profile')
-    return (value.get('schema') in (HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS)
+    return (value.get('schema') in (HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA)
             or value.get('schema') == HYMT_LEGACY_SCHEMA
             and type(profile) is dict
             and profile.get('provider') == LOCAL_TRANSLATION_PROVIDER
@@ -241,7 +242,7 @@ def is_hymt_job(value):
 def job_splitter(value):
     # The persisted version owns request boundaries. A historical schema4 Hy
     # label must never reinterpret approvals, accepted receipts or exports.
-    if value.get('schema') in HYMT_CONTEXT_SCHEMAS:
+    if value.get('schema') in (*HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA):
         profile = value.get('profile')
         if type(profile) is not dict or profile.get('model') != HYMT_MODEL:
             raise ValueError('Explicit context requires the exact local Hy-MT3 model.')
@@ -281,13 +282,41 @@ def approval_from_dict(value):
         raise ValueError('Invalid translation approval.') from None
 
 
+def terminology_inventory(parts, mask, inventory):
+    """JSON-shaped reviewed terms, indexed by exact persisted chunk inventory."""
+    if (type(inventory) is not list or len(inventory) != len(parts)
+            or len(mask) != len(parts) or not any(item is not None for item in inventory)):
+        raise ValueError('Choose an exact per-chunk terminology inventory.')
+    result = []
+    for part, remote, item in zip(parts, mask, inventory):
+        if item is None:
+            result.append(None)
+            continue
+        if (not remote or type(item) is not list or not 1 <= len(item) <= 8
+                or any(type(pair) is not list or len(pair) != 2 for pair in item)):
+            raise ValueError('Invalid reviewed terminology chunk.')
+        from ..providers import validate_terminology
+        terms = tuple(tuple(pair) for pair in item)
+        validate_terminology(part, terms)
+        result.append([list(pair) for pair in terms])
+    return result
+
+
+def job_request_options(job, index):
+    if job.get('schema') == HYMT_TERMINOLOGY_SCHEMA:
+        item = job['terminology'][index]
+        return {'terms': None if item is None else tuple(tuple(pair) for pair in item)}
+    return {'background': job.get('background')}
+
+
 def validate_translation_job(value, *, identity=None):
     if type(value) is not dict:
         raise ValueError('Invalid typed translation checkpoint.')
     advanced = is_advanced_job(value)
     contextual = value.get('schema') in HYMT_CONTEXT_SCHEMAS
-    local = value.get('schema') in (LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS)
-    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS)
+    terminological = value.get('schema') == HYMT_TERMINOLOGY_SCHEMA
+    local = value.get('schema') in (LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA)
+    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA)
     keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
             'profile', 'title', 'source_text', 'source_sha256', 'source_language',
             'target_language', 'language_catalog_sha256', 'approval', 'allocations',
@@ -298,7 +327,9 @@ def validate_translation_job(value, *, identity=None):
         keys.add('structure')
     if contextual:
         keys.add('background')
-    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS)
+    if terminological:
+        keys.add('terminology')
+    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA)
             or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
             or (identity is not None and value['id'] != identity)):
         raise ValueError('Invalid typed translation checkpoint.')
@@ -338,23 +369,26 @@ def validate_translation_job(value, *, identity=None):
         raise ValueError('Basic v2 does not support an Advanced glossary.')
     if contextual and type(value['background']) is not str:
         raise ValueError('A contextual translation must retain its exact explicit background.')
-    context = {'background': value['background']} if contextual else {}
+    if terminological:
+        terminology_inventory(parts, mask, value['terminology'])
     # Reuse only pure request identities inside this fresh validation call.
     # Every ordered part and receipt is still checked, including duplicates.
     # Do not use caller-defined hashing/equality before typed request admission.
     request_hashes_by_text, part_request_hashes = {}, []
-    for part, remote in zip(parts, mask):
+    for index, (part, remote) in enumerate(zip(parts, mask)):
         if not remote:
             part_request_hashes.append(None)
             continue
-        if type(part) is str and part in request_hashes_by_text:
-            fingerprint = request_hashes_by_text[part]
+        options = job_request_options(value, index)
+        # Equal source text can have different explicitly reviewed meanings.
+        cache_key = (part, options.get('terms'))
+        if cache_key in request_hashes_by_text:
+            fingerprint = request_hashes_by_text[cache_key]
         else:
             request = translation_request(profile, part, value['source_language'],
-                                          value['target_language'], glossary=glossary, **context)
+                                          value['target_language'], glossary=glossary, **options)
             fingerprint = request.fingerprint(profile)
-            if type(part) is str:
-                request_hashes_by_text[part] = fingerprint
+            request_hashes_by_text[cache_key] = fingerprint
         part_request_hashes.append(fingerprint)
     request_hashes = tuple(digest for digest in part_request_hashes if digest is not None)
     approval = approval_from_dict(value['approval'])
@@ -592,7 +626,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         value = validate_state_document(path.name, raw)
         if cancelled():
             raise InterruptedError('Translation snapshot cancelled.')
-        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS):
+        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA):
             validate_historical_sources(db, value['structure'], cancelled=cancelled)
     if cancelled():
         raise InterruptedError('Translation snapshot cancelled.')

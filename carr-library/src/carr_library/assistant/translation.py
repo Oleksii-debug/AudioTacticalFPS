@@ -17,7 +17,8 @@ from .models import canonical, local_path
 from .state import now, read_json, regular
 from .translation_state import (
     ADVANCED_CACHE_SCHEMA, ADVANCED_SCHEMA, CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, LOCAL_SCHEMA, MAX_CACHE_BYTES,
-    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, HYMT_SCHEMA, HYMT_MODEL, HYMT_NEW_CONTEXT_SCHEMA, HYMT_CONTEXT_SCHEMAS, profile_splitter, job_splitter,
+    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, HYMT_SCHEMA, HYMT_MODEL, HYMT_NEW_CONTEXT_SCHEMA, HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA, profile_splitter, job_splitter,
+    terminology_inventory, job_request_options,
     MAX_OUTPUT_CHARACTERS, SCHEMA, STRUCTURED_SCHEMA, TranslationStore, job_parts, is_advanced_job,
     allocations, approval_from_dict, rendered_translation, split_text, text_hash, validate_language_cache)
 from .translation_structure import parts_and_mask, structure_hash, validate_structure, export_structure
@@ -48,7 +49,35 @@ def _cache_schema(profile):
             ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
 
 
-def translation_approval(profile, value, source, target, budget_micros, *, glossary='', structure=None, background=None):
+def _review_parts(profile, value, structure, background, terminology):
+    if terminology is not None and background is not None:
+        raise ValueError('Review terminology or background separately.')
+    schema = (HYMT_TERMINOLOGY_SCHEMA if terminology is not None else
+              HYMT_NEW_CONTEXT_SCHEMA if background is not None else None)
+    parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(
+        profile.provider, profile.model, schema=schema))
+    if terminology is not None:
+        terminology = terminology_inventory(parts, mask, terminology)
+    return parts, mask, terminology
+
+
+def _review_options(background, terminology, index):
+    if terminology is not None:
+        item = terminology[index]
+        return {'terms': None if item is None else tuple(tuple(pair) for pair in item)}
+    return {'background': background}
+
+
+def terminology_fragments(profile, value, *, structure=None):
+    """Local-only exact indexed source fragments for explicit term review."""
+    structure = _local_structure(profile, value, structure)
+    parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(
+        profile.provider, profile.model, schema=HYMT_TERMINOLOGY_SCHEMA))
+    return [{'index': i, 'text': part, 'source_sha256': text_hash(part), 'translatable': remote}
+            for i, (part, remote) in enumerate(zip(parts, mask))]
+
+
+def translation_approval(profile, value, source, target, budget_micros, *, glossary='', structure=None, background=None, terminology=None):
     """Only call after the user reviews these exact data and integer USD bound."""
     if not isinstance(profile, ProviderProfile) or profile.provider not in TRANSLATION_PROVIDERS:
         raise ValueError('Choose an installed translation adapter and explicit connection profile.')
@@ -56,10 +85,10 @@ def translation_approval(profile, value, source, target, budget_micros, *, gloss
     if local and (type(budget_micros) is not int or budget_micros != 0):
         raise ValueError('The local translator uses zero remote reservation; enter a zero budget.')
     structure = _local_structure(profile, value, structure)
-    parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider, profile.model,
-            schema=HYMT_NEW_CONTEXT_SCHEMA if background is not None else None))
-    hashes = tuple(translation_request(profile, part, source, target, glossary=glossary, background=background).fingerprint(profile)
-                   for part, remote in zip(parts, mask) if remote)
+    parts, mask, terminology = _review_parts(profile, value, structure, background, terminology)
+    hashes = tuple(translation_request(profile, part, source, target, glossary=glossary,
+                   **_review_options(background, terminology, index)).fingerprint(profile)
+                   for index, (part, remote) in enumerate(zip(parts, mask)) if remote)
     return JobApproval(uuid4().hex, profile.fingerprint, hashes,
                        budget_micros=budget_micros, max_calls=len(hashes),
                        currency='USD', mode='LOCAL_ONLY' if local else 'APPROVED_REMOTE',
@@ -173,18 +202,20 @@ class TranslationService:
         self.jobs.save_cache(profile, value, before_publish=admit)
         return tuple(rows)
 
-    def preview(self, profile, value, source, target, *, rate_per_million=None, glossary='', structure=None, background=None):
+    def preview(self, profile, value, source, target, *, rate_per_million=None, glossary='', structure=None, background=None, terminology=None):
         self._current_profile(profile)
         structure = _local_structure(profile, value, structure)
-        parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider, profile.model,
-            schema=HYMT_NEW_CONTEXT_SCHEMA if background is not None else None))
+        parts, mask, terminology = _review_parts(profile, value, structure, background, terminology)
         billable = sum(len(part) for part, remote in zip(parts, mask) if remote)
         if not any(mask):
             raise ValueError('Choose at least one nonempty translation fragment.')
-        for part, remote in zip(parts, mask):
+        for index, (part, remote) in enumerate(zip(parts, mask)):
             if remote:
-                translation_request(profile, part, source, target, glossary=glossary, background=background)
+                translation_request(profile, part, source, target, glossary=glossary,
+                                    **_review_options(background, terminology, index))
         context = {'background': background} if background is not None else {}
+        if terminology is not None:
+            context.update(terminology=terminology, terminology_sha256=text_hash(canonical(terminology)))
         rows = self.languages(profile)
         sources = {row['language'] for row in rows if row.get('source', True)}
         targets = {row['language'] for row in rows if row.get('target', True)}
@@ -221,23 +252,23 @@ class TranslationService:
                 if structure is None else 'ordered documents, exact original sections, paragraph boundaries and explicit heading levels; other layout and translation quality are not qualified')}
 
     def submit(self, profile, value, source, target, *, approval, title='Translation', glossary='',
-               structure=None, cancelled=lambda: False, expected_language_catalog_sha256=None, background=None):
+               structure=None, cancelled=lambda: False, expected_language_catalog_sha256=None, background=None, terminology=None):
         if cancelled():
             raise InterruptedError('Translation preparation cancelled before a job was committed.')
         structure = _local_structure(profile, value, structure)
         if structure is not None:
             structure = _json_value(validate_structure(structure, value))
             self._verify_structure_sources(structure, cancelled=cancelled)
-        preview = self.preview(profile, value, source, target, glossary=glossary, structure=structure, background=background)
+        preview = self.preview(profile, value, source, target, glossary=glossary, structure=structure, background=background, terminology=terminology)
         if (expected_language_catalog_sha256 is not None
                 and preview['language_catalog_sha256'] != expected_language_catalog_sha256):
             raise PermissionError('The reviewed translation language inventory changed. Preview it again.')
         if not isinstance(approval, JobApproval):
             raise PermissionError('Review a fresh exact translation approval.')
-        parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider, profile.model,
-            schema=HYMT_NEW_CONTEXT_SCHEMA if background is not None else None))
+        parts, mask, terminology = _review_parts(profile, value, structure, background, terminology)
         stamp = now()
-        schema = (HYMT_NEW_CONTEXT_SCHEMA if background is not None else
+        schema = (HYMT_TERMINOLOGY_SCHEMA if terminology is not None else
+                  HYMT_NEW_CONTEXT_SCHEMA if background is not None else
                   HYMT_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER and profile.model == HYMT_MODEL else
                   QWEN_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
                   LOCAL_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
@@ -252,7 +283,9 @@ class TranslationService:
             'receipts': [], 'pending': None}
         if schema in HYMT_CONTEXT_SCHEMAS:
             job['background'] = background
-        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS):
+        if schema == HYMT_TERMINOLOGY_SCHEMA:
+            job['terminology'] = terminology
+        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA):
             job['glossary'] = glossary
         if structure is not None:
             job['structure'] = structure
@@ -390,7 +423,7 @@ class TranslationService:
                 expected = translation_request(
                     profile, job_parts(job)[0][index], job['source_language'],
                     job['target_language'], glossary=job.get('glossary', ''),
-                    background=job.get('background'))
+                    **job_request_options(job, index))
                 if (row is None or row['state'] != 'cancelled_before_send' or row['job'] != identity
                         or row['request_hash'] != expected.fingerprint(profile)
                         or row['estimate_micros'] != job['allocations'][index]):
@@ -433,7 +466,7 @@ class TranslationService:
                             local_pairs = self._local_catalog(job, profile)
                         request = translation_request(profile, chunk, job['source_language'],
                                                       job['target_language'], glossary=job.get('glossary', ''),
-                    background=job.get('background'))
+                    **job_request_options(job, index))
                         if cancelled():
                             raise InterruptedError('Translation cancelled before request intent.')
                         operation = identity + '_' + str(index)
@@ -575,6 +608,10 @@ class TranslationService:
                 report.update(schema='carr-translation-export/5',
                     local_protocol='Hy-MT3 explicit background /translate-context',
                     background_sha256=text_hash(job['background']))
+            if job['schema'] == HYMT_TERMINOLOGY_SCHEMA:
+                report.update(schema='carr-translation-export/6',
+                    local_protocol='Hy-MT3 explicit per-chunk /translate-terminology-v1',
+                    terminology_sha256=text_hash(canonical(job['terminology'])))
             # A provenance manifest is the final complete-export marker.
             marker = 'translation-provenance.json'
             payloads[marker] = canonical(report) + '\n'
