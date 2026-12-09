@@ -13,6 +13,7 @@ import pytest
 from carr_library.application import LibraryApp
 from carr_library.reader.reading_desk import ReadingDesk
 from tests.ui import native_document_formats_smoke as probe
+from tests.ui import probe_native_voice_corpus_picker as picker
 
 
 def test_default_inputs_remain_html_and_markdown_only(tmp_path):
@@ -85,6 +86,10 @@ def picker_receipt(*, mode='accept', target='"D:\\Матеріали ž\\source.
                   mode=mode, keyboard='SendInput, programmatic', picker_closed=True)
     if mode == 'accept':
         record.update(filename_name='File name:', filename_automation_id='1001', typed_path=target)
+        chunks = (len(target) + 31) // 32
+        record.update(text_entry='SendInput, checked Unicode chunks', text_entry_chunks=chunks,
+                      text_entry_checks=chunks + 1, typed_path_chars=len(target),
+                      typed_path_utf16_units=len(target.encode('utf-16-le')) // 2)
     return record
 
 
@@ -101,6 +106,8 @@ def test_picker_receipt_requires_complete_matching_owned_action(mode):
     ('picker_closed', False), ('picker_closed', 1), ('keyboard', 'mock'),
     ('typed_path', 'D:\\another.txt'), ('filename_name', ''),
     ('filename_name', None), ('filename_automation_id', None),
+    ('text_entry', 'SendInput, unobserved'), ('text_entry_chunks', 0),
+    ('text_entry_checks', True), ('typed_path_chars', 1), ('typed_path_utf16_units', 1),
 ])
 def test_picker_receipt_rejects_foreign_incomplete_or_different_native_selection(field, value):
     record = picker_receipt()
@@ -172,7 +179,8 @@ def test_picker_orchestration_rejects_failure_and_closes_only_its_client(tmp_pat
         return value
     monkeypatch.setattr(probe, 'Timer', timer)
     def launch(argv, **kwargs):
-        assert argv[-6:] == ['--picker-client', str(os.getpid()), '456', probe.PICKER_TITLE, 'accept', target]
+        assert argv[-7:] == ['--picker-client', str(os.getpid()), '456', probe.PICKER_TITLE,
+                            'accept', target, '--checked-text']
         assert Path(argv[5]).name == 'probe_native_voice_corpus_picker.py'
         assert kwargs.get('shell', False) is False
         return client
@@ -202,6 +210,107 @@ def test_picker_orchestration_rejects_failure_and_closes_only_its_client(tmp_pat
                       if failure in ('modal-watchdog', 'watchdog-after-validation') else [])
     assert calls == (['kill owned client', 'wait owned client']
                      if failure in ('native-key', 'deadline', 'watchdog-start') else [])
+
+
+def test_checked_text_entry_preserves_unicode_and_waits_for_each_actual_prefix():
+    target = 'Ґ' * 31 + '🙂' + (' Žluťoučký e\u0301 "імпорт" ' * 4)
+    state, sent, observed, timeouts = {'value': 'old selection', 'pending': []}, [], [], []
+    def clear():
+        state['pending'] = [state['value'], '']
+    def send(text):
+        sent.append(text)
+        state['pending'] = [state['value'], ''.join(sent)]
+    def read():
+        if state['pending']:
+            state['value'] = state['pending'].pop(0)
+        observed.append(state['value'])
+        return state['value']
+    def wait(predicate, seconds):
+        timeouts.append(seconds)
+        for _ in range(3):
+            if predicate():
+                return True
+        raise TimeoutError('Synthetic input was not observed.')
+    receipt = picker.checked_text_entry(target, clear=clear, send_text=send,
+                                        read_value=read, wait=wait, clock=lambda: 0)
+    assert ''.join(sent) == target and all(0 < len(part) <= 32 for part in sent)
+    assert sent[0].endswith('🙂')
+    assert all(part.encode('utf-16-le').decode('utf-16-le') == part for part in sent)
+    assert receipt == {'text_entry': 'SendInput, checked Unicode chunks',
+        'text_entry_checks': len(sent) + 1, 'text_entry_chunks': len(sent),
+        'typed_path_chars': len(target),
+        'typed_path_utf16_units': len(target.encode('utf-16-le')) // 2}
+    assert observed[-1] == target and '' in observed
+    assert len(timeouts) == len(sent) + 1 and all(0 < value <= 8 for value in timeouts)
+
+
+def test_native_unicode_events_preserve_surrogate_pairs_and_diacritics():
+    units = [0x0490, 0xD83D, 0xDE42, 0x017E]
+    assert picker.unicode_input_keys('Ґ🙂ž') == [
+        event for unit in units for event in ((0, unit, 4), (0, unit, 6))]
+
+
+@pytest.mark.parametrize('fault', ['lost-character', 'truncated-value', 'foreign-focus',
+                                   'changed-prefix'])
+def test_checked_text_entry_rejects_lost_truncated_or_foreign_input_with_evidence(fault):
+    target = 'Ґž' + 'x' * 90
+    state, sent = {'value': 'old'}, []
+    def clear():
+        state['value'] = ''
+    def send(text):
+        sent.append(text)
+        state['value'] += text
+        if len(sent) == 2:
+            if fault == 'lost-character':
+                state['value'] = state['value'][:-1]
+            elif fault == 'truncated-value':
+                state['value'] = state['value'][:50]
+            elif fault == 'changed-prefix':
+                state['value'] = 'Q' + state['value'][1:]
+    def read():
+        return None if fault == 'foreign-focus' and len(sent) == 2 else state['value']
+    def wait(predicate, seconds):
+        assert 0 < seconds <= 8
+        for _ in range(3):
+            if predicate():
+                return True
+        raise TimeoutError('Synthetic prefix mismatch.')
+    with pytest.raises(TimeoutError, match='Native filename text did not match: ') as error:
+        picker.checked_text_entry(target, clear=clear, send_text=send,
+                                  read_value=read, wait=wait, clock=lambda: 0)
+    diagnostic = json.loads(str(error.value).split(': ', 1)[1])
+    assert len(sent) == 2, 'Never append more text or return success after a lost prefix.'
+    assert diagnostic['completed_checks'] == 2
+    assert diagnostic['target_length'] == len(target)
+    assert diagnostic['expected_length'] == 64 and diagnostic['expected_value'] == target[:64]
+    actual = None if fault == 'foreign-focus' else state['value']
+    assert diagnostic['observed_value'] == actual
+    assert diagnostic['observed_length'] == (None if actual is None else len(actual))
+    assert diagnostic['first_differing_index'] == {
+        'lost-character': 63, 'truncated-value': 50,
+        'foreign-focus': None, 'changed-prefix': 0}[fault]
+
+
+@pytest.mark.parametrize('target', ['', None, 'x' * 8193, 'nul\x00value'])
+def test_checked_text_entry_rejects_unbounded_or_invalid_target_before_keys(target):
+    def forbidden(*args):
+        raise AssertionError('No native input or observation may precede target validation.')
+    with pytest.raises(ValueError, match='bounded synthetic'):
+        picker.checked_text_entry(target, clear=forbidden, send_text=forbidden,
+                                  read_value=forbidden, wait=forbidden, clock=forbidden)
+
+
+def test_checked_text_entry_stops_before_text_when_total_deadline_has_expired():
+    clock = iter((0, 21))
+    cleared = []
+    def forbidden(*args):
+        raise AssertionError('No text or wait is admitted after the total deadline.')
+    with pytest.raises(TimeoutError, match='Native filename text did not match: ') as error:
+        picker.checked_text_entry('Ґанок', clear=lambda: cleared.append(True),
+            send_text=forbidden, read_value=forbidden, wait=forbidden, clock=lambda: next(clock))
+    diagnostic = json.loads(str(error.value).split(': ', 1)[1])
+    assert cleared == [True] and diagnostic['completed_checks'] == 0
+    assert diagnostic['expected_value'] == '' and diagnostic['observed_value'] is None
 
 
 @pytest.fixture(scope='module')

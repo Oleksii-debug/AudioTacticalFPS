@@ -120,13 +120,21 @@ def validate_picker_receipt(receipt, *, pid, owner, mode, target):
                 or not (receipt.get('filename_automation_id') == '1001'
                         or name.strip().rstrip(':').casefold() == 'file name')):
             raise AssertionError('The native Open filename value differs from the exact selected paths.')
+        chunks = (len(target) + 31) // 32
+        required = {'text_entry': 'SendInput, checked Unicode chunks',
+                    'text_entry_chunks': chunks, 'text_entry_checks': chunks + 1,
+                    'typed_path_chars': len(target),
+                    'typed_path_utf16_units': len(target.encode('utf-16-le')) // 2}
+        if any(type(receipt.get(key)) is not type(value) or receipt[key] != value
+               for key, value in required.items()):
+            raise AssertionError('The native Open filename lacks complete checked Unicode input.')
     elif 'typed_path' in receipt:
         raise AssertionError('Escape must not be reported as a filename submission.')
     return receipt
 
 
 def drive_native_file_picker(dialog, button, paths, *, mode, press, pump, close_owned):
-    """Reuse the already qualified independent Windows picker client unchanged."""
+    """Reuse the owned Windows client with checked multi-file Unicode input."""
     if mode not in ('accept', 'cancel'):
         raise ValueError('Choose an explicit native Open accept or cancel action.')
     target = picker_path_expression(paths)
@@ -144,7 +152,8 @@ def drive_native_file_picker(dialog, button, paths, *, mode, press, pump, close_
     watchdog = Timer(45, abort_owned_modal)
     watchdog.daemon = True
     child = subprocess.Popen([sys.executable, '-I', '-B', '-X', 'utf8', str(helper),
-        '--picker-client', str(os.getpid()), str(owner), PICKER_TITLE, mode, target],
+        '--picker-client', str(os.getpid()), str(owner), PICKER_TITLE, mode, target,
+        '--checked-text'],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding='utf-8')
     watchdog_started = False
     try:

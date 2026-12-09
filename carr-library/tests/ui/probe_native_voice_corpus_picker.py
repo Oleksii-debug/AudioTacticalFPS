@@ -10,7 +10,63 @@ import time
 from types import SimpleNamespace
 
 
-def picker_client(pid, owner, title, mode, target):
+def unicode_input_keys(text):
+    """Preserve complete UTF-16 units for actual SendInput Unicode events."""
+    units = text.encode('utf-16-le')
+    keys = []
+    for offset in range(0, len(units), 2):
+        unit = int.from_bytes(units[offset:offset+2], 'little')
+        keys.extend(((0, unit, 4), (0, unit, 6)))
+    return keys
+
+
+def checked_text_entry(target, *, clear, send_text, read_value, wait, clock=time.monotonic):
+    """Bound input and require each observed prefix; do not repair lost text."""
+    if type(target) is not str or not 1 <= len(target) <= 8192 or '\x00' in target:
+        raise ValueError('A bounded synthetic filename value is required.')
+    deadline, observed, checks = clock() + 20, None, 0
+
+    def require(expected):
+        nonlocal observed, checks
+        def exact():
+            nonlocal observed
+            observed = read_value()
+            return observed == expected
+        try:
+            remaining = deadline - clock()
+            if remaining <= 0 or not wait(exact, min(8, remaining)):
+                raise TimeoutError('The checked text deadline expired.')
+        except TimeoutError as error:
+            difference = None
+            if type(observed) is str:
+                difference = next((index for index, (a, b) in
+                    enumerate(zip(expected, observed)) if a != b),
+                    min(len(expected), len(observed)) if expected != observed else None)
+            diagnostic = {'stage': 'owned filename text entry',
+                'expected_length': len(expected), 'expected_value': expected,
+                'observed_length': len(observed) if type(observed) is str else None,
+                'observed_value': observed[:8192] if type(observed) is str else None,
+                'first_differing_index': difference, 'target_length': len(target),
+                'completed_checks': checks}
+            raise TimeoutError('Native filename text did not match: '
+                               + json.dumps(diagnostic, ensure_ascii=True)) from error
+        checks += 1
+
+    clear()
+    require('')
+    chunks = 0
+    for offset in range(0, len(target), 32):
+        chunk = target[offset:offset + 32]
+        send_text(chunk)
+        require(target[:offset + len(chunk)])
+        chunks += 1
+    return {'text_entry': 'SendInput, checked Unicode chunks',
+            'text_entry_checks': checks, 'text_entry_chunks': chunks,
+            'typed_path_chars': len(target),
+            'typed_path_utf16_units': len(target.encode('utf-16-le')) // 2}
+
+
+def picker_client(pid, owner, title, mode, target, *, checked_text=False):
     import ctypes as c
     from ctypes import wintypes as w
     import comtypes.client
@@ -125,25 +181,28 @@ def picker_client(pid, owner, title, mode, target):
             edit = wait(filename)
             records['filename_name'] = edit.CurrentName
             records['filename_automation_id'] = edit.CurrentAutomationId
-            chord(0x11, ord('A'))
-            units = target.encode('utf-16-le')
-            keys = []
-            for offset in range(0, len(units), 2):
-                unit = int.from_bytes(units[offset:offset+2], 'little')
-                keys.extend(((0, unit, 4), (0, unit, 6)))
-            send(keys)
-
-            def exact_path():
+            def value():
                 element = filename()
                 if element is None:
-                    return False
+                    return None
                 pattern = element.GetCurrentPattern(10002)
                 if not pattern:
-                    return False
-                value = pattern.QueryInterface(library.IUIAutomationValuePattern).CurrentValue
-                return value == target
+                    return None
+                return pattern.QueryInterface(library.IUIAutomationValuePattern).CurrentValue
 
-            wait(exact_path)
+            if checked_text:
+                def clear():
+                    chord(0x11, ord('A'))
+                    press(0x08)
+                records.update(checked_text_entry(target, clear=clear,
+                    send_text=lambda text: send(unicode_input_keys(text)),
+                    read_value=value, wait=wait))
+            else:
+                # Preserve the already qualified single-path Save As route.
+                chord(0x11, ord('A'))
+                send(unicode_input_keys(target))
+
+            wait(lambda: value() == target)
             records['typed_path'] = target
             press(0x0D)
         elif mode == 'cancel':
@@ -165,7 +224,12 @@ def picker_client(pid, owner, title, mode, target):
 
 
 if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == '--picker-client':
-    raise SystemExit(picker_client(int(sys.argv[2]), int(sys.argv[3]), *sys.argv[4:]))
+    checked_text = sys.argv[-1] == '--checked-text'
+    arguments = sys.argv[2:-1] if checked_text else sys.argv[2:]
+    if len(arguments) != 5:
+        raise SystemExit('Expected owned PID, owner, title, mode and target.')
+    raise SystemExit(picker_client(int(arguments[0]), int(arguments[1]), *arguments[2:],
+                                  checked_text=checked_text))
 
 
 import os
