@@ -24,6 +24,90 @@ from carr_library.ui import research_answers
 from carr_library.ui.desktop_app import DesktopFrame
 
 
+class GUIThreadInfo(ctypes.Structure):
+    _fields_ = [('size', ctypes.c_uint32), ('flags', ctypes.c_uint32),
+                *[(name, ctypes.c_void_p) for name in
+                  ('active', 'focus', 'capture', 'menu_owner', 'move_size', 'caret')],
+                ('caret_rect', ctypes.c_int32 * 4)]
+
+
+class MenuItemInfo(ctypes.Structure):
+    _fields_ = [(name, ctypes.c_uint32) for name in ('size', 'mask', 'kind', 'state', 'identity')] + [
+        (name, ctypes.c_void_p) for name in ('submenu', 'checked', 'unchecked', 'data', 'text')] + [
+        ('characters', ctypes.c_uint32), ('bitmap', ctypes.c_void_p)]
+
+
+class NativeMenuObserver:
+    """Read the owned Win32 menu independently of wx event-wrapper identity."""
+    def __init__(self, user32, current_thread):
+        self.api, self.current_thread = user32, current_thread
+        signatures = {
+            'GetForegroundWindow': (ctypes.c_void_p, []),
+            'GetWindowThreadProcessId': (ctypes.c_uint32, [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32)]),
+            'GetGUIThreadInfo': (ctypes.c_int, [ctypes.c_uint32, ctypes.POINTER(GUIThreadInfo)]),
+            'GetMenu': (ctypes.c_void_p, [ctypes.c_void_p]),
+            'GetMenuItemCount': (ctypes.c_int, [ctypes.c_void_p]),
+            'GetMenuItemInfoW': (ctypes.c_int, [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_int,
+                                             ctypes.POINTER(MenuItemInfo)]),
+            'EndMenu': (ctypes.c_int, []),
+        }
+        for name, (result, arguments) in signatures.items():
+            function = getattr(user32, name)
+            function.restype, function.argtypes = result, arguments
+
+    def thread_state(self, owner):
+        process = ctypes.c_uint32()
+        thread = int(self.api.GetWindowThreadProcessId(owner, ctypes.byref(process)))
+        if not owner or not thread or process.value != os.getpid():
+            raise AssertionError('The native menu owner is not this process.')
+        info = GUIThreadInfo(size=ctypes.sizeof(GUIThreadInfo))
+        if not self.api.GetGUIThreadInfo(thread, ctypes.byref(info)):
+            raise AssertionError('The owned GUI thread could not be observed.')
+        return dict(owner_hwnd=owner, thread=thread, process=process.value,
+            calling_thread=int(self.current_thread()), foreground_hwnd=int(self.api.GetForegroundWindow() or 0),
+            flags=int(info.flags), active_hwnd=int(info.active or 0), focus_hwnd=int(info.focus or 0),
+            menu_owner_hwnd=int(info.menu_owner or 0), in_menu=bool(info.flags & 0x4))
+
+    def item(self, menu, position):
+        item = MenuItemInfo(size=ctypes.sizeof(MenuItemInfo), mask=0x107)
+        if not self.api.GetMenuItemInfoW(menu, position, True, ctypes.byref(item)):
+            raise AssertionError('The native menu item could not be observed.')
+        return dict(position=position, identity=int(item.identity), state=int(item.state),
+                    kind=int(item.kind), submenu=int(item.submenu or 0))
+
+    def snapshot(self, owner, top_index):
+        result = self.thread_state(owner)
+        bar = int(self.api.GetMenu(owner) or 0)
+        count = self.api.GetMenuItemCount(bar) if bar else -1
+        if not 0 <= top_index < count <= 64:
+            raise AssertionError('The owned native menu bar changed or exceeded its bound.')
+        top = self.item(bar, top_index)
+        menu = top['submenu']
+        count = self.api.GetMenuItemCount(menu) if menu else -1
+        if not 0 < count <= 64:
+            raise AssertionError('The owned native submenu changed or exceeded its bound.')
+        items = [self.item(menu, index) for index in range(count)]
+        result.update(menu_bar=bar, menu=menu, top_index=top_index, top_state=top['state'], items=items,
+            highlighted=[item['identity'] for item in items if item['state'] & 0x80],
+            traversable=[item['identity'] for item in items
+                         if not item['kind'] & 0x800 and not item['state'] & 0x3])
+        return result
+
+    def end_owned_menu(self, owner):
+        # EndMenu affects the calling thread only. It also works when a native
+        # popup was active but no matching wx menu wrapper reached the observer.
+        before = self.thread_state(owner)
+        result = dict(before=before, requested=False, status='NOT_NEEDED')
+        if before['in_menu']:
+            if (before['menu_owner_hwnd'] != owner or before['foreground_hwnd'] != owner
+                    or before['calling_thread'] != before['thread']):
+                raise AssertionError('Refusing to end a foreign native menu or GUI thread.')
+            if not self.api.EndMenu():
+                raise AssertionError('Windows refused to end the owned native menu.')
+            result.update(requested=True, status='END_REQUESTED')
+        return result
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--require-windows', action='store_true')
@@ -51,9 +135,11 @@ def main():
     )
     checks, failures, timers, calls = [], [], [], []
     keyboard_events, button_events, native_providers, native_menus = [], [], [], []
+    wx_menu_events, menu_cleanup = [], []
     state = dict(phase='consent-cancel', escaped=False, stopped=False, complete=False)
     menu_session = {}
     deadline = None
+    frame = None
 
     def check(name, condition):
         if not condition:
@@ -63,11 +149,9 @@ def main():
 
     def fail(message):
         failures.append(message)
-        if (menu_session.get('receipt', {}).get('opened')
-                and not menu_session['receipt']['closed']):
+        if frame:
             try:
-                if owned_foreground(frame):
-                    press(wx.WXK_ESCAPE, owner=frame)
+                menu_cleanup.append(menu_observer.end_owned_menu(int(frame.GetHandle())))
             except Exception as exc:
                 failures.append('Owned native menu cleanup: ' + str(exc))
         for window in wx.GetTopLevelWindows():
@@ -84,8 +168,12 @@ def main():
     foreground = ctypes.windll.user32.GetForegroundWindow
     foreground.restype = ctypes.c_void_p
     window_pid = ctypes.windll.user32.GetWindowThreadProcessId
-    window_pid.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]
-    window_pid.restype = ctypes.c_ulong
+    window_pid.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32)]
+    window_pid.restype = ctypes.c_uint32
+    current_thread = ctypes.windll.kernel32.GetCurrentThreadId
+    current_thread.restype = ctypes.c_uint32
+    current_thread.argtypes = []
+    menu_observer = NativeMenuObserver(ctypes.windll.user32, current_thread)
 
     def later(callback, milliseconds=25):
         def guarded():
@@ -115,7 +203,7 @@ def main():
             and owned_foreground(w)), None)
 
     def owned_foreground(owner):
-        handle, process = int(foreground() or 0), ctypes.c_ulong()
+        handle, process = int(foreground() or 0), ctypes.c_uint32()
         return (bool(owner) and handle == int(owner.GetHandle())
                 and window_pid(handle, ctypes.byref(process)) and process.value == os.getpid())
 
@@ -218,31 +306,73 @@ def main():
         def ready():
             return not frame.working and not frame.busy
 
+        def record_wx_menu(event, kind):
+            if len(wx_menu_events) >= 512:
+                raise AssertionError('The native wx menu event receipt exceeded its bound.')
+            menu = event.GetMenu()
+            observed = dict(kind=kind, phase=menu_session.get('phase'), identity=event.GetId(),
+                target_wrapper_match=menu is not None and menu == menu_session.get('menu'),
+                top_indices=[index for index in range(frame.menu_bar.GetMenuCount())
+                             if frame.menu_bar.GetMenu(index) == menu])
+            try:
+                observed['hmenu'] = int(menu.GetHMenu()) if menu is not None and hasattr(menu, 'GetHMenu') else None
+            except Exception as exc:
+                observed['handle_error'] = str(exc)
+            wx_menu_events.append(observed)
+
         def menu_opened_event(event):
-            if menu_session.get('phase') == 'opening' and event.GetMenu() == menu_session.get('menu'):
-                menu_session['receipt']['opened'] = True
+            record_wx_menu(event, 'open')
             event.Skip()
 
         def menu_closed_event(event):
-            if menu_session.get('receipt', {}).get('opened'):
-                menu_session['receipt']['closed'] = True
+            record_wx_menu(event, 'close')
             event.Skip()
 
         def menu_highlight_event(event):
-            receipt = menu_session.get('receipt', {})
-            if receipt.get('opened') and not receipt.get('closed'):
-                receipt['highlighted'] = event.GetId()
-                receipt['highlights'].append(event.GetId())
+            record_wx_menu(event, 'highlight')
             event.Skip()
 
         frame.Bind(wx.EVT_MENU_OPEN, menu_opened_event)
         frame.Bind(wx.EVT_MENU_CLOSE, menu_closed_event)
         frame.Bind(wx.EVT_MENU_HIGHLIGHT_ALL, menu_highlight_event)
 
+        def refresh_native_menu():
+            receipt = menu_session['receipt']
+            observed = menu_observer.snapshot(int(frame.GetHandle()), receipt['top_index'])
+            if (observed['menu_bar'] != receipt['menu_bar'] or observed['menu'] != receipt['hmenu']):
+                raise AssertionError('The exact native Academic menu identity changed.')
+            history = receipt['native_observations']
+            if not history or history[-1] != observed:
+                if len(history) >= 256:
+                    raise AssertionError('The native menu observation receipt exceeded its bound.')
+                history.append(observed)
+            active = (observed['in_menu'] and observed['menu_owner_hwnd'] == observed['owner_hwnd']
+                and observed['foreground_hwnd'] == observed['owner_hwnd']
+                and bool(observed['top_state'] & 0x80) and not observed['top_state'] & 0x3)
+            highlighted = observed['highlighted']
+            if len(highlighted) > 1:
+                raise AssertionError('The native submenu reported multiple highlighted items.')
+            # Each key continuation needs a fresh highlight from this exact
+            # owned popup; an earlier observation must not authorize Return.
+            receipt['highlighted'] = None
+            if active:
+                receipt['opened'] = True
+            if active and highlighted:
+                identity = highlighted[0]
+                if identity not in menu_session['native_ids'] or identity not in observed['traversable']:
+                    raise AssertionError('The native highlight belongs to an unknown or disabled command.')
+                receipt['highlighted'] = menu_session['native_ids'][identity]
+                if not receipt['highlights'] or receipt['highlights'][-1] != receipt['highlighted']:
+                    receipt['highlights'].append(receipt['highlighted'])
+            elif receipt['opened'] and not observed['in_menu']:
+                receipt['closed'] = True
+            return observed
+
         def await_menu(epoch, phase, predicate, action):
             def observed():
                 if menu_session.get('epoch') != epoch or menu_session.get('phase') != phase:
                     raise AssertionError('An obsolete native menu continuation was delivered.')
+                refresh_native_menu()
                 if menu_session['receipt']['closed']:
                     raise AssertionError('The Academic menu closed before its exact command was selected.')
                 return predicate()
@@ -261,11 +391,20 @@ def main():
             check('research command belongs to one native Academic menu', len(positions) == 1)
             caption = frame.menu_bar.GetMenuLabel(positions[0])
             check('both locales preserve the native Academic A mnemonic', '&a' in caption.casefold())
+            # wxMSW 3.2.8 GetMSWId casts command IDs to unsigned short; menu
+            # highlight events sign-extend the same WORD back to wx IDs.
+            native_ids = {item.GetId() & 0xffff: item.GetId()
+                          for item in menu.GetMenuItems() if not item.IsSeparator()}
+            check('native Academic command IDs have no unsigned-short alias',
+                len(native_ids) == sum(not item.IsSeparator() for item in menu.GetMenuItems()))
+            initial = menu_observer.snapshot(int(frame.GetHandle()), positions[0])
             epoch = len(native_menus) + 1
             receipt = dict(epoch=epoch, caption=caption, target=identity, opened=False,
-                closed=False, highlighted=None, selected=None, highlights=[])
+                closed=False, highlighted=None, selected=None, highlights=[],
+                native_target=identity & 0xffff, top_index=positions[0],
+                menu_bar=initial['menu_bar'], hmenu=initial['menu'], native_observations=[initial])
             native_menus.append(receipt)
-            menu_session.update(epoch=epoch, phase='opening', menu=menu, receipt=receipt)
+            menu_session.update(epoch=epoch, phase='opening', menu=menu, receipt=receipt, native_ids=native_ids)
 
             def opened():
                 check('Alt+A opened the actual Academic menu', receipt['opened'])
@@ -273,6 +412,8 @@ def main():
                     if not item.IsSeparator() and item.IsEnabled()]
                 check('research command occurs once in a bounded native menu',
                     entries.count(identity) == 1 and len(entries) <= 64)
+                check('native menu inventory preserves the complete enabled wx command order',
+                    receipt['native_observations'][-1]['traversable'] == [entry & 0xffff for entry in entries])
                 path = entries[:entries.index(identity) + 1]
                 receipt['path'] = path
                 def advance(position):
@@ -286,7 +427,10 @@ def main():
                                 and receipt['selected'] == identity)
                             menu_session['phase'] = 'done'
                             question_dialog(value)
-                        wait_for(lambda: dialog(labels['title'], 'question'), entered, 'question dialog')
+                        def closed_and_entered():
+                            refresh_native_menu()
+                            return dialog(labels['title'], 'question') if receipt['closed'] else None
+                        wait_for(closed_and_entered, entered, 'question dialog')
                         press(wx.WXK_RETURN, owner=frame)
                         return
                     phase = 'down-' + str(position + 1)
@@ -435,7 +579,8 @@ def main():
                 and frame.evidence.displayed.evidence_id == evidence,
                 lambda _: invoke(), 'active saved evidence topic')
 
-        deadline = monotonic() + 90
+        started = monotonic()
+        deadline = started + 90
         timeout = wx.CallLater(90000, lambda: fail('Native research route exceeded 90 seconds.'))
         wait_for(ready, open_topic, 'initial desktop')
         try:
@@ -447,6 +592,15 @@ def main():
             frame.cancel_event.set()
             frame.executor.shutdown(wait=True, cancel_futures=True)
             if frame:
+                if menu_cleanup:
+                    try:
+                        final_menu = menu_observer.thread_state(int(frame.GetHandle()))
+                        menu_cleanup.append(dict(final=final_menu,
+                            status='CLOSED' if not final_menu['in_menu'] else 'STILL_ACTIVE'))
+                        if final_menu['in_menu']:
+                            failures.append('The owned native menu remained active after failure cleanup.')
+                    except Exception as exc:
+                        failures.append('Final owned native menu observation: ' + str(exc))
                 frame.Destroy()
                 gui.ProcessPendingEvents()
     if not failures and not state['complete']:
@@ -456,6 +610,8 @@ def main():
         native_keyboard='wx.UIActionSimulator; exact owned foreground only',
         keyboard_events=keyboard_events, button_key_activations=button_events,
         native_menus=native_menus, native_providers=native_providers,
+        wx_menu_events=wx_menu_events, native_menu_cleanup=menu_cleanup,
+        native_scenario_seconds=monotonic() - started,
         probe_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
         provider_observer_sha256=sha256(Path(sys.modules[observe.__module__].__file__).read_bytes()).hexdigest(),
         provider_validator_sha256=sha256(Path(sys.modules[validate_rows.__module__].__file__).read_bytes()).hexdigest(),
