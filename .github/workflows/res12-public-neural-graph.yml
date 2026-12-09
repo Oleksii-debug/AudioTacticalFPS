@@ -255,6 +255,22 @@ jobs:
           assert all(row['actual_piper_calls'] == 2 and row['restored_synthesis_calls'] == 0
               and row['ocr_replay'] == 'PASS' and row['unauthorized_synthesis_refused'] == 'PASS'
               and row['explicit_readmission'] == 'PASS' for row in piper)
+          guards = ['asr-runtime-review', 'asr-worker', 'provider-post', 'provider-get',
+                    'piper-synthesis', 'ocr-worker', 'owned-child-start', 'subprocess-popen']
+          for row in rows:
+              evidence = row['restore_neural_guards']
+              crash = evidence['crash']
+              assert crash['phase'] == 'crash-child' and crash['status'] == 'CRASH_BOUNDARY_REACHED'
+              assert crash['boundary'] == ('claim' if row['route'] == 'direct' else 'database')
+              completed, = evidence['completed']
+              assert completed['phase'] == row['route'] + '-restore' and completed['status'] == 'PASS'
+              assert all(part['guards'] == guards and part['attempts'] == []
+                         and type(part['pid']) is int and part['pid'] > 0 for part in (crash, completed))
+              before = row['exact_translation_export']
+              after = row['exact_restored_translation_export']
+              assert set(before) == set(after) and 'translation-provenance.json' in before
+              assert all(before[name] == after[name] for name in before if name != 'translation-provenance.json')
+              assert row['restored_translation_authority'] == 'checkpoint-only; provider execution not transferred'
           (folder / 'verified-neural-graph-receipts.json').write_text(
               json.dumps(rows, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           print('Four exact real public neural graphs: PASS; owner private worker/quality/NVDA NOT_RUN')

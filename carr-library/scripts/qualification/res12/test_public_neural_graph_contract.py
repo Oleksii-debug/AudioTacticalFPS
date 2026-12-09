@@ -6,6 +6,8 @@ the much larger public runtimes are acquired. The model peer below is fake.
 """
 from hashlib import sha256
 import json
+from multiprocessing import get_context
+import os
 from pathlib import Path
 import shutil
 from types import SimpleNamespace
@@ -16,12 +18,14 @@ from carr_library import transcription_service
 from carr_library.application import LibraryApp
 from carr_library.library_backup import create_backup, restore_backup
 from carr_library.providers import DirectTransport
+from carr_library.sync.service import SyncService
 from carr_library.transcription_service import TranscriptionService
 from scripts.qualification.res12 import public_asr_worker as worker
 from scripts.qualification.res12 import qualify_public_neural_graph as qualifier
 from scripts.qualification.res12.qualify_public_neural_graph import output_inventory
 from tests.loopback.test_translation_qwen_adapter import discovery, reply
 from tests.test_transcription_service import prepared_environment, real_protocol_child
+from tests.storage.test_backup_unified_audio import combined
 
 ROOT = Path(__file__).resolve().parents[3]
 SYNTHETIC_DRIVER = '''
@@ -74,7 +78,10 @@ def test_synthetic_adapter_receipt_survives_typed_detached_restore(
     backup = tmp_path / 'snapshot'
     checksum = create_backup(app, backup)
     destination = tmp_path / 'restored'
-    restore_backup(backup, destination, checksum)
+    observations = []
+    qualifier.observed_restore(restore_backup, 'direct-restore', observations, backup, destination, checksum)
+    assert observations == [{'phase': 'direct-restore', 'pid': os.getpid(), 'status': 'PASS',
+                             'guards': list(qualifier.RESTORE_GUARDS), 'attempts': []}]
     app.root.rename(tmp_path / 'detached')
     source.unlink()
     other.unlink()
@@ -240,3 +247,113 @@ def test_restore_oracle_rejects_changes_beyond_the_exact_evidence_transition(tra
                                     separators=(',', ':'), allow_nan=False) + '\n', encoding='utf-8')
     with pytest.raises(AssertionError):
         verify_translation_export(translation_exports)
+
+
+@pytest.mark.parametrize('label,owner,name', [
+    ('asr-runtime-review', 'transcription_service', 'review_runtime'),
+    ('asr-worker', 'TranscriptionService', 'run'),
+    ('provider-post', 'DirectTransport', 'post'),
+    ('provider-get', 'DirectTransport', 'get'),
+    ('piper-synthesis', 'PiperEngine', 'synthesize'),
+    ('ocr-worker', 'ingest_worker', '_invoke'),
+    ('owned-child-start', 'capture_process', 'start_owned_process'),
+    ('subprocess-popen', 'subprocess', 'Popen')])
+def test_every_restore_execution_entry_is_refused_and_retained(tmp_path, label, owner, name):
+    selected = getattr(qualifier, owner)
+    original = getattr(selected, name)
+    evidence = tmp_path / 'guard.json'
+    with pytest.raises(AssertionError, match='forbidden neural work'):
+        with qualifier.no_neural_execution('negative-contract', evidence_path=evidence) as observed:
+            getattr(selected, name)()
+    assert getattr(selected, name) is original
+    assert observed['attempts'] == [label] and observed['status'] == 'REFUSED'
+    assert json.loads(evidence.read_text(encoding='utf-8')) == observed
+
+
+def test_restore_cannot_swallow_a_refused_call_and_claim_zero_work():
+    with pytest.raises(AssertionError, match='suppressed forbidden neural work'):
+        with qualifier.no_neural_execution('suppressed-call') as observed:
+            try:
+                qualifier.DirectTransport.post(None)
+            except AssertionError:
+                pass
+    assert observed['attempts'] == ['provider-post']
+
+
+@pytest.mark.parametrize('route', ['direct', 'protected'])
+def test_actual_restore_runs_with_all_guards_then_releases_them(tmp_path, route):
+    app = LibraryApp(tmp_path / 'original')
+    workspace = app.create_workspace('Restore entry contract')
+    added = app.add_text(workspace, 'Original', 'An exact retained original.')
+    expected = app.assets.resolve(added['asset']).read_bytes()
+    target, observations = tmp_path / 'restored', []
+    before = qualifier.subprocess.Popen
+    if route == 'direct':
+        backup = tmp_path / 'plain-backup'
+        checksum = create_backup(app, backup)
+        qualifier.observed_restore(restore_backup, route + '-restore', observations, backup, target, checksum)
+    else:
+        sync = SyncService(app)
+        portable = tmp_path / 'protected-backup'
+        password = 'Synthetic restore-entry contract password'
+        receipt = sync.publish(portable, 'Guarded contract', None, password)
+        result = qualifier.observed_restore(sync.restore, route + '-restore', observations,
+                                        portable, receipt['token'], target, password)
+        assert result['verified']
+    app.root.rename(tmp_path / 'detached-original')
+    assert LibraryApp(target).assets.resolve(added['asset']).read_bytes() == expected
+    assert qualifier.subprocess.Popen is before
+    assert observations == [{'phase': route + '-restore', 'pid': os.getpid(), 'status': 'PASS',
+                             'guards': list(qualifier.RESTORE_GUARDS), 'attempts': []}]
+
+
+@pytest.mark.parametrize('route', ['direct', 'protected'])
+def test_complete_typed_graph_keeps_intended_pending_import_outside_restore_guards(
+        combined, tmp_path, monkeypatch, route):
+    observations = []
+    def before_restore(backup, checksum):
+        qualifier.observe_graph_restores(monkeypatch, observations)
+    qualifier.complete_graph._check_complete_graph(combined, tmp_path, route,
+                                               before_restore=before_restore)
+    assert observations == [{'phase': route + '-restore', 'pid': os.getpid(), 'status': 'PASS',
+                             'guards': list(qualifier.RESTORE_GUARDS), 'attempts': []}]
+
+
+@pytest.mark.parametrize('boundary', ['claim', 'database'])
+def test_actual_crash_child_has_durable_zero_work_guard_at_publication(tmp_path, boundary):
+    app = LibraryApp(tmp_path / 'original')
+    workspace = app.create_workspace('Crash guard contract')
+    app.add_text(workspace, 'Original', 'Retained crash source.')
+    backup, interrupted = tmp_path / 'backup', tmp_path / 'interrupted'
+    checksum = create_backup(app, backup)
+    evidence = tmp_path / 'crash-guard.json'
+    process = get_context('spawn').Process(target=qualifier.guarded_restore_child,
+        args=(str(backup), str(interrupted), checksum, boundary, str(evidence)))
+    process.start()
+    try:
+        process.join(30)
+        assert not process.is_alive() and process.exitcode == 73
+        assert json.loads(evidence.read_text(encoding='utf-8')) == {
+            'phase': 'crash-child', 'pid': process.pid, 'status': 'CRASH_BOUNDARY_REACHED',
+            'boundary': boundary, 'guards': list(qualifier.RESTORE_GUARDS), 'attempts': []}
+    finally:
+        if process.is_alive():
+            process.kill()
+            process.join(10)
+        process.close()
+    assert (interrupted / qualifier.library_backup.INCOMPLETE).is_file()
+    with pytest.raises(ValueError, match='restore is incomplete'):
+        LibraryApp(interrupted)
+
+
+def test_crash_child_refused_call_cannot_leave_a_success_boundary(tmp_path, monkeypatch):
+    def unexpected_work(*args):
+        qualifier.TranscriptionService.run(None)
+    monkeypatch.setattr(qualifier, '_restore_child', unexpected_work)
+    evidence = tmp_path / 'crash-guard.json'
+    with pytest.raises(AssertionError, match='forbidden neural work'):
+        qualifier.guarded_restore_child('unused', str(tmp_path / 'interrupted'), 'a' * 64,
+                                    'claim', str(evidence))
+    record = json.loads(evidence.read_text(encoding='utf-8'))
+    assert record['status'] == 'REFUSED' and record['attempts'] == ['asr-worker']
+    assert 'boundary' not in record

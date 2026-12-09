@@ -7,6 +7,7 @@ physical power interruption or NVDA follows from this qualification.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 from multiprocessing import get_context
@@ -28,14 +29,20 @@ from carr_library.assistant.translation_qwen import ADAPTER, MODEL, CONTEXT_TOKE
 from carr_library.assistant.translation_state import job_parts
 from carr_library.assistant.translation_structure import capture_library, source_text
 from carr_library.audio import capture_process
+from carr_library.audio.engines import PiperEngine
 from carr_library.audio.model_manifest import offline_environment
+from carr_library.ingest import worker as ingest_worker
 from carr_library.providers import BudgetLedger, DirectTransport, ProviderGateway, ProviderProfile, ProfileStore
+from carr_library.sync.service import SyncService
 from carr_library.transcription_service import TranscriptionService, review_runtime
 from scripts.qualification.res12.qualify_public_piper_graph import qualify_public_graph
 from tests.storage.test_backup_unified_audio import combined
 from tests.storage.test_res12_full_graph_crash_replay import _restore_child
+from tests.storage import test_res12_real_complete_graph as complete_graph
 
 ROOT = Path(__file__).resolve().parents[3]
+RESTORE_GUARDS = ('asr-runtime-review', 'asr-worker', 'provider-post', 'provider-get',
+                  'piper-synthesis', 'ocr-worker', 'owned-child-start', 'subprocess-popen')
 
 
 def sha(path):
@@ -74,6 +81,86 @@ def asr_storage_evidence(definition, accepted, restored, before_outputs, after_o
         before_runtime_current_verified=accepted['runtime_current_verified'],
         after_runtime_current_verified=restored['runtime_current_verified'],
         restored_historical=restored['historical'], private_supplied_worker='NOT_RUN')
+
+
+def _guard_receipt(path, observation):
+    """A refused call or deliberate death must leave a flushed complete record."""
+    if path is None:
+        return
+    path = Path(path)
+    pending = path.with_suffix(path.suffix + '.pending')
+    with pending.open('x', encoding='utf-8', newline='\n') as stream:
+        json.dump(observation, stream, sort_keys=True)
+        stream.write('\n')
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(pending, path)
+
+
+@contextmanager
+def no_neural_execution(phase, *, evidence_path=None):
+    """Observe actual restore entry points, including otherwise swallowed calls.
+
+    Only the restore operation is enclosed here. The complete graph's deliberate
+    pending TXT import and independent FFmpeg validation still run afterwards.
+    The process-wide launch guards also cover locally imported service aliases.
+    """
+    observation = {'phase': phase, 'pid': os.getpid(), 'status': 'ARMED',
+                   'guards': list(RESTORE_GUARDS), 'attempts': []}
+    targets = ((transcription_service, 'review_runtime'), (TranscriptionService, 'run'),
+               (DirectTransport, 'post'), (DirectTransport, 'get'),
+               (PiperEngine, 'synthesize'), (ingest_worker, '_invoke'),
+               (capture_process, 'start_owned_process'), (subprocess, 'Popen'))
+    with pytest.MonkeyPatch.context() as patch:
+        for label, (owner, name) in zip(RESTORE_GUARDS, targets, strict=True):
+            def refuse(*args, _label=label, **kwargs):
+                observation['attempts'].append(_label)
+                observation['status'] = 'REFUSED'
+                _guard_receipt(evidence_path, observation)
+                raise AssertionError('Restore attempted forbidden neural work: ' + _label)
+            patch.setattr(owner, name, refuse)
+        _guard_receipt(evidence_path, observation)
+        try:
+            yield observation
+        finally:
+            assert not observation['attempts'], 'Restore suppressed forbidden neural work: ' + repr(observation['attempts'])
+    observation['status'] = 'PASS'
+    _guard_receipt(evidence_path, observation)
+
+
+def observed_restore(operation, phase, observations, *args, **kwargs):
+    with no_neural_execution(phase) as observation:
+        result = operation(*args, **kwargs)
+    observations.append(observation)
+    return result
+
+
+def observe_graph_restores(monkeypatch, observations):
+    direct, protected = complete_graph.restore_backup, SyncService.restore
+    def direct_restore(*args, **kwargs):
+        return observed_restore(direct, 'direct-restore', observations, *args, **kwargs)
+    def protected_restore(owner, *args, **kwargs):
+        return observed_restore(protected, 'protected-restore', observations, owner, *args, **kwargs)
+    monkeypatch.setattr(complete_graph, 'restore_backup', direct_restore)
+    monkeypatch.setattr(SyncService, 'restore', protected_restore)
+
+
+def guarded_restore_child(source, destination, checksum, boundary, evidence_path):
+    """Reuse the real death injection while retaining an armed zero-call lease."""
+    destination = Path(destination)
+    expected = destination if boundary == 'claim' else destination / library_backup.DATABASE
+    with no_neural_execution('crash-child', evidence_path=evidence_path) as observation:
+        publish = library_backup.file_jobs.publish_noreplace
+        def observed_publication(source, target, **kwargs):
+            result = publish(source, target, **kwargs)
+            if Path(target) == expected:
+                observation.update(status='CRASH_BOUNDARY_REACHED', boundary=boundary)
+                _guard_receipt(evidence_path, observation)
+            return result
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(library_backup.file_jobs, 'publish_noreplace', observed_publication)
+            _restore_child(source, str(destination), checksum, boundary)
+        raise AssertionError('The real restore child returned without abrupt death')
 
 
 class NoVault:
@@ -299,12 +386,18 @@ def test_real_public_neural_complete_graph(combined, tmp_path, monkeypatch, rout
     def before_restore(backup, checksum):
         boundary = 'claim' if route == 'direct' else 'database'
         interrupted = tmp_path / 'public-neural-interrupted-root'
-        process = get_context('spawn').Process(target=_restore_child,
-            args=(str(backup), str(interrupted), checksum, boundary))
+        guard_path = tmp_path / 'crash-neural-guard.json'
+        process = get_context('spawn').Process(target=guarded_restore_child,
+            args=(str(backup), str(interrupted), checksum, boundary, str(guard_path)))
         process.start()
         try:
             process.join(180)
             assert not process.is_alive() and process.exitcode == 73
+            child_guard = json.loads(guard_path.read_text(encoding='utf-8'))
+            assert child_guard == {'phase': 'crash-child', 'pid': process.pid,
+                'status': 'CRASH_BOUNDARY_REACHED', 'boundary': boundary,
+                'guards': list(RESTORE_GUARDS), 'attempts': []}
+            retained['crash_guard'] = child_guard
         finally:
             if process.is_alive():
                 process.kill()
@@ -315,10 +408,17 @@ def test_real_public_neural_complete_graph(combined, tmp_path, monkeypatch, rout
             LibraryApp(interrupted)
         library_backup.verify_backup(backup, checksum)
         retained['crash_boundary'] = boundary
+        # Arm only after initial inference, immediately before the existing
+        # graph enters its actual direct or protected restoration. Preserve its
+        # later intentional queued import and read-only encoder verification.
+        retained['restore_guards'] = observations = []
+        observe_graph_restores(monkeypatch, observations)
 
     qualify_public_graph(combined, tmp_path, monkeypatch, route,
         before_snapshot=before_snapshot, before_restore=before_restore)
     assert retained and not app.root.exists() and all(not p.exists() for p in retained['chapters'])
+    assert retained['restore_guards'] == [{'phase': route + '-restore', 'pid': os.getpid(),
+        'status': 'PASS', 'guards': list(RESTORE_GUARDS), 'attempts': []}]
     restored_root = tmp_path / 'new-library'
     assert not (restored_root / 'api-connections.json').exists()
 
@@ -371,6 +471,7 @@ def test_real_public_neural_complete_graph(combined, tmp_path, monkeypatch, rout
         'restored_translation_authority': 'checkpoint-only; provider execution not transferred',
         'actual_piper_calls': 2,
         'actual_restore_process_exit': 73, 'plain_restore_crash_boundary': retained['crash_boundary'],
+        'restore_neural_guards': {'crash': retained['crash_guard'], 'completed': retained['restore_guards']},
         'protected_decoder_process_death': 'NOT_RUN', 'restored_asr_launches': 0,
         'restored_translation_calls': 0, 'restored_piper_calls': 0,
         'old_root_detached': True, 'moved_permissions_refused': True,
