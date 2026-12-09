@@ -576,3 +576,117 @@ def test_pause_during_runtime_preparation_is_latched_until_admission(tmp_path, r
     finish()
     assert [row[0] for row in view.service.calls] == (['run'] if resume_before_admission else ['pause', 'run'])
     assert view.summary['output_count'] == 1
+
+
+def test_optional_source_guard_refuses_worker_without_changing_default_session_settlement(tmp_path):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    owner = [True]
+    operation, delivered = Mock(), Mock()
+    assert session.submit('Export', operation, delivered, kind='export', still_current=lambda: owner[0])
+    owner[0] = False
+    frame.finish()
+    pump()
+    operation.assert_not_called()
+    delivered.assert_not_called()
+    assert not reports and not closed and not session.busy and session.operation_finished
+
+
+@pytest.mark.parametrize('outcome', ['success', 'failure'])
+def test_optional_source_guard_suppresses_late_success_and_error(tmp_path, outcome):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    owner, delivered = [True], Mock()
+    def operation():
+        if outcome == 'failure':
+            raise RuntimeError('Old source operation failure')
+        return 'Old source result'
+    assert session.submit('Export', operation, delivered, kind='export', still_current=lambda: owner[0])
+    perform, done, failed = frame.pending
+    try:
+        value = perform()
+    except Exception as exc:
+        value, complete = exc, failed
+    else:
+        complete = done
+    owner[0] = False
+    frame.working = False
+    complete(value)
+    pump()
+    delivered.assert_not_called()
+    assert not reports and not closed and not session.busy and session.operation_finished
+
+
+@pytest.mark.parametrize('phase', ['before-worker', 'after-worker'])
+@pytest.mark.parametrize('deliver', [False, True])
+def test_source_guard_cannot_bypass_requested_close_after_worker_settlement(tmp_path, phase, deliver):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    owner, delivered = [True], Mock()
+    assert session.submit('Export', lambda: 'Committed result', delivered, kind='export',
+                          still_current=lambda: owner[0])
+    if phase == 'after-worker':
+        operation, done, failed = frame.pending
+        result = operation()
+    owner[0] = False
+    assert session.request_close() is False
+    assert not closed and session.busy and session.cancel.is_set()
+    if phase == 'before-worker':
+        frame.finish(deliver=deliver)
+    else:
+        frame.working = False
+        if deliver:
+            done(result)
+    pump()
+    assert closed == [True] and session.closed and not session.busy
+    delivered.assert_not_called()
+    assert all('Stopping' in report for report in reports)
+
+
+@pytest.mark.parametrize('outcome', ['success', 'failure'])
+def test_delivery_guard_is_ui_only_and_suppresses_stale_success_and_error(tmp_path, outcome):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    owner, delivered = [True], Mock()
+    delivery = Mock(side_effect=lambda: owner[0])
+    def operation():
+        if outcome == 'failure':
+            raise RuntimeError('Old source failure')
+        return 'Old source result'
+    assert session.submit('Export', operation, delivered, kind='export', delivery_current=delivery)
+    perform, done, failed = frame.pending
+    try:
+        value = perform()
+    except Exception as exc:
+        value, complete = exc, failed
+    else:
+        complete = done
+    delivery.assert_not_called()
+    owner[0] = False
+    frame.working = False
+    complete(value)
+    pump()
+    delivery.assert_called_once_with()
+    delivered.assert_not_called()
+    assert not reports and not closed and not session.busy and session.operation_finished
+
+
+@pytest.mark.parametrize('phase', ['before-worker', 'after-worker'])
+@pytest.mark.parametrize('deliver', [False, True])
+def test_delivery_guard_cannot_bypass_requested_close_after_worker_settlement(tmp_path, phase, deliver):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    delivered, delivery = Mock(), Mock(return_value=False)
+    assert session.submit('Export', lambda: 'Committed result', delivered, kind='export',
+                          delivery_current=delivery)
+    if phase == 'after-worker':
+        operation, done, failed = frame.pending
+        result = operation()
+    assert session.request_close() is False
+    assert not closed and session.busy and session.cancel.is_set()
+    if phase == 'before-worker':
+        frame.finish(deliver=deliver)
+    else:
+        frame.working = False
+        if deliver:
+            done(result)
+    pump()
+    delivery.assert_not_called()
+    delivered.assert_not_called()
+    assert closed == [True] and session.closed and not session.busy
+    assert all('Stopping' in report for report in reports)
