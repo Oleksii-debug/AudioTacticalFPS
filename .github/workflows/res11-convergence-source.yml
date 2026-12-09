@@ -68,6 +68,10 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > res11-source-results/dependencies.json
+      - name: Require complete literal search and locator admission on the received source
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 tests/search/test_res11_large_catalog_complete.py tests/search/test_res11_search_locator.py tests/search/test_res11_literal_admission.py tests/e2e/test_res10_mixed_corpus.py 2>&1 | tee res11-source-results/complete-literal-receiver.txt
       - name: Strict offline source qualification, skips are not passes
         run: |
           set -euo pipefail

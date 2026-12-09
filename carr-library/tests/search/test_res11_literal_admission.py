@@ -12,7 +12,7 @@ def corpus():
     db.execute('CREATE TABLE active_page(id,workspace,edition,revision,asset,ordinal,physical,printed,verified,raw,digest)')
     texts = [
         (1, 'w', 'e1', 'r1', 1, '12', 1, 'Архів\x00 історична пам’ять. Straße. cafe\u0301.'),
-        (2, 'w', 'e2', 'r2', None, 'invented', 0, 'Historical memory\x00 archival evidence.'),
+        (2, 'w', 'e2', 'r2', None, None, 0, 'Historical memory\x00 archival evidence.'),
         (3, 'w', 'e3', 'r3', 2, '99', 0, 'pamäť a archív. historical\x00memory.'),
         (4, 'other', 'e1', 'r4', 1, '1', 1, 'історична пам’ять. archival evidence.'),
         (5, 'w', 'e4', 'r5', None, None, 0, 'irrelevant document about chemistry.'),
@@ -66,6 +66,15 @@ def test_locators(corpus):
     assert (h['locator_kind'], h['segment_index'], h['printed_label'], h['printed_label_verified']) == ('logical_segment',1,None,False)
     h = search(db, 'w', 'archív')[0]
     assert (h['physical_index'], h['printed_label'], h['printed_label_verified']) == (2,None,False)
+
+
+def test_logical_segment_rejects_printed_label(corpus):
+    db, _ = corpus
+    # Unpaginated text has no printed page, even when the candidate label is
+    # unverified and the damaged source would not match the query.
+    db.execute("UPDATE active_page SET printed='invented' WHERE id=2")
+    with pytest.raises(ValueError, match='unpaginated source cannot have printed page'):
+        search(db, 'w', 'unrelated astronomy')
 
 
 @pytest.mark.parametrize('mode', ['phrase','word','terms','advanced'])
