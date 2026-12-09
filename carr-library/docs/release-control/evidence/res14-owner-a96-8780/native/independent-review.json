@@ -1,0 +1,280 @@
+{
+  "schema": 1,
+  "kind": "independent-native-prerequisite-review",
+  "decision": "ACCEPT_SCOPED",
+  "scope_status": "DONE",
+  "scope": "Exact Windows owner-local installed prerequisite; final owner bootstrap and whole-product acceptance are separate.",
+  "source": {
+    "payload_files": 595,
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "required_runtime_files": 523,
+    "source_commit": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+    "source_tree": "85bf8c40ea5e09c063a9328d017e8ce0fea86d9c",
+    "wheel_sha256": "a8660a66d3339d2f109e120be1df84b89650ea46f563cc4852b6004779c97ea3"
+  },
+  "workflow": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "path": ".github/workflows/res14-owner-local-package.yml",
+    "event": "push",
+    "run_id": 48426399520,
+    "run_attempt": 1,
+    "job_id": 148741059115,
+    "conclusion": "success",
+    "completed_at": "2026-12-09T23:25:58Z",
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48426399520",
+    "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48426399520/job/148741059115",
+    "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+    "workflow_source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/a96fb593f1b01a16b5fbcd40d64d9ea226088738/.github/workflows/res14-owner-local-package.yml"
+  },
+  "original_artifact": {
+    "id": 16347542179,
+    "name": "res14-owner-local-package-evidence-a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+    "size_in_bytes": 3891131,
+    "sha256": "e48225f5e9609cd0e0f4aa59b2d183f1067350305de1c15927438f53147ad6b9",
+    "api_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16347542179",
+    "download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16347542179/zip",
+    "entry_count": 51,
+    "json_count": 28,
+    "api_size_and_digest_verified": true
+  },
+  "independent_checks": {
+    "receipt_source_commit_and_tree": "PASS",
+    "first_party_wheel_digest": "PASS",
+    "raw_binder_digest_links": "PASS",
+    "manifest_union": {
+      "status": "PASS",
+      "core_files": 4372,
+      "native_additions": 9,
+      "installed_files": 4381,
+      "core_manifest_sha256": "681ca0d3b9f43a8c5cd0634e3b8057652a5f87de7ee84eb092d802ce3dfcb562",
+      "local_manifest_sha256": "cc750515b4f68b95efd3314dbdc75f404120b6a1fa680b162dc5b59acf6d5cc0",
+      "native_manifest_sha256": "94155f10497eafa75172839297fc7c76f140ea0aebebdcf10a5bf5218dcb1948"
+    },
+    "windows_qualification_raw_bytes_equal_published_qualification": true,
+    "shipped_local_setup": {
+      "status": "PASS",
+      "steps": 6,
+      "all_exit_codes": 0,
+      "process_cleanup": "CONFIRMED"
+    },
+    "mandatory_outcomes": {
+      "offline_install": "PASS",
+      "production_native_checks": "PASS",
+      "shipped_launchers": "PASS",
+      "installed_desktop": "PASS",
+      "installed_contracts": "PASS",
+      "native_ocr_controls": "PASS",
+      "installed_payload_integrity": "PASS"
+    },
+    "dependency_count": 55,
+    "installed_ocr_and_recovery": {
+      "suites": 10,
+      "passed": 359,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    "actual_automatic_ocr": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "formerly_failing_english_positive": "PASS"
+    },
+    "native_ocr_controls": {
+      "status": "PASS",
+      "checks": 26
+    },
+    "installed_desktop": {
+      "status": "PASS",
+      "checks": 23,
+      "module_identities": 296,
+      "ordinary_owned_window_shutdown": "PASS",
+      "main_return_code": 0
+    },
+    "installed_audio_export_contracts": {
+      "suites": 16,
+      "passed": 1187,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    "piper_studio": {
+      "status": "PASS",
+      "exact_python_files": 523,
+      "actual_phases": 7,
+      "actual_synthesis_calls": 5,
+      "three_speaker_uk_and_english_render": "PASS",
+      "completed_render_reuse_calls": 0,
+      "selective_rerender_calls": 1,
+      "restored_files": 102,
+      "restore_synthesis_calls": 0,
+      "original_audio_detached": true,
+      "restored_output_confined": true
+    },
+    "nvda": {
+      "status": "PASS",
+      "version": "2026.3.2",
+      "synthesizer": "oneCore",
+      "authenticode": "Valid",
+      "languages": {
+        "en": {
+          "fresh_queued_speech_checks": 5,
+          "installed_module_identities": 299
+        },
+        "uk": {
+          "fresh_queued_speech_checks": 5,
+          "installed_module_identities": 299
+        }
+      },
+      "each_language_native_keyboard": "PASS",
+      "each_language_owned_process_identity": "PASS",
+      "each_language_ordinary_window_shutdown": "PASS",
+      "each_language_native_window_destroyed": true,
+      "each_language_nvda_ordinary_exit": "PASS",
+      "combined_rows_equal_original_language_receipts": true,
+      "speech_event_target_and_focus_process_ids_match_owned_application": true
+    }
+  },
+  "receipt_interpretation": {
+    "offline_enforcement": "The outer Windows workflow verifies enabled firewall profiles and active outbound blocks for base-runtime and venv interpreters plus the scenario executables. Published program lists and the frozen workflow identify this enforcement.",
+    "piper_harness_kernel_offline": false,
+    "piper_kernel_offline_explanation": "Original generic-harness field retained unchanged; Windows offline enforcement is supplied by the outer workflow.",
+    "qualification_nvda": "NOT_RUN",
+    "qualification_nvda_explanation": "The seven-gate binder prerequisite was recorded before NVDA. Actual later en/uk success is in installed-nvda/result.json; the earlier receipt is not rewritten.",
+    "counting": "The two installed test-suite counts describe their own named scopes and are not added to historical or source-matrix counts."
+  },
+  "limits": {
+    "final_owner_bootstrap": "SEPARATE_ACCEPTANCE",
+    "whole_product_and_all_plans": "NOT_CLAIMED",
+    "signed_public_release": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "human_listening_quality": "NOT_RUN",
+    "physical_playback_microphone_and_braille": "NOT_RUN",
+    "native_file_picker": "NOT_RUN",
+    "semantic_model": "NOT_INCLUDED",
+    "model_inference": "NOT_RUN",
+    "setup_menu_scope": "Actual installed admission and native menu routing; final OS file opener captured, external setup windows and model inference not claimed."
+  },
+  "historical_failure": {
+    "source_commit": "f3c9834ee6270388d724596b71b2916124c7406a",
+    "run_id": 48419179891,
+    "conclusion": "failure",
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48419179891",
+    "preserved_without_relabeling": true
+  },
+  "persistence": {
+    "receipt_count": 12,
+    "receipt_bytes": 177644,
+    "original_bytes_preserved": true,
+    "included": "Original small receipts and one combined NVDA result; all entries are UTF-8 and preserved byte-for-byte.",
+    "excluded": [
+      "duplicate nested NVDA rows",
+      "large core/local/native payload manifests",
+      "logs",
+      "wheels",
+      "runtime binaries",
+      "original ZIP"
+    ]
+  },
+  "receipts": [
+    {
+      "path": "application-source.json",
+      "artifact_entry": "application-source.json",
+      "bytes": 353,
+      "sha256": "dc5c96799412d4ec0e06c5288c9de5ae2013e86078310be0c8e1621281c1218e",
+      "git_blob_sha": "6c7677b8c3bb2320cd30f66f4fa26d8112becf15"
+    },
+    {
+      "path": "qualification.json",
+      "artifact_entry": "qualification.json",
+      "bytes": 685,
+      "sha256": "8be267e50edeeb32760e8bf8f0737d50972abcf17859bc30f089552d7363899b",
+      "git_blob_sha": "d25604634e3ef88cbd57341484b78d4226fc2030"
+    },
+    {
+      "path": "core-installation-binding.json",
+      "artifact_entry": "core-installation-binding.json",
+      "bytes": 890,
+      "sha256": "5c5e1bbca7df23c1088d8a4b47dbcfdc6faa0bd8d20d2532cd3c4c8a0592ddfa",
+      "git_blob_sha": "5812ca6f560d295055ce3fb8949dc35e7673bb5e"
+    },
+    {
+      "path": "offline-install.json",
+      "artifact_entry": "offline-install.json",
+      "bytes": 2773,
+      "sha256": "09b41697f9b9d18af309578678e3d82a81bcc3602b3146d243d48b826584f2a2",
+      "git_blob_sha": "ccd80d8b32c80816d1809d5b474fe75d6f8876c9"
+    },
+    {
+      "path": "native-ocr-controls.json",
+      "artifact_entry": "native-ocr-controls.json",
+      "bytes": 2401,
+      "sha256": "50a5e1a12a5eb823b9edc8e7a843de0c977a966d1b1465c886c28d3652f32ecd",
+      "git_blob_sha": "1e9aa7173ad85298d23ed385520fa9542227e54b"
+    },
+    {
+      "path": "installed-piper-identity.json",
+      "artifact_entry": "installed-piper-identity.json",
+      "bytes": 1234,
+      "sha256": "874e805fcc0586e86a38ea25b15214a00596447698e7c32089e5984274fa35b0",
+      "git_blob_sha": "93b405a5c371267a14be8e1cd3642843aed20d20"
+    },
+    {
+      "path": "installed-piper-result.json",
+      "artifact_entry": "installed-piper-result.json",
+      "bytes": 52060,
+      "sha256": "2481cd914daad7b06363301846a687fcc08cb7474a74a2c6cce91c8f5cf42464",
+      "git_blob_sha": "76c83dada545906d54c3e919a5083cc267da7641"
+    },
+    {
+      "path": "installed-piper-blocked-programs.json",
+      "artifact_entry": "installed-piper-blocked-programs.json",
+      "bytes": 646,
+      "sha256": "0d2f16399ced4195d4498a90ba02db0aeed31e695a6ac7b3f7de43e6da831e95",
+      "git_blob_sha": "494b9bca9b2b8cf4d5bb5ae43d12fac10a34a59e"
+    },
+    {
+      "path": "installed-desktop.json",
+      "artifact_entry": "installed-desktop.json",
+      "bytes": 36563,
+      "sha256": "8a63c1fe52139cf61b491e6e6a625718c72c949d7fb014a2da84bebe0bccd896",
+      "git_blob_sha": "7a36c06874de12ed3c048478b8401edbdbb262e5"
+    },
+    {
+      "path": "installed-nvda-release.json",
+      "artifact_entry": "installed-nvda-release.json",
+      "bytes": 503,
+      "sha256": "0225a38171435e9ca8f6006299cd2dee394a472dd0b2ed1d5fe8b53411192dbe",
+      "git_blob_sha": "6313fb067d61929fcec065658125327a428c2171"
+    },
+    {
+      "path": "installed-nvda-blocked-programs.json",
+      "artifact_entry": "installed-nvda-blocked-programs.json",
+      "bytes": 649,
+      "sha256": "a85510704d113a276482b625c7614b6539f68e3a744dac9035455a706257310c",
+      "git_blob_sha": "ffc40c2ee3a5aa6bf93a07accf36ca01accbcd8e"
+    },
+    {
+      "path": "installed-nvda/result.json",
+      "artifact_entry": "installed-nvda/result.json",
+      "bytes": 78887,
+      "sha256": "7866e28abe0342e1fa54b0e47221fe00ca13ff128ed382c2117537a94c33afd0",
+      "git_blob_sha": "c31d76aac1b22169118567deff0904a20cbaca90"
+    }
+  ],
+  "candidate_role": "INTERMEDIATE",
+  "selected_final_candidate": false,
+  "supersession": {
+    "successor_source_commit": "b289a79e749b472df3c4a19cfff90f084547c8ba",
+    "pull_request": 3790,
+    "pull_request_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3790",
+    "successor_native_run": 48430918163,
+    "successor_native_run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48430918163",
+    "reason": "Concrete downstream owner CMD decoding failure led to a trusted PYTHONUTF8=1 fix. This accepted a96 native evidence remains source-scoped and is not final-candidate admission.",
+    "failed_owner_control_commit": "e1d79e1400513b558ac5b64cdf8c34014c514ef8",
+    "failed_owner_run": 48426810653,
+    "failed_owner_run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48426810653",
+    "failed_owner_conclusion": "failure"
+  }
+}
