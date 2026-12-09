@@ -215,6 +215,25 @@ def load_selections(raw, fixture, docs, queries):
     return tuple(selected)
 
 
+def admission_catalog(ranker):
+    """Describe both available policies without inferring which one executed."""
+    from carr_library.semantic import admission_policy_catalog
+    catalog = admission_policy_catalog()
+    actual = ranker.admission_profile()
+    catalog['catalog'] = {'identity': actual.identity, 'profile': actual.as_dict()}
+    return catalog
+
+
+def admission_observation(ranker, call, *, expected_edition_id, selected_ordinal):
+    """Bind the actual production rank call, never just the requested sidecar."""
+    observed = call.kwargs.get('selected_edition_id')
+    if type(observed) is not type(expected_edition_id) or observed != expected_edition_id:
+        raise RuntimeError('Actual semantic rank call lost or changed explicit edition intent.')
+    profile = ranker.admission_profile(selected_edition_id=observed)
+    return {'identity': profile.identity, 'profile': profile.as_dict(),
+            'selected_edition_ordinal': selected_ordinal}
+
+
 def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None, minimum_prominence=None,
              diagnostic_numeric_evidence=False, minimum_query_similarity=None, selection_raw=None,
              diagnostic_scores=False, minimum_concept_coverage=None, disable_concept_coverage=False,
@@ -250,6 +269,11 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
             raise ValueError('Diagnostic query similarity requires a model.')
     docs, queries, works = load_gold(raw, with_works=True)
     selections = load_selections(selection_raw, raw, docs, queries)
+    if (selections is not None and any(choice is not None for choice in selections)
+            and (minimum_similarity is not None or minimum_prominence is not None
+                 or minimum_query_similarity is not None or minimum_concept_coverage is not None
+                 or disable_concept_coverage or diagnostic_numeric_evidence or diagnostic_scores)):
+        raise ValueError('Explicit selected-edition evaluation cannot mix diagnostic overrides.')
     document_ordinals = {identity: i for i, identity in enumerate(docs, 1)}
     work_ordinals = {}
     document_work_ordinals = []
@@ -367,6 +391,9 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                        **score(ranked, relevant, k)}
                 if mode == 'semantic':
                     row['cache'] = dict(ranker.cache_statistics)
+                    row['admission_policy'] = admission_observation(ranker, real_rank.call_args,
+                        expected_edition_id=None if selected is None else edition_by_identity[selected],
+                        selected_ordinal=None if selected is None else document_ordinals[selected])
                     if diagnostic_scores:
                         if not 0 < len(observed_scores) <= 500:
                             raise RuntimeError('Actual semantic score observation missing or unbounded.')
@@ -440,6 +467,8 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         report['selection_sha256'] = sha256(selection_raw).hexdigest()
         report['selected_edition_ordinals'] = [document_ordinals[key] if key is not None else None
                                                for key in selections]
+    if ranker is not None:
+        report['runtime_profile']['admission_policy_catalog'] = admission_catalog(ranker)
     return report
 
 

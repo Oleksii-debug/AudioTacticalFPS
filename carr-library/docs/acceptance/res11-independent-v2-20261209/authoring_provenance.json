@@ -1,0 +1,304 @@
+{
+  "schema": "plan6-cohort-authoring-provenance/1",
+  "cohort": "plan6-independent-source-discovery-v2",
+  "author": {
+    "agent": "/root/retrieval_v2_author",
+    "kind": "ChatGPT synthetic-data author",
+    "independent_human_assessment": false
+  },
+  "begin_authority": {
+    "source": "Explicit BEGIN message from /root",
+    "root_reported_implementation_readback_completed_utc": "2026-12-09T17:03:49Z",
+    "first_author_clock_observation_after_begin_utc": "2026-12-09T17:04:18Z",
+    "immutable_source_commit": "18a0961631d39a922f752d79fd819c4d774e9779",
+    "immutable_source_tree": "e257e59e96de263df9b9e0ae10f1033be3d9e06a",
+    "implementation_parent_commit": "cab982b81db140aa95f3d9ebfc07d65e8b527ea7",
+    "implementation_identity_independently_read_by_author": false,
+    "concrete_corpus_content_authored_before_begin": false
+  },
+  "policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+  "only_pre_authoring_content_reads": [
+    "tests/search/fixtures/plan6_acceptance_policy_v1.json",
+    "scripts/evaluate_retrieval.py: load_gold and load_selections definitions only"
+  ],
+  "not_read": [
+    "runtime or ranker implementation",
+    "old fixture content",
+    "old scores or inference outputs",
+    "old reviews",
+    "external or web facts",
+    "other agents’ implementation or data notes"
+  ],
+  "authoring_method": "New original fictional source texts, natural English/Ukrainian queries, and directly source-grounded topic labels; explicit edition selection assigned separately; no inference-based calibration.",
+  "inference_executed": false,
+  "remote_mutation_executed": false,
+  "source_repository_edits_executed": false,
+  "source_text_count": 24,
+  "work_count": 12,
+  "query_counts_per_projection": {
+    "en": {
+      "positive": 12,
+      "negative": 6
+    },
+    "uk": {
+      "positive": 12,
+      "negative": 6
+    }
+  },
+  "selected_positive_queries": 24,
+  "selected_explicit_queries_including_negatives": 36,
+  "shared_originals_across_projections": true,
+  "file_creation_phase_started_utc": "2026-12-09T17:09:08.292271Z",
+  "file_write_events": [
+    {
+      "path": "sources/nv2_w01_en.txt",
+      "sha256": "49e20ec5a4ef4f07f03b1007024382f0db1fa400a66764f3bef590d50c36955b",
+      "bytes": 497,
+      "write_started_utc": "2026-12-09T17:09:08.292370Z",
+      "write_completed_utc": "2026-12-09T17:09:08.292651Z",
+      "filesystem_mtime_ns": 1796836148292619808
+    },
+    {
+      "path": "sources/nv2_w01_uk.txt",
+      "sha256": "0b9a781f96ae6ab3e590a6bc8bf766a79a38a975ef2d88affdefb823e0b1ba41",
+      "bytes": 872,
+      "write_started_utc": "2026-12-09T17:09:08.292801Z",
+      "write_completed_utc": "2026-12-09T17:09:08.292861Z",
+      "filesystem_mtime_ns": 1796836148292830681
+    },
+    {
+      "path": "sources/nv2_w02_en.txt",
+      "sha256": "36b9c498a23c5fa9852071f0985e8ed456d63929d0680d9f62fb563f54738dbc",
+      "bytes": 469,
+      "write_started_utc": "2026-12-09T17:09:08.292929Z",
+      "write_completed_utc": "2026-12-09T17:09:08.293098Z",
+      "filesystem_mtime_ns": 1796836148293064187
+    },
+    {
+      "path": "sources/nv2_w02_uk.txt",
+      "sha256": "216016367ae3870799e4e9b01ab8d38a762c5867754489559cd12b5068684a1e",
+      "bytes": 849,
+      "write_started_utc": "2026-12-09T17:09:08.293171Z",
+      "write_completed_utc": "2026-12-09T17:09:08.293222Z",
+      "filesystem_mtime_ns": 1796836148293191665
+    },
+    {
+      "path": "sources/nv2_w03_en.txt",
+      "sha256": "ca91706e061e25ec15d2690f6926dca2bb1fcfba681f65000df891795f959b33",
+      "bytes": 500,
+      "write_started_utc": "2026-12-09T17:09:08.293477Z",
+      "write_completed_utc": "2026-12-09T17:09:08.293654Z",
+      "filesystem_mtime_ns": 1796836148293626125
+    },
+    {
+      "path": "sources/nv2_w03_uk.txt",
+      "sha256": "36e37dc99c70574b94d367bfec8df080517ffe1c337d4e64e59ea0a5d41324b7",
+      "bytes": 901,
+      "write_started_utc": "2026-12-09T17:09:08.293761Z",
+      "write_completed_utc": "2026-12-09T17:09:08.293943Z",
+      "filesystem_mtime_ns": 1796836148293913011
+    },
+    {
+      "path": "sources/nv2_w04_en.txt",
+      "sha256": "52f5bfc9c65a6dedb7475c0b52682d3118780ebfa8b668aba052cecd4e6c83ad",
+      "bytes": 493,
+      "write_started_utc": "2026-12-09T17:09:08.294007Z",
+      "write_completed_utc": "2026-12-09T17:09:08.294058Z",
+      "filesystem_mtime_ns": 1796836148294027805
+    },
+    {
+      "path": "sources/nv2_w04_uk.txt",
+      "sha256": "4df44ed6452ffa93d47d2b613037dba8b570fa98f312be2a85fb759832238965",
+      "bytes": 801,
+      "write_started_utc": "2026-12-09T17:09:08.294151Z",
+      "write_completed_utc": "2026-12-09T17:09:08.294202Z",
+      "filesystem_mtime_ns": 1796836148294173837
+    },
+    {
+      "path": "sources/nv2_w05_en.txt",
+      "sha256": "95873a9bd6916441ed3210943c6895ab34d13cf41979e68610ddd371a77d0348",
+      "bytes": 477,
+      "write_started_utc": "2026-12-09T17:09:08.294260Z",
+      "write_completed_utc": "2026-12-09T17:09:08.294400Z",
+      "filesystem_mtime_ns": 1796836148294372308
+    },
+    {
+      "path": "sources/nv2_w05_uk.txt",
+      "sha256": "b88f88e7f8589ab6378fe7034293755ca50c4eb56f495cd34ce9980b7966e6a5",
+      "bytes": 845,
+      "write_started_utc": "2026-12-09T17:09:08.294499Z",
+      "write_completed_utc": "2026-12-09T17:09:08.294840Z",
+      "filesystem_mtime_ns": 1796836148294525513
+    },
+    {
+      "path": "sources/nv2_w06_en.txt",
+      "sha256": "b62964df25df8866f0cfea87842003423867da8794cd8c4b08ecb3fe8295f02b",
+      "bytes": 503,
+      "write_started_utc": "2026-12-09T17:09:08.294947Z",
+      "write_completed_utc": "2026-12-09T17:09:08.295005Z",
+      "filesystem_mtime_ns": 1796836148294976404
+    },
+    {
+      "path": "sources/nv2_w06_uk.txt",
+      "sha256": "ea5e6dc7fbb37c1401403fa0b64e9ffad3321abb75eff67fc06cae3f3ab4cded",
+      "bytes": 836,
+      "write_started_utc": "2026-12-09T17:09:08.295077Z",
+      "write_completed_utc": "2026-12-09T17:09:08.295127Z",
+      "filesystem_mtime_ns": 1796836148295098051
+    },
+    {
+      "path": "sources/nv2_w07_en.txt",
+      "sha256": "3056cf64df046b76a1abbeeebbfdc90cae1129b5e6d44f31e7b75b1836110228",
+      "bytes": 538,
+      "write_started_utc": "2026-12-09T17:09:08.295192Z",
+      "write_completed_utc": "2026-12-09T17:09:08.295263Z",
+      "filesystem_mtime_ns": 1796836148295234125
+    },
+    {
+      "path": "sources/nv2_w07_uk.txt",
+      "sha256": "89d823bd212c9712a5f42360f345ddab54c101e54ef92e026d745bdfc37c9b9c",
+      "bytes": 864,
+      "write_started_utc": "2026-12-09T17:09:08.295332Z",
+      "write_completed_utc": "2026-12-09T17:09:08.295400Z",
+      "filesystem_mtime_ns": 1796836148295375890
+    },
+    {
+      "path": "sources/nv2_w08_en.txt",
+      "sha256": "f80eb4bbae82706e5f147b132ad7413577a0ecdf0d0cd2f339481aa735f3e164",
+      "bytes": 501,
+      "write_started_utc": "2026-12-09T17:09:08.295462Z",
+      "write_completed_utc": "2026-12-09T17:09:08.295510Z",
+      "filesystem_mtime_ns": 1796836148295481928
+    },
+    {
+      "path": "sources/nv2_w08_uk.txt",
+      "sha256": "652799a753f6db9298d7e129132239395e998e37904db1c908ff255f1052bf69",
+      "bytes": 842,
+      "write_started_utc": "2026-12-09T17:09:08.295610Z",
+      "write_completed_utc": "2026-12-09T17:09:08.295679Z",
+      "filesystem_mtime_ns": 1796836148295651945
+    },
+    {
+      "path": "sources/nv2_w09_en.txt",
+      "sha256": "e7505731f730acbecc088420ebc8db2c5d9187034d3576f80643f538c2e73c29",
+      "bytes": 472,
+      "write_started_utc": "2026-12-09T17:09:08.295793Z",
+      "write_completed_utc": "2026-12-09T17:09:08.295850Z",
+      "filesystem_mtime_ns": 1796836148295818355
+    },
+    {
+      "path": "sources/nv2_w09_uk.txt",
+      "sha256": "3f43ac1f143cb2120f1ddb9574c638b8603774da4900e7816f74057c13573fdc",
+      "bytes": 833,
+      "write_started_utc": "2026-12-09T17:09:08.295919Z",
+      "write_completed_utc": "2026-12-09T17:09:08.295971Z",
+      "filesystem_mtime_ns": 1796836148295937998
+    },
+    {
+      "path": "sources/nv2_w10_en.txt",
+      "sha256": "9fe9df54835b7bd1a3e097eab617357234268c0107e530c196ba6759cdd081e8",
+      "bytes": 462,
+      "write_started_utc": "2026-12-09T17:09:08.296028Z",
+      "write_completed_utc": "2026-12-09T17:09:08.296078Z",
+      "filesystem_mtime_ns": 1796836148296047914
+    },
+    {
+      "path": "sources/nv2_w10_uk.txt",
+      "sha256": "68ed1fe38f0493fb218ce7b5b25da93090cf43b6e528d942d3d0597ca0cb0c99",
+      "bytes": 780,
+      "write_started_utc": "2026-12-09T17:09:08.296184Z",
+      "write_completed_utc": "2026-12-09T17:09:08.296254Z",
+      "filesystem_mtime_ns": 1796836148296230244
+    },
+    {
+      "path": "sources/nv2_w11_en.txt",
+      "sha256": "5f3efdf5ad096000d73668b37d0ca378e29a994ffaeeb1e639aa078c6fad3afc",
+      "bytes": 524,
+      "write_started_utc": "2026-12-09T17:09:08.296317Z",
+      "write_completed_utc": "2026-12-09T17:09:08.296389Z",
+      "filesystem_mtime_ns": 1796836148296363402
+    },
+    {
+      "path": "sources/nv2_w11_uk.txt",
+      "sha256": "c0e5227c19826f2dd0ce669dd0b63fb6d5071daef679219ae2a6dd8e32b231f4",
+      "bytes": 845,
+      "write_started_utc": "2026-12-09T17:09:08.296456Z",
+      "write_completed_utc": "2026-12-09T17:09:08.296504Z",
+      "filesystem_mtime_ns": 1796836148296475692
+    },
+    {
+      "path": "sources/nv2_w12_en.txt",
+      "sha256": "1c5e02e5df40048f4c759a21b2405dcce2269473039fe46b03e6f4b82a46e5ab",
+      "bytes": 501,
+      "write_started_utc": "2026-12-09T17:09:08.296563Z",
+      "write_completed_utc": "2026-12-09T17:09:08.296610Z",
+      "filesystem_mtime_ns": 1796836148296582761
+    },
+    {
+      "path": "sources/nv2_w12_uk.txt",
+      "sha256": "c672ad177fff3f0db119ed2eb851624e4e80c727a7c4dd12582808308e215d77",
+      "bytes": 839,
+      "write_started_utc": "2026-12-09T17:09:08.296676Z",
+      "write_completed_utc": "2026-12-09T17:09:08.296749Z",
+      "filesystem_mtime_ns": 1796836148296695472
+    },
+    {
+      "path": "plan6_independent_v2_topic.json",
+      "sha256": "bffd5d9c573506df5c22ca71244c4434d62d488825858d62b3d1a91cded2ef88",
+      "bytes": 27746,
+      "write_started_utc": "2026-12-09T17:09:08.298481Z",
+      "write_completed_utc": "2026-12-09T17:09:08.298552Z",
+      "filesystem_mtime_ns": 1796836148298511751
+    },
+    {
+      "path": "plan6_independent_v2_selected.json",
+      "sha256": "8ce2824118617ff9ee18927deb636887b3a14467c3d959154e8d4c084c2d6182",
+      "bytes": 27218,
+      "write_started_utc": "2026-12-09T17:09:08.299082Z",
+      "write_completed_utc": "2026-12-09T17:09:08.299170Z",
+      "filesystem_mtime_ns": 1796836148299116108
+    },
+    {
+      "path": "plan6_independent_v2_topic_selections.json",
+      "sha256": "8bc1ef6ac32d03c420caa1170a39a187dcfe493095fb5e07299e76b5c7134308",
+      "bytes": 522,
+      "write_started_utc": "2026-12-09T17:09:08.299259Z",
+      "write_completed_utc": "2026-12-09T17:09:08.299293Z",
+      "filesystem_mtime_ns": 1796836148299284713
+    },
+    {
+      "path": "plan6_independent_v2_selected_selections.json",
+      "sha256": "e284a54677b8c26ce4b99d775d7cc59b740521353e8bfa44034252bb3d47ca24",
+      "bytes": 810,
+      "write_started_utc": "2026-12-09T17:09:08.299345Z",
+      "write_completed_utc": "2026-12-09T17:09:08.299399Z",
+      "filesystem_mtime_ns": 1796836148299363871
+    },
+    {
+      "path": "source_registry.json",
+      "sha256": "8f8ed8479aa524bb1125742bb7d2a2c1ea521df8626772510fe334574e6de08b",
+      "bytes": 15362,
+      "write_started_utc": "2026-12-09T17:09:08.299954Z",
+      "write_completed_utc": "2026-12-09T17:09:08.300043Z",
+      "filesystem_mtime_ns": 1796836148299984709
+    },
+    {
+      "path": "plan6_independent_v2_labels.json",
+      "sha256": "0b6eacac9c3e5ff74c31fe89e7a8da87bf057e2afb80c4f63732809e616b8b7c",
+      "bytes": 51074,
+      "write_started_utc": "2026-12-09T17:09:08.301792Z",
+      "write_completed_utc": "2026-12-09T17:09:08.301849Z",
+      "filesystem_mtime_ns": 1796836148301822508
+    },
+    {
+      "path": "AUTHORSHIP.md",
+      "sha256": "42980cf7a5abf5b0953a330e5dd14744b2466dae334707206ddeab81b775b057",
+      "bytes": 3946,
+      "write_started_utc": "2026-12-09T17:09:08.302037Z",
+      "write_completed_utc": "2026-12-09T17:09:08.302292Z",
+      "filesystem_mtime_ns": 1796836148302281164
+    }
+  ],
+  "provenance_assembled_utc": "2026-12-09T17:09:08.302320Z",
+  "review_status_at_creation": "Awaiting separate semantic label review; core source and label bytes fixed before that review."
+}

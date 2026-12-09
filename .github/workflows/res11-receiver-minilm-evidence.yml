@@ -1,7 +1,7 @@
 name: RES-11 receiver MiniLM evidence and exact model
 on:
   push:
-    branches: ['resonance/res11-receiver-minilm-evidence-20261209', 'resonance/res11-semantic-question-support-20261209', 'resonance/res11-plan6-completion-20261209', 'res11/plan6-semantic-completion-20261209']
+    branches: ['resonance/res11-receiver-minilm-evidence-20261209', 'resonance/res11-semantic-question-support-20261209', 'resonance/res11-plan6-completion-20261209', 'res11/plan6-semantic-completion-20261209', 'res11/plan6-qualified-composition-20261209']
     paths:
       - 'carr-library/src/carr_library/search/**'
       - 'carr-library/src/carr_library/semantic*.py'
@@ -13,11 +13,15 @@ on:
       - 'carr-library/scripts/analyze_retrieval_intents.py'
       - 'carr-library/scripts/calibrate_query_admission.py'
       - 'carr-library/scripts/qualify_legacy_retrieval.py'
+      - 'carr-library/scripts/qualify_independent_retrieval.py'
+      - 'carr-library/scripts/replay_selected_query_development.py'
+      - 'carr-library/scripts/observe_selected_query_development.py'
+      - 'carr-library/docs/acceptance/res11-selected-development-20261209/**'
       - 'carr-library/scripts/retrieval_quality_contract.py'
-      - 'carr-library/tests/search/**'
-      - 'carr-library/tests/ui/test_federated*.py'
       - 'carr-library/docs/acceptance/RES11_QUERY_ADMISSION_PROTOCOL_20261209.md'
       - 'carr-library/docs/acceptance/evidence/res11-query-floor-refinement-20261209/**'
+      - 'carr-library/tests/search/**'
+      - 'carr-library/tests/ui/test_federated*.py'
       - '.github/workflows/res11-receiver-minilm-evidence.yml'
 permissions:
   contents: read
@@ -90,6 +94,12 @@ jobs:
             tests/search/test_retrieval_evaluation.py \
             tests/search/test_res11_query_admission.py \
             tests/search/test_res11_quality_contract.py \
+            tests/search/test_plan6_independent_qualification.py \
+            tests/search/test_res11_selected_scope_intent.py \
+            tests/search/test_res11_selected_admission_policy.py \
+            tests/search/test_selected_policy_receipts.py \
+            tests/search/test_selected_product_replay.py \
+            tests/search/test_selected_replay_binding.py \
             tests/search/test_res11_concept_coverage.py \
             tests/search/test_res11_window_join_controls.py \
             tests/search/test_thematic_semantic_windows.py \
@@ -120,6 +130,7 @@ jobs:
           retention-days: 7
 
   windows-model-evaluation:
+    needs: source
     runs-on: windows-2022
     timeout-minutes: 45
     defaults:
@@ -243,6 +254,40 @@ jobs:
       run: |
         & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/search/test_semantic_window_page_ranking.py 2>&1 | Tee-Object res11-model-results/tokenizer-boundary-contracts.txt
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Freeze all old and fresh inputs before qualification and ordinary selected replay
+      if: startsWith(github.ref_name, 'res11/plan6-qualified-composition-') || startsWith(github.ref_name, 'res11/plan6-semantic-completion-')
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $preflight = @'
+        import json
+        from pathlib import Path
+        import sys
+        sys.path.insert(0, 'scripts')
+        from qualify_independent_retrieval import COHORTS, FRESH_COHORTS, load_policy, verify_cohorts
+        import replay_selected_query_development as replay
+        root = Path('tests/search/fixtures')
+        policy = load_policy((root / 'plan6_acceptance_policy_v1.json').read_bytes())
+        layouts = {}
+        for role, cohorts in [('REGRESSION', COHORTS), ('UNTOUCHED', FRESH_COHORTS)]:
+            raws = {key: (root / spec[0]).read_bytes() for key, spec in cohorts.items()}
+            layouts[role] = verify_cohorts(raws, policy, cohorts=cohorts)
+        base = Path('docs/acceptance/res11-selected-development-20261209')
+        projected, features, policies = replay.frozen_inputs(replay.development.FIXTURE.read_bytes(),
+            (base / 'first87-features.json').read_bytes(), (base / 'first87-selection.json').read_bytes())
+        print(json.dumps({'pre_inference_frozen_input_check': 'PASS', 'coverage': layouts,
+                          'ordinary_replay_scopes': len(projected['scopes']),
+                          'admission_policy_catalog': policies}, sort_keys=True))
+        '@
+        $preflight | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-model-results/independent-frozen-preflight.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Replay all384 frozen development scopes through uninstrumented ordinary selected search
+      if: startsWith(github.ref_name, 'res11/plan6-qualified-composition-') || startsWith(github.ref_name, 'res11/plan6-semantic-completion-')
+      timeout-minutes: 21
+      run: |
+        $ErrorActionPreference = 'Stop'
+        & $env:CARR_SOURCE_PYTHON -B scripts/replay_selected_query_development.py --features docs/acceptance/res11-selected-development-20261209/first87-features.json --selection docs/acceptance/res11-selected-development-20261209/first87-selection.json --model-dir $env:CARR_TEST_MODEL_DIR --expected-source $env:EXPECTED_SOURCE --output res11-model-results/selected-product-replay.json | Tee-Object res11-model-results/selected-product-replay-summary.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Evaluate the frozen concept candidate on the separate calibration corpus
       timeout-minutes: 12
       run: |
@@ -251,7 +296,7 @@ jobs:
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json --report res11-model-results/retrieval-concept-calibration.json | Tee-Object res11-model-results/concept-calibration-receipt-audit.json
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    - name: Evaluate both explicit ranking policies on the unchanged gold and holdout axes
+    - name: Evaluate both explicit rankings on all unchanged gold and holdout axes
       timeout-minutes: 30
       run: |
         $evaluations = @(
@@ -282,6 +327,13 @@ jobs:
           [ordered]@{ source_commit = $env:EXPECTED_SOURCE; records = $records } | ConvertTo-Json -Depth 8 | Set-Content 'res11-model-results/evaluation-run-receipt.json'
           & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture $fixture --report $report | Tee-Object $audit
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($ranking -eq 'diverse') {
+            # The frozen legacy gate reads these exact-byte primary aliases.
+            $alias = Join-Path 'res11-model-results' ('retrieval-' + $evaluation.Name + '.json')
+            if (Test-Path -LiteralPath $alias) { throw 'Legacy receipt alias already exists' }
+            Copy-Item -LiteralPath $report -Destination $alias
+            if ((Get-FileHash -LiteralPath $report -Algorithm SHA256).Hash -cne (Get-FileHash -LiteralPath $alias -Algorithm SHA256).Hash) { throw 'Legacy receipt copy changed' }
+          }
           }
         }
     - name: Confirm frozen concept calibration through the complete product path
@@ -292,7 +344,7 @@ jobs:
         import json
         from pathlib import Path
         import sys
-        sys.path.insert(0, str(Path('scripts').resolve()))
+        sys.path.insert(0, 'scripts')
         from calibrate_query_admission import CALIBRATION_SHA256
         from verify_retrieval_receipt import verify, same_execution_identity
         from carr_library.search import semantic_coverage
@@ -338,20 +390,42 @@ jobs:
     - name: Apply frozen legacy topic regression gate before independent cohort
       timeout-minutes: 3
       run: |
-        $ErrorActionPreference = 'Stop'
-        # The unchanged qualifier consumes the original five filenames. Give
-        # it exact diverse receipt bytes, retaining both explicit mode reports.
-        $legacy = 'res11-model-results/legacy-diverse'
-        New-Item -ItemType Directory -Path $legacy | Out-Null
-        foreach ($name in @('gold', 'holdout-topic', 'holdout-answer', 'frozen-topic', 'frozen-answer')) {
-          $original = 'res11-model-results/retrieval-' + $name + '-diverse.json'
-          $alias = Join-Path $legacy ('retrieval-' + $name + '.json')
-          if (Test-Path -LiteralPath $alias) { throw 'Legacy receipt alias already exists' }
-          Copy-Item -LiteralPath $original -Destination $alias
-          if ((Get-FileHash -LiteralPath $original -Algorithm SHA256).Hash -cne (Get-FileHash -LiteralPath $alias -Algorithm SHA256).Hash) { throw 'Legacy receipt copy changed' }
-        }
-        & $env:CARR_SOURCE_PYTHON -B scripts/qualify_legacy_retrieval.py --reports $legacy --output res11-model-results/legacy-topic-gate.json | Tee-Object res11-model-results/legacy-topic-gate-log.json
+        & $env:CARR_SOURCE_PYTHON -B scripts/qualify_legacy_retrieval.py --reports res11-model-results --output res11-model-results/legacy-topic-gate.json | Tee-Object res11-model-results/legacy-topic-gate-log.json
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Evaluate the exposed regression and fresh independent topic and selected-edition cohorts
+      if: startsWith(github.ref_name, 'res11/plan6-qualified-composition-') || startsWith(github.ref_name, 'res11/plan6-semantic-completion-')
+      timeout-minutes: 12
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $fixtureRoot = 'tests/search/fixtures'
+        $evaluations = @(
+          @{ Name = 'regression-topic'; Role = 'REGRESSION'; Fixture = 'plan6_independent_topic_20261209.json'; Selection = $null },
+          @{ Name = 'regression-selected'; Role = 'REGRESSION'; Fixture = 'plan6_independent_selected_20261209.json'; Selection = 'plan6_independent_selection_20261209.json' },
+          @{ Name = 'independent-topic'; Role = 'UNTOUCHED'; Fixture = 'plan6_independent_v2_topic.json'; Selection = $null },
+          @{ Name = 'independent-selected'; Role = 'UNTOUCHED'; Fixture = 'plan6_independent_v2_selected.json'; Selection = 'plan6_independent_v2_selected_selections.json' }
+        )
+        $records = @()
+        foreach ($evaluation in $evaluations) {
+          $fixture = Join-Path $fixtureRoot $evaluation.Fixture
+          $report = Join-Path 'res11-model-results' ('retrieval-' + $evaluation.Name + '.json')
+          $selectionArgs = @()
+          if ($null -ne $evaluation.Selection) {
+            $selectionArgs = @('--selections', (Join-Path $fixtureRoot $evaluation.Selection))
+          }
+          & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture $fixture --model-dir $env:CARR_TEST_MODEL_DIR --k 5 --ranking diverse @selectionArgs | Tee-Object $report
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture $fixture --report $report @selectionArgs | Tee-Object (Join-Path 'res11-model-results' ($evaluation.Name + '-receipt-audit.json'))
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $records += [ordered]@{
+            cohort = $evaluation.Name
+            role = $evaluation.Role
+            fixture_sha256 = (Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash.ToLowerInvariant()
+            report_sha256 = (Get-FileHash -LiteralPath $report -Algorithm SHA256).Hash.ToLowerInvariant()
+            ranking = 'diverse'
+            exit_code = 0
+          }
+          [ordered]@{ source_commit = $env:EXPECTED_SOURCE; records = $records; retries = $false } | ConvertTo-Json -Depth 8 | Set-Content 'res11-model-results/independent-execution-receipt.json'
+        }
     - name: Verify native outbound rules remained active through actual evaluation
       if: always()
       timeout-minutes: 3
@@ -414,12 +488,12 @@ jobs:
         assert source == os.environ['EXPECTED_SOURCE']
         harness = hashlib.sha256((root / 'scripts/evaluate_retrieval.py').read_bytes()).hexdigest()
         reports = []
-        inputs = [(ranking, name, 'retrieval-' + name + '-' + ranking + '.json')
-                  for ranking in ('diverse', 'relevance')
-                  for name in ('gold', 'holdout-topic', 'holdout-answer', 'frozen-topic', 'frozen-answer')]
-        inputs.append(('diverse', 'concept-calibration', 'retrieval-concept-calibration.json'))
-        for ranking, name, filename in inputs:
-            report = json.loads((root / 'res11-model-results' / filename).read_text(encoding='utf-8-sig'))
+        evaluated = [('diverse', 'concept-calibration')]
+        evaluated.extend((ranking, name) for ranking in ('diverse', 'relevance')
+                         for name in ('gold', 'holdout-topic', 'holdout-answer', 'frozen-topic', 'frozen-answer'))
+        for ranking, name in evaluated:
+            suffix = '' if name == 'concept-calibration' else '-' + ranking
+            report = json.loads((root / 'res11-model-results' / ('retrieval-' + name + suffix + '.json')).read_text(encoding='utf-8-sig'))
             assert report['ranking'] == ranking
             assert report['harness_sha256'] == harness
             assert report['model'] == APPROVED_MANIFEST
@@ -444,6 +518,12 @@ jobs:
                           'quality_qualification': 'NOT_DECIDED', 'native_egress': 'NOT_MEASURED'}, sort_keys=True))
         '@
         $identity | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-model-results/report-identity-audit.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Recompute frozen independent acceptance and bind the actual execution
+      if: startsWith(github.ref_name, 'res11/plan6-qualified-composition-') || startsWith(github.ref_name, 'res11/plan6-semantic-completion-')
+      timeout-minutes: 3
+      run: |
+        & $env:CARR_SOURCE_PYTHON -B scripts/qualify_independent_retrieval.py --reports res11-model-results --expected-source $env:EXPECTED_SOURCE --output res11-model-results/independent-qualification.json | Tee-Object res11-model-results/independent-qualification-log.json
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Preserve textual evaluation evidence
       if: always()

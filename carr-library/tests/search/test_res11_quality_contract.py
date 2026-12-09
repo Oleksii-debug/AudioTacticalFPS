@@ -28,6 +28,31 @@ def test_work_mrr_uses_actual_row_not_compressed_work_rank():
     assert row['work_mrr_at_k'] == pytest.approx(1 / 3)
 
 
+def test_duplicate_windows_cannot_promote_the_sixth_row_into_top_five():
+    row = contract.metrics(['a', 'a', 'a', 'a', 'a', 'b'], {'b'},
+                           {'a': 'other', 'b': 'relevant'}, 5)
+    assert row['displayed_row_count'] == 5
+    assert row['displayed_edition_count'] == 1
+    assert row['displayed_work_count'] == 1
+    assert row['work_recall_at_k'] == 0
+    assert row['work_mrr_at_k'] == 0
+    assert row['returned_hit_precision_at_k'] == 0
+    assert row['returned_hit_precision_all'] == .5
+    # The historical edition scorer remains unchanged and is reported apart.
+    assert evaluation.score(['a', 'a', 'a', 'a', 'a', 'b'], {'b'}, 5)['recall'] == 1
+
+
+def test_duplicate_windows_keep_the_actual_visible_work_rank():
+    row = contract.metrics(['a', 'a', 'b'], {'b'},
+                           {'a': 'other', 'b': 'relevant'}, 5)
+    assert row['displayed_row_count'] == 3
+    assert row['displayed_edition_count'] == 2
+    assert row['work_recall_at_k'] == 1
+    assert row['work_mrr_at_k'] == pytest.approx(1 / 3)
+    assert row['returned_hit_precision_at_k'] == .5
+    assert row['first_row_relevant_work'] is False
+
+
 def test_original_precision_ceiling_and_actual_returned_precision_are_distinct():
     row = contract.metrics(['a'], {'a'}, {'a': 'work'}, 5)
     assert row['edition_precision_ceiling_at_k'] == .2

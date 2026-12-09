@@ -1,0 +1,29 @@
+RUN: required suite: tests/search/test_selected_replay_binding.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/cca6353bd6c7/resonance-verify/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/cca6353bd6c7/selected-runtime-reporting/carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/search/test_selected_replay_binding.py::test_frozen_fresh_v2_and_exposed_v1_remain_distinct_complete_inputs PASSED [ 10%]
+tests/search/test_selected_replay_binding.py::test_complete_replay_arithmetic_never_claims_independent_quality PASSED [ 20%]
+tests/search/test_selected_replay_binding.py::test_replay_binding_refuses_missing_foreign_or_relabelled_actual_evidence[missing] PASSED [ 30%]
+tests/search/test_selected_replay_binding.py::test_replay_binding_refuses_missing_foreign_or_relabelled_actual_evidence[incomplete] PASSED [ 40%]
+tests/search/test_selected_replay_binding.py::test_replay_binding_refuses_missing_foreign_or_relabelled_actual_evidence[foreign] PASSED [ 50%]
+tests/search/test_selected_replay_binding.py::test_replay_binding_refuses_missing_foreign_or_relabelled_actual_evidence[changed-decision] PASSED [ 60%]
+tests/search/test_selected_replay_binding.py::test_replay_binding_refuses_missing_foreign_or_relabelled_actual_evidence[profile] PASSED [ 70%]
+tests/search/test_selected_replay_binding.py::test_replay_binding_refuses_missing_foreign_or_relabelled_actual_evidence[different-source] PASSED [ 80%]
+tests/search/test_selected_replay_binding.py::test_replay_binding_refuses_missing_foreign_or_relabelled_actual_evidence[changed-source] PASSED [ 90%]
+tests/search/test_selected_replay_binding.py::test_replay_binding_refuses_missing_foreign_or_relabelled_actual_evidence[observer] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-0kkb3qt5/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.33s call     tests/search/test_selected_replay_binding.py::test_complete_replay_arithmetic_never_claims_independent_quality
+0.17s call     tests/search/test_selected_replay_binding.py::test_replay_binding_refuses_missing_foreign_or_relabelled_actual_evidence[missing]
+0.17s call     tests/search/test_selected_replay_binding.py::test_replay_binding_refuses_missing_foreign_or_relabelled_actual_evidence[observer]
+0.16s call     tests/search/test_selected_replay_binding.py::test_replay_binding_refuses_missing_foreign_or_relabelled_actual_evidence[foreign]
+0.16s call     tests/search/test_selected_replay_binding.py::test_replay_binding_refuses_missing_foreign_or_relabelled_actual_evidence[changed-source]
+============================== 10 passed in 1.81s ==============================
+PASS: tests/search/test_selected_replay_binding.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.23
+Required suites complete: 1; passed=1; failed=0

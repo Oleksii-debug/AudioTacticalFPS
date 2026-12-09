@@ -1,11 +1,11 @@
 """Audit displayed retrieval quality without changing historical edition metrics.
 
-The first k unique edition rows are exactly the rows used by the legacy scorer.
-Work grouping happens AFTER that display cutoff; no deeper result is promoted
+The display cutoff is the first k raw result rows, including repeated windows.
+Edition and work grouping happen AFTER that cutoff; no deeper result is promoted
 into the visible page. A relevant work is discovered when one of those rows
 belongs to it. Its reciprocal rank uses the actual displayed row, not a new
-compressed list. Returned-hit precision has the actual returned row count as
-denominator, while historical precision@k and its attainable ceiling stay visible.
+compressed list. Returned-hit precision uses the unique editions within those
+rows, while historical edition metrics and their attainable ceiling stay visible.
 An empty positive result scores zero; an empty negative has no precision value.
 
 This verifies receipt arithmetic and explicit scope, not engine execution or
@@ -23,13 +23,16 @@ from verify_retrieval_receipt import verify
 
 
 def metrics(order, relevant, works, k):
-    all_editions = tuple(dict.fromkeys(order))
-    displayed = all_editions[:k]
+    raw_order = tuple(order)
+    raw_displayed = raw_order[:k]
+    all_editions = tuple(dict.fromkeys(raw_order))
+    displayed = tuple(dict.fromkeys(raw_displayed))
     relevant_works = {works[key] for key in relevant}
     displayed_works = {works[key] for key in displayed}
     hit_count = len(set(displayed) & relevant)
     work_count = len(displayed_works & relevant_works)
     return {
+        'displayed_row_count': len(raw_displayed),
         'displayed_edition_count': len(displayed),
         'relevant_edition_count': len(relevant),
         'displayed_relevant_editions': hit_count,
@@ -45,10 +48,10 @@ def metrics(order, relevant, works, k):
         'returned_work_precision_at_k': (work_count / len(displayed_works) if displayed_works
                                           else 0.0 if relevant else None),
         'work_recall_at_k': work_count / len(relevant_works) if relevant_works else None,
-        'work_mrr_at_k': (next((1 / i for i, key in enumerate(displayed, 1)
+        'work_mrr_at_k': (next((1 / i for i, key in enumerate(raw_displayed, 1)
                                  if works[key] in relevant_works), 0.0)
                            if relevant_works else None),
-        'first_row_relevant_work': bool(displayed and works[displayed[0]] in relevant_works),
+        'first_row_relevant_work': bool(raw_displayed and works[raw_displayed[0]] in relevant_works),
         'negative_with_any_results': bool(all_editions) if not relevant else None,
     }
 
@@ -115,7 +118,7 @@ def audit(raw, report, *, label_intent, selection_raw=None):
                                                      allow_nan=False).encode('utf-8')).hexdigest(),
         'selection_sha256': None if selection_raw is None else sha256(selection_raw).hexdigest(),
         'label_intent': label_intent, 'k': report['k'],
-        'work_scope': 'first k displayed unique edition rows; preserve actual row ranks',
+        'work_scope': 'first k raw displayed result rows, before edition or work grouping; preserve actual row ranks',
         'returned_precision_denominator': 'actual returned unique edition rows; empty positive is zero, empty negative is null',
         'legacy_edition_metrics': {mode: report['modes'][mode]['overall'] for mode in ranks},
         'legacy_receipt_arithmetic': 'MATCH',
