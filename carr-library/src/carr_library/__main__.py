@@ -248,12 +248,20 @@ def main(argv=None):
             try:
                 selected = selected_directory()
                 if selected is not None and not (selected / 'library.sqlite').is_file():
+                    if any(operations):
+                        raise ValueError('The saved library folder is unavailable.')
                     location_notice = 'The last library folder is unavailable. Use Library, Open existing library folder to locate it.'
                     selected = None
                 args.data_dir = selected or default
             except (OSError, ValueError) as exc:
+                if any(operations):
+                    raise ValueError('Could not open the saved library location: '
+                                     + str(exc) + ' Use --data-dir to choose the intended library.') from exc
                 location_notice = f'Could not read the last library location: {exc}. Use Library, Open existing library folder.'
                 args.data_dir = default
+        if args.backup and not (args.data_dir / 'library.sqlite').is_file():
+            raise ValueError('The backup source library is unavailable. '
+                             'Use --data-dir to choose an existing library.')
         from .application import LibraryApp
         ranker = None
         model_notice = ''

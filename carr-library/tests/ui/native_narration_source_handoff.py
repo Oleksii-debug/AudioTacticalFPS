@@ -7,6 +7,7 @@ physical keyboard or listening result is claimed by this probe.
 from argparse import ArgumentParser
 from dataclasses import asdict
 from hashlib import sha256
+from importlib import import_module
 import importlib.metadata as metadata
 import json
 import os
@@ -19,6 +20,29 @@ from unittest.mock import patch
 
 
 NATIVE_TIMEOUT_SECONDS = 30
+
+
+def bootstrap_module_proof(context, blob):
+    """Bind the application's project-root bootstrap imports to this commit."""
+    records = {}
+    for name in sorted(sys.modules):
+        if name != 'bootstrap' and not name.startswith('bootstrap.'):
+            continue
+        module = sys.modules[name]
+        target = context['project'] / Path(*name.split('.'))
+        expected = target / '__init__.py' if hasattr(module, '__path__') else target.with_suffix('.py')
+        path = Path(module.__file__).resolve(strict=True)
+        if path != expected.resolve(strict=True):
+            raise AssertionError('Bootstrap module is outside the exact source checkout: ' + name)
+        raw = path.read_bytes()
+        relative = path.relative_to(context['repository']).as_posix()
+        if blob(raw) != context['inventory'].get(relative):
+            raise AssertionError('Imported bootstrap file differs from its committed bytes: ' + name)
+        records[name] = {'kind': 'python-source', 'path': path.relative_to(context['project']).as_posix(),
+                         'sha256': sha256(raw).hexdigest(), 'git_blob': blob(raw)}
+    if 'bootstrap.vendor.cairn_extractors.hasher' not in records:
+        raise AssertionError('The real application bootstrap import was not exercised.')
+    return records
 
 
 def run_native(language, result):
@@ -261,11 +285,16 @@ def main(argv=None):
                 raise AssertionError('Native handoff probe differs from its committed bytes.')
             if list(metadata.distributions(name='universal-research-library')):
                 raise AssertionError('Native handoff requires uninstalled application source.')
+            # Isolated Python deliberately omits the current directory. The
+            # application has two declared source roots: src and bootstrap/.
+            sys.path.insert(0, str(context['project']))
             sys.path.insert(0, str(context['source']))
             from carr_library.native_runtime import activate_bundled_runtime
             handle = activate_bundled_runtime()
+            import_module('carr_library.application')
             names = lambda: [name for name in sys.modules if name == 'carr_library' or name.startswith('carr_library.')]
             result['source_before'] = source_module_proof(context, names())
+            result['bootstrap_before'] = bootstrap_module_proof(context, _blob)
             result.update(source_commit=context['commit'], source_tree=context['tree'],
                           probe_sha256=sha256(script.read_bytes()).hexdigest(), python=sys.version)
             run_native(args.language, result)
@@ -273,6 +302,7 @@ def main(argv=None):
             if repeated['tree'] != context['tree'] or repeated['inventory'] != context['inventory']:
                 raise AssertionError('Native execution changed the admitted source inventory.')
             result['source_after'] = source_module_proof(context, names())
+            result['bootstrap_after'] = bootstrap_module_proof(context, _blob)
             result['source_unchanged'] = True
             result['actual_native_wx'] = 'PASS'
             result['status'], exit_code = 'PASS', 0

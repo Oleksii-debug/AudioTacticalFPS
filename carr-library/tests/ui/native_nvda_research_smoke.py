@@ -104,6 +104,60 @@ def director_unwind_step(previous, handle, limit=40):
     return (handle, polls + 1), "wait"
 
 
+def director_voice_discovery_snapshot(windows, *, waiting_control=None):
+    """Read bounded failure evidence without values, locals or thread control."""
+    import threading
+
+    result = {"threads": [], "controls": [],
+              "limits": {"threads": 16, "frames_per_thread": 24, "controls": 96}}
+    frames = sys._current_frames()
+    threads = sorted(threading.enumerate(),
+                     key=lambda thread: (not thread.name.startswith("audio-studio"),
+                                         thread is not threading.main_thread(), thread.name))
+    try:
+        for thread in threads[:16]:
+            stack, frame = [], frames.get(thread.ident)
+            while frame is not None and len(stack) < 24:
+                stack.append({"file": "/".join(Path(frame.f_code.co_filename).parts[-3:]),
+                              "function": frame.f_code.co_name, "line": frame.f_lineno})
+                frame = frame.f_back
+            result["threads"].append({"name": thread.name[:80], "ident": thread.ident,
+                                      "stack": stack, "stack_truncated": frame is not None})
+    finally:
+        frame = None
+        frames.clear()
+    result["threads_truncated"] = len(threads) > 16
+
+    # Start with the waiting control and innermost known modal. Read state only;
+    # user text, status contents and selection values are deliberately absent.
+    pending = ([waiting_control] if waiting_control is not None else []) + list(reversed(windows[-4:]))
+    seen = set()
+    while pending and len(result["controls"]) < 96:
+        window = pending.pop(0)
+        if id(window) in seen:
+            continue
+        seen.add(id(window))
+        row = {"type": type(window).__name__}
+        try:
+            parent = window.GetParent()
+            row.update(handle=window.GetHandle(), name=window.GetName()[:160],
+                       parent_handle=parent.GetHandle() if parent is not None else None,
+                       shown=window.IsShown(), enabled=window.IsEnabled(),
+                       this_enabled=window.IsThisEnabled())
+            children = window.GetChildren()
+            available = 95 - len(result["controls"]) - len(pending)
+            if len(children) > max(0, available):
+                result["controls_truncated"] = True
+            pending.extend(children[:max(0, available)])
+        except Exception as exc:
+            # A destroyed native control is still useful evidence. Do not copy
+            # its exception message, which might contain application contents.
+            row["unavailable"] = type(exc).__name__
+        result["controls"].append(row)
+    result["controls_truncated"] = result.get("controls_truncated", False) or bool(pending)
+    return result
+
+
 def fresh_copy_status(before, current, language, library):
     """Require this action's exact localized publication status for its library."""
     if language == "en":
@@ -1306,8 +1360,10 @@ def main():
                     check("actual editable detached script", studio.IsModal() and script.IsEditable() and script.IsEnabled()
                           and script.GetValue() == original and not plan.IsEditable())
                     discovery_cancel = named(studio, label("studio_cancel"))
+                    state["director_voice_discovery_control"] = discovery_cancel
                     yield from wait(lambda: script.IsEnabled() and not discovery_cancel.IsEnabled(),
                                     "Studio voice discovery settled", 30)
+                    state.pop("director_voice_discovery_control", None)
                     yield from walk(script, "director_script_" + str(index))
                     yield from speech("director_script_" + str(index), [label("script")],
                                       "Studio editable script " + str(index))
@@ -1432,6 +1488,13 @@ def main():
                             report["checks"].append(label)
                             pending[0] = None
                         elif monotonic() >= deadline:
+                            if args.journey == "director" and label == "Studio voice discovery settled":
+                                try:
+                                    report["voice_discovery_timeout"] = director_voice_discovery_snapshot(
+                                        state["director_modal_stack"], waiting_control=state.get(
+                                            "director_voice_discovery_control", getattr(predicate, "__self__", None)))
+                                except Exception as exc:
+                                    report["voice_discovery_timeout"] = {"unavailable": type(exc).__name__}
                             raise TimeoutError(label)
                     if pending[0] is None:
                         predicate, label, seconds = next(driver)

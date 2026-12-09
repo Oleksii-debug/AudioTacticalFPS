@@ -16,6 +16,7 @@ def selected(monkeypatch, tmp_path):
         stream.writeframes(b'\0\0' * 8000)
     player._duration = 1.0
     player._end_seconds = .6
+    player._explicit_endpoint = False
     player._selection_cleared = False
     player._ab = None
     player.native = object()

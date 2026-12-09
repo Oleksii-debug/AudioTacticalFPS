@@ -639,26 +639,53 @@ class ReadingActions:
                 finally:
                     self._focus(scope, focus)
 
-            def choose(rows):
+            def load_page(after=None, previous=()):
+                self._guard(scope)
+                self.frame.run_job(self._text('Loading books for reading'),
+                    lambda: self._run(scope, lambda: scope.library.browse(
+                        scope.workspace, after=after, limit=201)),
+                    lambda rows: choose(rows, after, previous))
+
+            def choose(rows, after, previous):
                 self._completion_guard(scope)
-                if not rows:
+                if not rows and not previous:
                     self.frame.report(self._text('This library has no books. Import a source first.'))
+                    self._focus(scope, focus)
                     return
+                visible = rows[:200]
                 labels = [self._text('{title}; {authors}; edition {edition}; ID {identity}',
                           title=row.title or self._text('Untitled'),
                           authors='; '.join(row.authors) or self._text('unknown author'),
-                          edition=row.edition or self._text('unknown'), identity=row.edition_id) for row in rows[:200]]
+                          edition=row.edition or self._text('unknown'), identity=row.edition_id) for row in visible]
+                choices = [('book', row.edition_id) for row in visible]
+                if previous:
+                    labels.append(self._text('Previous page of books'))
+                    choices.append(('previous', None))
+                if len(rows) > 200:
+                    labels.append(self._text('Next page of books'))
+                    choices.append(('next', None))
+                if not visible:
+                    message = self._text('This list page is now empty. Return to the previous page.')
+                elif previous or len(rows) > 200:
+                    message = self._text('Choose a book. List page {page}.', page=len(previous) + 1)
+                else:
+                    message = self._text('Choose a book.')
                 index = self.dialogs.choose(self.frame, self._text('Read a book'),
-                    self._text('Choose a book.') + (self._text(' Showing the first 200 books; use Books and Collections for other books.')
-                                                   if len(rows) > 200 else ''), labels)
+                    message, labels)
                 if index is None:
                     self._focus(scope, focus)
                     return
-                build(_chosen(index, rows[:200]).edition_id)
+                self._completion_guard(scope)
+                action, selected = _chosen(index, choices)
+                if action == 'previous':
+                    load_page(previous[-1], previous[:-1])
+                elif action == 'next':
+                    load_page(visible[-1].edition_id, (*previous, after))
+                else:
+                    build(selected)
 
             if edition is None:
-                self.frame.run_job(self._text('Loading books for reading'),
-                    lambda: self._run(scope, lambda: scope.library.browse(scope.workspace, limit=201)), choose)
+                load_page()
             else:
                 if edition not in panel.rows:
                     raise ValueError('The selected book changed. Refresh Books and Collections.')
