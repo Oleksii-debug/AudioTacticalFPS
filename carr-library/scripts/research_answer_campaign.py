@@ -1,0 +1,541 @@
+"""Frozen five-cohort orchestration and offline receipt aggregation.
+
+The existing qualifier owns every product operation and model attempt. This
+module only binds inputs, invokes one unchanged ten-case run, and audits first
+artifacts. Audit/aggregate commands never import a model or call the qualifier.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime
+from hashlib import sha1, sha256
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+ROOT = Path(__file__).resolve().parents[1]
+COHORTS = ('regression-v1', 'regression-v2', 'regression-v3', 'regression-v4', 'untouched-v5')
+ROLES = ('REGRESSION',) * 4 + ('UNTOUCHED',)
+PENDING = 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
+CHECKS = {'status', 'required_substrings', 'forbidden_substrings',
+          'every_claim_has_current_source', 'expected_fact_sources_referenced', 'abstention_has_no_claims'}
+INVENTORY_PATHS = ('src', 'bootstrap', 'scripts', 'tests/research', 'tests/reader',
+    'tests/citations', 'tests/storage', 'tests/catalog', 'tests/ui', 'packaging',
+    'docs/evidence/res11-local-research-answers-20261209',
+    '../.github/workflows/res11-local-research-answers.yml')
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, 'Duplicate JSON member: ' + key)
+        result[key] = value
+    return result
+
+
+def read_raw(path, limit=128 * 1024 * 1024, *, allow_empty=False):
+    require(path.is_file() and not path.is_symlink(), 'Missing or nonregular artifact: ' + str(path))
+    with path.open('rb') as stream:
+        raw = stream.read(limit + 1)
+    require(len(raw) <= limit and (allow_empty or raw), 'Artifact exceeds its bound or is empty: ' + str(path))
+    return raw
+
+
+def decode(raw):
+    return json.loads(raw, object_pairs_hook=unique,
+        parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Nonfinite JSON: ' + value)))
+
+
+def read_json(path):
+    return decode(read_raw(path))
+
+
+def write_json(path, value, *, first=False):
+    with path.open('x' if first else 'w', encoding='utf-8') as stream:
+        json.dump(value, stream, ensure_ascii=False, indent=2, allow_nan=False)
+        stream.write('\n')
+
+
+def bound_file(root, item):
+    name = item['path']
+    require(type(name) is str and not Path(name).is_absolute() and '..' not in Path(name).parts,
+            'A frozen input must use a relative product path.')
+    require(re.fullmatch('[0-9a-f]{64}', item['sha256']), 'Unfrozen input digest: ' + name)
+    raw = read_raw(root / name)
+    require(sha256(raw).hexdigest() == item['sha256'], 'A frozen input changed: ' + name)
+    if 'git_blob' in item:
+        require(sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == item['git_blob'],
+                'A frozen source blob changed: ' + name)
+    return raw
+
+
+def load_campaign(root, path, digest):
+    raw = read_raw(path)
+    require(sha256(raw).hexdigest() == digest, 'The frozen campaign changed.')
+    campaign = decode(raw)
+    require(campaign['schema'] == 'carr-local-research-campaign/1', 'Unknown campaign schema.')
+    cohorts = campaign['cohorts']
+    require(tuple(c['id'] for c in cohorts) == COHORTS and tuple(c['role'] for c in cohorts) == ROLES,
+            'Require exactly four frozen regressions and the new untouched fifth cohort.')
+    require(len({c['sha256'] for c in cohorts}) == 5 and all(c['case_count'] == 10 for c in cohorts),
+            'Every ten-case cohort needs a distinct frozen identity.')
+    schedule = campaign['schedule']
+    require(schedule['fail_fast'] is False and schedule['automatic_retry'] is False
+        and schedule['max_parallel'] == 5 and schedule['cases_per_cohort'] == 10
+        and schedule['maximum_first_dispatches'] == 50
+        and schedule['qualifier_seconds_per_cohort'] == 1620
+        and schedule['process_wrapper_seconds_per_cohort'] == 1650
+        and schedule['kill_grace_seconds'] == 30
+        and schedule['inference_step_minutes'] == 30 and schedule['job_minutes'] == 60
+        and schedule['maximum_sum_of_qualifier_seconds'] == 8100,
+        'The declared finite cohort partition changed.')
+    policy = decode(bound_file(root, campaign['policy']))
+    require(policy['required_case_count'] == 10 and set(policy['required_languages']) == {'en', 'uk'},
+            'The original case count or language requirement changed.')
+    require(set(campaign['source_components']) == {'prompt', 'qualifier'}, 'Both source freezes are required.')
+    for component in campaign['source_components'].values():
+        require(re.fullmatch('[0-9a-f]{40}', component['commit'])
+                and re.fullmatch('[0-9a-f]{40}', component['tree']), 'Invalid source freeze identity.')
+        for name, binding in component['files'].items():
+            bound_file(root, dict(binding, path=name))
+    prompts = campaign['prompt_sha256_by_language_and_mode']
+    require(set(prompts) == {'en', 'uk'} and all(set(m) == {'answer', 'summary'} for m in prompts.values())
+            and all(re.fullmatch('[0-9a-f]{64}', h) for m in prompts.values() for h in m.values()),
+            'All four frozen language/mode prompt identities are required.')
+    fixtures = {}
+    for cohort in cohorts:
+        fixture = decode(bound_file(root, cohort))
+        cases = fixture['cases']
+        require(len(cases) == 10 and len({c['id'] for c in cases}) == 10
+                and {c['language'] for c in cases} == {'en', 'uk'}
+                and all(c['mode'] in ('answer', 'summary') for c in cases),
+                'A frozen cohort does not meet the unchanged policy dimensions.')
+        fixtures[cohort['id']] = cases
+    for item in campaign['preserved_evidence']:
+        bound_file(root, item)
+    provenance = {name: decode(bound_file(root, item)) for name, item in campaign['provenance'].items()}
+    author, review = provenance['author'], provenance['independent_label_review']
+    freeze = campaign['source_components']['prompt']
+    service = freeze['files']['src/carr_library/research/local_answers.py']['sha256']
+    require(author['implementation_freeze']['commit'] == freeze['commit']
+            and author['implementation_freeze']['service_sha256'] == service
+            and author['source_freeze']['sha256'] == campaign['policy']['sha256']
+            and author['source_freeze']['policy_mutated'] is False,
+            'Fresh author provenance does not bind the selected prompt and unchanged policy.')
+    require(datetime.fromisoformat(author['implementation_freeze']['remote_readback_completed_at'])
+            < datetime.fromisoformat(author['actual_begin_at']), 'Fresh authoring must follow the prompt freeze.')
+    require(author['fact_withholding']['concrete_facts_sent_to_parent_before_freeze'] is False
+            and all(author['execution_accounting'][k] == 0 for k in
+                ('additional_model_calls', 'target_runtime_invocations', 'evaluation_runs',
+                 'remote_writes', 'implementation_or_policy_mutations')),
+            'The author access/execution attestation changed.')
+    require(cohorts[-1]['sha256'] in {r['sha256'] for r in author['artifact_records']},
+            'The author receipt does not identify the fresh corpus.')
+    self_review = provenance['author_label_review']
+    require(self_review['review_completed_before_any_target_inference'] is True
+            and self_review['target_inference_observed'] is False
+            and not self_review['unresolved_authoring_ambiguities'], 'Author self-review is incomplete.')
+    require(review['schema'] == 'carr-independent-pre-inference-data-review/1'
+            and review['verdict'] == 'READY_FOR_FIRST_V5_QUALIFICATION'
+            and review['labels_passed'] == 10 and review['labels_failed'] == 0
+            and not review['unresolved_authoring_ambiguities']
+            and review['preserved_inputs'] is True and review['product_or_prompt_changed'] is False
+            and review['target_model_calls'] == review['tests_run'] == review['remote_mutations'] == 0,
+            'Independent pre-inference data review is not complete.')
+    require(review['unchanged_policy']['sha256'] == campaign['policy']['sha256']
+            and review['provenance_review']['implementation_freeze'] == author['implementation_freeze']
+            and review['provenance_review']['chronology_consistent_with_policy'] is True
+            and {r['sha256'] for r in review['input_artifacts']} ==
+                {cohorts[-1]['sha256'], campaign['provenance']['author']['sha256'],
+                 campaign['provenance']['author_label_review']['sha256']}
+            and review['obligations_artifact']['sha256'] == campaign['provenance']['frozen_obligations']['sha256'],
+            'Independent review input/source bindings changed.')
+    return campaign, fixtures, raw
+
+
+def current_source(root, expected):
+    actual = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
+    require(actual == expected and re.fullmatch('[0-9a-f]{40}', actual), 'Wrong source checkout.')
+    subprocess.run(['git', 'diff', '--exit-code'], cwd=root, check=True)
+    require(os.environ.get('GITHUB_RUN_ATTEMPT', '1') == '1', 'Campaign rerun attempts are refused.')
+    return actual
+
+
+def inventory(root):
+    names = subprocess.check_output(['git', 'ls-files', '-z', '--', *INVENTORY_PATHS], cwd=root).decode().split('\0')
+    result = {name: sha256(read_raw(root / name, allow_empty=True)).hexdigest() for name in names if name}
+    require(result and 'scripts/research_answer_campaign.py' in result, 'Incomplete campaign source inventory.')
+    return result
+
+
+def binding(campaign, digest, source, cohort):
+    return dict(campaign_id=campaign['campaign_id'], campaign_sha256=digest, source_commit=source,
+        cohort_id=cohort['id'], role=cohort['role'], fixture_sha256=cohort['sha256'],
+        policy_sha256=campaign['policy']['sha256'], source_components=campaign['source_components'],
+        service_sha256=campaign['source_components']['prompt']['files']['src/carr_library/research/local_answers.py']['sha256'],
+        qualifier_sha256=campaign['source_components']['qualifier']['files']['scripts/qualify_local_research_answers.py']['sha256'],
+        prompt_sha256_by_language_and_mode=campaign['prompt_sha256_by_language_and_mode'],
+        model=campaign['model'], qualifier_seconds=1620, maximum_model_calls=10,
+        automatic_retry=False, first_failed_attempt_replaced=False)
+
+
+def ancestry(campaign, source, output):
+    import urllib.request
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args, **kwargs):
+            raise RuntimeError('Refusing a redirected freeze proof.')
+
+    token = os.environ.pop('CARR_FREEZE_PROOF_TOKEN')
+    receipts = {}
+    for name, frozen in campaign['source_components'].items():
+        freeze = frozen['commit']
+        url = ('https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/compare/'
+               + freeze + '...' + source + '?per_page=1&page=2')
+        request = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + token,
+            'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'})
+        with urllib.request.build_opener(NoRedirect).open(request, timeout=30) as response:
+            raw = response.read(1024 * 1024 + 1)
+        require(0 < len(raw) <= 1024 * 1024, 'Freeze ancestry metadata exceeds its bound.')
+        record = decode(raw)
+        require(record['status'] in ('ahead', 'identical') and record['behind_by'] == 0
+                and record['base_commit']['sha'] == record['merge_base_commit']['sha'] == freeze
+                and record['base_commit']['commit']['tree']['sha'] == frozen['tree'],
+                'The selected source component is not an immutable ancestor.')
+        filename = 'freeze-ancestry-' + name + '.json'
+        (output / filename).write_bytes(raw)
+        receipts[name] = dict(path=filename, sha256=sha256(raw).hexdigest())
+    return receipts
+
+
+def validate_integrity(path, digest, source):
+    integrity = read_json(path / 'source-integrity.json')
+    require(integrity['status'] == 'PASS' and integrity['source_commit'] == source
+            and integrity['campaign_sha256'] == digest and not integrity['changed'],
+            'Source is not proven unchanged.')
+    before, after = read_json(path / 'source-before.json'), read_json(path / 'source-after.json')
+    require(before and before == after and len(before) == integrity['files'],
+            'The retained source inventories differ or are incomplete.')
+    return integrity
+
+
+def validate_source_proof(path, campaign, digest, source):
+    proof = read_json(path / 'preflight.json')
+    integrity = validate_integrity(path, digest, source)
+    require(proof['status'] == 'FROZEN_BEFORE_INFERENCE' and proof['source_commit'] == source
+            and proof['campaign_sha256'] == digest and proof['source_components'] == campaign['source_components'],
+            'The common source proof does not bind this campaign.')
+    require(integrity['source_tests_sha256'] == sha256(read_raw(path / 'source-tests.txt')).hexdigest(),
+            'The common source-test log changed.')
+    return proof
+
+
+def prepare(root, campaign, digest, raw, source, output, *, cohort_id=None, source_proof=None):
+    current_source(root, source)
+    output.mkdir(parents=True, exist_ok=False)
+    (output / 'campaign.json').write_bytes(raw)
+    write_json(output / 'source-before.json', inventory(root), first=True)
+    (output / 'source-commit.txt').write_text(source + '\n', encoding='utf-8')
+    tree = subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library'], cwd=root, text=True)
+    (output / 'product-tree.txt').write_text(tree, encoding='utf-8')
+    if cohort_id is None:
+        proof = dict(status='FROZEN_BEFORE_INFERENCE', source_commit=source, campaign_sha256=digest,
+            source_components=campaign['source_components'], ancestry_receipts=ancestry(campaign, source, output),
+            independent_data_review_sha256=campaign['provenance']['independent_label_review']['sha256'],
+            model_execution='NOT_STARTED')
+        write_json(output / 'preflight.json', proof, first=True)
+    else:
+        require(cohort_id in COHORTS, 'Unassigned cohort.')
+        proof = validate_source_proof(source_proof, campaign, digest, source)
+        write_json(output / 'preflight.json', proof, first=True)
+        cohort = next(c for c in campaign['cohorts'] if c['id'] == cohort_id)
+        write_json(output / 'artifact-info.json', binding(campaign, digest, source, cohort), first=True)
+
+
+def finish_source(root, output, source, digest):
+    report = dict(status='FAIL', source_commit=source, campaign_sha256=digest, changed=[], errors=[],
+                  source_tests_sha256=None)
+    try:
+        current_source(root, source)
+        before, after = read_json(output / 'source-before.json'), inventory(root)
+        write_json(output / 'source-after.json', after)
+        report['changed'] = sorted(p for p in set(before) | set(after) if before.get(p) != after.get(p))
+        require(not report['changed'], 'Tracked source changed during this job.')
+        report['files'] = len(before)
+        if (output / 'source-tests.txt').is_file():
+            report['source_tests_sha256'] = sha256(read_raw(output / 'source-tests.txt')).hexdigest()
+        report['status'] = 'PASS'
+    except Exception as exc:
+        report['errors'].append(type(exc).__name__ + ': ' + str(exc))
+    output.mkdir(parents=True, exist_ok=True)
+    write_json(output / 'source-integrity.json', report)
+    return report
+
+
+def execute_one(root, campaign, digest, source, cohort_id, output, *, evaluator=None):
+    current_source(root, source)
+    cohort = next(c for c in campaign['cohorts'] if c['id'] == cohort_id)
+    require(read_json(output / 'artifact-info.json') == binding(campaign, digest, source, cohort),
+            'The prepared cohort identity changed.')
+    require(not (output / 'actual').exists(), 'A first output directory may not be reused.')
+    if evaluator is None:
+        from scripts import qualify_local_research_answers as evaluator
+    prompts = {lang: {mode: sha256(evaluator.local_answers.research_prompt(lang, mode).encode()).hexdigest()
+                     for mode in ('answer', 'summary')} for lang in ('en', 'uk')}
+    require(prompts == campaign['prompt_sha256_by_language_and_mode'], 'The selected71a prompt prefixes changed.')
+    args = argparse.Namespace(authorize_local_research=True, fixture=root / cohort['path'],
+        fixture_sha256=cohort['sha256'], policy=root / campaign['policy']['path'],
+        policy_sha256=campaign['policy']['sha256'], source_commit=source,
+        service_sha256=binding(campaign, digest, source, cohort)['service_sha256'], output=output / 'actual',
+        endpoint='http://127.0.0.1:18089/v1', model=campaign['model']['name'], timeout=1620)
+    # One existing qualifier invocation; no retry or replacement path exists.
+    return evaluator.run(args)
+
+
+def audit_runtime(output, campaign):
+    expected = campaign['model']
+    require(read_raw(output / 'server-parameters.txt').decode().strip() == expected['server_parameters'],
+            'Actual server parameters differ from the frozen campaign.')
+    require(read_raw(output / 'server-executable.sha256').decode().split()[0] == expected['server_executable_sha256'],
+            'Actual server executable differs from the approved runtime.')
+    before = {}
+    for line in read_raw(output / 'model-before.sha256').decode().splitlines():
+        value, name = line.split(maxsplit=1)
+        require(Path(name).name not in before, 'Duplicate model input checksum.')
+        before[Path(name).name] = value
+    require(before == {'runtime.zip': expected['runtime_sha256'],
+        'model-00001-of-00002.gguf': expected['weight_sha256'][0],
+        'model-00002-of-00002.gguf': expected['weight_sha256'][1]}, 'Actual model input hashes changed.')
+    after = read_raw(output / 'model-after.txt').decode().splitlines()
+    require(len(after) == 3 and all(line.endswith(': OK') for line in after)
+            and {Path(line[:-4]).name for line in after} == set(before), 'Model inputs did not verify unchanged.')
+    namespace = read_raw(output / 'network-namespace.txt').decode()
+    match = re.match(r'namespace=(net:\[\d+\]), host=(net:\[\d+\])', namespace)
+    require(match and match[1] != match[2], 'Actual isolated loopback namespace proof is missing.')
+
+
+def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execution_outcome):
+    cohort = next(c for c in campaign['cohorts'] if c['id'] == cohort_id)
+    expected = binding(campaign, digest, source, cohort)
+    report = dict(schema='carr-local-research-cohort-audit/1', **expected, status='FAIL',
+        execution_outcome=execution_outcome, errors=[], wire_audit=[], model_calls=None,
+        observed_request_artifacts=0, retained_response_envelopes=0, automatic_passes=0,
+        backup_restore=None, independent_claim_review='PENDING')
+    errors = report['errors']
+
+    def check(action, label):
+        try:
+            return action()
+        except Exception as exc:
+            errors.append(label + ': ' + type(exc).__name__ + ': ' + str(exc))
+            return None
+
+    check(lambda: require(read_json(output / 'artifact-info.json') == expected, 'Prepared identity changed.'), 'artifact identity')
+    result = check(lambda: read_json(output / 'actual/result.json'), 'original qualifier result')
+    if result is None:
+        result = {}
+    errors.extend('qualifier: ' + e for e in result.get('errors', []))
+    report['model_calls'], report['backup_restore'] = result.get('model_calls'), result.get('backup_restore')
+    expected_result = {'source_commit': source, 'fixture_sha256': cohort['sha256'],
+        'policy_sha256': campaign['policy']['sha256'], 'module_sha256': expected['service_sha256'],
+        'prompt_sha256_by_language_and_mode': expected['prompt_sha256_by_language_and_mode'],
+        'model': campaign['model']['name'], 'automatic_retry': False, 'external_inference': False,
+        'model_download': False, 'mode': 'LOCAL_ONLY', 'expected_remote_cost_micros': 0}
+    check(lambda: require(all(result.get(k) == v for k, v in expected_result.items()),
+                          'Original qualifier source/fixture/policy/model/prompt identities changed.'), 'qualifier identity')
+    check(lambda: require(sha256(read_raw(output / 'actual/frozen-corpus.json')).hexdigest() == cohort['sha256']
+            and sha256(read_raw(output / 'actual/frozen-policy.json')).hexdigest() == campaign['policy']['sha256'],
+            'The actual qualifier did not retain its exact frozen inputs.'), 'retained inputs')
+    records = result.get('cases', [])
+    check(lambda: require(type(records) is list and len(records) == 10, 'The qualifier did not finish ten case records.'), 'case count')
+    if type(records) is not list:
+        records = []
+    for number, frozen in enumerate(fixtures[cohort_id], 1):
+        directory = output / 'actual' / f'case-{number:02}'
+        row = records[number - 1] if number <= len(records) and type(records[number - 1]) is dict else {}
+        wire = dict(case_number=number, id=frozen['id'], language=frozen['language'], mode=frozen['mode'],
+            model_calls=row.get('model_calls'), prepared_request_fingerprint=row.get('request_sha256'),
+            request_artifact_sha256=None, response_artifact_sha256=None, status='ATTEMPT_RECORD_INCOMPLETE',
+            prompt_identity_audit='NOT_APPLICABLE_NO_REQUEST', errors=[])
+        report['wire_audit'].append(wire)
+        case_errors = wire['errors']
+        def case_check(action, label):
+            try:
+                return action()
+            except Exception as exc:
+                message = label + ': ' + type(exc).__name__ + ': ' + str(exc)
+                case_errors.append(message)
+                errors.append(frozen['id'] + ': ' + message)
+                return None
+        case_check(lambda: require(read_json(directory / 'result.json') == row,
+                                  'The retained case result differs from the original cohort report.'), 'case result')
+        case_check(lambda: require(all(row.get(k) == frozen[k] for k in ('id', 'language', 'mode')),
+                                  'Wrong or unfinished original case identity.'), 'case identity')
+        calls = row.get('model_calls')
+        case_check(lambda: require(type(calls) is int and calls in (0, 1), 'Missing or invalid attempt count.'), 'attempt count')
+        request_path, response_path = directory / 'request.json', directory / 'response.json'
+        if calls == 0:
+            wire['status'] = 'NOT_SENT'
+            case_check(lambda: require(not request_path.exists() and not response_path.exists(),
+                                      'A zero-call case has a wire artifact.'), 'zero-call evidence')
+        if request_path.exists():
+            raw = case_check(lambda: read_raw(request_path), 'original request')
+            if raw is not None:
+                report['observed_request_artifacts'] += 1
+                wire['request_artifact_sha256'] = sha256(raw).hexdigest()
+                wire['status'], wire['prompt_identity_audit'] = 'REQUEST_RECORDED_NO_RESPONSE', 'NOT_CHECKED'
+                def verify_request():
+                    request = decode(raw)
+                    message, = request['messages']
+                    prefix, data = message['content'].split('RESEARCH INPUT JSON:\n', 1)
+                    prompt = sha256((prefix + 'RESEARCH INPUT JSON:\n').encode()).hexdigest()
+                    value = decode(data)
+                    require(message['role'] == 'user' and request['model'] == campaign['model']['name']
+                        and value['mode'] == frozen['mode'] and value['language'] == frozen['language']
+                        and value['question'] == frozen['question']
+                        and prompt == row.get('prompt_sha256') == expected['prompt_sha256_by_language_and_mode'][frozen['language']][frozen['mode']],
+                        'Original request does not match the frozen case and language/mode prompt.')
+                    wire['prompt_identity_audit'] = 'MATCH_ORIGINAL_REQUEST'
+                case_check(verify_request, 'request identity')
+        elif calls == 1:
+            wire['status'] = 'ATTEMPT_RECORD_INCOMPLETE'
+            case_errors.append('An attempted case has no recorded request.')
+            errors.append(frozen['id'] + ': An attempted case has no recorded request.')
+        if response_path.exists():
+            response_raw = case_check(lambda: read_raw(response_path), 'original response')
+            if response_raw is not None:
+                wire['response_artifact_sha256'] = sha256(response_raw).hexdigest()
+                wire['status'] = 'RESPONSE_RECORDED' if request_path.exists() else 'RESPONSE_WITHOUT_REQUEST'
+                def verify_envelope():
+                    response = decode(response_raw)
+                    choice, = response['choices']
+                    require(choice['message']['role'] == 'assistant'
+                        and type(choice['message']['content']) is str and choice['message']['content'],
+                        'A retained response is not a completed model envelope.')
+                    require(request_path.exists() and calls == 1, 'Response has no exact first request attempt.')
+                    report['retained_response_envelopes'] += 1
+                case_check(verify_envelope, 'response envelope')
+        if row.get('status') == 'AUTOMATIC_CHECKS_PASS':
+            report['automatic_passes'] += 1
+        case_check(lambda: require(row.get('status') == 'AUTOMATIC_CHECKS_PASS'
+            and row.get('all_automatic_checks_pass') is True and set(row.get('checks', {})) == CHECKS
+            and all(value is True for value in row['checks'].values())
+            and row.get('source_identity_checks') == 'PASS' and row.get('original_bytes_unchanged') is True
+            and row.get('notebook_reopen') == 'PASS_WITHOUT_MODEL_CALL',
+            'Original automatic/source/save-and-reopen criteria did not all pass.'), 'original criteria')
+    known = {f'case-{n:02}' for n in range(1, 11)}
+    extra = {p.name for p in (output / 'actual').glob('case-*')} - known
+    check(lambda: require(not extra, 'Unexpected case directories: ' + str(sorted(extra))), 'case inventory')
+    check(lambda: require(result.get('status') == PENDING and result.get('model_calls') == 10
+        and result.get('automatic_passes') == report['automatic_passes'] == 10
+        and report['observed_request_artifacts'] == report['retained_response_envelopes'] == 10
+        and all(w['model_calls'] == 1 and not w['errors'] for w in report['wire_audit'])
+        and report['backup_restore'] == 'PASS_WITHOUT_MODEL_CALL',
+        'The cohort is incomplete or contains a retained failure.'), 'complete first output')
+    check(lambda: require(execution_outcome == 'success', 'The original execution step did not succeed.'), 'execution outcome')
+    check(lambda: validate_integrity(output, digest, source), 'source integrity')
+    check(lambda: audit_runtime(output, campaign), 'actual runtime')
+    if not errors:
+        report['status'] = PENDING
+    report['prompt_identity_audit'] = ('MATCH_ORIGINAL_REQUESTS' if all(
+        w['prompt_identity_audit'] == 'MATCH_ORIGINAL_REQUEST' for w in report['wire_audit'] if w['request_artifact_sha256'])
+        else 'FAIL')
+    return report
+
+
+def artifact_name(source, cohort_id):
+    return 'res11-research-cohort-' + source + '-' + cohort_id
+
+
+def aggregate(campaign, fixtures, digest, source, artifacts, source_proof):
+    report = dict(schema='carr-local-research-campaign-result/1', campaign_id=campaign['campaign_id'],
+        source_commit=source, campaign_sha256=digest, source_components=campaign['source_components'],
+        policy_sha256=campaign['policy']['sha256'], prompt_sha256_by_language_and_mode=campaign['prompt_sha256_by_language_and_mode'],
+        status='FAIL', maximum_model_calls=50, cohorts=[], errors=[], automatic_retry=False,
+        first_failed_attempt_replaced=False, independent_claim_review='PENDING', model_inference_by_aggregator=False)
+    try:
+        validate_source_proof(source_proof, campaign, digest, source)
+    except Exception as exc:
+        report['errors'].append('common source proof: ' + type(exc).__name__ + ': ' + str(exc))
+    expected = {artifact_name(source, c) for c in COHORTS}
+    found = {p.name for p in artifacts.iterdir()} if artifacts.is_dir() else set()
+    for name in sorted(expected - found):
+        report['errors'].append('Missing first cohort artifact: ' + name)
+    for name in sorted(found - expected):
+        report['errors'].append('Unexpected cohort artifact: ' + name)
+    for cohort in campaign['cohorts']:
+        path = artifacts / artifact_name(source, cohort['id'])
+        if not path.is_dir():
+            report['cohorts'].append(dict(cohort_id=cohort['id'], role=cohort['role'], status='MISSING_ARTIFACT'))
+            continue
+        try:
+            recorded = read_json(path / 'cohort-report.json')
+            actual = audit_cohort(campaign, fixtures, digest, source, cohort['id'], path,
+                                  execution_outcome=recorded.get('execution_outcome'))
+            require(recorded == actual, 'Recorded cohort audit differs from the retained original artifacts.')
+            report['cohorts'].append(actual)
+            if actual['status'] != PENDING:
+                report['errors'].append(cohort['id'] + ': original cohort remains FAIL')
+        except Exception as exc:
+            report['errors'].append(cohort['id'] + ': ' + type(exc).__name__ + ': ' + str(exc))
+            report['cohorts'].append(dict(cohort_id=cohort['id'], role=cohort['role'], status='INVALID_OR_INCOMPLETE_ARTIFACT'))
+    report['model_calls'] = sum(r.get('model_calls', 0) for r in report['cohorts'] if type(r.get('model_calls')) is int)
+    report['observed_request_artifacts'] = sum(r.get('observed_request_artifacts', 0) for r in report['cohorts'])
+    report['retained_response_envelopes'] = sum(r.get('retained_response_envelopes', 0) for r in report['cohorts'])
+    report['automatic_passes'] = sum(r.get('automatic_passes', 0) for r in report['cohorts'])
+    report['case_records'] = sum(len(r.get('wire_audit', [])) for r in report['cohorts'])
+    report['actual_restore_receipts'] = sum(r.get('backup_restore') == 'PASS_WITHOUT_MODEL_CALL' for r in report['cohorts'])
+    if (not report['errors'] and len(report['cohorts']) == 5
+            and report['model_calls'] == report['observed_request_artifacts'] == report['retained_response_envelopes']
+            == report['automatic_passes'] == report['case_records'] == 50 and report['actual_restore_receipts'] == 5):
+        report['status'] = PENDING
+    return report
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=('preflight', 'prepare', 'execute', 'source-finish', 'audit', 'aggregate'))
+    parser.add_argument('--campaign', type=Path, required=True)
+    parser.add_argument('--campaign-sha256', required=True)
+    parser.add_argument('--source-commit', required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--cohort', choices=COHORTS)
+    parser.add_argument('--source-proof', type=Path)
+    parser.add_argument('--artifacts', type=Path)
+    parser.add_argument('--execution-outcome', choices=('success', 'failure', 'cancelled', 'skipped'))
+    args = parser.parse_args(argv)
+    if args.action == 'source-finish':
+        result = finish_source(ROOT, args.output, args.source_commit, args.campaign_sha256)
+    else:
+        campaign, fixtures, raw = load_campaign(ROOT, args.campaign, args.campaign_sha256)
+        if args.action in ('preflight', 'prepare'):
+            require(args.action == 'preflight' or args.cohort is not None, 'A matrix cohort is required.')
+            prepare(ROOT, campaign, args.campaign_sha256, raw, args.source_commit, args.output,
+                    cohort_id=args.cohort if args.action == 'prepare' else None, source_proof=args.source_proof)
+            return 0
+        if args.action == 'execute':
+            result = execute_one(ROOT, campaign, args.campaign_sha256, args.source_commit, args.cohort, args.output)
+        elif args.action == 'audit':
+            result = audit_cohort(campaign, fixtures, args.campaign_sha256, args.source_commit,
+                                  args.cohort, args.output, execution_outcome=args.execution_outcome)
+            write_json(args.output / 'cohort-report.json', result)
+        else:
+            result = aggregate(campaign, fixtures, args.campaign_sha256, args.source_commit,
+                               args.artifacts, args.source_proof)
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            write_json(args.output, result, first=True)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return int(result['status'] == 'FAIL')
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
