@@ -1,0 +1,70 @@
+@echo off
+setlocal DisableDelayedExpansion
+set "PSModulePath="
+chcp 65001 >nul
+echo Резонанс — підготовка локального встановлення
+echo.
+echo Версія програми: @@SOURCE_COMMIT@@
+echo Будуть завантажені перевірені інструменти та залежності з GitHub,
+echo PyPI, Hugging Face і джерел, зазначених у програмі встановлення.
+echo Потрібні інтернет, достатньо вільного місця та час для підготовки.
+echo Усі нові файли залишаться в окремій папці на цьому комп'ютері.
+echo Після підготовки відкриється штатна програма встановлення.
+echo.
+set "RESONANCE_SOURCE_SETUP_CONSENT="
+set /p "RESONANCE_SOURCE_SETUP_CONSENT=Для початку введіть YES і натисніть Enter. Для скасування натисніть Enter: "
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -Command "if ($env:RESONANCE_SOURCE_SETUP_CONSENT -ceq 'YES') { exit 0 } else { exit 130 }"
+if errorlevel 1 goto cancelled
+if defined CI goto not_owner
+if defined GITHUB_ACTIONS goto not_owner
+if not "%PROCESSOR_ARCHITECTURE%"=="AMD64" goto wrong_platform
+if not defined LOCALAPPDATA goto failed
+if not exist "%~dp0source_setup.py" goto incomplete
+if not exist "%~dp0source-setup.json" goto incomplete
+if not exist "%~dp0source-setup-tools.lock" goto incomplete
+if not exist "%SystemRoot%\System32\curl.exe" goto missing_tools
+if not exist "%SystemRoot%\System32\tar.exe" goto missing_tools
+set "RESONANCE_SETUP_ROOT="
+for /f "usebackq delims=" %%D in (`""%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $p=Join-Path (Join-Path $env:LOCALAPPDATA 'ResonanceSetup') ([guid]::NewGuid().ToString('N')); if (Test-Path -LiteralPath $p) { throw 'Existing setup folder' }; [void](New-Item -ItemType Directory -Path $p -ErrorAction Stop); [Console]::WriteLine($p)""`) do set "RESONANCE_SETUP_ROOT=%%D"
+if not defined RESONANCE_SETUP_ROOT goto failed
+echo.
+echo Папка підготовки: "%RESONANCE_SETUP_ROOT%"
+echo Крок 1. Завантаження середовища запуску Python.
+"%SystemRoot%\System32\curl.exe" --fail --location --proto "=https" --proto-redir "=https" --connect-timeout 30 --max-time 900 --max-filesize 536870912 --output "%RESONANCE_SETUP_ROOT%\python.tar.gz" "@@PYTHON_URL@@"
+if errorlevel 1 goto failed
+echo Крок 2. Перевірка завантаженого файла.
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $p=Join-Path $env:RESONANCE_SETUP_ROOT 'python.tar.gz'; if ((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -cne '@@PYTHON_SHA256_UPPER@@') { throw 'Python checksum does not match the selected release.' }"
+if errorlevel 1 goto failed
+"%SystemRoot%\System32\tar.exe" -xzf "%RESONANCE_SETUP_ROOT%\python.tar.gz" -C "%RESONANCE_SETUP_ROOT%"
+if errorlevel 1 goto failed
+if not exist "%RESONANCE_SETUP_ROOT%\python\python.exe" goto failed
+echo Крок 3. Підготовка точної версії Резонансу.
+"%RESONANCE_SETUP_ROOT%\python\python.exe" -I -B -X utf8 "%~dp0source_setup.py" --kit "%~dp0." --work "%RESONANCE_SETUP_ROOT%" --download
+set "RESONANCE_SOURCE_SETUP_EXIT=%ERRORLEVEL%"
+if not "%RESONANCE_SOURCE_SETUP_EXIT%"=="0" goto failed
+echo.
+echo Інсталятор закрився. Перевірте його повідомлення про результат вище.
+pause
+exit /b 0
+:cancelled
+echo Підготовку скасовано. Завантаження не розпочато.
+exit /b 130
+:not_owner
+echo Цей запуск призначений для локального Windows-ПК власника, а не для CI.
+goto failed
+:wrong_platform
+echo Потрібна 64-бітна Windows для процесора x64.
+goto failed
+:missing_tools
+echo У Windows не знайдено штатні curl.exe або tar.exe. Підготовку не розпочато.
+goto failed
+:incomplete
+echo Розпакуйте весь початковий комплект в одну папку та відкрийте цей файл знову.
+goto failed
+:failed
+echo.
+echo Встановлення не завершено. Прочитайте повідомлення вище.
+if defined RESONANCE_SETUP_ROOT echo Збережіть папку підготовки: "%RESONANCE_SETUP_ROOT%"
+echo Для повтору запустіть цей файл знову. Буде створено нову окрему папку.
+pause
+exit /b 1
