@@ -1,115 +1,52 @@
-# Три виправлення: фактична кваліфікація 86dd75
+# DONE — точний текст читання, доступні сценарії та обмежений пошук SAPI
 
-Точне джерело: `86dd75ccb737ea3c41a58180de31f1f963db47a9`.
-Scope [PR #3769](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3769):
-збереження оригіналу й позицій під час Read aloud, доступне редагування та
-збереження сценарію під час поточного пошуку голосів, точна причина тайм-ауту
-ресурсів. Ці три виправлення — **DONE у наведених межах**. Повні початкові
-плани залишаються **1/8 DONE**; цей scope додає 0 повних планів.
+## Результат
 
-## Виконані перевірки
+Чотири конкретні виправлення [PR #3769](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3769) злиті до спільного receiver як **5da1b11e9ba3a4df44fb364b3de38dea73b914ce**. Перевірене виконуване джерело — **43d63a9a55488bc33fcc0baf5f3c3cf696bb3785**, tree **3299f226b2a4807c7b7f3678efc5a34fb8686ce2**. Незалежний readback підтвердив точні merge parents cf7ca211 + 43d63, дерево 6c568fbdcba340a2a28c927b5d73d41fe96c95db та збереження всіх 15 наших змінених файлів коду/тестів/workflow і всіх 27 інших вхідних файлів коду. Усього merged дерева окремий native-запуск не заявляється.
 
-[Run 48424207009, attempt 1](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48424207009)
-завершив обидва jobs SUCCESS. [Збережена квитанція](run-48424207009/gate-receipt.json)
-містить точні job/artifact IDs, хеші й межі приймання. Її SHA256:
-`673de12af191d0afb44760cc0defbf9d7d53bab06ba0a0b0e03ec2f1717663bd`.
+1. **DONE — джерело читання.** Read aloud використовує перевірений pending_text. Незмінений оригінал CRLF не перетворюється на похідну копію через нормалізацію wx; позиції виділення й курсору після emoji зберігають джерельні offsets. Явна правка залишається копією. Читання не зберігає проєкт потайки.
+2. **DONE — робота зі сценарієм під час пошуку голосів.** Поточний read-only discovery дозволяє редагування, Preview, Save/Save As/Save All/autosave. Пізні й скасовані відповіді не перезаписують поточний вибір; операції запису, рендерингу, заміни проєкту та publication authority залишаються послідовними.
+3. **DONE — причина недопуску ресурсів.** Останній timeout зберігає фактичну причину, зокрема резерв вільного місця. Дедлайн, резерви й скасування не послаблені.
+4. **DONE — обмежений пошук SAPI.** Обидва inventory transports використовують окремий inventory_timeout=10 секунд на один запит; озвучення зберігає timeout=300. Завислий primary завершується разом зі своїм сімейством до резервного виклику. InterruptedError припиняє операцію, без переходу до fallback. Відсутній або неприйнятий список залишається недоступним. Це не загальний 30-секундний ліміт усієї багаторушійної реєстрації.
 
-| Умова виконання | Фактичний результат | Первинний доказ |
-| --- | --- | --- |
-| Linux source, job 148733309556 | 18 повних модулів, 646 PASS, 0 FAIL/SKIP | [Квитанція](run-48424207009/gate-receipt.json), [артефакт 16344885229](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48424207009/artifacts/16344885229) |
-| Windows source, job 148733310248 | Ті самі 18 модулів, 646 PASS, 0 FAIL/SKIP | [Повний source журнал](run-48424207009/windows-source-tests.txt) |
-| Windows native reader EN | 36 унікальних умов PASS, 30 секунд | [Оригінальний EN result](run-48424207009/native-en.json) |
-| Windows native reader UK | 36 унікальних умов PASS, 30 секунд | [Оригінальний UK result](run-48424207009/native-uk.json) |
-| Windows installed application wheel | Ті самі 18 модулів, 646 PASS, 0 FAIL/SKIP | [Повний installed журнал](run-48424207009/windows-installed-tests.txt) |
+## Фактично виконані перевірки
 
-646 — число вибраних контрактів, повторених у трьох умовах виконання; це не
-1938 різних тестів. Source contracts і обидві native локалі виконані перед
-встановленням застосунку. Native probe використовує справжні wx.TextCtrl,
-нативну активацію кнопки й callback Read aloud; перехоплена лише межа відкриття
-live reader. Незмінений оригінал з CRLF/emoji та явно відредагована копія
-перевірені окремо, з точним source location, виділенням, курсором і відсутністю
-збереження. Перед і після перевірені джерельні модулі та bootstrap, власних
-вікон після cleanup немає.
+[Run 48429212387, attempt 1](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48429212387) завершився **SUCCESS** на exact 43d63.
 
-Windows interpreter: ізольований Python 3.11.9; wxPython 4.2.4 msw,
-wxWidgets 3.2.8. Installed перевірки попередньо імпортують установлені пакети
-й у кожному з 18 модулів звіряють усі 523 оголошені Python-файли з exact Git.
-Обидва `pip check` пройшли. Карта 3052 source-файлів до/після збігається.
-JSON-квитанції inventory мають різні байти метаданих (`source_tree` до запуску
-й `unchanged=true` після); рівність стосується карти файлів, не всього JSON.
+| Середовище / сценарій | Результат |
+|---|---|
+| Linux source | 19 повних модулів, 676 PASS, 0 FAIL/SKIP |
+| Windows source | Ті самі 19 модулів, 676 PASS, 0 FAIL/SKIP |
+| Windows installed application wheel | Ті самі 19 модулів, 676 PASS, 0 FAIL/SKIP |
+| Source native Read aloud | EN 36/36, UK 36/36, по 30 секунд; точний текст/позиції, cleanup 0 |
+| Справжній SAPI source | Один pytest case, звичайний список + реальний native fallback; PASS |
+| Справжній SAPI installed | Один pytest case, ті самі два внутрішні сценарії; PASS |
 
-## Доступний wheel і незалежний огляд
+Це 676 різних portable cases у трьох умовах, не 2028 різних тестів. Усі 20 installed module invocations — 19 portable і один native SAPI — звірили байти та походження всіх 524 Python-файлів. Карта 3060 source inputs збережена до/після й між обома ОС. Звичайний SAPI повернув два реальні канонічні голоси за 5,469 секунди з джерела та 0,406 секунди з installed package. Після контрольованого TimeoutError лише primary-виклику справжній COM worker повернув ті самі два IDs за 0,250 і 0,235 секунди. Цей окремий керований сценарій не видається за відтворення фізичного зависання PowerShell.
 
-[Артефакт 16343922687](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48424207009/artifacts/16343922687)
-містить application wheel і дві квитанції. ZIP: 3 116 767 байтів,
-SHA256 `ddc7757e3d231baeda76af3b0b15b109532a08e0643468c5fec01ca3d002c0b3`.
+[Первинні журнали, source/native/installed JSON та незалежний огляд wheel](run-48429212387/README_UK.md). Початковий SAPI portable модуль 12 FAIL / 2 PASS, виправлений 14 PASS і локальний composed набір 676 PASS збережені у [source-прийманні](sapi-inventory/README_UK.md). Наявний Linux-only skip справжнього Windows synthesis у старій окремій групі 165 PASS не входить до успішних 676.
 
-`universal_research_library-0.2.0.dev3-py3-none-any.whl`: 3 170 300 байтів,
-SHA256 `e38cf2c555b1a3c9ceb102bd47fe39e717077e25db2050634ba2c631af1b1fe1`.
-Фактичне складання та встановлення виконані без мережі й без складання або
-встановлення залежностей на цих етапах. Артефакт опубліковано лише після
-успіху кінцевої перевірки wheel, installed файлів і незмінності source inventory.
+## Справжній NVDA director
 
-[Незалежний огляд](run-48424207009/independent-wheel-review.json)
-має статус `ACCEPT_SCOPED_FOR_FIRST_PARTY_WHEEL`. Оригінальні байти огляду
-збережені без переписування; SHA256
-`60f1c77b75caad0d692fa5cdd86c6aa15f905c135e59910d468a14ffbd749265`.
-Оглядач окремо завантажив саме wheel ZIP, звірив метадані й CRC, усі 612 RECORD
-entries, 595 source payload files, 523 Python-файли та Git-прив'язку обох
-квитанцій. Він не повторював тести, встановлення або native запуск.
-Його `local_evidence` фіксує файли первинного огляду; цей каталог зберігає
-сам огляд, а не дублює весь його тимчасовий workspace.
+[Run 48429222222, attempt 1](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48429222222) на тому самому 43d63: **EN SUCCESS і UK SUCCESS**, по 288 native checks та 19 незалежно звірених NVDA speech observations. Кожен артефакт підтверджує походження 316 завантажених модулів. Save/Discard/Cancel, захист збереженого оригіналу та звичайне завершення власного NVDA пройшли без forced termination.
 
-Wheel потребує сумісних залежностей. Додаткові dependency wheels, compiled
-native runtimes і моделі до нього не включені; наявний vendored source та його
-ліцензії збережені. Повний автономний Windows-інсталятор цим запуском не створено.
-Installed native UI, NVDA, фізична клавіатура, прослуховування, синтез і model
-inference у цьому workflow — **NOT_RUN**. Ці межі не змінюються через успіх
-installed контрактів.
+Залишок першого очікування discovery: UK 10,818838 с, EN 10,290271 с; другого — 0,777262 і 0,872286 с. Початковий критерій 30 секунд збережений. Первинні результати, повні журнали та NVDA transcripts збережені без втрати байтів у [native-прийманні](run-48429222222/README_UK.md). PCM незалежно перерахований; повні PCM залишаються в точно вказаних початкових артефактах. Endpoint binding прийнятий; speaker/process attribution не встановлена.
 
-## Поточний director: UK FAIL збережений
+Це source/uninstalled, planning-only сценарій із фактичним NVDA/eSpeak та симульованими native keys. Фізичне натискання клавіш, людське прослуховування, нейронний синтез і model quality не заявляються.
 
-Окремий [run 48424213607](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48424213607)
-на тому самому `86dd75` має EN job 148733334970 **PASS, 288 перевірок** та
-UK job 148733334499 **FAIL після 59 виконаних перевірок**. Остання пройдена
-UK умова — `actual editable detached script`; наступне очікування
-`Studio voice discovery settled` завершилося TimeoutError після 30 секунд.
+## Перевірений файл програми
 
-[Квитанція збереження](native-director-run-48424213607/evidence-receipt.json)
-прив'язує UK [артефакт 16342299024](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48424213607/artifacts/16342299024),
-його metadata, [первинний result](native-director-run-48424213607/result-uk.json.gz),
-[повний первинний job log](native-director-run-48424213607/job-uk.log.gz) та
-[похідний read-only огляд](native-director-run-48424213607/failure-review.json).
-Стиснення gzip без втрати байтів перевірене зворотним розпакуванням;
-result точно збігається з відповідним членом оригінального ZIP.
+[Завантажити first-party wheel artifact 16347227386](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48429212387/artifacts/16347227386).
 
-Snapshot показує worker у SAPI discovery, який очікує завершення власного
-дочірнього процесу; GUI ще зміг записати діагностику. Внутрішніх даних дитини
-немає, тому точна причина її очікування не встановлена. Наступна окрема дія —
-обмежити час опитування списку голосів із перевіреним cleanup і fallback,
-зберегти allowance синтезу й native 30 секунд та кваліфікувати змінене джерело.
-Поточний UK FAIL не виправлено цими документами.
+- Файл: universal_research_library-0.2.0.dev3-py3-none-any.whl.
+- WHL: 3176205 байтів; SHA256 **07a5b125cad0e6d6f2fbbc6826526679d6967ca8f958e822af8c8d1a269addfa**.
+- Artifact ZIP: 3122596 байтів; SHA256 **200c1126145eca339529780cadfe2da866039165f981349ecdac02903898e559**.
+- Незалежно прийняті всі 613 RECORD entries, 596 source payload files та 524 Python-файли; обидва proof JSON точно збігаються у wheel і diagnostic artifacts.
 
-Попередній director EN/UK PASS `48419514396` належить точному `313c411`.
-Його [окремі первинні квитанції](../resfinish-usability-20261209/native-director-313/)
-не підміняють поточний результат. Дві початкові невдачі reader probe також
-збережені: [bootstrap import](source-native-run-48419438340.json) і
-[native insertion endpoint](source-native-run-48421958554.json). Обидва
-виправлення probe зберегли всі 36 умов і вихідний 30-секундний дедлайн.
+Це Python application package exact 43d63 з усіма чотирма виправленнями. Він не включає окремих dependency wheels, native runtimes чи моделей і не є автономним Windows EXE/Setup. Після 43d63 receiver отримав інші незалежні функції; вони не приписуються цьому wheel. Копіювання wheel поверх старого sealed installer тут не кваліфіковане.
 
-## Реєстр і межі інтеграції
+## Збережені невдачі та початкові плани
 
-За [зафіксованим control e05a93e](../resfinish-usability-20261209/control-snapshot-e05a.json)
-повністю завершений тільки початковий план 7: **1/8 DONE**. Три прийняті
-виправлення і wheel не закривають новий повний план. Повна поставка та весь
-продукт — **IN_PROGRESS**; жодний release-control статус не змінено.
+Попередній 86dd director UK FAIL у run 48424213607, первинні результати й snapshot дочірнього PowerShell збережені [окремо](native-director-run-48424213607/evidence-receipt.json). Успіх нового 43d63 не переписує той результат. Успішний старий wheel 86dd, reader probe import/cursor failures і native 313 також зберігають свої точні джерела й обсяги.
 
-[Read-only observation правил merge](merge-policy-observation.json) фіксує
-root AGENTS і прочитані 2026-12-09 23:09 UTC дані GitHub: target branch
-`protected=false`, required status enforcement `off`, порожні contexts/checks
-і rulesets; raw PR має `mergeable=true`, `mergeable_state=unstable`.
-Назви workflow самі не визначають required status. Це спостереження не є
-скасуванням UK FAIL, дозволом обійти захист або прийманням усього продукту.
-Рішення про scoped інтеграцію має зберегти цей FAIL і вимоги до коректності.
-Target уже рухався; кваліфікація вище прив'язана до exact `86dd75` і автоматично
-не переноситься на нові receiver revisions.
+Цей closeout закриває чотири конкретні виправлення та наведені перевірки. Початкові повні плани зберігають фактичні стани в resonance/release-control-v1: виконання цих сценаріїв не закриває решту model quality, фізичного/ручного приймання чи кінцевого повного Windows delivery. Нових повних планів у цьому closeout не заявлено. Код і workflow не змінюються цим документаційним комітом.

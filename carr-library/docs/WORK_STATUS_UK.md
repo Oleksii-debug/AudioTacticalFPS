@@ -1,5 +1,21 @@
 # Реєстр виконання «Резонансу»
 
+## DONE — чотири виправлення, exact 43d63 Windows-приймання та спільне зведення
+
+[PR #3769](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3769) злитий як **5da1b11e9ba3a4df44fb364b3de38dea73b914ce** з точними parents cf7ca211 + перевірений 43d63. Незалежний readback підтвердив усе merged дерево і збереження 15 наших та 27 інших вхідних файлів коду/тестів/workflow.
+
+1. **DONE:** незмінний текст Read aloud, source location, CRLF/emoji offsets і відсутність прихованого збереження.
+2. **DONE:** редагування, Preview і звичайне збереження сценарію під час поточного read-only пошуку голосів, зі збереженням publication authority та відмови застарілим callbacks.
+3. **DONE:** точна остання причина resource timeout без зміни резервів чи дедлайну.
+4. **DONE:** окремий 10-секундний allowance одного SAPI inventory request, owned cleanup до fallback і скасування без fallback; synthesis allowance 300 секунд збережений.
+
+Фактичний exact-source [run 48429212387](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48429212387) SUCCESS: **676 PASS / 19 повних модулів** у Linux source, Windows source та Windows installed, 0 FAIL/SKIP. Source native reader **36 EN + 36 UK**; справжній SAPI source/installed — по одному case із двома сценаріями, ті самі два канонічні голоси ordinary/fallback. Кожен із 20 installed invocations перевірив 524 Python-файли. Це не 2028 різних portable cases.
+
+Окремий exact43d63 [director 48429222222](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48429222222) SUCCESS EN/UK: по **288 native checks і 19 фактичних NVDA speech observations**, незмінний 30-секундний gate, Save/Discard/Cancel та звичайний owned shutdown. Source-only/planning-only і відсутність physical/manual приймання збережені. Старий 86dd UK FAIL нижче залишається історичною невдачею; його pending correction замінене цим новим прийнятим джерелом, без переписування первинного результату.
+
+[Повний closeout, початкові й кінцеві журнали, незалежні огляди та доступний файл](acceptance/resfinish-usability-7d77-20261209/README_UK.md). Новий [wheel artifact 16347227386](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48429212387/artifacts/16347227386) — точний43d63 application package, WHL SHA256 07a5b125cad0e6d6f2fbbc6826526679d6967ca8f958e822af8c8d1a269addfa, 596 source payloads / 613 RECORD rows. Повний Windows installer та ціле merged desktop цим пакетом не прийняті; окремі dependency/native/model payloads не включені. Початкові full-plan/quality/manual стани не підвищуються; нових повних планів тут немає.
+
+
 
 ## 2026-12-09 — DONE: три виправлені сценарії читалки, студії й очікування ресурсів
 
