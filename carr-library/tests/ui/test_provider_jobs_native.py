@@ -260,3 +260,91 @@ def test_relationship_gate_rejects_relabelled_or_incomplete_acceptance(defect):
         first['retained_component'] = {'api-operations.sqlite': '1' * 64}
     with pytest.raises((AssertionError, KeyError)):
         PROBE.validate_journey_relationships(first, restored)
+
+
+def history_notice_fixture(monkeypatch):
+    """Exercise the probe scheduler, not native speech or the product itself."""
+    from types import SimpleNamespace
+    notice = 'Historical copy: saved results are available; spending and reconciliation permissions are inactive.'
+    control = SimpleNamespace(GetHandle=lambda: 0x100000001)
+    state = SimpleNamespace(reader_ready=False, transcript='779 characters selected',
+        calls=0, recorded=[], closed=[], pid=PROBE.os.getpid(), arguments=None)
+    native = SimpleNamespace(GetForegroundWindow=lambda: 0x200000001)
+    simulator = object()
+
+    class Reader:
+        def __init__(self, *arguments):
+            state.arguments = arguments
+        def __call__(self):
+            state.calls += 1
+            return state.reader_ready
+        def close(self, *, suppress_errors=False):
+            state.closed.append(suppress_errors)
+
+    support = SimpleNamespace(native_functions=lambda: native, NativeReadAll=Reader,
+                              window_pid=lambda api, hwnd: state.pid)
+    def loader(name, path):
+        assert path == PROBE.CHECKOUT / 'scripts/windows_nvda_reader_smoke.py'
+        return support
+    monkeypatch.setattr(PROBE, 'load', loader)
+    def focus(target):
+        assert target is control
+        yield lambda: True, 'native focus observed', 12
+    def speech(after, parts, label):
+        assert after == 17 and parts == [notice] and label == 'restored inactive history'
+        yield lambda: notice in state.transcript, 'Actual NVDA speech: ' + label, 15
+        state.recorded.append(state.transcript)
+    report = {}
+    wx = SimpleNamespace(UIActionSimulator=lambda: simulator)
+    context = dict(focus=focus, speech=speech, mark=lambda: 17, report=report, wx=wx)
+    sequence = PROBE.read_inactive_history_notice(context, control, notice)
+    focused, _, _ = next(sequence)
+    assert focused()
+    predicate, label, timeout = next(sequence)
+    assert state.arguments == (wx, simulator, native.GetForegroundWindow,
+                               report['history_notice_keyboard'], control, notice, True)
+    return SimpleNamespace(sequence=sequence, predicate=predicate, state=state,
+                           notice=notice, label=label, timeout=timeout)
+
+
+def test_history_reading_and_actual_speech_share_one_original_deadline(monkeypatch):
+    f = history_notice_fixture(monkeypatch)
+    assert f.timeout == 15 and f.label == 'Actual NVDA speech: restored inactive history'
+    assert not f.predicate() and not f.state.recorded
+    f.state.reader_ready = True
+    # The observed failure must remain a failure: the selection count is not
+    # the complete inactive-permission notice from the owned synth stream.
+    assert not f.predicate() and not f.state.recorded
+    f.state.transcript = f.notice
+    assert f.predicate()
+    with pytest.raises(StopIteration):
+        next(f.sequence)
+    assert f.state.recorded == [f.notice] and f.state.closed == [False]
+
+
+def test_history_reader_must_finish_before_an_early_matching_speech_event(monkeypatch):
+    f = history_notice_fixture(monkeypatch)
+    f.state.transcript = f.notice
+    assert not f.predicate() and not f.state.recorded
+    f.sequence.close()
+    assert f.state.closed == [True] and not f.state.recorded
+
+
+def test_history_notice_timeout_releases_owned_reader_without_granting_speech(monkeypatch):
+    f = history_notice_fixture(monkeypatch)
+    f.state.reader_ready = True
+    assert not f.predicate()
+    # The enclosing native scheduler closes its sequence when the unchanged
+    # deadline expires; there is no second navigation or speech allowance.
+    f.sequence.close()
+    assert f.state.closed == [True] and not f.state.recorded
+
+
+def test_history_notice_pid_change_refuses_before_native_input(monkeypatch):
+    f = history_notice_fixture(monkeypatch)
+    f.state.pid += 1
+    with pytest.raises(AssertionError, match='owned application'):
+        f.predicate()
+    assert f.state.calls == 0 and not f.state.recorded
+    f.sequence.close()
+    assert f.state.closed == [True]

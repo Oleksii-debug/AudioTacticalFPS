@@ -68,6 +68,35 @@ def read_restored_plan_refusal(context, dialog, translate):
     yield from c.speech(started, [expected], 'restored plan permission refusal')
 
 
+def read_inactive_history_notice(context, control, notice):
+    """Use the admitted native reader within the original speech deadline.
+
+    Selecting the entire long history field makes NVDA announce only its
+    character count. Seek the exact notice with ordinary caret keys, then
+    request real NVDA speech without changing the text or selection threshold.
+    """
+    c = SimpleNamespace(**context)
+    yield from c.focus(control)
+    support = load('provider_jobs_owned_native_reader',
+                   CHECKOUT / 'scripts/windows_nvda_reader_smoke.py')
+    native = support.native_functions()
+    reader = support.NativeReadAll(c.wx, c.wx.UIActionSimulator(), native.GetForegroundWindow,
+        c.report.setdefault('history_notice_keyboard', []), control, notice, True)
+    started, completed = c.mark(), False
+    def read_next():
+        if support.window_pid(native, control.GetHandle()) != os.getpid():
+            raise AssertionError('The history notice no longer belongs to the owned application.')
+        return reader()
+    try:
+        # The existing speech generator records only fresh synth events from
+        # this NVDA/application pair. Navigation shares that same 15 seconds.
+        for predicate, label, timeout in c.speech(started, [notice], 'restored inactive history'):
+            yield lambda predicate=predicate: read_next() and predicate(), label, timeout
+        completed = True
+    finally:
+        reader.close(suppress_errors=not completed)
+
+
 def configure(context):
     from carr_library.provider_jobs import ProviderJobs
     from carr_library.providers import (BudgetLedger, DirectTransport, ProfileStore,
@@ -311,10 +340,7 @@ def scenario(context):
         inspect(history, 'history', 'restored-history-inactive')
         c.check('restored uncertain operation has disabled reconciliation and no result',
                 not history.reconcile_button.IsEnabled() and not history.export_button.IsEnabled())
-        started = c.mark()
-        yield from c.focus(history.details)
-        c.press(ord('A'), wx.MOD_CONTROL)
-        yield from c.speech(started, [notice], 'restored inactive history')
+        yield from read_inactive_history_notice(context, history.details, notice)
         complete_operation = c.prior['plan_ids']['complete'] + '_1'
         index = next(i for i, row in enumerate(history.rows) if row['context']['operation'] == complete_operation)
         yield from select(history.operations, index, 'Restored completed history')
