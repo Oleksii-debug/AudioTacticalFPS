@@ -24,11 +24,11 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474"
       ],
       "verified_scope": "Exact #3487 candidate 6ab6378, merged as 38062b69d1f1566749b4412bf8dbd9844ed3cd2a. Independently parsed original logs: Windows 94 strict module receipts / 7593 PASS, Linux 53 / 4077 PASS, each 0 FAIL/SKIP, exit 0. Both actual service multi-hour cases 5/5: 1h WAV/MP3, 2h FLAC late Stop/Resume, 2h Opus/M4A; exact retained source, FFmpeg decode/reopen, channels/rate/frame count, original hashes, final signal, lease/staging cleanup; Windows native all five output formats, two-track video explicit soundtrack selection and stereo lossless sample order. Structural RIFF/MOV/ADTS/ASF, Matroska/WebM/AVI and MP3 truncation, bounded MP3 scanning and cancellation, Linux real ENOSPC/crash recovery. Merge delta reviewed: media_worker.py blob 5e7a1774bcbe10053066e366a8bef4ded1a5aa0f and tests/audio/test_res08_mp3_extent.py blob 38b7a638c82755ef09aa9e9ec616ed52e03c840f identical at donor and receiver; other paths ASR/OCR/citations/voice probe/docs, not media dependencies. Scope: audio/media_conversion.py, media_worker, verified PCM extent/decoder, retained input and output publication, native media controls, pinned FFmpeg and corresponding suites; physical playback, human listening and full NVDA separate D08-B/C.",
-      "pending_pr": null,
-      "pending_run": null,
+      "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3320",
+      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48192919671",
       "blocker": null,
-      "next_action": "Preserve D08-A DONE. #3320 exact receiver de6c8af4a0d81835a92b853f40d423afebb32160 now includes accepted MP3 changes and multi-hour suite; source-only run 48192919671 Linux SUCCESS, Windows pending. Reconcile with #2204/#3307 without starting unauthorized owner installation; do not repeat already accepted donor.",
-      "updated_utc": "2026-12-09T00:08:45Z"
+      "next_action": "Preserve D08-A DONE. #3320 exact head de6c8af4a0d81835a92b853f40d423afebb32160 contains all six checked identical donor media/test blobs from 6ab6378; exact push qualification 48192919671 Linux SUCCESS, Windows IN_PROGRESS. #3307 head 545b18a616a8a46829926de198403cd10bda9bb7 has none of the six new blobs and its 44 changed paths do not overlap #3320's eight. After exact receiver qualification, compose with existing #3307 source-only receiver, recheck jobs.py/shared contracts and qualify composed revision. Do not merge to product branch because installed/product workflows trigger there, do not duplicate active run.",
+      "updated_utc": "2026-12-09T00:12:42Z"
     },
     {
       "id": "D08-B",
