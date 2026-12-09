@@ -1,0 +1,3468 @@
+{
+  "schema": "plan6-receiver-wire5-source-carry/1",
+  "verdict": "SCOPED_CARRY_SUPPORTED; NEW_RESEARCH_AND_P4_QUALITY_NOT_INFERRED",
+  "authorship": "Reviewer authored the receiver composition and wire5 candidate. This is an explicit dependency carry review, not a second independent implementation review; the independent composition review and original acceptance receipts retain their own authorship.",
+  "source": {
+    "source_commit": "bff8628cd36d8414287c14570785d5936dcbe515",
+    "root_tree": "dd57235a31050c0740b37556b1bce6b9b293dd53",
+    "src_tree": "0cccc6f5e72e60edde343a04f62ad2a3ba88f0e4",
+    "provider_normalized_ast_exact_prior000853": true,
+    "normalization_counts": {
+      "new_top_definitions": 2,
+      "new_typed_branches": 2,
+      "typed_tuple_entries": 4,
+      "new_factory_keyword": 1,
+      "new_local_route": 1
+    },
+    "normalized_ast_sha256": "ad01211de0896965222f85ee3972fbcfa92c74cd6910954d245d15bf62752557",
+    "sha256_old": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+    "sha256_new": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+    "final_execution_candidate": {
+      "commit": "7aa886498bc7093987128554f21948fa9963c599",
+      "tree": "35820e26f3274f93cea50c3ac038404f9a2fc94d",
+      "src_tree": "0cccc6f5e72e60edde343a04f62ad2a3ba88f0e4",
+      "run": 48425583114,
+      "status_at_parent_notice": "IN_PROGRESS_NOT_QUALIFIED",
+      "same_runtime_as_bff": true
+    },
+    "runtime_files_bound": 581,
+    "previous_runtime_files": 579,
+    "unchanged_previous_runtime_files": 553,
+    "production_delta_paths": 28,
+    "frozen_receiver": "54e6d3ab3e253afae12063f768c1f546d968acae",
+    "receiver_common": "920d6b9fe2ec61f1b215ebca178996b4f9fb4f4e",
+    "full_receiver_union": "1f8f558ffc41e140aa17b225125df8b74d979133"
+  },
+  "control_observation": {
+    "commit": "724da18e57eca107254d9903afa197e5f816ac60",
+    "release_blob": "91b88d2d223edccbc5293b72ed8f4612c5f24cc4",
+    "observed_release_status": "IN_PROGRESS",
+    "elected_candidate": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+    "plan7_status": "DONE",
+    "plan7_remaining": [],
+    "plan6_status": "IN_PROGRESS",
+    "routes": {
+      "script_to_restored_scene": {
+        "status": "DONE",
+        "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f"
+      },
+      "document_to_restored_citation": {
+        "status": "DONE",
+        "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f"
+      }
+    },
+    "accepted_directions": [
+      {
+        "direction": 11,
+        "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f"
+      },
+      {
+        "direction": 3,
+        "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f"
+      },
+      {
+        "direction": 14,
+        "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f"
+      },
+      {
+        "direction": 15,
+        "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f"
+      }
+    ]
+  },
+  "original_carry_inputs": [
+    {
+      "path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/source-carry/FINAL_CONTROL_ADDENDUM.md",
+      "bytes": 6982,
+      "git_blob": "3a9a89f06d604d50d6d323e1e631f47aa4959c23",
+      "sha256": "7a50d4c02c01e1f6a0fbf1011061ead3dceecde8f12152e122a1567045820387"
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/source-carry/source-carry-addendum.json",
+      "bytes": 15542,
+      "git_blob": "9031cbd0036acba3064f175c44fe80526dd70325",
+      "sha256": "2fa0817639621c13189cdf9117c3267706324f7fb7b61390df509bbab76de250"
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/source-carry/bindings.json",
+      "bytes": 78796,
+      "git_blob": "b058ec286d34ef81c918eb770190ce3fe980c95d",
+      "sha256": "4717c7de3064c73b37ee9e233d1575186b085203253704dca0019b1ad8983d48"
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/source-carry/verify_source_carry.py",
+      "bytes": 11728,
+      "git_blob": "b3158cec6f938f3a02839d5e775664f900bd1d2f",
+      "sha256": "cd564d14205c96cc869c817ef457bade0fc4d53fa692867d299459d6b02f8004"
+    }
+  ],
+  "critical_dependencies": {
+    "plan7_critical": {
+      "count": 47,
+      "exact_to_previous_carry": 44,
+      "exact_to_original_baseline": 43,
+      "rows": [
+        {
+          "path": "carr-library/src/carr_library/provider_ocr.py",
+          "baseline_blob": "1743d4d68096185900b8d1d6465faa23711c9e58",
+          "public_blob": "1743d4d68096185900b8d1d6465faa23711c9e58",
+          "exact": true,
+          "current_blob": "1743d4d68096185900b8d1d6465faa23711c9e58",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/provider_audio.py",
+          "baseline_blob": "596c5052bda46109fdda070548d234ca938ec85f",
+          "public_blob": "596c5052bda46109fdda070548d234ca938ec85f",
+          "exact": true,
+          "current_blob": "596c5052bda46109fdda070548d234ca938ec85f",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/provider_history.py",
+          "baseline_blob": "7e330ce09496d8ce7999fdb4be8a18fabc862059",
+          "public_blob": "7e330ce09496d8ce7999fdb4be8a18fabc862059",
+          "exact": true,
+          "current_blob": "7e330ce09496d8ce7999fdb4be8a18fabc862059",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/provider_jobs.py",
+          "baseline_blob": "4919ca560831d2fe887fac4a423ef7c78c9a1200",
+          "public_blob": "4919ca560831d2fe887fac4a423ef7c78c9a1200",
+          "exact": true,
+          "current_blob": "4919ca560831d2fe887fac4a423ef7c78c9a1200",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/provider_job_backup.py",
+          "baseline_blob": "31792da6c06b0e335b0fe4c06e98431d9b40ff69",
+          "public_blob": "31792da6c06b0e335b0fe4c06e98431d9b40ff69",
+          "exact": true,
+          "current_blob": "31792da6c06b0e335b0fe4c06e98431d9b40ff69",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/providers.py",
+          "baseline_blob": "4aa6ab59acaca3e1d03e2a362e1fff8c258313db",
+          "public_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf",
+          "exact": false,
+          "current_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3",
+          "exact_to_previous_carry": false,
+          "exact_to_original_baseline": false
+        },
+        {
+          "path": "carr-library/src/carr_library/provider_preferences.py",
+          "baseline_blob": "142e98382c806d47f67f44f3674113b41edb8673",
+          "public_blob": "142e98382c806d47f67f44f3674113b41edb8673",
+          "exact": true,
+          "current_blob": "142e98382c806d47f67f44f3674113b41edb8673",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/provider_preference_transfer.py",
+          "baseline_blob": "64acf662d7e2820fc151690fff28489a2d6337eb",
+          "public_blob": "64acf662d7e2820fc151690fff28489a2d6337eb",
+          "exact": true,
+          "current_blob": "64acf662d7e2820fc151690fff28489a2d6337eb",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/provider_capabilities.py",
+          "baseline_blob": "d72785c90b266a17227248370987c3ec28077da7",
+          "public_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b",
+          "exact": false,
+          "current_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": false
+        },
+        {
+          "path": "carr-library/src/carr_library/library_backup.py",
+          "baseline_blob": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+          "public_blob": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+          "exact": true,
+          "current_blob": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/api_connections.py",
+          "baseline_blob": "93aa766b8b3ee85d30e4e6bc5b53b3f207c3480e",
+          "public_blob": "93aa766b8b3ee85d30e4e6bc5b53b3f207c3480e",
+          "exact": true,
+          "current_blob": "93aa766b8b3ee85d30e4e6bc5b53b3f207c3480e",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+          "baseline_blob": "3e88b626f8ddc0f067bd39726211d76c3361b4dc",
+          "public_blob": "3e88b626f8ddc0f067bd39726211d76c3361b4dc",
+          "exact": true,
+          "current_blob": "3e88b626f8ddc0f067bd39726211d76c3361b4dc",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/provider_jobs_dialog.py",
+          "baseline_blob": "a962949d88fb539d6ca17829cf370a0171bfbe56",
+          "public_blob": "a962949d88fb539d6ca17829cf370a0171bfbe56",
+          "exact": true,
+          "current_blob": "a962949d88fb539d6ca17829cf370a0171bfbe56",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/provider_history_dialog.py",
+          "baseline_blob": "9f7d53a9b211eded656f0e71e09908030d378b53",
+          "public_blob": "9f7d53a9b211eded656f0e71e09908030d378b53",
+          "exact": true,
+          "current_blob": "9f7d53a9b211eded656f0e71e09908030d378b53",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/provider_request_input.py",
+          "baseline_blob": "fe38ae13a878c31d87b39fa0199211380a264aa5",
+          "public_blob": "fe38ae13a878c31d87b39fa0199211380a264aa5",
+          "exact": true,
+          "current_blob": "fe38ae13a878c31d87b39fa0199211380a264aa5",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/provider_job_labels.py",
+          "baseline_blob": "e13506e5d0a6c707ff61a2e73db8bab4c9dcc304",
+          "public_blob": "e13506e5d0a6c707ff61a2e73db8bab4c9dcc304",
+          "exact": true,
+          "current_blob": "e13506e5d0a6c707ff61a2e73db8bab4c9dcc304",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/provider_audio_tasks.py",
+          "baseline_blob": "2c4cd0d4a403c34df7d4f6a087696810a2e0e6ac",
+          "public_blob": "2c4cd0d4a403c34df7d4f6a087696810a2e0e6ac",
+          "exact": true,
+          "current_blob": "2c4cd0d4a403c34df7d4f6a087696810a2e0e6ac",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/provider_ocr_tasks.py",
+          "baseline_blob": "e7d6cb648d117c455a1eb85fe895abb6f3979bc8",
+          "public_blob": "e7d6cb648d117c455a1eb85fe895abb6f3979bc8",
+          "exact": true,
+          "current_blob": "e7d6cb648d117c455a1eb85fe895abb6f3979bc8",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+          "baseline_blob": "34685b5850cb167dfc1207435593b205908c464a",
+          "public_blob": "34685b5850cb167dfc1207435593b205908c464a",
+          "exact": true,
+          "current_blob": "1f700a24e2aa65bbe143a80393b10e136cd82280",
+          "exact_to_previous_carry": false,
+          "exact_to_original_baseline": false
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/translation_labels.py",
+          "baseline_blob": "7e52c68a3808a779cabddc3562480759ba459b30",
+          "public_blob": "7e52c68a3808a779cabddc3562480759ba459b30",
+          "exact": true,
+          "current_blob": "eee93e77341c80a36713605f1947af88fd0fea0b",
+          "exact_to_previous_carry": false,
+          "exact_to_original_baseline": false
+        },
+        {
+          "path": "carr-library/src/carr_library/backup_merge.py",
+          "baseline_blob": "82e4cdd480d89fbe6d1b045973a192dd8ff91418",
+          "public_blob": "82e4cdd480d89fbe6d1b045973a192dd8ff91418",
+          "exact": true,
+          "current_blob": "82e4cdd480d89fbe6d1b045973a192dd8ff91418",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/backup_merge_labels.py",
+          "baseline_blob": "c7d3427451115978dde67cfb1b4016e80cff2fb6",
+          "public_blob": "c7d3427451115978dde67cfb1b4016e80cff2fb6",
+          "exact": true,
+          "current_blob": "c7d3427451115978dde67cfb1b4016e80cff2fb6",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/tests/storage/test_backup_merge_provider_history.py",
+          "baseline_blob": "76ee1c7fb49c5c44be16a389c9caf77c50fa38be",
+          "public_blob": "76ee1c7fb49c5c44be16a389c9caf77c50fa38be",
+          "exact": true,
+          "current_blob": "76ee1c7fb49c5c44be16a389c9caf77c50fa38be",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/tests/storage/test_backup_merge_provider_history_diagnostics.py",
+          "baseline_blob": "9953edc6f6ea036c71e6485d9db75525660939b6",
+          "public_blob": "9953edc6f6ea036c71e6485d9db75525660939b6",
+          "exact": true,
+          "current_blob": "9953edc6f6ea036c71e6485d9db75525660939b6",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/tests/storage/test_backup_merge_provider_preferences.py",
+          "baseline_blob": "53963491ac1a1fa5c392722c20dd9cf4694ce3f0",
+          "public_blob": "53963491ac1a1fa5c392722c20dd9cf4694ce3f0",
+          "exact": true,
+          "current_blob": "53963491ac1a1fa5c392722c20dd9cf4694ce3f0",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/backup_merge_history.py",
+          "baseline_blob": "ad1179715ceb5f59ba131684637f6b30ca32c85c",
+          "public_blob": "ad1179715ceb5f59ba131684637f6b30ca32c85c",
+          "exact": true,
+          "current_blob": "ad1179715ceb5f59ba131684637f6b30ca32c85c",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/backup_merge_pending.py",
+          "baseline_blob": "d97646f68c6e983afd577d56307a07892b6aab84",
+          "public_blob": "d97646f68c6e983afd577d56307a07892b6aab84",
+          "exact": true,
+          "current_blob": "d97646f68c6e983afd577d56307a07892b6aab84",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+          "baseline_blob": "8d0b078be1e38a9edbeafd7cfbdbeba69f241791",
+          "public_blob": "8d0b078be1e38a9edbeafd7cfbdbeba69f241791",
+          "exact": true,
+          "current_blob": "8d0b078be1e38a9edbeafd7cfbdbeba69f241791",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/backup_merge_catalog.py",
+          "baseline_blob": "6e2f205a23a173fcb56603527c8b121b321f31bc",
+          "public_blob": "6e2f205a23a173fcb56603527c8b121b321f31bc",
+          "exact": true,
+          "current_blob": "6e2f205a23a173fcb56603527c8b121b321f31bc",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/insights.py",
+          "baseline_blob": "ee4242c89a48ca6f777ff9fcb0e259b2c015a482",
+          "public_blob": "ee4242c89a48ca6f777ff9fcb0e259b2c015a482",
+          "exact": true,
+          "current_blob": "ee4242c89a48ca6f777ff9fcb0e259b2c015a482",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/saved_evidence.py",
+          "baseline_blob": "0880029ed06b497e427a4bed1248e7448be3f113",
+          "public_blob": "0880029ed06b497e427a4bed1248e7448be3f113",
+          "exact": true,
+          "current_blob": "0880029ed06b497e427a4bed1248e7448be3f113",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/span_snapshot.py",
+          "baseline_blob": "390b8a128026fb350d34a7e8e743b6d12a975129",
+          "public_blob": "390b8a128026fb350d34a7e8e743b6d12a975129",
+          "exact": true,
+          "current_blob": "390b8a128026fb350d34a7e8e743b6d12a975129",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/storage/revisions.py",
+          "baseline_blob": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+          "public_blob": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+          "exact": true,
+          "current_blob": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/tests/storage/test_backup_merge.py",
+          "baseline_blob": "b34e6f19860ed9282efdc9ccecc50d72441f0b49",
+          "public_blob": "b34e6f19860ed9282efdc9ccecc50d72441f0b49",
+          "exact": true,
+          "current_blob": "b34e6f19860ed9282efdc9ccecc50d72441f0b49",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/academic_actions.py",
+          "baseline_blob": "357614d529629d3c4500ee400730876964391aa6",
+          "public_blob": "357614d529629d3c4500ee400730876964391aa6",
+          "exact": true,
+          "current_blob": "357614d529629d3c4500ee400730876964391aa6",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/catalog_insights_actions.py",
+          "baseline_blob": "d049eb1f8ee7cf27547f3c2241f63ef794eb0dad",
+          "public_blob": "d049eb1f8ee7cf27547f3c2241f63ef794eb0dad",
+          "exact": true,
+          "current_blob": "d049eb1f8ee7cf27547f3c2241f63ef794eb0dad",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/research_actions.py",
+          "baseline_blob": "9682d04dd73f7bbd02d98ce85efc10a053ada0b7",
+          "public_blob": "9682d04dd73f7bbd02d98ce85efc10a053ada0b7",
+          "exact": true,
+          "current_blob": "9682d04dd73f7bbd02d98ce85efc10a053ada0b7",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+          "baseline_blob": "50e74ee3c855934d9ec7949e51ade89bf665533b",
+          "public_blob": "50e74ee3c855934d9ec7949e51ade89bf665533b",
+          "exact": true,
+          "current_blob": "50e74ee3c855934d9ec7949e51ade89bf665533b",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/runtime_settings.py",
+          "baseline_blob": "004f847a5147fb2d7e398dba785b04cea36e23e0",
+          "public_blob": "004f847a5147fb2d7e398dba785b04cea36e23e0",
+          "exact": true,
+          "current_blob": "004f847a5147fb2d7e398dba785b04cea36e23e0",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/book_audio.py",
+          "baseline_blob": "0268966958746b8267530ec8c91647c69b3dd544",
+          "public_blob": "0268966958746b8267530ec8c91647c69b3dd544",
+          "exact": true,
+          "current_blob": "0268966958746b8267530ec8c91647c69b3dd544",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/book_batch.py",
+          "baseline_blob": "5dd2fd31cc214f1928cc4317d8bb9af13415726e",
+          "public_blob": "5dd2fd31cc214f1928cc4317d8bb9af13415726e",
+          "exact": true,
+          "current_blob": "5dd2fd31cc214f1928cc4317d8bb9af13415726e",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/book_export.py",
+          "baseline_blob": "c59504a00a0614b8058b84948ad5a214cb830014",
+          "public_blob": "c59504a00a0614b8058b84948ad5a214cb830014",
+          "exact": true,
+          "current_blob": "c59504a00a0614b8058b84948ad5a214cb830014",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_setup.py",
+          "baseline_blob": "c388e89d32d18d24eb94c08c69840c61a6ff3991",
+          "public_blob": "c388e89d32d18d24eb94c08c69840c61a6ff3991",
+          "exact": true,
+          "current_blob": "c388e89d32d18d24eb94c08c69840c61a6ff3991",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+          "baseline_blob": "70e1fab7e92cd3200538d24e316e4beb0ac7e718",
+          "public_blob": "70e1fab7e92cd3200538d24e316e4beb0ac7e718",
+          "exact": true,
+          "current_blob": "70e1fab7e92cd3200538d24e316e4beb0ac7e718",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/portable_sync.py",
+          "baseline_blob": "9e376ede1cc0c3b875a5bbb80c17b8c37b2ad2b3",
+          "public_blob": "9e376ede1cc0c3b875a5bbb80c17b8c37b2ad2b3",
+          "exact": true,
+          "current_blob": "9e376ede1cc0c3b875a5bbb80c17b8c37b2ad2b3",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/source_review.py",
+          "baseline_blob": "50b6c87c009baad87caff29286a1fb8797fdd1db",
+          "public_blob": "50b6c87c009baad87caff29286a1fb8797fdd1db",
+          "exact": true,
+          "current_blob": "50b6c87c009baad87caff29286a1fb8797fdd1db",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/trust_status.py",
+          "baseline_blob": "4a0a42ccf0506826d7f672bbcddf44de2dd37294",
+          "public_blob": "4a0a42ccf0506826d7f672bbcddf44de2dd37294",
+          "exact": true,
+          "current_blob": "4a0a42ccf0506826d7f672bbcddf44de2dd37294",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        }
+      ]
+    },
+    "d03_material": {
+      "count": 15,
+      "exact_to_previous_carry": 13,
+      "exact_to_original_baseline": 13,
+      "rows": [
+        {
+          "path": "carr-library/src/carr_library/audio/production.py",
+          "baseline_blob": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+          "public_blob": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+          "exact": true,
+          "current_blob": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/production.py",
+          "baseline_blob": "e5e3454bb5d7c9c0657b130dab80f576c374fd82",
+          "public_blob": "e5e3454bb5d7c9c0657b130dab80f576c374fd82",
+          "exact": true,
+          "current_blob": "e5e3454bb5d7c9c0657b130dab80f576c374fd82",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/service.py",
+          "baseline_blob": "90c43aee8abbd33862e5f5f89384604ce8c2e94c",
+          "public_blob": "90c43aee8abbd33862e5f5f89384604ce8c2e94c",
+          "exact": true,
+          "current_blob": "90c43aee8abbd33862e5f5f89384604ce8c2e94c",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/llm.py",
+          "baseline_blob": "6d43f7ac76272bf0924d446e3918694f9b905e7e",
+          "public_blob": "6d43f7ac76272bf0924d446e3918694f9b905e7e",
+          "exact": true,
+          "current_blob": "6d43f7ac76272bf0924d446e3918694f9b905e7e",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/studio_handoff.py",
+          "baseline_blob": "dd68cf7675446384b5487188df390da75bfef02c",
+          "public_blob": "dd68cf7675446384b5487188df390da75bfef02c",
+          "exact": true,
+          "current_blob": "dd68cf7675446384b5487188df390da75bfef02c",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/audio_studio.py",
+          "baseline_blob": "5e89efafa77d64100db19b446ab05b7e8f0db022",
+          "public_blob": "5e89efafa77d64100db19b446ab05b7e8f0db022",
+          "exact": true,
+          "current_blob": "786e06e53691df416ef757449b14524c6bb026e8",
+          "exact_to_previous_carry": false,
+          "exact_to_original_baseline": false
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/jobs.py",
+          "baseline_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+          "public_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+          "exact": true,
+          "current_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/backup.py",
+          "baseline_blob": "c3f370d9c75e180e1dd5f9eb33c9c3c7bdf0ac6b",
+          "public_blob": "c3f370d9c75e180e1dd5f9eb33c9c3c7bdf0ac6b",
+          "exact": true,
+          "current_blob": "c3f370d9c75e180e1dd5f9eb33c9c3c7bdf0ac6b",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+          "baseline_blob": "14f92c6984b8e8c980f9b29db0d009b09ba50e87",
+          "public_blob": "14f92c6984b8e8c980f9b29db0d009b09ba50e87",
+          "exact": true,
+          "current_blob": "14f92c6984b8e8c980f9b29db0d009b09ba50e87",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/models.py",
+          "baseline_blob": "fa9e13ece4399c05fd8a65aa0f9ea96224b7e510",
+          "public_blob": "fa9e13ece4399c05fd8a65aa0f9ea96224b7e510",
+          "exact": true,
+          "current_blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+          "exact_to_previous_carry": false,
+          "exact_to_original_baseline": false
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/model_manifest.py",
+          "baseline_blob": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+          "public_blob": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+          "exact": true,
+          "current_blob": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/runtime_settings.py",
+          "baseline_blob": "004f847a5147fb2d7e398dba785b04cea36e23e0",
+          "public_blob": "004f847a5147fb2d7e398dba785b04cea36e23e0",
+          "exact": true,
+          "current_blob": "004f847a5147fb2d7e398dba785b04cea36e23e0",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/scripts/qualify_res03_full_episode.py",
+          "baseline_blob": "d556663d940bc0f9ff2f697c15416bac75519acb",
+          "public_blob": "d556663d940bc0f9ff2f697c15416bac75519acb",
+          "exact": true,
+          "current_blob": "d556663d940bc0f9ff2f697c15416bac75519acb",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/scripts/qualify_local_director_piper.py",
+          "baseline_blob": "394ac23a7d4af0075fae6e1ff87fa891e2c65593",
+          "public_blob": "394ac23a7d4af0075fae6e1ff87fa891e2c65593",
+          "exact": true,
+          "current_blob": "394ac23a7d4af0075fae6e1ff87fa891e2c65593",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/scripts/prepare_piper_studio_runtime.py",
+          "baseline_blob": "f1bb1c27c77ad9a74883d77462a43b6fda9d60c1",
+          "public_blob": "f1bb1c27c77ad9a74883d77462a43b6fda9d60c1",
+          "exact": true,
+          "current_blob": "f1bb1c27c77ad9a74883d77462a43b6fda9d60c1",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        }
+      ]
+    },
+    "citation_dependencies": {
+      "count": 99,
+      "exact_to_previous_carry": 98,
+      "exact_to_original_baseline": 98,
+      "rows": [
+        {
+          "path": "carr-library/src/carr_library/catalog/EPUB_METADATA_REUSE.md",
+          "baseline_blob": "ae88aee78903ddafa6555edcce77d1ac334449be",
+          "public_blob": "ae88aee78903ddafa6555edcce77d1ac334449be",
+          "exact": true,
+          "current_blob": "ae88aee78903ddafa6555edcce77d1ac334449be",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/MEMBERSHIP_REUSE.md",
+          "baseline_blob": "20cd2383886836965e4003e3fb764ee15d3949a5",
+          "public_blob": "20cd2383886836965e4003e3fb764ee15d3949a5",
+          "exact": true,
+          "current_blob": "20cd2383886836965e4003e3fb764ee15d3949a5",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/METADATA_REUSE.md",
+          "baseline_blob": "4594636bd5ccf4d352ddc2d3cfbb3a470e9fb675",
+          "public_blob": "4594636bd5ccf4d352ddc2d3cfbb3a470e9fb675",
+          "exact": true,
+          "current_blob": "4594636bd5ccf4d352ddc2d3cfbb3a470e9fb675",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/READ_VIEWS_REUSE.md",
+          "baseline_blob": "5d537a39b2c0c6dfa83cf6feadd0438556d7abf1",
+          "public_blob": "5d537a39b2c0c6dfa83cf6feadd0438556d7abf1",
+          "exact": true,
+          "current_blob": "5d537a39b2c0c6dfa83cf6feadd0438556d7abf1",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/REFERENCE_EXCHANGE.md",
+          "baseline_blob": "5d0d6e663559376c8f4d87781ba5ed8a5cebc47c",
+          "public_blob": "5d0d6e663559376c8f4d87781ba5ed8a5cebc47c",
+          "exact": true,
+          "current_blob": "5d0d6e663559376c8f4d87781ba5ed8a5cebc47c",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/REGISTRATION_REUSE.md",
+          "baseline_blob": "910d0f3c11214f9f3688f7c90823ff35a82d2c0e",
+          "public_blob": "910d0f3c11214f9f3688f7c90823ff35a82d2c0e",
+          "exact": true,
+          "current_blob": "910d0f3c11214f9f3688f7c90823ff35a82d2c0e",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/RIS_REUSE.md",
+          "baseline_blob": "279ca69185e2fa250d29761a225770c6e4a33b2c",
+          "public_blob": "279ca69185e2fa250d29761a225770c6e4a33b2c",
+          "exact": true,
+          "current_blob": "279ca69185e2fa250d29761a225770c6e4a33b2c",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/_filetype/LICENSE",
+          "baseline_blob": "d5dbb7e344c68026011fef2d937ddb940acd0e8a",
+          "public_blob": "d5dbb7e344c68026011fef2d937ddb940acd0e8a",
+          "exact": true,
+          "current_blob": "d5dbb7e344c68026011fef2d937ddb940acd0e8a",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/_filetype/UPSTREAM.md",
+          "baseline_blob": "b0ace1ef47c0a9a0f92a22be628ad8b7bdfc1d20",
+          "public_blob": "b0ace1ef47c0a9a0f92a22be628ad8b7bdfc1d20",
+          "exact": true,
+          "current_blob": "b0ace1ef47c0a9a0f92a22be628ad8b7bdfc1d20",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/_filetype/archive.py",
+          "baseline_blob": "df7e8a66cf10b3b2b1adf4629b0f26f5aa7b8f1b",
+          "public_blob": "df7e8a66cf10b3b2b1adf4629b0f26f5aa7b8f1b",
+          "exact": true,
+          "current_blob": "df7e8a66cf10b3b2b1adf4629b0f26f5aa7b8f1b",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/_filetype/base.py",
+          "baseline_blob": "7c0c0d26d9344907eb6d5cba107dd927c8477d5d",
+          "public_blob": "7c0c0d26d9344907eb6d5cba107dd927c8477d5d",
+          "exact": true,
+          "current_blob": "7c0c0d26d9344907eb6d5cba107dd927c8477d5d",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/_rispy_LICENSE",
+          "baseline_blob": "61a240b3b02b5ff26c10deaed955fa7f32940dde",
+          "public_blob": "61a240b3b02b5ff26c10deaed955fa7f32940dde",
+          "exact": true,
+          "current_blob": "61a240b3b02b5ff26c10deaed955fa7f32940dde",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/_rispy_parser.py",
+          "baseline_blob": "f89d29b915c590ff530cc6f3cc65f6a97245a445",
+          "public_blob": "f89d29b915c590ff530cc6f3cc65f6a97245a445",
+          "exact": true,
+          "current_blob": "f89d29b915c590ff530cc6f3cc65f6a97245a445",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/bibliography.py",
+          "baseline_blob": "1c8547f11e78926b050c7caccfa5ce9bb1009b25",
+          "public_blob": "1c8547f11e78926b050c7caccfa5ce9bb1009b25",
+          "exact": true,
+          "current_blob": "1c8547f11e78926b050c7caccfa5ce9bb1009b25",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/catalog_reports.py",
+          "baseline_blob": "7e9111a7b8981b86a24af819073069cca9d8cf57",
+          "public_blob": "7e9111a7b8981b86a24af819073069cca9d8cf57",
+          "exact": true,
+          "current_blob": "7e9111a7b8981b86a24af819073069cca9d8cf57",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/epub_metadata.py",
+          "baseline_blob": "2c3ecfb4c6c0b014be40e552af3aa146f4266ef0",
+          "public_blob": "2c3ecfb4c6c0b014be40e552af3aa146f4266ef0",
+          "exact": true,
+          "current_blob": "2c3ecfb4c6c0b014be40e552af3aa146f4266ef0",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/intake.py",
+          "baseline_blob": "0b3dfff16d4b7f8e4186398aaf8d8732efa24bdd",
+          "public_blob": "0b3dfff16d4b7f8e4186398aaf8d8732efa24bdd",
+          "exact": true,
+          "current_blob": "0b3dfff16d4b7f8e4186398aaf8d8732efa24bdd",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/membership.py",
+          "baseline_blob": "72f73d21babfe281240b88768f3b46a8677d1a80",
+          "public_blob": "72f73d21babfe281240b88768f3b46a8677d1a80",
+          "exact": true,
+          "current_blob": "72f73d21babfe281240b88768f3b46a8677d1a80",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/metadata_preview.py",
+          "baseline_blob": "083178609ba23cb6c548fc87adb97fddd7bd1d07",
+          "public_blob": "083178609ba23cb6c548fc87adb97fddd7bd1d07",
+          "exact": true,
+          "current_blob": "083178609ba23cb6c548fc87adb97fddd7bd1d07",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/office_archive.py",
+          "baseline_blob": "8b691e643c1f7503cf636eeb085dc7ab8dcd6109",
+          "public_blob": "8b691e643c1f7503cf636eeb085dc7ab8dcd6109",
+          "exact": true,
+          "current_blob": "8b691e643c1f7503cf636eeb085dc7ab8dcd6109",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/quality.py",
+          "baseline_blob": "08d2dfa557455a37e50def0d6ae73b63631977f0",
+          "public_blob": "08d2dfa557455a37e50def0d6ae73b63631977f0",
+          "exact": true,
+          "current_blob": "08d2dfa557455a37e50def0d6ae73b63631977f0",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/read_views.py",
+          "baseline_blob": "ea78c56db8ad5ace49167e55789419e227b53943",
+          "public_blob": "ea78c56db8ad5ace49167e55789419e227b53943",
+          "exact": true,
+          "current_blob": "ea78c56db8ad5ace49167e55789419e227b53943",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/reference_exchange.py",
+          "baseline_blob": "022b328ffb99e22d8627c32176cb53443d365193",
+          "public_blob": "022b328ffb99e22d8627c32176cb53443d365193",
+          "exact": true,
+          "current_blob": "022b328ffb99e22d8627c32176cb53443d365193",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/registration.py",
+          "baseline_blob": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+          "public_blob": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+          "exact": true,
+          "current_blob": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/ris_apply.py",
+          "baseline_blob": "a23d4b076ac6d63f66a89a32664ea852aee4d1ca",
+          "public_blob": "a23d4b076ac6d63f66a89a32664ea852aee4d1ca",
+          "exact": true,
+          "current_blob": "a23d4b076ac6d63f66a89a32664ea852aee4d1ca",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/catalog/ris_preview.py",
+          "baseline_blob": "96c00b2a713431cd3adbe4cee3338e83c5ed6129",
+          "public_blob": "96c00b2a713431cd3adbe4cee3338e83c5ed6129",
+          "exact": true,
+          "current_blob": "96c00b2a713431cd3adbe4cee3338e83c5ed6129",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/AUTHORIZED_ACTION.md",
+          "baseline_blob": "9e03315cec67847cee454476fee0315f9446c925",
+          "public_blob": "9e03315cec67847cee454476fee0315f9446c925",
+          "exact": true,
+          "current_blob": "9e03315cec67847cee454476fee0315f9446c925",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/HISTORICAL.md",
+          "baseline_blob": "12eece6ed05d3e1ac0fbf1720b2470a8451714d2",
+          "public_blob": "12eece6ed05d3e1ac0fbf1720b2470a8451714d2",
+          "exact": true,
+          "current_blob": "12eece6ed05d3e1ac0fbf1720b2470a8451714d2",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/PDF_REVIEW_ATTESTATION.md",
+          "baseline_blob": "3d50ba86ea58901b73374e748beb3b97a7fbefbe",
+          "public_blob": "3d50ba86ea58901b73374e748beb3b97a7fbefbe",
+          "exact": true,
+          "current_blob": "3d50ba86ea58901b73374e748beb3b97a7fbefbe",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/PRINTED_LABEL_ATTESTATION.md",
+          "baseline_blob": "e229a8b9a65069e0a12986634fb060962660c6bb",
+          "public_blob": "e229a8b9a65069e0a12986634fb060962660c6bb",
+          "exact": true,
+          "current_blob": "e229a8b9a65069e0a12986634fb060962660c6bb",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/README.md",
+          "baseline_blob": "d383f90cd1e0a8a7b1d897d5d11de86595de568c",
+          "public_blob": "d383f90cd1e0a8a7b1d897d5d11de86595de568c",
+          "exact": true,
+          "current_blob": "d383f90cd1e0a8a7b1d897d5d11de86595de568c",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/SPAN_APPROVAL_INTEGRATION.md",
+          "baseline_blob": "afbeb7e0d85623b448265044ff4eb82f6e922a66",
+          "public_blob": "afbeb7e0d85623b448265044ff4eb82f6e922a66",
+          "exact": true,
+          "current_blob": "afbeb7e0d85623b448265044ff4eb82f6e922a66",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/TEXT_ATTESTATION.md",
+          "baseline_blob": "e1ac99268aa73da518ef301c1cb9dbc456fe8ed8",
+          "public_blob": "e1ac99268aa73da518ef301c1cb9dbc456fe8ed8",
+          "exact": true,
+          "current_blob": "e1ac99268aa73da518ef301c1cb9dbc456fe8ed8",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/_vendor_citeproc/AGPLv3",
+          "baseline_blob": "dba13ed2ddf783ee8118c6a581dbf75305f816a3",
+          "public_blob": "dba13ed2ddf783ee8118c6a581dbf75305f816a3",
+          "exact": true,
+          "current_blob": "dba13ed2ddf783ee8118c6a581dbf75305f816a3",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/_vendor_citeproc/CPAL",
+          "baseline_blob": "ff98dbf084cd8e8428976d84e9056e9876a4bec1",
+          "public_blob": "ff98dbf084cd8e8428976d84e9056e9876a4bec1",
+          "exact": true,
+          "current_blob": "ff98dbf084cd8e8428976d84e9056e9876a4bec1",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/_vendor_citeproc/LICENSE",
+          "baseline_blob": "dbc0a018c367d83f061e706d52007d988d083d2a",
+          "public_blob": "dbc0a018c367d83f061e706d52007d988d083d2a",
+          "exact": true,
+          "current_blob": "dbc0a018c367d83f061e706d52007d988d083d2a",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/_vendor_citeproc/QUICKJS_CORE_NOTICES",
+          "baseline_blob": "6e164400bb9b57f3f4d419371d9b912b4bd56b67",
+          "public_blob": "6e164400bb9b57f3f4d419371d9b912b4bd56b67",
+          "exact": true,
+          "current_blob": "6e164400bb9b57f3f4d419371d9b912b4bd56b67",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/_vendor_citeproc/QUICKJS_NG_LICENSE",
+          "baseline_blob": "e608446086584de7607482f2d4354be6f83c5769",
+          "public_blob": "e608446086584de7607482f2d4354be6f83c5769",
+          "exact": true,
+          "current_blob": "e608446086584de7607482f2d4354be6f83c5769",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/_vendor_citeproc/UPSTREAM.json",
+          "baseline_blob": "5c9a42c08c1d9854f5aeb071672c8b25986e9761",
+          "public_blob": "5c9a42c08c1d9854f5aeb071672c8b25986e9761",
+          "exact": true,
+          "current_blob": "5c9a42c08c1d9854f5aeb071672c8b25986e9761",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/_vendor_citeproc/citeproc.js",
+          "baseline_blob": "42f0b50109fd0d3aec77b124ab6bb4c590286fb3",
+          "public_blob": "42f0b50109fd0d3aec77b124ab6bb4c590286fb3",
+          "exact": true,
+          "current_blob": "42f0b50109fd0d3aec77b124ab6bb4c590286fb3",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/anchors.py",
+          "baseline_blob": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+          "public_blob": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+          "exact": true,
+          "current_blob": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/authorized_action.py",
+          "baseline_blob": "58b6809cabf8f333d8aaba69af7544b3660f2a4b",
+          "public_blob": "58b6809cabf8f333d8aaba69af7544b3660f2a4b",
+          "exact": true,
+          "current_blob": "58b6809cabf8f333d8aaba69af7544b3660f2a4b",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/bibliography_workbench.py",
+          "baseline_blob": "4ebccb1ed795cb6f9a9b259b1de43e13d7a98121",
+          "public_blob": "4ebccb1ed795cb6f9a9b259b1de43e13d7a98121",
+          "exact": true,
+          "current_blob": "4ebccb1ed795cb6f9a9b259b1de43e13d7a98121",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/csl.py",
+          "baseline_blob": "596aa2e4a23739366bde2d08a5aa0345209e4d11",
+          "public_blob": "596aa2e4a23739366bde2d08a5aa0345209e4d11",
+          "exact": true,
+          "current_blob": "596aa2e4a23739366bde2d08a5aa0345209e4d11",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/documents.py",
+          "baseline_blob": "37841c21b535cd14eec6638d6f06faed35cac403",
+          "public_blob": "37841c21b535cd14eec6638d6f06faed35cac403",
+          "exact": true,
+          "current_blob": "37841c21b535cd14eec6638d6f06faed35cac403",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/file_pdf_attestation.py",
+          "baseline_blob": "e5dca9d1c4038c3aad3bf98fc2d0d1b7c3aa7d3a",
+          "public_blob": "e5dca9d1c4038c3aad3bf98fc2d0d1b7c3aa7d3a",
+          "exact": true,
+          "current_blob": "e5dca9d1c4038c3aad3bf98fc2d0d1b7c3aa7d3a",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/historical.py",
+          "baseline_blob": "151990630a7a7e5a383d44d80f2054d37293def8",
+          "public_blob": "151990630a7a7e5a383d44d80f2054d37293def8",
+          "exact": true,
+          "current_blob": "151990630a7a7e5a383d44d80f2054d37293def8",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/pdf_review_attestation.py",
+          "baseline_blob": "a194ba6702b3bb0b4677d1dea0e47a57dd320400",
+          "public_blob": "a194ba6702b3bb0b4677d1dea0e47a57dd320400",
+          "exact": true,
+          "current_blob": "a194ba6702b3bb0b4677d1dea0e47a57dd320400",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/printed_label_attestation.py",
+          "baseline_blob": "79b1ecb4afa19d753c7195d370cca3ce62d30ed0",
+          "public_blob": "79b1ecb4afa19d753c7195d370cca3ce62d30ed0",
+          "exact": true,
+          "current_blob": "79b1ecb4afa19d753c7195d370cca3ce62d30ed0",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/regeneration.py",
+          "baseline_blob": "cd9239f80ee3fc95326a23d3447f07f4a344c445",
+          "public_blob": "cd9239f80ee3fc95326a23d3447f07f4a344c445",
+          "exact": true,
+          "current_blob": "cd9239f80ee3fc95326a23d3447f07f4a344c445",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/streamed_text_attestation.py",
+          "baseline_blob": "2f850f0f8005c34259c1ac8f762116bd2c5ffd9d",
+          "public_blob": "2f850f0f8005c34259c1ac8f762116bd2c5ffd9d",
+          "exact": true,
+          "current_blob": "2f850f0f8005c34259c1ac8f762116bd2c5ffd9d",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/styles/UPSTREAM_LOCALES_README.md",
+          "baseline_blob": "3dba681bd510d36184f317dc2431aeeb2b7cfb1f",
+          "public_blob": "3dba681bd510d36184f317dc2431aeeb2b7cfb1f",
+          "exact": true,
+          "current_blob": "3dba681bd510d36184f317dc2431aeeb2b7cfb1f",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/styles/UPSTREAM_STYLES_README.md",
+          "baseline_blob": "d8eacace4110a4abb693fb4ca9c653654595a8cf",
+          "public_blob": "d8eacace4110a4abb693fb4ca9c653654595a8cf",
+          "exact": true,
+          "current_blob": "d8eacace4110a4abb693fb4ca9c653654595a8cf",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/styles/apa.csl",
+          "baseline_blob": "d663d1e1b728c5fbc70dea233e1c0d09121e8909",
+          "public_blob": "d663d1e1b728c5fbc70dea233e1c0d09121e8909",
+          "exact": true,
+          "current_blob": "d663d1e1b728c5fbc70dea233e1c0d09121e8909",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/styles/chicago-author-date.csl",
+          "baseline_blob": "78652be4c1a2b5d7c47d5b74ffb7dcd94a67ed30",
+          "public_blob": "78652be4c1a2b5d7c47d5b74ffb7dcd94a67ed30",
+          "exact": true,
+          "current_blob": "78652be4c1a2b5d7c47d5b74ffb7dcd94a67ed30",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/styles/chicago-notes-bibliography.csl",
+          "baseline_blob": "af4289099035133f51975bf133f235e85daf0eef",
+          "public_blob": "af4289099035133f51975bf133f235e85daf0eef",
+          "exact": true,
+          "current_blob": "af4289099035133f51975bf133f235e85daf0eef",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/styles/harvard-cite-them-right.csl",
+          "baseline_blob": "b177f1bdc692f67e3279bd8e7f4a93c2f36bb51c",
+          "public_blob": "b177f1bdc692f67e3279bd8e7f4a93c2f36bb51c",
+          "exact": true,
+          "current_blob": "b177f1bdc692f67e3279bd8e7f4a93c2f36bb51c",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/styles/ieee.csl",
+          "baseline_blob": "7612c1512be1c1a5fa7c553b8a47a2170c0e52bd",
+          "public_blob": "7612c1512be1c1a5fa7c553b8a47a2170c0e52bd",
+          "exact": true,
+          "current_blob": "7612c1512be1c1a5fa7c553b8a47a2170c0e52bd",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/styles/locales-en-GB.xml",
+          "baseline_blob": "e30e7886bff6dea9e88cc55a2deb76d58fabeae1",
+          "public_blob": "e30e7886bff6dea9e88cc55a2deb76d58fabeae1",
+          "exact": true,
+          "current_blob": "e30e7886bff6dea9e88cc55a2deb76d58fabeae1",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/styles/locales-en-US.xml",
+          "baseline_blob": "0d74676be4376660f43f2fdb4bf7cade9cf15fe6",
+          "public_blob": "0d74676be4376660f43f2fdb4bf7cade9cf15fe6",
+          "exact": true,
+          "current_blob": "0d74676be4376660f43f2fdb4bf7cade9cf15fe6",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/styles/locales-sk-SK.xml",
+          "baseline_blob": "4f37a54b397f6cec0cff8576a23a8cf07fd187e9",
+          "public_blob": "4f37a54b397f6cec0cff8576a23a8cf07fd187e9",
+          "exact": true,
+          "current_blob": "4f37a54b397f6cec0cff8576a23a8cf07fd187e9",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/styles/locales-uk-UA.xml",
+          "baseline_blob": "4934f2ab2b6974ac937b469cc791e18731b3b5e1",
+          "public_blob": "4934f2ab2b6974ac937b469cc791e18731b3b5e1",
+          "exact": true,
+          "current_blob": "4934f2ab2b6974ac937b469cc791e18731b3b5e1",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/styles/modern-language-association.csl",
+          "baseline_blob": "233c13d8a6964849cb07803b857a564bfa331674",
+          "public_blob": "233c13d8a6964849cb07803b857a564bfa331674",
+          "exact": true,
+          "current_blob": "233c13d8a6964849cb07803b857a564bfa331674",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/styles/nlm-citation-sequence.csl",
+          "baseline_blob": "1285bd9316ccfda091777881d65d38552449913c",
+          "public_blob": "1285bd9316ccfda091777881d65d38552449913c",
+          "exact": true,
+          "current_blob": "1285bd9316ccfda091777881d65d38552449913c",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/text_attestation.py",
+          "baseline_blob": "4fa99c4dd6864af70c0631408639877a9473f1a4",
+          "public_blob": "4fa99c4dd6864af70c0631408639877a9473f1a4",
+          "exact": true,
+          "current_blob": "4fa99c4dd6864af70c0631408639877a9473f1a4",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/word_bridge.py",
+          "baseline_blob": "115b29a291dbc62bbef73b77d826667eb58becdc",
+          "public_blob": "115b29a291dbc62bbef73b77d826667eb58becdc",
+          "exact": true,
+          "current_blob": "115b29a291dbc62bbef73b77d826667eb58becdc",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/word_native.py",
+          "baseline_blob": "667875de61deb484e761e45c532b43a890870cdf",
+          "public_blob": "667875de61deb484e761e45c532b43a890870cdf",
+          "exact": true,
+          "current_blob": "667875de61deb484e761e45c532b43a890870cdf",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/word_records.py",
+          "baseline_blob": "934144aa940f2187c7f8834255f5668fe1c65b2d",
+          "public_blob": "934144aa940f2187c7f8834255f5668fe1c65b2d",
+          "exact": true,
+          "current_blob": "934144aa940f2187c7f8834255f5668fe1c65b2d",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/word_transport.py",
+          "baseline_blob": "e198b93294ddb187cb83702f754803a5511fda8f",
+          "public_blob": "e198b93294ddb187cb83702f754803a5511fda8f",
+          "exact": true,
+          "current_blob": "e198b93294ddb187cb83702f754803a5511fda8f",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/word_worker.py",
+          "baseline_blob": "e50a37dab5b657c70dacfcd717bcb60e3fc90ef5",
+          "public_blob": "e50a37dab5b657c70dacfcd717bcb60e3fc90ef5",
+          "exact": true,
+          "current_blob": "e50a37dab5b657c70dacfcd717bcb60e3fc90ef5",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/library_backup.py",
+          "baseline_blob": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+          "public_blob": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+          "exact": true,
+          "current_blob": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/EXPORT_REUSE.md",
+          "baseline_blob": "1afb5f5725602062603b23b168f90465b146834f",
+          "public_blob": "1afb5f5725602062603b23b168f90465b146834f",
+          "exact": true,
+          "current_blob": "1afb5f5725602062603b23b168f90465b146834f",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/LITERATURE_MATRIX_REUSE.md",
+          "baseline_blob": "78c7b137756cba4e6bb3cbae0c17e44061c2c4a3",
+          "public_blob": "78c7b137756cba4e6bb3cbae0c17e44061c2c4a3",
+          "exact": true,
+          "current_blob": "78c7b137756cba4e6bb3cbae0c17e44061c2c4a3",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/_vendor_rispy/LICENSE",
+          "baseline_blob": "61a240b3b02b5ff26c10deaed955fa7f32940dde",
+          "public_blob": "61a240b3b02b5ff26c10deaed955fa7f32940dde",
+          "exact": true,
+          "current_blob": "61a240b3b02b5ff26c10deaed955fa7f32940dde",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/_vendor_rispy/config.py",
+          "baseline_blob": "a66e088afbd88134cd49a4fe173ad080f95a5c42",
+          "public_blob": "a66e088afbd88134cd49a4fe173ad080f95a5c42",
+          "exact": true,
+          "current_blob": "a66e088afbd88134cd49a4fe173ad080f95a5c42",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/_vendor_rispy/utils.py",
+          "baseline_blob": "62c522c9574142fdb369eaef5d5c4b55b074581b",
+          "public_blob": "62c522c9574142fdb369eaef5d5c4b55b074581b",
+          "exact": true,
+          "current_blob": "62c522c9574142fdb369eaef5d5c4b55b074581b",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/_vendor_rispy/writer.py",
+          "baseline_blob": "785b85de40bf1d1b522213775adbc66217b99dcb",
+          "public_blob": "785b85de40bf1d1b522213775adbc66217b99dcb",
+          "exact": true,
+          "current_blob": "785b85de40bf1d1b522213775adbc66217b99dcb",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/academic_documents.py",
+          "baseline_blob": "b7bd1f62e067b7faa56b30cc3f1c9e218c6e122e",
+          "public_blob": "b7bd1f62e067b7faa56b30cc3f1c9e218c6e122e",
+          "exact": true,
+          "current_blob": "b7bd1f62e067b7faa56b30cc3f1c9e218c6e122e",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/academic_library.py",
+          "baseline_blob": "42ec59ed30b1ad6477b581e4dfbb0230a75473ed",
+          "public_blob": "42ec59ed30b1ad6477b581e4dfbb0230a75473ed",
+          "exact": true,
+          "current_blob": "42ec59ed30b1ad6477b581e4dfbb0230a75473ed",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/anchored_export.py",
+          "baseline_blob": "c2cc2d3e91aa97e787a470e99ab3d176f4d37e97",
+          "public_blob": "c2cc2d3e91aa97e787a470e99ab3d176f4d37e97",
+          "exact": true,
+          "current_blob": "c2cc2d3e91aa97e787a470e99ab3d176f4d37e97",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/bibliography_file.py",
+          "baseline_blob": "9400bc6485fabadc60d19514eb89b21ba578abd6",
+          "public_blob": "9400bc6485fabadc60d19514eb89b21ba578abd6",
+          "exact": true,
+          "current_blob": "9400bc6485fabadc60d19514eb89b21ba578abd6",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/bibtex_import.py",
+          "baseline_blob": "a1318094ab658f79cf0ee5579099124f8a96d855",
+          "public_blob": "a1318094ab658f79cf0ee5579099124f8a96d855",
+          "exact": true,
+          "current_blob": "a1318094ab658f79cf0ee5579099124f8a96d855",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/evidence_export.py",
+          "baseline_blob": "4d29bd730ab816dc79e7208e1aacc1329c033248",
+          "public_blob": "4d29bd730ab816dc79e7208e1aacc1329c033248",
+          "exact": true,
+          "current_blob": "7b34a63a6342513b69dcf52eaaabe1d36dbdc1e9",
+          "exact_to_previous_carry": false,
+          "exact_to_original_baseline": false
+        },
+        {
+          "path": "carr-library/src/carr_library/research/export_file.py",
+          "baseline_blob": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+          "public_blob": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+          "exact": true,
+          "current_blob": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/literature_matrix.py",
+          "baseline_blob": "35678a81dbb48239b96968dbbbaee9c8780512b1",
+          "public_blob": "35678a81dbb48239b96968dbbbaee9c8780512b1",
+          "exact": true,
+          "current_blob": "35678a81dbb48239b96968dbbbaee9c8780512b1",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/notebook_search.py",
+          "baseline_blob": "eb72374269141c8f33f804df3e854909bd332cd0",
+          "public_blob": "eb72374269141c8f33f804df3e854909bd332cd0",
+          "exact": true,
+          "current_blob": "eb72374269141c8f33f804df3e854909bd332cd0",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/outline_export.py",
+          "baseline_blob": "f7a9fc003804a751e8f65af6d99a7f89fd86e54c",
+          "public_blob": "f7a9fc003804a751e8f65af6d99a7f89fd86e54c",
+          "exact": true,
+          "current_blob": "f7a9fc003804a751e8f65af6d99a7f89fd86e54c",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/query_manager.py",
+          "baseline_blob": "927eef30c751189d65d9ea2b8f380dd3ceaff7af",
+          "public_blob": "927eef30c751189d65d9ea2b8f380dd3ceaff7af",
+          "exact": true,
+          "current_blob": "927eef30c751189d65d9ea2b8f380dd3ceaff7af",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/review_matrix.py",
+          "baseline_blob": "7f118e4ef7d6457be031ae951831d12d28b42222",
+          "public_blob": "7f118e4ef7d6457be031ae951831d12d28b42222",
+          "exact": true,
+          "current_blob": "7f118e4ef7d6457be031ae951831d12d28b42222",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/saved_topic_query.py",
+          "baseline_blob": "313646b3e1174938c5c8918932084d4b0d487021",
+          "public_blob": "313646b3e1174938c5c8918932084d4b0d487021",
+          "exact": true,
+          "current_blob": "313646b3e1174938c5c8918932084d4b0d487021",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/topic_literature_matrix.py",
+          "baseline_blob": "540d06041761b8b7d69c8554f729c634b2fe2490",
+          "public_blob": "540d06041761b8b7d69c8554f729c634b2fe2490",
+          "exact": true,
+          "current_blob": "540d06041761b8b7d69c8554f729c634b2fe2490",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/topic_search.py",
+          "baseline_blob": "344c72169fa487dcb12f6f90192913f0b68d4f67",
+          "public_blob": "344c72169fa487dcb12f6f90192913f0b68d4f67",
+          "exact": true,
+          "current_blob": "344c72169fa487dcb12f6f90192913f0b68d4f67",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/research/topic_tree.py",
+          "baseline_blob": "fbebc227871512e9eae6a216eb8f320c6651b6db",
+          "public_blob": "fbebc227871512e9eae6a216eb8f320c6651b6db",
+          "exact": true,
+          "current_blob": "fbebc227871512e9eae6a216eb8f320c6651b6db",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/sync/__init__.py",
+          "baseline_blob": "71c75685bebc6a01fc1b6c09dfe310ccbd48f659",
+          "public_blob": "71c75685bebc6a01fc1b6c09dfe310ccbd48f659",
+          "exact": true,
+          "current_blob": "71c75685bebc6a01fc1b6c09dfe310ccbd48f659",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/sync/archive.py",
+          "baseline_blob": "9300084b1f2f66e38c79491efee07a99b2404fd1",
+          "public_blob": "9300084b1f2f66e38c79491efee07a99b2404fd1",
+          "exact": true,
+          "current_blob": "9300084b1f2f66e38c79491efee07a99b2404fd1",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/sync/cli.py",
+          "baseline_blob": "770e3dbb89a0980deb8c5a00db11531281da4eac",
+          "public_blob": "770e3dbb89a0980deb8c5a00db11531281da4eac",
+          "exact": true,
+          "current_blob": "770e3dbb89a0980deb8c5a00db11531281da4eac",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/sync/crypto.py",
+          "baseline_blob": "9542a15d3cf964f6c7298a63c42eefed24bfeea5",
+          "public_blob": "9542a15d3cf964f6c7298a63c42eefed24bfeea5",
+          "exact": true,
+          "current_blob": "9542a15d3cf964f6c7298a63c42eefed24bfeea5",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/sync/service.py",
+          "baseline_blob": "f6c6f74faad634fe0a20983d3e3a86437a952f3c",
+          "public_blob": "f6c6f74faad634fe0a20983d3e3a86437a952f3c",
+          "exact": true,
+          "current_blob": "f6c6f74faad634fe0a20983d3e3a86437a952f3c",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        },
+        {
+          "path": "carr-library/src/carr_library/sync/vault.py",
+          "baseline_blob": "f43f02c9b7dddbf47313dfbb346497aedd4f3121",
+          "public_blob": "f43f02c9b7dddbf47313dfbb346497aedd4f3121",
+          "exact": true,
+          "current_blob": "f43f02c9b7dddbf47313dfbb346497aedd4f3121",
+          "exact_to_previous_carry": true,
+          "exact_to_original_baseline": true
+        }
+      ]
+    }
+  },
+  "incoming_receiver_postimages": [
+    {
+      "path": ".github/workflows/res01-canonical-voice-admission.yml",
+      "frozen_receiver_blob": "e7f0ce3da067690813ebe262d29c6cc4638c3dbb",
+      "composed_blob": "e7f0ce3da067690813ebe262d29c6cc4638c3dbb",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": ".github/workflows/res02-basic-desktop-dialog-locale.yml",
+      "frozen_receiver_blob": "3990a4c03339a57329da22d8fc9ec6dc90bde7c0",
+      "composed_blob": "3990a4c03339a57329da22d8fc9ec6dc90bde7c0",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": ".github/workflows/res02-receiver-appearance-picker.yml",
+      "frozen_receiver_blob": "31427b57a08b4373105f16151ff4e7c12e2b36f5",
+      "composed_blob": "31427b57a08b4373105f16151ff4e7c12e2b36f5",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": ".github/workflows/res04-receiver-book-modal-authority.yml",
+      "frozen_receiver_blob": "6ce085f2b9d08e3994403e83273589608056d905",
+      "composed_blob": "6ce085f2b9d08e3994403e83273589608056d905",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": ".github/workflows/res04-receiver-effect-inspection-authority.yml",
+      "frozen_receiver_blob": "ab26b614924a105170c0ad309986921bc23a90b6",
+      "composed_blob": "ab26b614924a105170c0ad309986921bc23a90b6",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": ".github/workflows/res04-receiver-script-asset-admission.yml",
+      "frozen_receiver_blob": "98ccd0a30bd9a1a12ab3613c4a766b4808997a6d",
+      "composed_blob": "98ccd0a30bd9a1a12ab3613c4a766b4808997a6d",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": ".github/workflows/res05-receiver-cue-scenes.yml",
+      "frozen_receiver_blob": "7c8cfb6b1dd6e3eac9185d71b2e6963cd9bbfa90",
+      "composed_blob": "7c8cfb6b1dd6e3eac9185d71b2e6963cd9bbfa90",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": ".github/workflows/res06-receiver-authority-source.yml",
+      "frozen_receiver_blob": "7d5d934eb3ad9d4c34ec99455de6f848c74a3c0c",
+      "composed_blob": "7d5d934eb3ad9d4c34ec99455de6f848c74a3c0c",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": ".github/workflows/res07-receiver-pause-admission.yml",
+      "frozen_receiver_blob": "e7db67b78722cab1482f2b0cec7c5b230b52999d",
+      "composed_blob": "e7db67b78722cab1482f2b0cec7c5b230b52999d",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": ".github/workflows/res07-receiver-reviewed-completion.yml",
+      "frozen_receiver_blob": "2c0da83d935ba5be514772ffded8d3c0cfc867b3",
+      "composed_blob": "2c0da83d935ba5be514772ffded8d3c0cfc867b3",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": ".github/workflows/res08-same-recording-ui.yml",
+      "frozen_receiver_blob": "3c5a811c0d681e1e87284b8ff9d5285309ea4a91",
+      "composed_blob": "3c5a811c0d681e1e87284b8ff9d5285309ea4a91",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": ".github/workflows/res12-schema12-protected-merge.yml",
+      "frozen_receiver_blob": "6df57fc8f62717e9dfe20fb299286f0cd45388da",
+      "composed_blob": "6df57fc8f62717e9dfe20fb299286f0cd45388da",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/packaging/hymt3-setup/context-v1/resonance_hymt3_bridge.py",
+      "frozen_receiver_blob": "e3554228a691512715678c110e6c2b6808f3ef9e",
+      "composed_blob": "e3554228a691512715678c110e6c2b6808f3ef9e",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/packaging/hymt3-setup/context-v1/resonance_hymt3_protocol.py",
+      "frozen_receiver_blob": "c51250a19c2570d5682a0b18d57461ff25dc99ee",
+      "composed_blob": "c51250a19c2570d5682a0b18d57461ff25dc99ee",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/packaging/setup_local_translation.py",
+      "frozen_receiver_blob": "88f54bbb8956a6adee08bbc578bdef8991c8c256",
+      "composed_blob": "88f54bbb8956a6adee08bbc578bdef8991c8c256",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_studio_entry_locale_smoke.py",
+      "frozen_receiver_blob": "f1ea1eba23c38305c6301395e54855fd59d65943",
+      "composed_blob": "f1ea1eba23c38305c6301395e54855fd59d65943",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/scripts/windows_basic_desktop_dialog_smoke.py",
+      "frozen_receiver_blob": "f4fb4aaa100ad10bb78b24a440d77e476a3ccd4a",
+      "composed_blob": "f4fb4aaa100ad10bb78b24a440d77e476a3ccd4a",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/scripts/windows_res08_same_recording_ui.py",
+      "frozen_receiver_blob": "262070028ee668373b66c3c099ee88b4b471ee0f",
+      "composed_blob": "262070028ee668373b66c3c099ee88b4b471ee0f",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/local_tools.py",
+      "frozen_receiver_blob": "03b62620afaa5b79078d7545a12c78a3f56773b3",
+      "composed_blob": "03b62620afaa5b79078d7545a12c78a3f56773b3",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "frozen_receiver_blob": "86c904772a4c2ef59cafcbe68943fb89c4607ac6",
+      "composed_blob": "86c904772a4c2ef59cafcbe68943fb89c4607ac6",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "frozen_receiver_blob": "ce505287a8d57ad8b54c5091c341ee45b7817e1d",
+      "composed_blob": "ce505287a8d57ad8b54c5091c341ee45b7817e1d",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_plan.py",
+      "frozen_receiver_blob": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+      "composed_blob": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_store.py",
+      "frozen_receiver_blob": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+      "composed_blob": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+      "frozen_receiver_blob": "1ee4649f4e38cd0d6acce54cca741f08f24ee812",
+      "composed_blob": "1ee4649f4e38cd0d6acce54cca741f08f24ee812",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "frozen_receiver_blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+      "composed_blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "frozen_receiver_blob": "c78efe7668d80581ea5c4491f9e0d740464e38a1",
+      "composed_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3",
+      "disposition": "PREVIOUSLY_INDEPENDENTLY_REVIEWED_STRICT_UNION"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/evidence_export.py",
+      "frozen_receiver_blob": "7b34a63a6342513b69dcf52eaaabe1d36dbdc1e9",
+      "composed_blob": "7b34a63a6342513b69dcf52eaaabe1d36dbdc1e9",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_exports.py",
+      "frozen_receiver_blob": "e5564eb073cd90a52e9ecc3d6c4c25c38b1d8ab2",
+      "composed_blob": "e5564eb073cd90a52e9ecc3d6c4c25c38b1d8ab2",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "frozen_receiver_blob": "568d95df5c7626cc9489ddba46c2cdb30c354634",
+      "composed_blob": "568d95df5c7626cc9489ddba46c2cdb30c354634",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_subtitles.py",
+      "frozen_receiver_blob": "0bec60a0ff285f45809676bb6f82cb715898c04c",
+      "composed_blob": "0bec60a0ff285f45809676bb6f82cb715898c04c",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/translation_cli.py",
+      "frozen_receiver_blob": "ad71606d420c8081483abd357a5a91235b3d3203",
+      "composed_blob": "ad71606d420c8081483abd357a5a91235b3d3203",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "frozen_receiver_blob": "93b053c2bf92cea17e5d4d73e0d5f088598d1afb",
+      "composed_blob": "93b053c2bf92cea17e5d4d73e0d5f088598d1afb",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_markers.py",
+      "frozen_receiver_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+      "composed_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_publication.py",
+      "frozen_receiver_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+      "composed_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "frozen_receiver_blob": "786e06e53691df416ef757449b14524c6bb026e8",
+      "composed_blob": "786e06e53691df416ef757449b14524c6bb026e8",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "frozen_receiver_blob": "5e0ac5be64d3a22300ad95902fd1b49bc8e3c22c",
+      "composed_blob": "8920f58d99bd38b8f2c404e6fc63933f59580e34",
+      "disposition": "PREVIOUSLY_INDEPENDENTLY_REVIEWED_STRICT_UNION"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_dialog_labels.py",
+      "frozen_receiver_blob": "05244cbd9eddd7748b8f46d29752d6c12bcc8ad8",
+      "composed_blob": "05244cbd9eddd7748b8f46d29752d6c12bcc8ad8",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/import_center.py",
+      "frozen_receiver_blob": "171212d0eeaaa88d83baf1b8b88ceee5a23be2c8",
+      "composed_blob": "171212d0eeaaa88d83baf1b8b88ceee5a23be2c8",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/progress_labels.py",
+      "frozen_receiver_blob": "4201772b2a55704a408f4d5532fb22e0b5b87b88",
+      "composed_blob": "845872c315d09819f0f76eba123f02e48eb5caef",
+      "disposition": "PREVIOUSLY_INDEPENDENTLY_REVIEWED_STRICT_UNION"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reader_appearance.py",
+      "frozen_receiver_blob": "0c698cab710ae1d61ad68070426decc08d8b32bf",
+      "composed_blob": "0c698cab710ae1d61ad68070426decc08d8b32bf",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "frozen_receiver_blob": "5130a9b7060f7133b7c7d24f48fb686430708a85",
+      "composed_blob": "5130a9b7060f7133b7c7d24f48fb686430708a85",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "frozen_receiver_blob": "7f2ae647c6287c2bb053cc954e24123de64ca78e",
+      "composed_blob": "7f2ae647c6287c2bb053cc954e24123de64ca78e",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "frozen_receiver_blob": "1f700a24e2aa65bbe143a80393b10e136cd82280",
+      "composed_blob": "1f700a24e2aa65bbe143a80393b10e136cd82280",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_labels.py",
+      "frozen_receiver_blob": "eee93e77341c80a36713605f1947af88fd0fea0b",
+      "composed_blob": "eee93e77341c80a36713605f1947af88fd0fea0b",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_terminology.py",
+      "frozen_receiver_blob": "fb2526f617675e65dc1540a5e4d80b064daddb34",
+      "composed_blob": "fb2526f617675e65dc1540a5e4d80b064daddb34",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_inspection_identity.py",
+      "frozen_receiver_blob": "d4f02cbf3b405a20e7982503b000e4af820793a3",
+      "composed_blob": "d4f02cbf3b405a20e7982503b000e4af820793a3",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_proposal_authority.py",
+      "frozen_receiver_blob": "cc5f5f2306b13ec296cd5748cf1ff953c5ca83fa",
+      "composed_blob": "cc5f5f2306b13ec296cd5748cf1ff953c5ca83fa",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_proposal_modal_ownership.py",
+      "frozen_receiver_blob": "210311461fa724020fb3efe376efecfb90f7adee",
+      "composed_blob": "210311461fa724020fb3efe376efecfb90f7adee",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation.py",
+      "frozen_receiver_blob": "5106b7ac470e75ebea3f632efaedb1dfeb642484",
+      "composed_blob": "5106b7ac470e75ebea3f632efaedb1dfeb642484",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_typed_local_tools.py",
+      "frozen_receiver_blob": "f4e66296fd1358eb925ee10b7f49b55750206a72",
+      "composed_blob": "f4e66296fd1358eb925ee10b7f49b55750206a72",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/audio/test_omnivoice_worker_admission.py",
+      "frozen_receiver_blob": "2e99aa9fdcfcdca80721397b8106f64d0937d2d6",
+      "composed_blob": "2e99aa9fdcfcdca80721397b8106f64d0937d2d6",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/audio/test_production.py",
+      "frozen_receiver_blob": "4ee3689bae3e665d4f33ef35b68d94af60e4355f",
+      "composed_blob": "4ee3689bae3e665d4f33ef35b68d94af60e4355f",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_book_split_linear.py",
+      "frozen_receiver_blob": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20",
+      "composed_blob": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_book_store_cancel.py",
+      "frozen_receiver_blob": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70",
+      "composed_blob": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_script_boundaries.py",
+      "frozen_receiver_blob": "a80c1fe6806f515e01a052228e2db99fae6e6d60",
+      "composed_blob": "a80c1fe6806f515e01a052228e2db99fae6e6d60",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_generated_cue_scene.py",
+      "frozen_receiver_blob": "268c52261fcf34de2e2315db77dd17d7bd3528fc",
+      "composed_blob": "268c52261fcf34de2e2315db77dd17d7bd3528fc",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_native_fluidsynth_profile.py",
+      "frozen_receiver_blob": "a04153ac2f17a5d70b5c37464255ec568db3b3a6",
+      "composed_blob": "a04153ac2f17a5d70b5c37464255ec568db3b3a6",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_res11_topic_export_cancellation.py",
+      "frozen_receiver_blob": "313273d265a8e0a4b8e9537e110db2f41b302ff1",
+      "composed_blob": "313273d265a8e0a4b8e9537e110db2f41b302ff1",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/loopback/test_res09_context_gateway.py",
+      "frozen_receiver_blob": "5f93d499fa820040a6067e2e8b6b25304fc91be3",
+      "composed_blob": "5f93d499fa820040a6067e2e8b6b25304fc91be3",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_translation_setup.py",
+      "frozen_receiver_blob": "c07b0f0fd4d4e394fb576922061aa6d88b618219",
+      "composed_blob": "c07b0f0fd4d4e394fb576922061aa6d88b618219",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/research/test_res11_export_roundtrip.py",
+      "frozen_receiver_blob": "7cc7bf17eceea2ab9ec2cfa1acd4f54751955b94",
+      "composed_blob": "7cc7bf17eceea2ab9ec2cfa1acd4f54751955b94",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/test_res06_effect_handoff.py",
+      "frozen_receiver_blob": "8721148965ae00900d6a78d7892ddbf1e11a6cf7",
+      "composed_blob": "8721148965ae00900d6a78d7892ddbf1e11a6cf7",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/test_res13_publication_dialog.py",
+      "frozen_receiver_blob": "17914cd052f88e25ceba26436f296be042979d48",
+      "composed_blob": "17914cd052f88e25ceba26436f296be042979d48",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/test_transcription_exports.py",
+      "frozen_receiver_blob": "18167139167e945cf758b8123463b32ac1ffe8da",
+      "composed_blob": "18167139167e945cf758b8123463b32ac1ffe8da",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/test_transcription_service.py",
+      "frozen_receiver_blob": "722844c56a196d1bf88260085b91748a6c3fe857",
+      "composed_blob": "722844c56a196d1bf88260085b91748a6c3fe857",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_studio.py",
+      "frozen_receiver_blob": "571eace05b5a489a445ed9a98bf534651e273a8f",
+      "composed_blob": "571eace05b5a489a445ed9a98bf534651e273a8f",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_studio_entry_locale.py",
+      "frozen_receiver_blob": "90508bcd2866ba0d724b0dc9428439395a0c991b",
+      "composed_blob": "90508bcd2866ba0d724b0dc9428439395a0c991b",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/ui/test_basic_desktop_dialog_locale.py",
+      "frozen_receiver_blob": "dea848c2adc7d9a1c493fd4146d1fb9144fa4912",
+      "composed_blob": "dea848c2adc7d9a1c493fd4146d1fb9144fa4912",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/ui/test_reader_appearance.py",
+      "frozen_receiver_blob": "fdb496d2a82601e96c068c663f03e3e4cef9a95e",
+      "composed_blob": "fdb496d2a82601e96c068c663f03e3e4cef9a95e",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res07_transcription_progress_delivery.py",
+      "frozen_receiver_blob": "b238f885a78ea21b25ccfd01389d4447d6afa552",
+      "composed_blob": "b238f885a78ea21b25ccfd01389d4447d6afa552",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_desktop_status_locale.py",
+      "frozen_receiver_blob": "33f7e28b7f9fa191230e67cc82e9571c9a037334",
+      "composed_blob": "33f7e28b7f9fa191230e67cc82e9571c9a037334",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_marker_publication.py",
+      "frozen_receiver_blob": "fb82b995357181913267f62e4d96193f4c2d19d1",
+      "composed_blob": "fb82b995357181913267f62e4d96193f4c2d19d1",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_saved_search_locale.py",
+      "frozen_receiver_blob": "e0253e36920b011764dd84cc259fa79169285ba3",
+      "composed_blob": "e0253e36920b011764dd84cc259fa79169285ba3",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/ui/test_transcription_dialog.py",
+      "frozen_receiver_blob": "5b8852b4c7921ea6ca4f2d5425109b1acbe5bba4",
+      "composed_blob": "5b8852b4c7921ea6ca4f2d5425109b1acbe5bba4",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_advanced.py",
+      "frozen_receiver_blob": "a35600a8bf12ced036d2a13d8fc31c0a46456c2b",
+      "composed_blob": "a35600a8bf12ced036d2a13d8fc31c0a46456c2b",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_structure.py",
+      "frozen_receiver_blob": "4fa661225763618a30bba3190508a86d7ae73c8c",
+      "composed_blob": "4fa661225763618a30bba3190508a86d7ae73c8c",
+      "disposition": "EXACT_FROZEN_RECEIVER_POSTIMAGE"
+    }
+  ],
+  "source_method_comparison": [
+    {
+      "path": "carr-library/src/carr_library/assistant/local_tools.py",
+      "old_blob": "4bcac829f1d407b92591b0d31ee4014928be14a6",
+      "current_blob": "03b62620afaa5b79078d7545a12c78a3f56773b3",
+      "sha256": "80c3c2b9c22a1556e6c658e4a184bb8187602991708048db212457a8424c48a1",
+      "unchanged_methods": [
+        "_check",
+        "_conversion",
+        "_edit_effects",
+        "_integer",
+        "_plain",
+        "bounded_result",
+        "plan_production",
+        "validate_arguments"
+      ],
+      "changed_methods": [
+        "execute",
+        "validate_admission"
+      ],
+      "added_methods": [
+        "_editable_effects"
+      ],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "old_blob": "d0621023ca03141c83198b101f8ac2a700f5d6d7",
+      "current_blob": "86c904772a4c2ef59cafcbe68943fb89c4607ac6",
+      "sha256": "c96f56de4f60ecd3947d846ed151eb75495f4c996d4a598032176b6452676dc1",
+      "unchanged_methods": [
+        "TranslationService.__init__",
+        "TranslationService._binding",
+        "TranslationService._check_local_receipt_directions",
+        "TranslationService._check_receipts",
+        "TranslationService._current_profile",
+        "TranslationService._has_original_ledger",
+        "TranslationService._languages_path",
+        "TranslationService._ledger_identity",
+        "TranslationService._local_catalog",
+        "TranslationService._operations",
+        "TranslationService._summary",
+        "TranslationService._verify_structure_sources",
+        "TranslationService.available_profiles",
+        "TranslationService.charge_report",
+        "TranslationService.languages",
+        "TranslationService.list",
+        "TranslationService.refresh_languages",
+        "_cache_schema",
+        "_json_value",
+        "_local_structure",
+        "language_approval"
+      ],
+      "changed_methods": [
+        "TranslationService.export",
+        "TranslationService.preview",
+        "TranslationService.resume",
+        "TranslationService.submit",
+        "translation_approval"
+      ],
+      "added_methods": [
+        "_review_options",
+        "_review_parts",
+        "terminology_fragments"
+      ],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "old_blob": "a4a9f99ec9132b77795bb0c58d8d2b9fc66d18d2",
+      "current_blob": "ce505287a8d57ad8b54c5091c341ee45b7817e1d",
+      "sha256": "385b6d8e4308cf2750cc34635ade06d1ecb157547842b2487f01afc449032992",
+      "unchanged_methods": [
+        "TranslationStore.__init__",
+        "TranslationStore._publish",
+        "TranslationStore.cache_path",
+        "TranslationStore.identities",
+        "TranslationStore.load",
+        "TranslationStore.lock",
+        "TranslationStore.path",
+        "TranslationStore.save",
+        "TranslationStore.save_cache",
+        "_hash",
+        "_hymt_sentence_end",
+        "_hymt_sentence_split_text",
+        "_hymt_split_text",
+        "_stamp",
+        "allocations",
+        "approval_from_dict",
+        "is_advanced_job",
+        "is_state_path",
+        "job_parts",
+        "rendered_translation",
+        "snapshot_guard",
+        "split_text",
+        "state_limit",
+        "state_paths",
+        "text_hash",
+        "validate_language_cache",
+        "validate_state_document"
+      ],
+      "changed_methods": [
+        "is_hymt_job",
+        "job_splitter",
+        "profile_splitter",
+        "validate_state_tree",
+        "validate_translation_job"
+      ],
+      "added_methods": [
+        "job_request_options",
+        "terminology_inventory"
+      ],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_plan.py",
+      "old_blob": "e226d35d1e253b98d37ffa297f9e18fc2da062ec",
+      "current_blob": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+      "sha256": "23a47812c1ca67e7343446cdcdbcb0a6dc6b1b819f5821f0e441dadb782c4cbe",
+      "unchanged_methods": [
+        "BookPart.__post_init__",
+        "BookPlan.__post_init__",
+        "BookPlan.document",
+        "BookPlan.fingerprint",
+        "BookPlan.from_dict",
+        "BookPlan.job_id",
+        "BookPlan.landmarks",
+        "BookPlan.project",
+        "BookPlan.provenance",
+        "BookPlan.reference",
+        "BookPlan.source",
+        "BookPlan.to_dict",
+        "SplitOptions.__post_init__",
+        "SplitOptions.title",
+        "_check",
+        "_display",
+        "_identity",
+        "_short",
+        "capture_plan",
+        "encode",
+        "reference_source_id",
+        "validate_reference"
+      ],
+      "changed_methods": [
+        "split_parts"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_store.py",
+      "old_blob": "c77ccb4f4f36a6dbc2992616a5ac13be8e3765e9",
+      "current_blob": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+      "sha256": "9cbeabaeabe4cf67b578165cad273e200d6a34d97f10d235e839b741a1383b29",
+      "unchanged_methods": [
+        "BookStore.__init__",
+        "BookStore.load",
+        "BookStore.path",
+        "BookStore.saved",
+        "_check",
+        "_ordinary",
+        "is_state_path",
+        "part_plan",
+        "snapshot_guard",
+        "state_limit",
+        "state_paths",
+        "validate_state_tree"
+      ],
+      "changed_methods": [
+        "BookStore.save"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+      "old_blob": "1838dfca6ea5703aa59bae162faf1502142225f1",
+      "current_blob": "1ee4649f4e38cd0d6acce54cca741f08f24ee812",
+      "sha256": "7c97d2a1b0a8356681cc73d91bd66983dfb6958eb8c9d5d5058fc38c1fa59f71",
+      "unchanged_methods": [
+        "OmniVoiceEngine.__init__",
+        "OmniVoiceEngine._current_registration",
+        "OmniVoiceEngine._profile_segment_limit",
+        "OmniVoiceEngine._selected",
+        "OmniVoiceEngine.cache_identity",
+        "OmniVoiceEngine.segment_limit",
+        "OmniVoiceEngine.synthesize",
+        "OmniVoiceEngine.synthesize_admitted",
+        "OmniVoiceEngine.voices",
+        "_interpreter",
+        "_language",
+        "_languages",
+        "_reference",
+        "_runtime",
+        "_runtime_spec",
+        "_synthesis_policy",
+        "_worker_cpu_slots",
+        "_worker_environment",
+        "portable_binding",
+        "prepare_profile",
+        "profile_parameters",
+        "profile_runtime"
+      ],
+      "changed_methods": [
+        "_catalog"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "old_blob": "fa9e13ece4399c05fd8a65aa0f9ea96224b7e510",
+      "current_blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+      "sha256": "67a77681a9918dc3effc925e5e7e48a6fcbd8dec77cfd45087056dccb275c9d3",
+      "unchanged_methods": [
+        "Clip.__post_init__",
+        "Delivery.__post_init__",
+        "Delivery.from_dict",
+        "Delivery.settings",
+        "Effect.__post_init__",
+        "Effect.from_dict",
+        "Line.__post_init__",
+        "Marker.__post_init__",
+        "Marker.from_dict",
+        "MusicCue.__post_init__",
+        "MusicCue.to_dict",
+        "MusicDirection.__post_init__",
+        "MusicDirection.from_dict",
+        "MusicDirection.quarter_beats",
+        "Pause.__post_init__",
+        "ProductionPlan.__post_init__",
+        "ProductionPlan._from_dict",
+        "ProductionPlan.from_dict",
+        "ProductionPlan.render_schema_version",
+        "ProductionPlan.source_sha256",
+        "ProductionPlan.synthesis_roles",
+        "ProductionPlan.to_dict",
+        "Role.__post_init__",
+        "Role.from_dict",
+        "Scene.__post_init__",
+        "Sound.__post_init__",
+        "_strict",
+        "canonical",
+        "digest",
+        "effect_controls",
+        "identity",
+        "master_chain",
+        "number",
+        "speech_language"
+      ],
+      "changed_methods": [
+        "text"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "old_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf",
+      "current_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3",
+      "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+      "unchanged_methods": [
+        "BudgetLedger.__init__",
+        "BudgetLedger._cancel_before_send_locked",
+        "BudgetLedger._db",
+        "BudgetLedger._finish_locked",
+        "BudgetLedger._operation_guard",
+        "BudgetLedger.cancel_before_send",
+        "BudgetLedger.finish",
+        "BudgetLedger.reconcile_no_charge",
+        "BudgetLedger.report",
+        "BudgetLedger.reserve",
+        "BudgetLedger.translation_receipts",
+        "CredentialVault.delete",
+        "CredentialVault.get",
+        "CredentialVault.put",
+        "DirectTransport.get",
+        "DirectTransport.post",
+        "GoogleAdvancedTranslationRequest.__post_init__",
+        "GoogleTranslationRequest.__post_init__",
+        "GoogleTranslationRequest.capability",
+        "GoogleTranslationRequest.fingerprint",
+        "JobApproval.__post_init__",
+        "LocalContextTranslationRequest.__post_init__",
+        "LocalContextTranslationRequest.fingerprint",
+        "LocalPlanRequest.__post_init__",
+        "LocalResearchRequest.__post_init__",
+        "LocalTranslationRequest.__post_init__",
+        "ProfileStore.__init__",
+        "ProfileStore._discard_key",
+        "ProfileStore._remove_locked",
+        "ProfileStore._save_locked",
+        "ProfileStore.export_profiles",
+        "ProfileStore.import_profiles",
+        "ProfileStore.preview_import",
+        "ProfileStore.profiles",
+        "ProfileStore.remove",
+        "ProfileStore.save",
+        "ProfileStore.save_google_token",
+        "ProviderGateway.__init__",
+        "ProviderGateway._perform_reserved",
+        "ProviderProfile.__post_init__",
+        "ProviderProfile.credential_binding",
+        "ProviderProfile.fingerprint",
+        "ProviderProfile.from_dict",
+        "ProviderRequest.__post_init__",
+        "ProviderRequest.fingerprint",
+        "QwenTranslationRequest.__post_init__",
+        "QwenTranslationRequest.fingerprint",
+        "WindowsCredentialVault.__init__",
+        "WindowsCredentialVault._target",
+        "WindowsCredentialVault._valid_secret_bytes",
+        "WindowsCredentialVault.delete",
+        "WindowsCredentialVault.get",
+        "WindowsCredentialVault.put",
+        "_advanced_wire",
+        "_atomic_json",
+        "_await_local_llm_headers",
+        "_decode_advanced_translation_response",
+        "_digest",
+        "_json",
+        "_local_research_schema",
+        "_plain",
+        "_qwen_translation_wire",
+        "_response_budget",
+        "_unique_json",
+        "_validate_llm_response",
+        "decoded_translation_sha256",
+        "google_glossary",
+        "google_oauth_credential",
+        "google_oauth_token",
+        "google_v3_parent"
+      ],
+      "changed_methods": [
+        "DirectTransport._send",
+        "ProviderGateway.perform",
+        "_local_translation_wire",
+        "decode_translation_response",
+        "translation_request"
+      ],
+      "added_methods": [
+        "LocalTerminologyTranslationRequest.__post_init__",
+        "LocalTerminologyTranslationRequest.fingerprint",
+        "validate_terminology"
+      ],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/research/evidence_export.py",
+      "old_blob": "4d29bd730ab816dc79e7208e1aacc1329c033248",
+      "current_blob": "7b34a63a6342513b69dcf52eaaabe1d36dbdc1e9",
+      "sha256": "aab0b904214507a770459b233294177a95f9cdb5dfbb473a9b953945c6184ab9",
+      "unchanged_methods": [
+        "_bibliography_locator",
+        "_bibtex",
+        "_bibtex_text",
+        "_block",
+        "_check",
+        "_citation",
+        "_csv",
+        "_encoded",
+        "_identity",
+        "_locator",
+        "_records",
+        "_validate_export_format"
+      ],
+      "changed_methods": [
+        "export_topic"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "old_blob": "04485778b7cde8c91e7f75e711f959f4500fa727",
+      "current_blob": "902c8c145c7ef12c999243643ae95e993aaf0002",
+      "sha256": "4f0f06e83563624985d9f5949d57bfb60465b55516f7a8778f8550727c92a20f",
+      "unchanged_methods": [
+        "ResearchInput.fingerprint",
+        "_abstention",
+        "_check",
+        "_parse_stored_draft",
+        "_revalidate",
+        "_text",
+        "generate_research",
+        "prepare_research",
+        "render_research",
+        "research_request",
+        "research_spans",
+        "save_research"
+      ],
+      "changed_methods": [
+        "_parse",
+        "research_prompt",
+        "research_schema"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_exports.py",
+      "old_blob": "35453cca1df2aece925dc757cf977b818edf12b5",
+      "current_blob": "e5564eb073cd90a52e9ecc3d6c4c25c38b1d8ab2",
+      "sha256": "cec682dc308e7b5aa385dbeb7794118d34d57e33c1af514983b8c0101bd21cb4",
+      "unchanged_methods": [
+        "PublishedExportError.__init__",
+        "_directory_identity",
+        "_verify_stage_inventory"
+      ],
+      "changed_methods": [
+        "export_results"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "old_blob": "be0e49e56d7d37e3fb9e2b4f46e17c2e6fe6ba46",
+      "current_blob": "568d95df5c7626cc9489ddba46c2cdb30c354634",
+      "sha256": "3c535f71a8f535207447b55b3eaf56801af7264827e87bb4c41dc5f2f4945566",
+      "unchanged_methods": [
+        "TranscriptionService.__init__",
+        "TranscriptionService._archive_execution",
+        "TranscriptionService._job",
+        "TranscriptionService._prepare",
+        "TranscriptionService._record_failed_run",
+        "TranscriptionService._state",
+        "TranscriptionService.completed",
+        "TranscriptionService.control",
+        "TranscriptionService.definition",
+        "TranscriptionService.jobs",
+        "TranscriptionService.media_batches",
+        "TranscriptionService.prepare",
+        "TranscriptionService.prepare_media_batch",
+        "TranscriptionService.review_media_batch",
+        "_archive_marker",
+        "_archive_owner",
+        "_archive_pair",
+        "_archive_record",
+        "_clear_archive_marker",
+        "_now",
+        "_observed_progress",
+        "_recover_archival",
+        "review_runtime",
+        "selected_inputs"
+      ],
+      "changed_methods": [
+        "TranscriptionService._admission",
+        "TranscriptionService.reading_copy",
+        "TranscriptionService.run"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_subtitles.py",
+      "old_blob": "131a3d0b8b98e6729dcd77d6184bc283cb04281b",
+      "current_blob": "0bec60a0ff285f45809676bb6f82cb715898c04c",
+      "sha256": "552fd00784499c8b341a1fd39fa55d0f3b08cb424d071b5ce645f903f5001b33",
+      "unchanged_methods": [
+        "_bytes",
+        "_decode",
+        "_finite_float",
+        "_integer",
+        "_milliseconds",
+        "_nonfinite",
+        "_observation_digest",
+        "_read",
+        "_speaker_intervals",
+        "_text",
+        "_unique",
+        "export_project",
+        "find_cue",
+        "import_speakers",
+        "load_project",
+        "merge_cues",
+        "parse_timestamp",
+        "render",
+        "revise_cue",
+        "save_project",
+        "split_cue",
+        "timestamp",
+        "validate_project"
+      ],
+      "changed_methods": [
+        "from_verified"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/translation_cli.py",
+      "old_blob": "85bbee32df13deb643d7309f711397daffae143d",
+      "current_blob": "ad71606d420c8081483abd357a5a91235b3d3203",
+      "sha256": "cfe98f6705b316c05fe23ff741d2b1bc2daf10ddc72a27437f7d235586a2815a",
+      "unchanged_methods": [
+        "_document",
+        "_json",
+        "_profile",
+        "_read"
+      ],
+      "changed_methods": [
+        "main",
+        "parser",
+        "review"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "old_blob": "b52e3c5d8afecba414257e1a8a10d18f2a94ca07",
+      "current_blob": "93b053c2bf92cea17e5d4d73e0d5f088598d1afb",
+      "sha256": "9ef1fc93f7d55b299211ee11217da38053726e1c0a075ed47eab40706d11e878",
+      "unchanged_methods": [
+        "_audio_draft_text",
+        "_audio_selection_summary",
+        "_choose_audio_draft_settings",
+        "install_assistant_actions"
+      ],
+      "changed_methods": [
+        "show_assistant"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_markers.py",
+      "old_blob": "c5bdd91df8abe73af56c222128878c83bd51cb31",
+      "current_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+      "sha256": "4747c7d48b7b85e3916de1192948a14ef6be20226ba3c6c711b9c197d256c6bb",
+      "unchanged_methods": [
+        "marker_values"
+      ],
+      "changed_methods": [
+        "show_marker_editor"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_publication.py",
+      "old_blob": "9b39c50978409b493b9bb634cc7ce122d5b9f845",
+      "current_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+      "sha256": "7b0eaf2dac647411ba11fe6847784d9b13673c8536a06fef0eb2732b2a72d0de",
+      "unchanged_methods": [],
+      "changed_methods": [
+        "show_publication_options"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "old_blob": "5e89efafa77d64100db19b446ab05b7e8f0db022",
+      "current_blob": "786e06e53691df416ef757449b14524c6bb026e8",
+      "sha256": "fe0506c525a06348a4926c9a1eef4e180939ce5c7b32dd58d43c5de5ebe5c91b",
+      "unchanged_methods": [
+        "AudioStudioActions.__init__",
+        "AudioStudioActions.open_plan",
+        "AudioStudioDialog.__init__",
+        "AudioStudioDialog._accelerators",
+        "AudioStudioDialog._button",
+        "AudioStudioDialog._cancel_content_request",
+        "AudioStudioDialog._capture",
+        "AudioStudioDialog._changed",
+        "AudioStudioDialog._error",
+        "AudioStudioDialog._file",
+        "AudioStudioDialog._message",
+        "AudioStudioDialog._play_after_progress",
+        "AudioStudioDialog._playback_action",
+        "AudioStudioDialog._playback_action_after_progress",
+        "AudioStudioDialog._refresh_playback_choices",
+        "AudioStudioDialog._refresh_text",
+        "AudioStudioDialog._register_save_participant",
+        "AudioStudioDialog._relative_playback_action",
+        "AudioStudioDialog._run",
+        "AudioStudioDialog._save_for_all",
+        "AudioStudioDialog._selected_playback_context",
+        "AudioStudioDialog._show_text",
+        "AudioStudioDialog._stop_for_project_change",
+        "AudioStudioDialog._text",
+        "AudioStudioDialog._unsaved",
+        "AudioStudioDialog._with_quiet_output",
+        "AudioStudioDialog.add_effect",
+        "AudioStudioDialog.add_recordings",
+        "AudioStudioDialog.apply_loop",
+        "AudioStudioDialog.apply_sleep",
+        "AudioStudioDialog.autosave",
+        "AudioStudioDialog.backup",
+        "AudioStudioDialog.cancel",
+        "AudioStudioDialog.choose_audio_output",
+        "AudioStudioDialog.choose_ffmpeg",
+        "AudioStudioDialog.choose_output",
+        "AudioStudioDialog.clear_loop",
+        "AudioStudioDialog.clear_playlist",
+        "AudioStudioDialog.close",
+        "AudioStudioDialog.edit_clips",
+        "AudioStudioDialog.edit_markers",
+        "AudioStudioDialog.export_book",
+        "AudioStudioDialog.export_copy",
+        "AudioStudioDialog.help",
+        "AudioStudioDialog.import_text",
+        "AudioStudioDialog.independent_playback",
+        "AudioStudioDialog.kx47_voice",
+        "AudioStudioDialog.new",
+        "AudioStudioDialog.next_recording",
+        "AudioStudioDialog.next_segment",
+        "AudioStudioDialog.open",
+        "AudioStudioDialog.open_library",
+        "AudioStudioDialog.pause_resume",
+        "AudioStudioDialog.play",
+        "AudioStudioDialog.play_selected",
+        "AudioStudioDialog.preview",
+        "AudioStudioDialog.previous_recording",
+        "AudioStudioDialog.previous_segment",
+        "AudioStudioDialog.read_playback_status",
+        "AudioStudioDialog.recover",
+        "AudioStudioDialog.redo",
+        "AudioStudioDialog.refresh_playback",
+        "AudioStudioDialog.reload_playback_devices",
+        "AudioStudioDialog.render",
+        "AudioStudioDialog.replace_literal",
+        "AudioStudioDialog.restore",
+        "AudioStudioDialog.save",
+        "AudioStudioDialog.save_all",
+        "AudioStudioDialog.save_as",
+        "AudioStudioDialog.seek_playback",
+        "AudioStudioDialog.seek_relative",
+        "AudioStudioDialog.selected_segment",
+        "AudioStudioDialog.show",
+        "AudioStudioDialog.show_original",
+        "AudioStudioDialog.stop_playback",
+        "AudioStudioDialog.toggle_render_pause",
+        "AudioStudioDialog.ukrainian_stress",
+        "AudioStudioDialog.undo",
+        "AudioStudioDialog.verify_book",
+        "StudioController.__init__",
+        "StudioController._assert_clip_snapshot",
+        "StudioController._assert_marker_snapshot",
+        "StudioController._output_folder",
+        "StudioController._preserve_markers",
+        "StudioController._protect_original",
+        "StudioController._publication_service",
+        "StudioController._rebind_managed_output",
+        "StudioController._registry",
+        "StudioController._resource_broker",
+        "StudioController._review_recovery_replacement",
+        "StudioController._validated",
+        "StudioController._write_checked",
+        "StudioController.accept_clip_edit",
+        "StudioController.accept_marker_edit",
+        "StudioController.clip_editor",
+        "StudioController.clip_snapshot",
+        "StudioController.configure",
+        "StudioController.dirty",
+        "StudioController.edit_script",
+        "StudioController.export_reading_copy",
+        "StudioController.from_production_plan",
+        "StudioController.from_reading_project",
+        "StudioController.marker_editor",
+        "StudioController.marker_snapshot",
+        "StudioController.new",
+        "StudioController.open",
+        "StudioController.plan",
+        "StudioController.prepare_clip_edit",
+        "StudioController.prepare_marker_edit",
+        "StudioController.preview",
+        "StudioController.publication_receipts",
+        "StudioController.publish_book",
+        "StudioController.recover",
+        "StudioController.render",
+        "StudioController.replace_literal",
+        "StudioController.save",
+        "StudioController.save_in_library",
+        "StudioController.save_recovery",
+        "StudioController.script",
+        "StudioController.to_dict",
+        "StudioController.verify_publication",
+        "StudioController.voice_status",
+        "StudioController.voices",
+        "_json_text",
+        "_local_path",
+        "_path_digest",
+        "_plain",
+        "_runtime_description",
+        "_studio_text",
+        "_validate_script_stress_selection",
+        "_voice_dict",
+        "install_audio_studio_actions",
+        "plan_description"
+      ],
+      "changed_methods": [
+        "AudioStudioActions.from_selected_book",
+        "AudioStudioActions.open",
+        "AudioStudioDialog.reload_voices"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "old_blob": "c63676f07da89a23a66ef2ee0b6b21f67ad2b22e",
+      "current_blob": "8920f58d99bd38b8f2c404e6fc63933f59580e34",
+      "sha256": "b39f65742a238c95473175c396a55967db35abdb46aa8332389479bc05461998",
+      "unchanged_methods": [
+        "DesktopFrame.__init__",
+        "DesktopFrame._backup_directory",
+        "DesktopFrame._bind",
+        "DesktopFrame._finish_job_controls",
+        "DesktopFrame._library_context",
+        "DesktopFrame._library_text",
+        "DesktopFrame._menus",
+        "DesktopFrame._open_data_root",
+        "DesktopFrame._open_workspace",
+        "DesktopFrame._require_library_context",
+        "DesktopFrame._return_library_focus",
+        "DesktopFrame._topic",
+        "DesktopFrame._workspace",
+        "DesktopFrame.add_selected_book_reference",
+        "DesktopFrame.archive_library",
+        "DesktopFrame.backup",
+        "DesktopFrame.build_advanced_query",
+        "DesktopFrame.cancel_current_operation",
+        "DesktopFrame.choose_interface_language",
+        "DesktopFrame.document_formats_help",
+        "DesktopFrame.edit_metadata",
+        "DesktopFrame.edit_tags",
+        "DesktopFrame.help",
+        "DesktopFrame.import_center",
+        "DesktopFrame.make_evidence_panel",
+        "DesktopFrame.make_search_panel",
+        "DesktopFrame.new_library",
+        "DesktopFrame.ocr_language_models",
+        "DesktopFrame.on_close",
+        "DesktopFrame.open_academic_library",
+        "DesktopFrame.open_library_folder",
+        "DesktopFrame.refresh_scopes",
+        "DesktopFrame.rename_library",
+        "DesktopFrame.report",
+        "DesktopFrame.restore_backup",
+        "DesktopFrame.resume_import",
+        "DesktopFrame.review_pending_import",
+        "DesktopFrame.run_job",
+        "DesktopFrame.run_saved_query",
+        "DesktopFrame.save_query",
+        "DesktopFrame.search_selected_edition",
+        "DesktopFrame.set_interface_language",
+        "DesktopFrame.unarchive_library",
+        "DesktopSearchPanel.__init__",
+        "DesktopSearchPanel._navigation",
+        "DesktopSearchPanel._paging_controls",
+        "DesktopSearchPanel._update_edition_scope",
+        "DesktopSearchPanel.clear_selected_edition",
+        "DesktopSearchPanel.copy",
+        "DesktopSearchPanel.on_build_query",
+        "DesktopSearchPanel.on_more",
+        "DesktopSearchPanel.on_options_changed",
+        "DesktopSearchPanel.on_search",
+        "DesktopSearchPanel.open_original",
+        "DesktopSearchPanel.refresh_collections",
+        "DesktopSearchPanel.review_selected",
+        "DesktopSearchPanel.save_selected",
+        "DesktopSearchPanel.set_selected_edition",
+        "DesktopSearchPanel.set_workspace",
+        "format_topic_results",
+        "text_dialog"
+      ],
+      "changed_methods": [
+        "DesktopFrame.add_text",
+        "DesktopFrame.check_installation",
+        "DesktopFrame.export_topic",
+        "DesktopFrame.import_books",
+        "show_text"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_dialog_labels.py",
+      "old_blob": null,
+      "current_blob": "05244cbd9eddd7748b8f46d29752d6c12bcc8ad8",
+      "sha256": "6578383bf2fb118d0ca6a2b1f408acbc0fb43ee4772324a7ccbe9d2f744a2cab",
+      "unchanged_methods": [],
+      "changed_methods": [],
+      "added_methods": [
+        "desktop_dialog_translator",
+        "document_wildcard",
+        "import_result_summary"
+      ],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/import_center.py",
+      "old_blob": "3ebd0dd6ce06d3f2b0391acf7a8ca2d093485c99",
+      "current_blob": "171212d0eeaaa88d83baf1b8b88ceee5a23be2c8",
+      "sha256": "c87895ed00378e9528582c241a96466749baffcdc537e8632aa97278849e7131",
+      "unchanged_methods": [
+        "ImportCenterActions._bound",
+        "ImportCenterActions._display",
+        "ImportCenterActions._job",
+        "ImportCenterActions._scan_controls",
+        "ImportCenterActions.add_files",
+        "ImportCenterActions.add_folder",
+        "ImportCenterActions.add_folder_page",
+        "ImportCenterActions.cancel_operation",
+        "ImportCenterActions.choose_languages",
+        "ImportCenterActions.choose_large_source",
+        "ImportCenterActions.choose_streamed_text",
+        "ImportCenterActions.close",
+        "ImportCenterActions.continue_scan",
+        "ImportCenterActions.import_large_source",
+        "ImportCenterActions.import_streamed_text",
+        "ImportCenterActions.plan",
+        "ImportCenterActions.refresh",
+        "ImportCenterActions.report",
+        "ImportCenterActions.run",
+        "ImportCenterActions.save_report",
+        "ImportCenterActions.select_batch",
+        "ImportCenterActions.select_row",
+        "ImportCenterActions.toggle_row",
+        "batch_report",
+        "batch_summary",
+        "readable",
+        "show_import_center"
+      ],
+      "changed_methods": [
+        "row_details"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/progress_labels.py",
+      "old_blob": "40268c9db2a7b25d93fb408c8706e7b1b214efe0",
+      "current_blob": "845872c315d09819f0f76eba123f02e48eb5caef",
+      "sha256": "1c67c3f4a08a14808ce21d64fa17c2f98ab7c5b9f888ab227c5522ce6d43999d",
+      "unchanged_methods": [
+        "caption",
+        "elapsed_text",
+        "media_handoff_caption",
+        "notification_error",
+        "progress_text"
+      ],
+      "changed_methods": [],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reader_appearance.py",
+      "old_blob": "297ceb3698c4cf7bd72b5af8d8da430ba5b4f418",
+      "current_blob": "0c698cab710ae1d61ad68070426decc08d8b32bf",
+      "sha256": "4bb8a2c88df00ee01c378b1b6fa13eb2d26b5956661f4e12e113885bd06a0215",
+      "unchanged_methods": [
+        "ReaderAppearance.__init__",
+        "ReaderAppearance._apply",
+        "ReaderAppearance.check",
+        "ReaderAppearance.close",
+        "ReaderAppearance.on_colours",
+        "ReaderAppearance.on_destroy",
+        "ReaderAppearance.save",
+        "ReaderAppearance.show",
+        "_font",
+        "_style_names",
+        "apply_appearance",
+        "high_contrast_enabled",
+        "selected_font"
+      ],
+      "changed_methods": [
+        "create_appearance_dialog"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "old_blob": "6b4b85419dddb86f1f4c013167b1decad700b4dd",
+      "current_blob": "5130a9b7060f7133b7c7d24f48fb686430708a85",
+      "sha256": "c5f608e07f405430adea6fc2774fcc458efd870e6dc43536309f7cb79a8bad01",
+      "unchanged_methods": [
+        "studio_number",
+        "studio_text"
+      ],
+      "changed_methods": [],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "old_blob": "2608daa3f606c0c30d79d0b1dc79e11a1dddbfb1",
+      "current_blob": "7f2ae647c6287c2bb053cc954e24123de64ca78e",
+      "sha256": "c84e133f9908c47e4176b4eddcf26feecb2f74724cd816cdeaca48bebfd25fa8",
+      "unchanged_methods": [
+        "TranscriptionActions.__init__",
+        "TranscriptionActions.open",
+        "TranscriptionDialog._bind",
+        "TranscriptionDialog._build",
+        "TranscriptionDialog._finish_close",
+        "TranscriptionDialog._media_track_label",
+        "TranscriptionDialog._progress",
+        "TranscriptionDialog._request_stop",
+        "TranscriptionDialog._review_media_selection",
+        "TranscriptionDialog._runtime_for",
+        "TranscriptionDialog._selected_definition",
+        "TranscriptionDialog._selected_text_for_comparison",
+        "TranscriptionDialog._t",
+        "TranscriptionDialog._verified",
+        "TranscriptionDialog.add_files",
+        "TranscriptionDialog.add_folder",
+        "TranscriptionDialog.add_paths",
+        "TranscriptionDialog.choose_manifest",
+        "TranscriptionDialog.choose_media_batch",
+        "TranscriptionDialog.choose_profile",
+        "TranscriptionDialog.close",
+        "TranscriptionDialog.controls",
+        "TranscriptionDialog.engine_settings",
+        "TranscriptionDialog.historical",
+        "TranscriptionDialog.load",
+        "TranscriptionDialog.new",
+        "TranscriptionDialog.open_subtitles",
+        "TranscriptionDialog.prepare",
+        "TranscriptionDialog.refresh",
+        "TranscriptionDialog.remove_source",
+        "TranscriptionDialog.report",
+        "TranscriptionDialog.setup_runtime",
+        "TranscriptionDialog.show",
+        "TranscriptionDialog.verify",
+        "TranscriptionSession.__init__",
+        "TranscriptionSession._close",
+        "TranscriptionSession._settled",
+        "TranscriptionSession.current",
+        "TranscriptionSession.guard",
+        "TranscriptionSession.request_close",
+        "TranscriptionSession.stop",
+        "TranscriptionSession.stopped",
+        "TranscriptionSession.submit",
+        "apply_settings",
+        "install_transcription_actions",
+        "settings_from_controls",
+        "show_transcription"
+      ],
+      "changed_methods": [
+        "TranscriptionDialog.__init__",
+        "TranscriptionDialog.compare_words",
+        "TranscriptionDialog.export",
+        "TranscriptionDialog.pause",
+        "TranscriptionDialog.reading",
+        "TranscriptionDialog.resume",
+        "TranscriptionDialog.start",
+        "TranscriptionDialog.subtitles",
+        "_error_text"
+      ],
+      "added_methods": [
+        "_RunPause.__init__",
+        "_RunPause.admitted",
+        "_RunPause.set"
+      ],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "old_blob": "34685b5850cb167dfc1207435593b205908c464a",
+      "current_blob": "1f700a24e2aa65bbe143a80393b10e136cd82280",
+      "sha256": "f69e93314a357e06ee810eb31566a67907c2479514642a87e1b654f930c77dff",
+      "unchanged_methods": [
+        "TranslationActions.__init__",
+        "TranslationActions.open",
+        "TranslationController.check_policy",
+        "install_translation_actions",
+        "supports_background"
+      ],
+      "changed_methods": [
+        "TranslationController.__init__",
+        "TranslationController.preview",
+        "TranslationController.selection",
+        "TranslationController.submit",
+        "show_translation"
+      ],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_labels.py",
+      "old_blob": "7e52c68a3808a779cabddc3562480759ba459b30",
+      "current_blob": "eee93e77341c80a36713605f1947af88fd0fea0b",
+      "sha256": "8f817329173d14b6ba420055ea0e0dea1a1b28b09d06c807b55c17d0a11a5838",
+      "unchanged_methods": [],
+      "changed_methods": [],
+      "added_methods": [],
+      "removed_methods": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_terminology.py",
+      "old_blob": null,
+      "current_blob": "fb2526f617675e65dc1540a5e4d80b064daddb34",
+      "sha256": "5d1f2303738bb69c1e686279e269b6939fb05e7b7a9bb09367badacb242a9e72",
+      "unchanged_methods": [],
+      "changed_methods": [],
+      "added_methods": [
+        "add_term",
+        "checked_terms",
+        "edit_terminology",
+        "terminology_key"
+      ],
+      "removed_methods": []
+    }
+  ],
+  "existing_execution_source_bindings": [
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "execution_source": "43cc99079f357cc123a8fec79bc79d8d7279e5f7",
+      "execution_blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+      "current_blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+      "exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "execution_source": "41d06b85411eebc8267bc5f18d1b2b67e2efba13",
+      "execution_blob": "1f700a24e2aa65bbe143a80393b10e136cd82280",
+      "current_blob": "1f700a24e2aa65bbe143a80393b10e136cd82280",
+      "exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_labels.py",
+      "execution_source": "41d06b85411eebc8267bc5f18d1b2b67e2efba13",
+      "execution_blob": "eee93e77341c80a36713605f1947af88fd0fea0b",
+      "current_blob": "eee93e77341c80a36713605f1947af88fd0fea0b",
+      "exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "execution_source": "41d06b85411eebc8267bc5f18d1b2b67e2efba13",
+      "execution_blob": "86c904772a4c2ef59cafcbe68943fb89c4607ac6",
+      "current_blob": "86c904772a4c2ef59cafcbe68943fb89c4607ac6",
+      "exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "execution_source": "acba9cd6ca27f87cc40ef9939b9365be1663efe4",
+      "execution_blob": "ce505287a8d57ad8b54c5091c341ee45b7817e1d",
+      "current_blob": "ce505287a8d57ad8b54c5091c341ee45b7817e1d",
+      "exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_plan.py",
+      "execution_source": "a6ec7181780cc489ab84cf5c359cc2e269e43ab7",
+      "execution_blob": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+      "current_blob": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+      "exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_store.py",
+      "execution_source": "a6ec7181780cc489ab84cf5c359cc2e269e43ab7",
+      "execution_blob": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+      "current_blob": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+      "exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "execution_source": "9613f03dd8247a3e6dfa67ed6998a6b2aafd49f3",
+      "execution_blob": "786e06e53691df416ef757449b14524c6bb026e8",
+      "current_blob": "786e06e53691df416ef757449b14524c6bb026e8",
+      "exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/research/evidence_export.py",
+      "execution_source": "9613f03dd8247a3e6dfa67ed6998a6b2aafd49f3",
+      "execution_blob": "7b34a63a6342513b69dcf52eaaabe1d36dbdc1e9",
+      "current_blob": "7b34a63a6342513b69dcf52eaaabe1d36dbdc1e9",
+      "exact": true
+    }
+  ],
+  "provider_source_proof": {
+    "prior_provider_sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+    "current_provider_sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+    "whole_ast_exact_after_only_declared_terminology_addition_removal": true,
+    "removals": {
+      "new_top_definitions": 2,
+      "new_typed_branches": 2,
+      "typed_tuple_entries": 4,
+      "new_factory_keyword": 1,
+      "new_local_route": 1
+    },
+    "normalized_ast_sha256": "ad01211de0896965222f85ee3972fbcfa92c74cd6910954d245d15bf62752557",
+    "unchanged_prior_functions_and_methods": 70,
+    "receiver_translation_objects_byte_exact_to_41d06b85411eebc8267bc5f18d1b2b67e2efba13": [
+      "validate_terminology",
+      "LocalTerminologyTranslationRequest",
+      "LocalTranslationRequest",
+      "LocalContextTranslationRequest",
+      "_local_translation_wire",
+      "translation_request",
+      "decode_translation_response"
+    ],
+    "interpretation": "All preexisting provider behavior is retained outside the distinct opt-in terminology route. Research request identity, immutable budget, approval, ledger, ordinary planner, OCR/audio/history and exact typed finite-job owners remain bound to their previous contracts."
+  },
+  "scope_decisions": {
+    "Plan7_D14_D15": {
+      "decision": "PRESERVE_ORIGINAL_DONE_AND_CONDITIONAL_NOT_RUN",
+      "reason": "Provider additions are disjoint and bounded by exact type/profile. Translation dialog/service postimages match qualified41d; frozen54 state discrimination matches qualifiedacba. The new schema12 protected portable/merge extension already has its separate primary acceptance.",
+      "new_paid_vendor_or_physical_or_NVDA_claim": false
+    },
+    "D03_script_to_restored_scene": {
+      "decision": "RETAIN_ACCEPTED_FUNCTIONAL_SCOPE",
+      "reason": "Thirteen of15 original owners exact. The shared text validator only rejects invalid Unicode surrogate code units. Studio entry changes are localized captions and failure delivery, with133 preexisting methods exact. Qualified book/cancellation/modal changes retain their separate existing receipts.",
+      "new_audio_inference_or_listening_claim": false
+    },
+    "D11_document_to_restored_citation": {
+      "decision": "RETAIN_ACCEPTED_IMPORT_LITERAL_CITATION_RESTORE_SCOPE_WITH_RIS_ADDENDUM",
+      "reason": "98 of99 prior citation dependencies exact. The sole producer change removes untagged numbered RIS preambles through the existing writer extension; metadata, locator note and quote/private-note exclusion remain. Existing9613 native proof reopens the actual RIS in both strict public previews.",
+      "unchanged_RIS_serialized_bytes_claim": false,
+      "new_capacity_or_extractor_or_Zotero_execution_claim": false
+    },
+    "mixed520": {
+      "decision": "RETAIN_ORIGINAL_EXECUTION_IDENTITY_WITH_RIS_OUTPUT_CHANGE_EXPLICIT",
+      "source_executed": "e661e0d3c27994581544f12abc62e72311ab600c",
+      "execution_control": "3f2d28c1f28a723bc5b6ab24141153a0886018d8",
+      "run": 48369839561,
+      "run_attempt": 1,
+      "invoked_methods": [
+        {
+          "symbol": "LibraryApp.backup",
+          "ast_sha256": "d61f5628d249d7c8bf07a6c4de36dcf4f1e60744adc039945a21f413b0e453c7",
+          "current_ast_sha256": "d61f5628d249d7c8bf07a6c4de36dcf4f1e60744adc039945a21f413b0e453c7",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.copy",
+          "ast_sha256": "459725bc9861b6061c8065e21419185607957373acd37bd18ea7a7b3848a3467",
+          "current_ast_sha256": "459725bc9861b6061c8065e21419185607957373acd37bd18ea7a7b3848a3467",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.create_collection",
+          "ast_sha256": "f8eb7e370c2dd74de27272c662079c7df26a72cc2097df380c9142b7033c8a64",
+          "current_ast_sha256": "f8eb7e370c2dd74de27272c662079c7df26a72cc2097df380c9142b7033c8a64",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.create_topic",
+          "ast_sha256": "7241591b0c890e6df17b94cb9808d2e43515c891343321c7935d46bc95f1645d",
+          "current_ast_sha256": "7241591b0c890e6df17b94cb9808d2e43515c891343321c7935d46bc95f1645d",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.create_workspace",
+          "ast_sha256": "bcb80e0caaec194f9e32677edcb476fd452713bbd699101236cc91b1fc05767b",
+          "current_ast_sha256": "bcb80e0caaec194f9e32677edcb476fd452713bbd699101236cc91b1fc05767b",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.evidence",
+          "ast_sha256": "d151299ebaedcae026642e601d6690e5e35be9e9baa1747ac1d4ee8d3d07682f",
+          "current_ast_sha256": "d151299ebaedcae026642e601d6690e5e35be9e9baa1747ac1d4ee8d3d07682f",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.export_topic",
+          "ast_sha256": "61051ac3c04fb5d93bb241e85864d8f19de23b9abe9f0ba8c47f4d168a8eedad",
+          "current_ast_sha256": "61051ac3c04fb5d93bb241e85864d8f19de23b9abe9f0ba8c47f4d168a8eedad",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.get_notebook_hit",
+          "ast_sha256": "085b1a61c0369aa877ccb7f4a62c2546f9971f05984bc11d595176eaed2baf5e",
+          "current_ast_sha256": "085b1a61c0369aa877ccb7f4a62c2546f9971f05984bc11d595176eaed2baf5e",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.import_file",
+          "ast_sha256": "fd910f0be0d00c1fdb8a1931267fdfcb984c5588aa9d2a2ae6183fb602f777ad",
+          "current_ast_sha256": "fd910f0be0d00c1fdb8a1931267fdfcb984c5588aa9d2a2ae6183fb602f777ad",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.preview",
+          "ast_sha256": "3b4a1e990acfebd9578480729f33739a714e54149c3f43c5baed6e4f1c05b905",
+          "current_ast_sha256": "3b4a1e990acfebd9578480729f33739a714e54149c3f43c5baed6e4f1c05b905",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.read",
+          "ast_sha256": "a2a26f842efa6fb63afb510ea61ffdb908d3fc91b210697735b7072efdff2001",
+          "current_ast_sha256": "a2a26f842efa6fb63afb510ea61ffdb908d3fc91b210697735b7072efdff2001",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.run_query",
+          "ast_sha256": "8dc850103d3493cc84a8f600080700984fda7bdde29d00c5cb511f63642d0372",
+          "current_ast_sha256": "8dc850103d3493cc84a8f600080700984fda7bdde29d00c5cb511f63642d0372",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.save_hit",
+          "ast_sha256": "a6bd4681c6e40184128e1d27fc2ecfc6ca42bf217ec2ddb2961d1e22ae855266",
+          "current_ast_sha256": "a6bd4681c6e40184128e1d27fc2ecfc6ca42bf217ec2ddb2961d1e22ae855266",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.save_query",
+          "ast_sha256": "567181e4929da10dfd178dc2a255ede3e6b5391f97897ffe609284080055fd0a",
+          "current_ast_sha256": "567181e4929da10dfd178dc2a255ede3e6b5391f97897ffe609284080055fd0a",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.search",
+          "ast_sha256": "f3d50637752f724c1568cd37aa9fd7472497ca922e4d67dbfcfbd162558647db",
+          "current_ast_sha256": "f3d50637752f724c1568cd37aa9fd7472497ca922e4d67dbfcfbd162558647db",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.search_notebook",
+          "ast_sha256": "5cde00b9f1260d24040bb7d85c12eefd3f5e565bbaf131b89a55ede4edce2ffd",
+          "current_ast_sha256": "5cde00b9f1260d24040bb7d85c12eefd3f5e565bbaf131b89a55ede4edce2ffd",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.search_page",
+          "ast_sha256": "fb4d4d33a7910aa1bdec44f3966699727a3f5c18acb5c9c49e2bb25826703d28",
+          "current_ast_sha256": "fb4d4d33a7910aa1bdec44f3966699727a3f5c18acb5c9c49e2bb25826703d28",
+          "exact": true
+        },
+        {
+          "symbol": "LibraryApp.set_evidence_tags",
+          "ast_sha256": "6380637af5934b7510af1fbf2a8e39798c638a8f168d825215aa0e97f30e5f54",
+          "current_ast_sha256": "6380637af5934b7510af1fbf2a8e39798c638a8f168d825215aa0e97f30e5f54",
+          "exact": true
+        }
+      ],
+      "repository_probe_sha256": "bb3a832026fac7bf370d3e3cc3d247ae9a69cc31aaef3c9c30082ab94d918be4",
+      "executed_probe_sha256": "0b60305c27dd5a17660046215f97d6d0c273809e22b57037a711f14a56bed0c6",
+      "probe_binding": "Exactly one historical SOURCE_SHA constant substitution reproduces the accepted executed probe bytes/hash; no probe execution occurred here.",
+      "export_change": "Only RIS numbered preamble differs. The other four formats and all twelve non-export functions in evidence_export remain exact. Old export hashes remain historical and are not reattributed to this source.",
+      "original_limits": [
+        "This is a material source carry to125, not a claim that the full520 probe executed on125.",
+        "The original exports, backup databases and restored assets are not included in the15-member artifacts; their byte equality was asserted by the authenticated executed probe and recorded in receipts. This reviewer did not independently rehash those absent files.",
+        "source-after.json records successful full rehash equality plus git diff; it does not contain a second full hash map. The original source-before inventories are retained and cross-platform byte-identical.",
+        "Export hash equality is within each run; Windows and Linux fixture identifiers differ, so cross-OS export bytes are not claimed equal.",
+        "TXT quotations alone are authenticated; PDF/DOCX/EPUB extracted text remains explicitly unverified.",
+        "No selected semantic quality, actual Qwen answer quality, installed application, native UIA/NVDA, physical keyboard or human review claim follows from this source-service run.",
+        "Peak RSS covers the test process only; no machine or child-process memory ceiling is claimed.",
+        "No new product execution, model call, source mutation, prior output replacement or acceptance-policy change was performed."
+      ]
+    }
+  },
+  "existing_receiver_runs": [
+    {
+      "pull_request": 3621,
+      "head": "41d06b85411eebc8267bc5f18d1b2b67e2efba13",
+      "run": 48384917186,
+      "name": "RES-09 product receiver structured translation source",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48384917186",
+      "workflow": ".github/workflows/res09-product-structured-source.yml"
+    },
+    {
+      "pull_request": 3621,
+      "head": "41d06b85411eebc8267bc5f18d1b2b67e2efba13",
+      "run": 48384917132,
+      "name": "RES-09 receiver historical and contextual translation",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48384917132",
+      "workflow": ".github/workflows/res09-receiver-context-history.yml"
+    },
+    {
+      "pull_request": 3621,
+      "head": "41d06b85411eebc8267bc5f18d1b2b67e2efba13",
+      "run": 48384917303,
+      "name": "RES-14 exact provider selection and recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48384917303",
+      "workflow": ".github/workflows/res14-provider-ui-source.yml"
+    },
+    {
+      "pull_request": 3621,
+      "head": "41d06b85411eebc8267bc5f18d1b2b67e2efba13",
+      "run": 48384917075,
+      "name": "RES-14 selected translation profile source and native handoff",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48384917075",
+      "workflow": ".github/workflows/res14-selected-translation-source.yml"
+    },
+    {
+      "pull_request": 3723,
+      "head": "9613f03dd8247a3e6dfa67ed6998a6b2aafd49f3",
+      "run": 48389071025,
+      "name": "RES-02 basic desktop and Audio Studio entry bilingual native routes",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48389071025",
+      "workflow": ".github/workflows/res02-basic-desktop-dialog-locale.yml"
+    },
+    {
+      "pull_request": 3727,
+      "head": "43cc99079f357cc123a8fec79bc79d8d7279e5f7",
+      "run": 48373091742,
+      "name": "RES-04 receiver script admission and retained asset qualification",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48373091742",
+      "workflow": ".github/workflows/res04-receiver-script-asset-admission.yml"
+    },
+    {
+      "pull_request": 3730,
+      "head": "6db2752503b74385e10089281236f768c39e1f7b",
+      "run": 48384943437,
+      "name": "RES-04 effect handoff and PCM inspection authority",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48384943437",
+      "workflow": ".github/workflows/res04-receiver-effect-inspection-authority.yml"
+    },
+    {
+      "pull_request": 3734,
+      "head": "a6ec7181780cc489ab84cf5c359cc2e269e43ab7",
+      "run": 48406877667,
+      "name": "RES-04 book review and modal settlement authority",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48406877667",
+      "workflow": ".github/workflows/res04-receiver-book-modal-authority.yml"
+    },
+    {
+      "pull_request": 3738,
+      "head": "444fb9b66fefa033e3b133dbb981bfa13aec494a",
+      "run": 48407859915,
+      "name": "RES-12 schema12 protected snapshot and merge",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48407859915",
+      "workflow": ".github/workflows/res12-schema12-protected-merge.yml"
+    },
+    {
+      "pull_request": 3739,
+      "head": "a7cb4255e317845c99615e8b44a9143a8f129811",
+      "run": 48407983137,
+      "name": "RES-02 receiver reader appearance modal admission",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48407983137",
+      "workflow": ".github/workflows/res02-receiver-appearance-picker.yml"
+    },
+    {
+      "pull_request": 3742,
+      "head": "acba9cd6ca27f87cc40ef9939b9365be1663efe4",
+      "run": 48408716662,
+      "name": "RES-14 selected translation profile source and native handoff",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408716662",
+      "workflow": ".github/workflows/res14-selected-translation-source.yml"
+    }
+  ],
+  "existing_acceptance_records": [
+    {
+      "pull_request": 3723,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3723",
+      "head": "9613f03dd8247a3e6dfa67ed6998a6b2aafd49f3",
+      "run": 48389071025,
+      "scope": "Existing independent primary acceptance reports 479 source passes and completed bilingual basic/Studio native routes; actual 178-byte RIS reopens in both strict bibliography previews. This review reuses that receipt and does not redownload the original ZIP."
+    },
+    {
+      "pull_request": 3734,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3734#issuecomment-7566950645",
+      "head": "a6ec7181780cc489ab84cf5c359cc2e269e43ab7",
+      "run": 48406877667,
+      "scope": "Existing independent primary acceptance: seven complete modules, 277 PASS per OS, zero failure/skip; original ZIP hashes recorded. Book bounds, cancellation and modal settlement only."
+    },
+    {
+      "pull_request": 3738,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3738#issuecomment-7566913949",
+      "head": "444fb9b66fefa033e3b133dbb981bfa13aec494a",
+      "run": 48407859915,
+      "scope": "Existing independent primary console review: two protected/archive/merge tests on both OS, both language directions inside each; exact exported bytes, inactive restored authority, no repeated calls. The original review explicitly did not independently rehash ZIPs."
+    },
+    {
+      "pull_request": 3742,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3742#issuecomment-7567019369",
+      "head": "acba9cd6ca27f87cc40ef9939b9365be1663efe4",
+      "run": 48408716662,
+      "scope": "Existing independent primary acceptance: 24 suites, 694 case passes plus 94 subtests per OS, including four version/model cases; Windows 29 vault cases and eight profile scenarios, zero transport attempts. No model-quality/NVDA/physical extension."
+    }
+  ],
+  "minimal_remaining_checks": [
+    {
+      "kind": "EXISTING_FINAL_GATE",
+      "check": "Finish the already authorized source/native/first-response run48425583114 at exact7aa. This carry review does not claim it has passed and does not weaken any gate."
+    },
+    {
+      "kind": "FINAL_COMMON_SOURCE_BINDING",
+      "check": "When joining the independently qualified P4 component, compare its actual postimages with this bound dependency map; retain the three union postimages and18 mixed method identities. Reassess only a concrete new overlapping owner."
+    },
+    {
+      "kind": "CONTROL_UPDATE_AFTER_ORIGINAL_GATES",
+      "check": "Read fresh control head, preserve elected956 history, original Plan7 DONE/empty remaining/conditional NOT_RUN and both DONE routes. Append scoped carry at the final common candidate instead of changing old execution identities."
+    }
+  ],
+  "already_existing_targeted_checks_not_new_gates": {
+    "composed_provider": "tests/e2e/test_provider_research_schema.py and tests/e2e/test_provider_capabilities.py are already part of current source qualification; their root-reported local diagnostics passed62+58. Existing final CI remains authoritative.",
+    "receiver_translation": "Existing41d/acba source/profile runs and444f schema12 protected/merge test are reused through exact component binding. No duplicate translation/model/native launch.",
+    "RIS": "Existing9613 tests/research/test_res11_export_roundtrip.py and tests/e2e/test_res11_topic_export_cancellation.py plus actual bilingual native outputs are reused.",
+    "D03": "Existing43cc script admission and a6ec seven-module book/modal qualification are reused. Original manual/Piper, cancellation, save/restore and voice limits remain.",
+    "desktop_union": "Retain existing final native registration and research entry gates for the actual composed desktop/provider; original basic/Studio native9613 scope remains separately attributed."
+  },
+  "verification_boundary": {
+    "new_product_test_runs": 0,
+    "new_model_calls": 0,
+    "new_native_runs": 0,
+    "original_artifact_downloads": 0,
+    "read_only_source_assertions": true,
+    "all_581_runtime_blobs_bound": true,
+    "bff_root_merkle_recomputed": true,
+    "final7aa_same_runtime_tree_read_back": true,
+    "upstream_job_metadata_and_published_acceptance_read": true,
+    "original_artifacts_independently_rehashed_in_this_review": false,
+    "new_mandatory_gates": 0,
+    "preserve_failures": [
+      "All original research/retrieval failures remain unchanged.",
+      "The upstream48408716608 first native attempt remains a historical failure even though current run metadata shows a later attempt. No proof here relies on promoting that attempt."
+    ],
+    "whole_plan6_done": false,
+    "whole_product_done": false,
+    "default_activation": false
+  }
+}
