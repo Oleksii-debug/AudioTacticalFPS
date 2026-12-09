@@ -61,7 +61,7 @@ def amplitude(samples, rate, hz, a, b):
     return 2*math.hypot(real, imag)/(end-start)
 
 
-@pytest.mark.parametrize('rate', [8000, 16000, 48000])
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
 def test_gate_and_compressor(ffmpeg, rate):
     source = tone(rate, 400, .01, 2) + tone(rate, 400, .4, 2) + tone(rate, 400, .01, 2)
     gate = render(ffmpeg, rate, source, [effect('gate', threshold_db=-25, ratio=8,
@@ -82,7 +82,7 @@ def test_gate_and_compressor(ffmpeg, rate):
     assert bypass == source
 
 
-@pytest.mark.parametrize('rate', [8000, 16000, 48000])
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
 def test_equalizer_selectivity(ffmpeg, rate):
     source = array('f', (a+b for a,b in zip(tone(rate, 1000, .1), tone(rate, 200, .1))))
     output = render(ffmpeg, rate, source, [effect('equalizer', frequency=1000, q=4, gain_db=-12)])
@@ -94,7 +94,7 @@ def test_equalizer_selectivity(ffmpeg, rate):
     assert abs(other) < 1
 
 
-@pytest.mark.parametrize('rate', [8000, 16000, 48000])
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
 def test_denoise_reduces_seeded_noise(ffmpeg, rate):
     rng = random.Random(2418)
     noise = array('f', (rng.uniform(-.005,.005) for _ in range(4*rate)))
@@ -109,7 +109,7 @@ def test_denoise_reduces_seeded_noise(ffmpeg, rate):
     assert abs(retained) < 3
 
 
-@pytest.mark.parametrize('rate', [16000, 48000])
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
 def test_deesser_reduces_high_band(ffmpeg, rate):
     low = tone(rate, 300, .08, 4)
     high = tone(rate, rate//3, .4, 4)

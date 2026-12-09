@@ -48,19 +48,20 @@ def retained_markers_match(directory, plan, result, cancelled):
     The caller has already checked the listed file sizes and hashes. For a
     completion carrying chapter metadata also binds those boundaries to the
     retained PCM containers, even when the plan has no playback markers.
-    Historical unmarked completions without chapter metadata keep their
-    previous contract.
+    Historical unmarked completions without chapter metadata remain readable,
+    but their chapter WAV inventory must cover the measured master exactly.
     """
     check_cancelled(cancelled)
     if not plan.markers:
         if 'playback_markers' in result and result['playback_markers'] != []:
             return False
-        if 'chapters' not in result:
-            return True
     try:
-        chapters = result['chapters']
+        legacy = not plan.markers and 'chapters' not in result
         frames = result['frames']
-        expected = playback_markers(plan, chapters, frames, cancelled)
+        if type(frames) is not int or frames < 1:
+            return False
+        chapters = None if legacy else result['chapters']
+        expected = [] if legacy else playback_markers(plan, chapters, frames, cancelled)
         rate, duration = result['sample_rate'], result['duration_seconds']
         if (type(rate) is not int or rate != plan.sample_rate
                 or type(duration) not in (int, float) or duration != frames / rate):
@@ -78,17 +79,26 @@ def retained_markers_match(directory, plan, result, cancelled):
         check_cancelled(cancelled)
         if (master.frames != frames or master.rate != rate or master.channels != 2):
             return False
-        for index, chapter in enumerate(chapters, 1):
+        measured = 0
+        for index, _ in enumerate(plan.scenes, 1):
             check_cancelled(cancelled)
             name = f'chapter-{index:06d}.wav'
             if name not in names:
                 return False
             info = audio.wav_info(directory / name)
             check_cancelled(cancelled)
-            if (info.frames != chapter['end_frame'] - chapter['start_frame']
-                    or info.rate != plan.sample_rate or info.channels != 2):
+            if (info.frames < 1 or info.rate != plan.sample_rate or info.channels != 2):
                 return False
-    except InterruptedError:
+            if chapters is not None:
+                chapter = chapters[index - 1]
+                if info.frames != chapter['end_frame'] - chapter['start_frame']:
+                    return False
+            measured += info.frames
+            if measured > frames:
+                return False
+        if measured != frames:
+            return False
+    except (InterruptedError, TimeoutError):
         raise
     except (OSError, ValueError, KeyError, TypeError, OverflowError):
         check_cancelled(cancelled)
