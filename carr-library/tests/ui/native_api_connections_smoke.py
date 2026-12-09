@@ -732,7 +732,12 @@ def run(args, report):
             fixture.release.set()
             check("cancellation exposes the uncertain outcome in the native status",
                   "uncertain charge status" in frame.status.GetValue())
+            yield from focus(frame.status)
             press(wx.WXK_TAB)
+            # Native input is queued. Observe Tab before returning focus, or
+            # that later Tab can move focus away after the synchronous anchor.
+            yield from wait(lambda: wx.Window.FindFocus() != frame.status,
+                            "Native Tab leaves the cancellation status")
             yield from focus(frame.status)
             yield from speech(start, ["uncertain charge status"], "cancellation outcome")
             rows = operations(library.root)
