@@ -2,7 +2,7 @@
 from pathlib import Path
 from uuid import uuid4
 
-from ..audio.model_manifest import LocalModelManifest
+from ..audio.model_manifest import LocalModelManifest, MAX_MODEL_MANIFEST_BYTES, digest_file
 from ..audio.models import MUSIC_GENRES, MUSIC_INSTRUMENTS, MUSIC_KEYS, MUSIC_METERS, MusicDirection
 from ..audio.music import (MOODS, SOUND_CUES, fluidsynth_resume_admission,
                            neural_resume_admission, procedural_resume_admission, render_music, render_sound_cue)
@@ -71,7 +71,7 @@ def show_generation(studio):
     def choose(title, label, choices):
         return dialogs.choose(parent, text(title), text(label), tuple(text(choice) for choice in choices))
 
-    def choose_file(title, wildcard, style, default=''):
+    def choose_file(title, wildcard, style, default='', *, reviewed_manifest=False):
         if not current():
             return None
         picker = wx.FileDialog(parent, text(title), wildcard=wildcard, style=style, defaultFile=default)
@@ -82,7 +82,13 @@ def show_generation(studio):
             if not current():
                 return None
             filename_component(raw.replace('\\', '/').rsplit('/', 1)[-1])
-            return Path(raw)
+            path = Path(raw)
+            if reviewed_manifest:
+                # Bind the selected local manifest before any later settings/save dialog.
+                # Only bounded manifest bytes are read here, not model weights or inference.
+                path = path.absolute()
+                return path, digest_file(path, max_bytes=MAX_MODEL_MANIFEST_BYTES)
+            return path
         finally:
             picker.Destroy()
 
@@ -95,6 +101,7 @@ def show_generation(studio):
         if not current() or mode is None:
             return
         sound = mode == 1
+        manifest_sha256 = None
         if sound:
             selection = choose('Procedural sound cue', 'Choose a cue.', SOUND_CUES)
             if not current() or selection is None:
@@ -124,10 +131,11 @@ def show_generation(studio):
                 fields += (('description', 'Description of the instrumental music', '', True),)
             manifest_path = None
             if engine != 'procedural':
-                manifest_path = choose_file('Choose an already reviewed local music asset manifest',
-                    'JSON (*.json)|*.json', wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-                if not current() or manifest_path is None:
+                selected_manifest = choose_file('Choose an already reviewed local music asset manifest',
+                    'JSON (*.json)|*.json', wx.FD_OPEN | wx.FD_FILE_MUST_EXIST, reviewed_manifest=True)
+                if not current() or selected_manifest is None:
                     return
+                manifest_path, manifest_sha256 = selected_manifest
         values = dialogs.fields(parent, text(title), tuple(
             (key, text(label), value, multiline) for key, label, value, multiline in fields))
         if not current() or values is None:
@@ -158,7 +166,8 @@ def show_generation(studio):
         def work():
             if stopped():
                 raise InterruptedError('Local audio generation cancelled.')
-            manifest = LocalModelManifest.load(manifest_path, engine=engine) if manifest_path else None
+            manifest = (LocalModelManifest.load(manifest_path, engine=engine, expected_sha256=manifest_sha256)
+                        if manifest_path else None)
             if stopped():
                 raise InterruptedError('Local audio generation cancelled.')
             device = manifest.settings.get('device', 'cpu') if engine in ('musicgen', 'ace-step') else None
