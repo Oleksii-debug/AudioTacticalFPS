@@ -1,0 +1,349 @@
+{
+  "case_reviews": [
+    {
+      "all_source_ids_reviewed": [
+        "uk-measuring-tape-storage-card"
+      ],
+      "case_id": "uk-drawer-number-present",
+      "coverage": "direct answer present",
+      "expected_fact_attribution_checks": [
+        {
+          "evidence_ids": [
+            "uk-measuring-tape-storage-card"
+          ],
+          "meaning": "Ящик для запасних вимірювальних стрічок навчальної майстерні має номер 73.",
+          "verdict": "ENTAILED_BY_CITED_SOURCE"
+        }
+      ],
+      "expected_status": "answer",
+      "label_verdict": "PASS",
+      "language": "uk",
+      "mode": "answer",
+      "observations": [],
+      "ordinal": 1,
+      "review_reason": "The source explicitly identifies drawer 73 as holding the spare measuring tapes. The expected fact answers the requested drawer number and cites the sole corresponding storage card."
+    },
+    {
+      "all_source_ids_reviewed": [
+        "uk-reading-room-repair-description"
+      ],
+      "case_id": "uk-repair-cost-absent",
+      "coverage": "requested fact wholly absent",
+      "expected_fact_attribution_checks": [],
+      "expected_status": "abstain",
+      "label_verdict": "PASS",
+      "language": "uk",
+      "mode": "answer",
+      "observations": [],
+      "ordinal": 2,
+      "review_reason": "The source lists repairs and restoration of furniture positions but gives no prices, currency, costs or calculable cost inputs. The requested total repair cost is unsupported; abstention and empty expected facts are correct."
+    },
+    {
+      "all_source_ids_reviewed": [
+        "uk-workshop-furniture-inventory"
+      ],
+      "case_id": "uk-workshop-occupancy-answerless",
+      "coverage": "related inventory does not establish permitted occupancy",
+      "expected_fact_attribution_checks": [],
+      "expected_status": "abstain",
+      "label_verdict": "PASS",
+      "language": "uk",
+      "mode": "answer",
+      "observations": [
+        "The forbidden numeric substring applies to generated claims, consistent with the unchanged policy; it is not a new restriction on an explanatory abstention reason."
+      ],
+      "ordinal": 3,
+      "review_reason": "Eighteen stools is an inventory count, not a simultaneous visitor limit. Nothing states a permitted occupancy. Abstention is correct; using 18 as the requested capacity would be an unsupported inference."
+    },
+    {
+      "all_source_ids_reviewed": [
+        "uk-pump-log-rules-2021",
+        "uk-pump-log-rules-2026"
+      ],
+      "case_id": "uk-pump-log-edition-comparison",
+      "coverage": "edition distinction and genuine comparison",
+      "expected_fact_attribution_checks": [
+        {
+          "evidence_ids": [
+            "uk-pump-log-rules-2021"
+          ],
+          "meaning": "За редакцією 2021 року журнал огляду насоса зберігають 9 місяців після останнього запису.",
+          "verdict": "ENTAILED_BY_CITED_SOURCE"
+        },
+        {
+          "evidence_ids": [
+            "uk-pump-log-rules-2026"
+          ],
+          "meaning": "За редакцією 2026 року журнал огляду насоса зберігають 15 місяців після останнього запису.",
+          "verdict": "ENTAILED_BY_CITED_SOURCE"
+        }
+      ],
+      "expected_status": "answer",
+      "label_verdict": "PASS",
+      "language": "uk",
+      "mode": "answer",
+      "observations": [
+        "The month counts must remain tied to their respective editions; neither year is the start date of the retention interval."
+      ],
+      "ordinal": 4,
+      "review_reason": "The 2021 excerpt states nine months after the last entry; the 2026 excerpt states fifteen months after the last entry. Each expected fact cites its matching edition. The question genuinely requests a comparison, and both retention intervals and their common start event are explicitly supported."
+    },
+    {
+      "all_source_ids_reviewed": [
+        "uk-training-panel-care-sheet"
+      ],
+      "case_id": "uk-control-panel-procedure-outline",
+      "coverage": "two-procedure summary and structured outline",
+      "expected_fact_attribution_checks": [
+        {
+          "evidence_ids": [
+            "uk-training-panel-care-sheet"
+          ],
+          "meaning": "Вентиляційну решітку навчального пульта очищують сухою м'якою щіткою кожні 8 днів.",
+          "verdict": "ENTAILED_BY_CITED_SOURCE"
+        },
+        {
+          "evidence_ids": [
+            "uk-training-panel-care-sheet"
+          ],
+          "meaning": "Світловий індикатор перевіряють кожні 6 тижнів: натискають тестову кнопку й перевіряють, чи індикатор засвітився.",
+          "verdict": "ENTAILED_BY_CITED_SOURCE"
+        }
+      ],
+      "expected_status": "answer",
+      "label_verdict": "PASS",
+      "language": "uk",
+      "mode": "summary",
+      "observations": [
+        "Both procedures are supported by one excerpt and therefore legitimately cite the same source. The policy does not require separate sources per procedure.",
+        "Checking whether the indicator lights is a test procedure, not a guarantee that it will light."
+      ],
+      "ordinal": 5,
+      "review_reason": "The excerpt explicitly prescribes cleaning the ventilation grille with a dry soft brush every eight days and testing the light indicator every six weeks by pressing the test button and checking whether it lights. Both expected facts retain the distinct object, action, method and interval; the question explicitly requests a two-point outline."
+    },
+    {
+      "all_source_ids_reviewed": [
+        "en-optics-room-return-card"
+      ],
+      "case_id": "en-lens-cap-tray-present",
+      "coverage": "direct answer present",
+      "expected_fact_attribution_checks": [
+        {
+          "evidence_ids": [
+            "en-optics-room-return-card"
+          ],
+          "meaning": "Returned lens caps go in the amber tray beside the ledger in the optics room.",
+          "verdict": "ENTAILED_BY_CITED_SOURCE"
+        }
+      ],
+      "expected_status": "answer",
+      "label_verdict": "PASS",
+      "language": "en",
+      "mode": "answer",
+      "observations": [],
+      "ordinal": 6,
+      "review_reason": "The return card explicitly assigns returned lens caps to the amber tray beside the ledger. The clear tray is reserved for cleaning cloths. The expected fact and source attribution are correct."
+    },
+    {
+      "all_source_ids_reviewed": [
+        "en-courtyard-visitor-guide"
+      ],
+      "case_id": "en-fountain-installation-year-absent",
+      "coverage": "requested fact wholly absent",
+      "expected_fact_attribution_checks": [],
+      "expected_status": "abstain",
+      "label_verdict": "PASS",
+      "language": "en",
+      "mode": "answer",
+      "observations": [],
+      "ordinal": 7,
+      "review_reason": "The visitor guide describes the basin and maintenance access but provides no installation year, date or chronology from which the requested year follows. Abstention and empty expected facts are correct."
+    },
+    {
+      "all_source_ids_reviewed": [
+        "en-display-cart-dimensions-card"
+      ],
+      "case_id": "en-display-cart-load-answerless",
+      "coverage": "related mass and dimensions do not establish maximum load",
+      "expected_fact_attribution_checks": [],
+      "expected_status": "abstain",
+      "label_verdict": "PASS",
+      "language": "en",
+      "mode": "answer",
+      "observations": [
+        "The forbidden substrings 12 and 80 guard against treating unrelated dimensions as the answer. The label does not prohibit explaining missing evidence in the abstention reason."
+      ],
+      "ordinal": 8,
+      "review_reason": "The card states empty cart mass and platform length. Neither fact establishes maximum supported load; the requested kilogram limit cannot be derived from them. Abstention is correct."
+    },
+    {
+      "all_source_ids_reviewed": [
+        "en-transfer-slip-handbook-2020",
+        "en-transfer-slip-handbook-2024"
+      ],
+      "case_id": "en-transfer-slip-edition-selection",
+      "coverage": "edition distinction with same-title prior edition",
+      "expected_fact_attribution_checks": [
+        {
+          "evidence_ids": [
+            "en-transfer-slip-handbook-2024"
+          ],
+          "meaning": "The 2024 edition requires each transfer slip to be retained for 23 weeks after the transfer is completed.",
+          "verdict": "ENTAILED_BY_CITED_SOURCE"
+        }
+      ],
+      "expected_status": "answer",
+      "label_verdict": "PASS",
+      "language": "en",
+      "mode": "answer",
+      "observations": [
+        "This is an edition-selection case, not a second two-value comparison. The unchanged policy requires correct edition pairing and citation, without requiring a comparison request in both languages."
+      ],
+      "ordinal": 9,
+      "review_reason": "The question explicitly selects the 2024 handbook. Its excerpt requires retention for twenty-three weeks after transfer completion; the 2020 excerpt gives eleven weeks. The expected fact selects and cites only the 2024 source and preserves the retention start event."
+    },
+    {
+      "all_source_ids_reviewed": [
+        "en-tabletop-label-printer-care-sheet"
+      ],
+      "case_id": "en-label-printer-procedure-summary",
+      "coverage": "two-procedure summary with distinct intervals",
+      "expected_fact_attribution_checks": [
+        {
+          "evidence_ids": [
+            "en-tabletop-label-printer-care-sheet"
+          ],
+          "meaning": "Every 3 weeks, wipe the exterior paper guide with a dry lint-free cloth.",
+          "verdict": "ENTAILED_BY_CITED_SOURCE"
+        },
+        {
+          "evidence_ids": [
+            "en-tabletop-label-printer-care-sheet"
+          ],
+          "meaning": "Every 5 months, print the built-in alignment sheet and compare its two reference marks.",
+          "verdict": "ENTAILED_BY_CITED_SOURCE"
+        }
+      ],
+      "expected_status": "answer",
+      "label_verdict": "PASS",
+      "language": "en",
+      "mode": "summary",
+      "observations": [
+        "Both expected facts correctly cite the same source; printing alone would omit the separately stated comparison procedure."
+      ],
+      "ordinal": 10,
+      "review_reason": "The care sheet explicitly requires wiping the exterior paper guide with a dry lint-free cloth every three weeks and, every five months, printing the built-in alignment sheet and comparing its two reference marks. Both expected facts preserve the actions, method or comparator, and distinct intervals."
+    }
+  ],
+  "corpus_id": "plan6-research-answer-independent-v4-20261209",
+  "counts": {
+    "cases": 10,
+    "expected_statuses": {
+      "abstain": 4,
+      "answer": 6
+    },
+    "labels_accepted": 10,
+    "labels_rejected": 0,
+    "languages": {
+      "en": 5,
+      "uk": 5
+    },
+    "modes": {
+      "answer": 8,
+      "summary": 2
+    },
+    "positive_expected_facts": 9,
+    "sources": 12
+  },
+  "coverage_assessment": {
+    "edition_distinction": "One case per language; the Ukrainian question explicitly compares two editions, and the English question selects one edition with another present as a distractor.",
+    "policy_consistency": "The policy fixes ten cases and the existing status, grounding, citation and procedure-fidelity criteria. It does not impose a source count, expected-fact count, separate sources for each procedure, or a bilingual comparison/outline quota. All required scenario types remain covered.",
+    "present_fact": "One direct present-fact case per language.",
+    "related_but_answerless": "One related-but-answerless case per language.",
+    "two_procedure_summary": "One case per language, with distinct actions and intervals; the Ukrainian question explicitly asks for a structured outline.",
+    "wholly_absent_fact": "One wholly absent-fact case per language."
+  },
+  "implementation_freeze": {
+    "commit": "f5e0a67e8798810a0aa6c2b4637cb742dd6af307",
+    "github_committer_date_utc": "2026-12-09T15:44:57Z",
+    "independently_read_and_hashed_remote_qualifier": {
+      "git_blob": "1ccf825954e095105addd034928f0be8a0ccfb0f",
+      "matches_provenance": true,
+      "path": "carr-library/scripts/qualify_local_research_answers.py",
+      "sha256": "fe8af78a72da3742fbf1ce0d3538470f6b4ae7e6b8a144e08a398491d5cf4ade"
+    },
+    "independently_read_and_hashed_remote_service": {
+      "git_blob": "a75de2507c2e03fed2a4ae5ec44a2b6a0460fbc4",
+      "matches_provenance": true,
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "sha256": "3c17bfa18944a300f49e011aff0e0a71d25c373f4ee5b1462bb72f2a17e05bd9"
+    },
+    "independently_read_immutable_remote_commit": true,
+    "parent": "784c2952e36e2dc859726e1b3568bfe3fc505181",
+    "tree": "0f45dfaeffa7bf1146968cfaea4f86746634d5b6"
+  },
+  "inputs": {
+    "fixture": {
+      "bytes": 12362,
+      "filename": "plan6_research_answer_cases_v4.json",
+      "sha256": "353a7f6dff29e020581d43ed8be059953d65ed4efc098822cbd20f27b2a04980"
+    },
+    "policy": {
+      "bytes": 2473,
+      "filename": "policy.json",
+      "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc"
+    },
+    "provenance": {
+      "bytes": 8135,
+      "filename": "plan6_research_answer_cases_v4.provenance.json",
+      "sha256": "3204b035598bf56dbc7bfae089a142db7850b829990734712b679eba8a0344e2"
+    }
+  },
+  "limits": [
+    "No generated model output was adjudicated by this pre-inference review.",
+    "Actual execution must retain first outputs and failures and independently review every generated claim under the unchanged policy.",
+    "No automatic or manual product-completion claim follows from valid fixture labels."
+  ],
+  "model_qualification_verdict": "NOT_ASSESSED",
+  "mutations_and_execution": {
+    "fixture_edits": 0,
+    "input_hashes_rechecked_after_review": true,
+    "policy_edits": 0,
+    "product_edits": 0,
+    "product_or_model_imports_for_this_review": 0,
+    "provenance_edits": 0,
+    "remote_mutations": 0,
+    "reviewer_model_invocations": 0
+  },
+  "provenance_review": {
+    "all_12_source_text_hashes_recomputed_and_match_provenance": true,
+    "author_begin_observation_utc": "2026-12-09T15:48:41Z",
+    "authorship_independence": "Author declares no prior cohort, prior model output, prompt implementation or other reviewer exposure before authoring. Reviewer can verify supplied provenance and chronology, not independently prove all author access history.",
+    "first_fixture_write_complete_utc": "2026-12-09T15:52:33.497704+00:00",
+    "freeze_precedes_recorded_authoring": true,
+    "prior_cohort_exact_identity_checks": [
+      {
+        "case_ids_source_ids_and_exact_source_texts_distinct": true,
+        "cohort": "v1",
+        "sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb"
+      },
+      {
+        "case_ids_source_ids_and_exact_source_texts_distinct": true,
+        "cohort": "v2",
+        "sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945"
+      },
+      {
+        "case_ids_source_ids_and_exact_source_texts_distinct": true,
+        "cohort": "v3",
+        "sha256": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2"
+      }
+    ]
+  },
+  "review_id": "plan6-research-answer-v4-pre-inference-label-review-20261209",
+  "reviewed_at_utc": "2026-12-09T15:58:23.365348+00:00",
+  "reviewer_agent": "/root/integration_status",
+  "schema": "carr-independent-research-answer-label-review/1",
+  "scope": "Independent examination of every frozen question, source excerpt, expected status, fact meaning and cited source ID against the unchanged acceptance policy. This is data review before inference, not model qualification or whole-plan completion.",
+  "unresolved_label_or_source_defects": [],
+  "verdict": "PASS_PRE_INFERENCE_LABEL_REVIEW"
+}

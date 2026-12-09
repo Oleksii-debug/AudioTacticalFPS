@@ -263,10 +263,19 @@ def candidates(db, workspace, query, *, binding, cursor=None, mode='phrase',
         raise ValueError('Word mode requires one term.')
     if mode == 'terms' and len(set(literal._fold(query).strip().split(' '))) > 32:
         raise ValueError('Too many search terms.')
+    # Freeze the explicit catalog filter before any progress/cancel callback.
+    # A later mutation of the caller's mapping cannot change selection intent.
+    selected_filters = dict(filters or {})
+    selected_edition_id = selected_filters.get('edition_id')
+    if mode == 'semantic' and selected_edition_id is not None and ranker is not None:
+        from ..semantic import OfflineSemanticRanker
+        if isinstance(ranker, OfflineSemanticRanker):
+            profile = ranker.admission_profile(selected_edition_id=selected_edition_id)
+            binding = sha256(_canonical([binding, 'selected-semantic-admission', profile.identity])).hexdigest()
     previous = decode_cursor(cursor) if cursor is not None else None
     if previous is not None and previous['binding'] != binding:
         raise ValueError('Search options or library changed. Start a new search.')
-    _, selected, params = _selection(Catalog(db, workspace), **(filters or {}))
+    _, selected, params = _selection(Catalog(db, workspace), **selected_filters)
     signature, count = _scope_snapshot(db, selected, params, budget.check)
     if previous is not None and previous['snapshot'] != signature:
         raise ValueError('The catalog or active revisions changed. Start a new search.')
@@ -328,8 +337,11 @@ def candidates(db, workspace, query, *, binding, cursor=None, mode='phrase',
     finally:
         _close_rows(rows, primary)
     if ranked:
+        # This is the explicit catalog filter already admitted above and bound
+        # to the continuation, not a deduction from the number of sources.
         hits = _rank(workspace, passages, metadata, query, mode, limit,
-                     budget, ranker, cache, on_status, ranking)
+                     budget, ranker, cache, on_status, ranking,
+                     selected_edition_id=selected_edition_id)
     budget.check()
     continuation = (dict(schema=SCHEMA, binding=binding, snapshot=signature,
                          position=last, display=display) if more else None)
@@ -337,8 +349,10 @@ def candidates(db, workspace, query, *, binding, cursor=None, mode='phrase',
 
 
 def _rank(workspace, passages, metadata, query, mode, limit, budget, ranker, cache, report,
-          ranking='diverse'):
+          ranking='diverse', *, selected_edition_id=None):
     from .semantic_windows import SemanticCapacityExceeded, search_windowed
+    thematic._validate_selected_edition(selected_edition_id)
+    selection = {} if selected_edition_id is None else {'selected_edition_id': selected_edition_id}
     used_model = False
     def lexical(reason=None):
         budget.check()
@@ -347,7 +361,7 @@ def _rank(workspace, passages, metadata, query, mode, limit, budget, ranker, cac
         budget.check()
         hits = thematic.search(workspace, passages, query, limit=limit,
                                timeout=min(60.0, budget.remaining()), cancelled=budget.stopped,
-                               question_fallback=True, ranking=ranking)
+                               question_fallback=True, ranking=ranking, **selection)
         if reason is not None and ranker is not None:
             # A caller may not have a status observer, and a selected result
             # outlives that transient message. Retain the actual retrieval
@@ -361,14 +375,16 @@ def _rank(workspace, passages, metadata, query, mode, limit, budget, ranker, cac
         from ..semantic import OfflineSemanticRanker
         if not isinstance(ranker, OfflineSemanticRanker):
             raise ValueError('A verified local semantic ranker is required.')
-        def rank(value, rows):
+        def rank(value, rows, *, selected_edition_id=None):
             options = {'cache': cache} if cache is not None else {}
+            if selected_edition_id is not None:
+                options['selected_edition_id'] = selected_edition_id
             return ranker.rank(value, rows, cancelled=budget.stopped,
                                timeout=min(60.0, budget.remaining()), **options)
         try:
             hits = search_windowed(workspace, passages, query, tokenizer=ranker.tokenizer,
                 semantic_ranker=rank, limit=limit, timeout=min(60.0, budget.remaining()),
-                cancelled=budget.stopped, ranking=ranking)
+                cancelled=budget.stopped, ranking=ranking, **selection)
             used_model = True
         except SemanticCapacityExceeded:
             hits = lexical('The local model window budget was reached; this page uses keyword ranking.')

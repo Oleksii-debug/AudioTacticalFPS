@@ -324,6 +324,8 @@ def install_academic_actions(frame):
     for title, handler in commands:
         item = menu.Append(wx.ID_ANY, title)
         frame.Bind(wx.EVT_MENU, handler, item)
+    from .research_answers import install_research_answers
+    install_research_answers(frame, menu)
     # Preserve existing menus and their handlers, including post-merge fixes.
     if academic_index < 0:
         help_index = frame.menu_bar.FindMenu('Help')
