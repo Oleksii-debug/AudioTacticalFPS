@@ -7,9 +7,8 @@ this process on an ephemeral numeric loopback address. Physical keyboard,
 human listening, inference quality and real remote accounts remain NOT_RUN.
 """
 from argparse import ArgumentParser
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
 import ctypes
-import faulthandler
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
@@ -222,8 +221,6 @@ def main():
     timers, actions, marks = [], [], {}
     state = {}
     try:
-        fault_log = resources.enter_context((output / "native-fault.log").open("w", encoding="utf-8"))
-        faulthandler.enable(file=fault_log, all_threads=True)
         require(sys.platform == "win32", "Actual Windows is required.")
         require(sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode,
                 "Run the native probe with -I -B -X utf8.")
@@ -655,7 +652,7 @@ def main():
             report.setdefault("speech_assertions", []).append({"name": "provider-result",
                 "events": speech_rows("provider-result")})
             ledger = library.root / "api-operations.sqlite"
-            with sqlite3.connect(ledger) as db:
+            with closing(sqlite3.connect(ledger)) as db:
                 operations = db.execute("SELECT estimate_micros,state,output_sha256 FROM operation").fetchall()
                 dump = "\n".join(db.iterdump())
             check("native zero-budget operation settles exactly once", len(operations) == 1
@@ -840,7 +837,6 @@ def main():
             report["failures"].append(traceback.format_exc())
         finally:
             try:
-                faulthandler.disable()
                 resources.close()
             except BaseException:
                 report["failures"].append(traceback.format_exc())

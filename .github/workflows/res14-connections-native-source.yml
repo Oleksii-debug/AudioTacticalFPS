@@ -223,6 +223,12 @@ jobs:
           assert retirement['initiation'] == 'production_close_handler'
           assert all(retirement[key] for key in ('source_destroyed', 'progress_closed', 'progress_timer_stopped', 'main_loop_running'))
           assert retirement['exit_on_frame_delete'] is False
+          assert type(retirement['source_hwnd']) is int and retirement['source_hwnd'] > 0
+          assert type(retirement['wx_destroy_identity_observed']) is bool
+          native_exit = json.loads((out / 'native-process-exit.json').read_text(encoding='utf-8-sig'))
+          assert native_exit['source_commit'] == report['source_commit']
+          assert type(native_exit['process_exit_code']) is int and native_exit['process_exit_code'] == 0
+          assert native_exit['final_receipt_exists'] is True
           assert report['profile_export']['usable_credentials'] is False
           assert report['backup_restore_initiation'] == 'application_api'
           assert report['restored_offline_route']['status'] == 'PASS'
