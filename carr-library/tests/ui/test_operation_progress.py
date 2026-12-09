@@ -5,7 +5,7 @@ from pathlib import Path
 import threading
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 from tempfile import TemporaryDirectory
 
 from carr_library.progress import (ProgressHub, ProgressPreferences, decode_preferences,
@@ -120,6 +120,27 @@ class PresenterTests(unittest.TestCase):
         self.assertEqual(self.frame.messages, [])
         self.presenter.read_status()
         self.assertIn('total unknown', self.frame.messages[-1])
+
+    def test_audio_diagnostic_visible_and_keyboard_status_follow_current_locale(self):
+        raw = 'Progress audio unavailable: The local audio device could not play a progress notification.'
+        expected = 'Звукові повідомлення про перебіг недоступні: Локальний аудіопристрій не зміг відтворити повідомлення про перебіг.'
+        self.audio.error = raw
+        self.presenter.start('Import', total=4, unit='files')
+        self.now[0] = 3
+        self.presenter.update(2)
+        for language, detail, elapsed in (('uk', expected, 'Минуло секунд: 3.'),
+                                           ('en', raw, 'Elapsed 3 seconds.'),
+                                           ('uk', expected, 'Минуло секунд: 3.')):
+            with self.subTest(language=language):
+                self.frame.ui_language = language
+                self.presenter.tick()
+                self.assertTrue(self.label.label.endswith(detail))
+                self.assertEqual(self.gauge.value, 50)
+                self.presenter.read_status()
+                self.assertTrue(self.frame.messages[-1].endswith(elapsed + ' ' + detail))
+                self.assertEqual(self.frame.messages[-1].count(detail), 1)
+        self.assertEqual(self.audio.error, raw)
+        self.assertEqual(self.presenter.event.state, 'running')
 
     def test_known_gauge_never_reaches_100_before_actual_completion(self):
         event = self.presenter.start('Import', total=4, unit='files')
@@ -253,6 +274,92 @@ class PresenterTests(unittest.TestCase):
         self.presenter.tick()
         self.assertTrue(self.audio.closed)
 
+    def _deferred_fault(self, fault):
+        self.audio.quiescent = False
+        played, failures, releases = [], [], []
+        error = RuntimeError('Synthetic native lifetime error')
+        request = self.presenter.media_action(lambda: played.append(True),
+            failed=failures.append, on_close=lambda: releases.append(True))
+        timer = self.wx.later[-1]
+        if fault == 'alive':
+            injected = patch.object(request, 'alive', side_effect=error)
+        elif fault == 'ready':
+            injected = patch.object(type(request.hold), 'ready', new_callable=PropertyMock,
+                                    side_effect=error)
+        elif fault == 'clock':
+            injected = patch.object(self.presenter, 'clock', side_effect=error)
+        else:
+            injected = patch.object(self.wx, 'CallLater', side_effect=error)
+        with injected:
+            timer.run()
+        self.assertTrue(request.closed)
+        self.assertIsNone(request.timer)
+        self.assertFalse(self.presenter._requests)
+        self.assertFalse(self.presenter._holds)
+        self.assertFalse(self.audio.preferences.quiet)
+        self.assertEqual(failures, [error])
+        self.assertEqual(releases, [True])
+        self.assertEqual(played, [])
+        timer.action()
+        self.assertEqual(failures, [error])
+        self.assertEqual(releases, [True])
+        hold = self.presenter.hold_audio(recording=True)
+        hold.close()
+        self.audio.quiescent = True
+        self.presenter.media_action(lambda: played.append(True))
+        self.assertEqual(played, [True])
+
+    def test_deferred_destroyed_owner_releases_media_admission(self):
+        self._deferred_fault('alive')
+
+    def test_deferred_device_status_error_releases_media_admission(self):
+        self._deferred_fault('ready')
+
+    def test_deferred_clock_error_releases_media_admission(self):
+        self._deferred_fault('clock')
+
+    def test_deferred_timer_rejection_releases_media_admission(self):
+        self._deferred_fault('schedule')
+
+    def test_deferred_report_failure_does_not_retain_admission(self):
+        self.audio.quiescent = False
+        errors, releases = [], []
+        error = RuntimeError('Destroyed owner')
+        def failed(exc):
+            errors.append(exc)
+            raise ValueError('Reporting failed')
+        request = self.presenter.media_action(lambda: self.fail('unexpected playback'),
+            failed=failed, on_close=lambda: releases.append(True))
+        timer = self.wx.later[-1]
+        with patch.object(request, 'alive', side_effect=error):
+            with self.assertRaisesRegex(ValueError, 'Reporting failed'):
+                timer.run()
+        self.assertTrue(request.closed)
+        self.assertFalse(self.presenter._requests)
+        self.assertFalse(self.presenter._holds)
+        self.assertEqual(errors, [error])
+        self.assertEqual(releases, [True])
+
+    def test_deferred_action_failure_reported_only_once(self):
+        self.audio.quiescent = False
+        errors, releases = [], []
+        error = RuntimeError('Playback failed')
+        def action():
+            raise error
+        def failed(exc):
+            errors.append(exc)
+            raise ValueError('Reporting failed')
+        request = self.presenter.media_action(action, failed=failed,
+            on_close=lambda: releases.append(True))
+        self.audio.quiescent = True
+        with self.assertRaisesRegex(ValueError, 'Reporting failed'):
+            self.wx.later[-1].run()
+        self.assertTrue(request.closed)
+        self.assertFalse(self.presenter._requests)
+        self.assertFalse(self.presenter._holds)
+        self.assertEqual(errors, [error])
+        self.assertEqual(releases, [True])
+
     def test_observed_player_state_suppresses_media_and_paused_is_not_playing(self):
         class Player:
             state = 'playing'
@@ -312,6 +419,40 @@ class PresenterTests(unittest.TestCase):
         hold.close()
         self.presenter.media_action(lambda: starts.append(True), failed=errors.append)
         self.assertEqual(starts, [True])
+
+    def test_default_media_refusal_reports_in_current_locale_without_starting_content(self):
+        starts = []
+        for language, expected in (
+            ('uk', 'Зупиніть запис із мікрофона та підтвердьте звільнення ресурсів перед початком відтворення.'),
+            ('en', 'Stop the microphone recording and confirm cleanup before starting playback.'),
+        ):
+            self.frame.ui_language = language
+            hold = self.presenter.hold_audio(recording=True)
+            try:
+                self.assertIsNone(self.presenter.media_action(lambda: starts.append(True)))
+                self.assertEqual(self.frame.messages[-1], expected)
+                self.assertFalse(starts)
+            finally:
+                hold.close()
+        self.assertFalse(self.presenter._holds)
+        self.assertFalse(self.presenter._requests)
+
+    def test_default_media_timeout_reports_current_locale_and_releases_request(self):
+        starts = []
+        self.audio.quiescent = False
+        for language, expected in (
+            ('uk', 'Звукові повідомлення про перебіг не звільнили пристрій. Відтворення не розпочато.'),
+            ('en', 'Progress audio has not released its device. Playback was not started.'),
+        ):
+            self.frame.ui_language = language
+            request = self.presenter.media_action(lambda: starts.append(True), timeout=1)
+            self.now[0] += 2
+            self.wx.later[-1].run()
+            self.assertTrue(request.closed)
+            self.assertEqual(self.frame.messages[-1], expected)
+            self.assertFalse(self.presenter._holds)
+            self.assertFalse(self.presenter._requests)
+        self.assertFalse(starts)
 
     def test_capture_cannot_overtake_an_existing_queued_content_handoff(self):
         self.audio.quiescent = False
@@ -425,3 +566,174 @@ def test_selected_voice_and_quiet_preferences_survive_complete_backup(tmp_path):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PlayerRegistrationRollbackTests(unittest.TestCase):
+    def test_registration_failure_rolls_back_only_new_weak_reference(self):
+        import weakref
+
+        class Player:
+            pass
+
+        for existing in (False, True):
+            for error in (RuntimeError, KeyboardInterrupt):
+                with self.subTest(existing=existing, error=error.__name__):
+                    p = OperationProgress.__new__(OperationProgress)
+                    old, candidate = Player(), Player()
+                    p._players = {object(): weakref.ref(old)} if existing else {}
+                    previous = p._players.copy()
+                    failure = error('exact environment failure')
+                    with patch.object(p, '_environment', side_effect=failure):
+                        with self.assertRaises(error) as raised:
+                            p.register_player(candidate)
+                    self.assertIs(raised.exception, failure)
+                    self.assertEqual(p._players, previous)
+                    with patch.object(p, '_environment'):
+                        remove = p.register_player(candidate)
+                        self.assertEqual(sum(ref() is candidate for ref in p._players.values()), 1)
+                        remove()
+                    self.assertEqual(p._players, previous)
+
+
+class ProgressShutdownTests(unittest.TestCase):
+    def fixture(self):
+        from unittest.mock import Mock
+        p = OperationProgress.__new__(OperationProgress)
+        p.closed = False
+        a, b = Mock(), Mock()
+        p._requests = {a, b}
+        p.timer, p._voice_cancel, p.notifications, p._voice_executor = [Mock() for _ in range(4)]
+        return p, a, b
+
+    def assert_settled(self, p, a, b):
+        self.assertTrue(p.closed)
+        a.close.assert_called_once_with()
+        b.close.assert_called_once_with()
+        p.timer.Stop.assert_called_once_with()
+        p._voice_cancel.set.assert_called_once_with()
+        p.notifications.close.assert_called_once_with()
+        p._voice_executor.shutdown.assert_called_once_with(wait=False, cancel_futures=True)
+        p.close()
+        a.close.assert_called_once_with()
+        p.notifications.close.assert_called_once_with()
+
+    def single(self, target, exc_type=RuntimeError):
+        p, a, b = self.fixture()
+        error = exc_type('Synthetic close error')
+        {'request': a.close, 'timer': p.timer.Stop, 'cancel': p._voice_cancel.set,
+         'notifications': p.notifications.close, 'executor': p._voice_executor.shutdown}[target].side_effect = error
+        with self.assertRaises(exc_type) as caught:
+            p.close()
+        self.assertIs(caught.exception, error)
+        self.assert_settled(p, a, b)
+
+    def test_request(self): self.single('request')
+    def test_timer(self): self.single('timer')
+    def test_cancel(self): self.single('cancel')
+    def test_notifications(self): self.single('notifications')
+    def test_executor(self): self.single('executor')
+    def test_interrupt(self): self.single('request', KeyboardInterrupt)
+
+    def test_multiple(self):
+        p, a, b = self.fixture()
+        first, second = RuntimeError('timer'), OSError('notifications')
+        p.timer.Stop.side_effect = first
+        p.notifications.close.side_effect = second
+        with self.assertRaises(BaseExceptionGroup) as caught:
+            p.close()
+        self.assertEqual(caught.exception.exceptions, (first, second))
+        self.assert_settled(p, a, b)
+
+    def test_normal(self):
+        p, a, b = self.fixture()
+        p.close()
+        self.assert_settled(p, a, b)
+
+
+class ReentrantMediaAdmissionTests(unittest.TestCase):
+    def fixture(self):
+        from unittest.mock import Mock
+        p = OperationProgress.__new__(OperationProgress)
+        p.clock, p.closed = lambda: 0, False
+        p.library = object()
+        p.frame = SimpleNamespace(library=p.library)
+        p._requests, p._holds, p._recording_holds = set(), set(), set()
+        p.wx = NativeBoundary()
+        p.notifications = SimpleNamespace(quiescent=False)
+        p._environment = Mock()
+        self.p = p
+        self.action, self.failure, self.release = Mock(), Mock(), Mock()
+        self.alive = Mock(return_value=True)
+        self.request = p.media_action(self.action, alive=self.alive, failed=self.failure,
+                                      on_close=self.release)
+        self.assertFalse(self.request.closed)
+        self.timer = p.wx.later.pop(0)
+
+    def assert_rejected(self):
+        self.assertTrue(self.request.closed)
+        self.assertFalse(self.p._requests)
+        self.assertFalse(self.p._holds)
+        self.action.assert_not_called()
+        self.failure.assert_not_called()
+        self.release.assert_called_once_with()
+        self.assertEqual(self.p.wx.later, [])
+        self.timer.action()
+        self.release.assert_called_once_with()
+
+    def test_alive_changes_root(self):
+        self.fixture()
+        def alive():
+            self.p.frame.library = object()
+            return True
+        self.alive.side_effect = alive
+        self.p.notifications.quiescent = True
+        self.timer.run()
+        self.assert_rejected()
+
+    def test_alive_closes_request(self):
+        self.fixture()
+        def alive():
+            self.request.close()
+            return True
+        self.alive.side_effect = alive
+        self.timer.run()
+        self.assert_rejected()
+
+    def test_ready_closes_request(self):
+        self.fixture()
+        def ready():
+            self.request.close()
+            return True
+        with patch.object(type(self.request.hold), 'ready', new_callable=PropertyMock,
+                          side_effect=ready):
+            self.timer.run()
+        self.assert_rejected()
+
+    def test_ready_changes_root(self):
+        self.fixture()
+        def ready():
+            self.p.frame.library = object()
+            return False
+        with patch.object(type(self.request.hold), 'ready', new_callable=PropertyMock,
+                          side_effect=ready):
+            self.timer.run()
+        self.assert_rejected()
+
+    def test_ready_closes_presenter(self):
+        self.fixture()
+        def ready():
+            self.p.closed = True
+            return True
+        with patch.object(type(self.request.hold), 'ready', new_callable=PropertyMock,
+                          side_effect=ready):
+            self.timer.run()
+        self.assert_rejected()
+
+    def test_normal(self):
+        self.fixture()
+        self.p.notifications.quiescent = True
+        self.timer.run()
+        self.action.assert_called_once_with()
+        self.release.assert_called_once_with()
+        self.failure.assert_not_called()
+        self.assertTrue(self.request.closed)
