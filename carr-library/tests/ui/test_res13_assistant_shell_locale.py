@@ -93,7 +93,8 @@ def construct(tmp_path, language, active='two'):
     mapping = [node for node in tree.body if isinstance(node, ast.Assign)
                and any(isinstance(t, ast.Name) and t.id == '_UK' for t in node.targets)]
     module = ast.fix_missing_locations(ast.Module(body=mapping + [fn], type_ignores=[]))
-    helper = runpy.run_path(str(UI / 'studio_dialog_language.py'))
+    helper = runpy.run_path(str(UI / 'studio_dialog_language.py'),
+                            run_name='carr_library.ui.studio_dialog_language')
     wx = Wx()
     ns = dict(wx=wx, Path=Path, threading=threading,
               ThreadPoolExecutor=lambda **kwargs: object(),
@@ -208,7 +209,8 @@ def test_local_model_consent_preserves_literal_values(language, title, body, sel
     mapping = next((ast.literal_eval(node.value) for node in tree.body
                     if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name)
                     and t.id == '_UK' for t in node.targets)), {})
-    helper = runpy.run_path(str(UI / 'studio_dialog_language.py'))
+    helper = runpy.run_path(str(UI / 'studio_dialog_language.py'),
+                            run_name='carr_library.ui.studio_dialog_language')
     translate = helper['dialog_translator'](SimpleNamespace(ui_language=language), mapping)
     calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
              and isinstance(node.func, ast.Attribute) and node.func.attr == 'MessageDialog']
