@@ -29,7 +29,13 @@ def test_full_backup_restore_native_capacity_and_checksum(tmp_path, language):
     value = 'b' * 64
     directory = Mock()
     directory.ShowModal.return_value = wx.ID_OK
-    directory.GetPath.return_value = str(tmp_path)
+    backup_parent = tmp_path / 'backups'
+    backup_parent.mkdir()
+    backup_source = backup_parent / 'existing-backup'
+    backup_source.mkdir()
+    restore_parent = tmp_path / 'restore-targets'
+    restore_parent.mkdir()
+    directory.GetPath.side_effect = [str(backup_parent), str(backup_source), str(restore_parent)]
     confirmation = Mock()
     confirmation.ShowModal.return_value = wx.ID_NO
 
@@ -72,6 +78,7 @@ def test_full_backup_restore_native_capacity_and_checksum(tmp_path, language):
             assert job.call_args.args[0] == 'Backing up all libraries'
             with patch.object(library, 'backup', return_value='a' * 64) as execute:
                 job.call_args.args[1]()
+                assert execute.call_args.args[0].parent == backup_parent
                 assert execute.call_args.kwargs['capacity_profile'] == 'large-source-v1'
                 assert execute.call_args.kwargs['cancelled'] == frame.cancel_event.is_set
             job.reset_mock()
@@ -81,9 +88,12 @@ def test_full_backup_restore_native_capacity_and_checksum(tmp_path, language):
             assert not errors, errors
             job.assert_called_once()
             assert job.call_args.args[0] == 'Restoring backup'
-            restored = tmp_path / 'restored'
+            restored = restore_parent / 'restored'
             with patch.object(library_backup, 'restore_backup', return_value=restored) as execute:
                 result = job.call_args.args[1]()
+                assert execute.call_args.args[0] == backup_source
+                assert execute.call_args.args[1].parent == restore_parent
+                assert not execute.call_args.args[1].is_relative_to(backup_source)
                 assert execute.call_args.kwargs['expected_manifest_sha256'] == value
                 assert execute.call_args.kwargs['cancelled'] == frame.cancel_event.is_set
             with patch.object(wx, 'MessageDialog', return_value=confirmation), \
