@@ -425,3 +425,99 @@ def test_existing_stop_event_reaches_the_model_request(research):
         frame.complete(1)
     assert not research.calls
     dialogs.review.assert_not_called()
+
+
+def test_stop_after_prepare_returns_does_not_open_consent_or_clear_stop(research):
+    frame, dialogs, action = actions(research)
+    action.open()
+    _, operation, done = frame.jobs[0]
+    selected = operation()
+    # DesktopFrame receives Stop while the completed worker's callback is queued.
+    frame.cancel_event.set()
+    done(selected)
+    dialogs.profile.assert_not_called()
+    dialogs.approve.assert_not_called()
+    assert len(frame.jobs) == 1 and not research.calls
+    assert frame.cancel_event.is_set()
+
+
+def test_stop_after_generate_returns_does_not_open_review_or_save(research):
+    frame, dialogs, action = actions(research)
+    action.open()
+    frame.complete(0)
+    _, operation, done = frame.jobs[1]
+    draft = operation()
+    frame.cancel_event.set()
+    done(draft)
+    dialogs.review.assert_not_called()
+    assert len(frame.jobs) == 2 and len(research.calls) == 1
+    assert len(research.app.evidence(research.workspace, research.topic)) == 1
+    assert frame.cancel_event.is_set()
+
+
+def test_new_action_clearing_stop_does_not_revive_an_old_completion(research):
+    frame, dialogs, action = actions(research)
+    action.open()
+    _, operation, old_done = frame.jobs[0]
+    selected = operation()
+    frame.cancel_event.set()
+    action.open()
+    assert not frame.cancel_event.is_set()  # run_job intentionally clears it.
+    old_done(selected)
+    dialogs.profile.assert_not_called()
+    assert len(frame.jobs) == 2 and not research.calls
+    # The explicitly opened replacement action is still usable.
+    frame.complete(1)
+    frame.complete(2)
+    frame.complete(3)
+    assert len(research.calls) == 1
+    assert len(research.app.evidence(research.workspace, research.topic)) == 2
+
+
+@pytest.mark.parametrize('modal', ['profile', 'approve', 'review'])
+def test_stop_during_modal_does_not_schedule_a_stage_that_clears_stop(research, modal):
+    frame, dialogs, action = actions(research)
+    def stopped(*args):
+        frame.cancel_event.set()
+        return research.profile if modal == 'profile' else True
+    getattr(dialogs, modal).side_effect = stopped
+    action.open()
+    frame.complete(0)
+    if modal == 'review':
+        frame.complete(1)
+    assert len(frame.jobs) == (2 if modal == 'review' else 1)
+    assert len(research.calls) == (1 if modal == 'review' else 0)
+    assert len(research.app.evidence(research.workspace, research.topic)) == 1
+    assert frame.cancel_event.is_set()
+
+
+@pytest.mark.parametrize('modal', ['profile', 'approve', 'review'])
+def test_reentrant_new_action_invalidates_the_old_modal_result(research, modal):
+    frame, dialogs, action = actions(research)
+    def replacement(*args):
+        action.open()
+        return research.profile if modal == 'profile' else True
+    getattr(dialogs, modal).side_effect = replacement
+    action.open()
+    frame.complete(0)
+    if modal == 'review':
+        frame.complete(1)
+    # Only the replacement preparation is queued; no old generation/save follows.
+    assert len(frame.jobs) == (3 if modal == 'review' else 2)
+    assert len(research.calls) == (1 if modal == 'review' else 0)
+    assert len(research.app.evidence(research.workspace, research.topic)) == 1
+
+
+def test_late_stop_does_not_hide_an_already_committed_save_receipt(research):
+    frame, dialogs, action = actions(research)
+    action.open()
+    frame.complete(0)
+    frame.complete(1)
+    _, operation, done = frame.jobs[2]
+    identity = operation()
+    frame.cancel_event.set()
+    done(identity)
+    assert any(row.evidence_id == identity for row in research.app.evidence(
+        research.workspace, research.topic))
+    assert frame.messages[-1].startswith('Research draft saved as a new note.')
+    assert len(frame.jobs) == 3 and len(research.calls) == 1

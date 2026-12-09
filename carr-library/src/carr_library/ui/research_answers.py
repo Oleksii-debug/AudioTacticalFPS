@@ -158,15 +158,33 @@ class ResearchActions:
         self.frame, self.scope_actions = frame, AcademicActions(frame)
         self.dialogs = dialogs or ResearchDialogs()
         self.gateway_factory = gateway_factory or (lambda path: ProviderGateway(BudgetLedger(path)))
+        self._action = None
 
     def _error(self, error):
         self.frame.report(_tr(self.frame, 'Local research unavailable: {error}', error=error))
 
+    def _cancelled(self, action):
+        return self._action is not action or self.frame.cancel_event.is_set()
+
+    def _continue(self, action, scope):
+        if self._action is not action or not self.scope_actions._current(scope):
+            return False
+        if self.frame.cancel_event.is_set():
+            # run_job clears the shared event for each new stage. Settle this
+            # action before another job or a modal can make an old callback live.
+            self._action = None
+            return False
+        return True
+
     def open(self, event=None):
         try:
             scope = self.scope_actions._scope(topic=True)
+            action = self._action = object()
             options = self.dialogs.options(self.frame)
+            if self._action is not action:
+                return
             if options is None:
+                self._action = None
                 self.frame.report(_tr(self.frame, 'Local research cancelled. No model request was sent.'))
                 return
             self.scope_actions._require_current(scope)
@@ -175,18 +193,20 @@ class ResearchActions:
             def prepare():
                 self.scope_actions._require_current(scope)
                 return prepare_research(scope.library, scope.workspace, scope.topic, question,
-                    mode=mode, language=language, cancelled=self.frame.cancel_event.is_set)
+                    mode=mode, language=language, cancelled=lambda: self._cancelled(action))
             def prepared(selected):
-                if self.scope_actions._current(scope):
+                if self._continue(action, scope):
                     try:
-                        self._generate(scope, selected)
+                        self._generate(scope, selected, action)
                     except Exception as exc:
                         self._error(exc)
             self.frame.run_job('Preparing local research evidence', prepare, prepared)
         except Exception as exc:
             self._error(exc)
 
-    def _generate(self, scope, selected):
+    def _generate(self, scope, selected, action):
+        if not self._continue(action, scope):
+            return
         store = profile = approval = gateway = None
         operation = uuid4().hex
         if selected.sources:
@@ -196,12 +216,19 @@ class ResearchActions:
             if not profiles:
                 raise ValueError(_tr(self.frame, 'Configure a local language-model profile in AI and API connections first.'))
             profile = self.dialogs.profile(self.frame, profiles)
+            if not self._continue(action, scope):
+                return
             self.scope_actions._require_current(scope)
             if profile is None:
+                self._action = None
                 return
             if profile not in profiles:
                 raise ValueError(_tr(self.frame, 'Choose a valid local profile.'))
-            if not self.dialogs.approve(self.frame, selected, profile):
+            approved = self.dialogs.approve(self.frame, selected, profile)
+            if not self._continue(action, scope):
+                return
+            if not approved:
+                self._action = None
                 self.frame.report(_tr(self.frame, 'Local research cancelled. No model request was sent.'))
                 return
             self.scope_actions._require_current(scope)
@@ -212,25 +239,33 @@ class ResearchActions:
         def generate():
             self.scope_actions._require_current(scope)
             return generate_research(scope.library, selected, gateway, profile, approval=approval,
-                operation_id=operation, profile_store=store, cancelled=self.frame.cancel_event.is_set)
+                operation_id=operation, profile_store=store, cancelled=lambda: self._cancelled(action))
         def done(draft):
-            if not self.scope_actions._current(scope):
+            if not self._continue(action, scope):
                 return
             try:
-                if not self.dialogs.review(self.frame, draft):
+                accepted = self.dialogs.review(self.frame, draft)
+                if not self._continue(action, scope):
+                    return
+                if not accepted:
+                    self._action = None
                     self.frame.report(_tr(self.frame, 'Research draft closed. Saved notes are unchanged.'))
                     return
                 self.scope_actions._require_current(scope)
                 def save():
                     self.scope_actions._require_current(scope)
-                    return save_research(scope.library, draft, cancelled=self.frame.cancel_event.is_set)
+                    return save_research(scope.library, draft, cancelled=lambda: self._cancelled(action))
                 def saved(identity):
-                    if self.scope_actions._current(scope):
+                    # A returned save receipt means publication already committed;
+                    # late Stop must not hide that result or cause another save.
+                    if self._action is action and self.scope_actions._current(scope):
+                        self._action = None
                         self.frame.report(_tr(self.frame, 'Research draft saved as a new note. Reopen it in saved research without contacting the model.'))
                 self.frame.run_job('Saving generated research note', save, saved)
             except Exception as exc:
                 self._error(exc)
-        self.frame.run_job('Generating local research draft', generate, done)
+        if self._continue(action, scope):
+            self.frame.run_job('Generating local research draft', generate, done)
 
 
 def install_research_answers(frame, menu):
