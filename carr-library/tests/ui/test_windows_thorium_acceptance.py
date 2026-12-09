@@ -202,7 +202,7 @@ class NativeReceiptContracts(unittest.TestCase):
                                                    'Audio project', desktop.main_document)
         self.assertTrue(accepted(row, [document]))
         for delta in (dict(name='Closing'), dict(role=probe.TEXT), dict(offscreen=True), dict(enabled=False), dict(focusable=False),
-                      dict(automation_id='chapter-1'), dict(class_name='r2-no-focus-outline'), dict(process_id=456)):
+                      dict(automation_id='chapter-1'), dict(process_id=456)):
             with self.subTest(delta=delta):
                 self.assertFalse(accepted(dict(row, **delta), [document]))
         for ancestors in ([], [desktop.main_document], [dict(document, name='Another book')],
@@ -234,6 +234,37 @@ class NativeReceiptContracts(unittest.TestCase):
                 self.assertEqual(result['requested_after_ns'], 100)
                 self.assertEqual(desktop.record['keyboard_events'], original_keys)
                 self.assertEqual(desktop.record['chapter_navigation_focus'], result)
+
+    def test_chapter_settlement_survives_temporary_outline_expiry_without_accepting_stale_focus(self):
+        for format_name in ('epub', 'daisy-2.02'):
+            for stale in (False, True):
+                with self.subTest(format_name=format_name, stale=stale):
+                    desktop, row, _, events = self.chapter_fixture(format_name)
+                    expired = dict(row, class_name='smil-par r2-no-focus-outline' if format_name == 'daisy-2.02'
+                                   else 'r2-no-focus-outline', focused=True)
+                    reads = []
+                    def elements():
+                        reads.append(True)
+                        return [('chapter', row if len(reads) == 1 else expired)]
+                    desktop.elements = elements
+                    desktop.describe = lambda element: dict(expired)
+                    if stale:
+                        events[0]['perf_counter_ns'], events[1]['perf_counter_ns'] = 50, 60
+                    original_keys = list(desktop.record['keyboard_events'])
+                    with patch.object(probe, 'monotonic', side_effect=self.chapter_clock()), \
+                         patch.object(probe, 'perf_counter_ns', return_value=500):
+                        if stale:
+                            with self.assertRaisesRegex(TimeoutError, 'chapter destination focus'):
+                                probe.wait_chapter_navigation(desktop)
+                            self.assertNotIn('chapter_navigation_focus', desktop.record)
+                        else:
+                            result = probe.wait_chapter_navigation(desktop)
+                            self.assertGreater(len(reads), 1)
+                            self.assertEqual(result['provider'], expired)
+                            self.assertEqual(result['after'], expired)
+                            self.assertEqual(result['focus'], events[0])
+                            self.assertEqual(result['speech'], events[1])
+                    self.assertEqual(desktop.record['keyboard_events'], original_keys)
 
     def test_chapter_settlement_rejects_stale_link_toolbar_or_incomplete_focus(self):
         desktop, row, _, good = self.chapter_fixture()

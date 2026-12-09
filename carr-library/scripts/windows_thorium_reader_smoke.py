@@ -304,14 +304,18 @@ def native_source_candidate(row, text, identity, ancestors, document):
 
 
 def native_chapter_candidate(row, name, identity, ancestors, title, outer):
-    """The real destination of TOC navigation, not a toolbar or old source."""
+    """The real destination of TOC navigation, not a toolbar or old source.
+
+    Thorium's temporary r2-link-target outline expires after 1--2 seconds.
+    Identity and owned book ancestry remain stable; wait_chapter_navigation
+    separately requires fresh native focus and speech after the actual Return.
+    """
     if (not ancestors or len(ancestors) > 64 or outer['role'] != DOCUMENT
             or outer['name'] != 'Thorium - ' + title):
         return False
     document = next((item for item in ancestors if item['role'] == DOCUMENT), None)
     return bool(row['name'] == name and row['role'] == GROUP and not row['offscreen']
         and row['enabled'] and row['focusable'] and row['automation_id'] == identity
-        and 'r2-link-target' in row['class_name'].split()
         and row['process_id'] == outer['process_id'] and document
         and document['name'] == title and document['process_id'] == outer['process_id']
         and document['runtime_id'] != outer['runtime_id'])
