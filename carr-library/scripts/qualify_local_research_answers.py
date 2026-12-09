@@ -177,7 +177,7 @@ def run(args):
                     (request.fingerprint(profile),), allow_loopback=True)
                 operation = uuid4().hex
                 case_report.update(operation_id=operation, request_sha256=request.fingerprint(profile),
-                    prompt_sha256=sha256(local_answers.research_prompt(selected.language).encode('utf-8')).hexdigest())
+                    prompt_sha256=sha256(local_answers.research_prompt(selected.language, mode=selected.mode).encode('utf-8')).hexdigest())
                 draft = local_answers.generate_research(app, selected, gateway, profile,
                     approval=approval, operation_id=operation, profile_store=store,
                     cancelled=lambda: monotonic() >= deadline)
@@ -225,7 +225,9 @@ def run(args):
         report['model_calls'] = wire_count
         report['seconds'] = round(monotonic() - started, 4)
         report['module_sha256'] = sha256(Path(local_answers.__file__).read_bytes()).hexdigest()
-        report['prompt_sha256_by_language'] = {language: sha256(local_answers.research_prompt(language).encode('utf-8')).hexdigest()
+        report['prompt_sha256_by_language_and_mode'] = {
+            language: {mode: sha256(local_answers.research_prompt(language, mode=mode).encode('utf-8')).hexdigest()
+                       for mode in ('answer', 'summary')}
             for language in ('en', 'uk')}
         _json(args.output / 'result.json', report)
     return report

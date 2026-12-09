@@ -5,11 +5,14 @@ import json
 from pathlib import Path
 import subprocess
 
+import pytest
+
 from scripts import qualify_local_research_answers as qualification
 
 
-def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, monkeypatch):
-    cases = [dict(id='plumbing-a', language='en', mode='answer',
+@pytest.mark.parametrize('positive_mode', ['answer', 'summary'])
+def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, monkeypatch, positive_mode):
+    cases = [dict(id='plumbing-a', language='en', mode=positive_mode,
         question='How long was the synthetic observation?',
         sources=[dict(id='source-a', title='Plumbing fixture',
             text='The synthetic observation lasted 37 minutes. Every result was retained beside the original review log.')],
@@ -61,11 +64,21 @@ def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, 
     assert report['backup_restore'] == 'PASS_WITHOUT_MODEL_CALL'
     assert report['independent_claim_review'] == 'PENDING'
     assert all(row['entailment'] == 'REQUIRES_INDEPENDENT_CLAIM_REVIEW' for row in report['cases'])
+    prompts = report['prompt_sha256_by_language_and_mode']
+    assert set(prompts) == {'en', 'uk'}
+    assert all(set(modes) == {'answer', 'summary'} and modes['answer'] != modes['summary']
+               for modes in prompts.values())
+    assert 'prompt_sha256_by_language' not in report
     for number in (1, 2):
         case_dir = args.output / f'case-{number:02}'
         assert json.loads((case_dir / 'request.json').read_text()) == calls[number - 1]
         assert (case_dir / 'response.json').is_file() and (case_dir / 'draft.txt').is_file()
         assert json.loads((case_dir / 'result.json').read_text()) == report['cases'][number - 1]
+        marker = 'RESEARCH INPUT JSON:\n'
+        prefix = calls[number - 1]['messages'][0]['content'].split(marker, 1)[0] + marker
+        row = report['cases'][number - 1]
+        assert row['prompt_sha256'] == sha256(prefix.encode('utf-8')).hexdigest()
+        assert row['prompt_sha256'] == prompts[row['language']][row['mode']]
     assert (args.output / 'frozen-corpus.json').read_bytes() == fixture.read_bytes()
     assert (args.output / 'frozen-policy.json').read_bytes() == policy.read_bytes()
 
@@ -115,7 +128,6 @@ def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, 
     duplicate.output = tmp_path / 'duplicate'
     duplicate.second_regression_fixture = third
     duplicate.second_regression_fixture_sha256 = expanded.fixture_sha256
-    import pytest
     with pytest.raises(AssertionError, match='distinct frozen identity'):
         qualification.run_cohorts(duplicate)
     assert len(calls) == 12 and not duplicate.output.exists()

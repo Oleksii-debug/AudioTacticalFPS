@@ -1,5 +1,6 @@
 """Real library/evidence/ledger contracts; synthetic transport is not model QA."""
 from dataclasses import replace
+from hashlib import sha256
 import json
 from types import SimpleNamespace
 from uuid import uuid4
@@ -95,8 +96,9 @@ def test_empty_topic_abstains_without_a_model_or_profile(research):
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
-def test_prompt_requires_all_four_fields_and_uses_only_selected_locale_examples(language):
-    prompt = research_prompt(language)
+@pytest.mark.parametrize('mode', ['answer', 'summary'])
+def test_prompt_requires_all_four_fields_and_uses_only_selected_locale_examples(language, mode):
+    prompt = research_prompt(language, mode=mode)
     answer = json.loads(prompt.split('evidence):\n', 1)[1].split('\n', 1)[0])
     abstain = json.loads(prompt.split('unsupported):\n', 1)[1].split('\n', 1)[0])
     assert list(answer) == list(abstain) == ['schema', 'status', 'reason', 'claims']
@@ -108,6 +110,41 @@ def test_prompt_requires_all_four_fields_and_uses_only_selected_locale_examples(
         assert 'in Ukrainian, never English' in prompt
     else:
         assert abstain['reason'] == 'The supplied excerpts do not establish the requested fact.'
+
+
+@pytest.mark.parametrize('language,mode,expected', [
+    ('en', 'answer', '6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a'),
+    ('uk', 'answer', 'd05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae'),
+    ('en', 'summary', '03017118348c2d93e9d238672ebbc4ee6da092ad629bdd4bf0e6d2b58bcd23f1'),
+    ('uk', 'summary', '97398443b3ca217b11f5d080cf6af1090b6271d123b5f6e41e27871a7befe08e'),
+])
+def test_real_request_preserves_observed_prompt_for_selected_mode(research, language, mode, expected):
+    # Immutable prefix hashes from first7ac answer and first215 summary requests.
+    # No cohort facts, labels or model response are needed by this contract.
+    selected = prepare_research(research.app, research.workspace, research.topic,
+        research.selected.question, mode=mode, language=language)
+    generate(research, selected=selected)
+    wire, = research.calls
+    assert set(wire) == {'messages', 'model', 'response_format', 'stream'}
+    assert wire['model'] == research.profile.model
+    assert wire['response_format'] == {'type': 'json_object'} and wire['stream'] is False
+    message, = wire['messages']
+    assert message['role'] == 'user'
+    marker = 'RESEARCH INPUT JSON:\n'
+    prefix, data = message['content'].split(marker, 1)
+    assert sha256((prefix + marker).encode('utf-8')).hexdigest() == expected
+    assert json.loads(data) == dict(mode=mode, language=language,
+        question=selected.question, sources=[dict(id='E1', text=research.raw)])
+    assert 'PRIVATE NOTE' not in message['content'] and 'OTHER WORKSPACE' not in message['content']
+
+
+@pytest.mark.parametrize('bad_mode', ['', 'outline', 'ANSWER', None, False])
+def test_unknown_prompt_mode_cannot_build_a_request(research, bad_mode):
+    with pytest.raises(ValueError, match='answer or summary'):
+        research_prompt('en', mode=bad_mode)
+    with pytest.raises(ValueError, match='answer or summary'):
+        research_request(replace(research.selected, mode=bad_mode))
+    assert research.calls == []
 
 
 @pytest.mark.parametrize('bad', [
