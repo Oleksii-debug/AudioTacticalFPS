@@ -345,9 +345,18 @@ def _rank(workspace, passages, metadata, query, mode, limit, budget, ranker, cac
         if reason is not None and report is not None:
             report(reason)
         budget.check()
-        return thematic.search(workspace, passages, query, limit=limit,
+        hits = thematic.search(workspace, passages, query, limit=limit,
                                timeout=min(60.0, budget.remaining()), cancelled=budget.stopped,
                                question_fallback=True, ranking=ranking)
+        if reason is not None and ranker is not None:
+            # A caller may not have a status observer, and a selected result
+            # outlives that transient message. Retain the actual retrieval
+            # route with each hit; a requested semantic search is not proof
+            # that the local model ran for this source window. A missing model
+            # already has its own notice in LibraryApp._materialize_search.
+            for hit in hits:
+                hit['reason'] = reason + ' ' + hit['reason']
+        return hits
     if mode == 'semantic' and ranker is not None:
         from ..semantic import OfflineSemanticRanker
         if not isinstance(ranker, OfflineSemanticRanker):

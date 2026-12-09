@@ -88,3 +88,54 @@ def test_relationship_gate_rejects_relabelled_or_incomplete_acceptance(defect):
         first['retained_component'] = {'api-operations.sqlite': '1' * 64}
     with pytest.raises((AssertionError, KeyError)):
         PROBE.validate_journey_relationships(first, restored)
+
+
+@pytest.mark.parametrize(('language', 'text'), (
+    ('en', 'edit read only Provider plan: 2 slash 2 completed; Completed.'),
+    ('uk', 'edit read only План запитів: завершено 2 слеш 2; Завершено.'),
+))
+def test_actual_symbol_expansion_preserves_both_completed_counts(language, text):
+    PROBE.require_completion_speech(text, language)
+
+
+@pytest.mark.parametrize(('language', 'text'), (
+    ('en', 'Provider plan: 12 slash 2 completed'),
+    ('en', 'Provider plan: 2 slash 20 completed'),
+    ('en', 'Provider plan: 2 slash 3 completed'),
+    ('en', 'Provider plan: 2/2 completed'),
+    ('en', 'Provider plan: 2 slash 2 running'),
+    ('en', 'Another task: 2 slash 2 completed'),
+    ('uk', 'План запитів: завершено 2 slash 2'),
+))
+def test_speech_count_guard_cannot_replace_missing_or_wrong_result(language, text):
+    with pytest.raises(AssertionError):
+        PROBE.require_completion_speech(text, language)
+
+
+def test_result_reread_waits_for_actual_queued_tab_before_refocus():
+    from types import SimpleNamespace
+    status, other = object(), object()
+    focused, focus_calls, keys = [status], [], []
+    def focus(control):
+        focused[0] = control
+        focus_calls.append(control)
+        yield lambda: focused[0] is control, 'focus observed', 12
+    def wait(predicate, label):
+        yield predicate, label, 12
+    context = dict(frame=SimpleNamespace(status=status), focus=focus, wait=wait,
+                   press=keys.append, wx=SimpleNamespace(WXK_TAB=9,
+                       Window=SimpleNamespace(FindFocus=lambda: focused[0])))
+    sequence = PROBE.reread_completed_status(context)
+    initial, _, _ = next(sequence)
+    assert initial() and focus_calls == [status]
+    departed, _, timeout = next(sequence)
+    assert keys == [9] and timeout == 12
+    # The native input is queued: testing the wait does not grant another
+    # focus event or turn a stalled key into a successful observation.
+    assert not departed() and focus_calls == [status]
+    focused[0] = other
+    assert departed()
+    returned, _, _ = next(sequence)
+    assert returned() and focus_calls == [status, status]
+    with pytest.raises(StopIteration):
+        next(sequence)

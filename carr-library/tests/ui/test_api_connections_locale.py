@@ -261,7 +261,7 @@ def test_real_profile_form_localizes_controls_and_keeps_literal_values(
                     and (view.wx.EVT_BUTTON, None) in w.bindings]
         captions.append(view.dialog.FindWindow(view.wx.ID_CLOSE).label)
         keys = [caption.split('&')[1][0].casefold() for caption in captions]
-        assert len(set(keys)) == len(keys)
+        assert len(keys) == 13 and len(set(keys)) == 13
     settings(language, inspect, choices=[index, *extra_choices],
              answers=[NAME, endpoint, *extra_answers])
 
@@ -887,3 +887,60 @@ def test_provider_workspaces_wait_for_actual_settings_owner_destruction(settings
     else:
         assert calls[0][1] == {}
     assert not view.transport.calls and not view.frame.jobs
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('approved', [False, True])
+def test_import_form_reviews_exact_profiles_and_never_activates_provider(settings, tmp_path, language, approved):
+    """Drive the real import event with real persistence; widgets are controlled."""
+    from dataclasses import asdict
+
+    profile = ProviderProfile('retained', NAME, 'openai-compatible',
+        'http://127.0.0.1:8080/v1', MODEL, ('llm',), local=True)
+    incoming = ProviderProfile('incoming', NAME, 'google-translation-v2',
+        'https://translation.googleapis.com/language/translate/v2', 'nmt', ('translation',))
+
+    def inspect(view):
+        before = view.controller.store.path.read_bytes()
+        view.output.write_text(json.dumps({'version': 1, 'profiles': [asdict(incoming)]},
+                                         ensure_ascii=False), encoding='utf-8')
+        view.click('Import profiles' if language == 'en' else 'Імпортувати профілі')
+        assert not view.transport.calls and not view.frame.jobs and not view.queued
+        assert not (view.controller.root / 'api-operations.sqlite').exists()
+        assert len(view.questions) == 1
+        notice, title, flags, parent = view.questions[0]
+        assert NAME in notice and incoming.endpoint in notice and incoming.model in notice
+        assert flags & view.wx.NO_DEFAULT and parent is view.dialog
+        assert title == ('Review imported connection profiles' if language == 'en'
+                         else 'Перегляд профілів для імпорту')
+        assert ('task approvals are not imported' if language == 'en'
+                else 'погодження завдань не імпортуються') in notice
+        chooser = view.forms[0]
+        assert chooser[1] == ('Import profiles without API keys' if language == 'en'
+                              else 'Імпорт профілів без ключів API')
+        assert chooser[4]['style'] == view.wx.FD_OPEN | view.wx.FD_FILE_MUST_EXIST
+        saved = view.controller.store.profiles()
+        assert saved[0] == profile
+        if approved:
+            assert len(saved) == 2 and saved[1].id not in (profile.id, incoming.id)
+            assert saved[1].endpoint == incoming.endpoint and saved[1].credential_ref is None
+            status = view.find('Connection status' if language == 'en' else 'Стан підключення')
+            assert status.focused
+            assert status.value.startswith('Imported 1 profiles.' if language == 'en' else 'Імпортовано профілі: 1.')
+        else:
+            assert saved == (profile,) and view.controller.store.path.read_bytes() == before
+    settings(language, inspect, profile=profile, approved=approved, files=[tmp_path / 'result.txt'])
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_import_rejection_is_localized_and_keeps_settings(settings, tmp_path, language):
+    def inspect(view):
+        view.output.write_text('{"version":1,"profiles":[{"unsupported":"synthetic-only"}]}', encoding='utf-8')
+        view.click('Import profiles' if language == 'en' else 'Імпортувати профілі')
+        status = view.find('Connection status' if language == 'en' else 'Стан підключення')
+        assert status.value == ('The selected profile export is invalid or exceeds its size limit.'
+            if language == 'en' else 'Вибраний файл експорту профілів пошкоджений або перевищує дозволений розмір.')
+        assert status.focused
+        assert not view.controller.store.path.exists()
+        assert not view.questions and not view.transport.calls and not view.frame.jobs
+    settings(language, inspect, files=[tmp_path / 'result.txt'])

@@ -13,6 +13,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -28,6 +29,28 @@ def load(name, path):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+
+def require_completion_speech(text, language):
+    """Match the actual eSpeak symbol-expanded count, not the widget's raw slash."""
+    assert type(text) is str and language in ('en', 'uk')
+    compact = ' '.join(text.split()).casefold()
+    title, completed, slash = (('Provider plan', 'completed', 'slash') if language == 'en'
+                               else ('План запитів', 'завершено', 'слеш'))
+    assert title.casefold() in compact and completed in compact
+    assert re.search(r'(?<!\d)2\s+' + re.escape(slash) + r'\s+2(?!\d)', compact)
+
+
+
+def reread_completed_status(context):
+    """Wait for queued native Tab to leave before anchoring the fresh read."""
+    c = SimpleNamespace(**context)
+    yield from c.focus(c.frame.status)
+    c.press(c.wx.WXK_TAB)
+    yield from c.wait(lambda: c.wx.Window.FindFocus() != c.frame.status,
+                      'Native Tab leaves the completed provider-plan status')
+    yield from c.focus(c.frame.status)
 
 
 def configure(context):
@@ -164,18 +187,28 @@ def scenario(context):
         c.check('native review contains both exact accounts, outputs and the bounded total',
             all(value in dialog.details.GetValue() for value in ('Synthetic local plan account',
                 'Synthetic external plan account', str(local_output), str(remote_output), '0.000100')))
-        started = c.mark()
         yield from approve(dialog, yes=True)
-        yield from c.wait(lambda: local_output.exists() and remote_output.exists() and not c.frame.working,
+        summary = tr('Provider plan: {completed}/{total} completed; {status}. Results and costs remain in provider history.').format(
+            completed=2, total=2, status=tr('Completed'))
+        yield from c.wait(lambda: local_output.exists() and remote_output.exists() and not c.frame.working
+                          and c.frame.status.GetValue() == summary,
                           'Actual HYBRID plan completes both local and external reviewed steps', 30)
-        yield from c.focus(c.frame.status)
-        yield from c.speech(started, ['2/2', 'завершено' if c.args.ui_language == 'uk' else 'completed'], 'whole HYBRID result')
+        c.report['hybrid_completion_value'] = c.frame.status.GetValue()
         complete, = service.summaries()
         c.check('two independently reviewed real gateway operations completed', complete['mode'] == 'HYBRID'
             and complete['status'] == 'complete' and complete['completed'] == 2
             and complete['estimate_micros'] == 100 and len(c.fixture.rows) == 2
             and not c.fixture.rows[0]['credential_present'] and c.fixture.rows[1]['credential_matches']
             and local_output.read_text(encoding='utf-8') == remote_output.read_text(encoding='utf-8') == c.RESULT)
+        # A fast result can change this already-focused status while NVDA is
+        # speaking the running value. Observe a real Tab before refocusing,
+        # as in the admitted API cancellation route; the speech guard stays 15s.
+        started = c.mark()
+        yield from reread_completed_status(context)
+        parts = (['План запитів', 'завершено', 'слеш'] if c.args.ui_language == 'uk'
+                 else ['Provider plan', 'completed', 'slash'])
+        yield from c.speech(started, parts, 'whole HYBRID result')
+        require_completion_speech(' '.join(c.report['speech_assertions'][-1]['actual_text']), c.args.ui_language)
         history = yield from open_dialog('history')
         inspect(history, 'history', 'complete-history')
         c.check('history shows two exact saved results and unknown billing', len(history.rows) == 2
@@ -366,6 +399,8 @@ def validate_reports(initial_path, restored_path, source_commit, language):
             assert [e['text'] for e in actual] == assertion['actual_text']
             joined = ' '.join(e['text'] for e in actual).casefold()
             assert all(part.casefold() in joined for part in assertion['required_text'])
+            if assertion['name'] == 'whole HYBRID result':
+                require_completion_speech(joined, language)
         phases = ['initial-plan-empty', 'reviewed-hybrid-plan', 'complete-history', 'uncertain-history'] if phase == 'initial' else ['restored-plans', 'restored-history-inactive']
         assert [s['phase'] for s in row['job_stages']] == phases
         for stage in row['job_stages']:

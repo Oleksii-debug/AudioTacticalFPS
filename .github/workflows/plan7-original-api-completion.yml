@@ -49,6 +49,31 @@ jobs:
         run: |
           set -euo pipefail
           python -B scripts/ci_check.py --jobs 2 tests/e2e/test_provider_audio.py tests/e2e/test_provider_media.py tests/e2e/test_provider_capabilities.py tests/e2e/test_provider_ocr_capabilities.py tests/e2e/test_res14_http_response_framing.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_provider_optional_modes.py tests/e2e/test_provider_budget_transitions.py tests/e2e/test_res14_provider_composition.py tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py tests/ui/test_provider_audio_tasks.py tests/ui/test_api_history_integration.py tests/e2e/test_provider_preferences.py tests/ui/test_provider_preferences.py tests/storage/test_provider_preferences_backup.py tests/e2e/test_provider_jobs.py tests/ui/test_provider_jobs_dialog.py tests/storage/test_provider_jobs_backup.py tests/assistant/test_translation_modes.py tests/ui/test_translation_locale.py tests/storage/test_backup_productivity_state.py tests/ui/test_provider_jobs_native.py 2>&1 | tee plan7-original-api-results/source.txt
+      - name: Require complete canonical library merge and atomic provider history
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/storage/test_backup_merge.py \
+            tests/ui/test_backup_merge_dialog.py \
+            tests/ui/test_desktop_handlers.py \
+            tests/storage/test_backup_merge_content_stop.py \
+            tests/storage/test_backup_merge_typed_union.py \
+            tests/storage/test_res12_merge_decision_snapshot.py \
+            tests/storage/test_res15_merge_independent.py \
+            tests/storage/test_res15_merge_natural_conflicts.py \
+            tests/storage/test_res15_merge_page_and_choices.py \
+            tests/storage/test_backup_boundary.py \
+            tests/storage/test_backup_content_revalidation.py \
+            tests/storage/test_backup_v3_compatibility.py \
+            tests/storage/test_complete_pending_backup.py \
+            tests/storage/test_library_backup.py \
+            tests/storage/test_library_restore_cancel_boundary.py \
+            tests/storage/test_optional_backup_roots.py \
+            tests/storage/test_res12_full_merge_union.py \
+            tests/storage/test_backup_merge_process_death.py \
+            tests/storage/test_backup_merge_identity_and_recordings.py \
+            tests/storage/test_backup_merge_provider_jobs.py \
+            2>&1 | tee plan7-original-api-results/merged-library.txt
       - name: Require exact binary upload and no replay against owned numeric TCP only
         run: |
           set -euo pipefail
