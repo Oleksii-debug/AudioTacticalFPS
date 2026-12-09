@@ -9,11 +9,12 @@ from tempfile import TemporaryDirectory
 
 from .engines import EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled, _number, _output, _request, _run, _wave_info
 from .jobs import (_json_bytes, _replacement_identity, atomic_json, checked_directory,
-                   file_identity, publish_noreplace, regular_file, verified_reader)
+                   file_identity, publish_noreplace, regular_file, sha256_file, verified_reader)
 from .kx47_voice_profile import _copy_input
 from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path, offline_environment
 from .models import digest, text
 from . import omnivoice_cpu_runtime as _cpu
+from ..native_file_metadata import stream_change_time
 
 
 ENGINE = 'kx47-omnivoice'
@@ -771,7 +772,8 @@ class OmniVoiceEngine:
                     # Retain exact output identity through geometry, gain and
                     # registration checks; publication admits that same identity.
                     raw_stat = regular_file(ready)
-                    output_guard.enter_context(verified_reader(ready, expected_identity=file_identity(raw_stat)))
+                    output_reader = output_guard.enter_context(verified_reader(ready, expected_identity=file_identity(raw_stat)))
+                    output_change_time = stream_change_time(output_reader)
                     info = _wave_info(ready, cancelled=cancelled)
                     if (info['sample_rate'], info['channels']) != (24000, 1) or not 1 <= info['frames'] <= 120 * 24000:
                         raise ModelManifestError('Unexpected OmniVoice output geometry.')
@@ -791,22 +793,34 @@ class OmniVoiceEngine:
                         adjusted = stage / 'gain.wav'
                         _apply_pcm16_gain(ready, adjusted, volume, cancelled)
                         adjusted_stat = regular_file(adjusted)
-                        output_guard.enter_context(verified_reader(adjusted, expected_identity=file_identity(adjusted_stat)))
+                        output_reader = output_guard.enter_context(verified_reader(adjusted, expected_identity=file_identity(adjusted_stat)))
+                        output_change_time = stream_change_time(output_reader)
                         if _wave_info(adjusted, cancelled=cancelled) != info:
                             raise ModelManifestError('OmniVoice gain changed output geometry.')
                         ready = adjusted
                         output_identity = _replacement_identity(adjusted_stat)
+                    output_sha256 = sha256_file(ready, cancelled=lambda: _cancelled(cancelled),
+                                                expected_identity=output_identity[:5])
                 current, _ = self._selected(voice, cancelled)
                 if current.manifest_sha256 != manifest.manifest_sha256:
                     raise ModelManifestError('The registration changed during local synthesis.')
-            _cancelled(cancelled)
-            if not os.path.samestat(parent, checked_directory(output.parent).stat()):
-                raise ModelManifestError('The output folder changed during local synthesis.')
+            # Windows readers close before the writable publication flush.
+            # Bind exact bytes as well as native ChangeTime across callbacks.
             def publication_cancelled():
                 _cancelled(cancelled)
                 self._current_registration(manifest)
+                if _replacement_identity(regular_file(ready)) != output_identity:
+                    raise ModelManifestError('Publication stage changed before admission.')
+                with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
+                    if stream_change_time(stream) != output_change_time:
+                        raise ModelManifestError('OmniVoice output changed after validation.')
+                    if sha256_file(ready, expected_identity=output_identity[:5]) != output_sha256:
+                        raise ModelManifestError('OmniVoice output changed after validation.')
                 return False
 
+            publication_cancelled()
+            if not os.path.samestat(parent, checked_directory(output.parent).stat()):
+                raise ModelManifestError('The output folder changed during local synthesis.')
             publish_noreplace(ready, output, cancelled=publication_cancelled,
                               expected_stage_identity=output_identity,
                               expected_parent_identity=(parent.st_dev, parent.st_ino))
