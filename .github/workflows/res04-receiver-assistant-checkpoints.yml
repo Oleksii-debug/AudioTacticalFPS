@@ -1,7 +1,7 @@
 name: RES-04 receiver assistant checkpoint and workflow bounds
 on:
   push:
-    branches: [resonance/res04-receiver-assistant-checkpoints-5c5e8d0]
+    branches: [resonance/res04-receiver-assistant-checkpoints-5c5e8d0, resonance/assistant-continuation-reconcile-20261209]
 permissions:
   contents: read
 jobs:
@@ -97,6 +97,12 @@ jobs:
           python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res12_owned_checkpoint.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_res06_workflow_batch_budget.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_canonical_backup.py tests/assistant/test_res06_saved_job_review.py 2>&1 | tee assistant-checkpoint-results/source-tests.txt
           # The durable review module uses an existing synthetic numeric-loopback HTTP server; never enable external sockets.
           python -B scripts/ci_check.py --jobs 1 --allow-loopback tests/assistant/test_res06_durable_review_handoff.py 2>&1 | tee assistant-checkpoint-results/loopback-tests.txt
+          test "$(git rev-parse HEAD)" = "$ASSISTANT_TESTED_SHA"
+          git diff --exit-code -- src tests scripts
+      - name: Require assistant search continuation, content Stop and retained receiver contracts
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_library_search_pages.py tests/assistant/test_res06_local_path_prefix.py tests/assistant/test_res06_submit_snapshot.py tests/assistant/test_res06_artifact_receipts.py tests/assistant/test_scheduling.py tests/assistant/test_scheduling_handlers.py tests/assistant/test_production_bridge.py tests/assistant/test_res06_plan_admission.py tests/assistant/test_res06_selected_script_binding.py tests/assistant/test_res06_studio_snapshot_reopen.py tests/assistant/test_res06_receiver_proposal_summary.py tests/assistant/test_res06_modal_proposal_authority.py tests/assistant/test_res06_strict_plan_clarification_receiver.py tests/assistant/test_res06_review_exact_controls.py tests/assistant/test_scheduling_cli.py tests/assistant/test_planning_runtime.py tests/assistant/test_planning_handlers.py tests/assistant/test_typed_local_tools.py tests/assistant/test_res06_cross_receipt.py tests/assistant/test_res06_direct_operation_receipt.py tests/assistant/test_res06_audio_plan_studio_defaults.py tests/assistant/test_res06_plan_file_roundtrip.py 2>&1 | tee assistant-checkpoint-results/continuation-source-tests.txt
           test "$(git rev-parse HEAD)" = "$ASSISTANT_TESTED_SHA"
           git diff --exit-code -- src tests scripts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
