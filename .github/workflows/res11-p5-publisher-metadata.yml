@@ -1,0 +1,55 @@
+name: RES-11 P5 pinned publisher metadata only
+
+on:
+  push:
+    branches: ['res11/plan6-p5-publisher-metadata-20261209']
+    paths: ['carr-library/scripts/capture_p5_publisher_metadata.py', '.github/workflows/res11-p5-publisher-metadata.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-p5-publisher-metadata-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  metadata-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Require first attempt and exact metadata-only source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code
+          python -B - <<'PY'
+          import ast, pathlib
+          ast.parse(pathlib.Path('carr-library/scripts/capture_p5_publisher_metadata.py').read_bytes())
+          PY
+      - name: Read the five fixed public metadata files without weights or model runtime
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B carr-library/scripts/capture_p5_publisher_metadata.py --output res11-p5-publisher-metadata
+          git diff --exit-code
+      - name: Preserve every original metadata file and the first outcome
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-p5-publisher-metadata-${{ github.sha }}
+          path: res11-p5-publisher-metadata/
+          if-no-files-found: error
+          retention-days: 14
