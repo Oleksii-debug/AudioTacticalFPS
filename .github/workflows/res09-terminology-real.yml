@@ -1,0 +1,288 @@
+name: RES-09 experimental native terminology qualification
+on:
+  pull_request:
+    branches: [res14/receive-product-privacy-https-20261208]
+    paths:
+      - '.github/workflows/res09-terminology-real.yml'
+      - 'carr-library/docs/acceptance/res09-terminology-20261209/*.py'
+permissions:
+  contents: read
+concurrency:
+  group: res09-terminology-real-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  source-inference:
+    runs-on: windows-2022
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve exact checkout bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5c5e8d0d9b4227ea77c395d55e2741ccd22704c5
+          path: canonical
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Acquire the canonical standalone CPython without building or installing Resonance
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $project = Join-Path $env:GITHUB_WORKSPACE 'canonical/carr-library'
+          $target = Join-Path $env:RUNNER_TEMP ('res09-source-python-' + $env:GITHUB_RUN_ID)
+          if (Test-Path -LiteralPath $target) { throw 'Python work must be fresh.' }
+          New-Item -ItemType Directory -Path $target | Out-Null
+          $lock = Get-Content -LiteralPath (Join-Path $project 'packaging/windows-python.json') -Raw | ConvertFrom-Json
+          $expected = 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f'
+          if ($lock.target -cne 'cpython-3.11.18-windows-x86_64-none' -or $lock.download.sha256 -cne $expected -or $lock.download.url -cne 'https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.11.18%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz') { throw 'Unexpected canonical Python lock.' }
+          $archive = Join-Path $target 'python.tar.gz'
+          & curl.exe --fail --location --retry 2 --max-time 300 --max-filesize 134217728 --output $archive $lock.download.url
+          if ($LASTEXITCODE -ne 0 -or (Get-Item -LiteralPath $archive).Length -gt 128MB -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) { throw 'Pinned CPython archive acquisition failed.' }
+          $extract = @'
+          import hashlib, pathlib, sys, tarfile
+          path, root = map(pathlib.Path,sys.argv[1:])
+          assert hashlib.sha256(path.read_bytes()).hexdigest()=='f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f'
+          with tarfile.open(path,'r:gz') as archive:
+              members=archive.getmembers()
+              assert 0<len(members)<=50000 and sum(m.size for m in members)<=512*1024**2
+              for m in members:
+                  parts=pathlib.PurePosixPath(m.name).parts
+                  assert parts and parts[0]=='python' and '..' not in parts and '\\' not in m.name and (m.isfile() or m.isdir())
+              archive.extractall(root,filter='data')
+          '@
+          $extract | python -I -B -X utf8 - $archive $target
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned Python extraction failed.' }
+          $base = Join-Path $target 'python/python.exe'
+          & $base -I -B -X utf8 -c "import struct,sys; assert sys.version_info[:3]==(3,11,18) and struct.calcsize('P')==8; print(sys.version)"
+          if ($LASTEXITCODE -ne 0) { throw 'Exact native CPython did not run.' }
+          $venv = Join-Path $target 'source-venv'
+          & $base -I -B -m venv $venv
+          if ($LASTEXITCODE -ne 0) { throw 'Source dependency environment failed.' }
+          $scripts = Join-Path $venv 'Scripts'
+          & (Join-Path $scripts 'python.exe') -I -B -X utf8 -c "import sys; assert sys.version_info[:3]==(3,11,18); assert sys.prefix!=sys.base_prefix"
+          if ($LASTEXITCODE -ne 0) { throw 'Exact source environment validation failed.' }
+          $scripts | Out-File $env:GITHUB_PATH -Encoding utf8 -Append
+          "RES09_BASE_PYTHON=$base" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Offline controller admission and source-only dependencies
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $project = Join-Path $env:GITHUB_WORKSPACE 'canonical/carr-library'
+          $canonical = Join-Path $env:GITHUB_WORKSPACE 'canonical'
+          if ((git -C $canonical rev-parse HEAD) -cne '5c5e8d0d9b4227ea77c395d55e2741ccd22704c5') { throw 'Unexpected exact receiver.' }
+          $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/docs/acceptance/res09-terminology-20261209/terminology_probe.py'
+          $deps = @'
+          import importlib.metadata as m, pathlib, struct, subprocess, sys, tomllib
+          assert sys.version_info[:3] == (3, 11, 18) and struct.calcsize('P') == 8
+          roots = [pathlib.Path(x) for x in sys.argv[1:]]
+          projects = [tomllib.loads((root/'pyproject.toml').read_text(encoding='utf-8'))['project'] for root in roots]
+          requirements = list(dict.fromkeys(r for p in projects for r in [*p['dependencies'],*p['optional-dependencies'].get('sync',[]),*p['optional-dependencies'].get('test',[])]))
+          p = projects[0]
+          subprocess.check_call([sys.executable,'-m','pip','install',*requirements])
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Do not install the application.')
+          '@
+          $deps | python -I -B -X utf8 - $project
+          if ($LASTEXITCODE -ne 0) { throw 'Source dependency preparation failed.' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed.' }
+          Push-Location $project
+          try {
+            $env:PYTHONPATH = 'src'
+            python -B -m unittest discover -s tests/loopback -p test_res09_context_gateway.py -v
+            if ($LASTEXITCODE -ne 0) { throw 'Gateway contracts failed.' }
+            python -B -m unittest discover -s tests/packaging -p test_local_translation_setup.py -v
+            if ($LASTEXITCODE -ne 0) { throw 'Runtime setup contracts failed.' }
+            $preflight = @'
+          import importlib.util, pathlib, sys
+          root, controller = map(pathlib.Path,sys.argv[1:])
+          sys.path[:0] = [str(root/'src'),str(root)]
+          spec = importlib.util.spec_from_file_location('current_long_job',controller)
+          m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+          from carr_library.providers import ProviderProfile, translation_request, _local_translation_wire
+          from hashlib import sha1
+          cli=(root/'src/carr_library/translation_cli.py').read_bytes()
+          assert sha1(b'blob '+str(len(cli)).encode()+b'\0'+cli).hexdigest()==m.CLI_BLOB
+          assert m.validate_cases()==12
+          import types
+          base_protocol=types.SimpleNamespace(context_user_prompt=lambda q,d,b: 'baseline:'+b, strict_json=lambda b,maximum: __import__('json').loads(b), MAX_TEXT=131072)
+          protocol=m.ExperimentalProtocol(base_protocol)
+          p=ProviderProfile(id='local-translator',name='Synthetic',provider='libretranslate-local',
+              endpoint='http://127.0.0.1:18090',model=m.FAMILY,capabilities=('translation',),local=True)
+          for case,source,target,q,focused,historical in m.CASES:
+              first=translation_request(p,q,source,target,background=focused)
+              second=translation_request(p,q,source,target,background=m.terminology_background(q,m.TERMS[case]))
+              route,a=_local_translation_wire(p,first); route2,b=_local_translation_wire(p,second)
+              assert route==route2=='/translate-context' and a['q']==b['q']==q
+              assert first.fingerprint(p)!=second.fingerprint(p)
+              assert {k:v for k,v in a.items() if k!='background'}=={k:v for k,v in b.items() if k!='background'}
+              direction=source+'-'+target
+              message=protocol.context_user_prompt(q,direction,b['background'])
+              assert message.endswith(q) and message.startswith('Reference the following translations:')
+              assert protocol.context_user_prompt(q,direction,focused)=='baseline:'+focused
+              assert protocol.rendered_context_prompt({'prompt':message},q,direction,b['background'])==message
+              print(case,source,target,len(q.encode('utf-8')))
+          '@
+            $preflight | python -I -B -X utf8 - $project $controller
+            if ($LASTEXITCODE -ne 0) { throw 'Current receiver corpus preflight failed.' }
+          } finally { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue; Pop-Location }
+      - name: Choose working volume and acquire only the existing pinned translation component
+        timeout-minutes: 160
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $drive = Get-PSDrive -PSProvider FileSystem | Where-Object {$_.Free -gt 13GB -and $_.Root -match '^[A-Za-z]:\\$'} | Sort-Object Free -Descending | Select-Object -First 1
+          if (!$drive) { throw 'No working volume has 13 GiB free.' }
+          $work = Join-Path $drive.Root ('res09-context-' + $env:GITHUB_RUN_ID)
+          if (Test-Path -LiteralPath $work) { throw 'Working directory must be fresh.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          $evidence = Join-Path $work 'evidence'
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          "RES09_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES09_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          @{status='IN_PROGRESS';phase='pinned acquisition';candidate='5c5e8d0d9b4227ea77c395d55e2741ccd22704c5'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence 'preparation-status.json') -Encoding utf8
+          $project = Join-Path $env:GITHUB_WORKSPACE 'canonical/carr-library'
+          $prep = @'
+          import importlib.util, json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          sys.path[:0] = [str(root/'src'),str(root)]
+          spec = importlib.util.spec_from_file_location('context_setup',root/'packaging/setup_local_translation.py')
+          helper = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(helper)
+          result = helper.prepare(pathlib.Path(sys.argv[2]))
+          assert result['status']=='PREPARED'
+          print(json.dumps(result,sort_keys=True))
+          '@
+          $prep | python -I -B -X utf8 - $project (Join-Path $work 'runtime') | Tee-Object (Join-Path $evidence 'preparation.txt')
+          if ($LASTEXITCODE -ne 0) {
+            @{status='FAIL';phase='pinned acquisition';exit_code=$LASTEXITCODE;candidate='5c5e8d0d9b4227ea77c395d55e2741ccd22704c5'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence 'preparation-status.json') -Encoding utf8
+            throw 'Exact component preparation failed.'
+          }
+          $lock = Get-Content -LiteralPath (Join-Path $project 'packaging/hymt3-setup/source-lock.json') -Raw | ConvertFrom-Json
+          $runtime = Join-Path $work 'runtime'
+          $rows = @()
+          foreach ($item in @($lock.runtime) + @($lock.assets.PSObject.Properties.Value)) {
+            $file = Join-Path $runtime $item.destination
+            $length = (Get-Item -LiteralPath $file).Length
+            $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($length -ne $item.bytes -or $hash -cne $item.sha256) { throw 'Independent input hash mismatch.' }
+            $rows += @{path=$item.destination;bytes=$length;sha256=$hash}
+          }
+          $rows | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $evidence 'asset-hashes-before.json') -Encoding utf8
+          @{status='PASS';phase='pinned acquisition and independent hashes';candidate='5c5e8d0d9b4227ea77c395d55e2741ccd22704c5'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence 'preparation-status.json') -Encoding utf8
+      - name: Actual experimental terminology bridge under owned firewall rules
+        timeout-minutes: 190
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES09_WORK
+          $evidence = $env:RES09_EVIDENCE
+          $runtime = Join-Path $work 'runtime'
+          $project = Join-Path $env:GITHUB_WORKSPACE 'canonical/carr-library'
+          $control = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/docs/acceptance'
+          $programs = @(@((Get-Command python).Source, $env:RES09_BASE_PYTHON) + @(Get-ChildItem (Join-Path $runtime 'native') -Recurse -File -Filter '*.exe' | Select-Object -ExpandProperty FullName) | Sort-Object -Unique)
+          if ($programs.Count -lt 2 -or $programs.Count -gt 128 -or @($programs | Sort-Object -Unique).Count -ne $programs.Count) { throw 'Unexpected executable inventory.' }
+          $prefix = 'RES09-context-job-' + [guid]::NewGuid().ToString('N')
+          $rules = @()
+          $profiles = @(Get-NetFirewallProfile | Select-Object Name,Enabled)
+          if ($profiles.Count -ne 3) { throw 'Unexpected firewall profiles.' }
+          $profiles | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence 'firewall-profiles-before.json')
+          try {
+            Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True
+            foreach ($program in $programs) {
+              $name = $prefix + '-' + $rules.Count
+              $rules += $name
+              $rules | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence 'firewall-owned.json')
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Profile Any -Program $program -Enabled True | Out-Null
+            }
+            function Verify-Offline($label) {
+              $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules)
+              $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
+              if ($active.Count -ne $programs.Count -or @($active | Where-Object {$_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block'}).Count -ne 0 -or @(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0 -or @(Get-NetFirewallProfile | Where-Object {$_.Enabled -ne 'True'}).Count -ne 0) { throw 'Outbound rule inventory is not active.' }
+              @{status='PASS';programs=$filters;rules=$rules} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $evidence $label)
+            }
+            Verify-Offline 'firewall-before.json'
+            $receiver = Join-Path $env:GITHUB_WORKSPACE 'canonical'
+            python -I -B -X utf8 (Join-Path $control 'res09-terminology-20261209/terminology_probe.py') --canonical $receiver --wire $receiver --gateway $receiver --manifest (Join-Path $runtime 'local-translator-runtime.json') --output (Join-Path $evidence 'pair') --allow-loopback
+            if ($LASTEXITCODE -ne 0) { throw 'Actual explicit-context diagnostic failed.' }
+            Verify-Offline 'firewall-after.json'
+            $before = @(Get-Content -LiteralPath (Join-Path $evidence 'asset-hashes-before.json') -Raw | ConvertFrom-Json)
+            foreach ($item in $before) {
+              $file = Join-Path $runtime $item.path
+              if ((Get-Item -LiteralPath $file).Length -ne $item.bytes -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -cne $item.sha256) { throw 'Input bytes changed during inference.' }
+            }
+            @{status='PASS';files=$before} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $evidence 'asset-hashes-after.json')
+          } finally {
+            foreach ($name in $rules) { Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule }
+            foreach ($profile in $profiles) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled }
+          }
+      - name: Verify and restore only owned firewall state
+        if: always()
+        run: |
+          if (!$env:RES09_EVIDENCE) { exit 0 }
+          $ErrorActionPreference = 'Stop'
+          $e = $env:RES09_EVIDENCE
+          $rp = Join-Path $e 'firewall-owned.json'
+          $pp = Join-Path $e 'firewall-profiles-before.json'
+          if (Test-Path -LiteralPath $rp) {
+            $rules = @(Get-Content -LiteralPath $rp -Raw | ConvertFrom-Json)
+            if ($rules.Count -gt 128 -or @($rules | Where-Object {$_ -cnotmatch '^RES09-context-job-[0-9a-f]{32}-[0-9]{1,3}$'}).Count -ne 0) { throw 'Refusing unrelated firewall cleanup.' }
+            foreach ($name in $rules) { Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule }
+            if (@($rules | ForEach-Object { Get-NetFirewallRule -Name $_ -ErrorAction SilentlyContinue }).Count -ne 0) { throw 'An owned rule remains.' }
+          }
+          if (Test-Path -LiteralPath $pp) {
+            $profiles = @(Get-Content -LiteralPath $pp -Raw | ConvertFrom-Json)
+            if ($profiles.Count -ne 3 -or @($profiles | Where-Object {$_.Name -notin @('Domain','Private','Public')}).Count -ne 0) { throw 'Unexpected original profiles.' }
+            foreach ($profile in $profiles) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled }
+            if (@(Compare-Object ($profiles | Sort-Object Name) (@(Get-NetFirewallProfile | Select-Object Name,Enabled) | Sort-Object Name) -Property Name,Enabled).Count -ne 0) { throw 'Profile restoration failed.' }
+            @{status='PASS'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-cleanup.json')
+          }
+      - name: Retain only bounded textual synthetic evidence
+        if: always()
+        id: admission
+        run: |
+          if (!$env:RES09_EVIDENCE) { exit 0 }
+          $check = @'
+          import pathlib, stat, sys
+          root=pathlib.Path(sys.argv[1]); total=0
+          for p in root.rglob('*'):
+              info=p.lstat()
+              assert not getattr(info,'st_file_attributes',0)&0x400
+              if stat.S_ISDIR(info.st_mode): continue
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink==1
+              assert p.suffix.lower() in {'.json','.jsonl','.txt','.html'}
+              raw=p.read_bytes()
+              assert len(raw)==info.st_size and len(raw)<=32*1024**2
+              raw.decode('utf-8-sig',errors='strict')
+              total+=len(raw); assert total<=96*1024**2
+          '@
+          $check | python -I -B -X utf8 - $env:RES09_EVIDENCE
+          if ($LASTEXITCODE -ne 0) { throw 'Text evidence admission failed.' }
+          'admitted=true' | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && steps.admission.outputs.admitted == 'true'
+        with:
+          name: res09-terminology-real-${{ github.run_id }}
+          path: ${{ env.RES09_EVIDENCE }}/
+          if-no-files-found: error
+          retention-days: 7
