@@ -1,12 +1,15 @@
 """Portable admission for the real Windows profile probe's keyboard batches."""
 import ctypes
 import importlib.util
+import json
 import os
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+
+from tests.ui import native_dialog_text
 
 
 _spec = importlib.util.spec_from_file_location('native_api_profile_probe',
@@ -199,3 +202,103 @@ def test_failed_review_cleanup_refuses_duplicate_no_choices():
     with pytest.raises(AssertionError, match='ambiguous'):
         desktop.close_owned(10, 20, refuse=True)
     desktop.api.PostMessageW.assert_not_called()
+
+
+def accessible_text_receipt():
+    request = dict(pid=41, hwnd=42, owner=40, title='Owned review')
+    name = 'Власна {name} & модель — Ångström 🗣\nhttps://example.com/v1'
+    row = dict(pid=41, hwnd=0, type=50020, name=name, enabled=True, offscreen=False)
+    receipt = dict(status='NATIVE_DIALOG_TEXT', method='UIA_Name', **request,
+                   **{'class': '#32770'}, enabled=True, offscreen=False,
+                   text_units=len(name.encode('utf-16-le')) // 2, elements=[row])
+    return request, receipt
+
+
+def test_read_only_native_text_keeps_exact_unicode_and_never_uses_expected_body():
+    request, receipt = accessible_text_receipt()
+    observed, text = native_dialog_text.admit_dialog_text(json.dumps(receipt).encode(), request)
+    assert observed == receipt and text == receipt['elements'][0]['name']
+    assert request['title'] not in text
+    assert set(request) == {'pid', 'hwnd', 'owner', 'title'}
+
+
+@pytest.mark.parametrize('changed', [
+    {'pid': 43}, {'hwnd': 43}, {'owner': 43}, {'title': 'Foreign review'},
+    {'enabled': False}, {'offscreen': True}, {'class': 'Edit'},
+    {'method': 'UIA_Invoke'}, {'pid': True}, {'text_units': True},
+])
+def test_read_only_native_text_refuses_changed_identity_or_non_read_observation(changed):
+    request, receipt = accessible_text_receipt()
+    receipt.update(changed)
+    with pytest.raises(AssertionError, match='does not match the dialog'):
+        native_dialog_text.admit_dialog_text(json.dumps(receipt).encode(), request)
+
+
+@pytest.mark.parametrize('changed', [
+    {'pid': 43}, {'pid': True}, {'hwnd': -1}, {'type': 1},
+    {'name': None}, {'enabled': 1}, {'offscreen': 0},
+])
+def test_read_only_native_text_refuses_foreign_or_malformed_virtual_elements(changed):
+    request, receipt = accessible_text_receipt()
+    receipt['elements'][0].update(changed)
+    with pytest.raises(AssertionError, match='Invalid owned accessible text element'):
+        native_dialog_text.admit_dialog_text(json.dumps(receipt).encode(), request)
+
+
+def test_hidden_accessible_names_cannot_satisfy_visible_review_body():
+    request, receipt = accessible_text_receipt()
+    receipt['elements'][0]['offscreen'] = True
+    observed, text = native_dialog_text.admit_dialog_text(json.dumps(receipt).encode(), request)
+    assert observed == receipt and text == ''
+
+
+@pytest.mark.parametrize('fault', ['bytes', 'nodes', 'text', 'length', 'json'])
+def test_native_text_admission_has_exact_finite_limits(fault):
+    request, receipt = accessible_text_receipt()
+    if fault == 'nodes':
+        receipt['elements'] *= native_dialog_text.MAX_NODES + 1
+    elif fault == 'text':
+        receipt['elements'][0]['name'] = '🗣' * (native_dialog_text.MAX_TEXT_UNITS // 2 + 1)
+    elif fault == 'length':
+        receipt['text_units'] += 1
+    output = json.dumps(receipt).encode()
+    if fault == 'bytes':
+        output = b' ' * (native_dialog_text.MAX_RECEIPT_BYTES + 1)
+    elif fault == 'json':
+        output = b'not-json'
+    with pytest.raises(AssertionError):
+        native_dialog_text.admit_dialog_text(output, request)
+
+
+def test_pending_read_only_helper_returns_to_gui_and_only_its_own_deadline_stops_it(monkeypatch):
+    helper = native_dialog_text.AccessibleDialogText.__new__(native_dialog_text.AccessibleDialogText)
+    helper.result = None
+    helper.process = Mock()
+    helper.process.poll.return_value = None
+    helper.output, helper.error = Mock(), Mock()
+    helper.deadline = 8.0
+    monkeypatch.setattr(native_dialog_text, 'monotonic', lambda: 7.9)
+    assert helper.poll() is None
+    helper.process.wait.assert_not_called()
+    helper.process.kill.assert_not_called()
+    helper.output.read.assert_not_called()
+    monkeypatch.setattr(native_dialog_text, 'monotonic', lambda: 8.0)
+    with pytest.raises(AssertionError, match='exceeded eight seconds'):
+        helper.poll()
+    helper.process.kill.assert_called_once_with()
+    helper.process.wait.assert_called_once_with(timeout=1)
+    helper.output.close.assert_called_once_with()
+    helper.error.close.assert_called_once_with()
+
+
+def test_read_only_helper_releases_output_even_when_its_own_cleanup_fails():
+    helper = native_dialog_text.AccessibleDialogText.__new__(native_dialog_text.AccessibleDialogText)
+    helper.process = Mock()
+    helper.process.poll.return_value = None
+    helper.process.wait.side_effect = TimeoutError('Owned helper did not exit')
+    helper.output, helper.error = Mock(), Mock()
+    with pytest.raises(TimeoutError, match='Owned helper'):
+        helper.close()
+    helper.process.kill.assert_called_once_with()
+    helper.output.close.assert_called_once_with()
+    helper.error.close.assert_called_once_with()

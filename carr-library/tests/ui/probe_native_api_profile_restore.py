@@ -22,6 +22,7 @@ from unittest.mock import Mock
 import pytest
 
 from tests.ui.native_res14_connections_smoke import consent_button
+from tests.ui.native_dialog_text import AccessibleDialogText
 
 
 def _require_owned(state, handle, *, owner=None, title=None, control=None, focus=None):
@@ -405,7 +406,7 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
     file_title = label('Import profiles without API keys')
     review_title = label('Review imported connection profiles')
     state = {'phase': 'outer', 'active': True, 'outer': None, 'timer': None,
-             'review_seen': False, 'file_receipts': [], 'ticks': 0}
+             'review_seen': False, 'file_receipts': [], 'ticks': 0, 'review_reader': None}
     errors, cleanup_timers = [], []
     started = monotonic()
     deadline = started + 25
@@ -584,22 +585,36 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
                 _require_owned(target, target['foreground'], owner=handle,
                                title=review_title, focus=no_button)
                 assert state['file_receipts'] == [(wx.ID_OK, str(selected_file))]
-                content = desktop.child_text(target['foreground'])
+                state['review_handle'] = target['foreground']
+                state['review_no_button'] = no_button
+                state['review_yes_button'] = yes_button
+                journal('review-native-text', observed=desktop.child_text(target['foreground']))
+                state['review_reader'] = AccessibleDialogText(pid=os.getpid(),
+                    hwnd=target['foreground'], owner=handle, title=review_title)
+                state['phase'] = 'review_text'
+            elif phase == 'review_text':
+                target = desktop.snapshot()
+                _require_owned(target, state['review_handle'], owner=handle,
+                    title=review_title, focus=state['review_no_button'])
+                observation = state['review_reader'].poll()
+                if observation is None:
+                    return
+                receipt, content = observation
+                journal('review-accessible-text', receipt=receipt)
                 for profile in source_profiles:
-                    assert profile.name in content and profile.model in content and profile.endpoint in content
+                    assert profile.name in content and profile.model in content and profile.endpoint in content, \
+                        'The actual accessible review must retain each exact profile name, model and endpoint.'
                 notice = label('Add {count} connection profiles?\n\n{profiles}\n\n'
                     'Existing profiles will be kept. Keys and task approvals are not imported. '
                     'Reconnect external accounts before use. Every task still needs separate approval.')
                 assert notice.rsplit('\n\n', 1)[1] in content
                 assert store.path.read_bytes() == before
                 state['review_seen'] = True
-                state['review_handle'] = target['foreground']
-                state['review_yes_button'] = yes_button
                 state['phase'] = 'review_yes' if decision == 'confirm' else 'review_closed'
                 # Require the actual default No HWND, including TaskDialog ID
                 # zero. Tab selects Yes; exact focus is rechecked before Enter.
                 press(target['foreground'], wx.WXK_TAB if decision == 'confirm' else wx.WXK_RETURN,
-                      owner=handle, title=review_title, focus=no_button)
+                      owner=handle, title=review_title, focus=state['review_no_button'])
             elif phase == 'review_yes':
                 assert store.path.read_bytes() == before
                 state['phase'] = 'review_closed'
@@ -639,9 +654,13 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
         state['timer'].Stop()
         for timer in cleanup_timers:
             timer.Stop()
-        host.Destroy()
-        app.ProcessPendingEvents()
-        watcher.join(timeout=1)
+        try:
+            if state['review_reader'] is not None:
+                state['review_reader'].close()
+        finally:
+            host.Destroy()
+            app.ProcessPendingEvents()
+            watcher.join(timeout=1)
 
 
 if __name__ == '__main__':
