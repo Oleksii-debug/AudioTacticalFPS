@@ -24,10 +24,38 @@ This confirms the real registered audio descriptions in a controlled source
 composition. It does not execute a vendor or native UI, and it overlaps the
 57 focused cases rather than adding 150 new independent scenarios.
 
-The new source-only workflow reuses the established Plan7 API qualification
-pattern and runs the complete new contracts plus existing gateway/controller/
-locale modules on Windows and Linux. Current remote qualification and an
-independent code review are **PENDING**. No D14 or whole-plan DONE claim is made.
+The complete Windows/Linux source qualification and independent code review
+are **PASS** for source commit
+5e7840a0ea0c5ff31116cc4110b1cb93a293cfb4. The source-only workflow reuses the
+established Plan7 API qualification pattern and runs all four complete modules:
+capability contracts (57 tests), provider gateway (18 tests and 4 subtests),
+API Connections controller (7 tests and 50 subtests), and locale contracts
+(26 tests). Each OS passed **108 tests and 54 subtests**, zero failures or skips.
+
+Primary run:
+[48326896174](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48326896174).
+Both job logs and retained ZIP artifacts were independently consumed; each
+tested-commit.txt equals the exact source above. Both source-binding.json files
+bind the actually imported registry and provider module to that commit's Git
+blobs and SHA256 bytes, with no working-tree change during execution.
+
+| OS | Successful job | Artifact | ZIP SHA256 |
+| --- | --- | --- | --- |
+| Windows 2022 | 148384367733 | 16297490599 | 5cbcccedad88ae2c4420ce208abb79a055a44db9b434c25fb97b6bc0c8089c9c |
+| Ubuntu 24.04 | 148384368446 | 16295578301 | 1d829366b2f514d447528b155ffc9498f380ce9aa054f7e0e7af598227a3ac4a |
+
+The independent code review checked the actual request types, route and mode
+constraints, provider/cost/duration/Hy-MT3 constants, passive behavior and local
+voice engine bounds, and found no integration blocker. The subsequent
+documentation-only evidence update preserves the qualified source, tests and
+workflow bytes.
+
+This acceptance covers the passive versioned capability records and their
+controlled source contracts. Native UI, vendor execution, paid requests,
+neural inference and app installation remain outside this run. The separate
+audio composition above verifies the registered audio descriptions. Other
+optional adapter owners retain their own execution and integration evidence.
+No D14 or whole-plan DONE claim is made here.
 
 ## Public interface
 
