@@ -462,7 +462,9 @@ def positive_control(fixtures, output, receipt, support, runner_temp):
         try:
             with capture:
                 observations['stimulus_start_ns'] = perf_counter_ns()
-                winsound.PlaySound(str(target), winsound.SND_FILENAME | winsound.SND_SYNC)
+                # Python 3.11 uses synchronous playback by default. SND_SYNC
+                # is a newer Python export; never request SND_ASYNC here.
+                winsound.PlaySound(str(target), winsound.SND_FILENAME)
                 observations['stimulus_end_ns'] = perf_counter_ns()
                 sleep(.25)
         finally:

@@ -12,6 +12,7 @@ from pathlib import Path
 import struct
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import zipfile
@@ -173,6 +174,47 @@ class NativeReceiptContracts(unittest.TestCase):
         record['format']['waveformat_hex'] = bytes(18).hex()
         with self.assertRaises(AssertionError):
             probe.pcm_windows(path, record)
+
+    def test_positive_control_supports_the_python311_winsound_surface(self):
+        # Public API compatibility only. The driver, decoder and packet receipt
+        # below are explicit doubles and never establish native playback.
+        from carr_library.audio import runtime
+        wave, record = self.wave()
+        raw = wave.read_bytes()
+        fixtures = self.root / 'fixtures'
+        fixtures.mkdir()
+        audio = b'synthetic retained MP3 identity for API compatibility'
+        with zipfile.ZipFile(fixtures / 'epub-narrated-from-wav.epub', 'x') as out:
+            out.writestr('audio/master.mp3', audio)
+        processor = self.root / 'decoder-fixture'
+        processor.write_bytes(b'Not a native executable')
+        calls = []
+        sound = SimpleNamespace(SND_FILENAME=0x20000, PlaySound=lambda path, flags: calls.append((path, flags)))
+        class Capture:
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def evidence(self):
+                return record
+        def capture(receipt, path):
+            path.write_bytes(raw)
+            return Capture()
+        def decode(argv, **kwargs):
+            Path(argv[-1]).write_bytes(raw)
+        with (patch.dict(sys.modules, {'winsound': sound, 'prepare_thorium_acceptance': prepare}),
+              patch.dict(prepare.PIN['fixture_artifact'], {'audio_sha256': sha256(audio).hexdigest()}),
+              patch.object(runtime, 'resolve_ffmpeg', return_value=processor),
+              patch.object(probe.subprocess, 'run', side_effect=decode),
+              patch.object(probe, 'same_default_endpoint', return_value={}),
+              patch.object(probe, 'perf_counter_ns', side_effect=[10000000000, 12000000000]),
+              patch.object(probe, 'sleep')):
+            result = probe.positive_control(fixtures, self.root / 'control', {},
+                                            SimpleNamespace(create_render_capture=capture), self.root)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(Path(calls[0][0]).name, 'positive.wav')
+        self.assertEqual(calls[0][1], sound.SND_FILENAME)
+        self.assertEqual(result['measurement']['status'], 'PASS')
 
     def test_unmodified_documented_import_and_read_commands(self):
         executable, profile, book = self.root / 'Thorium.exe', self.root / 'profile', self.root / 'book.epub'
