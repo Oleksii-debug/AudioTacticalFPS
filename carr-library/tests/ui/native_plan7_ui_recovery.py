@@ -445,6 +445,23 @@ class NativeDriver:
     def mark(self, name):
         self.marks[name] = len(self.helper.read_events(self.events))
 
+    def observed_focus(self, mark, control):
+        # wx can receive focus before NVDA processes the accessibility event.
+        # Ctrl+A sent in that interval cancels the queued focus announcement
+        # without producing the separate selection speech this journey needs.
+        rows = [row for row in self.helper.read_events(self.events)[self.marks[mark]:]
+                if row.get("kind") == "focus"]
+        if self.wx.Window.FindFocus() != control or not rows:
+            return None
+        row = rows[-1]
+        if (row.get("pid") == self.nvda_pid and row.get("process_id") == os.getpid()
+                and row.get("window_handle") == int(control.GetHandle())
+                and row.get("role") == "EDITABLETEXT"
+                and "FOCUSED" in row.get("states", [])
+                and "INVISIBLE" not in row.get("states", [])):
+            return row
+        return None
+
     def spoken(self, mark, parts):
         rows = [row for row in self.helper.read_events(self.events)[self.marks[mark]:]
                 if row.get("kind") == "synth_speech" and row.get("pid") == self.nvda_pid
@@ -733,6 +750,7 @@ def recovery_sequence(driver, library, config):
     report.update(manifest_sha256=writer["manifest_sha256"], backup_inventory=file_inventory(folder),
                   database_graph=database_graph(library.root))
     driver.check("ordinary restoration did not modify the source backup", report["backup_inventory"] == writer["backup_inventory"])
+    driver.mark("restored-note-focus")
     frame._open_workspace(fixture["workspace"], fixture["topic"])
     report["fixture_anchors"].append({"kind": "restored-saved-workspace-and-topic"})
     yield driver.wait(lambda: not frame.working and frame.evidence is not None
@@ -741,7 +759,11 @@ def recovery_sequence(driver, library, config):
     frame._restore_note_focus()
     frame.evidence.note.SetFocus()
     report["fixture_anchors"].append({"kind": "restored-note-initial-focus", "text_set_by_driver": False})
-    yield driver.wait(lambda: wx.Window.FindFocus() == frame.evidence.note, "restored note focus")
+    yield driver.wait(lambda: driver.observed_focus("restored-note-focus", frame.evidence.note),
+                      "restored note focus")
+    focus = driver.observed_focus("restored-note-focus", frame.evidence.note)
+    require(focus is not None, "Owned NVDA note focus changed before selection")
+    report["restored_note_focus"] = focus
     driver.mark("restored-note")
     driver.press(ord("A"), wx.MOD_CONTROL)
     yield from driver.speech("restored-note", [FINAL_NOTE], "actual restored saved note selection")

@@ -33,6 +33,8 @@ MODEL = "native-synthetic-model"
 FIRST = "Stored synthetic account"
 ADDED = "Native local account"
 EDITED = "Edited native local account"
+PROVIDER_RESULT = ('Provider output saved: {output}. Recorded cost is an estimate; '
+                   'actual billing was not supplied by the provider.')
 JOURNEYS = {
     'preferences': ('native_provider_preferences_journey.py', 'run_preferences_journey'),
     'preferences_restore': ('native_provider_preference_recovery_journey.py', 'run_restored_preferences_journey'),
@@ -40,6 +42,56 @@ JOURNEYS = {
     'merge': ('native_res12_merge_journey.py', 'run_merge_journey'),
     'stt': ('native_res14_stt_journey.py', 'run_stt_journey'),
 }
+
+
+def read_completed_result(context, control, expected, label, speech_parts):
+    """Read an exact completed value with real keys inside one original wait.
+
+    A status edit can already have focus while its worker finishes. SetFocus
+    does not request another NVDA read in that case; use the existing owned
+    native ReadAll gesture only after the complete expected value is present.
+    """
+    o, wx = context.o, context.wx
+    reader, completed = None, False
+    observed = {}
+
+    def advance():
+        nonlocal reader
+        if reader is None:
+            if control.GetValue() != expected or wx.Window.FindFocus() != control:
+                return False
+            owner = wx.GetTopLevelParent(control)
+            o.require(owner is not None
+                      and int(o.native.GetForegroundWindow()) == int(owner.GetHandle())
+                      and o.support.window_pid(o.native, control.GetHandle()) == os.getpid(),
+                      'The completed result is not the exact owned foreground control.')
+            o.mark(label)
+            reader = o.research.NativeReadAll(wx, o.simulator, o.native.GetForegroundWindow,
+                                             o.actions, control, expected)
+            context.state['reader'] = reader
+        if not reader():
+            return False
+        rows = [row for row in o.speech_rows(label)
+                if row.get('kind') == 'synth_speech' and row.get('synth') == 'espeak'
+                and row.get('pid') == o.nvda_pid
+                and row.get('focus', {}).get('process_id') == os.getpid()
+                and row.get('focus', {}).get('window_handle') == int(control.GetHandle())]
+        spoken = ' '.join(row['text'] for row in rows).casefold()
+        if not all(part.casefold() in spoken for part in speech_parts):
+            return False
+        observed.update(name=label, events=rows, required_parts=list(speech_parts),
+                        native_read_all=True, control_hwnd=int(control.GetHandle()),
+                        control_value=expected, control_sha256=sha256(expected.encode('utf-8')).hexdigest())
+        return True
+
+    try:
+        yield from o.wait(advance, 'actual NVDA completed result read: ' + label, 12)
+        context.report.setdefault('speech_assertions', []).append(observed)
+        completed = True
+    finally:
+        context.state.pop('reader', None)
+        if reader is not None:
+            reader.close(suppress_errors=not completed or context.state.get('failed', False))
 
 
 class JourneyBudget:
@@ -553,6 +605,13 @@ def main():
                 state.pop("reader", None)
                 reader.close(suppress_errors=state.get("failed", False))
 
+        def read_result(output_path, label):
+            expected = tr(PROVIDER_RESULT).format(output=str(output_path))
+            parts = ['Provider output saved' if args.language == 'en'
+                     else 'Результат постачальника збережено']
+            context = SimpleNamespace(o=o, wx=wx, state=state, report=report)
+            yield from read_completed_result(context, frame.status, expected, label, parts)
+
         def text_dialog(title, value, *, multiline=False):
             yield from wait(lambda: modal(title), "actual prompt: " + title)
             view = modal(title)
@@ -712,6 +771,7 @@ def main():
             tab_to=tab_to, button=button, tr=tr, mark=mark, spoken=spoken, speech_rows=speech_rows,
             native=native, simulator=simulator, guard_foreground=guard_foreground,
             open_connections=open_connections, configure=configure, read_status=read_status,
+            read_result=read_result,
             text_dialog=text_dialog, file_dialog=file_dialog, choice=choice,
             consent_controls=consent_controls, consent_button=consent_button,
             research=research, support=support, events_path=events_path, actions=actions,
@@ -845,12 +905,7 @@ def main():
             yield from wait(lambda: not frame.working and accepted.is_file(), "approved local result publication", 20)
             check("one exact accepted result", accepted.read_bytes() == ANSWER.encode()
                   and len(peer.requests) == 1 and not peer.errors)
-            yield from wait(lambda: wx.Window.FindFocus() == frame.status, "production task status focus")
-            yield from wait(lambda: spoken("provider-result", [
-                "Provider output saved" if args.language == "en" else "Результат постачальника збережено"]),
-                "NVDA announces actual local provider output")
-            report.setdefault("speech_assertions", []).append({"name": "provider-result",
-                "events": speech_rows("provider-result")})
+            yield from read_result(accepted, 'provider-result')
             ledger = library.root / "api-operations.sqlite"
             with closing(sqlite3.connect(ledger)) as db:
                 operations = db.execute("SELECT estimate_micros,state,output_sha256 FROM operation").fetchall()

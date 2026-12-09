@@ -4,12 +4,14 @@ Fixtures stop at the Windows/process boundary. They do not start NVDA, a
 synthesizer, an application, a driver, or a physical keyboard session.
 """
 from configparser import ConfigParser
+from concurrent.futures import ThreadPoolExecutor
 import ast
 import importlib.util
 import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
+from threading import Event
 from types import ModuleType, SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -209,6 +211,105 @@ class OwnedShutdownTests(unittest.TestCase):
         self.assertEqual(native.PostMessageW.call_count, 1)
         self.assertEqual(process.terminated, 0)
         self.assertEqual(observed["status"], "FAIL")
+
+
+class DirectorLiveShutdownTests(unittest.TestCase):
+    """Exercise the actual generator against the existing process boundary."""
+
+    def fixture(self, process=None, *, running=True, window_owner=None):
+        process = process or OwnedProcess()
+        state = SimpleNamespace(running=running, report={}, retirement={}, process=process)
+        native = SimpleNamespace(FindWindowW=Mock(return_value=68),
+                                 PostMessageW=Mock(return_value=True))
+        executor = ThreadPoolExecutor(max_workers=1)
+        self.addCleanup(executor.shutdown, wait=True)
+        self.enterContext(patch.object(support, "window_pid",
+            return_value=process.pid if window_owner is None else window_owner))
+        def wait(predicate, label, timeout):
+            yield predicate, label, timeout
+        api = SimpleNamespace(require=support.require,
+            shutdown_owned_nvda=support.shutdown_owned_nvda,
+            observe_owned_audio=Mock(return_value={"status": "observed before shutdown"}))
+        namespace = dict(support=api, process=process, native=native,
+            report=state.report, retirement=state.retirement, endpoint=None,
+            gui=SimpleNamespace(IsMainLoopRunning=lambda: state.running),
+            frame=SimpleNamespace(executor=executor), wait=wait)
+        tree = ast.parse(Path(research.__file__).read_text(encoding="utf-8"))
+        node, = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)
+                 and n.name == "retire_director_nvda"]
+        exec(compile(ast.Module(body=[node], type_ignores=[]), research.__file__, "exec"), namespace)
+        state.driver = namespace["retire_director_nvda"]()
+        state.native, state.api = native, api
+        return state
+
+    def test_owned_exit_can_wait_for_gui_dispatch_without_blocking_its_thread(self):
+        entered, dispatched = Event(), Event()
+        class AwaitingDispatch(OwnedProcess):
+            def wait(self, timeout):
+                self.waits.append(timeout)
+                entered.set()
+                if not dispatched.wait(0.5):
+                    raise subprocess.TimeoutExpired("GUI dispatch was blocked", timeout)
+                self.returncode = 0
+                return 0
+        f = self.fixture(AwaitingDispatch())
+        ready, _, timeout = next(f.driver)
+        self.assertEqual(timeout, 27)
+        self.assertTrue(entered.wait(0.5))
+        self.assertFalse(ready())
+        self.assertTrue(f.running)
+        dispatched.set()  # The same caller remains able to dispatch the GUI.
+        f.retirement["future"].result(timeout=1)
+        self.assertTrue(ready())
+        with self.assertRaises(StopIteration):
+            next(f.driver)
+        self.assertEqual(f.process.waits, [15])
+        self.assertEqual(f.process.terminated, 0)
+        self.assertEqual(f.native.PostMessageW.call_count, 1)
+        self.assertEqual(f.report["nvda_shutdown"]["exit_code"], 0)
+        self.assertEqual(f.report["nvda_shutdown_dispatch"], "native_main_loop")
+        f.api.observe_owned_audio.assert_called_once_with(None, f.process)
+
+    def test_stopped_dispatcher_refuses_before_native_quit_or_worker_submission(self):
+        f = self.fixture(running=False)
+        with self.assertRaisesRegex(AssertionError, "live native GUI"):
+            next(f.driver)
+        self.assertEqual(f.retirement, {})
+        self.assertEqual(f.process.waits, [])
+        f.native.PostMessageW.assert_not_called()
+        f.api.observe_owned_audio.assert_not_called()
+
+    def test_dispatcher_must_still_be_alive_after_normal_process_exit(self):
+        f = self.fixture()
+        next(f.driver)
+        f.retirement["future"].result(timeout=1)
+        f.running = False
+        with self.assertRaisesRegex(AssertionError, "before native GUI retirement"):
+            next(f.driver)
+        self.assertNotIn("nvda_shutdown_dispatch", f.report)
+        self.assertEqual(f.process.returncode, 0)
+
+    def test_foreign_window_worker_failure_is_never_promoted_to_retirement(self):
+        f = self.fixture(window_owner=9999)
+        next(f.driver)
+        with self.assertRaisesRegex(AssertionError, "not owned"):
+            f.retirement["future"].result(timeout=1)
+        with self.assertRaisesRegex(AssertionError, "not owned"):
+            next(f.driver)
+        f.native.PostMessageW.assert_not_called()
+        self.assertTrue(f.report["nvda_shutdown"]["forced_termination"])
+        self.assertNotIn("nvda_shutdown_dispatch", f.report)
+
+    def test_nonzero_process_exit_remains_failure_through_the_worker(self):
+        f = self.fixture(OwnedProcess(exit_code=7))
+        next(f.driver)
+        with self.assertRaisesRegex(AssertionError, "successfully"):
+            f.retirement["future"].result(timeout=1)
+        with self.assertRaisesRegex(AssertionError, "successfully"):
+            next(f.driver)
+        self.assertEqual(f.native.PostMessageW.call_count, 1)
+        self.assertEqual(f.process.terminated, 0)
+        self.assertNotIn("nvda_shutdown_dispatch", f.report)
 
 
 class ProductLocationsTests(unittest.TestCase):

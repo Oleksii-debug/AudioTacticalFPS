@@ -64,6 +64,63 @@ def test_observed_speech_wraps_preserve_required_words_but_do_not_invent_paths()
     assert not module.speech_contains("D: a temp provider result.txt", [r"D:\a\temp\provider\result.txt"])
 
 
+def note_focus_driver(module):
+    control = SimpleNamespace(GetHandle=lambda: 131942)
+    rows = []
+    driver = module.NativeDriver.__new__(module.NativeDriver)
+    driver.wx = SimpleNamespace(Window=SimpleNamespace(FindFocus=lambda: control))
+    driver.helper = SimpleNamespace(read_events=lambda path: list(rows))
+    driver.events, driver.marks, driver.nvda_pid = None, {"note": 0}, 7588
+    observed = {"kind": "focus", "sequence": 260, "pid": 7588,
+        "process_id": os.getpid(), "window_handle": 131942,
+        "role": "EDITABLETEXT", "states": ["FOCUSABLE", "FOCUSED", "MULTILINE"]}
+    return driver, control, rows, observed
+
+
+def test_note_selection_waits_for_nvda_after_wx_already_has_focus():
+    module = probe()
+    driver, control, rows, observed = note_focus_driver(module)
+    assert driver.wx.Window.FindFocus() is control
+    assert driver.observed_focus("note", control) is None
+    rows.append({**observed, "kind": "generated_speech", "text": module.FINAL_NOTE})
+    assert driver.observed_focus("note", control) is None
+    rows.append(observed)
+    assert driver.observed_focus("note", control) == observed
+    # Focus observation is an input-order barrier, never speech evidence.
+    driver.marks["speech"] = 0
+    assert driver.spoken("speech", [module.FINAL_NOTE]) == (False, [], "")
+    rows.append({"kind": "synth_speech", "pid": driver.nvda_pid,
+        "focus": {"process_id": os.getpid()}, "text": module.FINAL_NOTE})
+    assert driver.spoken("speech", [module.FINAL_NOTE])[0]
+
+
+@pytest.mark.parametrize("damage", ["prior-mark", "other-nvda", "other-application",
+    "other-window", "other-role", "not-focused", "invisible", "later-foreign-focus", "wx-moved"])
+def test_note_focus_refuses_stale_or_unowned_observations(damage):
+    module = probe()
+    driver, control, rows, observed = note_focus_driver(module)
+    rows.append(observed)
+    if damage == "prior-mark":
+        driver.mark("note")
+    elif damage == "other-nvda":
+        observed["pid"] += 1
+    elif damage == "other-application":
+        observed["process_id"] += 1
+    elif damage == "other-window":
+        observed["window_handle"] += 1
+    elif damage == "other-role":
+        observed["role"] = "BUTTON"
+    elif damage == "not-focused":
+        observed["states"] = ["FOCUSABLE", "MULTILINE"]
+    elif damage == "invisible":
+        observed["states"].append("INVISIBLE")
+    elif damage == "later-foreign-focus":
+        rows.append({**observed, "window_handle": 2})
+    elif damage == "wx-moved":
+        driver.wx.Window.FindFocus = lambda: object()
+    assert driver.observed_focus("note", control) is None
+
+
 def test_observed_uk_menu_quotes_preserve_the_entire_later_open_instruction():
     from carr_library.ui.backup_dialog_labels import backup_caption
     module = probe()

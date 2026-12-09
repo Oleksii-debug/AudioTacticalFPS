@@ -20,6 +20,150 @@ def probe():
     return load_probe()
 
 
+@pytest.fixture
+def completed_reader(probe):
+    # Exercise the actual admitted key-edge reader; only the native window and
+    # input boundary are doubles in this portable source contract.
+    path = Path(__file__).parents[2] / 'scripts/windows_nvda_reader_smoke.py'
+    spec = importlib.util.spec_from_file_location('completed_result_owned_reader', path)
+    support = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(support)
+    state = SimpleNamespace(value='Running approved provider task…', focus=None,
+        foreground=77, pid=probe.os.getpid(), caret=9, events=[], boundary=0)
+    class Control:
+        def GetValue(self): return state.value
+        def GetHandle(self): return 41
+        def IsEditable(self): return False
+        def GetInsertionPoint(self): return state.caret
+        def SetValue(self, value): raise AssertionError('The observer must not rewrite status.')
+        def SetFocus(self): raise AssertionError('The observer must not programmatically move focus.')
+    control = Control()
+    state.focus = control
+    owner = SimpleNamespace(GetHandle=lambda: 77)
+    wx = SimpleNamespace(Window=SimpleNamespace(FindFocus=lambda: state.focus),
+        TextCtrl=Control, GetTopLevelParent=lambda value: owner,
+        WXK_CONTROL=1, WXK_HOME=2, WXK_INSERT=3, WXK_DOWN=4)
+    def key_up(key):
+        if key == wx.WXK_HOME:
+            state.caret = 0
+        return True
+    def require(condition, message):
+        if not condition:
+            raise AssertionError(message)
+    def wait(predicate, label, timeout):
+        yield predicate, label, timeout
+    def mark(label):
+        state.boundary = len(state.events)
+    o = SimpleNamespace(require=require, wait=wait, mark=mark,
+        native=SimpleNamespace(GetForegroundWindow=lambda: state.foreground),
+        support=SimpleNamespace(window_pid=lambda native, hwnd: state.pid),
+        research=SimpleNamespace(NativeReadAll=support.NativeReadAll),
+        simulator=SimpleNamespace(KeyDown=lambda key: True, KeyUp=key_up),
+        actions=[], nvda_pid=912,
+        speech_rows=lambda label: state.events[state.boundary:])
+    context = SimpleNamespace(o=o, wx=wx, state={}, report={})
+    expected = 'Provider output saved: exact.txt. Recorded cost is an estimate; actual billing was not supplied by the provider.'
+    def event(**changes):
+        return dict(kind='synth_speech', synth='espeak', pid=912, text=expected,
+            focus=dict(process_id=probe.os.getpid(), window_handle=41), **changes)
+    def start(value=expected):
+        state.value = value
+        driver = probe.read_completed_result(context, control, expected, 'result', ['Provider output saved'])
+        predicate, label, timeout = next(driver)
+        assert timeout == 12 and label == 'actual NVDA completed result read: result'
+        return driver, predicate
+    return SimpleNamespace(state=state, control=control, o=o, context=context,
+        expected=expected, event=event, start=start)
+
+
+def test_completed_status_reads_real_owned_key_sequence_and_requires_fresh_actual_speech(completed_reader):
+    f = completed_reader
+    f.state.events.append(f.event())
+    driver, predicate = f.start()
+    for _ in range(12):
+        assert not predicate()  # A pre-existing matching utterance cannot pass.
+    assert f.o.actions and f.state.caret == 0
+    assert [(row['event'], row['key']) for row in f.o.actions] == [
+        ('key_down', 1), ('key_down', 2), ('key_up', 2), ('key_up', 1),
+        ('key_down', 3), ('key_down', 4), ('key_up', 4), ('key_up', 3)]
+    fresh = f.event()
+    f.state.events.append(fresh)
+    assert predicate()
+    with pytest.raises(StopIteration): next(driver)
+    proof, = f.context.report['speech_assertions']
+    assert proof['events'] == [fresh] and proof['control_value'] == f.expected
+    assert proof['native_read_all'] is True and proof['control_hwnd'] == 41
+    assert proof['control_sha256'] == __import__('hashlib').sha256(f.expected.encode()).hexdigest()
+    assert not f.context.state
+
+
+@pytest.mark.parametrize('value', ['Running approved provider task…', 'Provider output saved: wrong.txt.', ''])
+def test_completed_status_waits_for_exact_full_value_before_any_key_or_speech_mark(completed_reader, value):
+    f = completed_reader
+    driver, predicate = f.start(value)
+    for _ in range(3): assert not predicate()
+    assert not f.o.actions and f.state.boundary == 0 and not f.context.state
+    driver.close()
+
+
+@pytest.mark.parametrize('fault', ['generated', 'foreign_nvda', 'foreign_app', 'foreign_control', 'other_synth', 'partial'])
+def test_completed_status_refuses_unbound_or_partial_actual_speech(completed_reader, fault):
+    f = completed_reader
+    driver, predicate = f.start()
+    for _ in range(12): assert not predicate()
+    row = f.event()
+    if fault == 'generated': row['kind'] = 'generated_speech'
+    elif fault == 'foreign_nvda': row['pid'] += 1
+    elif fault == 'foreign_app': row['focus']['process_id'] += 1
+    elif fault == 'foreign_control': row['focus']['window_handle'] += 1
+    elif fault == 'other_synth': row['synth'] = 'silence'
+    else: row['text'] = 'Provider output'
+    f.state.events.append(row)
+    assert not predicate() and not f.context.report
+    driver.close()
+    assert not f.context.state
+
+
+@pytest.mark.parametrize('field,value', [('foreground', 88), ('pid', -1)])
+def test_completed_status_refuses_foreign_owner_before_any_native_key(completed_reader, field, value):
+    f = completed_reader
+    setattr(f.state, field, value)
+    driver, predicate = f.start()
+    with pytest.raises(AssertionError, match='owned foreground'): predicate()
+    assert not f.o.actions
+    driver.close()
+
+
+def test_completed_status_does_not_move_foreign_focus(completed_reader):
+    f = completed_reader
+    f.state.focus = object()
+    driver, predicate = f.start()
+    assert not predicate() and not f.o.actions
+    driver.close()
+
+
+def test_completed_status_changed_during_read_releases_only_owned_keys(completed_reader):
+    f = completed_reader
+    driver, predicate = f.start()
+    assert not predicate()
+    f.state.value = 'Changed after the read began.'
+    with pytest.raises(RuntimeError, match='immutable control'): predicate()
+    driver.close()
+    assert [(row['event'], row['key'], row['cleanup']) for row in f.o.actions] == [
+        ('key_down', 1, False), ('key_up', 1, True)]
+    assert not f.context.report and not f.context.state
+
+
+def test_completed_status_cancelled_read_releases_owned_modifier(completed_reader):
+    f = completed_reader
+    driver, predicate = f.start()
+    assert not predicate()
+    driver.close()
+    assert [(row['event'], row['key'], row['cleanup']) for row in f.o.actions] == [
+        ('key_down', 1, False), ('key_up', 1, True)]
+    assert not f.context.report and not f.context.state
+
+
 def wire(probe, **changes):
     body = {'model': probe.MODEL, 'messages': [{'role': 'user', 'content': probe.TEXT}], 'stream': False}
     body.update(changes)

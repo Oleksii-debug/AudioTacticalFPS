@@ -39,20 +39,16 @@ def read_hybrid_result(context, translate):
             completed=2, total=2, status=translate('Completed'))
     yield from c.wait(lambda: c.frame.status.GetValue() == expected,
         'Exact whole HYBRID completion status is available')
-    yield from c.focus(c.frame.status)
-    started = c.mark()
-    # SetFocus on an already-focused edit does not request another NVDA read.
-    # Select the actual complete value using the same owned native input path.
-    c.press(ord('A'), c.wx.MOD_CONTROL)
-    yield from c.wait(lambda: c.frame.status.GetStringSelection() == expected,
-        'Native full selection covers the whole HYBRID result')
     # The pinned NVDA symbol dictionaries speak '/' as slash / слеш.
     # Keep both numbers and the complete outcome; literal '2/2' is not synth text.
     parts = (['План запитів', 'завершено 2 слеш 2',
               'Результати й витрати залишаються в історії запитів']
              if c.args.ui_language == 'uk' else
              ['Provider plan', '2 slash 2 completed', 'Results and costs remain in provider history'])
-    yield from c.speech(started, parts, 'whole HYBRID result')
+    # The single-line readonly status does not reliably select on Ctrl+A.
+    # Reuse the admitted immutable-control reader for the entire exact value.
+    yield from read_inactive_history_notice(vars(c), c.frame.status, expected,
+        parts=parts, label='whole HYBRID result', actions_key='hybrid_result_keyboard')
 
 
 def read_restored_plan_refusal(context, dialog, translate):
@@ -68,7 +64,8 @@ def read_restored_plan_refusal(context, dialog, translate):
     yield from c.speech(started, [expected], 'restored plan permission refusal')
 
 
-def read_inactive_history_notice(context, control, notice):
+def read_inactive_history_notice(context, control, notice, *, parts=None,
+                                label='restored inactive history', actions_key='history_notice_keyboard'):
     """Use the admitted native reader within the original speech deadline.
 
     Selecting the entire long history field makes NVDA announce only its
@@ -81,7 +78,7 @@ def read_inactive_history_notice(context, control, notice):
                    CHECKOUT / 'scripts/windows_nvda_reader_smoke.py')
     native = support.native_functions()
     reader = support.NativeReadAll(c.wx, c.wx.UIActionSimulator(), native.GetForegroundWindow,
-        c.report.setdefault('history_notice_keyboard', []), control, notice, True)
+        c.report.setdefault(actions_key, []), control, notice, True)
     started, completed = c.mark(), False
     def read_next():
         if support.window_pid(native, control.GetHandle()) != os.getpid():
@@ -90,8 +87,8 @@ def read_inactive_history_notice(context, control, notice):
     try:
         # The existing speech generator records only fresh synth events from
         # this NVDA/application pair. Navigation shares that same 15 seconds.
-        for predicate, label, timeout in c.speech(started, [notice], 'restored inactive history'):
-            yield lambda predicate=predicate: read_next() and predicate(), label, timeout
+        for predicate, speech_label, timeout in c.speech(started, [notice] if parts is None else parts, label):
+            yield lambda predicate=predicate: read_next() and predicate(), speech_label, timeout
         completed = True
     finally:
         reader.close(suppress_errors=not completed)

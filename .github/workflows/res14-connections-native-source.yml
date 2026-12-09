@@ -246,6 +246,18 @@ jobs:
           assert required_speech.issubset({row['name'] for row in report['speech_assertions']})
           for assertion in report['speech_assertions']:
               assert assertion['events'] and all(row in events and row['kind'] == 'synth_speech' and row['focus']['process_id'] == report['product_pid'] for row in assertion['events'])
+          completed_reads = ['provider-result'] + (['default task result', 'connection Test result']
+              if 'preferences' in report['requested_journeys'] else [])
+          for name in completed_reads:
+              matches = [row for row in report['speech_assertions'] if row['name'] == name]
+              assert len(matches) == 1 and matches[0]['native_read_all'] is True
+              read = matches[0]
+              assert read['control_value'] and read['control_hwnd'] > 0
+              assert sha256(read['control_value'].encode('utf-8')).hexdigest() == read['control_sha256']
+              assert all(row['focus']['window_handle'] == read['control_hwnd']
+                  and row['pid'] == report['nvda']['pid'] and row['synth'] == 'espeak' for row in read['events'])
+              spoken = ' '.join(row['text'] for row in read['events']).casefold()
+              assert all(part.casefold() in spoken for part in read['required_parts'])
           assert report['native_credential_vault']['owned_record_cleanup'] == 'PASS'
           assert report['local_peer_cleanup'] == 'PASS'
           assert report['final_desktop_cleanup'] == 'PASS'

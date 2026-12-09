@@ -978,8 +978,16 @@ def run_native(args, report):
                 else:
                     yield from activate(control(dialog, 'T&ranslate / resume'), 'Attempt historical queued resume')
                     status = control(dialog, 'Preview, language inventory and charge status')
-                    yield from wait(lambda: not frame.working and 'moved/restored' in status.GetValue(),
-                                    'Moved job requires a new explicit decision')
+                    refusal = label('Choose an explicit Google or local translation profile in AI/API connections.')
+                    yield from wait(lambda: not frame.working and status.GetValue() == refusal,
+                                    'Restored job refuses an absent current account before resume')
+                    checked('Restored queued resume creates no current account or ledger authority',
+                            provider.GetCount() == 0 and provider.GetSelection() == wx.NOT_FOUND
+                            and not service.profiles.profiles() and not service.gateway.ledger.report(queued))
+                    report['restored_queue_refusal'] = {
+                        'stage': 'current-profile-admission', 'observed_status': status.GetValue(),
+                        'status_hwnd': int(status.GetHandle()), 'current_profiles': 0,
+                        'queued_ledger_entries': 0}
             checked('Restored incomplete job did not borrow old consent', len(selected_server['calls']) == 2
                     and not unused['calls'] and service.jobs.path(queued).read_bytes() == queued_bytes)
             checked('Completed output and backup remain unchanged after native reopening',

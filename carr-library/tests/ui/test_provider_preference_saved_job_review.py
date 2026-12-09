@@ -6,6 +6,8 @@ from carr_library.assistant.translation import language_approval
 from carr_library.provider_preferences import (
     ProfileChoice, ProviderPreferences, ProviderPreferenceStore)
 from carr_library.ui.translation_dialog import TranslationController
+from carr_library.ui.translation_labels import UK
+from carr_library.ui.studio_dialog_language import accessible_caption
 from tests.assistant.test_translation import ready, text_calls
 from tests.ui import test_translation_locale as locale_fixture
 
@@ -53,6 +55,47 @@ def test_saved_job_for_another_allowed_account_can_resume_in_original_library(tm
         assert service.jobs.load(identity)['approval'] == original_approval
 
     open_view('en', inspect, choices=[0])
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_saved_job_without_current_account_refuses_before_resume_or_consent(
+        tmp_path, monkeypatch, language):
+    service, selected, _, transport = ready.__wrapped__(tmp_path, monkeypatch)
+    preferences = ProviderPreferenceStore(service.root, service.profiles)
+    _, policy = preferences.task('translation', override=selected, mode='APPROVED_REMOTE')
+    controller = TranslationController(service.root, service=service,
+        task_policy=policy, preference_store=preferences)
+    source = 'Previously approved source without a current account'
+    controller.preview(selected, source, 'en', 'uk', '0')
+    identity = controller.submit(selected, source, 'en', 'uk', '0', approved=True)
+    original_job = service.jobs.path(identity).read_bytes()
+    reviews = {path.name: path.read_bytes()
+               for path in (service.root / 'api-task-reviews').glob('*.json')}
+    service.profiles.remove(selected.id)
+    assert not service.profiles.profiles() and not text_calls(transport)
+    monkeypatch.setattr(locale_fixture, 'PresentationService', lambda root: service)
+    open_view = locale_fixture.open_workspace.__wrapped__(service.root, monkeypatch)
+
+    def caption(value):
+        return accessible_caption(UK.get(value, value) if language == 'uk' else value)
+
+    def inspect(view):
+        account = view.find(caption('Translation &connection; Google Basic, Advanced or local'))
+        assert account.GetSelection() == view.wx.NOT_FOUND
+        view.click(caption('Saved &jobs'))
+        assert account.GetSelection() == view.wx.NOT_FOUND
+        view.click(caption('T&ranslate / resume'))
+        view.drain()
+        expected = 'Choose an explicit Google or local translation profile in AI/API connections.'
+        assert view.find(caption('Preview, language inventory and charge status')).GetValue() == (
+            UK[expected] if language == 'uk' else expected)
+        assert not view.questions and not view.frame.jobs and not text_calls(transport)
+        assert not service.profiles.profiles() and not service.gateway.ledger.report(identity)
+        assert service.jobs.path(identity).read_bytes() == original_job
+        assert {path.name: path.read_bytes()
+                for path in (service.root / 'api-task-reviews').glob('*.json')} == reviews
+
+    open_view(language, inspect, choices=[0])
 
 
 @pytest.mark.parametrize('change', ['disallowed_before_selection', 'local_only_before_selection',
