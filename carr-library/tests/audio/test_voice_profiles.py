@@ -448,7 +448,6 @@ def test_recording_reference_rejects_split_receipt_and_pcm_authority(tmp_path, m
     assert store.snapshot().profiles == ()
 
 
-@pytest.mark.skipif(os.name == 'nt', reason='POSIX parent-directory exchange; Windows payload sharing may refuse renames')
 @pytest.mark.parametrize('change', ['unchanged', 'measurement-swap', 'header-swap'])
 def test_reference_review_keeps_one_pcm_identity_across_measurement_and_digest(tmp_path, monkeypatch, change):
     from carr_library.audio import ffmpeg, voice_profiles
@@ -494,8 +493,15 @@ def test_reference_review_keeps_one_pcm_identity_across_measurement_and_digest(t
         assert review.audio['peak'] == 0.125
         assert calls == []
     else:
-        with pytest.raises(RuntimeError, match='changed'):
+        # On Windows the verified reader can prevent the real directory
+        # exchange altogether. Otherwise the substituted identity must be
+        # refused, as on POSIX. Never accept a generic unexpected exception.
+        with pytest.raises((RuntimeError, PermissionError)) as caught:
             store.inspect_reference(original)
+        if isinstance(caught.value, PermissionError):
+            assert os.name == 'nt' and caught.value.winerror in (5, 32, 33)
+        else:
+            assert 'changed' in str(caught.value)
         assert calls == [True]
     assert file_identity(original.stat()) == identity
     assert sha256(original.read_bytes()).hexdigest() == digest
