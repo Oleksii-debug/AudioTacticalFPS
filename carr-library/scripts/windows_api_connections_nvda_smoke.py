@@ -207,9 +207,16 @@ def main():
             check('ordinary menu has one API connection command', len(indices) == 1)
             check('ordinary settings menu retains its E mnemonic',
                   '&e' in frame.menu_bar.GetMenuLabel(indices[0]).casefold())
-            # Wait for the real native menu selection before its activation.
-            # A burst of positional keys can outrun native menu transitions.
-            press(ord('E'), wx.MOD_ALT)
+            # Activate the menu bar first: Alt+E in the document panel belongs
+            # to its Search mnemonic. F10 then E is the ordinary native route
+            # to Settings and avoids both that collision and rapid arrow keys.
+            press(wx.WXK_F10)
+            yield from wait(lambda: any(r.get('kind') == 'focus' and r.get('process_id') == os.getpid()
+                and r.get('role') == 'MENUITEM' and 'HASPOPUP' in r.get('states', [])
+                for r in support.read_events(events)[marks['settings menu']:]),
+                'native F10 gives the menu bar focus')
+            mark('settings menu')
+            press(ord('E'))
             yield from wait(lambda: any(r.get('kind') == 'focus' and r.get('process_id') == os.getpid()
                 and r.get('name') == item_label for r in support.read_events(events)[marks['settings menu']:]),
                 'native Settings menu exposes the exact API command')
@@ -272,7 +279,9 @@ def main():
                 check('native task refusal sends no request or output', calls == [] and not result_path.exists())
 
         def sequence():
-            yield from wait(lambda: user32.GetForegroundWindow() == frame.GetHandle(), 'owned desktop has foreground')
+            yield from wait(lambda: not frame.working and frame.evidence is not None
+                and user32.GetForegroundWindow() == frame.GetHandle(),
+                'owned desktop finishes initial loading and has foreground')
             yield from open_settings()
             dialog = modal(tr('AI and API connections'))
             status = named(dialog, tr('Connection status'))
@@ -414,4 +423,3 @@ def main():
 
 if __name__ == '__main__':
     raise SystemExit(main())
-
