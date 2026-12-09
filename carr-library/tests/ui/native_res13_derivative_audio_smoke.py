@@ -160,6 +160,67 @@ def read_native_derivative(capture, wx, simulator, foreground, actions,
         reader.close(suppress_errors=not completed)
 
 
+def derivative_speech_evidence(events, boundary, *, observer_pid, process_id,
+                               hwnd, is_child):
+    """Finish observed speech before closing the independently owned capture.
+
+    WASAPI packet totals are finalized on context exit. They cannot be used as
+    a readiness predicate while that context is still open. Keep this event
+    predicate separate from the mandatory closed-capture packet verification.
+    """
+    def fresh(kind):
+        return [row for row in events[boundary['event_index']:]
+                if row.get('kind') == kind and row.get('pid') == observer_pid
+                and row.get('synth') == 'espeak'
+                and row.get('sequence', 0) > boundary['sequence']
+                and row.get('perf_counter_ns', 0) > boundary['perf_counter_ns']
+                and row.get('focus', {}).get('process_id') == process_id
+                and (row.get('focus', {}).get('window_handle') == hwnd or
+                     (row.get('focus', {}).get('window_handle') and
+                      is_child(hwnd, row['focus']['window_handle'])))]
+
+    def joined(rows):
+        return ' '.join(' '.join(row.get('text', '') for row in rows).split()).casefold()
+
+    generated, synthesized = fresh('generated_speech'), fresh('synth_speech')
+    if (' '.join(DERIVATIVE.split()).casefold() not in joined(generated)
+            or SOURCE_TEXT.casefold().rstrip('.') not in joined(synthesized)):
+        return None
+    last_speech = max(synthesized, key=lambda row: row['sequence'])
+    completed = [row for row in events[boundary['event_index']:]
+                 if row.get('kind') == 'synth_done' and row.get('pid') == observer_pid
+                 and row.get('synth') == 'espeak'
+                 and row.get('sequence', 0) > last_speech['sequence']
+                 and row.get('perf_counter_ns', 0) > last_speech['perf_counter_ns']]
+    if not completed:
+        return None
+    return {'generated': generated, 'synthesized': synthesized,
+            'synth_completed': completed}
+
+
+def verify_derivative_wave(path, render):
+    """Independently verify the original PCM or float WAV and packet hashes."""
+    # Reuse the qualified format-aware native WAV reader. Python's wave module
+    # cannot decode the genuine IEEE-float WAVEFORMATEXTENSIBLE endpoint output.
+    source = Path(__file__).resolve().parents[2] / 'scripts/windows_thorium_reader_smoke.py'
+    spec = importlib.util.spec_from_file_location('derivative_native_wave_reader', source)
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    if (render.get('status') != 'PASS' or render.get('actual_native') != 'WASAPI_CAPTURED'
+            or render.get('cleanup') != 'OWNED_RESOURCES_CLOSED'
+            or render.get('capture_error') is not None
+            or render.get('packet_count', 0) < 10
+            or render.get('nonzero_packets', 0) < 10):
+        raise AssertionError('The completed derivative capture lacks native packet evidence.')
+    windows = helper.pcm_windows(path, render)
+    if not windows or not any(row['rms'] > 1e-5 for row in windows):
+        raise AssertionError('The independently decoded derivative WAV is silent.')
+    return {'status': 'PASS', 'wav_sha256': sha256(Path(path).read_bytes()).hexdigest(),
+            'windows': len(windows), 'nonzero_windows': sum(row['rms'] > 1e-5 for row in windows),
+            'format_kind': render['format']['kind'], 'packet_hashes': 'VERIFIED',
+            'acoustic_content_alignment': 'NOT_RUN'}
+
+
 def native_confirmation_button(rows, *, affirmative):
     """Resolve one owned enabled native button, never trust an ambiguous ID."""
     captions = {'Yes', '&Yes', 'Так', '&Так'} if affirmative else {'No', '&No', 'Ні', '&Ні'}
@@ -639,32 +700,24 @@ def run_native(args, report):
                  'acoustic_content_alignment': 'NOT_RUN'}
         report['audio_phases'].append(phase)
         try:
-            with audio:
-                boundary = confirmation_event_mark(capture.read_events(nvda_events), perf_counter_ns())
-                phase['boundary'] = boundary
-                yield from read_native_derivative(capture, wx, simulator, foreground,
-                                                  actions, control_value, DERIVATIVE, wait)
-                def fresh(kind):
-                    return [row for row in capture.read_events(nvda_events)[boundary['event_index']:]
-                            if row.get('kind') == kind and row.get('pid') == nvda_identity['pid']
-                            and row.get('synth') == 'espeak'
-                            and row.get('sequence', 0) > boundary['sequence']
-                            and row.get('perf_counter_ns', 0) > boundary['perf_counter_ns']
-                            and row.get('focus', {}).get('process_id') == os.getpid()
-                            and (row.get('focus', {}).get('window_handle') == hwnd or
-                                 (row.get('focus', {}).get('window_handle') and
-                                  user32.IsChild(hwnd, row['focus']['window_handle'])))]
-                def joined(rows):
-                    return ' '.join(' '.join(row.get('text', '') for row in rows).split()).casefold()
-                def observed():
-                    return (' '.join(DERIVATIVE.split()).casefold() in joined(fresh('generated_speech'))
-                            and SOURCE_TEXT.casefold().rstrip('.') in joined(fresh('synth_speech'))
-                            and audio.packet_count >= 10 and audio.nonzero_packets >= 10
-                            and audio.error is None)
-                yield from wait(observed, 'Fresh owned derivative eSpeak and non-silent render: ' + description, 20)
-                phase['generated'] = fresh('generated_speech')
-                phase['synthesized'] = fresh('synth_speech')
-            phase['render'] = audio.evidence()
+            try:
+                with audio:
+                    boundary = confirmation_event_mark(capture.read_events(nvda_events), perf_counter_ns())
+                    phase['boundary'] = boundary
+                    yield from read_native_derivative(capture, wx, simulator, foreground,
+                                                      actions, control_value, DERIVATIVE, wait)
+                    def observed():
+                        evidence = derivative_speech_evidence(capture.read_events(nvda_events), boundary,
+                            observer_pid=nvda_identity['pid'], process_id=os.getpid(),
+                            hwnd=hwnd, is_child=user32.IsChild)
+                        if evidence is not None:
+                            phase.update(evidence)
+                        return evidence is not None
+                    yield from wait(observed, 'Fresh owned derivative eSpeak completed: ' + description, 20)
+            finally:
+                # Preserve actual render diagnostics even when speech or owned
+                # cleanup fails. Never rewrite a failed attempt as native PASS.
+                phase['render'] = audio.evidence()
             checked('Exact endpoint-bound derivative render: ' + description,
                     phase['render']['status'] == 'PASS'
                     and phase['render']['actual_native'] == 'WASAPI_CAPTURED'
@@ -672,7 +725,9 @@ def run_native(args, report):
                     == phase['render']['binding_after'] == endpoint
                     and phase['render']['cleanup'] == 'OWNED_RESOURCES_CLOSED'
                     and phase['render']['capture_error'] is None
+                    and audio.packet_count >= 10 and audio.nonzero_packets >= 10
                     and audio.path.is_file())
+            phase['independent_wave'] = verify_derivative_wave(audio.path, phase['render'])
             phase['status'] = 'PASS'
             # Retain the original independent generated-text receipt too.
             yield from speech_since(boundary['event_index'], [DERIVATIVE], description)

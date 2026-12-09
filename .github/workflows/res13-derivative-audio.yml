@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/res13-derivative-audio.yml'
       - 'carr-library/tests/ui/native_res13_derivative_audio_smoke.py'
+      - 'carr-library/tests/ui/test_res13_derivative_audio_receipt.py'
 
 permissions:
   contents: read
@@ -138,7 +139,8 @@ jobs:
                      "test_nvda_process_ownership.py", "test_nvda_portable_setup.py",
                      "test_nvda_distribution_admission.py", "test_windows_audio_session_observer.py",
                      "test_nvda_installed_research.py", "test_nvda_audio_sidecar.py",
-                     "test_nvda_pcm_observer.py", "test_nvda_feed_integration.py")
+                     "test_nvda_pcm_observer.py", "test_nvda_feed_integration.py",
+                     "test_res13_derivative_audio_receipt.py")
           for pattern in modules:
               cases = loader.discover("tests/ui", pattern=pattern)
               assert cases.countTestCases() > 0, pattern
@@ -154,7 +156,8 @@ jobs:
                                "carr-library/scripts/nvda_audio_sidecar.py",
                                "carr-library/scripts/nvda_pcm_observer.py",
                                "carr-library/scripts/nvda_acceptance_observer.py",
-                               "carr-library/tests/ui/nvda_capture_plugin.py")
+                               "carr-library/tests/ui/nvda_capture_plugin.py",
+                               "carr-library/scripts/windows_thorium_reader_smoke.py")
           result = unittest.TextTestRunner(verbosity=2).run(suite)
           verdict = dict(modules=list(modules), external_modules=list(external_modules),
                          diagnostic_inputs_sha256={name: sha256((root.parent / name).read_bytes()).hexdigest()
@@ -166,7 +169,7 @@ jobs:
           Path("nvda-source-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun >= 434 and result.wasSuccessful()
+          assert result.testsRun >= 479 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -232,8 +235,11 @@ jobs:
           $audio = Get-Content -LiteralPath nvda-source-results/nvda-audio.json -Raw | ConvertFrom-Json
           if ($audio.status -cne 'PASS' -or $audio.cleanup -cne 'PASS') { throw 'Actual endpoint preparation and cleanup required.' }
           @'
-          import json, os, hashlib, wave
+          import json, os, importlib.util
           from pathlib import Path
+          spec = importlib.util.spec_from_file_location('derivative_audio_acceptance', 'tests/ui/native_res13_derivative_audio_smoke.py')
+          probe = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(probe)
           root = Path('nvda-source-results')
           r = json.loads((root / 'selected-translation.json').read_text(encoding='utf-8'))
           assert r['status'] == 'PASS' and not r['failures'] and r['source_commit'] == os.environ['EXPECTED_SOURCE']
@@ -243,12 +249,11 @@ jobs:
           assert r['restore']['status'] == 'PASS' and r['restore']['queued_resume'] == 'REFUSED'
           assert not r['http_errors'] and not r['http_calls']['unused_profile'] and len(r['http_calls']['selected_profile']) == 2
           assert len(r['audio_phases']) == 2 and all(x['status'] == 'PASS' and x['generated'] and x['synthesized'] for x in r['audio_phases'])
-          for name in ('accepted-derivative.wav', 'restored-derivative.wav'):
-              with wave.open(str(root / name), 'rb') as f:
-                  assert f.getnframes() > 0 and f.getsampwidth() > 0
-                  data = f.readframes(f.getnframes())
-                  assert data and any(data)
-              print(name, hashlib.sha256((root / name).read_bytes()).hexdigest())
+          for phase, name in zip(r['audio_phases'], ('accepted-derivative.wav', 'restored-derivative.wav'), strict=True):
+              assert phase['synth_completed'] and phase['independent_wave']['status'] == 'PASS'
+              proof = probe.verify_derivative_wave(root / name, phase['render'])
+              assert proof == phase['independent_wave']
+              print(name, json.dumps(proof))
           assert r['physical_keyboard'] == r['human_listening'] == r['language_quality'] == r['model_inference'] == 'NOT_RUN'
           print('OWNED_DERIVATIVE_AUDIO_SCOPE_PASS; no physical or linguistic acceptance')
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 -
