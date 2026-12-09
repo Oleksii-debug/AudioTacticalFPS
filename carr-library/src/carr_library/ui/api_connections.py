@@ -17,7 +17,7 @@ from ..providers import (BudgetLedger, JobApproval, ProfileStore, ProviderGatewa
                          TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER,
                          LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,
                          google_v3_parent)
-from ..research.export_file import _filename, _destination
+from ..research.export_file import _filename, _destination, export_completion, write_export
 from ..audio.jobs import publish_noreplace
 from .studio_dialog_language import accessible_caption, dialog_translator
 from .api_connection_labels import UK
@@ -159,13 +159,19 @@ def show_api_connections(frame):
             self.profiles.Bind(wx.EVT_LISTBOX, self.describe)
             self.refresh()
 
-        def refresh(self):
+        def refresh(self, preferred_id=None):
+            previous_index = self.profiles.GetSelection()
+            if preferred_id is None and 0 <= previous_index < len(self.rows):
+                preferred_id = self.rows[previous_index].id
             self.rows = list(controller.store.profiles())
             self.profiles.SetItems([t('{name}: {provider}, {model}, {scope}',
                 name=p.name, provider=p.provider, model=p.model,
                 scope=t('local service' if p.local else 'remote, approval required')) for p in self.rows])
             if self.rows:
-                self.profiles.SetSelection(0)
+                fallback = max(0, min(previous_index, len(self.rows) - 1))
+                selection = next((index for index, profile in enumerate(self.rows)
+                                  if profile.id == preferred_id), fallback)
+                self.profiles.SetSelection(selection)
             self.describe()
 
         def selected(self):
@@ -311,7 +317,7 @@ def show_api_connections(frame):
                     controller.store.save(profile, secret=key or None)
             finally:
                 key = ''
-            self.refresh()
+            self.refresh(profile.id)
             self.status.SetValue(t('Profile saved. No credential test or generation request was sent.')
                                  + (' ' + controller.store.warning if controller.store.warning else ''))
             self.status.SetFocus()
@@ -321,12 +327,14 @@ def show_api_connections(frame):
                 self.configure()
             except Exception as exc:
                 self.status.SetValue(t(str(exc)))
+                self.status.SetFocus()
 
         def edit(self, event):
             try:
                 self.configure(self.selected())
             except Exception as exc:
                 self.status.SetValue(t(str(exc)))
+                self.status.SetFocus()
 
         def remove(self, event):
             try:
@@ -341,21 +349,24 @@ def show_api_connections(frame):
                 self.status.SetFocus()
             except Exception as exc:
                 self.status.SetValue(t(str(exc)))
+                self.status.SetFocus()
 
         def export(self, event):
             dialog = wx.FileDialog(self, t('Export profiles without API keys'), wildcard=t('JSON files (*.json)|*.json'), style=wx.FD_SAVE)
             try:
                 if dialog.ShowModal() != wx.ID_OK:
                     return
-                path = Path(dialog.GetPath())
+                path = dialog.GetPath()
             finally:
                 dialog.Destroy()
             try:
-                with path.open('x', encoding='utf-8') as output:
-                    json.dump(controller.store.export_profiles(), output, ensure_ascii=False, indent=2)
-                self.status.SetValue(t('Profiles exported without keys or credential references. Reconnect on the destination computer.'))
+                content = json.dumps(controller.store.export_profiles(), ensure_ascii=False, indent=2)
+                receipt = write_export(path, content, private_root=controller.root, require_absent=True)
+                self.status.SetValue(export_completion(t('Profiles exported without keys or credential references. Reconnect on the destination computer.'), receipt))
+                self.status.SetFocus()
             except Exception as exc:
                 self.status.SetValue(t(str(exc)))
+                self.status.SetFocus()
 
         def run(self, event):
             try:

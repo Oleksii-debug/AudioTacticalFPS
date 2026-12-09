@@ -16,10 +16,18 @@ class Item:
 class Control:
     def __init__(self, *args, **kwargs):
         self.value, self.selection, self.options = '', Item(valid=False), []
+        self.parent = args[0] if args else None
+        self.children = []
+        if isinstance(self.parent, Control):
+            self.parent.children.append(self)
+        self.label, self.name = kwargs.get('label', ''), ''
+        self.style = kwargs.get('style', 0)
     def __getattr__(self, name):
-        if name in ('SetName', 'Add', 'Bind', 'SetSizer', 'EnsureVisible', 'Expand', 'SetFocus'):
+        if name in ('Add', 'Bind', 'SetSizer', 'EnsureVisible', 'Expand', 'SetFocus', 'SetMinSize'):
             return lambda *a, **k: None
         raise AttributeError(name)
+    def GetParent(self): return self.parent
+    def SetName(self, value): self.name = value
     def SetValue(self, value): self.value = value
     def GetValue(self): return self.value
     def GetSelection(self): return self.selection
@@ -37,9 +45,20 @@ wx = types.ModuleType('wx')
 for name in ('Panel', 'TreeCtrl', 'TextCtrl', 'Choice', 'BoxSizer', 'StaticText', 'Button'):
     setattr(wx, name, Control)
 for name in ('TR_DEFAULT_STYLE', 'TR_SINGLE', 'TE_READONLY', 'VERTICAL', 'EXPAND',
-             'EVT_BUTTON', 'YES_NO', 'NO_DEFAULT', 'ICON_QUESTION', 'YES'):
+             'EVT_BUTTON', 'EVT_CHAR_HOOK', 'YES_NO', 'NO_DEFAULT', 'ICON_QUESTION', 'YES'):
     setattr(wx, name, 1)
-wx.MessageBox = lambda *a: wx.YES
+wx.TE_MULTILINE = 2
+wx.ID_YES = 5103
+
+
+class ConfirmDialog:
+    def __init__(self, *args): pass
+    def SetYesNoLabels(self, *args): pass
+    def ShowModal(self): return wx.ID_YES
+    def Destroy(self): pass
+
+
+wx.MessageDialog = ConfirmDialog
 sys.modules['wx'] = wx
 from carr_library.ui.topic_panel import TopicPanel
 from carr_library.research.topic_tree import TopicTree
@@ -71,6 +90,25 @@ class TopicPanelTest(unittest.TestCase):
         with self.db:
             yield TopicTree(self.db, self.active)
     def select(self, topic): self.panel.tree.SelectItem(self.panel.items[topic])
+    def test_uk_constructor_names_and_readable_status(self):
+        parent = types.SimpleNamespace(ui_language='uk')
+        panel = TopicPanel(parent, 'a', self.transaction)
+        self.assertEqual(panel.tree.name, 'Теми та розділи досліджень')
+        self.assertEqual(panel.name.name, 'Назва теми')
+        self.assertEqual(panel.name_caption.label, 'Назва теми')
+        self.assertEqual(panel.destination.name, 'Перемістити до батьківської теми')
+        self.assertEqual(panel.destination.options[0], 'Корінь (без батьківської теми)')
+        self.assertEqual(panel.destination.options[1:], ['Parent', '  Child'])
+        self.assertEqual(panel.status.name, 'Стан операцій із темами')
+        self.assertTrue(panel.status.style & wx.TE_MULTILINE)
+        self.assertEqual(panel.status.value, 'Активних тем: 2.')
+        self.assertEqual(len(panel._topic_buttons), 8)
+        self.assertEqual(panel.children, [panel.tree, panel.name_caption, panel.name,
+                                         panel.destination_caption, panel.destination,
+                                         *(button for button, _ in panel._topic_buttons),
+                                         panel.status])
+        self.assertTrue(all(button.label == button.name for button, _ in panel._topic_buttons))
+
     def test_create_and_rename(self):
         self.select('two')
         self.panel.name.SetValue('Розділ')

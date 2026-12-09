@@ -7,16 +7,29 @@ on:
       - resonance/cloud-handoff
     paths:
       - '.github/workflows/res14-provider-ui-source.yml'
+      - 'carr-library/src/carr_library/providers.py'
       - 'carr-library/src/carr_library/ui/api_connections.py'
       - 'carr-library/src/carr_library/ui/translation_dialog.py'
       - 'carr-library/tests/ui/test_api_connections*.py'
       - 'carr-library/tests/ui/test_translation_locale.py'
       - 'carr-library/tests/ui/native_res14_provider_translation_smoke.py'
       - 'carr-library/tests/ui/test_res14_provider_probe_receipt.py'
+      - 'carr-library/tests/ui/test_res14_connections_lifecycle.py'
+      - 'carr-library/tests/ui/test_res14_connections_native_probe.py'
+      - 'carr-library/tests/ui/native_res14_connections_smoke.py'
+      - 'carr-library/tests/e2e/test_res14_llm_response_admission.py'
+      - 'carr-library/tests/e2e/test_res14_active_provider_reservation.py'
+      - 'carr-library/tests/e2e/test_res14_profile_admission.py'
+      - 'carr-library/tests/e2e/test_res14_profile_publication.py'
+      - 'carr-library/tests/e2e/test_res14_direct_profile_validation.py'
+      - 'carr-library/tests/e2e/test_res14_profile_owned_publication.py'
+      - 'carr-library/scripts/ci_check.py'
       - 'carr-library/scripts/res09_local_runtime_probe.py'
       - 'carr-library/tests/assistant/test_res09_probe_export_binding.py'
+      - 'carr-library/tests/assistant/test_res09_probe_current_export.py'
       - 'carr-library/tests/loopback/test_translation_local_adapter.py'
       - 'carr-library/tests/loopback/test_res12_qwen_versioned_backup.py'
+      - 'carr-library/tests/loopback/test_res14_provider_native_lifecycle.py'
       - 'carr-library/tests/ui/native_nvda_research_smoke.py'
       - 'carr-library/scripts/windows_incremental_backup_smoke.py'
       - 'carr-library/scripts/windows_nvda_reader_smoke.py'
@@ -93,22 +106,55 @@ jobs:
             tests/ui/test_translation_advanced.py \
             tests/ui/test_res15_translation_lifecycle.py \
             tests/ui/test_res14_provider_probe_receipt.py \
+            tests/ui/test_res14_connections_lifecycle.py \
+            tests/ui/test_res14_connections_native_probe.py \
             tests/e2e/test_provider_gateway.py \
             tests/e2e/test_provider_budget_transitions.py \
             tests/e2e/test_provider_ledger_lifetime.py \
             tests/e2e/test_provider_transport_boundaries.py \
             tests/e2e/test_provider_transport_contract.py \
             tests/e2e/test_res14_provider_composition.py \
+            tests/e2e/test_res14_llm_response_admission.py \
+            tests/e2e/test_res14_active_provider_reservation.py \
+            tests/e2e/test_res14_profile_admission.py \
+            tests/e2e/test_res14_profile_publication.py \
+            tests/e2e/test_res14_direct_profile_validation.py \
             tests/e2e/test_google_translation_gateway.py \
             tests/e2e/test_google_translation_v3.py \
             tests/assistant/test_translation.py \
             tests/assistant/test_res09_qwen_control_preflight.py \
             tests/assistant/test_res09_qwen_receipt_json.py \
             tests/assistant/test_res09_probe_export_binding.py \
+            tests/assistant/test_res09_probe_current_export.py \
             tests/assistant/test_res09_runtime_probe.py \
             tests/assistant/test_res09_join_consumers.py \
             tests/storage/test_translation_structure_backup.py \
             2>&1 | tee res14-provider-ui-results/source.txt
+      - name: Require owned profile publication with explicit platform applicability
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            python -B scripts/ci_check.py tests/e2e/test_res14_profile_owned_publication.py \
+              2>&1 | tee res14-provider-ui-results/owned-publication.txt
+          else
+            # The two unmodified POSIX change-time cases execute on Linux.
+            # Require all six portable cases on Windows; no skipped case is a PASS.
+            PYTHONPATH=src python -B scripts/res15_check_junit.py --pytest --noconftest -q \
+              tests/e2e/test_res14_profile_owned_publication.py::test_failed_owned_stream_releases_descriptor_and_new_key \
+              tests/e2e/test_res14_profile_owned_publication.py::test_foreign_stage_is_not_deleted_on_rejection \
+              tests/e2e/test_res14_profile_owned_publication.py::test_postcommit_directory_sync_failure_retains_recovery_credentials \
+              tests/e2e/test_res14_profile_owned_publication.py::test_ambiguous_exception_after_replace_does_not_discard_referenced_key \
+              tests/e2e/test_res14_profile_owned_publication.py::test_uncertain_profile_read_after_failure_keeps_new_key_for_review \
+              --junitxml=res14-provider-ui-results/owned-publication.xml \
+              2>&1 | tee res14-provider-ui-results/owned-publication.txt
+            python -B scripts/res15_check_junit.py res14-provider-ui-results/owned-publication.xml
+            python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-provider-ui-results/owned-publication.xml').getroot().iter('testcase'))
+          assert len(cases) == 6 and all(not list(case) for case in cases)
+          PY
+          fi
       - name: Require actual controlled loopback adapter protocols
         if: ${{ !cancelled() }}
         run: |
@@ -117,6 +163,7 @@ jobs:
             tests/loopback/test_translation_local_adapter.py \
             tests/loopback/test_translation_qwen_adapter.py \
             tests/loopback/test_res12_qwen_versioned_backup.py \
+            tests/loopback/test_res14_provider_native_lifecycle.py \
             2>&1 | tee res14-provider-ui-results/loopback.txt
       - name: Require native Windows credential storage roundtrip
         if: ${{ runner.os == 'Windows' && !cancelled() }}
@@ -128,6 +175,7 @@ jobs:
             tests/security/test_res14_vault_blob_admission.py \
             --junitxml=res14-provider-ui-results/vault.xml \
             2>&1 | tee res14-provider-ui-results/vault.txt
+          python -B scripts/res15_check_junit.py res14-provider-ui-results/vault.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
