@@ -68,6 +68,49 @@ def test_reviewed_generation_cannot_be_substituted_after_rerun(
     assert jobs.read_json(target / 'transcription-export.json')['completion_sha256'] == new_sha
 
 
+@pytest.mark.parametrize('operation', ['export', 'subtitles'])
+def test_reviewed_output_recovers_interrupted_archival_without_relocking(
+        prepared_environment, real_protocol_child, tmp_path, monkeypatch, operation):
+    from uuid import uuid4
+    from carr_library import transcription_service
+    from carr_library.transcription_subtitles import from_verified
+
+    service, manifest, source, settings = prepared_environment(
+        mode='timed_json', settings={'output_srt': True, 'output_json': True})
+    identity = service.prepare([source], manifest, settings)
+    summary = service.run(identity, manifest, timeout=10)
+    job = service._job(identity)
+    receipt = job / 'logs/completion-v1.json'
+    original_receipt = receipt.read_bytes()
+    # Execute real durable archival, but stop before the new verifying
+    # state is published: the actual pre-handoff interruption boundary.
+    with (jobs.project_lock(service.root), jobs.project_lock(job),
+          jobs.project_lock(job / 'logs', lock_name='.worker-v5.lock')):
+        service._archive_execution(job, next_run_id=uuid4().hex)
+    assert (job / '.archive-intent.json').is_file()
+    assert not receipt.exists()
+    # Retained review must never launch a replacement worker.
+    monkeypatch.setattr(transcription_service.subprocess, 'Popen',
+                        lambda *a, **k: pytest.fail('Historical review launched ASR'))
+    expected = summary['completion_sha256']
+    if operation == 'export':
+        target = tmp_path / 'recovered-export'
+        result = export_results(service, identity, target, expected_completion_sha256=expected)
+        assert result['completion_sha256'] == expected
+        exported = jobs.read_json(target / 'transcription-export.json')
+        assert exported['completion_sha256'] == expected
+        for row in exported['outputs']:
+            assert hashlib.sha256((target / 'files' / row['path']).read_bytes()).hexdigest() == row['sha256']
+    else:
+        selected = next(row for row in summary['outputs'] if row['format'] == 'json')
+        project = from_verified(service, identity, selected['path'], expected_completion_sha256=expected)
+        assert project['source']['completion_sha256'] == expected
+        assert project['source']['output_sha256'] == selected['sha256']
+    assert receipt.read_bytes() == original_receipt
+    assert not (job / '.archive-intent.json').exists()
+    assert service.completed(identity)['completion_sha256'] == expected
+
+
 def test_single_format_selection_and_missing_format_refusal(
         prepared_environment, real_protocol_child, tmp_path):
     service, _, _, identity, _ = complete(prepared_environment)
