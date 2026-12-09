@@ -99,6 +99,56 @@ jobs:
           python -B scripts/ci_check.py --jobs 1 --allow-loopback tests/assistant/test_res06_durable_review_handoff.py 2>&1 | tee assistant-checkpoint-results/loopback-tests.txt
           test "$(git rev-parse HEAD)" = "$ASSISTANT_TESTED_SHA"
           git diff --exit-code -- src tests scripts
+      - name: Prepare real Linux FFmpeg for the retained speech bridge
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg_path="$(readlink -f "$(command -v ffmpeg)")"
+          ffprobe_path="$(readlink -f "$(command -v ffprobe)")"
+          test -x "$ffmpeg_path" && test -x "$ffprobe_path"
+          printf 'CARR_FFMPEG=%s\n' "$ffmpeg_path" >> "$GITHUB_ENV"
+          "$ffmpeg_path" -version > assistant-checkpoint-results/ffmpeg-version.txt
+          sha256sum "$ffmpeg_path" "$ffprobe_path" > assistant-checkpoint-results/native-sha256.txt
+      - name: Prepare the pinned Windows FFmpeg for the retained speech bridge
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'assistant-continuation-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -X utf8 -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python -X utf8 packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native | Tee-Object assistant-checkpoint-results/ffmpeg-verification.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination assistant-checkpoint-results/ffmpeg-runtime.json
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Require actual Flite voices from the prepared runtime
+        run: |
+          set -euo pipefail
+          python -X utf8 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          from carr_library.audio.engines import default_registry
+          binary = Path(shutil.which('ffmpeg')).resolve(strict=True)
+          if binary != Path(os.environ['CARR_FFMPEG']).resolve(strict=True):
+              raise SystemExit('The speech bridge must discover the prepared FFmpeg runtime.')
+          voices = [voice.id for voice in default_registry(ffmpeg=binary).voices() if voice.engine == 'flite']
+          if not voices:
+              raise SystemExit('The retained actual-speech test requires real FFmpeg Flite voices.')
+          Path('assistant-checkpoint-results/flite-prerequisite.json').write_text(
+              json.dumps({'ffmpeg': str(binary), 'voice_ids': voices}, indent=2) + '\n', encoding='utf-8')
+          PY
       - name: Require assistant search continuation, content Stop and retained receiver contracts
         run: |
           set -euo pipefail
