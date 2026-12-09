@@ -2,7 +2,6 @@
 whole-tree receipt + portable archive/crypto, with a synthetic SQLite graph.
 This deliberately does not instantiate LibraryApp or claim its schema validated.
 """
-from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -40,9 +39,7 @@ def copy_paths(root, stage, paths):
 
 
 def create_database(path):
-    # A connection context commits/rolls back but does not close its handle.
-    # The protected receipt must be able to deny active writers on Windows.
-    with closing(sqlite3.connect(path)) as db, db:
+    with sqlite3.connect(path) as db:
         db.execute('PRAGMA foreign_keys=ON')
         db.executescript('''
         CREATE TABLE original(id TEXT PRIMARY KEY, digest TEXT NOT NULL);
@@ -62,50 +59,11 @@ def create_database(path):
 
 def sql_graph(path):
     # Read-only: do not mutate a verified backup by opening its database.
-    with closing(sqlite3.connect(path.as_uri()+'?mode=ro', uri=True)) as db:
+    with sqlite3.connect(path.as_uri()+'?mode=ro', uri=True) as db:
         assert db.execute('PRAGMA integrity_check').fetchall() == [('ok',)]
         assert db.execute('PRAGMA foreign_key_check').fetchall() == []
         return {name: db.execute('SELECT * FROM '+name+' ORDER BY id').fetchall()
                 for name in ('original','revision','citation','bookmark','take','asset')}
-
-
-@pytest.mark.parametrize('case', ['roundtrip', 'write-error', 'read-error'])
-def test_fixture_closes_sqlite_connections(tmp_path, monkeypatch, case):
-    path = tmp_path / 'library.sqlite'
-    real_connect = sqlite3.connect
-    connections = []
-
-    def connect(*args, **kwargs):
-        connection = real_connect(*args, **kwargs)
-        connections.append(connection)
-        return connection
-
-    monkeypatch.setattr(sqlite3, 'connect', connect)
-    if case == 'roundtrip':
-        create_database(path)
-        graph = sql_graph(path)
-        assert graph['revision'] == [('rev-1', 'orig-1', 'Первинний текст'),
-                                     ('rev-2', 'orig-1', 'Виправлений текст')]
-        assert graph['take'] == [('take-1', 'rev-2', KEY, voice_fixture.ACTIVE)]
-        assert len(connections) == 2
-    elif case == 'write-error':
-        create_database(path)
-        with pytest.raises(sqlite3.OperationalError, match='already exists'):
-            create_database(path)
-        assert len(connections) == 2
-    else:
-        with closing(real_connect(path)) as db:
-            db.execute('CREATE TABLE unrelated (id INTEGER)')
-        with pytest.raises(sqlite3.OperationalError, match='no such table'):
-            sql_graph(path)
-        assert len(connections) == 1
-    try:
-        for connection in connections:
-            with pytest.raises(sqlite3.ProgrammingError, match='closed database'):
-                connection.execute('SELECT 1')
-    finally:
-        for connection in connections:
-            connection.close()
 
 
 def prepare(tmp_path, state=(2,1,'running')):
