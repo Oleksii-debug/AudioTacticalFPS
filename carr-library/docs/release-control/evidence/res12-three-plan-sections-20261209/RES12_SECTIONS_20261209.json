@@ -2,7 +2,7 @@
   "schema": "res12-sequential-section-acceptance/1",
   "reviewed_utc": "2026-12-09T21:54:59Z",
   "requested_goal": "Three original plans fully DONE, with each required section accepted in sequence.",
-  "goal_status": "IN_PROGRESS",
+  "goal_status": "BLOCKED",
   "elected_release_candidate": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
   "observed_receiver_sha": "54e6d3ab3e253afae12063f768c1f546d968acae",
   "new_full_plans_done": 0,
@@ -116,12 +116,6 @@
     }
   ],
   "original_plan_status": {
-    "7": {
-      "status": "DONE",
-      "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
-      "new_done": false,
-      "remaining": []
-    },
     "2": {
       "status": "BLOCKED",
       "remaining": [
@@ -135,6 +129,12 @@
         "D05-B actual multihour neural generation on authorized persistent local runtime",
         "D05-C/D06-C independent acoustic listening, actual physical keyboard/operator, exact rights and common-candidate acceptance"
       ]
+    },
+    "7": {
+      "status": "DONE",
+      "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+      "new_done": false,
+      "remaining": []
     }
   },
   "compatibility": {
@@ -149,5 +149,82 @@
     "Elected956 and existing Plan7/two route acceptance are retained; successor shared release not promoted.",
     "Source/native/injected-input evidence is not physical/manual/listening proof.",
     "No final application build or installation; no paid/cloud inference."
-  ]
+  ],
+  "updated_utc": "2026-12-09T22:15:20Z",
+  "latest_receiver_sha": "7b9deaf8ef6aa55620c38aaebe0583733162cf0a",
+  "additional_receiving": [
+    {
+      "pr": 3744,
+      "status": "DONE_FOR_SOURCE_SCOPE",
+      "tested_sha": "744eac70ba44782bc4288de21f4b86d17d7bb801",
+      "integrated_sha": "cd0d379e506e41ad80d7e224f9262c9655ae1a45",
+      "run": 48415257904,
+      "scopes": [
+        "Plan5/D10 DOCX page/column boundaries preserve words on import/search/preview/reopen",
+        "Plan6 bibliography DOI/URL exact identity across BibTeX import/export and duplicate preview",
+        "Plan8/D17 existing delivery refusal occurs before native payload read/hash/copy"
+      ],
+      "receipt": "pr3744-independent-review.json",
+      "new_ceu_done": []
+    },
+    {
+      "pr": 3747,
+      "status": "DONE_FOR_SOURCE_SCOPE",
+      "tested_sha": "3b0d5dc7aa3fedebf7040f8116d7c74c4c5d300d",
+      "integrated_sha": "3d7f1f35116c8a235950a63d9fa0e19f6d5904db",
+      "run": 48416391447,
+      "scopes": [
+        "Plan4/D02 retained document snapshot admission and Windows read-only handle lifetime",
+        "Actual mutation boundaries, multiple readers, POSIX identity checks, native freshness"
+      ],
+      "receipt": "pr3747-independent-review.json",
+      "new_ceu_done": []
+    },
+    {
+      "pr": 3745,
+      "status": "DONE_FOR_SOURCE_SCOPE",
+      "tested_sha": "4a8fc6d6f9bf4728f43dc667292e0a72e5498405",
+      "integrated_sha": "7b9deaf8ef6aa55620c38aaebe0583733162cf0a",
+      "run": 48417149268,
+      "scopes": [
+        "Plan2/D04 queued Cancel/Close prevents saved recording playback or Studio selection",
+        "Retains peer selected-record identity/generation checks and immutable committed takes"
+      ],
+      "receipt": "pr3745-recording-composition.json",
+      "new_ceu_done": []
+    }
+  ],
+  "independent_plan6_review": {
+    "status": "REVIEW_COMPLETE_PRODUCT_FAIL",
+    "candidate_sha": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+    "run": 48391975356,
+    "accepted": 51,
+    "total": 70,
+    "failed": 19,
+    "additional_semantic_failures": 7,
+    "commit": "a5ac791216f5ab41846d94100d24fef6284ecfa1",
+    "human_adjudication": false
+  },
+  "native_director_successor": {
+    "status": "SUCCESS_SCOPED",
+    "candidate_sha": "246f2a783602cd521e24599bb78f51a90aedcc58",
+    "source_base_sha": "54e6d3ab3e253afae12063f768c1f546d968acae",
+    "run": 48416618846,
+    "job": 148706342763,
+    "locale": "uk",
+    "source_contracts": 493,
+    "native_checks": 318,
+    "discovery_seconds": [
+      12.25,
+      0.875
+    ],
+    "deadline_seconds": 30,
+    "artifact_sha256": "c16a10fbf93648c0c57576493ed49621dfef6ec6184752f4015f9d8575a7941b",
+    "original_failure": "48408716608/job148678077660 preserved; not reproduced; root cause unresolved",
+    "source_changes": 0,
+    "branch_policy": "CI ONLY / DO NOT MERGE",
+    "physical_manual_listening": "NOT_RUN"
+  },
+  "blocker": "Three full original plans not completed. Existing Plan7 DONE remains on elected956; original Plan2 and Plan3 require physical microphone/output/manual keyboard and independent listening, plus authorized persistent multi-hour neural runtime for Plan3. Other reviewed Plan6 remains genuine51/70 quality FAIL. No automated/source/native receipt substitutes for missing acceptance.",
+  "next_action": "Consume scoped receipts without rerunning unchanged suites. Finish missing physical/manual/acoustic Plan2/3 evidence using existing protocols when the external prerequisites materially change; preserve all original thresholds and exact candidate rights. No final build/install until D17-B and current owner authorization. No new whole CEU or plan promotion."
 }

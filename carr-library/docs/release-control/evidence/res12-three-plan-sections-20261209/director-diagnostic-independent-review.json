@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "scope": "Independent static review of D06 voice-discovery diagnostic only",
+  "base_sha": "54e6d3ab3e253afae12063f768c1f546d968acae",
+  "patch_sha256": "fc4c523ec9f12bf39cc1986895d2544430a928746262ddc6168582e6d156ef1f",
+  "verdict": "PASS_REVIEW",
+  "material_blockers": [],
+  "checks": {
+    "base_expected_and_new_blobs": "All three old/new Git blob identities and SHA256 values match patch-files.json; diagnostic.patch SHA256 matches.",
+    "wait_budgets": "All 45 existing wait labels, explicit/default timeout values and keyword arguments are AST-identical. Studio discovery remains 30 seconds; director overall bound remains 300 seconds.",
+    "native_workflow_steps": "All text after workflow steps: is byte-identical to base, preserving native preparation, signature checks, exact receipts, actual director sequence, cleanup and evidence.",
+    "scope": "Only two qualification Python files and an isolated diagnostic workflow differ. No product runtime source changes.",
+    "trigger": "Exactly one push branch res12/d06-voice-discovery-diagnostic-20261209, matching job guard and language matrix [uk]. foreach receives only DIRECTOR_LANGUAGE=uk.",
+    "observer": "No Future.result/cancel/set, callback dispatch, product mutation, new process call or deadline extension. Only reads current frames and bounded selected flags/code locations. Process pid/returncode are plain JobProcess attributes on the exact base; no poll/wait property side effect.",
+    "privacy": "No serialization of f_locals, argv beyond a redacted/public executable identity, private root, voice content or original local filename paths. Stack contains module/function/line only. Non-whitelisted executable paths/names and engine IDs are hashed/redacted; exception text is omitted.",
+    "bounds": "At most 64 frames examined per thread, at most 24 selected locations retained and 64 state transitions. Native timers and model/runtime prerequisites are unchanged."
+  },
+  "verification_performed": [
+    "Static diff and AST inspection",
+    "Exact local base/new file hashing",
+    "Pinned base capture_process/windows_job read"
+  ],
+  "verification_not_performed": [
+    "No duplicate unit tests",
+    "No native Windows run",
+    "No new model inference",
+    "No GitHub mutation"
+  ],
+  "existing_author_test_report": {
+    "tests": 26,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "independently_rerun": false
+  },
+  "limitations": "This review allows interpreting one diagnostic run; it does not assert native acceptance, physical operation, voice quality, whole D06 or plan completion."
+}

@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "scope": "RES-06/D17-B native director voice-discovery failure diagnosis; no new DONE",
+  "updated_utc": "2026-12-09 22:03:00 UTC",
+  "failed_source_sha": "acba9cd6ca27f87cc40ef9939b9365be1663efe4",
+  "receiver_base_sha": "54e6d3ab3e253afae12063f768c1f546d968acae",
+  "primary_failure": {
+    "run": 48408716608,
+    "job": 148678077660,
+    "locale": "uk",
+    "status": "FAIL",
+    "checks": 59,
+    "reason": "TimeoutError: Studio voice discovery settled",
+    "deadline_seconds": 30,
+    "artifact_id": 16337001504,
+    "zip_sha256": "0873a7729b7a9f35d9b5454747adfbce6c2551d9c5fba08e3670038c59295e1e",
+    "zip_bytes": 2255665,
+    "zip_members": 39,
+    "crc_verified": true,
+    "artifact_local": "evidence/director-uk-48408716608/original.zip",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408716608/job/148678077660"
+  },
+  "comparators": [
+    {
+      "run": 48408534356,
+      "job": 148677411243,
+      "locale": "uk",
+      "source_sha": "cd6963c5f26923b6273a8d1849c017cfb17a4829",
+      "status": "PASS",
+      "checks": 318,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534356/job/148677411243"
+    },
+    {
+      "run": 48408716608,
+      "job": 148678077998,
+      "locale": "en",
+      "source_sha": "acba9cd6ca27f87cc40ef9939b9365be1663efe4",
+      "status": "PASS",
+      "checks": 318,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408716608/job/148678077998"
+    }
+  ],
+  "observations": [
+    {
+      "key": "director-uk-fail-log",
+      "images": [
+        "﻿2026-12-09T21:24:19.7807177Z Current runner version: '2.338.2'\r",
+        "2026-12-09T21:24:19.7826709Z ##[group]Runner Image Provisioner\r",
+        "2026-12-09T21:24:19.7827221Z Hosted Compute Agent\r",
+        "2026-12-09T21:24:19.7827613Z Version: 20261207.648\r",
+        "2026-12-09T21:24:19.7827990Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5\r",
+        "2026-12-09T21:24:19.7828389Z Build Date: 2026-12-07T12:11:09Z\r",
+        "2026-12-09T21:24:19.7828804Z Worker ID: {ec321ce8-e715-47cc-90cf-f2620b1e0348}\r",
+        "2026-12-09T21:24:19.7829226Z Region: westus2\r",
+        "2026-12-09T21:24:19.7829546Z Cloud: Azure\r",
+        "2026-12-09T21:24:19.7829838Z ##[endgroup]\r",
+        "2026-12-09T21:24:19.7830596Z ##[group]Operating System\r",
+        "2026-12-09T21:24:19.7830981Z Microsoft Windows Server 2022\r",
+        "2026-12-09T21:24:19.7831346Z 10.0.20348\r",
+        "2026-12-09T21:24:19.7831659Z Datacenter\r"
+      ],
+      "discovery": [
+        {
+          "start": "2026-12-09T21:26:27.2412931Z WAIT: 'Studio voice discovery settled'\r",
+          "next": "2026-12-09T21:26:57.1142383Z FAIL: 'Traceback (most recent call last):\\n  File \"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\tests\\\\ui\\\\native_nvda_research_smoke.py\", line 1432, in step\\n    raise TimeoutError(label)\\nTimeoutError: Studio voice discovery settled\\n'\r"
+        }
+      ],
+      "com_counts": {
+        "ininputsync": 1,
+        "disconnected": 0
+      }
+    },
+    {
+      "key": "director-uk-passed-log",
+      "images": [
+        "﻿2026-12-09T21:23:22.4370056Z Current runner version: '2.338.2'\r",
+        "2026-12-09T21:23:22.4404457Z ##[group]Runner Image Provisioner\r",
+        "2026-12-09T21:23:22.4405746Z Hosted Compute Agent\r",
+        "2026-12-09T21:23:22.4406520Z Version: 20261111.635\r",
+        "2026-12-09T21:23:22.4408669Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed\r",
+        "2026-12-09T21:23:22.4409703Z Build Date: 2026-11-11T01:49:01Z\r",
+        "2026-12-09T21:23:22.4410632Z Worker ID: {c4bfca0a-3a44-4017-ab3d-4bc4307e4078}\r",
+        "2026-12-09T21:23:22.4411616Z Region: northcentralus\r",
+        "2026-12-09T21:23:22.4412362Z Cloud: Azure\r",
+        "2026-12-09T21:23:22.4413028Z ##[endgroup]\r",
+        "2026-12-09T21:23:22.4414946Z ##[group]Operating System\r",
+        "2026-12-09T21:23:22.4415835Z Microsoft Windows Server 2022\r",
+        "2026-12-09T21:23:22.4416750Z 10.0.20348\r",
+        "2026-12-09T21:23:22.4417504Z Datacenter\r"
+      ],
+      "discovery": [
+        {
+          "start": "2026-12-09T21:25:10.2457274Z WAIT: 'Studio voice discovery settled'\r",
+          "next": "2026-12-09T21:25:24.2334738Z WAIT: 'director_script_1 Tab'\r"
+        },
+        {
+          "start": "2026-12-09T21:25:38.0114722Z WAIT: 'Studio voice discovery settled'\r",
+          "next": "2026-12-09T21:25:38.8725755Z WAIT: 'director_script_2 Tab'\r"
+        }
+      ],
+      "com_counts": {
+        "ininputsync": 1,
+        "disconnected": 12
+      }
+    },
+    {
+      "key": "director-en-current-log",
+      "images": [
+        "﻿2026-12-09T21:24:19.4440570Z Current runner version: '2.338.2'\r",
+        "2026-12-09T21:24:19.4473737Z ##[group]Runner Image Provisioner\r",
+        "2026-12-09T21:24:19.4474931Z Hosted Compute Agent\r",
+        "2026-12-09T21:24:19.4475681Z Version: 20261207.648\r",
+        "2026-12-09T21:24:19.4476536Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5\r",
+        "2026-12-09T21:24:19.4477513Z Build Date: 2026-12-07T12:11:09Z\r",
+        "2026-12-09T21:24:19.4478531Z Worker ID: {b9e82eaf-e8c0-4fdf-8553-7650a294d7c9}\r",
+        "2026-12-09T21:24:19.4479525Z Region: centralus\r",
+        "2026-12-09T21:24:19.4480203Z Cloud: Azure\r",
+        "2026-12-09T21:24:19.4480861Z ##[endgroup]\r",
+        "2026-12-09T21:24:19.4483027Z ##[group]Operating System\r",
+        "2026-12-09T21:24:19.4484115Z Microsoft Windows Server 2022\r",
+        "2026-12-09T21:24:19.4485058Z 10.0.20348\r",
+        "2026-12-09T21:24:19.4485777Z Datacenter\r"
+      ],
+      "discovery": [
+        {
+          "start": "2026-12-09T21:26:03.0402358Z WAIT: 'Studio voice discovery settled'\r",
+          "next": "2026-12-09T21:26:15.1447849Z WAIT: 'director_script_1 Tab'\r"
+        },
+        {
+          "start": "2026-12-09T21:26:28.9513993Z WAIT: 'Studio voice discovery settled'\r",
+          "next": "2026-12-09T21:26:29.8309083Z WAIT: 'director_script_2 Tab'\r"
+        }
+      ],
+      "com_counts": {
+        "ininputsync": 1,
+        "disconnected": 12
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "sha": "786e06e53691df416ef757449b14524c6bb026e8"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "sha": "b8be804f1654580fd434c90bee715fd452596519"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/sapi_native_worker.py",
+      "sha": "4f5891540ea6721b719acc99f31b1b8a3c086689"
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "sha": "004f847a5147fb2d7e398dba785b04cea36e23e0"
+    },
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "sha": "db894f158909856a6ab87f9c431864fed97e152d"
+    },
+    {
+      "path": ".github/workflows/res06-nvda-director-source.yml",
+      "sha": "76c18ff2a146d743ae7318096e86a3c4641fdf35"
+    }
+  ],
+  "findings": [
+    "The same 0x8001010d ShowModal diagnostic appears in both successful comparator jobs. Its presence does not establish the timeout cause.",
+    "All six recorded discovery/probe/workflow dependency blobs equal the common c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a base. PR3741 changes assistant draft-settings ownership only; PR3742 changes translation_state and its tests only.",
+    "Successful first discovery was observed in approximately 14 seconds (UK) /12 seconds (EN); second discovery below1second. Failed UK reached the unchanged30second deadline.",
+    "Product SAPI5 discovery subprocess timeout is300seconds; two Windows engine identities are enumerated sequentially. This alone does not establish which engine/stage delayed or whether the GUI callback was pending.",
+    "Original artifact lacks the worker/future/active-engine snapshot at the30second failure. No product regression cause, host-flakiness classification, or product fix is asserted."
+  ],
+  "active_scope_review": {
+    "no_director_repair_pr_found": true,
+    "other_owners": [
+      3743,
+      3737,
+      3744
+    ],
+    "reviewed_at": "2026-12-09T21:57:38Z"
+  },
+  "next_action": "Root review and publish one CI-only diagnostic successor on exact receiver54e6d3ab, branchres12/d06-voice-discovery-diagnostic-20261209, existing native director workflow push-only UK. Preserve all assertions and30second/300second deadlines. Capture read-only worker/future/engine stage before failure cleanup, then diagnose from original output. No product patch before evidence.",
+  "diagnostic_patch_local": "director-observation/diagnostic.patch",
+  "native_successor": "NOT_RUN",
+  "new_done_ids": [],
+  "human_or_physical_acceptance": "NOT_RUN",
+  "github_mutations_by_subagent": false
+}

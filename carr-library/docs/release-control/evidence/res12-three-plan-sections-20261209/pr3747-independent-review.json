@@ -1,0 +1,374 @@
+{
+  "schema": "resonance-independent-source-receipt-v1",
+  "reviewer": "RES-12 child plan2_readiness",
+  "review_type": "independent AI source and original CI review; not human acceptance",
+  "reviewed_at_utc": "2026-12-09T22:10:59.768199+00:00",
+  "status": "DONE_EXACT_INTEGRATED_SOURCE_SCOPE",
+  "pr": 3747,
+  "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3747",
+  "candidate_sha": "3b0d5dc7aa3fedebf7040f8116d7c74c4c5d300d",
+  "base_sha": "54e6d3ab3e253afae12063f768c1f546d968acae",
+  "receiver_sha": "3d7f1f35116c8a235950a63d9fa0e19f6d5904db",
+  "integrated_sha": "3d7f1f35116c8a235950a63d9fa0e19f6d5904db",
+  "pending_pr": null,
+  "pending_run": null,
+  "new_done_ids": [],
+  "whole_plan_status": "BLOCKED",
+  "material_findings": [],
+  "verified_scope": [
+    "Windows regular-file selection retained by read-only CreateFileW handle, FILE_SHARE_READ only, no write/delete sharing, OPEN_REPARSE_POINT, no inherited handle; native handle transfers to CRT only on success.",
+    "Selected descriptor retained across path metadata, data-descriptor identity, bounded size+1 read, native before/after freshness and final path identity; all normal and exceptional closes preserved.",
+    "POSIX original no-follow/nonblocking/close-on-exec flags and descriptor/path identity retained; original byte budget and exact source bytes retained.",
+    "All six original native metadata definitions are AST-identical; narration editing, source mapping, history, digest and export methods AST-identical. Only read_document changes.",
+    "Eight existing mutation cases now reach real descriptor boundaries. On actual Windows every attempt must be denied and exact original bytes returned; POSIX changed-source admission is rejected. Existing writer rejection, concurrent readers and post-success/post-failure release are covered.",
+    "Ten complete source modules pass on each OS; Linux additional complete 27-case descriptor-opening module. ci_check rejects zero counts, errors, failures, skips, XFAIL, XPASS and deselection; no test or threshold weakened."
+  ],
+  "primary_evidence": {
+    "run_id": 48416391447,
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48416391447",
+    "event": "push",
+    "attempt": 1,
+    "conclusion": "success",
+    "source_tree": "bf4806d6b5285d986b24573ea2c0c6bd2b1f54d0",
+    "windows_job": 148705522285,
+    "linux_job": 148705522995,
+    "platform_results": {
+      "windows": {
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "source_tree": "bf4806d6b5285d986b24573ea2c0c6bd2b1f54d0",
+        "head": "3b0d5dc7aa3fedebf7040f8116d7c74c4c5d300d",
+        "passed": 200,
+        "suites": [
+          {
+            "path": "tests/reader/test_res02_document_native_freshness.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/test_reader_document_admission.py",
+            "passed": 25,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/reader/test_narration_empty_and_digest.py",
+            "passed": 16,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/reader/test_narration_text.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/reader/test_res02_draft_metadata_publication.py",
+            "passed": 26,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/ui/test_narration_editor.py",
+            "passed": 22,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/reader/test_narration.py",
+            "passed": 44,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/audio/test_res04_managed_admission.py",
+            "passed": 19,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/citations/test_regeneration.py",
+            "passed": 21,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/citations/test_documents.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          }
+        ]
+      },
+      "linux": {
+        "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "source_tree": "bf4806d6b5285d986b24573ea2c0c6bd2b1f54d0",
+        "head": "3b0d5dc7aa3fedebf7040f8116d7c74c4c5d300d",
+        "passed": 227,
+        "suites": [
+          {
+            "path": "tests/reader/test_res02_document_native_freshness.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/test_reader_document_admission.py",
+            "passed": 25,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/reader/test_narration_empty_and_digest.py",
+            "passed": 16,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/reader/test_narration_text.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/reader/test_res02_draft_metadata_publication.py",
+            "passed": 26,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/ui/test_narration_editor.py",
+            "passed": 22,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/reader/test_narration.py",
+            "passed": 44,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/audio/test_res04_managed_admission.py",
+            "passed": 19,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/citations/test_regeneration.py",
+            "passed": 21,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/citations/test_documents.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/reader/test_res02_document_open_race.py",
+            "passed": 27,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          }
+        ]
+      }
+    },
+    "artifacts": [
+      {
+        "id": 16341380855,
+        "bytes": 7373,
+        "sha256": "07ff3407887d35c36ba056259c5dfd451fb3139c1e9e3c07c868bfc0e872890f",
+        "original_zip_downloaded": true,
+        "digest_matches_metadata": true,
+        "crc": "PASS"
+      },
+      {
+        "id": 16340207296,
+        "bytes": 8695,
+        "sha256": "c3891c343c69236483128141c3edbb4bcc19aa6bb593341caab0e1f37538b26a",
+        "original_zip_downloaded": true,
+        "digest_matches_metadata": true,
+        "crc": "PASS"
+      }
+    ],
+    "archive_source_hashes_match_exact_github_blobs": true,
+    "all_archive_pass_receipts_match_full_primary_job_logs": true
+  },
+  "exact_postimages": [
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "blob": "9fd5fa4519c85595672588deab59225f607615d8",
+      "sha256": "f2b8d2b99eb55dbb2a2f8424d8da4cff08b20b6b89ddc01c8a75d6f0dcd4153c",
+      "integrated_blob_readback": "9fd5fa4519c85595672588deab59225f607615d8",
+      "integrated_sha256_readback": "f2b8d2b99eb55dbb2a2f8424d8da4cff08b20b6b89ddc01c8a75d6f0dcd4153c",
+      "integrated_readback": "IDENTICAL"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration_text.py",
+      "blob": "4904083f09c6032157f327b8d513c0f3d19ead90",
+      "sha256": "38526185b8fce51f3be2845c0cf525eadec1ce91f1e39b82b33fa612bd59c8d4",
+      "integrated_blob_readback": "4904083f09c6032157f327b8d513c0f3d19ead90",
+      "integrated_sha256_readback": "38526185b8fce51f3be2845c0cf525eadec1ce91f1e39b82b33fa612bd59c8d4",
+      "integrated_readback": "IDENTICAL"
+    },
+    {
+      "path": "carr-library/tests/test_reader_document_admission.py",
+      "blob": "78c10edff52e5e5ba5f44205ab54f6c855ccbd53",
+      "sha256": "fc8e1071cffc23187568620c1a2cc64d4b0d173fb2d07790a9e73f275d787aff",
+      "integrated_blob_readback": "78c10edff52e5e5ba5f44205ab54f6c855ccbd53",
+      "integrated_sha256_readback": "fc8e1071cffc23187568620c1a2cc64d4b0d173fb2d07790a9e73f275d787aff",
+      "integrated_readback": "IDENTICAL"
+    },
+    {
+      "path": "carr-library/tests/reader/test_res02_document_native_freshness.py",
+      "blob": "fab69c57ca3601cc30e943ba41d11ad65920bc80",
+      "sha256": "8a1b748d6f1ee125ea9ee4cee6447d1ed226c8105cb380d86282f57da2af7447",
+      "integrated_blob_readback": "fab69c57ca3601cc30e943ba41d11ad65920bc80",
+      "integrated_sha256_readback": "8a1b748d6f1ee125ea9ee4cee6447d1ed226c8105cb380d86282f57da2af7447",
+      "integrated_readback": "IDENTICAL"
+    },
+    {
+      "path": ".github/workflows/res02-receiver-document-snapshot.yml",
+      "blob": "ecc2fa7c8de75c5b2e006c1aacb2b44420e81cf2",
+      "sha256": "88fdb47839e197a79d42fa4a724af95022a6c25cba58fad7a9cfd2caa11ff1b4",
+      "integrated_blob_readback": "ecc2fa7c8de75c5b2e006c1aacb2b44420e81cf2",
+      "integrated_sha256_readback": "88fdb47839e197a79d42fa4a724af95022a6c25cba58fad7a9cfd2caa11ff1b4",
+      "integrated_readback": "IDENTICAL"
+    }
+  ],
+  "preimage_readback": {
+    "carr-library/src/carr_library/native_file_metadata.py": {
+      "base_blob": "a7280f8b0975c99d7ed6e8beccdda5451c187f65",
+      "receiver_blob": "a7280f8b0975c99d7ed6e8beccdda5451c187f65",
+      "unchanged": true,
+      "existing_definitions_changed": [],
+      "new_definitions": [
+        "open_snapshot_descriptor",
+        "_open_windows_snapshot_descriptor",
+        "snapshot_selection"
+      ]
+    },
+    "carr-library/src/carr_library/reader/narration_text.py": {
+      "base_blob": "78318e3ab5bb2c8eac730fd524b9eaa460ec4c34",
+      "receiver_blob": "78318e3ab5bb2c8eac730fd524b9eaa460ec4c34",
+      "unchanged": true,
+      "existing_definitions_changed": [
+        "read_document"
+      ],
+      "new_definitions": []
+    },
+    "carr-library/tests/test_reader_document_admission.py": {
+      "base_blob": "63593c9bacc570b8570cf573fd3e5fd2fc790b82",
+      "receiver_blob": "63593c9bacc570b8570cf573fd3e5fd2fc790b82",
+      "unchanged": true
+    }
+  },
+  "compatibility": {
+    "status": "PASS_BOUNDED",
+    "receiver_sha": "cd0d379e506e41ad80d7e224f9262c9655ae1a45",
+    "ahead": 2,
+    "behind": 0,
+    "changed_paths": 21,
+    "own_path_overlap": [],
+    "reviewed_runtime_carry": [
+      {
+        "path": "carr-library/src/carr_library/ui/recording_dialog.py",
+        "finding": "Recording preview generation/selection ownership only; no document opening or shared native metadata contract."
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/docx_ordered.py",
+        "finding": "Parsed DOCX explicit page/column break normalization only, source bytes remain immutable; no read_document or native helper contract."
+      },
+      {
+        "path": "carr-library/src/carr_library/research/bibtex_import.py",
+        "finding": "DOI/URL literal LaTeX specials decoder only; no descriptor admission/freshness contract."
+      },
+      {
+        "path": "carr-library/packaging/res10_private_package.py",
+        "finding": "Transfer-rights admission before payload processing; no reader source contract."
+      }
+    ],
+    "other_changes": "17 documentation, source qualification workflow, acceptance and test paths; no owned path overlap. Existing tests/scripts/dependency lockfiles unchanged."
+  },
+  "historical_criteria": {
+    "D02-A": "Existing historical scoped DONE retained; #3739 pending next_action explicitly requested this missing retained snapshot dependency convergence. This review closes no new full criterion.",
+    "D02-B": "Existing scoped DONE unchanged; no voice or engine transport change.",
+    "D02-C": "BLOCKED: independent mixed-text pronunciation and manual keyboard/NVDA on elected common candidate remain required.",
+    "D15": "Supports exact immutable input and restored narration-draft read contract only; not whole graph backup/restore or all operation failure acceptance.",
+    "historical_failed_local_attempts": "PR owner retains baseline 13 PASS/8 FAIL, new contract against old production 3 PASS/6 FAIL, later missing dependencies/exit137; raw temporary local files lost after executor reset, so not independently accepted here. Current complete GitHub primary results establish this source qualification."
+  },
+  "claim_review": {
+    "lane": "RES02-RECEIVER-DOCUMENT-SNAPSHOT-20261209",
+    "scope_matches_five_paths": true,
+    "latest_pr_state": "merged; exact head and merge SHA independently read back",
+    "no_own_github_mutations": true
+  },
+  "limitations": [
+    "Qualified source scope carried to the exact integrated merge with five identical postimages; no full current receiver or whole-plan execution claim.",
+    "No physical/human keyboard, manual NVDA, independent pronunciation/listening, model inference, final build or installation claimed.",
+    "No new test or CI run was launched by reviewer."
+  ],
+  "next_action": "Preserve exact integrated source scope and existing D02-A DONE. Root persists this receipt with D15 checkpoint. D02-C and whole Plan 4 remain BLOCKED on independent pronunciation and manual common-candidate Windows/NVDA acceptance; no unchanged repeat.",
+  "scope_status": "DONE",
+  "readback_at_utc": "2026-12-09T22:11:56.686676+00:00",
+  "integration": {
+    "status": "PASS_BOUNDED",
+    "pr_merged": true,
+    "exact_tested_head": "3b0d5dc7aa3fedebf7040f8116d7c74c4c5d300d",
+    "merge_sha": "3d7f1f35116c8a235950a63d9fa0e19f6d5904db",
+    "all_five_postimages": "IDENTICAL",
+    "base_to_merge": {
+      "base": "54e6d3ab3e253afae12063f768c1f546d968acae",
+      "ahead": 5,
+      "behind": 0,
+      "changed_paths": 36
+    },
+    "tested_head_to_merge": {
+      "base": "3b0d5dc7aa3fedebf7040f8116d7c74c4c5d300d",
+      "ahead": 4,
+      "behind": 0,
+      "changed_paths": 31,
+      "own_path_overlap": []
+    },
+    "post_previous_receiver_additional_paths": [
+      "carr-library/docs/WORK_STATUS_UK.md",
+      "carr-library/docs/acceptance/resfinish-input-fidelity-20261209/ci-qualification.json",
+      "carr-library/docs/acceptance/resfinish-input-fidelity-20261209/ubuntu/commit.txt",
+      "carr-library/docs/acceptance/resfinish-input-fidelity-20261209/ubuntu/qualification.json",
+      "carr-library/docs/acceptance/resfinish-input-fidelity-20261209/ubuntu/source.xml",
+      "carr-library/docs/acceptance/resfinish-input-fidelity-20261209/ubuntu/tree.txt",
+      "carr-library/docs/acceptance/resfinish-input-fidelity-20261209/windows/commit.txt",
+      "carr-library/docs/acceptance/resfinish-input-fidelity-20261209/windows/qualification.json",
+      "carr-library/docs/acceptance/resfinish-input-fidelity-20261209/windows/source.xml",
+      "carr-library/docs/acceptance/resfinish-input-fidelity-20261209/windows/tree.txt"
+    ],
+    "additional_path_assessment": "Ten new acceptance/WORK_STATUS documentary paths only; all previously reviewed non-documentary carry file stats identical. Four runtime carry domains and lack of own contract overlap retained.",
+    "compare_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/3b0d5dc7aa3fedebf7040f8116d7c74c4c5d300d...3d7f1f35116c8a235950a63d9fa0e19f6d5904db"
+  }
+}

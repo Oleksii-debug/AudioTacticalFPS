@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "scope": "PR #3745 receiver-compatible saved-recording cancellation composition",
+  "updated_utc": "2026-12-09 22:12:59 UTC",
+  "reviewer": "/root/plan5_readiness",
+  "verdict": "INTEGRATED_SCOPED_SOURCE_ACCEPTANCE",
+  "candidate_sha": "4a8fc6d6f9bf4728f43dc667292e0a72e5498405",
+  "composition_base_sha": "cd0d379e506e41ad80d7e224f9262c9655ae1a45",
+  "live_receiver_checked_sha": "3d7f1f35116c8a235950a63d9fa0e19f6d5904db",
+  "pr": 3745,
+  "source": {
+    "path": "carr-library/src/carr_library/ui/recording_dialog.py",
+    "blob": "f0088a8a88cf472bbe4771adb9742485713efb5c",
+    "sha256": "269d7637ba709326fe35ffd8dc1d4f1e9e802aa620c19e730e760225760fb929"
+  },
+  "tests": {
+    "path": "carr-library/tests/ui/test_recording_dialog.py",
+    "blob": "a0797bd215d208a9baeca1cb0ecf9f46fe6a96ae",
+    "sha256": "dde2f1837d6eaf2428347b554a75123977f3a2c4d61218eb4d2edf8628951875"
+  },
+  "source_review": {
+    "changes": "Five additive production lines relative to receiver: preview.complete explicit cancellation outcome; use current_generation capture and pre-callback cancellation/generation check.",
+    "preserved_ast_functions": [
+      "display_record",
+      "show_records",
+      "preview.selected_current",
+      "preview.play_selected"
+    ],
+    "preserved_semantics": [
+      "Selected object, index and immutable record id remain bound through verification and media handoff.",
+      "Current/closing/busy/cancellation/generation/selection checks remain repeated after native selection and readiness boundaries.",
+      "Selection/inventory/use invalidation retires pending preview without stopping unrelated existing playback.",
+      "Committed capture publication/display callback unchanged; late Cancel preserves already committed WAV/receipt.",
+      "on_selected still precedes selected_result and ID_OK, with exception handling in the existing run.apply boundary."
+    ],
+    "blocking_defects_found": []
+  },
+  "test_union": {
+    "pr_original_functions": 25,
+    "receiver_original_functions": 29,
+    "union_functions": 33,
+    "composed_functions": 33,
+    "changed_or_missing_PR_tests": [],
+    "changed_or_missing_receiver_tests": [],
+    "assertion_decorator_or_body_changes": false
+  },
+  "primary_ci": {
+    "run": 48417149268,
+    "status": "success",
+    "diagnostic_sha": "9ee8174e07c4cca1aa118bdc979c28d7cf2d9eed",
+    "source_tree": "bbb78d0d722b7dd407322df8e2dbba46f5cba483",
+    "source_binding": "Successful exact APP_SOURCE_SHA=4a8fc6d6f9bf4728f43dc667292e0a72e5498405 git diff of src/tests/scripts/ci_check.py before and after suite. Both primary job hash receipts match fetched reviewed postimages.",
+    "comparison": {
+      "ahead": 4,
+      "behind": 0,
+      "only_changed_path": ".github/workflows/res04-recording-cancel-7e304.yml"
+    },
+    "jobs": [
+      {
+        "id": 148708269408,
+        "os": "ubuntu-24.04",
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48417149268/job/148708269408"
+      },
+      {
+        "id": 148708269773,
+        "os": "windows-2022",
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48417149268/job/148708269773"
+      }
+    ]
+  },
+  "receiver_compatibility": {
+    "at": "3d7f1f35116c8a235950a63d9fa0e19f6d5904db",
+    "recording_source_blob": "d64ce94b186884f7493951ac3c83c7d4910616c2",
+    "recording_tests_blob": "57b90d7ff4cd1ef8586c22764a0911e8a5d325ec",
+    "both_equal_composition_base": true,
+    "unrelated_change": "PR3747 source snapshot reader; recording paths unchanged."
+  },
+  "coordination": {
+    "stale_lease": "7ce19e58ca1b19845262e2d555cf03264943b607",
+    "action_on_owner_update": "Stopped proposed local composition before any postimage edit; read-only accepted owner's existing4a8 composition.",
+    "duplicate_patch": false,
+    "duplicate_ci": false,
+    "github_writes": false
+  },
+  "limits": [
+    "Source and controlled asynchronous scheduling contracts only.",
+    "No native GUI, physical recording, NVDA or human listening acceptance.",
+    "No whole Plan 2 or new CEU DONE is claimed.",
+    "Root must verify exact live head and merge rights before mutation."
+  ],
+  "next_action": "Persist the source-only DONE and exact merged postimage compatibility receipt in D15/active PR. Continue independent outstanding native/physical or whole-CEU criteria; no repeat of the unchanged accepted recording scope.",
+  "integration": {
+    "pr": 3745,
+    "expected_head_sha": "4a8fc6d6f9bf4728f43dc667292e0a72e5498405",
+    "merge_sha": "7b9deaf8ef6aa55620c38aaebe0583733162cf0a",
+    "root_checkpoint_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3745#issuecomment-7567505807",
+    "readback": [
+      {
+        "path": "carr-library/src/carr_library/ui/recording_dialog.py",
+        "expected_blob": "f0088a8a88cf472bbe4771adb9742485713efb5c",
+        "actual_blob": "f0088a8a88cf472bbe4771adb9742485713efb5c",
+        "matches": true
+      },
+      {
+        "path": "carr-library/tests/ui/test_recording_dialog.py",
+        "expected_blob": "a0797bd215d208a9baeca1cb0ecf9f46fe6a96ae",
+        "actual_blob": "a0797bd215d208a9baeca1cb0ecf9f46fe6a96ae",
+        "matches": true
+      }
+    ],
+    "unrelated_PR3747_impact": "No impact on reviewed recording source/tests: receiver3d7 recording blobs matched cd0d immediately before merge, and merged7b9 postimages exactly match qualified4a8. Snapshot-reader changes do not reset this scoped acceptance.",
+    "scope_status": "DONE: saved recording queued cancellation/selection compatibility on exact integrated postimages; source-only.",
+    "new_ceu_done_ids": [],
+    "whole_plan_done": false
+  }
+}

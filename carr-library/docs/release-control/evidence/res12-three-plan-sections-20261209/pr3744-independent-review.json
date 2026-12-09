@@ -1,0 +1,222 @@
+{
+  "schema": "resonance-pr3744-independent-component-review-v1",
+  "status": "ACCEPTED_COMPONENT_SCOPE_ALREADY_INTEGRATED",
+  "reviewer": "Independent read-only AI reviewer /root/plan3_readiness",
+  "pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3744",
+  "executed_source_sha": "744eac70ba44782bc4288de21f4b86d17d7bb801",
+  "executed_tree_sha": "d1a035c98c1f48d3cf85dbc07f54c640a3bf98f1",
+  "integrated_receiver_sha": "cd0d379e506e41ad80d7e224f9262c9655ae1a45",
+  "run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48415257904",
+  "jobs": [
+    {
+      "id": 148701491371,
+      "name": "source (ubuntu-24.04)",
+      "conclusion": "success",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48415257904/job/148701491371"
+    },
+    {
+      "id": 148701492030,
+      "name": "source (windows-2022)",
+      "conclusion": "success",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48415257904/job/148701492030"
+    }
+  ],
+  "source_components": [
+    {
+      "path": "carr-library/src/carr_library/extract/docx_ordered.py",
+      "git_blob": "5ceff1eeeddfd5239f3ae7abe5f97a75001bce0c",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/744eac70ba44782bc4288de21f4b86d17d7bb801/carr-library/src/carr_library/extract/docx_ordered.py"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/bibtex_import.py",
+      "git_blob": "a82f4cd163a0c6243fc75600f925d6a5f947ed87",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/744eac70ba44782bc4288de21f4b86d17d7bb801/carr-library/src/carr_library/research/bibtex_import.py"
+    },
+    {
+      "path": "carr-library/packaging/res10_private_package.py",
+      "git_blob": "e436a385d7f66b4598b3c23cf6c46fc7feb17812",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/744eac70ba44782bc4288de21f4b86d17d7bb801/carr-library/packaging/res10_private_package.py"
+    },
+    {
+      "path": "carr-library/packaging/create_delivery.py",
+      "git_blob": "906926faf1201654d43b37029f7788ae2a8b7263",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/744eac70ba44782bc4288de21f4b86d17d7bb801/carr-library/packaging/create_delivery.py"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_res10_private_package.py",
+      "git_blob": "7da3a938449bdf3ed6224067456a040ec221d2a9",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/744eac70ba44782bc4288de21f4b86d17d7bb801/carr-library/tests/packaging/test_res10_private_package.py"
+    },
+    {
+      "path": "carr-library/tests/extract/test_res10_docx_explicit_breaks.py",
+      "git_blob": "096b0092cc5bf4794a9b1cd77ae0ee803b39ed22",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/744eac70ba44782bc4288de21f4b86d17d7bb801/carr-library/tests/extract/test_res10_docx_explicit_breaks.py"
+    },
+    {
+      "path": "carr-library/tests/research/test_res11_bibtex_identifier_fidelity.py",
+      "git_blob": "590f12e205df1efb4223dae57ab2af4bf7cae377",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/744eac70ba44782bc4288de21f4b86d17d7bb801/carr-library/tests/research/test_res11_bibtex_identifier_fidelity.py"
+    },
+    {
+      "path": ".github/workflows/resfinish-input-fidelity.yml",
+      "git_blob": "327bd2124b8f0d16d8e7681b7450781adc482162",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/744eac70ba44782bc4288de21f4b86d17d7bb801/.github/workflows/resfinish-input-fidelity.yml"
+    }
+  ],
+  "verified_scope": [
+    {
+      "original_plan": 5,
+      "direction": "D10",
+      "scope": "Authored DOCX page/column boundaries retain separate logical words during actual isolated import, search, preview and reopen. Original source bytes/hashes, logical locators and unverified citation status remain authoritative.",
+      "review": "Only page/column w:br values become ordinary newline mappings in the parsed DOM; automatic layout hints, existing line variants and source originals are unchanged. Invalid break types reject.",
+      "limits": "No physical page/column inference, old-revision rewrite, OCR quality or physical NVDA acceptance."
+    },
+    {
+      "original_plan": 6,
+      "direction": "D11/D13 bibliography component",
+      "scope": "Literal DOI/URL punctuation survives BibTeX import, export, duplicate preview and independent workspace reopen; prose typography and current URL/DOI validation remain intact.",
+      "review": "Identifier-only decoder reuses the pinned upstream parser/escape handling and leaves the normal prose decoder unchanged; denied file inclusion and isolated metadata scope remain intact.",
+      "limits": "Does not qualify the actual local-answer or topical search quality from D12-B; no actual Word integration claim."
+    },
+    {
+      "original_plan": 8,
+      "direction": "D17 delivery component",
+      "scope": "A native-containing private OCR profile without distribution clearance is refused after exact receipt/profile admission and before payload reads, hashing, temporary staging or copying.",
+      "review": "Existing transfer gate is called earlier; final publisher repeats the unchanged independent gate. Synthetic first-admission fixture reaches old downstream integrity assertions while the second gate still refuses. No production authorization is mocked.",
+      "limits": "No redistribution rights, D17-B permission, final application build/install or D17-C package qualification is granted."
+    }
+  ],
+  "primary_artifacts": [
+    {
+      "platform": "linux",
+      "artifact_id": 16339479387,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48415257904/artifacts/16339479387",
+      "sha256": "9d8f96bb27067f8321f4c7a7f4a7e7bac387264067b5a77d3cced4678e23729c",
+      "bytes": 13099,
+      "crc_and_extracted_bytes": "PASS",
+      "commit": "744eac70ba44782bc4288de21f4b86d17d7bb801",
+      "tree": "d1a035c98c1f48d3cf85dbc07f54c640a3bf98f1",
+      "unique_junit_cases": 796,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "scope_counts": {
+        "docx": 198,
+        "bibliography": 311,
+        "delivery": 287
+      },
+      "source_xml_sha256": "2bc8fd6f4261e223c1d7ca0addeb0dbba2974cb67cb6749aa19a37b1957d4a87",
+      "qualification": {
+        "status": "PASS",
+        "tests": 796,
+        "application_installation": "NOT_RUN",
+        "physical_windows_nvda": "NOT_RUN",
+        "whole_plan_acceptance": "NOT_CLAIMED"
+      }
+    },
+    {
+      "platform": "windows",
+      "artifact_id": 16338609118,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48415257904/artifacts/16338609118",
+      "sha256": "ebcc04599fe98de89294f0f2de1c49326f876eb9c48109dec10bc9558853c8d5",
+      "bytes": 13725,
+      "crc_and_extracted_bytes": "PASS",
+      "commit": "744eac70ba44782bc4288de21f4b86d17d7bb801",
+      "tree": "d1a035c98c1f48d3cf85dbc07f54c640a3bf98f1",
+      "unique_junit_cases": 796,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "scope_counts": {
+        "docx": 198,
+        "bibliography": 311,
+        "delivery": 287
+      },
+      "source_xml_sha256": "3461a43a006079c0add884e8aebcfa650c9e2265ab3749ca70d982b0d2d50a19",
+      "qualification": {
+        "status": "PASS",
+        "tests": 796,
+        "application_installation": "NOT_RUN",
+        "physical_windows_nvda": "NOT_RUN",
+        "whole_plan_acceptance": "NOT_CLAIMED"
+      }
+    }
+  ],
+  "cross_platform_case_identities_equal": true,
+  "subtests": "18 unittest subtests per OS are not added to the 796 distinct JUnit cases.",
+  "compatibility": {
+    "declared_base": "54e6d3ab3e253afae12063f768c1f546d968acae",
+    "original_branch_point": "08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1",
+    "direct_source_and_gate_and_test_blobs_equal_on_integrated_receiver": [
+      {
+        "path": "carr-library/src/carr_library/extract/docx_ordered.py",
+        "source_blob": "5ceff1eeeddfd5239f3ae7abe5f97a75001bce0c",
+        "merged_blob": "5ceff1eeeddfd5239f3ae7abe5f97a75001bce0c",
+        "identical": true,
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/cd0d379e506e41ad80d7e224f9262c9655ae1a45/carr-library/src/carr_library/extract/docx_ordered.py"
+      },
+      {
+        "path": "carr-library/src/carr_library/research/bibtex_import.py",
+        "source_blob": "a82f4cd163a0c6243fc75600f925d6a5f947ed87",
+        "merged_blob": "a82f4cd163a0c6243fc75600f925d6a5f947ed87",
+        "identical": true,
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/cd0d379e506e41ad80d7e224f9262c9655ae1a45/carr-library/src/carr_library/research/bibtex_import.py"
+      },
+      {
+        "path": "carr-library/packaging/res10_private_package.py",
+        "source_blob": "e436a385d7f66b4598b3c23cf6c46fc7feb17812",
+        "merged_blob": "e436a385d7f66b4598b3c23cf6c46fc7feb17812",
+        "identical": true,
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/cd0d379e506e41ad80d7e224f9262c9655ae1a45/carr-library/packaging/res10_private_package.py"
+      },
+      {
+        "path": "carr-library/packaging/create_delivery.py",
+        "source_blob": "906926faf1201654d43b37029f7788ae2a8b7263",
+        "merged_blob": "906926faf1201654d43b37029f7788ae2a8b7263",
+        "identical": true,
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/cd0d379e506e41ad80d7e224f9262c9655ae1a45/carr-library/packaging/create_delivery.py"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_res10_private_package.py",
+        "source_blob": "7da3a938449bdf3ed6224067456a040ec221d2a9",
+        "merged_blob": "7da3a938449bdf3ed6224067456a040ec221d2a9",
+        "identical": true,
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/cd0d379e506e41ad80d7e224f9262c9655ae1a45/carr-library/tests/packaging/test_res10_private_package.py"
+      },
+      {
+        "path": "carr-library/tests/extract/test_res10_docx_explicit_breaks.py",
+        "source_blob": "096b0092cc5bf4794a9b1cd77ae0ee803b39ed22",
+        "merged_blob": "096b0092cc5bf4794a9b1cd77ae0ee803b39ed22",
+        "identical": true,
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/cd0d379e506e41ad80d7e224f9262c9655ae1a45/carr-library/tests/extract/test_res10_docx_explicit_breaks.py"
+      },
+      {
+        "path": "carr-library/tests/research/test_res11_bibtex_identifier_fidelity.py",
+        "source_blob": "590f12e205df1efb4223dae57ab2af4bf7cae377",
+        "merged_blob": "590f12e205df1efb4223dae57ab2af4bf7cae377",
+        "identical": true,
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/cd0d379e506e41ad80d7e224f9262c9655ae1a45/carr-library/tests/research/test_res11_bibtex_identifier_fidelity.py"
+      },
+      {
+        "path": ".github/workflows/resfinish-input-fidelity.yml",
+        "source_blob": "327bd2124b8f0d16d8e7681b7450781adc482162",
+        "merged_blob": "327bd2124b8f0d16d8e7681b7450781adc482162",
+        "identical": true,
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/cd0d379e506e41ad80d7e224f9262c9655ae1a45/.github/workflows/resfinish-input-fidelity.yml"
+      }
+    ],
+    "intervening_changes": "Original branch point to declared base changes only translation-state/audio-book/audio-marker/publication scopes and their tests/workflow. The extra recording-preview commit before integration affects recording dialog/tests/workflow. No additional change to extraction/research/citation/storage/ingest/application-entry/packaging/dependency-manifest/strict-evidence-runner paths.",
+    "basis": "Complete compact file comparisons plus direct equality of all eight reviewed runtime, gate, test and workflow blobs at the integrated SHA; no cross-scope rerun required."
+  },
+  "claims_not_promoted": [
+    "No new whole CEU DONE",
+    "No whole Plan 5, 6 or 8 DONE",
+    "No final native application build/install",
+    "No physical owner-PC/NVDA acceptance",
+    "No new human quality or redistribution approval"
+  ],
+  "observed_defects_within_reviewed_patch": [],
+  "new_ci_or_inference_runs": 0,
+  "github_mutations_by_reviewer": 0,
+  "next_action": "Root may record these three integrated component repairs against exact source and receiver SHA, preserve unrelated accepted scopes and continue the original remaining gates. No duplicate merge or CI is required."
+}
