@@ -1,0 +1,234 @@
+{
+  "schema": "carr-local-research-campaign/2",
+  "campaign_id": "plan6-research-answer-six-cohort-v6-20261209",
+  "policy": {
+    "path": "tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+    "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc"
+  },
+  "source_components": {
+    "prompt": {
+      "commit": "125f8863d6d344bef3cd3c82d91374b3bedaec7a",
+      "tree": "6b5c6f0f8f13ac1f4164a586c4678fb68419f520",
+      "files": {
+        "src/carr_library/research/local_answers.py": {
+          "sha256": "567ab5572a5ace7356f7a6c626a87469771121b89c35556e4b573e45101750f5",
+          "git_blob": "e958dec013fe3fd0a3dc542c7de5c24d6ce7c437"
+        },
+        "tests/research/test_local_answers.py": {
+          "sha256": "ec160ba7fac17002f9efbc4b1c434bac9f94d5eabb112119a65838d1059d31b4",
+          "git_blob": "2939378842dceab21998c9fae418ca4166470ac2"
+        },
+        "src/carr_library/providers.py": {
+          "sha256": "8b2aadba550ff54837e47ed2cbe030ade9341ec294a83ece57654b9a25ff9d73",
+          "git_blob": "bd228439630f195b3635ec6c49946ed179e540a6"
+        },
+        "src/carr_library/provider_capabilities.py": {
+          "sha256": "6d41c9c1a85887bbcd9d810c5ca48b8835ea77ec6d7f62efa76343bd7b0b6b2b",
+          "git_blob": "5ff599692bdc203f023448eaf9854b54ec95093f"
+        },
+        "tests/e2e/test_provider_research_schema.py": {
+          "sha256": "0b930f70fcb92fb41b4030cd3c3ecb071b8bcc7ac92b425cd3a7dd95089d2a17",
+          "git_blob": "7b7811b36794595d97db24c732e474cab8ba1c85"
+        },
+        "tests/e2e/test_provider_capabilities.py": {
+          "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c",
+          "git_blob": "c18c482d11cf6643f33e59b0d02bf8a4553c5873"
+        },
+        "tests/ui/native_local_research_smoke.py": {
+          "sha256": "d8757f51cbc318ed524a62f1dd50bb7245c43fa2ace4cfe2990b39700027f348",
+          "git_blob": "8c229865c41fa8b55301e2b488270dbfeffd9699"
+        }
+      }
+    },
+    "qualifier": {
+      "commit": "125f8863d6d344bef3cd3c82d91374b3bedaec7a",
+      "tree": "6b5c6f0f8f13ac1f4164a586c4678fb68419f520",
+      "files": {
+        "scripts/qualify_local_research_answers.py": {
+          "sha256": "fe8af78a72da3742fbf1ce0d3538470f6b4ae7e6b8a144e08a398491d5cf4ade",
+          "git_blob": "1ccf825954e095105addd034928f0be8a0ccfb0f"
+        },
+        "tests/research/test_local_answer_qualification.py": {
+          "sha256": "0832e61dd4884eb16c921185d0fdfeb929df144c51f56220aa1200d4ab4faf51",
+          "git_blob": "4b8e213df0168d7c4842a282aec45807e08da9ca"
+        }
+      }
+    }
+  },
+  "prompt_sha256_by_language_and_mode": {
+    "en": {
+      "answer": "ae4728336ade501a39ae2f746a96c1a03c5df95a5abeff3d19acfa43eb292ad4",
+      "summary": "775a487e46687f3b604e5e0ca9a4206913bd41b941f538287e08a69ce8bceb9d"
+    },
+    "uk": {
+      "answer": "7cd30c89cf935d1183eded7c3e8d74477c0a99774a312468b68385bdb635ca8c",
+      "summary": "355ba7a0977aa81c2e1edfd78e12937167e2ca1092665965ae923b9fc0cc3b9a"
+    }
+  },
+  "cohorts": [
+    {
+      "id": "regression-v1",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209.json",
+      "sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v2",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v2.json",
+      "sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v3",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v3.json",
+      "sha256": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v4",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v4.json",
+      "sha256": "353a7f6dff29e020581d43ed8be059953d65ed4efc098822cbd20f27b2a04980",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v5",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v5.json",
+      "sha256": "bc9870ffd692bf77be3b306755b48ee5c20e2a64e4c7d112147510234f065497",
+      "case_count": 10
+    },
+    {
+      "id": "untouched-v6",
+      "role": "UNTOUCHED",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v6.json",
+      "sha256": "9d9f184530b52c25e9a021caae4931b92070917440dffb306efa3d65132bdefc",
+      "case_count": 10
+    }
+  ],
+  "provenance": {
+    "author": {
+      "path": "tests/research/fixtures/plan6_independent_answer_provenance_20261209_v6.json",
+      "sha256": "bd5bda9d084ac754ac0948a5ed618c1478faeea61ae8004389648e678cf30b89"
+    },
+    "author_label_review": {
+      "path": "tests/research/fixtures/plan6_independent_answer_label_review_20261209_v6.json",
+      "sha256": "b0e6e3a48adb884623f7b65116e3a5e15d8588dc32b808e70a5b28214c619570"
+    },
+    "independent_label_review": {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v6/independent-label-review.json",
+      "sha256": "5a478dd815fd677dba55d8eaa84125879fefbbe498f019b78f3da7768b937048"
+    },
+    "frozen_obligations": {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v6/frozen-case-obligations.json",
+      "sha256": "2155082a55ef8cab96413e11aaaad2d41852d3e824b045521466b73db63fca03"
+    }
+  },
+  "schedule": {
+    "kind": "fixed_six_cohort_matrix",
+    "fail_fast": false,
+    "max_parallel": 5,
+    "cases_per_cohort": 10,
+    "maximum_first_dispatches": 60,
+    "automatic_retry": false,
+    "qualifier_seconds_per_cohort": 1620,
+    "process_wrapper_seconds_per_cohort": 1650,
+    "kill_grace_seconds": 30,
+    "inference_step_minutes": 30,
+    "job_minutes": 60,
+    "maximum_sum_of_qualifier_seconds": 9720,
+    "resource_change": "Six independent ten-case jobs retain the already declared1620 seconds per cohort, 1650-second process wrapper and maxparallel5; total qualifier allocation is9720 seconds. No product request, token, retry or quality bound changes."
+  },
+  "model": {
+    "name": "qwen2.5-7b-instruct-q4_k_m",
+    "server_version": "6000 (4762ad73)",
+    "runtime_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+    "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+    "weight_sha256": [
+      "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+      "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+    ],
+    "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 512"
+  },
+  "preserved_product_bounds": {
+    "local_llm_total_seconds": 600,
+    "io_seconds": 30,
+    "predicted_tokens": 512,
+    "parsed_output_bytes": 24000,
+    "claims": 8
+  },
+  "prior_first_outputs": [
+    {
+      "source_commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+      "status": "FAIL",
+      "semantic_passes": 23,
+      "expected_cases": 30,
+      "raw_outputs_replaced": false
+    },
+    {
+      "source_commit": "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+      "run": 48346277655,
+      "artifact": 16309090323,
+      "artifact_sha256": "13a6f4ae63951298da15a8abf4a975d956d1b93b94d5e5f5c951475a90312e2e",
+      "status": "FAIL",
+      "semantic_passes": 30,
+      "quality_failures": 4,
+      "request_without_response": 1,
+      "not_dispatched": 5,
+      "expected_cases": 40,
+      "original_shared_seconds": 1620,
+      "raw_outputs_replaced": false
+    },
+    {
+      "source_commit": "dd044087e613b1b89cdb7011d6c442d753d8dc9d",
+      "run": 48362989018,
+      "status": "FAIL",
+      "automatic_passes": 44,
+      "semantic_passes": 41,
+      "expected_cases": 50,
+      "requests": 50,
+      "responses": 50,
+      "saved_and_reopened_drafts": 48,
+      "backup_restores": 5,
+      "independent_review_sha256": "59c994dd2518787b55fc67902b877fd019a7ee660b1b7bd9f0cd10666ead5be2",
+      "original_campaign_artifact": 16313518336,
+      "original_campaign_artifact_sha256": "b7ae43b131644dcba49dff3dc802e6a51cb9d2a413250b2643b1710f679e8c2d",
+      "raw_outputs_replaced": false
+    }
+  ],
+  "preserved_evidence": [
+    {
+      "path": "tests/research/fixtures/plan6_independent_answer_provenance_20261209_v4.json",
+      "sha256": "3204b035598bf56dbc7bfae089a142db7850b829990734712b679eba8a0344e2"
+    },
+    {
+      "path": "tests/research/fixtures/plan6_independent_answer_label_review_20261209_v4.json",
+      "sha256": "5e498c683909849912658331a6d2e5a7e7fd7045d4ffdf23e48a25c07089f1aa"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v4/root-label-review.json",
+      "sha256": "ac0889e6706091c7eb88eb89d4c2fb36245102960b02821d74e31ea20a2ec9c2"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v4/selected-source-eligibility-addendum.json",
+      "sha256": "4f802f25d7c3422b92f662ab50f15a5edb289413e963903d18f24be33768ca8a"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v4/exposure-attestation.json",
+      "sha256": "035dd49ece93c24a165d1124cf3df2227872fc740e03d3c4d97689a66681f289"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/first-215-actual/conditional-force-review-addendum.json",
+      "sha256": "9ad11d4c743d6c01202d3aec097dd2087ce1beb52bde4174f263aacd792c57f3"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/campaign-v5.json",
+      "sha256": "2c52edaabe793bbd56843ae855e14d3acf467fc2441929a9774d8455203c7f62"
+    }
+  ],
+  "acceptance": "All60 first dispatches and retained envelopes, all original automatic criteria, six actual backup/restore receipts and separate independent all-claim semantic review are required. No partial or source-only result is product acceptance. Every prior first FAIL remains unchanged.",
+  "preparation_status": "FROZEN_READY_FOR_FIRST_V6_QUALIFICATION"
+}

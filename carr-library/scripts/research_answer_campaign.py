@@ -1,4 +1,4 @@
-"""Frozen five-cohort orchestration and offline receipt aggregation.
+"""Frozen six-cohort orchestration and offline receipt aggregation.
 
 The existing qualifier owns every product operation and model attempt. This
 module only binds inputs, invokes one unchanged ten-case run, and audits first
@@ -18,13 +18,15 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
-COHORTS = ('regression-v1', 'regression-v2', 'regression-v3', 'regression-v4', 'untouched-v5')
-ROLES = ('REGRESSION',) * 4 + ('UNTOUCHED',)
+COHORTS = ('regression-v1', 'regression-v2', 'regression-v3', 'regression-v4',
+           'regression-v5', 'untouched-v6')
+ROLES = ('REGRESSION',) * 5 + ('UNTOUCHED',)
 PENDING = 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
 CHECKS = {'status', 'required_substrings', 'forbidden_substrings',
           'every_claim_has_current_source', 'expected_fact_sources_referenced', 'abstention_has_no_claims'}
 INVENTORY_PATHS = ('src', 'bootstrap', 'scripts', 'tests/research', 'tests/reader',
     'tests/citations', 'tests/storage', 'tests/catalog', 'tests/ui', 'packaging',
+    'tests/e2e/test_provider_research_schema.py', 'tests/e2e/test_provider_capabilities.py',
     'docs/evidence/res11-local-research-answers-20261209',
     '../.github/workflows/res11-local-research-answers.yml')
 
@@ -82,26 +84,34 @@ def load_campaign(root, path, digest):
     raw = read_raw(path)
     require(sha256(raw).hexdigest() == digest, 'The frozen campaign changed.')
     campaign = decode(raw)
-    require(campaign['schema'] == 'carr-local-research-campaign/1', 'Unknown campaign schema.')
+    require(campaign['schema'] == 'carr-local-research-campaign/2', 'Unknown campaign schema.')
     cohorts = campaign['cohorts']
     require(tuple(c['id'] for c in cohorts) == COHORTS and tuple(c['role'] for c in cohorts) == ROLES,
-            'Require exactly four frozen regressions and the new untouched fifth cohort.')
-    require(len({c['sha256'] for c in cohorts}) == 5 and all(c['case_count'] == 10 for c in cohorts),
+            'Require exactly five frozen regressions and the new untouched sixth cohort.')
+    require(len({c['sha256'] for c in cohorts}) == 6 and all(c['case_count'] == 10 for c in cohorts),
             'Every ten-case cohort needs a distinct frozen identity.')
     schedule = campaign['schedule']
-    require(schedule['fail_fast'] is False and schedule['automatic_retry'] is False
+    require(schedule['kind'] == 'fixed_six_cohort_matrix'
+        and schedule['fail_fast'] is False and schedule['automatic_retry'] is False
         and schedule['max_parallel'] == 5 and schedule['cases_per_cohort'] == 10
-        and schedule['maximum_first_dispatches'] == 50
+        and schedule['maximum_first_dispatches'] == 60
         and schedule['qualifier_seconds_per_cohort'] == 1620
         and schedule['process_wrapper_seconds_per_cohort'] == 1650
         and schedule['kill_grace_seconds'] == 30
         and schedule['inference_step_minutes'] == 30 and schedule['job_minutes'] == 60
-        and schedule['maximum_sum_of_qualifier_seconds'] == 8100,
+        and schedule['maximum_sum_of_qualifier_seconds'] == 9720,
         'The declared finite cohort partition changed.')
+    require(campaign['preserved_product_bounds'] == dict(local_llm_total_seconds=600,
+        io_seconds=30, predicted_tokens=512, parsed_output_bytes=24000, claims=8),
+        'The original product request and output limits changed.')
     policy = decode(bound_file(root, campaign['policy']))
     require(policy['required_case_count'] == 10 and set(policy['required_languages']) == {'en', 'uk'},
             'The original case count or language requirement changed.')
     require(set(campaign['source_components']) == {'prompt', 'qualifier'}, 'Both source freezes are required.')
+    require({'src/carr_library/research/local_answers.py', 'src/carr_library/providers.py',
+             'src/carr_library/provider_capabilities.py'}
+            <= set(campaign['source_components']['prompt']['files']),
+            'The assessed protocol and typed provider must share the selected source freeze.')
     for component in campaign['source_components'].values():
         require(re.fullmatch('[0-9a-f]{40}', component['commit'])
                 and re.fullmatch('[0-9a-f]{40}', component['tree']), 'Invalid source freeze identity.')
@@ -145,7 +155,7 @@ def load_campaign(root, path, digest):
             and self_review['target_inference_observed'] is False
             and not self_review['unresolved_authoring_ambiguities'], 'Author self-review is incomplete.')
     require(review['schema'] == 'carr-independent-pre-inference-data-review/1'
-            and review['verdict'] == 'READY_FOR_FIRST_V5_QUALIFICATION'
+            and review['verdict'] == 'READY_FOR_FIRST_V6_QUALIFICATION'
             and review['labels_passed'] == 10 and review['labels_failed'] == 0
             and not review['unresolved_authoring_ambiguities']
             and review['preserved_inputs'] is True and review['product_or_prompt_changed'] is False
@@ -185,7 +195,7 @@ def binding(campaign, digest, source, cohort):
         qualifier_sha256=campaign['source_components']['qualifier']['files']['scripts/qualify_local_research_answers.py']['sha256'],
         prompt_sha256_by_language_and_mode=campaign['prompt_sha256_by_language_and_mode'],
         model=campaign['model'], qualifier_seconds=1620, maximum_model_calls=10,
-        automatic_retry=False, first_failed_attempt_replaced=False)
+        wire_protocol='carr-research-draft/2', automatic_retry=False, first_failed_attempt_replaced=False)
 
 
 def ancestry(campaign, source, output):
@@ -291,7 +301,7 @@ def execute_one(root, campaign, digest, source, cohort_id, output, *, evaluator=
         from scripts import qualify_local_research_answers as evaluator
     prompts = {lang: {mode: sha256(evaluator.local_answers.research_prompt(lang, mode).encode()).hexdigest()
                      for mode in ('answer', 'summary')} for lang in ('en', 'uk')}
-    require(prompts == campaign['prompt_sha256_by_language_and_mode'], 'The selected71a prompt prefixes changed.')
+    require(prompts == campaign['prompt_sha256_by_language_and_mode'], 'The selected assessed prompt prefixes changed.')
     args = argparse.Namespace(authorize_local_research=True, fixture=root / cohort['path'],
         fixture_sha256=cohort['sha256'], policy=root / campaign['policy']['path'],
         policy_sha256=campaign['policy']['sha256'], source_commit=source,
@@ -323,10 +333,64 @@ def audit_runtime(output, campaign):
     require(match and match[1] != match[2], 'Actual isolated loopback namespace proof is missing.')
 
 
+def retained_research_request(raw_input, frozen, model):
+    """Rebuild only the inert approved request, without a gateway or inference.
+
+    The saved input supplies the exact source ordering used for opaque IDs.
+    Corpus membership is checked before invoking the frozen request builder.
+    This proves the wire data/schema binding, not semantic entailment or a new
+    authentication of the database; those original product receipts remain
+    separate requirements.
+    """
+    from carr_library.citations.anchors import Anchor, Identity, Locator, Metadata, _validate_anchor
+    from carr_library.providers import ProviderProfile
+    from carr_library.research import local_answers
+
+    saved = decode(raw_input)
+    require(type(saved) is dict and set(saved) ==
+            {'workspace', 'topic', 'question', 'language', 'mode', 'sources'},
+            'The retained selected input has an unexpected shape.')
+    require(all(saved[key] == frozen[key] for key in ('question', 'language', 'mode')),
+            'The selected input does not match the frozen case.')
+    originals = {row['id']: row for row in frozen['sources']}
+    require(len(originals) == len(frozen['sources']), 'Repeated frozen source identity.')
+    require(type(saved['sources']) is list and 1 <= len(saved['sources']) <= local_answers.MAX_SOURCES,
+            'The selected input has an invalid source count.')
+    sources, editions = [], set()
+    for number, item in enumerate(saved['sources'], 1):
+        require(type(item) is dict and set(item) == {'key', 'evidence_id', 'evidence_checksum', 'anchor'}
+                and item['key'] == 'E' + str(number), 'The selected opaque source identity changed.')
+        anchor = dict(item['anchor'])
+        anchor['identity'] = Identity(**anchor['identity'])
+        anchor['locator'] = Locator(**anchor['locator'])
+        anchor['metadata'] = Metadata(**anchor['metadata'])
+        anchor = Anchor(**anchor)
+        _validate_anchor(anchor)
+        identity = anchor.identity
+        require(identity.workspace == saved['workspace'] and identity.edition_id in originals,
+                'A selected input source belongs to a different edition or workspace.')
+        original = originals[identity.edition_id]
+        require(identity.asset_sha256 == sha256(original['text'].encode('utf-8')).hexdigest()
+                and anchor.quote and anchor.quote in original['text'],
+                'A selected excerpt differs from its frozen source.')
+        editions.add(identity.edition_id)
+        sources.append(local_answers.ResearchSource(item['key'], item['evidence_id'],
+            item['evidence_checksum'], anchor))
+    require(editions == set(originals), 'A frozen source is missing from the selected input.')
+    selected = local_answers.ResearchInput(**dict(saved, sources=tuple(sources)))
+    request = local_answers.research_request(selected)
+    profile = ProviderProfile('qualified-public-qwen', 'Existing approved local Qwen',
+        'openai-compatible', 'http://127.0.0.1:18089/v1', model, ('llm',), local=True)
+    wire = dict(model=model, stream=False,
+        messages=[dict(role='system', content=request.system_text), dict(role='user', content=request.text)],
+        response_format=dict(type='json_object', schema=decode(request.response_schema)))
+    return wire, request.fingerprint(profile)
+
+
 def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execution_outcome):
     cohort = next(c for c in campaign['cohorts'] if c['id'] == cohort_id)
     expected = binding(campaign, digest, source, cohort)
-    report = dict(schema='carr-local-research-cohort-audit/1', **expected, status='FAIL',
+    report = dict(schema='carr-local-research-cohort-audit/2', **expected, status='FAIL',
         execution_outcome=execution_outcome, errors=[], wire_audit=[], model_calls=None,
         observed_request_artifacts=0, retained_response_envelopes=0, automatic_passes=0,
         backup_restore=None, independent_claim_review='PENDING')
@@ -370,6 +434,7 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
         wire = dict(case_number=number, id=frozen['id'], language=frozen['language'], mode=frozen['mode'],
             model_calls=row.get('model_calls'), prepared_request_fingerprint=row.get('request_sha256'),
             request_artifact_sha256=None, response_artifact_sha256=None, status='ATTEMPT_RECORD_INCOMPLETE',
+            selected_input_sha256=None, response_schema_sha256=None,
             prompt_identity_audit='NOT_APPLICABLE_NO_REQUEST', errors=[])
         report['wire_audit'].append(wire)
         case_errors = wire['errors']
@@ -399,16 +464,25 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
                 wire['request_artifact_sha256'] = sha256(raw).hexdigest()
                 wire['status'], wire['prompt_identity_audit'] = 'REQUEST_RECORDED_NO_RESPONSE', 'NOT_CHECKED'
                 def verify_request():
+                    from carr_library.assistant.models import canonical
+
                     request = decode(raw)
-                    message, = request['messages']
-                    prefix, data = message['content'].split('RESEARCH INPUT JSON:\n', 1)
-                    prompt = sha256((prefix + 'RESEARCH INPUT JSON:\n').encode()).hexdigest()
-                    value = decode(data)
-                    require(message['role'] == 'user' and request['model'] == campaign['model']['name']
-                        and value['mode'] == frozen['mode'] and value['language'] == frozen['language']
-                        and value['question'] == frozen['question']
-                        and prompt == row.get('prompt_sha256') == expected['prompt_sha256_by_language_and_mode'][frozen['language']][frozen['mode']],
+                    raw_input = read_raw(directory / 'input.json')
+                    wire['selected_input_sha256'] = sha256(raw_input).hexdigest()
+                    selected_wire, fingerprint = retained_research_request(raw_input, frozen, campaign['model']['name'])
+                    # Exact field comparison also rejects extra instructions, private
+                    # data, alternate roles, missing constraints and token overrides.
+                    # The 512-token cap is the frozen server setting, not a fictional
+                    # field added to the existing provider's actual request.
+                    require(canonical(request) == canonical(selected_wire)
+                        and row.get('request_sha256') == fingerprint,
+                        'Original request does not match its exact typed selected input and schema.')
+                    prompt = sha256(request['messages'][0]['content'].encode('utf-8')).hexdigest()
+                    require(prompt == row.get('prompt_sha256')
+                        == expected['prompt_sha256_by_language_and_mode'][frozen['language']][frozen['mode']],
                         'Original request does not match the frozen case and language/mode prompt.')
+                    wire['response_schema_sha256'] = sha256(
+                        canonical(request['response_format']['schema']).encode('utf-8')).hexdigest()
                     wire['prompt_identity_audit'] = 'MATCH_ORIGINAL_REQUEST'
                 case_check(verify_request, 'request identity')
         elif calls == 1:
@@ -463,10 +537,10 @@ def artifact_name(source, cohort_id):
 
 
 def aggregate(campaign, fixtures, digest, source, artifacts, source_proof, *, source_job_result, matrix_job_result):
-    report = dict(schema='carr-local-research-campaign-result/1', campaign_id=campaign['campaign_id'],
+    report = dict(schema='carr-local-research-campaign-result/2', campaign_id=campaign['campaign_id'],
         source_commit=source, campaign_sha256=digest, source_components=campaign['source_components'],
         policy_sha256=campaign['policy']['sha256'], prompt_sha256_by_language_and_mode=campaign['prompt_sha256_by_language_and_mode'],
-        status='FAIL', maximum_model_calls=50, cohorts=[], errors=[], automatic_retry=False,
+        status='FAIL', maximum_model_calls=60, cohorts=[], errors=[], automatic_retry=False,
         first_failed_attempt_replaced=False, independent_claim_review='PENDING', model_inference_by_aggregator=False,
         job_results={'source-contracts': source_job_result, 'actual-qwen': matrix_job_result})
     for name, result in report['job_results'].items():
@@ -504,9 +578,9 @@ def aggregate(campaign, fixtures, digest, source, artifacts, source_proof, *, so
     report['automatic_passes'] = sum(r.get('automatic_passes', 0) for r in report['cohorts'])
     report['case_records'] = sum(len(r.get('wire_audit', [])) for r in report['cohorts'])
     report['actual_restore_receipts'] = sum(r.get('backup_restore') == 'PASS_WITHOUT_MODEL_CALL' for r in report['cohorts'])
-    if (not report['errors'] and len(report['cohorts']) == 5
+    if (not report['errors'] and len(report['cohorts']) == 6
             and report['model_calls'] == report['observed_request_artifacts'] == report['retained_response_envelopes']
-            == report['automatic_passes'] == report['case_records'] == 50 and report['actual_restore_receipts'] == 5):
+            == report['automatic_passes'] == report['case_records'] == 60 and report['actual_restore_receipts'] == 6):
         report['status'] = PENDING
     return report
 
