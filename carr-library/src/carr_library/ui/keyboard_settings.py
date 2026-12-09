@@ -16,8 +16,9 @@ from ..research.export_file import write_export
 from .export_destination import approve_export_destination
 from .builtin_keyboard_commands import (MAIN_COMMANDS, LEGACY_MAIN_COMMAND_PATHS,
                                         builtin_commands, plain_caption)
-from .command_registry import CommandRegistry, normalize_shortcut
-from .keyboard_labels import command_label, dialog_text, interface_language, matches_command
+from .command_registry import CommandRegistry, ShortcutConflictError, normalize_shortcut
+from .keyboard_labels import (command_label, diagnostic_argument, dialog_text, interface_language,
+                              matches_command, localize_load_notice, notice_with_detail)
 
 
 CONTEXT_NAMES = {'main': 'Main window', 'reader': 'Reading Desk'}
@@ -63,6 +64,14 @@ class KeyboardManager:
         self._pending_saved = None
         self._load()
 
+    @property
+    def load_notice(self):
+        return localize_load_notice(interface_language(self), self._load_notice)
+
+    @load_notice.setter
+    def load_notice(self, notice):
+        self._load_notice = notice
+
     def _load(self):
         self.overrides = {}
         self.load_notice = ''
@@ -74,9 +83,9 @@ class KeyboardManager:
                 self.overrides = self.registry.validate(loaded)
                 self._pending_saved = None
             except (ValueError, OSError) as exc:
-                self.load_notice = ('Keyboard settings could not be loaded. Default shortcuts are active. '
-                                    'The existing file was kept. Open Options, Keyboard shortcuts to repair it. '
-                                    + str(exc))
+                self.load_notice = notice_with_detail(
+                    'Keyboard settings could not be loaded. Default shortcuts are active. '
+                    'The existing file was kept. Open Options, Keyboard shortcuts to repair it. ', exc)
 
     def change_root(self, root):
         self.store = KeymapStore(Path(root) / 'keyboard-shortcuts.json')
@@ -197,8 +206,7 @@ class KeyboardManager:
         for command in self.registry.commands('main'):
             shortcut = effective[command.command_id]
             if shortcut and shortcut in self._unmanaged:
-                raise ValueError(f'{shortcut} is used by {self._unmanaged[shortcut]}. '
-                                 'Choose a different shortcut.')
+                raise ShortcutConflictError(shortcut, self._unmanaged[shortcut])
         return normalized
 
     def refresh(self):
@@ -226,9 +234,10 @@ class KeyboardManager:
                 if defaults[command.command_id] in self._unmanaged:
                     self.overrides[command.command_id] = ''
             self.refresh()
-            self.load_notice = ('Some keyboard settings conflict with newly installed commands. '
-                                'Safe defaults are active; conflicting defaults are unassigned. '
-                                'The saved file was kept. Review Options, Keyboard shortcuts. ' + str(exc))
+            self.load_notice = notice_with_detail(
+                'Some keyboard settings conflict with newly installed commands. '
+                'Safe defaults are active; conflicting defaults are unassigned. '
+                'The saved file was kept. Review Options, Keyboard shortcuts. ', exc)
 
     def apply_overrides(self, overrides, *, source_guard=None):
         normalized = self.validate(overrides)
@@ -340,66 +349,80 @@ class KeyboardSettingsDialog:
         self.language = interface_language(manager)
         self.tr = lambda message: dialog_text(self.language, message)
         self.original_store = manager.store
-        self.draft = dict(manager.overrides)
+        self.original_overrides = dict(manager.overrides)
+        self.draft = dict(self.original_overrides)
+        self._saving = False
+        self._settled = False
+        self._nested = False
         self.dialog = wx.Dialog(parent, title=self.tr('Keyboard shortcuts'), size=(760, 670))
-        layout = wx.BoxSizer(wx.VERTICAL)
-        explanation = wx.StaticText(self.dialog, label=self.tr(
-            'Choose a context and command. Type a combination such as Ctrl+Shift+J; leave it empty to remove it. '
-            'Changes take effect only when you choose Save.'))
-        explanation.Wrap(710)
-        layout.Add(explanation, 0, wx.ALL | wx.EXPAND, 8)
-        self.contexts = list(dict.fromkeys(command.context for command in manager.registry.commands()))
-        layout.Add(wx.StaticText(self.dialog, label=self.tr('Command context')), 0, wx.LEFT | wx.TOP, 8)
-        self.context = wx.Choice(self.dialog, choices=[self.tr(CONTEXT_NAMES.get(value, value)) for value in self.contexts])
-        self.context.SetName(self.tr('Command context'))
-        self.context.SetSelection(self.contexts.index(context) if context in self.contexts else 0)
-        layout.Add(self.context, 0, wx.ALL | wx.EXPAND, 8)
-        layout.Add(wx.StaticText(self.dialog, label=self.tr('Filter commands')), 0, wx.LEFT, 8)
-        self.search = wx.TextCtrl(self.dialog)
-        self.search.SetName(self.tr('Filter keyboard commands'))
-        layout.Add(self.search, 0, wx.ALL | wx.EXPAND, 8)
-        self.commands = wx.ListBox(self.dialog)
-        self.commands.SetName(self.tr('Commands and their current shortcuts'))
-        layout.Add(self.commands, 1, wx.ALL | wx.EXPAND, 8)
-        layout.Add(wx.StaticText(self.dialog, label=self.tr('Shortcut for selected command')), 0, wx.LEFT, 8)
-        self.shortcut = wx.TextCtrl(self.dialog)
-        self.shortcut.SetName(self.tr('Shortcut for selected command; leave empty to unassign'))
-        layout.Add(self.shortcut, 0, wx.ALL | wx.EXPAND, 8)
-        actions = wx.WrapSizer(wx.HORIZONTAL)
-        for label, handler in (
-                ('&Assign shortcut', self.assign), ('Reset &selected', self.reset_selected),
-                ('Reset &all defaults', self.reset_all), ('&Import keymap...', self.import_map),
-                ('&Export keymap...', self.export_map)):
-            button = wx.Button(self.dialog, label=self.tr(label))
-            button.Bind(wx.EVT_BUTTON, handler)
-            actions.Add(button, 0, wx.ALL, 4)
-        layout.Add(actions, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
-        self.status = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.status.SetName(self.tr('Keyboard settings status'))
-        self.status.SetMinSize((-1, 75))
-        layout.Add(self.status, 0, wx.ALL | wx.EXPAND, 8)
-        footer = wx.BoxSizer(wx.HORIZONTAL)
-        save = wx.Button(self.dialog, wx.ID_OK, self.tr('&Save'))
-        save.Bind(wx.EVT_BUTTON, self.save)
-        footer.Add(save, 0, wx.ALL, 4)
-        footer.Add(wx.Button(self.dialog, wx.ID_CANCEL, self.tr('Cancel')), 0, wx.ALL, 4)
-        layout.Add(footer, 0, wx.ALIGN_RIGHT | wx.ALL, 4)
-        self.dialog.SetSizer(layout)
-        self.dialog.SetEscapeId(wx.ID_CANCEL)
-        self.context.Bind(wx.EVT_CHOICE, self.rebuild)
-        self.search.Bind(wx.EVT_TEXT, self.rebuild)
-        self.commands.Bind(wx.EVT_LISTBOX, self.selected)
-        self.rows = []
-        self.rebuild()
-        if manager.load_notice:
-            self.status.ChangeValue(manager.load_notice)
-        self.search.SetFocus()
+        try:
+            layout = wx.BoxSizer(wx.VERTICAL)
+            explanation = wx.StaticText(self.dialog, label=self.tr(
+                'Choose a context and command. Type a combination such as Ctrl+Shift+J; leave it empty to remove it. '
+                'Changes take effect only when you choose Save.'))
+            explanation.Wrap(710)
+            layout.Add(explanation, 0, wx.ALL | wx.EXPAND, 8)
+            self.contexts = list(dict.fromkeys(command.context for command in manager.registry.commands()))
+            layout.Add(wx.StaticText(self.dialog, label=self.tr('Command context')), 0, wx.LEFT | wx.TOP, 8)
+            self.context = wx.Choice(self.dialog, choices=[self.tr(CONTEXT_NAMES.get(value, value)) for value in self.contexts])
+            self.context.SetName(self.tr('Command context'))
+            self.context.SetSelection(self.contexts.index(context) if context in self.contexts else 0)
+            layout.Add(self.context, 0, wx.ALL | wx.EXPAND, 8)
+            layout.Add(wx.StaticText(self.dialog, label=self.tr('Filter commands')), 0, wx.LEFT, 8)
+            self.search = wx.TextCtrl(self.dialog)
+            self.search.SetName(self.tr('Filter keyboard commands'))
+            layout.Add(self.search, 0, wx.ALL | wx.EXPAND, 8)
+            self.commands = wx.ListBox(self.dialog)
+            self.commands.SetName(self.tr('Commands and their current shortcuts'))
+            layout.Add(self.commands, 1, wx.ALL | wx.EXPAND, 8)
+            layout.Add(wx.StaticText(self.dialog, label=self.tr('Shortcut for selected command')), 0, wx.LEFT, 8)
+            self.shortcut = wx.TextCtrl(self.dialog)
+            self.shortcut.SetName(self.tr('Shortcut for selected command; leave empty to unassign'))
+            layout.Add(self.shortcut, 0, wx.ALL | wx.EXPAND, 8)
+            actions = wx.WrapSizer(wx.HORIZONTAL)
+            for label, handler in (
+                    ('&Assign shortcut', self.assign), ('Reset &selected', self.reset_selected),
+                    ('Reset &all defaults', self.reset_all), ('&Import keymap...', self.import_map),
+                    ('&Export keymap...', self.export_map)):
+                button = wx.Button(self.dialog, label=self.tr(label))
+                button.Bind(wx.EVT_BUTTON, handler)
+                actions.Add(button, 0, wx.ALL, 4)
+            layout.Add(actions, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
+            self.status = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
+            self.status.SetName(self.tr('Keyboard settings status'))
+            self.status.SetMinSize((-1, 75))
+            layout.Add(self.status, 0, wx.ALL | wx.EXPAND, 8)
+            footer = wx.BoxSizer(wx.HORIZONTAL)
+            save = wx.Button(self.dialog, wx.ID_OK, self.tr('&Save'))
+            save.Bind(wx.EVT_BUTTON, self.save)
+            footer.Add(save, 0, wx.ALL, 4)
+            footer.Add(wx.Button(self.dialog, wx.ID_CANCEL, self.tr('Cancel')), 0, wx.ALL, 4)
+            layout.Add(footer, 0, wx.ALIGN_RIGHT | wx.ALL, 4)
+            self.dialog.SetSizer(layout)
+            self.dialog.SetEscapeId(wx.ID_CANCEL)
+            self.context.Bind(wx.EVT_CHOICE, self.rebuild)
+            self.search.Bind(wx.EVT_TEXT, self.rebuild)
+            self.commands.Bind(wx.EVT_LISTBOX, self.selected)
+            self.rows = []
+            self.rebuild()
+            if manager.load_notice:
+                self.status.ChangeValue(manager.load_notice)
+            self.search.SetFocus()
+        except BaseException:
+            try:
+                self.dialog.Destroy()
+            except RuntimeError:
+                pass  # The native window may already have been destroyed.
+            raise
+
 
     def _message(self, message):
         self.status.ChangeValue(self.tr(message))
         self.status.SetFocus()
 
     def rebuild(self, event=None, *, selected=None):
+        if getattr(self, '_settled', False):
+            return
         index = _selection_index(self.commands, len(self.rows))
         if selected is None and index is not None:
             selected = self.rows[index].command_id
@@ -429,6 +452,8 @@ class KeyboardSettingsDialog:
         return self.rows[index]
 
     def selected(self, event=None):
+        if getattr(self, '_settled', False):
+            return
         try:
             command = self._selected()
         except ValueError:
@@ -439,6 +464,9 @@ class KeyboardSettingsDialog:
         self.shortcut.ChangeValue(self.manager.registry.shortcut(command.command_id, self.draft))
 
     def assign(self, event=None):
+        if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
+                or getattr(self, '_nested', False)):
+            return
         try:
             command = self._selected()
             proposed = dict(self.draft)
@@ -447,9 +475,12 @@ class KeyboardSettingsDialog:
             self.rebuild(selected=command.command_id)
             self._message('Shortcut assigned in this draft. Choose Save to apply the changes.')
         except (ValueError, OSError) as exc:
-            self._message(self.tr('Keyboard settings error: ') + str(exc))
+            self._message(self.tr('Keyboard settings error: ') + self.tr(diagnostic_argument(exc)))
 
     def reset_selected(self, event=None):
+        if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
+                or getattr(self, '_nested', False)):
+            return
         try:
             command = self._selected()
             proposed = dict(self.draft)
@@ -458,79 +489,146 @@ class KeyboardSettingsDialog:
             self.rebuild(selected=command.command_id)
             self._message('Default restored for this command in the draft. Choose Save to apply.')
         except (ValueError, OSError) as exc:
-            self._message(self.tr('Keyboard settings error: ') + str(exc))
+            self._message(self.tr('Keyboard settings error: ') + self.tr(diagnostic_argument(exc)))
 
     def reset_all(self, event=None):
+        if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
+                or getattr(self, '_nested', False)):
+            return
         try:
             self.draft = self.manager.validate({})
             self.rebuild()
             self._message('All default shortcuts are selected in this draft. Choose Save to apply.')
         except ValueError as exc:
-            self._message(self.tr('Keyboard settings error: ') + str(exc))
+            self._message(self.tr('Keyboard settings error: ') + self.tr(diagnostic_argument(exc)))
 
-    def import_map(self, event=None):
-        wx = self.wx
-        chooser = wx.FileDialog(self.dialog, self.tr('Import keyboard shortcuts'), wildcard=self.tr('Keymap JSON (*.json)|*.json'),
-                                style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-        try:
-            if chooser.ShowModal() != wx.ID_OK:
-                return
-            path = Path(chooser.GetPath())
-        finally:
-            chooser.Destroy()
-        try:
-            proposed = self.manager.validate(KeymapStore(path).load())
-            self.draft = proposed
-            self.rebuild()
-            self._message('Keymap imported into the draft. Review it and choose Save to apply.')
-        except (ValueError, OSError) as exc:
-            self._message(self.tr('Keymap not imported; the current draft was kept. ') + str(exc))
-
-    def export_map(self, event=None):
-        wx = self.wx
-        chooser = wx.FileDialog(self.dialog, self.tr('Export keyboard shortcuts'), defaultFile='keyboard-shortcuts.json',
-                                wildcard=self.tr('Keymap JSON (*.json)|*.json'), style=wx.FD_SAVE)
-        try:
-            if chooser.ShowModal() != wx.ID_OK:
-                return
-            path = Path(chooser.GetPath())
-        finally:
-            chooser.Destroy()
-        try:
-            root = (self.manager.store.path.parent if self.manager.store is not None
-                    else self.manager.private_root)
-            approval = approve_export_destination(self.dialog, path, private_root=root)
-            if approval is None:
-                return
-            normalized = self.manager.validate(self.draft)
-            content = json.dumps({'version': 1, 'bindings': normalized}, ensure_ascii=False, indent=2) + '\n'
-            write_export(path, content, private_root=root, approval=approval)
-            self._message('The draft keymap was exported. Application shortcuts change only after Save.')
-        except (ValueError, OSError, AttributeError) as exc:
-            self._message(self.tr('Keymap not exported. ') + str(exc))
-
-    def save(self, event=None):
+    def _nested_current(self, draft):
+        """Refuse a stale nested-dialog result before reading or publishing."""
+        if getattr(self, '_settled', False):
+            return False
         if self.original_store is not self.manager.store:
             self._message('The active library folder changed. Close and reopen keyboard settings.')
-            return
+            return False
+        if self.manager.overrides != self.original_overrides or self.draft != draft:
+            self._message('Keyboard shortcuts changed while this dialog was open. Close and reopen keyboard settings.')
+            return False
+        return True
+
+    def _choose_keymap_path(self, *, importing):
+        wx = self.wx
+        if importing:
+            chooser = wx.FileDialog(self.dialog, self.tr('Import keyboard shortcuts'),
+                                    wildcard=self.tr('Keymap JSON (*.json)|*.json'),
+                                    style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        else:
+            chooser = wx.FileDialog(self.dialog, self.tr('Export keyboard shortcuts'),
+                                    defaultFile='keyboard-shortcuts.json',
+                                    wildcard=self.tr('Keymap JSON (*.json)|*.json'),
+                                    style=wx.FD_SAVE)
         try:
-            if _selection_index(self.context, len(self.contexts)) is None:
-                raise ValueError(self.tr('Choose a command context.'))
-            if self.rows:
-                command = self._selected()
-                proposed = dict(self.draft)
-                proposed[command.command_id] = self.shortcut.GetValue()
-                self.draft = self.manager.validate(proposed)
-            self.manager.apply_overrides(self.draft)
-        except (ValueError, OSError) as exc:
-            self._message(self.tr('Shortcuts were not saved. ') + str(exc))
+            if chooser.ShowModal() != wx.ID_OK or getattr(self, '_settled', False):
+                return None
+            return Path(chooser.GetPath())
+        finally:
+            chooser.Destroy()
+
+    def import_map(self, event=None):
+        if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
+                or getattr(self, '_nested', False)):
             return
-        self.dialog.EndModal(self.wx.ID_OK)
+        self._nested = True
+        try:
+            draft = dict(self.draft)
+            if not self._nested_current(draft):
+                return
+            path = self._choose_keymap_path(importing=True)
+            if path is None or not self._nested_current(draft):
+                return
+            proposed = self.manager.validate(KeymapStore(path).load())
+            if not self._nested_current(draft):
+                return
+            self.draft = proposed
+            self.rebuild()
+            if not getattr(self, '_settled', False):
+                self._message('Keymap imported into the draft. Review it and choose Save to apply.')
+        except (ValueError, OSError, RuntimeError) as exc:
+            if not getattr(self, '_settled', False):
+                self._message(self.tr('Keymap not imported; the current draft was kept. ') + self.tr(diagnostic_argument(exc)))
+        finally:
+            self._nested = False
+
+    def export_map(self, event=None):
+        if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
+                or getattr(self, '_nested', False)):
+            return
+        self._nested = True
+        try:
+            draft = dict(self.draft)
+            if not self._nested_current(draft):
+                return
+            path = self._choose_keymap_path(importing=False)
+            if path is None or not self._nested_current(draft):
+                return
+            root = (self.manager.store.path.parent if self.manager.store is not None
+                    else self.manager.private_root)
+            normalized = self.manager.validate(draft)
+            content = json.dumps({'version': 1, 'bindings': normalized}, ensure_ascii=False, indent=2) + '\n'
+            if not self._nested_current(draft):
+                return
+            approval = approve_export_destination(self.dialog, path, private_root=root)
+            if approval is None or not self._nested_current(draft):
+                return
+            current_root = (self.manager.store.path.parent if self.manager.store is not None
+                            else self.manager.private_root)
+            if current_root != root:
+                self._message('The active library folder changed. Close and reopen keyboard settings.')
+                return
+            write_export(path, content, private_root=root, approval=approval)
+            if not getattr(self, '_settled', False):
+                self._message('The draft keymap was exported. Application shortcuts change only after Save.')
+        except (ValueError, OSError, RuntimeError, AttributeError) as exc:
+            if not getattr(self, '_settled', False):
+                self._message(self.tr('Keymap not exported. ') + self.tr(diagnostic_argument(exc)))
+        finally:
+            self._nested = False
+
+    def save(self, event=None):
+        # Native default-button and queued events must settle one draft once.
+        if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
+                or getattr(self, '_nested', False)):
+            return
+        self._saving = True
+        try:
+            if self.original_store is not self.manager.store:
+                self._message('The active library folder changed. Close and reopen keyboard settings.')
+                return
+            # A second editor sharing this manager can advance the store's observed
+            # identity. Its successful save must not authorize our older draft.
+            if self.manager.overrides != self.original_overrides:
+                self._message('Keyboard shortcuts changed while this dialog was open. Close and reopen keyboard settings.')
+                return
+            try:
+                if _selection_index(self.context, len(self.contexts)) is None:
+                    raise ValueError(self.tr('Choose a command context.'))
+                if self.rows:
+                    command = self._selected()
+                    proposed = dict(self.draft)
+                    proposed[command.command_id] = self.shortcut.GetValue()
+                    self.draft = self.manager.validate(proposed)
+                self.manager.apply_overrides(self.draft)
+            except (ValueError, OSError) as exc:
+                self._message(self.tr('Shortcuts were not saved. ') + self.tr(diagnostic_argument(exc)))
+                return
+            self._settled = True
+            self.dialog.EndModal(self.wx.ID_OK)
+        finally:
+            self._saving = False
 
     def show(self):
         try:
             return self.dialog.ShowModal() == self.wx.ID_OK
         finally:
+            self._settled = True
             self.dialog.Destroy()
 
 
@@ -547,6 +645,17 @@ def show_keyboard_settings(parent, manager, *, context='main'):
                 pass
 
 
+def _launcher_selection_state(results, rows, enabled):
+    if not rows:
+        return False, 'No matching commands.'
+    index = _selection_index(results, len(rows))
+    if index is None:
+        return False, 'Choose a command first.'
+    can_run = bool(enabled.get(rows[index].command_id, False))
+    return can_run, ('Ready to run.' if can_run else
+                     'This command is unavailable in the current view.')
+
+
 def show_command_launcher(parent, manager, *, context='main', invoke=None, available=None):
     import wx
     invoke = invoke or manager.invoke
@@ -554,72 +663,86 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
     focus = wx.Window.FindFocus()
     language = interface_language(manager)
     tr = lambda message: dialog_text(language, message)
-    dialog = wx.Dialog(parent, title=tr('Find a command'), size=(720, 560))
-    layout = wx.BoxSizer(wx.VERTICAL)
-    layout.Add(wx.StaticText(dialog, label=tr('Search commands. Use Tab to choose a result, then Run command.')),
-               0, wx.ALL | wx.EXPAND, 8)
-    search = wx.TextCtrl(dialog)
-    search.SetName(tr('Search commands by name'))
-    layout.Add(search, 0, wx.ALL | wx.EXPAND, 8)
-    results = wx.ListBox(dialog)
-    results.SetName(tr('Matching commands and shortcuts'))
-    layout.Add(results, 1, wx.ALL | wx.EXPAND, 8)
-    status = wx.TextCtrl(dialog, style=wx.TE_READONLY)
-    status.SetName(tr('Command availability'))
-    layout.Add(status, 0, wx.ALL | wx.EXPAND, 8)
-    footer = wx.BoxSizer(wx.HORIZONTAL)
-    run = wx.Button(dialog, wx.ID_OK, tr('&Run command'))
-    footer.Add(run, 0, wx.ALL, 4)
-    footer.Add(wx.Button(dialog, wx.ID_CANCEL, tr('Cancel')), 0, wx.ALL, 4)
-    layout.Add(footer, 0, wx.ALIGN_RIGHT | wx.ALL, 4)
-    dialog.SetSizer(layout)
-    dialog.SetEscapeId(wx.ID_CANCEL)
-    # Capture enablement before ShowModal disables the parent window.
-    enabled = {command.command_id: available(command.command_id)
-               for command in manager.registry.commands(context)}
-    rows = []
-    choice = []
-
-    def selected(event=None):
-        index = _selection_index(results, len(rows))
-        can_run = index is not None and enabled.get(rows[index].command_id, False)
-        run.Enable(can_run)
-        status.ChangeValue(tr('Ready to run.' if can_run else 'This command is unavailable in the current view.'))
-
-    def rebuild(event=None):
-        index = _selection_index(results, len(rows))
-        previous = rows[index].command_id if index is not None else None
-        needle = search.GetValue().strip().casefold()
-        rows[:] = [command for command in manager.registry.commands(context)
-                   if matches_command(language, command, manager.shortcut(command.command_id), needle)]
-        results.Set([f'{command_label(language, command)} — {manager.shortcut(command.command_id) or tr("Not assigned")}'
-                     + ('' if enabled.get(command.command_id) else ' — ' + tr('unavailable')) for command in rows])
-        if rows:
-            results.SetSelection(next((i for i, row in enumerate(rows)
-                                       if row.command_id == previous), 0))
-        selected()
-
-    def accept(event=None):
-        index = _selection_index(results, len(rows))
-        if index is not None and enabled.get(rows[index].command_id, False):
-            choice[:] = [rows[index].command_id]
-            dialog.EndModal(wx.ID_OK)
-
-    search.Bind(wx.EVT_TEXT, rebuild)
-    results.Bind(wx.EVT_LISTBOX, selected)
-    results.Bind(wx.EVT_LISTBOX_DCLICK, accept)
-    run.Bind(wx.EVT_BUTTON, accept)
-    rebuild()
-    search.SetFocus()
+    dialog = None
+    settled = False
     try:
+        dialog = wx.Dialog(parent, title=tr('Find a command'), size=(720, 560))
+        layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(wx.StaticText(dialog, label=tr('Search commands. Use Tab to choose a result, then Run command.')),
+                   0, wx.ALL | wx.EXPAND, 8)
+        search = wx.TextCtrl(dialog)
+        search.SetName(tr('Search commands by name'))
+        layout.Add(search, 0, wx.ALL | wx.EXPAND, 8)
+        results = wx.ListBox(dialog)
+        results.SetName(tr('Matching commands and shortcuts'))
+        layout.Add(results, 1, wx.ALL | wx.EXPAND, 8)
+        status = wx.TextCtrl(dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
+        status.SetName(tr('Command availability'))
+        status.SetMinSize((-1, 55))
+        layout.Add(status, 0, wx.ALL | wx.EXPAND, 8)
+        footer = wx.BoxSizer(wx.HORIZONTAL)
+        run = wx.Button(dialog, wx.ID_OK, tr('&Run command'))
+        footer.Add(run, 0, wx.ALL, 4)
+        footer.Add(wx.Button(dialog, wx.ID_CANCEL, tr('Cancel')), 0, wx.ALL, 4)
+        layout.Add(footer, 0, wx.ALIGN_RIGHT | wx.ALL, 4)
+        dialog.SetSizer(layout)
+        dialog.SetEscapeId(wx.ID_CANCEL)
+        # Capture enablement before ShowModal disables the parent window.
+        enabled = {command.command_id: available(command.command_id)
+                   for command in manager.registry.commands(context)}
+        rows = []
+        choice = []
+
+        def selected(event=None):
+            if settled:
+                return
+            can_run, message = _launcher_selection_state(results, rows, enabled)
+            run.Enable(can_run)
+            status.ChangeValue(tr(message))
+
+        def rebuild(event=None):
+            if settled:
+                return
+            index = _selection_index(results, len(rows))
+            previous = rows[index].command_id if index is not None else None
+            needle = search.GetValue().strip().casefold()
+            rows[:] = [command for command in manager.registry.commands(context)
+                       if matches_command(language, command, manager.shortcut(command.command_id), needle)]
+            results.Set([f'{command_label(language, command)} — {manager.shortcut(command.command_id) or tr("Not assigned")}'
+                         + ('' if enabled.get(command.command_id) else ' — ' + tr('unavailable')) for command in rows])
+            if rows:
+                results.SetSelection(next((i for i, row in enumerate(rows)
+                                           if row.command_id == previous), 0))
+            selected()
+
+        def accept(event=None):
+            nonlocal settled
+            if settled:
+                return
+            index = _selection_index(results, len(rows))
+            if index is not None and enabled.get(rows[index].command_id, False):
+                choice[:] = [rows[index].command_id]
+                settled = True
+                dialog.EndModal(wx.ID_OK)
+
+        search.Bind(wx.EVT_TEXT, rebuild)
+        results.Bind(wx.EVT_LISTBOX, selected)
+        results.Bind(wx.EVT_LISTBOX_DCLICK, accept)
+        run.Bind(wx.EVT_BUTTON, accept)
+        rebuild()
+        search.SetFocus()
         accepted = dialog.ShowModal() == wx.ID_OK
     finally:
-        dialog.Destroy()
-        if focus:
-            try:
-                focus.SetFocus()
-            except RuntimeError:
-                pass
+        settled = True
+        try:
+            if dialog is not None:
+                dialog.Destroy()
+        finally:
+            if focus:
+                try:
+                    focus.SetFocus()
+                except RuntimeError:
+                    pass
     if accepted and choice and available(choice[0]):
         return invoke(choice[0])  # The dispatcher still validates live state.
     return False
@@ -684,8 +807,9 @@ def migrate_legacy_keymap(manager, legacy_ids):
         try:
             return migrate_shortcuts(manager)
         except (ValueError, OSError, RuntimeError) as exc:
-            manager.load_notice = ('The canonical keyboard preferences were kept unchanged. '
-                'Review Options, Keyboard shortcuts before using them. ' + str(exc))
+            manager.load_notice = notice_with_detail(
+                'The canonical keyboard preferences were kept unchanged. '
+                'Review Options, Keyboard shortcuts before using them. ', exc)
             return False
     if not (manager.store.path.parent / FILENAME).exists():
         return False
@@ -700,8 +824,9 @@ def migrate_legacy_keymap(manager, legacy_ids):
             raise ValueError('Several older shortcuts refer to the same command.')
         manager.apply_overrides(translated)
     except (ValueError, OSError) as exc:
-        manager.load_notice = ('The older keyboard preferences were kept unchanged. '
-            'Review Options, Keyboard shortcuts before using them. ' + str(exc))
+        manager.load_notice = notice_with_detail(
+            'The older keyboard preferences were kept unchanged. '
+            'Review Options, Keyboard shortcuts before using them. ', exc)
         return False
     return True
 
