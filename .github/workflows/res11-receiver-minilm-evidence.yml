@@ -258,6 +258,8 @@ jobs:
         from hashlib import sha256
         import json
         from pathlib import Path
+        import sys
+        sys.path.insert(0, str(Path('scripts').resolve()))
         from calibrate_query_admission import CALIBRATION_SHA256
         from verify_retrieval_receipt import verify, same_execution_identity
         from carr_library.search import semantic_coverage
