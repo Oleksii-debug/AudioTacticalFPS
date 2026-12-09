@@ -90,6 +90,7 @@ class PreparedFixture(unittest.TestCase):
             (self.support / name).write_bytes(raw)
         self.stack.enter_context(patch.object(subject, 'SUPPORT', self.support))
         self.reseal_support()
+        self.context_target = self.add_context_support()
 
     def asset(self, name, destination, raw):
         url = 'https://huggingface.co/fixture/resolve/immutable/' + name
@@ -218,6 +219,61 @@ class PreparedFixture(unittest.TestCase):
             with subject.verified_runtime(self.manifest()):
                 self.fail('Missing native file admitted.')
 
+    def test_prepared_manifest_and_native_failures_precede_model_hash(self):
+        self.prepare()
+        manifest = self.manifest()
+        original = manifest.read_bytes()
+        model = self.output / self.lock['assets']['model']['destination']
+        native = self.output / 'native/cpu/ggml.dll'
+        native_raw = native.read_bytes()
+        extra = self.output / 'native/extra.dll'
+
+        def refused_before_model():
+            with patch.object(subject, '_hold', wraps=subject._hold) as hold:
+                with self.assertRaises((ValueError, OSError)):
+                    with subject.verified_runtime(manifest):
+                        self.fail('Invalid prepared inventory admitted.')
+                self.assertNotIn(model, [call.args[1] for call in hold.call_args_list])
+
+        with self.subTest(case='fixed manifest row changed'):
+            value = subject._decode(original)
+            value['files'][self.lock['assets']['model']['destination']]['sha256'] = '0' * 64
+            manifest.write_bytes(encoded(value))
+            refused_before_model()
+            manifest.write_bytes(original)
+        with self.subTest(case='unlisted actual file'):
+            extra.write_bytes(b'unlisted')
+            refused_before_model()
+            extra.unlink()
+        with self.subTest(case='missing native'):
+            native.unlink()
+            refused_before_model()
+            native.write_bytes(native_raw)
+        with self.subTest(case='same-size native mutation'):
+            native.write_bytes(bytes([native_raw[0] ^ 1]) + native_raw[1:])
+            refused_before_model()
+            native.write_bytes(native_raw)
+        with self.subTest(case='native manifest row changed'):
+            value = subject._decode(original)
+            value['files']['native/cpu/ggml.dll']['sha256'] = '0' * 64
+            manifest.write_bytes(encoded(value))
+            refused_before_model()
+            manifest.write_bytes(original)
+
+    def test_valid_prepared_model_still_held_once_and_rehashed(self):
+        self.prepare()
+        model = self.output / self.lock['assets']['model']['destination']
+        original = model.read_bytes()
+        with patch.object(subject, '_hold', wraps=subject._hold) as hold:
+            with subject.verified_runtime(self.manifest()):
+                paths = [call.args[1] for call in hold.call_args_list]
+                self.assertEqual(paths.count(model), 1)
+                self.assertEqual(paths[-1], model)
+        model.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+        with self.assertRaisesRegex(ValueError, 'changed bytes'):
+            with subject.verified_runtime(self.manifest()):
+                self.fail('Changed model bytes admitted.')
+
     def test_actual_hardlinked_asset_is_refused(self):
         self.prepare()
         model = self.output / 'models/model.gguf'
@@ -233,6 +289,59 @@ class PreparedFixture(unittest.TestCase):
             self.prepare()
         self.assertFalse(self.output.exists())
         self.assertEqual(self.calls, [])
+
+    def test_context_setup_preflight_refuses_missing_or_changed_before_acquisition(self):
+        for name in subject.CODE:
+            path = self.context_target / name
+            raw = path.read_bytes()
+            for mode in ('missing', 'changed'):
+                with self.subTest(name=name, mode=mode):
+                    try:
+                        if mode == 'missing':
+                            path.unlink()
+                        else:
+                            path.write_bytes(b'changed context helper')
+                        with self.assertRaises((ValueError, OSError)):
+                            self.prepare()
+                        self.assertFalse(self.output.exists())
+                        self.assertEqual(self.calls, [])
+                    finally:
+                        path.write_bytes(raw)
+
+    def test_context_change_during_acquisition_prevents_publication(self):
+        original = self.download
+        def mutate(row, destination, cancelled):
+            result = original(row, destination, cancelled)
+            if len(self.calls) == 1:
+                (self.context_target / 'resonance_hymt3_bridge.py').write_bytes(b'changed during acquisition')
+            return result
+        with patch.object(self, 'download', side_effect=mutate):
+            with self.assertRaisesRegex(ValueError, 'context helper changed'):
+                self.prepare()
+        self.assertEqual(len(self.calls), 5)
+        self.assertFalse(self.output.exists())
+        self.assertFalse(list(self.root.glob('.translator-prepare-*')))
+
+    def test_context_start_preflight_refuses_before_runtime_scan(self):
+        self.prepare()
+        for name in subject.CODE:
+            path = self.context_target / name
+            raw = path.read_bytes()
+            for mode in ('missing', 'changed'):
+                with self.subTest(name=name, mode=mode):
+                    try:
+                        if mode == 'missing':
+                            path.unlink()
+                        else:
+                            path.write_bytes(b'changed context helper')
+                        with patch.object(subject, '_windows'), patch.object(
+                                subject, 'verified_runtime',
+                                side_effect=AssertionError('Runtime scan must not start')) as runtime:
+                            with self.assertRaises((ValueError, OSError)):
+                                subject.run(self.manifest())
+                            runtime.assert_not_called()
+                    finally:
+                        path.write_bytes(raw)
 
     def test_archive_traversal_case_alias_and_file_parent_are_refused(self):
         for rows in (
@@ -290,6 +399,88 @@ class PreparedFixture(unittest.TestCase):
                 subject.prepare(self.output, assets=assets)
         self.assertFalse(self.output.exists())
 
+    def test_offline_preflight_rejects_all_missing_or_wrong_size_assets_before_copy(self):
+        assets = self.root / 'preflight originals'
+        assets.mkdir()
+        rows = [self.lock['runtime'], *self.lock['assets'].values()]
+        for row in rows:
+            (assets / row['filename']).write_bytes(self.payloads[row['url']])
+        for row in rows:
+            path = assets / row['filename']
+            original = path.read_bytes()
+            for mode in ('missing', 'wrong-size', 'directory'):
+                with self.subTest(asset=row['filename'], mode=mode):
+                    try:
+                        path.unlink()
+                        if mode == 'wrong-size':
+                            path.write_bytes(b'')
+                        elif mode == 'directory':
+                            path.mkdir()
+                        with patch.object(subject, '_asset', wraps=subject._asset) as acquire:
+                            with self.assertRaises((ValueError, OSError)):
+                                self.prepare(assets=assets)
+                            acquire.assert_not_called()
+                        self.assertFalse(self.output.exists())
+                        self.assertFalse(list(self.root.glob('.translator-prepare-*')))
+                        self.assertEqual(self.calls, [])
+                    finally:
+                        if path.is_dir():
+                            path.rmdir()
+                        path.write_bytes(original)
+
+    def test_bad_same_size_offline_notice_refused_before_runtime_or_model(self):
+        assets = self.root / 'notice originals'
+        assets.mkdir()
+        for row in [self.lock['runtime'], *self.lock['assets'].values()]:
+            (assets / row['filename']).write_bytes(self.payloads[row['url']])
+        for key in ('model_card', 'model_license', 'runtime_license'):
+            row = self.lock['assets'][key]
+            path = assets / row['filename']
+            original = path.read_bytes()
+            try:
+                path.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+                with patch.object(subject, '_asset', wraps=subject._asset) as acquire:
+                    with self.assertRaises(ValueError):
+                        self.prepare(assets=assets)
+                    acquired = [call.args[0]['filename'] for call in acquire.call_args_list]
+                self.assertIn(row['filename'], acquired)
+                self.assertNotIn(self.lock['runtime']['filename'], acquired)
+                self.assertNotIn(self.lock['assets']['model']['filename'], acquired)
+                self.assertFalse(self.output.exists())
+                self.assertFalse(list(self.root.glob('.translator-prepare-*')))
+                self.assertEqual(self.calls, [])
+            finally:
+                path.write_bytes(original)
+
+    def test_download_validates_notices_before_runtime_and_model(self):
+        self.prepare()
+        expected = [self.lock['assets'][key]['url']
+                    for key in ('model_card', 'model_license', 'runtime_license')]
+        expected += [self.lock['runtime']['url'], self.lock['assets']['model']['url']]
+        self.assertEqual([url for url, _ in self.calls], expected)
+
+    def test_cancel_during_offline_preflight_starts_no_acquisition(self):
+        assets = self.root / 'cancel originals'
+        assets.mkdir()
+        for row in [self.lock['runtime'], *self.lock['assets'].values()]:
+            (assets / row['filename']).write_bytes(self.payloads[row['url']])
+        original = subject.plain
+        probes = []
+        def observe(path, *args, **kwargs):
+            result = original(path, *args, **kwargs)
+            if Path(path).parent == assets:
+                probes.append(path)
+            return result
+        with patch.object(subject, 'plain', side_effect=observe), \
+                patch.object(subject, '_asset', wraps=subject._asset) as acquire:
+            with self.assertRaises(InterruptedError):
+                self.prepare(assets=assets, cancelled=lambda: len(probes) >= 2)
+            acquire.assert_not_called()
+        self.assertEqual(len(probes), 2)
+        self.assertEqual(self.calls, [])
+        self.assertFalse(self.output.exists())
+        self.assertFalse(list(self.root.glob('.translator-prepare-*')))
+
     def test_decline_and_eof_never_prepare(self):
         for answer in ('NO', EOFError()):
             with self.subTest(answer=type(answer).__name__), \
@@ -312,6 +503,112 @@ class PreparedFixture(unittest.TestCase):
             with self.assertRaises(SystemExit) as raised:
                 subject.main(['--download', '--output', str(self.output)])
         self.assertEqual(raised.exception.code, 2)
+
+    def add_context_support(self):
+        target = self.support / 'context-v1'
+        target.mkdir()
+        for name in subject.CODE:
+            (target / name).write_bytes((SUPPORT / 'context-v1' / name).read_bytes())
+        return target
+
+    def test_existing_prepared_manifest_starts_exact_context_wire(self):
+        self.prepare()
+        manifest = self.manifest().read_bytes()
+        files = {path.relative_to(self.output): path.read_bytes()
+                 for path in self.output.rglob('*') if path.is_file()}
+        calls = []
+        original = subject._module
+        def serve(protocol, executable, model, temp, **kwargs):
+            self.assertEqual(protocol.CONTEXT_ROUTE, '/translate-context')
+            self.assertEqual(executable, self.output / 'native/cpu/llama-server.exe')
+            self.assertEqual(model, self.output / 'models/model.gguf')
+            self.assertEqual(kwargs['identity']['wire_revision'], 'explicit-context/1')
+            self.assertEqual(kwargs['identity']['context_bridge_sha256'],
+                             subject.CONTEXT_SUPPORT['resonance_hymt3_bridge.py']['sha256'])
+            self.assertEqual(kwargs['identity']['context_protocol_sha256'],
+                             subject.CONTEXT_SUPPORT['resonance_hymt3_protocol.py']['sha256'])
+            calls.append('serve')
+            return {'status': 'CONTROLLED_PEER_ONLY'}
+        def module(name, raw):
+            result = original(name, raw)
+            if name == 'resonance_hymt3_bridge':
+                self.assertEqual(subject._row(raw), subject.CONTEXT_SUPPORT[name + '.py'])
+                result.serve = serve
+            return result
+        with patch.object(subject, '_windows'), patch.object(subject, '_module', side_effect=module), \
+                patch.object(subject, '_download', side_effect=AssertionError('Start must never download')):
+            self.assertEqual(subject.run(self.manifest(), approved_manifest_sha256=subject._row(manifest)['sha256']),
+                             {'status': 'CONTROLLED_PEER_ONLY'})
+        self.assertEqual(calls, ['serve'])
+        self.assertEqual(self.manifest().read_bytes(), manifest)
+        self.assertEqual({path.relative_to(self.output): path.read_bytes()
+                          for path in self.output.rglob('*') if path.is_file()}, files)
+
+    def test_interactive_start_binds_exact_confirmed_manifest_bytes(self):
+        self.prepare(port=18127)
+        raw = self.manifest().read_bytes()
+        with (patch('builtins.input', return_value='YES'),
+              patch.object(subject, 'run') as run):
+            self.assertEqual(subject.main(['--start-interactive', '--manifest', str(self.manifest())]), 0)
+        run.assert_called_once_with(self.manifest(), on_ready=subject._announce,
+                                    approved_manifest_sha256=subject._row(raw)['sha256'])
+        self.assertEqual(self.manifest().read_bytes(), raw)
+
+    def test_interactive_start_decline_does_not_run(self):
+        self.prepare()
+        for answer in ('NO', EOFError()):
+            with (self.subTest(answer=type(answer).__name__),
+                  patch('builtins.input', side_effect=[answer]),
+                  patch.object(subject, 'run') as run):
+                self.assertEqual(subject.main(['--start-interactive', '--manifest', str(self.manifest())]), 0)
+                run.assert_not_called()
+
+    def test_interactive_start_refuses_valid_port_change_during_confirmation(self):
+        self.prepare(port=18127)
+        manifest = self.manifest()
+        def change_before_yes(prompt):
+            value = subject._decode(manifest.read_bytes())
+            value['port'] = 18128
+            value['endpoint'] = subject._endpoint(18128)
+            manifest.write_bytes(encoded(value))
+            return 'YES'
+        with (patch('builtins.input', side_effect=change_before_yes),
+              patch.object(subject, '_windows'),
+              patch.object(subject, '_hold') as hold,
+              patch.object(subject, '_module') as module,
+              patch('sys.stderr', new_callable=io.StringIO) as stderr):
+            self.assertEqual(subject.main(['--start-interactive', '--manifest', str(manifest)]), 1)
+        self.assertIn('manifest changed after confirmation', stderr.getvalue())
+        hold.assert_not_called()
+        module.assert_not_called()
+
+    def test_start_rejects_even_semantically_equivalent_manifest_byte_change(self):
+        self.prepare()
+        raw = self.manifest().read_bytes()
+        changed = raw + b'\n'
+        self.assertEqual(subject._decode(raw), subject._decode(changed))
+        self.manifest().write_bytes(changed)
+        with (patch.object(subject, '_windows'),
+              patch.object(subject, '_hold') as hold,
+              patch.object(subject, '_module') as module):
+            with self.assertRaisesRegex(ValueError, 'manifest changed after confirmation'):
+                subject.run(self.manifest(), approved_manifest_sha256=subject._row(raw)['sha256'])
+        hold.assert_not_called()
+        module.assert_not_called()
+
+    def test_changed_context_support_refused_before_bridge_execution(self):
+        self.prepare()
+        target = self.context_target
+        (target / 'resonance_hymt3_bridge.py').write_bytes(b'raise AssertionError("unapproved code")')
+        original = subject._module
+        calls = []
+        def module(name, raw):
+            calls.append(name)
+            return original(name, raw)
+        with patch.object(subject, '_windows'), patch.object(subject, '_module', side_effect=module):
+            with self.assertRaisesRegex(ValueError, 'context helper changed'):
+                subject.run(self.manifest())
+        self.assertNotIn('resonance_hymt3_bridge', calls)
 
     def test_changed_runtime_refused_before_bridge_module_execution(self):
         self.prepare()

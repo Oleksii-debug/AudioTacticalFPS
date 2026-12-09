@@ -965,12 +965,15 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         # Explicit Hy-MT3 controller only; original model/runtime are acquired
         # into a new external directory after the user's separate consent.
         translator_setup = staged / "tools" / "hymt3-setup"
-        translator_setup.mkdir(parents=True)
+        (translator_setup / "context-v1").mkdir(parents=True)
         shutil.copyfile(regular(HERE / "setup_local_translation.py"),
                         translator_setup / "setup_local_translation.py")
         for name in ("source-lock.json", "resonance_hymt3_protocol.py",
                      "resonance_hymt3_bridge.py", "NOTICES.txt"):
             shutil.copyfile(regular(HERE / "hymt3-setup" / name), translator_setup / name)
+        for name in ("resonance_hymt3_protocol.py", "resonance_hymt3_bridge.py"):
+            shutil.copyfile(regular(HERE / "hymt3-setup" / "context-v1" / name),
+                            translator_setup / "context-v1" / name)
         for name in ("LOCAL_TRANSLATOR_SETUP_UK.txt", "LOCAL_TRANSLATOR_SETUP_EN.txt"):
             shutil.copyfile(regular(HERE.parent / "docs" / name), staged / name)
         # The CPU runtime is a separate fixed local package. Only its verifier,

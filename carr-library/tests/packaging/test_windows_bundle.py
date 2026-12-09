@@ -230,6 +230,8 @@ class WindowsBundleTests(unittest.TestCase):
         for name in ("source-lock.json", "resonance_hymt3_protocol.py",
                      "resonance_hymt3_bridge.py", "NOTICES.txt"):
             expected["tools/hymt3-setup/" + name] = ROOT / "packaging/hymt3-setup" / name
+        for name in ("resonance_hymt3_protocol.py", "resonance_hymt3_bridge.py"):
+            expected["tools/hymt3-setup/context-v1/" + name] = ROOT / "packaging/hymt3-setup/context-v1" / name
         for name, source in expected.items():
             raw = (self.output / name).read_bytes()
             self.assertEqual(raw, source.read_bytes(), name)
