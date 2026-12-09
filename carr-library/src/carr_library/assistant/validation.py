@@ -19,7 +19,7 @@ _KEYS = {
     'library.catalog': (set(), {'after', 'limit', 'title', 'author', 'language'}),
     'library.import': ({'path'}, set()),
     'library.import_folder': ({'path'}, set()),
-    'library.search': ({'query'}, {'mode', 'limit', 'title', 'author', 'language'}),
+    'library.search': ({'query'}, {'mode', 'limit', 'title', 'author', 'language', 'cursor'}),
     'library.extract': ({'edition', 'name'}, set()),
     'library.backup': ({'name'}, set()),
     'audio.produce': (set(), {'text', 'script', 'voice_ids', 'title', 'format', 'stems', 'language', 'input_kind'}),
@@ -59,6 +59,11 @@ def validate_arguments(step):
         raise ValueError('Choose literal narration or an explicit structured script.')
     if 'mode' in step.arguments and step.arguments['mode'] not in ('word', 'phrase', 'terms', 'thematic', 'semantic'):
         raise ValueError('Unsupported search mode.')
+    if step.tool == 'library.search' and 'cursor' in step.arguments:
+        # A continuation is bounded inert metadata, never a library selection
+        # or permission. The service rechecks its binding and current sources.
+        from ..search.pagination import decode_cursor
+        decode_cursor(step.arguments['cursor'])
 
 
 def _path(value):
