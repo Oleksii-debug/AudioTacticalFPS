@@ -409,3 +409,116 @@ def test_close_revalidates_library_identity_through_playlist_restore(
     assert value.close() == []
     if stage == 'during':
         assert calls  # At least one successful guard preceded replacement.
+
+
+def test_new_stage_admission_refusal_cleans_actual_temporary_directory(tmp_path, monkeypatch):
+    from carr_library.audio import playback_processing as processing
+    from carr_library.audio.runtime import resolve_ffmpeg
+
+    binary = resolve_ffmpeg()
+    assert binary is not None, 'Playback acceptance requires the reviewed local FFmpeg runtime.'
+    root, scratch = tmp_path / 'library', tmp_path / 'scratch'
+    root.mkdir()
+    scratch.mkdir()
+    source = recording(tmp_path / 'original.wav')
+    original = source.read_bytes()
+    checked, refused = processing.checked_directory, []
+
+    def refuse_new_stage(path, **kwargs):
+        candidate = Path(path)
+        if candidate.name.startswith('.carr-playback-'):
+            assert candidate.is_dir() and candidate.parent == scratch.resolve()
+            refused.append(candidate)
+            raise ValueError('Injected newly owned stage refusal.')
+        return checked(path, **kwargs)
+
+    def unexpected_processor(*args, **kwargs):
+        pytest.fail('A refused staging directory must not reach native processing.')
+
+    monkeypatch.setattr(processing, 'checked_directory', refuse_new_stage)
+    monkeypatch.setattr(processing, 'run_process', unexpected_processor)
+    with pytest.raises(ValueError, match='Injected newly owned stage refusal'):
+        processing.prepare_playback(source, PlaybackControls(speed=1.25), library_root=root,
+            ffmpeg=binary, temporary_parent=scratch,
+            budget=AudioBudget(threads=1, max_output_bytes=16 * 1024**2, reserve_disk_bytes=0))
+    assert len(refused) == 1 and not refused[0].exists()
+    assert not list(scratch.iterdir())
+    assert source.read_bytes() == original
+
+
+if os.name == 'nt':
+    def test_real_short_temp_alias_keeps_prepared_player_controls_current(tmp_path, monkeypatch):
+        import ctypes
+        from ctypes import wintypes
+        import tempfile
+        from carr_library.audio.runtime import resolve_ffmpeg
+
+        binary = resolve_ffmpeg()
+        assert binary is not None, 'Playback acceptance requires the reviewed local FFmpeg runtime.'
+        parent = tmp_path / 'Prepared Playback Alias Parent'
+        parent.mkdir()
+        canonical_parent = parent.resolve(strict=True)
+        kernel = ctypes.WinDLL('kernel32.dll', use_last_error=True, winmode=0x800)
+        short_path = kernel.GetShortPathNameW
+        short_path.argtypes = (wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD)
+        short_path.restype = wintypes.DWORD
+        capacity = short_path(str(canonical_parent), None, 0)
+        assert 1 < capacity <= 32768, f'GetShortPathNameW size failed: {ctypes.get_last_error()}'
+        buffer = ctypes.create_unicode_buffer(capacity)
+        written = short_path(str(canonical_parent), buffer, capacity)
+        assert 0 < written < capacity and len(buffer.value) == written
+        short_parent = Path(buffer.value)
+        # This Windows qualification requires a real alias. An unchanged long
+        # path cannot silently stand in for the RUNNER~1 failure prerequisite.
+        assert short_parent != canonical_parent
+        assert short_parent.samefile(canonical_parent)
+        assert short_parent.resolve(strict=True) == canonical_parent
+        monkeypatch.setattr(tempfile, 'tempdir', str(short_parent))
+
+        class SourceDevice(Device):
+            # Only the device backend is doubled in this source regression.
+            # Actual endpoint playback remains in windows_nvda_player_smoke.
+            def play(self, *args, start_paused=False, **kwargs):
+                super().play(*args, **kwargs)
+                if start_paused:
+                    self.pause()
+
+        root = tmp_path / 'library'
+        root.mkdir()
+        source = recording(tmp_path / 'original.wav')
+        original = source.read_bytes()
+        player = WavePlayer()
+        player.native = SourceDevice()
+        player.set_playlist([source])
+        value = module.PlaybackWorkspace(player, source, library_root=root, ffmpeg=binary)
+        try:
+            value.begin(AudioBudget(threads=1, max_output_bytes=16 * 1024**2, reserve_disk_bytes=0))
+            derivative = value.prepare(PlaybackControls(speed=1.25))
+            raw_stage = Path(derivative._temporary.name)
+            assert raw_stage.parent == short_parent
+            assert raw_stage != derivative.audio.parent
+            assert raw_stage.samefile(derivative.audio.parent)
+            assert derivative.audio == derivative.audio.resolve(strict=True)
+            info = wav_info(derivative.audio)
+            assert (info.frames, info.rate, info.channels) == (6400, 8000, 2)
+            assert derivative.source_sha256 == sha256(original).hexdigest()
+            value.play()
+            assert player.path == value.ready() == derivative.audio
+            assert player.status().state == 'playing'
+            value.pause_resume()
+            assert player.status().state == 'paused'
+            value.seek(.5)
+            assert player.status().state == 'paused' and player.status().position_frames == 3200
+            assert player.native.plays[-1][1] == .4
+            value.pause_resume()
+            assert player.status().state == 'playing'
+            value.stop()
+            assert player.status().state == 'stopped' and derivative.ready() == derivative.audio
+            assert value.close() == []
+            assert value.closed and player.playlist == (source.resolve(),)
+            assert player.status().state == 'stopped'
+            assert not raw_stage.exists() and not derivative.audio.parent.exists()
+            assert not list(parent.iterdir())
+            assert source.read_bytes() == original
+        finally:
+            value.close()
