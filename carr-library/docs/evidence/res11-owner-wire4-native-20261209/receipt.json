@@ -1,0 +1,67 @@
+{
+  "status": "PASS_SOURCE_STRUCTURAL_ONLY",
+  "source_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+  "source_blobs": {
+    "carr-library/src/carr_library/research/local_answers.py": "ebf954cf0e535ad835e798e203794ac0bfa25323",
+    "carr-library/scripts/research_answer_campaign.py": "c1182c3a0689eb26f4dfad372861351880afe193",
+    "carr-library/tests/research/test_local_answers.py": "b2c90a14d3d50e989d822655ec827585ff0f2cc9",
+    "carr-library/tests/research/test_research_answer_campaign.py": "845b6e5955761566d725490261b4b727fef6983d",
+    "carr-library/src/carr_library/providers.py": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf"
+  },
+  "matrix": {
+    "structural_variants": 17,
+    "languages": [
+      "en",
+      "uk"
+    ],
+    "modes": [
+      "answer",
+      "summary"
+    ],
+    "unique_case_ids": 68,
+    "native_expected_results": 68,
+    "parser_expected_results": 68,
+    "accepted": 32,
+    "rejected": 36
+  },
+  "native_stderr_bytes": 0,
+  "new_model_calls": 0,
+  "fresh_cohort_files_read": 0,
+  "historical_189_206_repeated": false,
+  "runtime": {
+    "tag": "b6000",
+    "source_commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+    "archive_url": "https://github.com/ggml-org/llama.cpp/releases/download/b6000/llama-b6000-bin-ubuntu-x64.zip",
+    "archive_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+    "libllama_sha256": "4d58bc5187ed498dd152cd68c690c73351122c4c3792c2dac4c3a03e66d8ce26",
+    "converter_sha256": "bb0bc614179a0258180c263428d5cf28627a6553d87c019841375562ded181f2",
+    "driver_source_sha256": "8760e3aef6ed6dffb5445252bb67528333f67fe2054741eebf406321d9398341",
+    "driver_binary_sha256": "0dfce77393fa35232ff6154e333872a5bbffefff7c779c6df961655be9962a98"
+  },
+  "native_execution": {
+    "command": "./validate_schema owner-a26b/native-input.json > owner-a26b/native-results.jsonl 2> owner-a26b/native-stderr.log",
+    "exit_code": 0,
+    "materialized_input_bytes": 938769,
+    "materialized_input_sha256": "715d42f691f55d6dbf34533db237d29669d4ffe9f34bf711edabe8447176926f",
+    "materialized_input_location": "Recreate with prepare_native_cases.py; retained locally under plan6-grammar/owner-a26b/native-input.json"
+  },
+  "files_sha256": {
+    "README.md": "e133f5d9f36d89d9fe0b73514108996ef65e8f1919533467c4b2dafb9c2cc0bf",
+    "build_native_proof.sh": "2d9b629c5def4986b09e89bf14939cfa09dba3860e101e9e09f654c53b3d6147",
+    "cases.jsonl": "6a5d0cf34f213565254908d817070226ed4c69d285ab0b7bbd28c22b736af226",
+    "native-results.jsonl": "92cd88fd6325ebd2f5b70b2496c63f1bd87077926624cb3a2d4a3d606974443b",
+    "native-stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "parser-results.jsonl": "7263b369e203618dc1f697b8c83f71d74fc1047a733291ba45cb708ac52c105b",
+    "prepare_native_cases.py": "070e3d13ac2a981f9954c945b985a7dc01d38c6cb73fafb04beb405365994125",
+    "schemas.json": "a1b8617848d41c69693540f8205197dff33d32158b83a9b7099ef7bb6159eabf",
+    "source-binding.json": "7ece47038b996caad622e6882851c848b5413c7e1855ec9bd575ae1c29c37902",
+    "validate_schema.cpp": "8760e3aef6ed6dffb5445252bb67528333f67fe2054741eebf406321d9398341"
+  },
+  "prior_integration_note": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/14921b986b03a0b6f9aa9de33ad1fa5bf3ecb1fb/carr-library/docs/evidence/res11-abstention-schema-20261209/INTEGRATION_STATUS.md",
+  "additional_runtime_blob_identity_reported_by_root": {
+    "commit": "d064ec6d07486d79fa0eb4b8f7973b8f597f5ae2",
+    "runtime_blob": "ebf954cf0e535ad835e798e203794ac0bfa25323",
+    "scope": "Same runtime file only; whole candidate, other files, UI and quality not assessed here"
+  },
+  "quality": "NOT_RUN; no semantic entailment, factual quality, D12-B or Plan6 completion claim"
+}

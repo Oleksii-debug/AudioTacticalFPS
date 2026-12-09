@@ -1,0 +1,756 @@
+{
+  "06f500c6e2ce2abec373c0062b18923832686e7705c1ba7ba35522ae969aacbd": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assessment": {
+            "additionalProperties": false,
+            "properties": {
+              "missing": {
+                "const": null
+              },
+              "parts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "evidence": {
+                      "items": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "source_id": {
+                                "const": "E1",
+                                "type": "string"
+                              },
+                              "span_ids": {
+                                "items": {
+                                  "enum": [
+                                    "E1.1"
+                                  ],
+                                  "type": "string"
+                                },
+                                "maxItems": 64,
+                                "minItems": 1,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "source_id",
+                              "span_ids"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "source_id": {
+                                "const": "E2",
+                                "type": "string"
+                              },
+                              "span_ids": {
+                                "items": {
+                                  "enum": [
+                                    "E2.1"
+                                  ],
+                                  "type": "string"
+                                },
+                                "maxItems": 64,
+                                "minItems": 1,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "source_id",
+                              "span_ids"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "maxItems": 32,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "requirement": {
+                      "maxLength": 240,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "sufficient": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "requirement",
+                    "evidence",
+                    "sufficient"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "parts",
+              "missing"
+            ],
+            "type": "object"
+          },
+          "claims": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "covers": {
+                  "items": {
+                    "enum": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8
+                    ],
+                    "type": "integer"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "evidence": {
+                  "items": {
+                    "enum": [
+                      "E1",
+                      "E2"
+                    ],
+                    "type": "string"
+                  },
+                  "maxItems": 32,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "text": {
+                  "maxLength": 1800,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text",
+                "evidence",
+                "covers"
+              ],
+              "type": "object"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          },
+          "reason": {
+            "const": "",
+            "type": "string"
+          },
+          "schema": {
+            "const": "carr-research-draft/4",
+            "type": "string"
+          },
+          "status": {
+            "const": "answer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assessment",
+          "schema",
+          "status",
+          "reason",
+          "claims"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assessment": {
+            "additionalProperties": false,
+            "properties": {
+              "missing": {
+                "additionalProperties": false,
+                "properties": {
+                  "evidence": {
+                    "items": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "source_id": {
+                              "const": "E1",
+                              "type": "string"
+                            },
+                            "span_ids": {
+                              "items": {
+                                "enum": [
+                                  "E1.1"
+                                ],
+                                "type": "string"
+                              },
+                              "maxItems": 64,
+                              "minItems": 1,
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "source_id",
+                            "span_ids"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "source_id": {
+                              "const": "E2",
+                              "type": "string"
+                            },
+                            "span_ids": {
+                              "items": {
+                                "enum": [
+                                  "E2.1"
+                                ],
+                                "type": "string"
+                              },
+                              "maxItems": 64,
+                              "minItems": 1,
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "source_id",
+                            "span_ids"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    "maxItems": 32,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "requirement": {
+                    "maxLength": 240,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "sufficient": {
+                    "const": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "requirement",
+                  "evidence",
+                  "sufficient"
+                ],
+                "type": "object"
+              },
+              "parts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "evidence": {
+                      "items": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "source_id": {
+                                "const": "E1",
+                                "type": "string"
+                              },
+                              "span_ids": {
+                                "items": {
+                                  "enum": [
+                                    "E1.1"
+                                  ],
+                                  "type": "string"
+                                },
+                                "maxItems": 64,
+                                "minItems": 1,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "source_id",
+                              "span_ids"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "source_id": {
+                                "const": "E2",
+                                "type": "string"
+                              },
+                              "span_ids": {
+                                "items": {
+                                  "enum": [
+                                    "E2.1"
+                                  ],
+                                  "type": "string"
+                                },
+                                "maxItems": 64,
+                                "minItems": 1,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "source_id",
+                              "span_ids"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "maxItems": 32,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "requirement": {
+                      "maxLength": 240,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "sufficient": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "requirement",
+                    "evidence",
+                    "sufficient"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 7,
+                "minItems": 0,
+                "type": "array"
+              }
+            },
+            "required": [
+              "parts",
+              "missing"
+            ],
+            "type": "object"
+          },
+          "claims": {
+            "const": []
+          },
+          "reason": {
+            "const": "The supplied excerpts do not establish the requested fact.",
+            "type": "string"
+          },
+          "schema": {
+            "const": "carr-research-draft/4",
+            "type": "string"
+          },
+          "status": {
+            "const": "abstain",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assessment",
+          "schema",
+          "status",
+          "reason",
+          "claims"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "22cb10e9da1b7e1d0ad74e441188b2b3e30dc13513c967c88611267796ee6d9a": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assessment": {
+            "additionalProperties": false,
+            "properties": {
+              "missing": {
+                "const": null
+              },
+              "parts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "evidence": {
+                      "items": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "source_id": {
+                                "const": "E1",
+                                "type": "string"
+                              },
+                              "span_ids": {
+                                "items": {
+                                  "enum": [
+                                    "E1.1"
+                                  ],
+                                  "type": "string"
+                                },
+                                "maxItems": 64,
+                                "minItems": 1,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "source_id",
+                              "span_ids"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "source_id": {
+                                "const": "E2",
+                                "type": "string"
+                              },
+                              "span_ids": {
+                                "items": {
+                                  "enum": [
+                                    "E2.1"
+                                  ],
+                                  "type": "string"
+                                },
+                                "maxItems": 64,
+                                "minItems": 1,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "source_id",
+                              "span_ids"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "maxItems": 32,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "requirement": {
+                      "maxLength": 240,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "sufficient": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "requirement",
+                    "evidence",
+                    "sufficient"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "parts",
+              "missing"
+            ],
+            "type": "object"
+          },
+          "claims": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "covers": {
+                  "items": {
+                    "enum": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8
+                    ],
+                    "type": "integer"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "evidence": {
+                  "items": {
+                    "enum": [
+                      "E1",
+                      "E2"
+                    ],
+                    "type": "string"
+                  },
+                  "maxItems": 32,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "text": {
+                  "maxLength": 1800,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text",
+                "evidence",
+                "covers"
+              ],
+              "type": "object"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          },
+          "reason": {
+            "const": "",
+            "type": "string"
+          },
+          "schema": {
+            "const": "carr-research-draft/4",
+            "type": "string"
+          },
+          "status": {
+            "const": "answer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assessment",
+          "schema",
+          "status",
+          "reason",
+          "claims"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assessment": {
+            "additionalProperties": false,
+            "properties": {
+              "missing": {
+                "additionalProperties": false,
+                "properties": {
+                  "evidence": {
+                    "items": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "source_id": {
+                              "const": "E1",
+                              "type": "string"
+                            },
+                            "span_ids": {
+                              "items": {
+                                "enum": [
+                                  "E1.1"
+                                ],
+                                "type": "string"
+                              },
+                              "maxItems": 64,
+                              "minItems": 1,
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "source_id",
+                            "span_ids"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "source_id": {
+                              "const": "E2",
+                              "type": "string"
+                            },
+                            "span_ids": {
+                              "items": {
+                                "enum": [
+                                  "E2.1"
+                                ],
+                                "type": "string"
+                              },
+                              "maxItems": 64,
+                              "minItems": 1,
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "source_id",
+                            "span_ids"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    "maxItems": 32,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "requirement": {
+                    "maxLength": 240,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "sufficient": {
+                    "const": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "requirement",
+                  "evidence",
+                  "sufficient"
+                ],
+                "type": "object"
+              },
+              "parts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "evidence": {
+                      "items": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "source_id": {
+                                "const": "E1",
+                                "type": "string"
+                              },
+                              "span_ids": {
+                                "items": {
+                                  "enum": [
+                                    "E1.1"
+                                  ],
+                                  "type": "string"
+                                },
+                                "maxItems": 64,
+                                "minItems": 1,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "source_id",
+                              "span_ids"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "source_id": {
+                                "const": "E2",
+                                "type": "string"
+                              },
+                              "span_ids": {
+                                "items": {
+                                  "enum": [
+                                    "E2.1"
+                                  ],
+                                  "type": "string"
+                                },
+                                "maxItems": 64,
+                                "minItems": 1,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "source_id",
+                              "span_ids"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "maxItems": 32,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "requirement": {
+                      "maxLength": 240,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "sufficient": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "requirement",
+                    "evidence",
+                    "sufficient"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 7,
+                "minItems": 0,
+                "type": "array"
+              }
+            },
+            "required": [
+              "parts",
+              "missing"
+            ],
+            "type": "object"
+          },
+          "claims": {
+            "const": []
+          },
+          "reason": {
+            "const": "Надані уривки не підтверджують запитуваного факту.",
+            "type": "string"
+          },
+          "schema": {
+            "const": "carr-research-draft/4",
+            "type": "string"
+          },
+          "status": {
+            "const": "abstain",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assessment",
+          "schema",
+          "status",
+          "reason",
+          "claims"
+        ],
+        "type": "object"
+      }
+    ]
+  }
+}
