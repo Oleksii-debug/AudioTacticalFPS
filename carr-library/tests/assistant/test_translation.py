@@ -579,7 +579,7 @@ def test_canonical_qwen_checkpoint_version_keeps_exact_approved_receipts(tmp_pat
     job['schema'] = 'carr-translation-job/' + version
     before = deepcopy(job)
     assert not state.is_hymt_job(job)
-    assert state.job_splitter(job) is qwen.split_text
+    assert state.job_splitter(job) is qwen.identifier_split_text
     assert state.job_parts(job) == (parts, mask)
     assert state.validate_translation_job(job) is job
     assert job == before
@@ -603,5 +603,5 @@ def test_shared_translation_schema_discriminates_exact_hymt_model(version):
     assert not state.is_hymt_job(job)
     job['profile'] = {'provider': qwen.ADAPTER, 'model': qwen.MODEL}
     assert not state.is_hymt_job(job)
-    assert state.job_splitter(job) is qwen.split_text
+    assert state.job_splitter(job) is qwen.identifier_split_text
 
