@@ -165,6 +165,7 @@ class NativeDialogs:
 
         dialog = wx.SingleChoiceDialog(parent, label, title, list(choices))
         try:
+            dialog.SetName(title)
             localize_dialog_buttons(dialog, parent, wx)
             if dialog.ShowModal() != wx.ID_OK:
                 return None

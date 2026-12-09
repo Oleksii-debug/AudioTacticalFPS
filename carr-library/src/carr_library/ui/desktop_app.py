@@ -1455,18 +1455,28 @@ class DesktopFrame(WorkspaceFrame):
                 from .progress_labels import caption
                 self.report(caption(getattr(self, 'ui_language', 'en'), 'There are no interrupted imports in this library.'))
                 return
-            dialog = wx.SingleChoiceDialog(self,'Choose an import to resume from its retained original.',
-                'Resume import',[f'{i}. {row["file"]}: {row["state"].replace("_"," ")}' for i,row in enumerate(rows,1)])
+            from .research_actions import localize_dialog_buttons
+            from .library_lifecycle_labels import import_state_caption
+            tr = self._library_text
+            dialog = wx.SingleChoiceDialog(self, tr('Choose an import to resume from its retained original.'),
+                tr('Resume import'), [f'{i}. {row["file"]}: {import_state_caption(self, row["state"])}'
+                              for i,row in enumerate(rows,1)])
             try:
+                dialog.SetName(tr('Resume import'))
+                localize_dialog_buttons(dialog, self, wx)
                 if dialog.ShowModal() != wx.ID_OK:
                     return
-                selected = rows[dialog.GetSelection()]
+                index = dialog.GetSelection()
+                if type(index) is not int or not 0 <= index < len(rows):
+                    self.report(tr('Choose one import from the list.'))
+                    return
+                selected = rows[index]
             finally:
                 dialog.Destroy()
             def done(result):
-                state = result['state'].replace('_',' ')
-                self.report(f'Import {state}. ' + (result.get('message') or result.get('error') or '') +
-                    (' Choose Library, Review pending imported page to check this page.'
+                state = import_state_caption(self, result['state'])
+                self.report(tr('Import {state}. ', state=state) + (result.get('message') or result.get('error') or '') +
+                    (tr(' Choose Library, Review pending imported page to check this page.')
                      if result['state'] == 'quarantined' else ''))
                 if self.book is not None:
                     self.book.GetPage(1).refresh()
@@ -1484,13 +1494,22 @@ class DesktopFrame(WorkspaceFrame):
                 from .progress_labels import caption
                 self.report(caption(getattr(self, 'ui_language', 'en'), 'There are no pending imported pages in this library.'))
                 return
-            dialog = wx.SingleChoiceDialog(self,'Choose the import whose current page you want to review.',
-                'Review imported page',[f'{i}. {row["file"]}: {row["state"].replace("_"," ")}'
-                                        for i,row in enumerate(rows,1)])
+            from .research_actions import localize_dialog_buttons
+            from .library_lifecycle_labels import import_state_caption
+            tr = self._library_text
+            dialog = wx.SingleChoiceDialog(self, tr('Choose the import whose current page you want to review.'),
+                tr('Review imported page'), [f'{i}. {row["file"]}: {import_state_caption(self, row["state"])}'
+                              for i,row in enumerate(rows,1)])
             try:
+                dialog.SetName(tr('Review imported page'))
+                localize_dialog_buttons(dialog, self, wx)
                 if dialog.ShowModal() != wx.ID_OK:
                     return
-                selected = rows[dialog.GetSelection()]
+                index = dialog.GetSelection()
+                if type(index) is not int or not 0 <= index < len(rows):
+                    self.report(tr('Choose one import from the list.'))
+                    return
+                selected = rows[index]
             finally:
                 dialog.Destroy()
             request_id = selected['request_id']
@@ -1500,16 +1519,16 @@ class DesktopFrame(WorkspaceFrame):
                     from .progress_labels import caption
                     self.report(caption(getattr(self, 'ui_language', 'en'), 'This import has no page awaiting review. Choose Resume interrupted import to continue it.'))
                     return
-                show_text(self,'Imported page to compare with the original',
-                    f'{selected["file"]}\nPhysical PDF page {page["physical"]}\n\n'
-                    'Compare the entire extracted text below with the same physical page of the original PDF.\n\n' +
-                    page['raw_text'])
-                if wx.MessageBox('Have you independently compared all the extracted text with this original PDF page? '
-                        'Confirm only after that comparison. Printed page numbers remain unverified.',
-                        'Confirm independent imported-page review',
+                show_text(self, tr('Imported page to compare with the original'),
+                    selected['file'] + '\n' + tr('Physical PDF page {page}', page=page['physical']) + '\n\n' +
+                    tr('Compare the entire extracted text below with the same physical page of the original PDF.') +
+                    '\n\n' + page['raw_text'])
+                if wx.MessageBox(tr('Have you independently compared all the extracted text with this original PDF page? '
+                        'Confirm only after that comparison. Printed page numbers remain unverified.'),
+                        tr('Confirm independent imported-page review'),
                         wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,self) != wx.YES:
                     return
-                reviewer = text_dialog(self,'Independent page review','Reviewer name')
+                reviewer = text_dialog(self, tr('Independent page review'), tr('Reviewer name'))
                 if reviewer is None:
                     return
 
@@ -1521,14 +1540,15 @@ class DesktopFrame(WorkspaceFrame):
 
                 def resumed(result):
                     if result['state'] == 'complete':
-                        message = 'Page review saved. The imported book is ready to search.'
+                        message = tr('Page review saved. The imported book is ready to search.')
                     elif result['state'] == 'quarantined':
-                        message = ('Page review saved. Another page needs independent review. '
-                                   'Choose Library, Review pending imported page again.')
+                        message = tr('Page review saved. Another page needs independent review. '
+                                     'Choose Library, Review pending imported page again.')
                     else:
-                        message = ('Page review saved. Import ' + result['state'].replace('_',' ') + '. ' +
+                        message = (tr('Page review saved. Import {state}. ',
+                                      state=import_state_caption(self, result['state'])) +
                                    (result.get('message') or result.get('error') or '') +
-                                   ' Choose Resume interrupted import when ready.')
+                                   tr(' Choose Resume interrupted import when ready.'))
                     self.report(message)
                     if self.book is not None:
                         self.book.GetPage(1).refresh()
@@ -1539,7 +1559,7 @@ class DesktopFrame(WorkspaceFrame):
                 lambda: self.library.pending_review(workspace,request_id,
                     cancelled=self.cancel_event.is_set),prepared)
         except Exception as exc:
-            self.report(f'Imported page review was not started: {exc}')
+            self.report(self._library_text('Imported page review was not started: {error}', error=exc))
 
     def edit_metadata(self, event):
         edit_selected_book(self)

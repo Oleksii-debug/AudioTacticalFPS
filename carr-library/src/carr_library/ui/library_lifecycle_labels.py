@@ -5,6 +5,25 @@ from .studio_dialog_language import dialog_translator
 
 
 _UK = {
+    "Resume import": "Продовжити імпорт",
+    "Review imported page": "Перевірити імпортовану сторінку",
+    "Choose an import to resume from its retained original.": "Виберіть імпорт, який потрібно продовжити зі збереженого оригіналу.",
+    "Choose the import whose current page you want to review.": "Виберіть імпорт, поточну сторінку якого потрібно перевірити.",
+    "Choose one import from the list.": "Виберіть один імпорт зі списку.",
+    "Import {state}. ": "Імпорт: {state}. ",
+    " Choose Library, Review pending imported page to check this page.": " Для перевірки сторінки виберіть «Бібліотека», «Перевірити імпортовану сторінку».",
+    "Imported page to compare with the original": "Імпортована сторінка для звірення з оригіналом",
+    "Physical PDF page {page}": "Фізична сторінка PDF {page}",
+    "Compare the entire extracted text below with the same physical page of the original PDF.": "Звірте весь наведений нижче видобутий текст із тією самою фізичною сторінкою оригінального PDF.",
+    "Have you independently compared all the extracted text with this original PDF page? Confirm only after that comparison. Printed page numbers remain unverified.": "Ви незалежно звірили весь видобутий текст із цією сторінкою оригінального PDF? Підтверджуйте лише після такого звірення. Друковані номери сторінок залишаються неперевіреними.",
+    "Confirm independent imported-page review": "Підтвердити незалежну перевірку імпортованої сторінки",
+    "Independent page review": "Незалежна перевірка сторінки",
+    "Reviewer name": "Ім’я особи, яка перевірила сторінку",
+    "Page review saved. The imported book is ready to search.": "Перевірку сторінки збережено. В імпортованій книжці можна шукати.",
+    "Page review saved. Another page needs independent review. Choose Library, Review pending imported page again.": "Перевірку сторінки збережено. Ще одна сторінка потребує незалежної перевірки. Знову виберіть «Бібліотека», «Перевірити імпортовану сторінку».",
+    "Page review saved. Import {state}. ": "Перевірку сторінки збережено. Імпорт: {state}. ",
+    " Choose Resume interrupted import when ready.": " Коли будете готові, виберіть «Продовжити перерваний імпорт».",
+    "Imported page review was not started: {error}": "Перевірку імпортованої сторінки не розпочато: {error}",
     'New library': 'Нова бібліотека',
     'Library name': 'Назва бібліотеки',
     'Library description (optional)': 'Опис бібліотеки (необов’язково)',
@@ -65,3 +84,19 @@ def library_text(parent, message, **values):
     if translated == message:
         translated = caption(getattr(parent, 'ui_language', 'en'), message)
     return translated.format(**values) if values else translated
+
+
+_IMPORT_STATE_UK = {
+    'pending': 'очікує', 'queued': 'у черзі', 'running': 'виконується',
+    'complete': 'завершено', 'superseded': 'замінено', 'failed': 'помилка',
+    'quarantined': 'потребує незалежної перевірки сторінки',
+    'cancelled': 'скасовано', 'interrupted': 'перервано', 'paused': 'призупинено',
+    'excluded': 'виключено', 'processing': 'обробляється',
+}
+
+
+def import_state_caption(parent, state):
+    """Render a known state without changing the persisted state identity."""
+    if getattr(parent, 'ui_language', 'en') == 'uk' and state in _IMPORT_STATE_UK:
+        return _IMPORT_STATE_UK[state]
+    return state.replace('_', ' ')
