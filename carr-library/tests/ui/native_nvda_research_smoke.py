@@ -228,6 +228,72 @@ def owned_source_support():
 NativeReadAll = owned_source_support().NativeReadAll
 
 
+def import_synthetic_scan(library, workspace, root, output):
+    """Actual PDF OCR; independent synthetic oracle, not human acceptance."""
+    from PIL import Image, ImageDraw, ImageFont
+    from reportlab.lib.utils import ImageReader
+    from reportlab.pdfgen.canvas import Canvas
+    from carr_library.extract.ocr_runtime import verify_ocr_bundle
+    from carr_library.extract.page_ocr import Config
+    from carr_library.ingest.worker import load_request
+
+    runtime = verify_ocr_bundle(Path(os.environ["CARR_OCR_DIR"]))
+    runtime.require_languages("eng+ukr")
+    runtime.assert_unchanged()
+    font_path = Path(os.environ["WINDIR"]) / "Fonts/arial.ttf"
+    font = ImageFont.truetype(str(font_path), 56)
+    width = int(font.getlength(RAW_SOURCE)) + 200
+    height = 250
+    image = Image.new("RGB", (width, height), "white")
+    ImageDraw.Draw(image).text((100, 65), RAW_SOURCE, font=font, fill="black")
+    source = root / "Український synthetic scanned document.pdf"
+    pdf = Canvas(str(source), pagesize=(width * 72 / 200, height * 72 / 200))
+    pdf.drawImage(ImageReader(image), 0, 0, width * 72 / 200, height * 72 / 200)
+    pdf.save()
+    original = source.read_bytes()
+    asset = sha256(original).hexdigest()
+    (output / "synthetic-ocr-input.pdf").write_bytes(original)
+    config = Config(languages="eng+ukr", dpi=200, timeout=90)
+    candidate = library.import_file(
+        workspace, source, title="NVDA source title",
+        authors=("NVDA synthetic author",), language="en", config=config)
+    request_id = candidate["request_id"]
+    assert candidate["state"] == "quarantined" and not candidate["verified"], candidate
+    assert library.browse(workspace) == () and library.search(workspace, "Railway") == ()
+    pending = library.pending_review(workspace, request_id)
+    (output / "synthetic-ocr-candidate.json").write_text(
+        json.dumps(pending, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    assert pending["method"] == "ocr_candidate" and pending["physical"] == 1
+    assert pending["asset_sha256"] == asset
+    raw = pending["raw_text"]
+    assert raw.rstrip("\r\n") == RAW_SOURCE, repr(raw)
+    assert sha256(raw.encode("utf-8")).hexdigest() == pending["raw_sha256"]
+    library.confirm_import_review(
+        workspace, request_id, "Automated independent synthetic ground truth",
+        confirmed=True, expected_checksum=pending["checksum"])
+    imported = library.resume_import(workspace, request_id)
+    assert imported["state"] == "complete" and imported["id"] == candidate["id"]
+    assert imported["asset"] == asset and not imported["verified"]
+    assert library.pending_review(workspace, request_id) is None
+    assert library.assets.resolve(asset).read_bytes() == original
+    assert source.read_bytes() == original
+    source.unlink()
+    assert not source.exists()
+    runtime.assert_unchanged()
+    receipt = dict(
+        status="PASS", input_sha256=asset, font_sha256=sha256(font_path.read_bytes()).hexdigest(),
+        expected_text=RAW_SOURCE, raw_sha256=pending["raw_sha256"], raw_text=raw,
+        review_checksum=pending["checksum"], render_sha256=pending["render_sha256"],
+        checkpoint_sha256=pending["checkpoint_sha256"], physical=pending["physical"],
+        method=pending["method"], request_id=request_id, job=imported["id"],
+        external_source_removed=True, verified_runtime=runtime.fingerprint(),
+        review="AUTOMATED_SYNTHETIC_ORACLE", human_quality="NOT_RUN")
+    (output / "synthetic-ocr-receipt.json").write_text(
+        json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    assert load_request(library.root, request_id)["state"] == "complete"
+    return imported, receipt
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--nvda-root", type=Path, required=True)
@@ -244,7 +310,11 @@ def main():
                         help="text observes actual NVDA-generated text with its bundled No speech driver; it does not qualify audio")
     parser.add_argument("--restored-library", action="store_true",
                         help="Use a physically restored 520-edition synthetic library in the owned native journey.")
+    parser.add_argument("--ocr-restored-library", action="store_true",
+                        help="Use a real scanned PDF as the searched/restored source instead of the TXT fixture.")
     args = parser.parse_args()
+    if args.ocr_restored_library and not args.restored_library:
+        parser.error("--ocr-restored-library requires --restored-library")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     requested_synth = "espeak" if args.speech_output == "espeak" else "silence"
@@ -469,9 +539,14 @@ def main():
             library_name = "NVDA synthetic library"
             workspace = library.create_workspace(library_name)
             topic = library.create_topic(workspace, "NVDA synthetic topic")
-            imported = library.add_text(workspace, "NVDA source title", RAW_SOURCE,
-                                        authors=("NVDA synthetic author",), language="en")
+            if args.ocr_restored_library:
+                imported, report["ocr_source"] = import_synthetic_scan(library, workspace, root, output)
+            else:
+                imported = library.add_text(workspace, "NVDA source title", RAW_SOURCE,
+                                            authors=("NVDA synthetic author",), language="en")
             hit, = library.search(workspace, "Railway")
+            if args.ocr_restored_library:
+                assert hit.verified, "OCR publication did not grant reviewed quotation authority."
             evidence_id = library.save_hit(workspace, topic, hit.ref, hit.revision, "Saved note.")
             before_evidence = library.evidence(workspace, topic)
             before_source = library.assets.resolve(imported["asset"]).read_bytes()
@@ -482,7 +557,8 @@ def main():
                 from carr_library.library_backup import restore_backup, verify_backup
                 before_context = library.context(workspace, hit.ref, hit.revision)
                 before_copy = library.copy(workspace, hit.ref, hit.revision)
-                if (before_context.page(0).raw_text != RAW_SOURCE
+                if ((before_context.page(0).raw_text.rstrip("\r\n") if args.ocr_restored_library
+                     else before_context.page(0).raw_text) != RAW_SOURCE
                         or before_context.page(0).quote != hit.quote
                         or hit.quote not in QUOTE
                         or before_copy != hit.quote + '\n\nCitation: ' + hit.citation):
@@ -526,6 +602,15 @@ def main():
                 if (library.context(workspace, restored_hit.ref, restored_hit.revision) != before_context
                         or library.copy(workspace, restored_hit.ref, restored_hit.revision) != before_copy):
                     raise AssertionError("Restored original context or exact citation copy differs.")
+                if args.ocr_restored_library:
+                    replay = library.resume_import(workspace, imported["request_id"])
+                    assert replay["state"] == "complete" and replay["id"] == imported["id"]
+                    assert replay["asset"] == imported["asset"]
+                    assert library.pending_review(workspace, imported["request_id"]) is None
+                    with library.read(workspace) as db:
+                        assert db.execute("SELECT count(*) FROM catalog_edition").fetchone()[0] == 520
+                    assert library.evidence(workspace, topic) == before_evidence
+                    report["ocr_source"]["restored_replay"] = "PASS"
                 report["restored_library"] = {
                     "status": "PASS", "editions": count, "originals": len(originals),
                     "original_root_removed": True, "source_hashes_equal": True,
@@ -533,7 +618,8 @@ def main():
                     "result_equal": True, "distinct_ephemeral_refs": True,
                     "context_equal": True, "copy_equal": True, "manifest_sha256": manifest_sha,
                     "sqlite_integrity": integrity,
-                    "corpus": "520 distinct synthetic TXT originals",
+                    "corpus": ("one scanned PDF and 519 TXT originals" if args.ocr_restored_library
+                               else "520 distinct synthetic TXT originals"),
                 }
             # Bulk fixture preparation is not part of the bounded audio journey.
             # Start the owned NVDA and capture only after the actual restore checks.
