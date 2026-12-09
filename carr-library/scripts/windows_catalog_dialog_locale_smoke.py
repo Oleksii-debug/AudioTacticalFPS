@@ -287,9 +287,7 @@ def run_native(report, timeout):
         frame.Raise()
         frame._open_workspace(workspace, topic)
         panel = frame.book.GetPage(1)
-        frame.book.SetSelection(1)
         panel.books.SetSelection(panel.book_ids.index(imported['edition']))
-        panel.books.SetFocus()
         note = frame.evidence.note
         draft = 'UNSAVED DRAFT {literal} & Україна'
         note.SetValue(draft)
@@ -328,7 +326,7 @@ def run_native(report, timeout):
                 and library.evidence(workspace, topic) == evidence)
             check('active scope notebook and unsaved note remain unchanged',
                   frame.active == (workspace, topic) and frame.book is origin_book
-                  and frame.evidence.note is note and note.GetValue() == draft)
+                  and frame.evidence.note is note and note.GetValue() == draft and frame._dirty())
             report['cases'].append(dict(id=case, status='PASS', title=current().title))
 
         def status(message, *, catalog=False):
@@ -366,7 +364,25 @@ def run_native(report, timeout):
             yield from wait(lambda: modal(title) is None, 'Native chooser did not close.')
 
         def scenario():
+            def initialization_state():
+                focus = wx.Window.FindFocus()
+                return dict(enabled=frame.IsEnabled(), working=frame.working, busy=frame.busy,
+                            foreground_hwnd=foreground(), frame_hwnd=int(frame.GetHandle()),
+                            selected_page=frame.book.GetSelection(), books_hwnd=int(panel.books.GetHandle()),
+                            focus_hwnd=int(focus.GetHandle()) if focus else None,
+                            focus_name=focus.GetName() if focus else None, dirty_note=frame._dirty())
+            report['native_initialization'] = dict(before=initialization_state())
+            yield from wait(lambda: settled() and frame.IsShownOnScreen()
+                            and foreground() == int(frame.GetHandle()),
+                            'The owned native frame did not finish its initial show.')
+            # Fixture setup must follow the first real Windows show/activation.
+            # No command completion or modal focus is repaired by this setup.
+            frame.book.SetSelection(1)
+            yield
+            panel.books.SetFocus()
             yield from wait(lambda: settled() and panel.books.HasFocus(), 'The real isolated catalog did not settle.')
+            report['native_initialization']['after'] = initialization_state()
+            require(frame._dirty(), 'The retained draft must be an actual dirty evidence note.')
             for case in ('metadata_cancel', 'metadata_save', 'metadata_invalid'):
                 before = current()
                 begin(case, 'metadata')

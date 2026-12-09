@@ -44,6 +44,8 @@ jobs:
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         python -m pip install --only-binary=:all: pytest==9.0.2
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         python -m pip check
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         python -m pip list --format=json | Set-Content -Encoding utf8 res02-catalog-dialog-results/dependencies.json
@@ -58,6 +60,8 @@ jobs:
         assert md.version('comtypes') == '1.5.0'
         assert md.version('defusedxml') == '0.7.1'
         assert md.version('filelock') == '3.29.0'
+        assert md.version('reportlab') == '4.4.9'
+        assert md.version('charset-normalizer') == '3.5.3'
         try:
             md.distribution('universal-research-library')
         except md.PackageNotFoundError:
@@ -164,6 +168,11 @@ jobs:
                 assert data[key]=='NOT_RUN'
             assert data['native_keyboard']=='EXECUTED'
             assert data['menu_dispatch']=='REAL_BOUND_WX_MENU_EVENTS'
+        initial=data['native_initialization']['after']
+        assert initial['enabled'] is True and initial['working'] is False and initial['busy'] is False
+        assert initial['dirty_note'] is True and initial['selected_page']==1
+        assert initial['foreground_hwnd']==initial['frame_hwnd'] and type(initial['frame_hwnd']) is int
+        assert initial['focus_hwnd']==initial['books_hwnd'] and type(initial['books_hwnd']) is int
             cases = ['metadata_cancel','metadata_save','metadata_invalid','reference_file_cancel',
                 'reference_review_cancel','reference_save','reference_invalid','bibliography_cancel',
                 'bibliography_save','outline_cancel','outline_save','overview_cancel','overview',
