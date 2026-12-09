@@ -1,0 +1,305 @@
+{
+  "schema": "resonance-independent-derivative-audio-review/1",
+  "reviewed_utc": "2026-12-09T21:56:43.143127+00:00",
+  "reviewer": "independent repo_status agent; read-only primary artifact review",
+  "implementation_author": "existing #3743 author; reviewer made no implementation change",
+  "verdict": "ACCEPT_SCOPED_NATIVE_DERIVATIVE_AUDIO",
+  "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3743",
+  "workflow_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48413918015",
+  "source_commit": "40e22b3b05b0c052b76d247ad00a6c00f8808cd5",
+  "root_tree": "3f8d33b7a7c4ef27a99f1a4334f0616c24797dde",
+  "production_source_tree": "bb79ef933da984ed15c9b50c17980bb9a0c8c345",
+  "prior_failed_source": "830b5764bf420c02529e2f2ecec374eef0b27d16",
+  "prior_failed_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408906941",
+  "prior_verdict": "FAIL preserved; live finalized-only counters made the old wait impossible",
+  "changed_paths": [
+    ".github/workflows/res13-derivative-audio.yml",
+    "carr-library/tests/ui/native_res13_derivative_audio_smoke.py",
+    "carr-library/tests/ui/test_res13_derivative_audio_receipt.py"
+  ],
+  "production_source_change": "NONE",
+  "workflow_permissions_deadlines_and_artifact_destination": "UNCHANGED",
+  "local_independent_contract_tests": {
+    "count": 65,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "modules": [
+      "test_res13_derivative_audio_receipt.py",
+      "test_nvda_wasapi_binding.py",
+      "test_windows_wasapi_capture.py"
+    ],
+    "scope": "source regressions only, no additional native execution"
+  },
+  "locales": [
+    {
+      "locale": "en",
+      "status": "PASS",
+      "native_checks": 237,
+      "source_tests": 479,
+      "source_counts_are_repeated_per_locale": true,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48413918015/job/148696674798",
+      "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48413918015/artifacts/16338732542",
+      "artifact_id": 16338732542,
+      "archive_bytes": 1596670,
+      "archive_sha256": "a2c7e423cbed78daad8ce03da83f0de7d5bd7a28a93f6095dd1f3ab23f523a02",
+      "archive_entries": 36,
+      "archive_crc": "PASS",
+      "artifact_member_sha256": {
+        "selected-translation.json": "9f22bcc61f15a109e3d17ef046ee4fb769a216daf7a626368f2995f8be709b90",
+        "selected-translation-nvda/profile/resonance-speech.jsonl": "562b0c851d5979ebbad7419c0a6f7136152251225817c3643d1d9b5b57407e59",
+        "source-contracts.json": "f58e0f5c5a1606d368838688a7a22ff8f2bd28b5cb2e9c06da9554c171af6946",
+        "source-runtime.json": "8a3025f9c32c1639269567ba6e0834fc300400a884b17bf6ff49a86a75595148",
+        "nvda-audio.json": "ed036a361d3e38d962bf2ff0962b0c6598897744c1a662a569da3e51aeb3ee7d",
+        "nvda-runtime.json": "156659a6cc967d33432b0a22af9174c18a543a33ba5ea2678f3327e31403bc26"
+      },
+      "python_source_modules_rehashed": 300,
+      "namespace_records": 11,
+      "diagnostic_inputs_rehashed": 7,
+      "native_events": 440,
+      "native_key_receipts": 154,
+      "exact_consent_decisions": [
+        "NO",
+        "YES",
+        "NO",
+        "YES"
+      ],
+      "consent_generated_synth_links": "VERIFIED",
+      "runtime": {
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "windows": "Windows-10-10.0.20348-SP0",
+        "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+        "application_build": "NOT_RUN",
+        "application_installed": false,
+        "manual_nvda": "NOT_RUN"
+      },
+      "phases": [
+        {
+          "phase": "actual accepted derivative",
+          "status": "PASS",
+          "speech": {
+            "freshness_identity_and_exact_control": "PASS",
+            "source_event_replay": "PASS",
+            "missing_completion_negative_control": "REFUSED",
+            "generated_sequences": [
+              203,
+              206,
+              208,
+              209
+            ],
+            "synth_sequences": [
+              204,
+              207,
+              211,
+              213
+            ],
+            "completion_sequences": [
+              214
+            ]
+          },
+          "wave": {
+            "wave_sha256": "a2106efccf7a66098f1fd5464bc1e974b6b43c4e2e580b3a05c7b6fe2fba105a",
+            "audio_sha256": "e6f15d00f557ebc1a81b1d8bb4560fc3bfba2f2bce9ddd7765429ee02b61c6cd",
+            "format": "IEEE-float WAVEFORMATEXTENSIBLE; stereo, 48000 Hz, 32-bit",
+            "frames": 102720,
+            "packets": 214,
+            "nonzero_packets": 186,
+            "nonzero_samples": 163884,
+            "peak": 0.7893562316894531,
+            "rms_all_samples": 0.07319851108343484,
+            "packet_extent_hash_nonzero_peak_remeasurement": "PASS"
+          },
+          "qualified_pcm_verifier_replay": "PASS",
+          "endpoint_before_after_binding": "PASS",
+          "cleanup": "OWNED_RESOURCES_CLOSED"
+        },
+        {
+          "phase": "restored accepted derivative",
+          "status": "PASS",
+          "speech": {
+            "freshness_identity_and_exact_control": "PASS",
+            "source_event_replay": "PASS",
+            "missing_completion_negative_control": "REFUSED",
+            "generated_sequences": [
+              364,
+              367,
+              369,
+              370
+            ],
+            "synth_sequences": [
+              365,
+              368
+            ],
+            "completion_sequences": [
+              371
+            ]
+          },
+          "wave": {
+            "wave_sha256": "dd3ef6aed5f10262d3bc0e001929edf60d6a4627eae1aa7d8885e21ea99169f6",
+            "audio_sha256": "8971d88302f2a71f5daf9eee6c7b2192d7334ff0ebbdb12aa6bb2504a01109e3",
+            "format": "IEEE-float WAVEFORMATEXTENSIBLE; stereo, 48000 Hz, 32-bit",
+            "frames": 98400,
+            "packets": 205,
+            "nonzero_packets": 179,
+            "nonzero_samples": 157684,
+            "peak": 0.7856712341308594,
+            "rms_all_samples": 0.07511943892180632,
+            "packet_extent_hash_nonzero_peak_remeasurement": "PASS"
+          },
+          "qualified_pcm_verifier_replay": "PASS",
+          "endpoint_before_after_binding": "PASS",
+          "cleanup": "OWNED_RESOURCES_CLOSED"
+        }
+      ],
+      "restore_output_inventory_and_payload_hashes": "VERIFIED_FROM_ORIGINAL_RECEIPT",
+      "restore_raw_export_files": "NOT_ARCHIVED; receipt hashes checked, no byte rehash claimed",
+      "restored_execution_authority": "NOT_TRANSFERRED; queued resume REFUSED",
+      "selected_http_calls": 2,
+      "unselected_http_calls": 0,
+      "nvda_stopped": true,
+      "desktop_retirement": "PASS",
+      "endpoint_cleanup": "PASS"
+    },
+    {
+      "locale": "uk",
+      "status": "PASS",
+      "native_checks": 237,
+      "source_tests": 479,
+      "source_counts_are_repeated_per_locale": true,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48413918015/job/148696675204",
+      "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48413918015/artifacts/16337163800",
+      "artifact_id": 16337163800,
+      "archive_bytes": 1606726,
+      "archive_sha256": "d87e739da49fc3824a1e90d5c570ef70fda3f6ec597fe13d99846e24cfaf9e7b",
+      "archive_entries": 36,
+      "archive_crc": "PASS",
+      "artifact_member_sha256": {
+        "selected-translation.json": "e469a11aa10ddf255f89eec8c7ad3a65a4d254ea9578cc406860bbb5f601cd7c",
+        "selected-translation-nvda/profile/resonance-speech.jsonl": "429b6afb0bbc03c76d415cc0a32c50635b373a04babada7d6683db229c4804b2",
+        "source-contracts.json": "f58e0f5c5a1606d368838688a7a22ff8f2bd28b5cb2e9c06da9554c171af6946",
+        "source-runtime.json": "8a3025f9c32c1639269567ba6e0834fc300400a884b17bf6ff49a86a75595148",
+        "nvda-audio.json": "ed036a361d3e38d962bf2ff0962b0c6598897744c1a662a569da3e51aeb3ee7d",
+        "nvda-runtime.json": "8333dea4aef72a7fb7b0c6e4ff06f2dc219d7efceae58a9710efc1e7f1dc8d4b"
+      },
+      "python_source_modules_rehashed": 300,
+      "namespace_records": 11,
+      "diagnostic_inputs_rehashed": 7,
+      "native_events": 449,
+      "native_key_receipts": 154,
+      "exact_consent_decisions": [
+        "NO",
+        "YES",
+        "NO",
+        "YES"
+      ],
+      "consent_generated_synth_links": "VERIFIED",
+      "runtime": {
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "windows": "Windows-10-10.0.20348-SP0",
+        "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+        "application_build": "NOT_RUN",
+        "application_installed": false,
+        "manual_nvda": "NOT_RUN"
+      },
+      "phases": [
+        {
+          "phase": "actual accepted derivative",
+          "status": "PASS",
+          "speech": {
+            "freshness_identity_and_exact_control": "PASS",
+            "source_event_replay": "PASS",
+            "missing_completion_negative_control": "REFUSED",
+            "generated_sequences": [
+              208,
+              211,
+              213,
+              214
+            ],
+            "synth_sequences": [
+              209,
+              212,
+              216,
+              218
+            ],
+            "completion_sequences": [
+              219
+            ]
+          },
+          "wave": {
+            "wave_sha256": "0fe917daadaee6453cf261dc5f2305340d393b513119e049125438d2b53e4d0c",
+            "audio_sha256": "508540c0713a06f63c0d1498e94cf50c2363e5504f4e71e18eab743e75672a8e",
+            "format": "IEEE-float WAVEFORMATEXTENSIBLE; stereo, 48000 Hz, 32-bit",
+            "frames": 102240,
+            "packets": 213,
+            "nonzero_packets": 185,
+            "nonzero_samples": 164982,
+            "peak": 0.8750572204589844,
+            "rms_all_samples": 0.07684735512869899,
+            "packet_extent_hash_nonzero_peak_remeasurement": "PASS"
+          },
+          "qualified_pcm_verifier_replay": "PASS",
+          "endpoint_before_after_binding": "PASS",
+          "cleanup": "OWNED_RESOURCES_CLOSED"
+        },
+        {
+          "phase": "restored accepted derivative",
+          "status": "PASS",
+          "speech": {
+            "freshness_identity_and_exact_control": "PASS",
+            "source_event_replay": "PASS",
+            "missing_completion_negative_control": "REFUSED",
+            "generated_sequences": [
+              370,
+              373,
+              375,
+              376
+            ],
+            "synth_sequences": [
+              371,
+              374
+            ],
+            "completion_sequences": [
+              377
+            ]
+          },
+          "wave": {
+            "wave_sha256": "d76df32556eac58f9adcf2ca9377a18d72fd5ba8f963ba411fab314762053f87",
+            "audio_sha256": "c0fb402bfe0240af68406dd02e80074a4fef691d85ba77223100f59c7b562e63",
+            "format": "IEEE-float WAVEFORMATEXTENSIBLE; stereo, 48000 Hz, 32-bit",
+            "frames": 97920,
+            "packets": 204,
+            "nonzero_packets": 181,
+            "nonzero_samples": 161294,
+            "peak": 0.8516998291015625,
+            "rms_all_samples": 0.07846224494399981,
+            "packet_extent_hash_nonzero_peak_remeasurement": "PASS"
+          },
+          "qualified_pcm_verifier_replay": "PASS",
+          "endpoint_before_after_binding": "PASS",
+          "cleanup": "OWNED_RESOURCES_CLOSED"
+        }
+      ],
+      "restore_output_inventory_and_payload_hashes": "VERIFIED_FROM_ORIGINAL_RECEIPT",
+      "restore_raw_export_files": "NOT_ARCHIVED; receipt hashes checked, no byte rehash claimed",
+      "restored_execution_authority": "NOT_TRANSFERRED; queued resume REFUSED",
+      "selected_http_calls": 2,
+      "unselected_http_calls": 0,
+      "nvda_stopped": true,
+      "desktop_retirement": "PASS",
+      "endpoint_cleanup": "PASS"
+    }
+  ],
+  "limits": {
+    "D16-B": "BLOCKED",
+    "plan4": "NOT_DONE",
+    "physical_keyboard": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "physical_audio_or_hearing": "NOT_RUN",
+    "acoustic_content_alignment": "NOT_RUN",
+    "language_quality": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "application_build_install": "NOT_RUN",
+    "common_candidate_carry": "NOT_CLAIMED",
+    "remote_writes": "NONE"
+  }
+}
