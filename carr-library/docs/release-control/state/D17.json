@@ -7,7 +7,7 @@
     {
       "id": "D17-A",
       "status": "IN_PROGRESS",
-      "candidate_sha": "3e45b9bb6e05f7be94020000be1c1885d64c9b36",
+      "candidate_sha": "3393559393f52cadb809dacb6e196ea3da7cb67c",
       "evidence_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3490",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48187024981",
@@ -16,37 +16,47 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3497",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48194518677",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47334704501",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47364672128"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47364672128",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3500",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48195410316",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/3e45b9bb6e05f7be94020000be1c1885d64c9b36...c24fe24067ec689efe7873e5f896b4a80477e31c",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1426",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47115821671"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227"
       ],
-      "verified_scope": "Receiver #3307 admitted wheel license notices, SBOM, signed maintenance and source recovery; #3497 receives exact #2146 build_setup.py and 25 compiler-double cases, previously missing in receiver, pending composed source acceptance. Historical CRT/PDFium diagnostics succeeded as identity checks only; both explicitly recorded redistribution_clearance NOT_ESTABLISHED.",
-      "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3497",
-      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48194518677",
+      "verified_scope": "Receiver includes #3490 SBOM/notice/source recovery and merged #3497 exact compiler input/output binding. Run 48194518677: 180 PASS on each Windows/Linux, 0 FAIL/SKIP, 922 inputs unchanged; compiler double only; exact tested tree equals merge c24fe240. Merged #3500 protects preloaded offline Hub and strict evidence gates; run 48195410316: 165 PASS per OS, 0 FAIL/SKIP, 921 inputs unchanged; six tested blobs preserved at merge 3393559. CRT/PDFium historical diagnostic explicitly NOT_ESTABLISHED for redistribution. Historical #1426 owner-local acquisition offers first-party-only handoff, not proof for current receiver.",
+      "pending_pr": null,
+      "pending_run": null,
       "blocker": "Exact CRT distribution rights and PDFium complete build-material/notice authority remain unestablished. Do not distribute those bytes without rights, or explicitly qualify owner-local acquisition. Final native build not authorized.",
-      "next_action": "Require all five source-only compiler binding suites on Windows/Linux, exact output; integrate #3497 into #3307 only after pass. Resolve actual native rights/owner-local acquisition and continue remaining material handoff deltas.",
-      "updated_utc": "2026-12-09T00:16:24Z"
+      "next_action": "Reconcile exact #1426 first-party bootstrap source/dependencies and qualify source-only against #3307, including rights inventory and owner-local acquisition; no third-party bytes shipped without rights. Resolve CRT and PDFium provenance/rights or qualify owner-local route. No new final build/install.",
+      "updated_utc": "2026-12-09T00:26:03Z"
     },
     {
       "id": "D17-B",
       "status": "IN_PROGRESS",
-      "candidate_sha": "545b18a616a8a46829926de198403cd10bda9bb7",
+      "candidate_sha": "3393559393f52cadb809dacb6e196ea3da7cb67c",
       "evidence_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3497",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3498"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3498",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3500",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48195410316",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48194518677",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/3393559393f52cadb809dacb6e196ea3da7cb67c",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/3393559393f52cadb809dacb6e196ea3da7cb67c/.github/workflows/resonance-owner-install.yml"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227"
       ],
-      "verified_scope": "Confirmed #3307 44-file receiver, latest merge #3490 zero changed files from qualified donor. Compared fresh handoff and receiver packaging/security trees; missing installer compiler binding source/test restored in pending #3497; remaining deltas include offline Hub admission and strict lifecycle/test runner, Hy-MT3 setup. 600-second local LLM budget retained, candidate migration test is stronger than donor. No shared frozen release candidate yet.",
+      "verified_scope": "Receiver #3307 now contains qualified compiler binding #3497 and offline Hub/strict receipt #3500. Concurrent RES-06 change retained; all six #3500 blobs match tested candidate, no overlapping changed paths. Preserve 600-second local LLM budget and stronger migration test. Missing accepted Hy-MT3 setup and other material deltas remain to be reconciled. #2204 has not received #3307; RELEASE candidate still not selected.",
       "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307",
-      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48194518677",
+      "pending_run": null,
       "blocker": "Merging #3307 into #2204's product branch currently triggers resonance-owner-install.yml (push on product branch), which is forbidden until D17-B preconditions and owner authorization. Shared candidate, remaining mandatory gates and both E2E routes not established.",
-      "next_action": "Finish receiver missing accepted deltas and exact scoped regressions, coordinate RES-15 on source-only integration into #2204 without triggering forbidden final installation; preserve existing owner-local components.",
-      "updated_utc": "2026-12-09T00:16:24Z"
+      "next_action": "Coordinate RES-15 on explicit final owner-install dispatch only after D17-B/permission; verify and isolate automatic owner-install trigger on product branch without relaxing any release acceptance. Complete remaining source convergence including owner-local bootstrap/Hy-MT3; choose common candidate and execute both required E2E routes under allowed development conditions.",
+      "updated_utc": "2026-12-09T00:26:03Z"
     },
     {
       "id": "D17-C",
