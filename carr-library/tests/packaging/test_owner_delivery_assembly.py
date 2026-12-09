@@ -251,12 +251,13 @@ class OwnerLocalCheckoutTests(unittest.TestCase):
     def test_dirty_local_mode_never_loads_builder_or_creates_output(self):
         target = self.root / "new"
         self.fixture.write_text("changed\n", encoding="utf-8")
-        with mock.patch.dict(ASSEMBLY.os.environ, {}, clear=False), \\
-                mock.patch.object(ASSEMBLY.sys, "platform", "win32"), \\
-                mock.patch.object(ASSEMBLY, "load") as load:
-            with mock.patch.dict(ASSEMBLY.os.environ, {"CI": "", "GITHUB_ACTIONS": ""}):
-                with self.assertRaisesRegex(ValueError, "clean checkout"):
-                    ASSEMBLY.assemble(target, self.commit, local_only=True)
+        with (
+            mock.patch.dict(ASSEMBLY.os.environ, {"CI": "", "GITHUB_ACTIONS": ""}),
+            mock.patch.object(ASSEMBLY.sys, "platform", "win32"),
+            mock.patch.object(ASSEMBLY, "load") as load,
+        ):
+            with self.assertRaisesRegex(ValueError, "clean checkout"):
+                ASSEMBLY.assemble(target, self.commit, local_only=True)
             load.assert_not_called()
         self.assertFalse(target.exists())
 
