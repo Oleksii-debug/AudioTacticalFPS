@@ -32,32 +32,45 @@
     {
       "id": "D02-B",
       "status": "IN_PROGRESS",
-      "candidate_sha": "7db1dd109a70389fad8e768edd88431d20cc035b",
+      "candidate_sha": "dc4f40fbbe32f2d7460df03739f8d693760d13d4",
       "evidence_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3489",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48186192643/job/147901748014",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48186192643/artifacts/16229647257"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48186192643/artifacts/16229647257",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48195356414/job/147933585360",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48195356414/artifacts/16234787014",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3517",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/dc4f40fbbe32f2d7460df03739f8d693760d13d4",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48205044699",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48205048296",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3287",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48028451441/job/147346989749",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3270",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48018514870/job/147313454167"
       ],
       "known_evidence": [],
-      "verified_scope": "Partial real Windows execution: pinned Piper 1.8.0/ONNX Runtime 1.32.0, registered Mykyta eSpeak uk, six nonempty 22050 Hz PCM cases (62464/63232/58624/82432/93696/66048 frames), wrong-language refusal logged. Missing foreign ID correctly rejected by registered adapter ValueError; prior probe expected only EngineUnavailable and aborted before invalid-stress/Tetiana. Corrected diagnostic only, production unchanged; prior real SAPI5 en-US Microsoft David evidence in D02-A. Do not equate PCM with listening or broad language acceptance.",
-      "pending_pr": 3489,
-      "pending_run": 48195356414,
-      "blocker": "Remaining: actual Tetiana and complete refusal results; installed licensed SAPI4 and local neural voice evidence, UA/EN routing and recovery need exact review. No human listening claim.",
-      "next_action": "Accept exact corrected run 48195356414 on production 7db1dd1 and diagnostic 2f472b1; reconcile existing real SAPI5/Piper/local voice evidence, qualify SAPI4 only if authorized installed runtime available. Do not merge CI-only PR.",
-      "updated_utc": "2026-12-09T00:22:42.308Z"
+      "verified_scope": "Partial real Windows execution: pinned Piper 1.8.0/ONNX Runtime 1.32.0, registered Mykyta eSpeak uk, six nonempty 22050 Hz PCM cases (62464/63232/58624/82432/93696/66048 frames), wrong-language refusal logged. Missing foreign ID correctly rejected by registered adapter ValueError; prior probe expected only EngineUnavailable and aborted before invalid-stress/Tetiana. Corrected diagnostic only, production unchanged; prior real SAPI5 en-US Microsoft David evidence in D02-A. Do not equate PCM with listening or broad language acceptance.\n2026-12-09 primary corrected Windows run 48195356414 exact 7db1dd1 / 2f472b1: Mykyta 6/6 real 22050 Hz PCM (61440/59136/58880/70400/95744/79104 frames), all 3 refusals; Tetiana 5/6 (49408/47872/53248/57600/75520), apostrophe exit 3221225477 = 0xC0000005, last 3 refusals NOT_RUN, overall FAIL. Exact v1.8.0 voice.py global instance/lock and native bridge initialization reviewed. Reproduced duplicate constructor using exact worker blob 769956f and synthetic CLI lifecycle: baseline 2 FAIL/3 PASS, candidate blob f21ad28 5 PASS; previous 116 isolated preparation cases PASS. Candidate dc4f40f #3517 is unmerged; actual crash root cause not yet established. Source-only 48205048296 and actual Windows 48205044699 on dc4f40f / diagnostic 39d8ea4 pending. Separately recovered actual OmniVoice AVX2 CPU registered bilingual reader #3287 exact d897df5 run 48028451441: 7 cases, 4 real PCM incl Stop/retry, durable reopen, explicit UK, refusal; public noncommercial synthetic English reference, 200 chars/16 steps. Nine selected dependency blobs (engine, model manifest, runtime process, OmniVoice, language detection, routing, live reader, desk, state) equal dc4f40f; application.py and runtime_settings.py changed, so not full current-candidate transfer. #3270 exact a9ff61f run 48018514870: 48 real classifier mixed apostrophe cases, 342/342 checks; language_routing.py and extract/language_detection.py exact blob match dc4f40f (4dc87a3/15fd258). No acoustic judgment.",
+      "pending_pr": 3517,
+      "pending_run": 48205044699,
+      "blocker": "Tetiana native worker access violation on old candidate; proposed shared initialization correction #3517 not yet merged or actual Windows qualified. Complete actual Piper, SAPI4 licensed/explicitly verified local ABI scope, and reconcile changed application/runtime_settings dependency paths of OmniVoice. Listening remains separate.",
+      "next_action": "Accept actual Windows 48205044699 and strict source 48205048296 on exact dc4f40f; merge #3517 only after successful relevant tests and current preimage check. If native crash persists, isolate exact failing text and native stage; do not lower requirements. Reuse earlier OmniVoice and classifier evidence; reconcile changed profile/application contracts and check SAPI4 only when authorized availability changes.",
+      "updated_utc": "2026-12-09T01:30:03.417Z"
     },
     {
       "id": "D02-C",
       "status": "BLOCKED",
-      "candidate_sha": null,
-      "evidence_urls": [],
+      "candidate_sha": "88ca9f32b4e82f2a46d1a19162747067a9052c0d",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3166",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47943287403/job/147062090303"
+      ],
       "known_evidence": [],
-      "verified_scope": null,
+      "verified_scope": "Historical exact source-only Windows 47943287403 job147062090303 actual owned NVDA/eSpeak fresh profile, 15 reader checks: Ukrainian window announcement, exact source next/previous, native focus and keys, location, Tab/Shift Tab, Escape, resume, unchanged original, real non-silent loopback render PCM, owned cleanup. Automated NVDA EXECUTED, physical/manual NOT_RUN. Ten checked reader/UI/engine/playback dependency blobs identical to dc4f40f; application.py differs. Not common candidate acceptance and not independent listening.",
       "pending_pr": null,
       "pending_run": null,
       "blocker": "RELEASE.json has no selected common candidate; physical keyboard/NVDA and independent mixed-language listening evidence not established for that candidate.",
-      "next_action": "Reuse actual RES-13 NVDA evidence with exact dependency comparison when common candidate is selected; obtain independent mixed-text listening and physical keyboard evidence without touching owner profile.",
-      "updated_utc": "2026-12-09T00:22:42.308Z"
+      "next_action": "Preserve actual #3166 scoped NVDA receipt. Reconcile application and shared candidate, then independent mixed-language listening and physical keyboard/manual NVDA without touching owner profile. External access recheck only when changed/about six hours.",
+      "updated_utc": "2026-12-09T01:30:03.417Z"
     }
   ]
 }
