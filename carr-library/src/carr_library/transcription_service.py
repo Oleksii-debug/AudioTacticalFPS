@@ -318,7 +318,7 @@ class TranscriptionService:
         self._broker = broker
 
     @contextmanager
-    def _admission(self, identity, *, cancelled):
+    def _admission(self, identity, *, cancelled, controls_ready=None):
         from .operations import ResourceBroker, ResourceCancelled, ResourceStateError
         from .operations.admission import transcription_request
         job = self._job(identity)
@@ -330,6 +330,10 @@ class TranscriptionService:
                 if regular(path).st_size != 0:
                     raise ValueError('A transcription control must be an empty owned file.')
                 path.unlink()
+        # Publish a new latched pause only after stale controls are removed,
+        # while the worker and project locks are still held.
+        if controls_ready is not None:
+            controls_ready()
         def admission_cancelled():
             if cancelled():
                 return True
@@ -626,7 +630,7 @@ class TranscriptionService:
             _clear_archive_marker(job, marker_identity)
 
     def run(self, identity, runtime_manifest, *, cancelled=lambda: False, progress=None, timeout=24 * 3600,
-            expected_definition_sha256=None):
+            expected_definition_sha256=None, controls_ready=None):
         if expected_definition_sha256 is not None:
             content_hash(expected_definition_sha256)
         if type(timeout) not in (int, float) or not 1 <= timeout <= 7 * 24 * 3600:
@@ -639,7 +643,7 @@ class TranscriptionService:
             logs = checked_directory(job / 'logs', create=True)
             preparation.enter_context(project_lock(logs, lock_name='.worker-v5.lock'))
             _recover_archival(job, cancelled=cancelled)
-            with self._admission(identity, cancelled=cancelled):
+            with self._admission(identity, cancelled=cancelled, controls_ready=controls_ready):
                 def run_cancelled():
                     requested = cancelled()
                     if type(requested) is not bool:
