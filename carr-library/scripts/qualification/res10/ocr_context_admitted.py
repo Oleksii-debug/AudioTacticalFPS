@@ -1,4 +1,6 @@
 """Run the existing pinned #1944 context qualification with native admission."""
+import sys
+
 import ocr_charset_context_probe as context
 from ocr_training_admission import guarded_prepare, require_font_coverage
 
@@ -22,6 +24,16 @@ def main():
     prepare = context.line.prepare_samples
     context.line.prepare_samples = lambda *args, **kwargs: guarded_prepare(prepare, *args, **kwargs)
     context.coverage.configure = configure
+    # Invoke the identical pinned train entry and preflight, without fitting.
+    if len(sys.argv) > 1 and sys.argv[1] == 'prepare-only':
+        sys.argv[1] = 'train'
+        original_main = context.line.main
+
+        def prepare_only_main():
+            sys.argv.append('--prepare-only')
+            return original_main()
+
+        context.line.main = prepare_only_main
     context.coverage.main()
 
 
