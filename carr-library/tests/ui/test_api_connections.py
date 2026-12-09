@@ -1,11 +1,15 @@
 from dataclasses import replace
+from contextlib import closing
+from decimal import localcontext
 import json
+import os
+import sqlite3
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from carr_library.providers import ProviderProfile, ProviderRequest
+from carr_library.providers import ProviderError, ProviderProfile, ProviderRequest
 from carr_library.ui.api_connections import ConnectionsController, parse_budget
 
 
@@ -24,6 +28,56 @@ class ConnectionControllerTests(unittest.TestCase):
         for value in ('NaN', 'Infinity', '-1', '10001', '0.0000001', 'not money'):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 parse_budget(value)
+
+    def test_decimal_budget_does_not_round_or_underflow_in_ambient_context(self):
+        valid = {'0': 0, '-0e-999999': 0, '0.012345': 12345,
+                 '1e-6': 1, '0.0000010000000000000000000000000000000000': 1,
+                 '9999.999999': 9999999999, '10000.000000000000000000': 10000000000}
+        invalid = ('0.0000010000000000000000000000000000000001',
+                   '0.012345000000000000000000000000000001',
+                   '9999.999999000000000000000000000000000001',
+                   '1e-999999999999999999', '0.0000001', '10000.0000001')
+        for precision in (6, 28, 50):
+            with localcontext() as context:
+                context.prec = precision
+                for text, expected in valid.items():
+                    with self.subTest(precision=precision, text=text):
+                        self.assertEqual(parse_budget(text), expected)
+                for text in invalid:
+                    with self.subTest(precision=precision, text=text), self.assertRaises(ValueError):
+                        parse_budget(text)
+
+    def test_cleanup_failure_preserves_uncertain_charge_or_unsent_cancellation(self):
+        for before_send in (False, True):
+            with self.subTest(before_send=before_send), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp) / 'private'
+                root.mkdir()
+                transport = LocalTransport()
+                controller = ConnectionsController(root, transport=transport)
+                profile = ProviderProfile('local', 'Local', 'openai-compatible',
+                    'http://127.0.0.1:8080/v1', 'model', ('llm',), local=True)
+                output = Path(temp) / 'result.txt'
+                unlink = os.unlink
+                def obstruct_result_cleanup(path, *args, **kwargs):
+                    if Path(path).name.startswith('.provider-result-'):
+                        raise PermissionError('synthetic cleanup denial')
+                    return unlink(path, *args, **kwargs)
+                cancellations = iter((False, before_send))
+                expected = ('No request was sent' if before_send else 'uncertain charge status')
+                with patch.object(transport, 'post', side_effect=TimeoutError('synthetic transport failure')) as send, \
+                        patch('os.unlink', side_effect=obstruct_result_cleanup):
+                    with self.assertRaisesRegex(ProviderError, expected) as caught:
+                        controller.run(profile, ProviderRequest('llm', 'Test'), output,
+                            approved=True, estimate_micros=0, cancelled=lambda: next(cancellations))
+                    self.assertEqual(send.call_count, 0 if before_send else 1)
+                self.assertEqual(caught.exception.__notes__,
+                    ['Temporary provider result cleanup failed: PermissionError'])
+                with closing(sqlite3.connect(root / 'api-operations.sqlite')) as db:
+                    rows = db.execute('SELECT state,estimate_micros,output_sha256 FROM operation').fetchall()
+                self.assertEqual(rows, [('cancelled_before_send' if before_send else 'uncertain', 0, None)])
+                self.assertFalse(output.exists())
+                temporary, = Path(temp).glob('.provider-result-*')
+                self.assertEqual(temporary.read_bytes(), b'')
 
     def test_profile_does_not_enable_remote_calls_and_output_never_overwrites(self):
         with tempfile.TemporaryDirectory() as temp:
