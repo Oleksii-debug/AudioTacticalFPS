@@ -1,0 +1,40 @@
+name: RES-11 read original first70 artifacts only
+on:
+  push:
+    branches: ['res11/plan6-first70-reader-20261209']
+    paths: ['.github/workflows/res11-first70-artifact-reader.yml', 'carr-library/scripts/read_first70_artifacts.py', 'carr-library/docs/evidence/res11-local-research-answers-20261209/first70-reader-v1.json']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: res11-first70-reader-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  read-original:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        cohort: [regression-v1, regression-v2, regression-v3, regression-v4, regression-v5]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Read exact original ZIP and frozen mechanical receipts without inference
+        timeout-minutes: 6
+        env:
+          PLAN6_READER_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONNOUSERSITE: '1'
+          PYTHONUTF8: '1'
+          PYTHONUNBUFFERED: '1'
+        run: >-
+          python -I -B carr-library/scripts/read_first70_artifacts.py
+          --manifest carr-library/docs/evidence/res11-local-research-answers-20261209/first70-reader-v1.json
+          --cohort '${{ matrix.cohort }}'
