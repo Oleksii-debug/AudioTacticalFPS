@@ -346,10 +346,19 @@ class NativeDesktop:
         require(self.user.SendInput(len(events), events, ctypes.sizeof(Input)) == len(events), 'Windows refused the owned native key batch.')
         self.record.setdefault('keyboard_events', []).append(dict(hwnd=self.hwnd, vk=code, control=control, perf_counter_ns=before))
 
-    def activate(self, name, role=BUTTON, key=32):
+    def activate(self, name, role=BUTTON, key=13):
+        # The independent reader exposes native HTML buttons, including its
+        # modal options trigger. Use Enter on the exact focused provider;
+        # do not depend on NVDA browse-mode handling of global Ctrl+number.
         element, observed = self.target(name, role)
         self.focus(element)
+        focused = self.describe(element)
+        require(focused['name'] == name and focused['role'] == role
+                and focused['focused'] and not focused['offscreen']
+                and focused['enabled'], 'The native activation target changed before input.')
         self.key(key)
+        self.record.setdefault('native_activations', []).append(dict(
+            name=name, role=role, vk=key, provider=focused))
         return observed
 
 
@@ -539,7 +548,7 @@ def one(executable, fixtures, row, output, receipt, runtime, support, runner_tem
             capture = support.create_render_capture(receipt, output / 'reader-output.wav')
             try:
                 with capture:
-                    desktop.key(ord('2'), control=True)
+                    desktop.activate('Activate Readaloud')
                     pause_state(desktop, False)
                     initial = wait_caption(desktop, first, baseline)
                     observe_reader_session(receipt, support, reader, report, 'first_play')
@@ -554,24 +563,24 @@ def one(executable, fixtures, row, output, receipt, runtime, support, runner_tem
                             first_sha256=sha256(FIRST.encode()).hexdigest(), second_sha256=sha256(SECOND.encode()).hexdigest())
                         last = SECOND
                         audio_phase(report, 'automatic_second_source_line', tone=True)
-                    desktop.key(ord('2'), control=True)
+                    desktop.activate('Pause Readaloud')
                     pause_state(desktop, True)
                     desktop.snapshot('paused')
                     sleep(.3)
                     audio_phase(report, 'paused_no_authored_tone', tone=False)
-                    desktop.key(ord('2'), control=True)
+                    desktop.activate('Play Readaloud')
                     pause_state(desktop, False)
                     wait_caption(desktop, last, baseline)
                     observe_reader_session(receipt, support, reader, report, 'resumed')
                     audio_phase(report, 'resumed_same_source_line', tone=True)
                     if row['role'] == 'product':
-                        desktop.key(ord('3'), control=True)
+                        desktop.activate('Next Readaloud')
                         wait_caption(desktop, THIRD, baseline)
                         audio_phase(report, 'next_interval_seek', tone=True)
-                        desktop.key(ord('1'), control=True)
+                        desktop.activate('Previous Readaloud')
                         wait_caption(desktop, SECOND, baseline)
                         audio_phase(report, 'previous_interval_seek', tone=True)
-                        desktop.key(ord('4'), control=True)
+                        desktop.activate('Stop Readaloud')
                         desktop.wait(lambda: desktop.find('Activate Readaloud', BUTTON), 'Stop did not return the original native toolbar.')
                         desktop.activate('Navigation')
                         chapter = desktop.wait(lambda: desktop.find('Closing', focused=True)
@@ -580,12 +589,12 @@ def one(executable, fixtures, row, output, receipt, runtime, support, runner_tem
                         desktop.focus(chapter[0])
                         desktop.key(13)
                         desktop.wait(lambda: desktop.find('Activate Readaloud', BUTTON), 'Chapter navigation did not return to the reader.')
-                        desktop.key(ord('2'), control=True)
+                        desktop.activate('Activate Readaloud')
                         pause_state(desktop, False)
                         wait_caption(desktop, THIRD, baseline)
                         audio_phase(report, 'chapter_navigation', tone=True)
                         last = THIRD
-                    desktop.key(ord('4'), control=True)
+                    desktop.activate('Stop Readaloud')
                     desktop.wait(lambda: desktop.find('Activate Readaloud', BUTTON), 'Stop did not complete before close.')
                     desktop.snapshot('stopped_before_close')
                     old_hwnd = desktop.hwnd
@@ -602,11 +611,11 @@ def one(executable, fixtures, row, output, receipt, runtime, support, runner_tem
                     desktop.wait(lambda: desktop.find('Activate Readaloud', BUTTON), 'The saved publication did not reopen.')
                     desktop.snapshot('reopened_saved_publication')
                     baseline_reopen = {tuple(item['runtime_id']) for _, item in desktop.elements()}
-                    desktop.key(ord('2'), control=True)
+                    desktop.activate('Activate Readaloud')
                     pause_state(desktop, False)
                     wait_caption(desktop, last, baseline_reopen)
                     audio_phase(report, 'reopened_saved_position', tone=True)
-                    desktop.key(ord('4'), control=True)
+                    desktop.activate('Stop Readaloud')
                     desktop.wait(lambda: desktop.find('Activate Readaloud', BUTTON), 'Final native Stop did not settle.')
                     desktop.snapshot('final_stopped')
             finally:

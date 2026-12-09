@@ -70,6 +70,36 @@ class NativeReceiptContracts(unittest.TestCase):
         path, record = self.wave(frequency, **kwargs)
         return probe.pcm_windows(path, record)
 
+    def test_native_button_enter_is_bound_to_exact_focused_provider(self):
+        target = object()
+        row = dict(name='TTS options', role=probe.BUTTON, focused=True,
+                   offscreen=False, enabled=True)
+        actions = []
+        desktop = SimpleNamespace(
+            target=lambda name, role: (target, row),
+            focus=lambda element: actions.append(('focus', element)),
+            describe=lambda element: row,
+            key=lambda key: actions.append(('key', key)),
+            record={})
+        self.assertIs(probe.NativeDesktop.activate(desktop, 'TTS options'), row)
+        self.assertEqual(actions, [('focus', target), ('key', 13)])
+        self.assertEqual(desktop.record['native_activations'],
+                         [dict(name='TTS options', role=probe.BUTTON, vk=13, provider=row)])
+
+    def test_native_button_refuses_changed_focus_before_enter(self):
+        target = object()
+        row = dict(name='Activate Readaloud', role=probe.BUTTON, focused=False,
+                   offscreen=False, enabled=True)
+        desktop = SimpleNamespace(
+            target=lambda name, role: (target, row),
+            focus=lambda element: None,
+            describe=lambda element: row,
+            key=lambda key: self.fail('Changed focus must not receive native input'),
+            record={})
+        with self.assertRaises(AssertionError):
+            probe.NativeDesktop.activate(desktop, 'Activate Readaloud')
+        self.assertEqual(desktop.record, {})
+
     def test_exact_tone_qualifies_packet_backed_play_phase(self):
         windows = self.analyze()
         result = probe.evaluate_phase(windows, 10000000000, 11600000000, tone=True)

@@ -112,9 +112,9 @@ jobs:
           import json, pathlib, re
           log = pathlib.Path('thorium-results/source.txt').read_text(encoding='utf-8-sig')
           rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
-          assert rows == [('tests/ui/test_windows_thorium_acceptance.py', '33')], rows
+          assert rows == [('tests/ui/test_windows_thorium_acceptance.py', '35')], rows
           pathlib.Path('thorium-results/source-tests.json').write_text(
-              json.dumps(dict(status='PASS', suites={rows[0][0]: 33}, passed=33, failed=0, skipped=0)), encoding='utf-8')
+              json.dumps(dict(status='PASS', suites={rows[0][0]: 35}, passed=35, failed=0, skipped=0)), encoding='utf-8')
           '@ | & $env:THORIUM_SOURCE_PYTHON -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Admit the unchanged FFmpeg runtime for the separate audio positive control
@@ -248,7 +248,7 @@ jobs:
           results = root / 'thorium-results'
           read = lambda path: json.loads(path.read_text(encoding='utf-8-sig'))
           source = read(results / 'source-tests.json')
-          assert source == dict(status='PASS', suites={'tests/ui/test_windows_thorium_acceptance.py': 33}, passed=33, failed=0, skipped=0)
+          assert source == dict(status='PASS', suites={'tests/ui/test_windows_thorium_acceptance.py': 35}, passed=35, failed=0, skipped=0)
           data = read(results / 'native/report.json')
           runtime = read(results / 'reader-runtime.json')
           pin = read(root / 'scripts/thorium-runtime.json')
@@ -302,6 +302,16 @@ jobs:
               assert [r['phase'] for r in row['provider_snapshots']] == expected_snapshots
               assert all(r['rows'] and r['hwnd'] for r in row['provider_snapshots'])
               assert row['keyboard_events'] and all(r['hwnd'] for r in row['keyboard_events'])
+              expected_buttons = ['TTS options', 'Activate Readaloud', 'Pause Readaloud', 'Play Readaloud']
+              if row['role'] == 'product':
+                  expected_buttons += ['Next Readaloud', 'Previous Readaloud', 'Stop Readaloud', 'Navigation', 'Activate Readaloud']
+              expected_buttons += ['Stop Readaloud', 'Close this reading window (back to bookshelf)', 'Activate Readaloud', 'Stop Readaloud']
+              activations = row['native_activations']
+              assert [r['name'] for r in activations] == expected_buttons
+              for item in activations:
+                  provider = item['provider']
+                  assert item['role'] == provider['role'] == 50000 and item['vk'] == 13
+                  assert provider['name'] == item['name'] and provider['focused'] and provider['enabled'] and not provider['offscreen']
               assert row['default_before']['default_console_endpoint_id'] == row['default_after']['default_console_endpoint_id']
               assert [r['phase'] for r in row['reader_audio_sessions']] == ['first_play', 'resumed']
               for session in row['reader_audio_sessions']:
@@ -381,7 +391,7 @@ jobs:
                   assert record['git_blob'] == git('rev-parse', 'HEAD:carr-library/' + record['path'])
           assert not git('status','--porcelain','--untracked-files=no','--','src','scripts','tests','packaging','../.github/workflows/res13-windows-independent-reader.yml')
           (results / 'qualified.json').write_text(json.dumps(dict(status='PASS', source_commit=data['source_commit'],
-              source_passed=33, independent_reader_cases=4, recorded_audio_phases=24,
+              source_passed=35, independent_reader_cases=4, recorded_audio_phases=24,
               physical_keyboard='NOT_RUN', physical_audio_device='NOT_RUN', human_listening='NOT_RUN',
               tactile_display='NOT_RUN', current_audio_render='NOT_RUN_RETAINED_IMMUTABLE_PUBLICATIONS',
               whole_plan_acceptance='NOT_CLAIMED'), indent=2), encoding='utf-8')
