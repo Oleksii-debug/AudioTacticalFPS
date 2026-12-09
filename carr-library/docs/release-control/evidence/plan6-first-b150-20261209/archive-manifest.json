@@ -1,0 +1,92 @@
+{
+  "schema": "plan6-first-b150-original-archive/1",
+  "status": "FAIL_RETAINED",
+  "source_commit": "b150ed467eb089052532aebd58e7695b360a7a9a",
+  "production_freeze": "0008533919067a984fab93e3b64283f90f40ca77",
+  "source_tree": "84fd6e091da2b5a189ff5219cd1332d2cc9fb336",
+  "run_id": 48389570079,
+  "model_job": 148612052902,
+  "created_at": "2026-12-09T20:04:03.910145+00:00",
+  "entries": {
+    "original/source-windows/original.zip": {
+      "sha256": "3acdfd095c4093037ed5e4472e1b8d9caef1c3d5a32df544043da201b7b801c4",
+      "bytes": 29390
+    },
+    "original/source-windows/artifact-intake.json": {
+      "sha256": "4eafa9e5ed0a18f8dcc100572de8f7e476198ee17d736cfed3f7447cd834182a",
+      "bytes": 1744
+    },
+    "original/source-linux/original.zip": {
+      "sha256": "bdc85bb75397627c47ec45579f102f5ff06be58e7c20807510d5cfb6259de379",
+      "bytes": 30168
+    },
+    "original/source-linux/artifact-intake.json": {
+      "sha256": "11f862eca54fb04a2e65a1ed91c26bcd6fd63276c3644dcf5007ff7766848ce5",
+      "bytes": 1744
+    },
+    "original/model/original.zip": {
+      "sha256": "7aa7a07c0a19c36d2123b8d927e77645e8c7f98c9f0eef8506c8c6e4533d410c",
+      "bytes": 267521
+    },
+    "original/model/artifact-intake.json": {
+      "sha256": "efcc84b0914fb853288f322dc83d49bf0c0880f6f2b61601ad433a26dadc3bde",
+      "bytes": 14280
+    },
+    "review/primary-independent-audit.json": {
+      "sha256": "a730c161e14912d1306705a8532e396b32c89e7c8c1f02fbdd2bb3ff70d430ee",
+      "bytes": 282731
+    },
+    "review/audit_b150_original.py": {
+      "sha256": "d1bd8cd77bd4c0e77ece30208955f2b30c11ebffc9bfbb6f0801994157b65b38",
+      "bytes": 19795
+    },
+    "review/source-complete-review.json": {
+      "sha256": "5e7f55d6bd33634a0869d41328b49d19e8cad33c58fc9e7ec6208682bea36d10",
+      "bytes": 19084
+    },
+    "review/source-log-review.json": {
+      "sha256": "86fad2ce166a0a469cdbd476bc72546a32797d3dce0c0bf7b83a13afc59611d9",
+      "bytes": 13980
+    },
+    "review/negative-diagnostics.json": {
+      "sha256": "a2d7f1ead881f588f5d18de39ffe2b54af881a04a646f3c46382774f6b85a1de",
+      "bytes": 104103
+    },
+    "review/completed-jobs.json": {
+      "sha256": "24ae112dad85c73e9e1477281756944a089edc1d6993807bf30f46d2d34434f2",
+      "bytes": 5496
+    },
+    "review/public-source-bindings.json": {
+      "sha256": "3747057a5b48a07e1c66bb4e7161adcd798cab3900a49d5b59bee654f8d0ec39",
+      "bytes": 109364
+    },
+    "review/workflow.yml": {
+      "sha256": "22ce3ac56fda006d11c6ff34f0ec5406ff03cffb674168abda0bbb30190db5af",
+      "bytes": 37211
+    },
+    "review/source-windows.log": {
+      "sha256": "a8f8aae5c8165242c2568616001757cc32878c269261eb2ec480203c4bb987d1",
+      "bytes": 409501
+    },
+    "review/source-ubuntu.log": {
+      "sha256": "4984ad9293cb31d6124359fbf58abe8fc3ff46703bc7a69ac24ab0de674a1a07",
+      "bytes": 417275
+    },
+    "review/model-job.log": {
+      "sha256": "329a9660640e756e173c67387bd5b287b303799cad12bcc84fede962a3bfdac0",
+      "bytes": 1549039
+    }
+  },
+  "failures": {
+    "v3_topic_false_positive_queries": "6/12",
+    "v3_selected_false_positive_queries": "5/12",
+    "v4_topic_false_positive_queries": "6/12",
+    "v4_selected_false_positive_queries": "10/12"
+  },
+  "all_eight_p95_below_2000ms": true,
+  "all_eight_positive_selected_and_work_gates_pass": true,
+  "quality_policy_unchanged": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+  "first_outputs_replaced": false,
+  "retries": 0,
+  "remaining": "Generic source-discovery admission repair, newly frozen untouched cohort and all exposed regressions; local-answer first70 separately remains in progress."
+}
