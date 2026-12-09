@@ -1,0 +1,91 @@
+{
+  "actual_inference": "PASS",
+  "assembly_peak_guard": null,
+  "cancellation": "PASS",
+  "cancellation_boundaries": [
+    1
+  ],
+  "child_peak_rss_kib": 14700016,
+  "chunks": [
+    {
+      "first": 33,
+      "frames": 480000,
+      "last": -30,
+      "number": 0,
+      "parent_sha256": null,
+      "rms": 4259.9777021337895,
+      "sample_peak": 28497,
+      "sha256": "15e1e5b2bd89763474b7866f4d52de549bd07a0eb744c51c433f698dc06ba9e2"
+    },
+    {
+      "first": 25,
+      "frames": 480000,
+      "last": -21,
+      "number": 1,
+      "parent_sha256": "15e1e5b2bd89763474b7866f4d52de549bd07a0eb744c51c433f698dc06ba9e2",
+      "rms": 4399.712760197865,
+      "sample_peak": 28504,
+      "sha256": "9845d8e70f77904005c9f457ab698779a0e6614c4ca03f010f8a07516c6dc08c"
+    }
+  ],
+  "continuous_neural_composition": "NOT_RUN",
+  "duration_seconds": 20,
+  "elapsed_prefix_seconds": 130.38874684300004,
+  "elapsed_resume_seconds": 223.78282279699988,
+  "elapsed_second_prefix_seconds": 0.0,
+  "final_join_diagnostics": {
+    "interpretation": "diagnostics-only; listening NOT_RUN",
+    "joins": [
+      {
+        "adjacent_max_step_pcm16": 24,
+        "frame": 480000,
+        "full_scale_samples": 0,
+        "jump_pcm16": 55,
+        "left_rms_pcm16": 26.16977821202669,
+        "right_rms_pcm16": 25.0
+      }
+    ],
+    "schema": 1,
+    "window_frames_per_side": 960
+  },
+  "final_sha256": "b3906294555bafba5a3d774b51167f7b039684ec7ff3930f59907b63fdaa9b22",
+  "initial_reused_windows": 1,
+  "integrated_lufs": -17.17,
+  "join_sample_deltas": [
+    55
+  ],
+  "join_sample_deltas_scope": "pre-guard accepted checkpoint PCM",
+  "listening": "NOT_RUN",
+  "manifest_sha256": "dc89b575e8f1cd75e68cd0725ea6e43b5aa7bc4549620541c30897ea05612a4c",
+  "maximum_pcm_quantization_error": 0.0,
+  "model_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+  "network_isolated": true,
+  "network_scope": "linux-distinct-network-namespace",
+  "neural_continuity": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "parent_context_outpainting": "PASS",
+  "pcm": {
+    "first": 33,
+    "frames": 960000,
+    "last": -21,
+    "rms": 4330.408894950048,
+    "sample_peak": 28504
+  },
+  "realtime_factor_excluding_negative_probes": 17.708578481999997,
+  "redistribution": "NOT_RUN",
+  "rejected_requests": {
+    "output_budget": "Music exceeds the selected output disk budget; raise it explicitly or split the project.",
+    "seed": "Existing music checkpoints belong to another score; choose a new output file.",
+    "tempo": "Existing music checkpoints belong to another score; choose a new output file.",
+    "weight_mutation": "Checksum mismatch for local asset: checkpoints/acestep-v15-turbo/silence_latent.pt"
+  },
+  "resume": "PASS",
+  "reused_windows": 1,
+  "source_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+  "status": "PASS",
+  "tested_sha": "6ffac2c91b431bc40232cf30e14f093275a915f0",
+  "true_peak_dbtp": -1.2,
+  "verified_pcm_assembly": "PASS",
+  "windows": 2,
+  "windows_native": "NOT_RUN"
+}

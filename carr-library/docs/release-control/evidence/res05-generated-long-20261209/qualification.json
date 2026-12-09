@@ -1,0 +1,251 @@
+{
+  "D05_B": "BLOCKED: separate genuine multi-scene extended-generation condition remains",
+  "actual_source": {
+    "actual_inference": "PASS",
+    "assembly_peak_guard": null,
+    "cancellation": "PASS",
+    "cancellation_boundaries": [
+      1
+    ],
+    "child_peak_rss_kib": 14700016,
+    "chunks": [
+      {
+        "first": 33,
+        "frames": 480000,
+        "last": -30,
+        "number": 0,
+        "parent_sha256": null,
+        "rms": 4259.9777021337895,
+        "sample_peak": 28497,
+        "sha256": "15e1e5b2bd89763474b7866f4d52de549bd07a0eb744c51c433f698dc06ba9e2"
+      },
+      {
+        "first": 25,
+        "frames": 480000,
+        "last": -21,
+        "number": 1,
+        "parent_sha256": "15e1e5b2bd89763474b7866f4d52de549bd07a0eb744c51c433f698dc06ba9e2",
+        "rms": 4399.712760197865,
+        "sample_peak": 28504,
+        "sha256": "9845d8e70f77904005c9f457ab698779a0e6614c4ca03f010f8a07516c6dc08c"
+      }
+    ],
+    "continuous_neural_composition": "NOT_RUN",
+    "duration_seconds": 20,
+    "elapsed_prefix_seconds": 130.38874684300004,
+    "elapsed_resume_seconds": 223.78282279699988,
+    "elapsed_second_prefix_seconds": 0.0,
+    "final_join_diagnostics": {
+      "interpretation": "diagnostics-only; listening NOT_RUN",
+      "joins": [
+        {
+          "adjacent_max_step_pcm16": 24,
+          "frame": 480000,
+          "full_scale_samples": 0,
+          "jump_pcm16": 55,
+          "left_rms_pcm16": 26.16977821202669,
+          "right_rms_pcm16": 25.0
+        }
+      ],
+      "schema": 1,
+      "window_frames_per_side": 960
+    },
+    "final_sha256": "b3906294555bafba5a3d774b51167f7b039684ec7ff3930f59907b63fdaa9b22",
+    "initial_reused_windows": 1,
+    "integrated_lufs": -17.17,
+    "join_sample_deltas": [
+      55
+    ],
+    "join_sample_deltas_scope": "pre-guard accepted checkpoint PCM",
+    "listening": "NOT_RUN",
+    "manifest_sha256": "dc89b575e8f1cd75e68cd0725ea6e43b5aa7bc4549620541c30897ea05612a4c",
+    "maximum_pcm_quantization_error": 0.0,
+    "model_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+    "network_isolated": true,
+    "network_scope": "linux-distinct-network-namespace",
+    "neural_continuity": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "parent_context_outpainting": "PASS",
+    "pcm": {
+      "first": 33,
+      "frames": 960000,
+      "last": -21,
+      "rms": 4330.408894950048,
+      "sample_peak": 28504
+    },
+    "realtime_factor_excluding_negative_probes": 17.708578481999997,
+    "redistribution": "NOT_RUN",
+    "rejected_requests": {
+      "output_budget": "Music exceeds the selected output disk budget; raise it explicitly or split the project.",
+      "seed": "Existing music checkpoints belong to another score; choose a new output file.",
+      "tempo": "Existing music checkpoints belong to another score; choose a new output file.",
+      "weight_mutation": "Checksum mismatch for local asset: checkpoints/acestep-v15-turbo/silence_latent.pt"
+    },
+    "resume": "PASS",
+    "reused_windows": 1,
+    "source_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+    "status": "PASS",
+    "tested_sha": "6ffac2c91b431bc40232cf30e14f093275a915f0",
+    "true_peak_dbtp": -1.2,
+    "verified_pcm_assembly": "PASS",
+    "windows": 2,
+    "windows_native": "NOT_RUN"
+  },
+  "artifact_id": 16343485316,
+  "audio_or_model_assets_in_archive": false,
+  "classification": "20s actual ACE-Step source, explicit repeated music bed, 1/3/10h streaming; not full-duration original neural composition.",
+  "complete_progress_sequences": "PASS",
+  "dependencies": "57 exact locked Linux runtime packages; verified",
+  "evidence_method": "Independently downloaded primary text archive, checked SHA256 and all ZIP CRCs, receipt hashes and cross-bindings, complete progress sequences and primary job log. Actual PCM comparison executed by the exact source in the CI job; no independent local WAV remeasurement is claimed because no audio was exported.",
+  "job_id": 148713017671,
+  "memory_scope": "Long-output figure is parent Python peak RSS only; model child RSS is a separate qualifier measurement.",
+  "midpoint": {
+    "cache_receipt": {
+      "channels": 2,
+      "companions": [],
+      "frames": 28800000,
+      "key": "61400e7841af53057f464f27d638355c0776f446db77b539fcf564f241ce7b8f",
+      "provenance": {
+        "classification": "Explicit repetitions of an actual local ACE-Step output; not full-length original neural composition.",
+        "copies": 30,
+        "source": {
+          "classification": "Explicit repetitions of an actual local ACE-Step output; not full-length original neural composition.",
+          "distinct_generated_windows": 2,
+          "engine": "ace-step",
+          "manifest_sha256": "dc89b575e8f1cd75e68cd0725ea6e43b5aa7bc4549620541c30897ea05612a4c",
+          "model_id": "ACE-Music/Ace-Step1.5",
+          "model_license": "MIT",
+          "model_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+          "receipt_sha256": "6e4d914bf2ffdfe1f274212177a3bcd71f90ef5119c88c9f8c707616e384a794",
+          "recipe_sha256": "6e079c34329314bbebfae59cc278c329fcd5ebcf9681c7c7ab4a081acbbd7af0",
+          "rights": "Existing test-only profile; no distribution clearance.",
+          "source_frames": 960000,
+          "source_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+          "source_seconds": 20,
+          "source_sha256": "b3906294555bafba5a3d774b51167f7b039684ec7ff3930f59907b63fdaa9b22",
+          "test_profile_sha256": "0695cea8d5fcc793eed87d90a60375cb59a47d1d20454961519a4242139dfcce",
+          "tested_sha": "6ffac2c91b431bc40232cf30e14f093275a915f0"
+        }
+      },
+      "sample_rate": 48000,
+      "schema_version": 1,
+      "sha256": "1ab73896ed0ed5d0db7775f271ae0ca946ab948e769dde9f82cac6aa72b4f1e9",
+      "size": 115200044
+    },
+    "copied_seconds": 18000,
+    "observed_file_bytes": 3456000080,
+    "prepare_pid": 3984
+  },
+  "primary_artifact_bytes": 13622,
+  "primary_artifact_sha256": "f0bd6d153de9c98e04e41d11a9ae5bceb61921961001fd437194db7c75e6f6be",
+  "primary_log_bytes": 154419,
+  "primary_log_sha256": "3480f60600989b5a9697ba2be6d96a9b48ca92295eebc5070651a31f2ada9ca7",
+  "receipt_binding": "PASS",
+  "recovery_scope": "Reassembly from retained verified block in a different process; no byte-offset partial-file resume.",
+  "remaining": [
+    "Genuine extended multi-scene neural-generation scenario with measured continuity",
+    "Human musical and professional acoustic evaluation",
+    "Physical Windows keyboard/NVDA completion",
+    "Exact common candidate and final installed route",
+    "Rights/distribution acceptance outside existing test-only profile"
+  ],
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48418500979",
+  "schema_version": 1,
+  "scope": "Original V3-N many-hour streaming assembly/resume with representative actual generated segments",
+  "status": "PASS",
+  "streaming": {
+    "cancelled_output_not_published": "PASS",
+    "checkpoint_reopen": "PASS",
+    "checks": [
+      {
+        "channels": 2,
+        "compared_pcm_bytes": 691200000,
+        "complete_input_blocks": 6,
+        "container": "RIFF",
+        "duration_seconds": 3600.0,
+        "elapsed_seconds": 3.1097262260000207,
+        "file_bytes": 691200044,
+        "frames": 172800000,
+        "hours": 1,
+        "pcm_sha256": "f4e7acb98b63b176542ea3868b3ba305bb18aa6bee1cf3a54d5b19110eaca41c",
+        "python_peak_rss_bytes": 32882688,
+        "sample_rate": 48000,
+        "sha256": "88745a438ca07555615746f49062d75876eb54f919671b6375674d66bbde8df9"
+      },
+      {
+        "channels": 2,
+        "compared_pcm_bytes": 2073600000,
+        "complete_input_blocks": 18,
+        "container": "RIFF",
+        "duration_seconds": 10800.0,
+        "elapsed_seconds": 10.349870561999978,
+        "file_bytes": 2073600044,
+        "frames": 518400000,
+        "hours": 3,
+        "pcm_sha256": "18aa1fedaa5cab29789ce7138fc39203557a6c7f88c85b434a774ef316976441",
+        "python_peak_rss_bytes": 32882688,
+        "sample_rate": 48000,
+        "sha256": "f3c02c5ab52456886e9477006a583831ecd9e684f03269a3d8c266e1b27b7f83"
+      },
+      {
+        "channels": 2,
+        "compared_pcm_bytes": 6912000000,
+        "complete_input_blocks": 60,
+        "container": "RF64",
+        "duration_seconds": 36000.0,
+        "elapsed_seconds": 38.54423368800008,
+        "file_bytes": 6912000080,
+        "frames": 1728000000,
+        "hours": 10,
+        "pcm_sha256": "d6985bca4731ff23a57c654e4612292299d7ef181df9b9f333f97233dbd4ab1f",
+        "python_peak_rss_bytes": 32882688,
+        "sample_rate": 48000,
+        "sha256": "23a6cfd9eb284330e6e9ce4043741d2edce5969739ced36a402483483014eb28"
+      }
+    ],
+    "classification": "Explicit repetitions of an actual local ACE-Step output; not full-length original neural composition.",
+    "copied_seconds_before_stop": 18000,
+    "fresh_neural_calls_during_assembly": 0,
+    "full_length_original_neural_music": "NOT_RUN",
+    "listening_quality": "NOT_RUN",
+    "midpoint_stop": "PASS",
+    "network": {
+      "network_isolated": true,
+      "network_scope": "linux-distinct-network-namespace"
+    },
+    "observed_midpoint_file_bytes": 3456000080,
+    "physical_keyboard_nvda": "NOT_RUN",
+    "prepare_pid": 3984,
+    "recovery": "Reassembly from the unchanged durable block; not byte-offset output resume.",
+    "redistribution": "NOT_RUN",
+    "resume_pid": 4032,
+    "source": {
+      "classification": "Explicit repetitions of an actual local ACE-Step output; not full-length original neural composition.",
+      "distinct_generated_windows": 2,
+      "engine": "ace-step",
+      "manifest_sha256": "dc89b575e8f1cd75e68cd0725ea6e43b5aa7bc4549620541c30897ea05612a4c",
+      "model_id": "ACE-Music/Ace-Step1.5",
+      "model_license": "MIT",
+      "model_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+      "receipt_sha256": "6e4d914bf2ffdfe1f274212177a3bcd71f90ef5119c88c9f8c707616e384a794",
+      "recipe_sha256": "6e079c34329314bbebfae59cc278c329fcd5ebcf9681c7c7ab4a081acbbd7af0",
+      "rights": "Existing test-only profile; no distribution clearance.",
+      "source_frames": 960000,
+      "source_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+      "source_seconds": 20,
+      "source_sha256": "b3906294555bafba5a3d774b51167f7b039684ec7ff3930f59907b63fdaa9b22",
+      "test_profile_sha256": "0695cea8d5fcc793eed87d90a60375cb59a47d1d20454961519a4242139dfcce",
+      "tested_sha": "6ffac2c91b431bc40232cf30e14f093275a915f0"
+    },
+    "source_and_cache_unchanged": "PASS",
+    "source_network": {
+      "network_isolated": true,
+      "network_scope": "linux-distinct-network-namespace"
+    },
+    "status": "PASS"
+  },
+  "tested_sha": "6ffac2c91b431bc40232cf30e14f093275a915f0",
+  "tested_tree": "b637eb0a00c4d8e30b07b52299f231aec5f56f32",
+  "whole_V3_N": "NOT_DONE",
+  "whole_plan_3": "NOT_DONE"
+}

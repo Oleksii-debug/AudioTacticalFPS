@@ -1,0 +1,186 @@
+{
+  "scope": "Original Windows source qualification of reading-state continuation before correction of the existing batch review test double",
+  "commit": "b2d2c57a84b6e48605155a9c75fa310588083251",
+  "tree": "7aa51073c50921738d9a710ef5907715126093c1",
+  "run_id": 48417920906,
+  "job_id": 148710972531,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48417920906",
+  "conclusion": "failure",
+  "required_suites": 20,
+  "passed_suites": 19,
+  "failed_suites": 1,
+  "cases": {
+    "passed": 827,
+    "failed": 7,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "suite": "tests/ui/test_res02_language_voice_dialog.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/ui/test_res02_reader_focus.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/ui/test_res02_bookmark_modal.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/ui/test_reading_desk_accessibility.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/ui/test_reader_localization.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/ui/test_live_reading.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/ui/test_reader_playback_controls.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/ui/test_reading_desk_actions.py",
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/ui/test_res08_live_intent.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/ui/test_res02_completion_worker.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/reader/test_reading_state.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/ui/test_reader_command_dispatch.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/ui/test_reader_keymap_context.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/ui/test_reading_import.py",
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/reader/test_live_speech.py",
+      "passed": 71,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/ui/test_reader_appearance.py",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/ui/test_res02_paced_authority.py",
+      "passed": 295,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/ui/test_res02_voice_status.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "suite": "tests/ui/test_res02_batch_dialog_authority.py",
+      "passed": 96,
+      "failed": 7,
+      "skipped": 0,
+      "pytest_exit": 1
+    },
+    {
+      "suite": "tests/ui/test_res02_discovery_handoff.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    }
+  ],
+  "cause": "The existing batch review source-test Control double omitted wx.Window.HasFocus required by previously integrated product focus handling.",
+  "native_wx": "NOT_RUN: required source cohort failed; native wx workflow step was skipped",
+  "expected_native_cases": 8,
+  "observed_native_cases": null,
+  "physical_keyboard": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "actual_voice_inference": "NOT_RUN",
+  "independent_listening": "NOT_RUN",
+  "final_install": "NOT_RUN",
+  "correction_commit": "42cb2757babedee87d430c47387952892f4c8fda",
+  "correction_scope": "Seven added test lines complete the focus API double and assert focus leaves an invalidated publication button. Product code and all existing approval conditions are unchanged.",
+  "correction_local_junit": "../batch-authority-after.xml",
+  "correction_local_result": {
+    "passed": 103,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "local_missing_dependency_attempt": "../batch-authority-local-missing-dependency.xml",
+  "receiver_compatibility": {
+    "commit": "e1a65a8d192d472226bf8f3b780bdda7f9e13a28",
+    "narration_text_blob": "4904083f09c6032157f327b8d513c0f3d19ead90",
+    "basis": "Exact source API review, not integrated-source execution",
+    "conclusion": "Compatible. Keyword byte_budget, bytes return, limits and five known ValueError diagnostics unchanged. Both snapshot handles close before ReadingState import begins. Preserve receiver book-list pagination and four captions during integration."
+  },
+  "primary_log_sha256": "b0e8c3e1db4cb9c2c7a65f4486d07ba5c9ccc498cb853c1d65a5a7f974e7a223"
+}

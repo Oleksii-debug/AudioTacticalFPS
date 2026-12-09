@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "status": "ACCEPT_SCOPED",
+  "pull_request": 3774,
+  "tested_sha": "6ffac2c91b431bc40232cf30e14f093275a915f0",
+  "integrated_sha": "16da88b6d28ac3f0311169585aa1249402ca6b4f",
+  "integrated_tree": "cf8cd86865066db05593b945a94341e1d4df3f89",
+  "actual_parent": "108d2a34e4d698261b9b1814df4626dfcdd9fc6c",
+  "compatibility_review_base": "36e6b875ed720fd9c37405aeabaf76ae7a138c4b",
+  "postimages": [
+    {
+      "path": ".github/workflows/res05-acestep-turbo-outpaint.yml",
+      "expected": "4669e3fdd78e7668dd8d649600e8a62791f8f86b",
+      "actual": "4669e3fdd78e7668dd8d649600e8a62791f8f86b",
+      "equal": true
+    },
+    {
+      "path": "carr-library/scripts/long_audio_benchmark.py",
+      "expected": "4da4ca558e7d0ef037f2b612e8e2aea719575903",
+      "actual": "4da4ca558e7d0ef037f2b612e8e2aea719575903",
+      "equal": true
+    },
+    {
+      "path": "carr-library/scripts/test_long_audio_benchmark_generated.py",
+      "expected": "be52cb94f2b325aba54ccb563a0d4d1c27514389",
+      "actual": "be52cb94f2b325aba54ccb563a0d4d1c27514389",
+      "equal": true
+    }
+  ],
+  "dependency_review": {
+    "examined": 22,
+    "identical": 21,
+    "only_changed": "carr-library/src/carr_library/native_file_metadata.py",
+    "change": "Existing six functions/classes AST-identical; separate document snapshot helpers added. Qualified audio cache functions and all material assembly/model routines unchanged.",
+    "after_review_delta": "Actual 36e6b875...16da88b6 comparison has only accepted reading-state changes and an HTTPS workflow/qualification addition beyond this PR. No additional long-assembly dependency changed."
+  },
+  "primary_evidence": {
+    "run_id": 48418500979,
+    "job_id": 148713017671,
+    "artifact_id": 16343485316,
+    "artifact_sha256": "f0bd6d153de9c98e04e41d11a9ae5bceb61921961001fd437194db7c75e6f6be",
+    "archive_crc": "PASS",
+    "root_original_json_review": "PASS",
+    "original_audio_exported": false
+  },
+  "scope": "Original V3-N representative actual generated-segment 1/3/10-hour streaming assembly, five-hour Stop cleanup and separate-process cache recovery",
+  "not_accepted": [
+    "whole merged receiver execution",
+    "full-duration original neural composition",
+    "separate genuine multi-scene qualification",
+    "independent human listening",
+    "physical keyboard/NVDA",
+    "redistribution",
+    "whole D05-B or Plan 3"
+  ]
+}
