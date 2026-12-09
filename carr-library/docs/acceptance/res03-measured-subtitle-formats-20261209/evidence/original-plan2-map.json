@@ -1,0 +1,116 @@
+{
+  "schema": "resonance.original-plan2-ordered-map/1",
+  "receiver": "54e6d3ab3e253afae12063f768c1f546d968acae",
+  "primary_sources": [
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+      "blob": "d0b2761dd22b33233b311d4800230fb47f5d3d8b"
+    },
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+      "blob": "ed1cbbd711414d88bf9e33ba92af520679ef706b"
+    },
+    {
+      "path": "carr-library/docs/acceptance.md",
+      "blob": "8afdd8125c89399d3d38c3b054047bcde0fc1194"
+    },
+    {
+      "path": "carr-library/docs/RELEASE_PLAN_UK.md",
+      "ref": "resonance/cloud-handoff",
+      "note": "Missing from receiver; original Plan 2 paragraph and directions 3/4 mapping read in handoff."
+    }
+  ],
+  "release_plan_original_sequence": [
+    "Import authored script",
+    "Assign roles and delivery",
+    "Add reactions/music/effects",
+    "Record and edit another take",
+    "Cancel/reopen/replace one line without losing other takes",
+    "Verify full-episode WAV, MP3, stems, chapters and subtitles"
+  ],
+  "existing_ceu_order": [
+    {
+      "id": "D03-A",
+      "status": "DONE"
+    },
+    {
+      "id": "D03-B",
+      "status": "DONE"
+    },
+    {
+      "id": "D03-C",
+      "status": "DONE"
+    },
+    {
+      "id": "D04-A",
+      "status": "DONE"
+    },
+    {
+      "id": "D04-B",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "D04-C",
+      "status": "BLOCKED"
+    }
+  ],
+  "ordered_original_groups": [
+    {
+      "original_section": "V3-04",
+      "original_bullet": 1,
+      "requirement": "Source-linked or independent Studio projects; reviewed book/range/folder batches, naming, controls/checkpoints and CLI.",
+      "existing_evidence": "D03-A/B/C; received Book plan/CLI/batch/restore paths; #3734 bounded splitting and cancel/modal completion retained at a0d170d.",
+      "closure": "Existing scoped evidence; no blanket original-bullet DONE claim."
+    },
+    {
+      "original_section": "V3-04",
+      "original_bullet": 2,
+      "requirement": "Reviewed split modes, chapter/metadata outputs, supported encodings, synchronized LRC/SRT/VTT and reliable measured position map, conversion/extraction.",
+      "software_gap_found": "Current Studio only emitted SRT. LRC/WebVTT are now implemented through current completion/publication/Book/backup contracts, with local and forthcoming exact CI evidence.",
+      "closure": "Caption software slice ready for review after terminal selected gates; other original functions retain their own evidence."
+    },
+    {
+      "original_section": "V3-04",
+      "original_bullet": 3,
+      "requirement": "Roles and local speaker suggestions; per-span delivery/voice and selective takes; multitrack sound/music/recording, stems/mix, consent-bound optional cloning.",
+      "existing_evidence": "D03 full authored 8-chapter/48-line episode and preserved takes; D04-A actual DSP/studio evidence.",
+      "remaining": "D04-B physical recording/playback/monitoring and D04-C full keyboard/NVDA/listening remain BLOCKED."
+    },
+    {
+      "original_section": "V3-04",
+      "original_bullet": 4,
+      "requirement": "Finite feature-by-feature familiar-workflow inventory using primary documentation, with each original function implemented/tested/unsupported-with-reason/pending.",
+      "existing_evidence": "V3_FINITE_GAP_AUDIT_2026_11_27.md is broad/historical. Donor #112 links BALABOLKA_WORKFLOW_ACCEPTANCE.md; donor #143 has READING_WORKFLOW_CHECKLIST.md, absent in receiver.",
+      "remaining": "A finite original-function inventory/evidence integration remains unproven; do not infer missing implementation solely from absent current inventory."
+    },
+    {
+      "original_section": "V3-05",
+      "original_bullet": 1,
+      "requirement": "Integrated player/queues/independent pitch-speed/device control; textual clip/range editing, fades, markers, undo/redo, loop/AB/bypass and preserved inputs.",
+      "existing_evidence": "Existing native player and D04-A clip/DSP route evidence.",
+      "remaining": "Actual device and complete recording/editing acceptance in D04-B/C."
+    },
+    {
+      "original_section": "V3-05",
+      "original_bullet": 2,
+      "requirement": "Typed ordered role/master effects and presets, requested numeric capabilities, measured level/loudness/peaks, accessible controls and preview/render.",
+      "existing_evidence": "D04-A real FFmpeg, 21 effects, source/installed/native controls and presets with explicit capability limits.",
+      "remaining": "Whole original parameter-family inventory must remain explicit; this review does not certify every original effect parameter from CEU counts."
+    },
+    {
+      "original_section": "V3-05",
+      "original_bullet": 3,
+      "requirement": "Reused FFmpeg/ffprobe with bounded streaming, long files, Stop, Unicode and durable publication; independent signal measurements and actual native devices/keyboard.",
+      "existing_evidence": "D04-A existing machine DSP/mixing/source-preservation evidence; new captions use the same stage, resource and receipt boundaries.",
+      "remaining": "D04-B/C physical and complete human workflow; optional plugin/runtime assessments stay conditional."
+    }
+  ],
+  "cross_plan_requirements": [
+    "V3-06 persistence/restore: Plan 7 shared dependency, not an added Plan 2 CEU.",
+    "V3-10 accessible workflows and finalization V3-19 progress: native/human evidence kept distinct.",
+    "V3-14 long-form resource/assembly and local music models: shared with Plan 3; do not substitute looped PCM for neural composition.",
+    "Finalization V3-20 synchronized publishing/portable stems: shared publication/interchange acceptance."
+  ],
+  "counting_rule": "Original section IDs and original bullet positions only. No invented Plan 2 section count or additional CEU.",
+  "plan2_whole_status": "NOT_DONE"
+}
