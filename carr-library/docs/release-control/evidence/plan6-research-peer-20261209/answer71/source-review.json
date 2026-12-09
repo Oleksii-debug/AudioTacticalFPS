@@ -1,0 +1,72 @@
+{
+  "schema": "carr-independent-answer-prefix-source-review/1",
+  "reviewer": "/root/pending_evidence",
+  "reviewed_at_utc": "2026-12-09T17:02:24.987439+00:00",
+  "base_source": "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+  "selected_frozen_source": "71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43",
+  "selected_tree": "c7cc95fa21c9351c53055126b65f09f7813a6a9b",
+  "remote_commit_timestamp": "2026-12-09T16:56:53Z",
+  "owner_claimed_remote_readback_completed": "2026-12-09T16:56:54Z",
+  "independent_remote_exact_content_readback": true,
+  "changed_paths": [
+    {
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "git_blob": "e1c327cb0583f33dba9e65bfc53fdba323abc16d",
+      "sha256": "5d41fce7c3dcaf6e96697259ed3e17a37bd5cff28373b4b5382d3c6524adba04"
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answers.py",
+      "git_blob": "59e7738d7a2e687dfddcfdf32d88d4d1089188b8",
+      "sha256": "cc59d3e9772854d6399c837d45ef4722d52fff8016ccc70cebdc76f9b5928a92"
+    }
+  ],
+  "source_verdict": "PASS_REVIEW_ONLY_ACTUAL_QUALITY_NOT_YET_QUALIFIED",
+  "all_service_ast_except_answer_system_equal": true,
+  "unchanged_function_class_count": 14,
+  "protocol_findings": [
+    "Dedicated answer prefix contains no summary instructions.",
+    "First decision is whether the evidence establishes every requested fact/property/time/edition.",
+    "Explanation of a missing requested fact belongs only in abstention, with empty claims.",
+    "An explicit supported negative answer to the actual question remains an answer; no keyword-based postprocessing is introduced.",
+    "Each edition-specific claim retains its edition/date, property, value, unit, reference event and qualification with its supporting evidence.",
+    "Generic wording rejects an undifferentiated range replacing edition-specific values but does not ban an explicitly source-supported range.",
+    "No fixture entity, quantity, expected answer or new case example is introduced.",
+    "The strict parser, gateway, approval, immutable-source validation, generated/source separation and ordinary save/reopen paths are unchanged."
+  ],
+  "summary_prefix_unchanged": true,
+  "prompt_sha256_by_language_and_mode": {
+    "en": {
+      "answer": "be75c8f055946085a425a90492ee26bac925d6855a486e97ac3f7519d76b106a",
+      "summary": "9392c120b7951a4cdfab729b4d12dcc4d0ac42f908342f6628de9c38b583b858"
+    },
+    "uk": {
+      "answer": "fc923a5699c5e8e1a6209bcc01cbf124c40610f9bb2b2da94d2ac6408b076d70",
+      "summary": "396b8c5ae562d278928f0d38aea4d127d3e6d7088deb7d6444e8ac2ea252b4f5"
+    }
+  },
+  "tests": {
+    "selected_original_core_contracts": 65,
+    "passed": 65,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 6.09,
+    "junit_sha256": "b7d92d7959ea87acdd0fb809db312c106777a9ad188df652e2478c1169b18e80",
+    "scope": "Exact selected two files over an isolated copy of68fa dependencies, PYTHONPATH src and repository bootstrap; synthetic transport only."
+  },
+  "model_calls_by_reviewer": 0,
+  "v5_facts_authored_or_seen_by_reviewer": false,
+  "retained_failure": {
+    "run_id": 48346277655,
+    "source": "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+    "verdict": "FAIL_INCOMPLETE",
+    "complete_responses": 34,
+    "semantic_pass": 30,
+    "semantic_fail": 4,
+    "unavailable": 6
+  },
+  "remaining": [
+    "Freeze the exact finite orchestration and independentv5 corpus under the unchanged policy before inference.",
+    "Execute each retained and new case at most once; preserve all first outputs and partial outcomes.",
+    "Independently assess every returned claim, answerability, edition binding, logical restriction and locale."
+  ]
+}

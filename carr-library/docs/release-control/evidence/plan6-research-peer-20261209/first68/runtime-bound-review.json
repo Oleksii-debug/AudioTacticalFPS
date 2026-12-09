@@ -1,0 +1,41 @@
+{
+  "schema": "carr-local-research-runtime-bound-review/1",
+  "reviewed_at_utc": "2026-12-09T16:59:05.389538+00:00",
+  "source_commit": "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+  "provider_sha256": "0d57c522ec96a359ffd212ffffa1e2e7ac0876f9992b29cdc4bc58e2b3cabef2",
+  "local_llm_total_seconds": 600,
+  "ordinary_io_wait_seconds": 30,
+  "per_call_cap_changed": false,
+  "model_runtime_bytes_changed": false,
+  "runtime_file_bindings": [
+    {
+      "path": "server-executable.sha256",
+      "sha256": "2851f36c03e95cf920279d0898e09788f3d6b22f2a0a85ae9deab1a788a7cb94",
+      "matches_original_215": true
+    },
+    {
+      "path": "model-before.sha256",
+      "sha256": "5c15c24b73354562bfe4bc41caa270f451d15aea9133ff9525d11277eb50c792",
+      "matches_original_215": true
+    }
+  ],
+  "longest_complete_case": {
+    "cohort": "regression-v3",
+    "number": 10,
+    "id": "summary-uk-costume-control"
+  },
+  "longest_complete_case_seconds": 96.634,
+  "measured_comparison": {
+    "path": "runtime-comparison.json",
+    "sha256": "97529fdf0876b7540855bafa80a6cb0c3b49fcfd85f6a1fb43cb264b6db745dd"
+  },
+  "future_scheduling_arithmetic_only": {
+    "planned_cases": 50,
+    "existing_per_call_total_seconds": 600,
+    "total_transport_cap_seconds": 30000,
+    "cohort_cases": 10,
+    "cohort_transport_cap_seconds": 6000,
+    "scope": "These are sums of the existing per-request transport caps, not selected wrapper budgets or a guarantee about setup, cancellation and artifact upload overhead."
+  },
+  "known_failure_scope": "The first68 shared1620s budget failed independently of four genuine answer semantic/status failures; no unchanged rerun is justified."
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "carr-research-finite-cohort-schedule-peer-review/1",
+  "reviewed_at_utc": "2026-12-09T17:06:32.149666+00:00",
+  "source_freeze": "71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43",
+  "proposal_comment": 7559097250,
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "verdict": "DESIGN_COMPATIBLE_IMPLEMENTATION_NOT_YET_REVIEWED",
+  "model_calls_by_reviewer": 0,
+  "policy_application": "The unchanged policy requires fresh independent data after behavior changes, ten bilingual cases per cohort, all original quality gates, first-output retention and independent per-claim review. It does not impose a serial order or an aggregate1620-second campaign limit.",
+  "declared_schedule": {
+    "cohorts": 5,
+    "cases_per_cohort": 10,
+    "maximum_first_dispatches": 50,
+    "roles": [
+      "REGRESSION",
+      "REGRESSION",
+      "REGRESSION",
+      "REGRESSION",
+      "UNTOUCHED"
+    ],
+    "maximum_concurrent_jobs": 5,
+    "fail_fast": false,
+    "local_requests_per_job": "SERIAL",
+    "existing_provider_cap_seconds": 600,
+    "qualifier_shared_deadline_per_cohort_seconds": 1620,
+    "process_wrapper_per_cohort_seconds": 1650,
+    "process_kill_grace_seconds": 30,
+    "inference_step_per_cohort_minutes": 30,
+    "job_per_cohort_minutes": 60,
+    "declared_partitioned_qualifier_allowance_seconds": 8100,
+    "qualification_time_guarantee": false,
+    "resource_change": "The shared1620-second old campaign becomes five explicitly separate1620-second cohort budgets. Provider per-call limits and quality criteria remain unchanged. This is not the former aggregate CPU envelope."
+  },
+  "concrete_integration_requirements": [
+    "Invoke the existing single-fixture qualification.run exactly once per matrix job, not the four-cohort wrapper in each job.",
+    "Freeze one campaign manifest binding all five distinct fixture IDs/hashes/roles, exact source and service, qualifier, policy, selected mode/language prompts and runtime pins before inference.",
+    "Each job creates its own output directory, LibraryApp, profile/ledger, unprivileged loopback-only namespace and existing pinned Qwen server; do not make concurrent requests to one server.",
+    "Retain the existing runtime URLs, hash and size verification, server command,600-second transport limit,30-second ordinary I/O waits, no-network client policy and original-byte-after checks.",
+    "Preserve first requests/responses/results on all failed, cancelled and timed-out jobs with always-upload. The known35attempt/34response first68 remains unchanged.",
+    "Classify no request, dispatched without response, completed response rejected by strict parser, and completed draft separately; no synthetic missing response or unconditional file read.",
+    "Artifact names must bind the cohort and exact source; the final no-model aggregator must run even after job failure and reject missing, duplicate, foreign-source or extra cohorts.",
+    "Acceptance requires all five correct role/fixture/source/prompt receipts,50cases,50first dispatches,50raw response envelopes,all automatic gates and all five actual save/restore receipts.",
+    "The aggregate remains PENDING_INDEPENDENT_CLAIM_REVIEW after automatic success. All50 first outputs need a separate fact, answerability, edition, condition and locale review.",
+    "No automatic retry, case substitution, rerun-for-a-better-output, fixture relabeling or policy relaxation is introduced. An incomplete shard fails the campaign."
+  ],
+  "bounds_limitation": "Ten requests could each approach the unchanged600-second transport cap, exceeding the1620-second cohort deadline. The proposed finite schedule intentionally fails closed in that case; it is supported by observed complete cohort durations, not a guarantee of all50 completion.",
+  "optional_ordering": "Making the fresh cohort depend on all four regressions is an optimization choice; parallel eligibility is not prohibited by the frozen policy. Final qualification always requires all five cohorts."
+}

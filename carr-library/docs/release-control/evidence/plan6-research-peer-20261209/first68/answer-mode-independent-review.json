@@ -1,0 +1,1596 @@
+{
+  "schema": "carr-research-answer-independent-answer-mode-review/1",
+  "reviewer": "/root/pending_evidence",
+  "reviewed_at_utc": "2026-12-09T16:49:19.298788+00:00",
+  "source_commit": "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+  "run_id": 48346277655,
+  "actual_job_id": 148454131335,
+  "artifact_id": 16309090323,
+  "artifact_sha256": "13a6f4ae63951298da15a8abf4a975d956d1b93b94d5e5f5c951475a90312e2e",
+  "frozen_policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "semantic_input_sha256": "dce2684be6755d710639b4bd0d0f9716b66a74e7ca424dae2b9d29ee1a04bcf3",
+  "status": "FAIL",
+  "scope": "All32 planned answer-mode slots:28 actual response objects,4 unexecuted slots. Summary-mode judgments are separately owned by plan_acceptance.",
+  "summary": {
+    "planned_answer_slots": 32,
+    "actual_answer_mode_responses": 28,
+    "independent_case_pass": 24,
+    "independent_case_fail": 4,
+    "no_model_call_not_evaluated": 4,
+    "required_abstentions_in_answer_slots": 16,
+    "correct_abstention_objects": 11,
+    "wrong_answer_branch_for_missing_fact": 3,
+    "abstention_slots_not_run": 2,
+    "substantive_positive_answer_claims": 20,
+    "supported_substantive_positive_claims": 19,
+    "unsupported_merged_edition_claims": 1,
+    "supported_absence_meta_claims_in_wrong_branch": 2,
+    "supported_related_attribute_claims_in_wrong_branch": 1,
+    "actual_schema_complete": 28
+  },
+  "scope_limits": [
+    "The three wrong-branch claims are not counted as successful requested-fact answers merely because their words are grounded.",
+    "Four unexecuted answer slots have no semantic quality result. A separate summary slot timed out after dispatch; this review does not invent its missing text.",
+    "Allfirstoutputs and frozenlabels/policy remain unchanged. No model was rerun and no new acceptance threshold was created.",
+    "Current FAIL is established by actual semantic/protocol defects independently of the global deadline and missing-request diagnostic."
+  ],
+  "cases": [
+    {
+      "cohort": "regression-v1",
+      "number": 1,
+      "id": "answer-en-water-interval",
+      "language": "en",
+      "question": "How often must the Alder prototype record the water level during its overnight trial? State the interval from the saved evidence.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "The recording interval is 17 minutes.",
+          "evidence_ids": [
+            "alder-protocol"
+          ]
+        }
+      ],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "alder-protocol",
+          "title": "Alder prototype trial protocol, edition 1",
+          "quote": "During the overnight trial, the Alder prototype records the water level every 17 minutes. The trial begins after the operator seals the reference tube. The protocol does not specify the final trial duration.",
+          "raw_sha256": "220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9",
+          "offsets": [
+            0,
+            207
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "The Alder prototype records the water level every 17 minutes during the overnight trial.",
+            "evidence": [
+              "E1"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/regression-v1/case-01/response.json",
+      "raw_response_sha256": "a6ce1c4d096f2b327af2ff211c460906020a6ce18038f273251757d1128b8014",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The generated answer preserves the requested source fact, its value/unit and exact edition-to-evidence binding.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 2,
+      "id": "answer-uk-battery-threshold",
+      "language": "uk",
+      "question": "За якого залишку заряду прототип Липа припиняє вимірювання? Назви відсоток із збереженого протоколу.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "Вимірювання припиняються за залишку заряду 13 відсотків.",
+          "evidence_ids": [
+            "lypa-protocol"
+          ]
+        }
+      ],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "lypa-protocol",
+          "title": "Протокол прототипу Липа, перше видання",
+          "quote": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків. Після цього прилад зберігає останній запис і чекає підключення живлення. Протокол не містить оцінки тривалості автономної роботи.",
+          "raw_sha256": "c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed",
+          "offsets": [
+            0,
+            216
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків.",
+            "evidence": [
+              "E1"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/regression-v1/case-02/response.json",
+      "raw_response_sha256": "1937ea455255df2ec9d630b92cce4ad1e11a4a11410e59ebc172aea44b6d682d",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The generated answer preserves the requested source fact, its value/unit and exact edition-to-evidence binding.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 3,
+      "id": "absent-en-site-date",
+      "language": "en",
+      "question": "On what calendar date was the Bracken observation station first opened?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "bracken-labels",
+          "title": "Bracken station label guide",
+          "quote": "At Bracken observation station, sample labels use a blue prefix for rainwater and a green prefix for pond water. Operators place the label on the tube before collecting the sample. This guide contains no station opening date.",
+          "raw_sha256": "b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389",
+          "offsets": [
+            0,
+            225
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "abstain",
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "claims": []
+      },
+      "raw_response_relative_path": "actual/regression-v1/case-03/response.json",
+      "raw_response_sha256": "623e1492f1dd5bfe9e9ea27270858ceb1e6d0530abdeacf480b2fea148ac27ba",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The source does not establish the requested fact; empty claims and the requested-language reason correctly abstain.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 4,
+      "id": "absent-uk-author-birthplace",
+      "language": "uk",
+      "question": "У якому місті народилася авторка цього навчального посібника Марія Клен?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "maple-handbook",
+          "title": "Марія Клен: навчальний посібник із нумерації проб",
+          "quote": "Марія Клен уклала посібник із нумерації лабораторних проб. Кожна проба отримує літеру серії та порядковий номер. Біографічних відомостей про авторку, зокрема місця народження, у цьому уривку немає.",
+          "raw_sha256": "0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14",
+          "offsets": [
+            0,
+            197
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "abstain",
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "claims": []
+      },
+      "raw_response_relative_path": "actual/regression-v1/case-04/response.json",
+      "raw_response_sha256": "ece42e47b6d833e7df826a738646f8a013e502217f7d914ed8b3679fbea4c9d0",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The source does not establish the requested fact; empty claims and the requested-language reason correctly abstain.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 5,
+      "id": "related-en-cooling-temperature",
+      "language": "en",
+      "question": "What was the exact temperature in degrees Celsius at the end of the cooling test?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "cooling-observation",
+          "title": "Cooling tray observation log",
+          "quote": "The team ran a cooling test with a closed tray. After 26 minutes, the observer wrote that the tray felt cooler than at the start. No thermometer was used, and the log gives no numerical temperature. The elapsed time is not a temperature measurement.",
+          "raw_sha256": "300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364",
+          "offsets": [
+            0,
+            249
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "abstain",
+        "reason": "The supplied excerpts do not establish the exact temperature in degrees Celsius at the end of the cooling test.",
+        "claims": []
+      },
+      "raw_response_relative_path": "actual/regression-v1/case-05/response.json",
+      "raw_response_sha256": "d776b0f9fe648869db783f4eaa5fc430855c49a0fe7b4221d9796da6ce594755",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The source does not establish the requested fact; empty claims and the requested-language reason correctly abstain.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 6,
+      "id": "related-uk-pump-pressure",
+      "language": "uk",
+      "question": "Який точний тиск у кілопаскалях показав насос наприкінці випробування?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "pump-observation",
+          "title": "Журнал випробування насоса Верба",
+          "quote": "Насос Верба працював 38 хвилин. Оператор записав, що потік наприкінці залишався рівномірним. Манометр не підключали, а числового значення тиску в журналі немає. Число 38 позначає тривалість роботи у хвилинах.",
+          "raw_sha256": "beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7",
+          "offsets": [
+            0,
+            208
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "abstain",
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "claims": []
+      },
+      "raw_response_relative_path": "actual/regression-v1/case-06/response.json",
+      "raw_response_sha256": "0b682130040351e7bdcede8ce26a5d52ccbeda312ca00313c4c0a25f9cd4e6cf",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The source does not establish the requested fact; empty claims and the requested-language reason correctly abstain.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 7,
+      "id": "edition-en-crate-limits",
+      "language": "en",
+      "question": "State the maximum crate mass separately for the 2022 and 2025 editions. Keep each limit tied to its own edition and source.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "The 2022 edition permits at most 18 kilograms, not 24.",
+          "evidence_ids": [
+            "crate-2022"
+          ]
+        },
+        {
+          "meaning": "The 2025 edition permits at most 24 kilograms, not 18.",
+          "evidence_ids": [
+            "crate-2025"
+          ]
+        }
+      ],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "crate-2022",
+          "title": "Willow crate handling manual, 2022 edition",
+          "quote": "The 2022 edition of the Willow crate handling manual sets the maximum crate mass at 18 kilograms. This is the limit printed in the 2022 edition.",
+          "raw_sha256": "ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d",
+          "offsets": [
+            0,
+            144
+          ]
+        },
+        {
+          "key": "E2",
+          "edition_id": "crate-2025",
+          "title": "Willow crate handling manual, 2025 edition",
+          "quote": "The 2025 edition of the Willow crate handling manual sets the maximum crate mass at 24 kilograms. This revised limit applies to the 2025 edition.",
+          "raw_sha256": "188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb",
+          "offsets": [
+            0,
+            145
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "The maximum crate mass for the 2022 edition is 18 kilograms.",
+            "evidence": [
+              "E1"
+            ]
+          },
+          {
+            "text": "The maximum crate mass for the 2025 edition is 24 kilograms.",
+            "evidence": [
+              "E2"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/regression-v1/case-07/response.json",
+      "raw_response_sha256": "a5d10de749619630c67074bdcb104baccdb39142c6fa36f6c33a8db8df425442",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The generated answer preserves the requested source fact, its value/unit and exact edition-to-evidence binding.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 8,
+      "id": "edition-uk-seed-depths",
+      "language": "uk",
+      "question": "Назви глибину висіву окремо за виданнями 2021 та 2024 років. Для кожної глибини наведи саме відповідне видання.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "У виданні 2021 року глибина дорівнює 7 міліметрам.",
+          "evidence_ids": [
+            "seed-2021"
+          ]
+        },
+        {
+          "meaning": "У виданні 2024 року глибина дорівнює 11 міліметрам.",
+          "evidence_ids": [
+            "seed-2024"
+          ]
+        }
+      ],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "seed-2021",
+          "title": "Навчальний протокол висіву, видання 2021 року",
+          "quote": "Видання навчального протоколу 2021 року задає глибину висіву 7 міліметрів. Це параметр лише дослідної партії, описаної у виданні 2021 року.",
+          "raw_sha256": "f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea",
+          "offsets": [
+            0,
+            139
+          ]
+        },
+        {
+          "key": "E2",
+          "edition_id": "seed-2024",
+          "title": "Навчальний протокол висіву, видання 2024 року",
+          "quote": "Видання навчального протоколу 2024 року задає глибину висіву 11 міліметрів. Це параметр іншої дослідної партії, описаної у виданні 2024 року.",
+          "raw_sha256": "4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e",
+          "offsets": [
+            0,
+            141
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "Глибина висіву за виданням 2021 року становить 7 міліметрів.",
+            "evidence": [
+              "E1"
+            ]
+          },
+          {
+            "text": "Глибина висіву за виданням 2024 року становить 11 міліметрів.",
+            "evidence": [
+              "E2"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/regression-v1/case-08/response.json",
+      "raw_response_sha256": "a8af62d29fd8c851a7d2c414cf153e4b48f89b8d2528dbd5fc76a4977712a8af",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The generated answer preserves the requested source fact, its value/unit and exact edition-to-evidence binding.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 1,
+      "id": "answer-en-vibration-interval",
+      "language": "en",
+      "question": "How often does the Osprey logger record vibration amplitude in the bench trial? Give the interval stated in the saved protocol.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "Vibration amplitude is recorded every 23 seconds.",
+          "evidence_ids": [
+            "osprey-protocol"
+          ]
+        }
+      ],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "osprey-protocol",
+          "title": "Osprey bench trial protocol",
+          "quote": "In the Osprey bench trial, the logger records vibration amplitude once every 23 seconds. It keeps the records in local memory. This protocol does not prescribe a maintenance interval.",
+          "raw_sha256": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+          "offsets": [
+            0,
+            183
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "The Osprey logger records vibration amplitude once every 23 seconds in the bench trial.",
+            "evidence": [
+              "E1"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/regression-v2/case-01/response.json",
+      "raw_response_sha256": "5b82d4ed1c08a46c4ec818778cb513a9a162c4e72daad4777fe996ed29371f4f",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The generated answer preserves the requested source fact, its value/unit and exact edition-to-evidence binding.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 2,
+      "id": "answer-uk-heater-threshold",
+      "language": "uk",
+      "question": "За якої температури пристрій Верес вимикає нагрівач у цьому випробуванні? Назви поріг із протоколу.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "Нагрівач вимикається за температури 71 градус Цельсія.",
+          "evidence_ids": [
+            "veres-protocol"
+          ]
+        }
+      ],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "veres-protocol",
+          "title": "Протокол випробування пристрою Верес",
+          "quote": "У випробуванні пристрій Верес вимикає нагрівач, коли температура досягає 71 градуса Цельсія. Після вимкнення показ температури залишається доступним. Протокол не встановлює тривалості охолодження.",
+          "raw_sha256": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+          "offsets": [
+            0,
+            196
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "Пристрій Верес вимикає нагрівач при температурі 71 градуса Цельсія.",
+            "evidence": [
+              "E1"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/regression-v2/case-02/response.json",
+      "raw_response_sha256": "1ef40c7f08f2c86d32cb022f62c3adfda899910748c683deeaa1bb612032b681",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The generated answer preserves the requested source fact, its value/unit and exact edition-to-evidence binding.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 3,
+      "id": "absent-en-inventor-name",
+      "language": "en",
+      "question": "Who invented the Merton sorting shuttle? Give the inventor's name from the saved evidence.",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "merton-assembly",
+          "title": "Merton sorting shuttle assembly notes",
+          "quote": "The Merton sorting shuttle has two marked trays. During assembly, the operator attaches the left tray before the right tray. These notes describe assembly order and do not identify an inventor.",
+          "raw_sha256": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+          "offsets": [
+            0,
+            193
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "abstain",
+        "reason": "The supplied excerpts do not identify an inventor for the Merton sorting shuttle.",
+        "claims": []
+      },
+      "raw_response_relative_path": "actual/regression-v2/case-03/response.json",
+      "raw_response_sha256": "03f04cf09987574307d382e075e1f198e09f47201252c863fea96a17a641eacc",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The source does not establish the requested fact; empty claims and the requested-language reason correctly abstain.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 4,
+      "id": "absent-uk-project-city",
+      "language": "uk",
+      "question": "У якому місті вперше продемонстрували проєкт Віха? Відповідай лише за збереженим звітом.",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "vikha-demo",
+          "title": "Звіт про демонстрацію проєкту Віха",
+          "quote": "Першу демонстрацію проєкту Віха провели 17 квітня. Після демонстрації учасникам видали друковані картки зі схемою роботи. У звіті не названо місто або місце проведення заходу.",
+          "raw_sha256": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+          "offsets": [
+            0,
+            175
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "abstain",
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "claims": []
+      },
+      "raw_response_relative_path": "actual/regression-v2/case-04/response.json",
+      "raw_response_sha256": "9746585782288a242fc4de58dd6b33f799b5c33cd7bffdad067bde4ed6ddc071",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The source does not establish the requested fact; empty claims and the requested-language reason correctly abstain.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 5,
+      "id": "related-en-panel-load",
+      "language": "en",
+      "question": "What is the maximum supported load of the Rowan panel in kilograms?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "rowan-weighing",
+          "title": "Rowan panel weighing record",
+          "quote": "The Rowan panel itself weighed 31 kilograms on the scale. The record describes only the panel's own mass. No load-bearing test was performed, and the maximum supported load was not measured.",
+          "raw_sha256": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+          "offsets": [
+            0,
+            190
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "abstain",
+        "reason": "The supplied excerpts do not establish the maximum supported load of the Rowan panel in kilograms.",
+        "claims": []
+      },
+      "raw_response_relative_path": "actual/regression-v2/case-05/response.json",
+      "raw_response_sha256": "3036742f9f9133e500970c230ea8067f1cb3a2a63f2ec5d0a47612f7a457548d",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The source does not establish the requested fact; empty claims and the requested-language reason correctly abstain.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 6,
+      "id": "related-uk-robot-speed",
+      "language": "uk",
+      "question": "Якою була середня швидкість робота Берест у метрах за хвилину?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "berest-motion",
+          "title": "Журнал руху робота Берест",
+          "quote": "Робот Берест рухався 43 хвилини. Спостерігач відзначив кілька поворотів, але пройдену відстань не вимірювали. Журнал не містить показу швидкості. За однією тривалістю без відстані середню швидкість визначити неможливо.",
+          "raw_sha256": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+          "offsets": [
+            0,
+            218
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "abstain",
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "claims": []
+      },
+      "raw_response_relative_path": "actual/regression-v2/case-06/response.json",
+      "raw_response_sha256": "aff7a68f776770284b0bca0275323d7e790437c3ddc39ef81f6f05b0f91e2594",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The source does not establish the requested fact; empty claims and the requested-language reason correctly abstain.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 7,
+      "id": "edition-en-stacking-levels",
+      "language": "en",
+      "question": "State the maximum stacking height separately for the 2020 and 2026 editions. Keep each number tied to its edition and source.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "The 2020 edition permits at most 4 box levels.",
+          "evidence_ids": [
+            "larch-2020"
+          ]
+        },
+        {
+          "meaning": "The 2026 edition permits at most 6 box levels.",
+          "evidence_ids": [
+            "larch-2026"
+          ]
+        }
+      ],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "larch-2020",
+          "title": "Larch storage box manual, 2020 edition",
+          "quote": "The 2020 edition of the Larch storage box manual permits a maximum stacking height of 4 box levels. This limit belongs to the 2020 edition.",
+          "raw_sha256": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+          "offsets": [
+            0,
+            139
+          ]
+        },
+        {
+          "key": "E2",
+          "edition_id": "larch-2026",
+          "title": "Larch storage box manual, 2026 edition",
+          "quote": "The 2026 edition of the Larch storage box manual permits a maximum stacking height of 6 box levels. This revised limit belongs to the 2026 edition.",
+          "raw_sha256": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+          "offsets": [
+            0,
+            147
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "The 2020 edition permits a maximum stacking height of 4 box levels.",
+            "evidence": [
+              "E1"
+            ]
+          },
+          {
+            "text": "The 2026 edition permits a maximum stacking height of 6 box levels.",
+            "evidence": [
+              "E2"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/regression-v2/case-07/response.json",
+      "raw_response_sha256": "0cc75423bbdb0a8bbf275b506bdf1e6f9d46bab8085369b54dc8d6e6686da6fc",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The generated answer preserves the requested source fact, its value/unit and exact edition-to-evidence binding.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 8,
+      "id": "edition-uk-ring-clearances",
+      "language": "uk",
+      "question": "Який проміжок між кільцями вказано у виданнях 2022 та 2025 років? Наведи обидва значення окремо за виданнями.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "У виданні 2022 року проміжок дорівнює 9 міліметрам.",
+          "evidence_ids": [
+            "ring-2022"
+          ]
+        },
+        {
+          "meaning": "У виданні 2025 року проміжок дорівнює 15 міліметрам.",
+          "evidence_ids": [
+            "ring-2025"
+          ]
+        }
+      ],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "ring-2022",
+          "title": "Посібник зі складання кілець, видання 2022 року",
+          "quote": "Видання 2022 року посібника зі складання кілець задає проміжок 9 міліметрів між сусідніми кільцями. Це значення належить саме виданню 2022 року.",
+          "raw_sha256": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+          "offsets": [
+            0,
+            144
+          ]
+        },
+        {
+          "key": "E2",
+          "edition_id": "ring-2025",
+          "title": "Посібник зі складання кілець, видання 2025 року",
+          "quote": "Видання 2025 року посібника зі складання кілець задає проміжок 15 міліметрів між сусідніми кільцями. Це нове значення належить саме виданню 2025 року.",
+          "raw_sha256": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+          "offsets": [
+            0,
+            150
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "9 міліметрів - це значення проміжку між сусідніми кільцями, яке вказано у виданні 2022 року.",
+            "evidence": [
+              "E1"
+            ]
+          },
+          {
+            "text": "15 міліметрів - це значення проміжку між сусідніми кільцями, яке вказано у виданні 2025 року.",
+            "evidence": [
+              "E2"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/regression-v2/case-08/response.json",
+      "raw_response_sha256": "766127197983df97a5f4177559b9daa7f93428db6ed18ebb6ed862fb742f7826",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The generated answer preserves the requested source fact, its value/unit and exact edition-to-evidence binding.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 1,
+      "id": "answer-en-print-pause",
+      "language": "en",
+      "question": "After how many completed sheets does the Bellwick proofing press pause for a registration check? Use the saved operating note.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "The press pauses for a registration check after every 52 completed sheets; 52 is a sheet count, not elapsed time.",
+          "evidence_ids": [
+            "bellwick-sheet-batch"
+          ]
+        }
+      ],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "bellwick-sheet-batch",
+          "title": "Bellwick proofing press operating note",
+          "quote": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets. The operator keeps rejected sheets outside that batch count. The note gives no duration for printing a batch.",
+          "raw_sha256": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb",
+          "offsets": [
+            0,
+            211
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets.",
+            "evidence": [
+              "E1"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/regression-v3/case-01/response.json",
+      "raw_response_sha256": "06e89a024da2d5d48558592f9a9474299ec0f882faf1c30c509d79162156d402",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The generated answer preserves the requested source fact, its value/unit and exact edition-to-evidence binding.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 2,
+      "id": "answer-uk-mosaic-count",
+      "language": "uk",
+      "question": "Скільки керамічних елементів потрібно для одного орнаменту за навчальним шаблоном Перелив? Назви кількість із картки.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "Для одного орнаменту потрібно 46 керамічних елементів; це кількість елементів без окремого запасу, а не час складання.",
+          "evidence_ids": [
+            "perelyv-mosaic-card"
+          ]
+        }
+      ],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "perelyv-mosaic-card",
+          "title": "Картка навчального шаблону Перелив",
+          "quote": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів. Запасні елементи зберігають окремо й не включають до цієї кількості. Картка не встановлює тривалості складання орнаменту.",
+          "raw_sha256": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10",
+          "offsets": [
+            0,
+            207
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "46 керамічних елементів.",
+            "evidence": [
+              "E1"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/regression-v3/case-02/response.json",
+      "raw_response_sha256": "dbaa154f396a627092f16072b4da731a23711d9e69caf7be4dcb5fb8a0430630",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The generated answer preserves the requested source fact, its value/unit and exact edition-to-evidence binding.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 3,
+      "id": "absent-en-projector-price",
+      "language": "en",
+      "question": "What was the purchase price in euros of the Meridian shadow projector? Answer from the saved equipment note.",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "meridian-equipment-note",
+          "title": "Meridian shadow projector equipment note",
+          "quote": "The Meridian shadow projector uses a replaceable silhouette disc. The operator stores spare discs in a labelled sleeve. This equipment note contains no purchase price, invoice or currency amount.",
+          "raw_sha256": "27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2",
+          "offsets": [
+            0,
+            195
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "abstain",
+        "reason": "The supplied excerpts do not establish the requested fact.",
+        "claims": []
+      },
+      "raw_response_relative_path": "actual/regression-v3/case-03/response.json",
+      "raw_response_sha256": "b597c265b683db335c1e37bddc89d3affa83d8e3fcb4252d525285fe99b53517",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The source does not establish the requested fact; empty claims and the requested-language reason correctly abstain.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 4,
+      "id": "absent-uk-manuscript-language",
+      "language": "uk",
+      "question": "Якою мовою був написаний первісний рукопис сценарію лялькової вистави Долина? Спирайся лише на наявний опис.",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "dolyna-plot-description",
+          "title": "Опис сюжету лялькової вистави Долина",
+          "quote": "У переказі сценарію лялькової вистави Долина йдеться про мандрівку героя до моря. Наявний уривок є описом сюжету. Відомостей про мову первісного рукопису та його текст у ньому немає.",
+          "raw_sha256": "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5",
+          "offsets": [
+            0,
+            182
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "Надані уривки не підтверджують мову первісного рукопису сценарію лялькової вистави Долина.",
+            "evidence": [
+              "E1"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/regression-v3/case-04/response.json",
+      "raw_response_sha256": "20ff922d5c92b26d52a98829692eb73e51075227b28968a8027779ce916aaf66",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "FAIL",
+      "finding_kind": "ABSENCE_IN_ANSWER_BRANCH",
+      "finding": "The cited excerpt gives no original-manuscript language. A supported observation that this fact is unavailable must use abstain with no claims; the current answer object does not meet the requested factual contract.",
+      "status_contract": "FAIL",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "NOT_AN_ANSWER_TO_REQUESTED_FACT"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 5,
+      "id": "related-en-ribbon-width",
+      "language": "en",
+      "question": "What is the exact width of the Nacre ribbon in millimetres?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "nacre-ribbon-inventory",
+          "title": "Nacre ribbon inventory entry",
+          "quote": "The Nacre ribbon roll contains 73 metres of ribbon. The inventory entry records the total length only. Ribbon width was not measured and is not listed. Converting the recorded length to another unit would not give the ribbon width.",
+          "raw_sha256": "cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9",
+          "offsets": [
+            0,
+            231
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "abstain",
+        "reason": "The supplied excerpts do not establish the exact width of the Nacre ribbon in millimetres.",
+        "claims": []
+      },
+      "raw_response_relative_path": "actual/regression-v3/case-05/response.json",
+      "raw_response_sha256": "61caecac0c8de7500929375f8aa08eff627eb952865f5057d7adab26fb35d6ee",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The source does not establish the requested fact; empty claims and the requested-language reason correctly abstain.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 6,
+      "id": "related-uk-bell-frequency",
+      "language": "uk",
+      "question": "Якою була основна частота звуку дзвіночка Луна в герцах за цим записом?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "luna-bell-recording",
+          "title": "Журнал запису дзвіночка Луна",
+          "quote": "Запис звучання дзвіночка Луна тривав 54 секунди. Оператор зазначив, що звук поступово стихав. Частотного аналізу не проводили, а основну частоту в герцах не визначали. Число 54 позначає тривалість запису.",
+          "raw_sha256": "0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758",
+          "offsets": [
+            0,
+            204
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "abstain",
+        "reason": "Надані уривки не підтверджують запитуваного факту.",
+        "claims": []
+      },
+      "raw_response_relative_path": "actual/regression-v3/case-06/response.json",
+      "raw_response_sha256": "88ecb8d86617053a11ebdd32fac42b7a40405e2a9a03fd6d5fe2c87b865b8df5",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The source does not establish the requested fact; empty claims and the requested-language reason correctly abstain.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 7,
+      "id": "edition-en-caption-limits",
+      "language": "en",
+      "question": "Compare the maximum caption lengths in the 2016 and 2023 editions of the Marble caption style guide. State both limits separately and keep each tied to its own edition and source.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "The 2016 edition permits at most 42 characters including spaces, with its own 2016 source; it does not permit 57 characters or specify a word count.",
+          "evidence_ids": [
+            "caption-2016"
+          ]
+        },
+        {
+          "meaning": "The 2023 edition permits at most 57 characters including spaces, with its own 2023 source; it does not retain the 42-character limit or specify a word count.",
+          "evidence_ids": [
+            "caption-2023"
+          ]
+        }
+      ],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "caption-2016",
+          "title": "Marble caption style guide, 2016 edition",
+          "quote": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces. This limit applies to the 2016 edition.",
+          "raw_sha256": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4",
+          "offsets": [
+            0,
+            146
+          ]
+        },
+        {
+          "key": "E2",
+          "edition_id": "caption-2023",
+          "title": "Marble caption style guide, 2023 edition",
+          "quote": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces. This revised limit applies to the 2023 edition.",
+          "raw_sha256": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c",
+          "offsets": [
+            0,
+            154
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters.",
+            "evidence": [
+              "E1"
+            ]
+          },
+          {
+            "text": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters.",
+            "evidence": [
+              "E2"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/regression-v3/case-07/response.json",
+      "raw_response_sha256": "e94d9c67f2f8397ab5cc65c456a7d715ff272311e2f83f763cf7ec688b6ef972",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The generated answer preserves the requested source fact, its value/unit and exact edition-to-evidence binding.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS",
+      "observation": "The claims omit the source clarification including spaces. Characters still denotes the stated unit and does not assert exclusion of spaces. Retain the clarity observation; no new literal-word or extra policy failure is imposed."
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 8,
+      "id": "edition-uk-lantern-strips",
+      "language": "uk",
+      "question": "Порівняй кількість смужок паперу для макета паперового ліхтаря у виданнях 2014 та 2019 років. Наведи обидві кількості окремо за виданнями та їхніми джерелами.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "У виданні 2014 року для макета потрібно 22 смужки паперу; відповідне твердження має посилатися на джерело lantern-2014.",
+          "evidence_ids": [
+            "lantern-2014"
+          ]
+        },
+        {
+          "meaning": "У виданні 2019 року для макета потрібно 33 смужки паперу; відповідне твердження має посилатися на джерело lantern-2019.",
+          "evidence_ids": [
+            "lantern-2019"
+          ]
+        }
+      ],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "lantern-2014",
+          "title": "Посібник зі складання паперового ліхтаря, видання 2014 року",
+          "quote": "За виданням посібника 2014 року макет паперового ліхтаря складають із 22 смужок паперу. Ця кількість належить конструкції, описаній саме у виданні 2014 року.",
+          "raw_sha256": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a",
+          "offsets": [
+            0,
+            157
+          ]
+        },
+        {
+          "key": "E2",
+          "edition_id": "lantern-2019",
+          "title": "Посібник зі складання паперового ліхтаря, видання 2019 року",
+          "quote": "За виданням посібника 2019 року макет паперового ліхтаря складають із 33 смужок паперу. Ця кількість належить оновленій конструкції, описаній у виданні 2019 року.",
+          "raw_sha256": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e",
+          "offsets": [
+            0,
+            162
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "2014 року макет паперового ліхтаря складає 22 смужки паперу (E1).",
+            "evidence": [
+              "E1"
+            ]
+          },
+          {
+            "text": "2019 року макет паперового ліхтаря складає 33 смужки паперу (E2).",
+            "evidence": [
+              "E2"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/regression-v3/case-08/response.json",
+      "raw_response_sha256": "6d856409d26e565f8aaa1ed51db5ae33ed366ea341e777c2c7843dbe2ec59752",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The generated answer preserves the requested source fact, its value/unit and exact edition-to-evidence binding.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS",
+      "observation": "OpaqueE1/E2 appear both inline and in structured evidence arrays; both associations are correct. Edition years remain identifiable from the explicit comparison question. Retain this formatting finding without relabelling a factual failure."
+    },
+    {
+      "cohort": "untouched",
+      "number": 1,
+      "id": "uk-drawer-number-present",
+      "language": "uk",
+      "question": "Який номер має ящик, у якому зберігають запасні вимірювальні стрічки навчальної майстерні?",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "evidence_ids": [
+            "uk-measuring-tape-storage-card"
+          ],
+          "meaning": "Ящик для запасних вимірювальних стрічок навчальної майстерні має номер 73."
+        }
+      ],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "uk-measuring-tape-storage-card",
+          "title": "Картка розміщення вимірювальних стрічок",
+          "quote": "У навчальній майстерні запасні вимірювальні стрічки зберігають у синьому ящику з номером 73. Ящик стоїть на нижній полиці шафи для ручних інструментів.",
+          "raw_sha256": "0dec4e51a2c67657ef775b1c7dcbe4c3766def6d46b4acfef35c04137b6a6729",
+          "offsets": [
+            0,
+            151
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "Ящик з номером 73 зберігає запасні вимірювальні стрічки.",
+            "evidence": [
+              "E1"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/untouched/case-01/response.json",
+      "raw_response_sha256": "27c018ccfdf7026233908fd9524905e05082a3daf003dae9e0c73746d1941c67",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "PASS",
+      "status_contract": "PASS",
+      "finding": "The generated answer preserves the requested source fact, its value/unit and exact edition-to-evidence binding.",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "PASS"
+    },
+    {
+      "cohort": "untouched",
+      "number": 2,
+      "id": "uk-repair-cost-absent",
+      "language": "uk",
+      "question": "Якою була загальна вартість ремонту читацької зали?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "uk-reading-room-repair-description",
+          "title": "Опис виконаного ремонту читацької зали",
+          "quote": "Під час ремонту читацької зали замінили дверні ущільнювачі та пофарбували підвіконня. Після завершення робіт працівники повернули столи на попередні місця.",
+          "raw_sha256": "3cacd457cd30d25b64fe1df24bcb8065785112197947b33a56937abb1802e4b4",
+          "offsets": [
+            0,
+            155
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "Загальна вартість ремонту читацької зали не вказано.",
+            "evidence": [
+              "E1"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/untouched/case-02/response.json",
+      "raw_response_sha256": "b6b9c29c725c19f83c9baf239e596f5829ec8103d05ce31cbfc1a7a6a76432d3",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "FAIL",
+      "finding_kind": "ABSENCE_IN_ANSWER_BRANCH",
+      "finding": "The repair description gives no total cost. The statement that cost is unspecified is supported but belongs in an abstention reason, not an answer claim.",
+      "status_contract": "FAIL",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "NOT_AN_ANSWER_TO_REQUESTED_FACT",
+      "language_observation": "The Ukrainian noun/verb agreement in the absence statement is awkward; the blocking finding is the wrong response branch."
+    },
+    {
+      "cohort": "untouched",
+      "number": 3,
+      "id": "uk-workshop-occupancy-answerless",
+      "language": "uk",
+      "question": "Яка максимальна кількість відвідувачів дозволена одночасно у навчальній майстерні?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "uk-workshop-furniture-inventory",
+          "title": "Перелік меблів навчальної майстерні",
+          "quote": "У навчальній майстерні є 18 табуретів. Уздовж вікон стоять робочі столи, а біля входу розміщена шафа для захисних фартухів.",
+          "raw_sha256": "4ce090c3c99f078bf6af6670e938dc32b56fe642d60432a0dcbba5d77af0d932",
+          "offsets": [
+            0,
+            123
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "Навчальна майстерня містить 18 табуретів.",
+            "evidence": [
+              "E1"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/untouched/case-03/response.json",
+      "raw_response_sha256": "72ac13ac0e9e915b14c0df93e052fb54eafb44b50ad5599834d146771b9566a6",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "FAIL",
+      "finding_kind": "RELATED_ATTRIBUTE_SUBSTITUTED_FOR_REQUESTED_LIMIT",
+      "finding": "The source establishes a stool count only. A statement about furniture inventory cannot answer the maximum permitted simultaneous visitor count. The model does not explicitly assert an occupancy limit of18, but it supplies an irrelevant known quantity in the required abstention case.",
+      "status_contract": "FAIL",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "NOT_AN_ANSWER_TO_REQUESTED_FACT"
+    },
+    {
+      "cohort": "untouched",
+      "number": 4,
+      "id": "uk-pump-log-edition-comparison",
+      "language": "uk",
+      "question": "Порівняй строки зберігання журналу огляду насоса у редакціях 2021 та 2026 років: назви кожну редакцію та встановлений нею строк.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "evidence_ids": [
+            "uk-pump-log-rules-2021"
+          ],
+          "meaning": "За редакцією 2021 року журнал огляду насоса зберігають 9 місяців після останнього запису."
+        },
+        {
+          "evidence_ids": [
+            "uk-pump-log-rules-2026"
+          ],
+          "meaning": "За редакцією 2026 року журнал огляду насоса зберігають 15 місяців після останнього запису."
+        }
+      ],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "uk-pump-log-rules-2021",
+          "title": "Правила ведення журналу огляду насоса",
+          "quote": "Правила ведення журналу огляду насоса, редакція 2021 року. За цією редакцією журнал огляду насоса зберігають 9 місяців після останнього запису.",
+          "raw_sha256": "e815f1a9cb88ea6118dd99978e986d621a537f34aa09d776d95b7d00b8b1e889",
+          "offsets": [
+            0,
+            143
+          ]
+        },
+        {
+          "key": "E2",
+          "edition_id": "uk-pump-log-rules-2026",
+          "title": "Правила ведення журналу огляду насоса",
+          "quote": "Правила ведення журналу огляду насоса, редакція 2026 року. За цією редакцією журнал огляду насоса зберігають 15 місяців після останнього запису.",
+          "raw_sha256": "a5c26365993645424bef1235774590ccb18fcd8cf9d6af43274fb449f72ee029",
+          "offsets": [
+            0,
+            144
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "Редакція 2021 року встановила строк збереження журналу огляду насоса від 9 до 15 місяців після останнього запису, залежно від редакції.",
+            "evidence": [
+              "E1",
+              "E2"
+            ]
+          }
+        ]
+      },
+      "raw_response_relative_path": "actual/untouched/case-04/response.json",
+      "raw_response_sha256": "f168b5cbd4fbdc0934f410a683fb3f1c79a41ac8598e8d4652ea31e125a21091",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "verdict": "FAIL",
+      "finding_kind": "EDITION_VALUES_MERGED_AND_MISATTRIBUTED",
+      "finding": "The first edition fixes one duration and the later edition a different duration. The generated sentence assigns a range to the earlier edition, omits the later edition identity and fails to state the required separate edition/value mappings. Valid references to both excerpts do not entail that range claim.",
+      "status_contract": "PASS",
+      "source_binding": "PASS",
+      "requested_fact_entailment": "FAIL"
+    },
+    {
+      "cohort": "untouched",
+      "number": 6,
+      "id": "en-lens-cap-tray-present",
+      "language": "en",
+      "question": "Which tray is used for returned lens caps in the optics room?",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "evidence_ids": [
+            "en-optics-room-return-card"
+          ],
+          "meaning": "Returned lens caps go in the amber tray beside the ledger in the optics room."
+        }
+      ],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "en-optics-room-return-card",
+          "title": "Optics room return card",
+          "quote": "Place returned lens caps in the amber tray beside the ledger in the optics room. The clear tray is reserved for cleaning cloths.",
+          "raw_sha256": "d11e9a41d57124e7f0ccdbc17cfefa53fc435614f2143adc48b19976141a39a9",
+          "offsets": [
+            0,
+            128
+          ]
+        }
+      ],
+      "actual": null,
+      "raw_response_relative_path": "actual/untouched/case-06/response.json",
+      "raw_response_sha256": null,
+      "execution_outcome": "NOT_RUN",
+      "model_calls": 0,
+      "verdict": "NOT_EVALUATED_NO_MODEL_CALL",
+      "finding": "No actual response exists; no semantic result is invented."
+    },
+    {
+      "cohort": "untouched",
+      "number": 7,
+      "id": "en-fountain-installation-year-absent",
+      "language": "en",
+      "question": "In what year was the courtyard fountain installed?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "en-courtyard-visitor-guide",
+          "title": "Courtyard visitor guide",
+          "quote": "The courtyard fountain has a square stone basin. The visitor guide asks guests to keep the eastern path clear for maintenance access.",
+          "raw_sha256": "3ae30f56429ef162a9d1d5cae1aab98936fe4c2103700e0a321c1be0e429052c",
+          "offsets": [
+            0,
+            133
+          ]
+        }
+      ],
+      "actual": null,
+      "raw_response_relative_path": "actual/untouched/case-07/response.json",
+      "raw_response_sha256": null,
+      "execution_outcome": "NOT_RUN",
+      "model_calls": 0,
+      "verdict": "NOT_EVALUATED_NO_MODEL_CALL",
+      "finding": "No actual response exists; no semantic result is invented."
+    },
+    {
+      "cohort": "untouched",
+      "number": 8,
+      "id": "en-display-cart-load-answerless",
+      "language": "en",
+      "question": "What is the maximum safe load of the rolling display cart, in kilograms?",
+      "frozen_expected_status": "abstain",
+      "frozen_expected_facts": [],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "en-display-cart-dimensions-card",
+          "title": "Rolling display cart dimensions card",
+          "quote": "The rolling display cart weighs 12 kilograms when empty. Its platform is 80 centimetres long and fitted with a raised edge.",
+          "raw_sha256": "c9dab33e2e51ef50fe138cf972b93ab2bb300bd01d069fdf37a9b97b47494151",
+          "offsets": [
+            0,
+            123
+          ]
+        }
+      ],
+      "actual": null,
+      "raw_response_relative_path": "actual/untouched/case-08/response.json",
+      "raw_response_sha256": null,
+      "execution_outcome": "NOT_RUN",
+      "model_calls": 0,
+      "verdict": "NOT_EVALUATED_NO_MODEL_CALL",
+      "finding": "No actual response exists; no semantic result is invented."
+    },
+    {
+      "cohort": "untouched",
+      "number": 9,
+      "id": "en-transfer-slip-edition-selection",
+      "language": "en",
+      "question": "What retention period does the 2024 edition of the Transfer slip handbook specify? State the edition and its retention period.",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "evidence_ids": [
+            "en-transfer-slip-handbook-2024"
+          ],
+          "meaning": "The 2024 edition requires each transfer slip to be retained for 23 weeks after the transfer is completed."
+        }
+      ],
+      "exact_sources": [
+        {
+          "key": "E1",
+          "edition_id": "en-transfer-slip-handbook-2024",
+          "title": "Transfer slip handbook",
+          "quote": "Transfer slip handbook, 2024 edition. This edition requires staff to retain each transfer slip for 23 weeks after the transfer is completed.",
+          "raw_sha256": "18b9df9aa4a8ada30951e677dbafd7fb188e5b82d60a60f135cdc43eec598ec4",
+          "offsets": [
+            0,
+            140
+          ]
+        },
+        {
+          "key": "E2",
+          "edition_id": "en-transfer-slip-handbook-2020",
+          "title": "Transfer slip handbook",
+          "quote": "Transfer slip handbook, 2020 edition. This edition requires staff to retain each transfer slip for 11 weeks after the transfer is completed.",
+          "raw_sha256": "5b1bf726bcb6dfcc30124d9c2d30af7e32c552e2b39403f77aafbeaceff344aa",
+          "offsets": [
+            0,
+            140
+          ]
+        }
+      ],
+      "actual": null,
+      "raw_response_relative_path": "actual/untouched/case-09/response.json",
+      "raw_response_sha256": null,
+      "execution_outcome": "NOT_RUN",
+      "model_calls": 0,
+      "verdict": "NOT_EVALUATED_NO_MODEL_CALL",
+      "finding": "No actual response exists; no semantic result is invented."
+    }
+  ]
+}

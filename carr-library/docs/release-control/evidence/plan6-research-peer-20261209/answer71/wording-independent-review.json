@@ -1,0 +1,44 @@
+{
+  "answer_quality_done": false,
+  "answer_system_sha256": "b38c1c16a559a2ddd34f63bc05bbee02e07145cd9fa2a38e9db3e85aed2818a7",
+  "blocking_findings": [],
+  "findings": [
+    {
+      "assessment": "The exception requires explicit excerpt support for the same relation asked by the question. It distinguishes whether an event happened, whether it was reported, and whether it was measured. Failure to report or measure an event does not establish that the event did not occur.",
+      "topic": "Supported negative is a source-supported answer"
+    },
+    {
+      "assessment": "The preceding rule keeps absence of a requested fact or value out of answer claims. A related topic, a different property, quantity, person, time or edition cannot substitute for the missing fact. The negative-answer exception is conditioned on a question asking that negative relation and explicit source evidence, so it does not license a generic missing-information sentence as an answer to a requested value.",
+      "topic": "Missing requested value remains abstention"
+    },
+    {
+      "assessment": "The protocol requires every requested fact to be established before answering, and directs abstention if any requested part is unsupported. Comparison claims remain separate per requested source or edition and retain property, value, unit, reference event and qualification.",
+      "topic": "Completeness of requested parts"
+    },
+    {
+      "assessment": "The wording requires explicit evidence for a negative. Mere silence in an excerpt or a related discussion is not an explicit statement that a full source never reported a fact. This boundary is logically coherent, though model adherence still requires actual independent execution.",
+      "topic": "Partial excerpt is not proof of global absence"
+    },
+    {
+      "assessment": "Claims cite only supporting supplied IDs; source-specific conflicting statements are reported as disagreement rather than resolved by assumption or combined into one edition. Authentic source quotes remain application-provided and structural checks do not claim model reasoning verification.",
+      "topic": "Citation and contradiction semantics"
+    }
+  ],
+  "inference_executed": false,
+  "limits": [
+    "This is a prompt-contract review, not evidence that the actual model obeys the instructions.",
+    "No new acceptance threshold, corpus label, test case, runtime default or implementation change was introduced.",
+    "Separate mechanical AST/byte/schema and unchanged-summary review belongs to the pending_evidence agent.",
+    "Supported-negative, related-but-answerless and multi-part completeness behavior still require the frozen actual independent answer qualification."
+  ],
+  "new_v5_facts_read": false,
+  "primary_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43/carr-library/src/carr_library/research/local_answers.py",
+  "production_changes": false,
+  "review_scope": "Read-only semantic review of general answer/abstention instructions. No model execution and no new v5 corpus facts or labels read.",
+  "schema": "plan6-answer-prompt-wording-independent-review/1",
+  "source_commit": "71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43",
+  "source_git_blob": "e1c327cb0583f33dba9e65bfc53fdba323abc16d",
+  "source_path": "carr-library/src/carr_library/research/local_answers.py",
+  "source_sha256": "5d41fce7c3dcaf6e96697259ed3e17a37bd5cff28373b4b5382d3c6524adba04",
+  "status": "PASS_BOUNDED_WORDING_REVIEW"
+}

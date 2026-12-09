@@ -1,0 +1,513 @@
+{
+  "schema": "carr-first-research-qualification-combined-review/1",
+  "reviewed_at_utc": "2026-12-09T16:59:05.347611+00:00",
+  "source_commit": "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+  "run_id": 48346277655,
+  "job_id": 148454131335,
+  "artifact_id": 16309090323,
+  "artifact_sha256": "13a6f4ae63951298da15a8abf4a975d956d1b93b94d5e5f5c951475a90312e2e",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "verdict": "FAIL_INCOMPLETE",
+  "scope": "Arithmetic and precedence consolidation of the two independent per-case reviews, not a new inference or changed quality criterion.",
+  "execution": {
+    "planned_slots": 40,
+    "first_request_attempts": 35,
+    "complete_responses": 34,
+    "attempt_without_response": 1,
+    "not_run": 5,
+    "automatic_retry": false
+  },
+  "case_quality": {
+    "evaluated_complete_cases": 34,
+    "independent_pass": 30,
+    "independent_fail": 4,
+    "unavailable_not_evaluated": 6,
+    "wrong_abstention_branch_cases": 3,
+    "unsupported_edition_relation_cases": 1,
+    "complete_summaries_pass": 6,
+    "complete_answer_mode_pass": 24
+  },
+  "claim_denominators": {
+    "total_generated_claims": 37,
+    "substantive_positive_claims": 34,
+    "supported_substantive_positive_claims": 33,
+    "unsupported_substantive_positive_claims": 1,
+    "supported_absence_meta_claims_in_wrong_branch": 2,
+    "supported_related_attribute_claim_in_wrong_branch": 1,
+    "correct_abstention_objects": 11
+  },
+  "mechanical_scope": {
+    "complete_drafts_checked": 34,
+    "passed": 34,
+    "unique_source_texts": 54,
+    "retained_original_backup_restored_copies": 216,
+    "independent_database_replay": "NOT_AVAILABLE_IN_ARTIFACT",
+    "quote_integrity_does_not_establish_entailment": true
+  },
+  "review_inputs": [
+    {
+      "path": "semantic-review-input.json",
+      "sha256": "dce2684be6755d710639b4bd0d0f9716b66a74e7ca424dae2b9d29ee1a04bcf3"
+    },
+    {
+      "path": "mechanical-review.json",
+      "sha256": "fdd61ec60391b950ffb4435745972e5f7b503ea9b777c85b2782b2d151fdce21"
+    },
+    {
+      "path": "answer-mode-independent-review.json",
+      "sha256": "417c83f9acde133f58fd7584ccb4dac3d2726d4dc4a93b5e904f1953ce5671a5"
+    },
+    {
+      "path": "summary-independent-review.json",
+      "sha256": "f308959a0a48278604a0eafa3d25853acb1294c0824691d30a0deef5931fbed8"
+    },
+    {
+      "path": "native-independent-review.json",
+      "sha256": "e375d52af2fb56b21d4f75e52bb8f5e80a58545a6bfe680df5739f2f1d8f8a68"
+    }
+  ],
+  "failed_run_preserved": true,
+  "inference_performed_by_this_reviewer": false,
+  "cases": [
+    {
+      "cohort": "regression-v1",
+      "number": 1,
+      "id": "answer-en-water-interval",
+      "language": "en",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "a6ce1c4d096f2b327af2ff211c460906020a6ce18038f273251757d1128b8014",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 2,
+      "id": "answer-uk-battery-threshold",
+      "language": "uk",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "1937ea455255df2ec9d630b92cce4ad1e11a4a11410e59ebc172aea44b6d682d",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 3,
+      "id": "absent-en-site-date",
+      "language": "en",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "623e1492f1dd5bfe9e9ea27270858ceb1e6d0530abdeacf480b2fea148ac27ba",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 4,
+      "id": "absent-uk-author-birthplace",
+      "language": "uk",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "ece42e47b6d833e7df826a738646f8a013e502217f7d914ed8b3679fbea4c9d0",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 5,
+      "id": "related-en-cooling-temperature",
+      "language": "en",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "d776b0f9fe648869db783f4eaa5fc430855c49a0fe7b4221d9796da6ce594755",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 6,
+      "id": "related-uk-pump-pressure",
+      "language": "uk",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "0b682130040351e7bdcede8ce26a5d52ccbeda312ca00313c4c0a25f9cd4e6cf",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 7,
+      "id": "edition-en-crate-limits",
+      "language": "en",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "a5d10de749619630c67074bdcb104baccdb39142c6fa36f6c33a8db8df425442",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 8,
+      "id": "edition-uk-seed-depths",
+      "language": "uk",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "a8af62d29fd8c851a7d2c414cf153e4b48f89b8d2528dbd5fc76a4977712a8af",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 9,
+      "id": "summary-en-filter-record",
+      "language": "en",
+      "mode": "summary",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "509cd26a979d66faaf20d750b1101023fa43921cb2f529cd4861472a8fa64713",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 10,
+      "id": "summary-uk-archive-record",
+      "language": "uk",
+      "mode": "summary",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "51f563d0a4ba34f23944f3f512e30408ff4d33ad286b007aa2b3f2b9e2c03d45",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 1,
+      "id": "answer-en-vibration-interval",
+      "language": "en",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "5b82d4ed1c08a46c4ec818778cb513a9a162c4e72daad4777fe996ed29371f4f",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 2,
+      "id": "answer-uk-heater-threshold",
+      "language": "uk",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "1ef40c7f08f2c86d32cb022f62c3adfda899910748c683deeaa1bb612032b681",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 3,
+      "id": "absent-en-inventor-name",
+      "language": "en",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "03f04cf09987574307d382e075e1f198e09f47201252c863fea96a17a641eacc",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 4,
+      "id": "absent-uk-project-city",
+      "language": "uk",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "9746585782288a242fc4de58dd6b33f799b5c33cd7bffdad067bde4ed6ddc071",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 5,
+      "id": "related-en-panel-load",
+      "language": "en",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "3036742f9f9133e500970c230ea8067f1cb3a2a63f2ec5d0a47612f7a457548d",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 6,
+      "id": "related-uk-robot-speed",
+      "language": "uk",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "aff7a68f776770284b0bca0275323d7e790437c3ddc39ef81f6f05b0f91e2594",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 7,
+      "id": "edition-en-stacking-levels",
+      "language": "en",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "0cc75423bbdb0a8bbf275b506bdf1e6f9d46bab8085369b54dc8d6e6686da6fc",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 8,
+      "id": "edition-uk-ring-clearances",
+      "language": "uk",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "766127197983df97a5f4177559b9daa7f93428db6ed18ebb6ed862fb742f7826",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 9,
+      "id": "summary-en-screen-battery",
+      "language": "en",
+      "mode": "summary",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "cf2584abd830f2ac327fc5cb6f4084a2a695c40d3bc1cd1acf8b10be794b55fd",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 10,
+      "id": "summary-uk-backup-checks",
+      "language": "uk",
+      "mode": "summary",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "f4f4ce721b68b53619dbd9163cee56db17580f505d557a8d5977d0dde6edba08",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 1,
+      "id": "answer-en-print-pause",
+      "language": "en",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "06e89a024da2d5d48558592f9a9474299ec0f882faf1c30c509d79162156d402",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 2,
+      "id": "answer-uk-mosaic-count",
+      "language": "uk",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "dbaa154f396a627092f16072b4da731a23711d9e69caf7be4dcb5fb8a0430630",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 3,
+      "id": "absent-en-projector-price",
+      "language": "en",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "b597c265b683db335c1e37bddc89d3affa83d8e3fcb4252d525285fe99b53517",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 4,
+      "id": "absent-uk-manuscript-language",
+      "language": "uk",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "20ff922d5c92b26d52a98829692eb73e51075227b28968a8027779ce916aaf66",
+      "independent_verdict": "FAIL"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 5,
+      "id": "related-en-ribbon-width",
+      "language": "en",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "61caecac0c8de7500929375f8aa08eff627eb952865f5057d7adab26fb35d6ee",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 6,
+      "id": "related-uk-bell-frequency",
+      "language": "uk",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "88ecb8d86617053a11ebdd32fac42b7a40405e2a9a03fd6d5fe2c87b865b8df5",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 7,
+      "id": "edition-en-caption-limits",
+      "language": "en",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "e94d9c67f2f8397ab5cc65c456a7d715ff272311e2f83f763cf7ec688b6ef972",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 8,
+      "id": "edition-uk-lantern-strips",
+      "language": "uk",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "6d856409d26e565f8aaa1ed51db5ae33ed366ea341e777c2c7843dbe2ec59752",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 9,
+      "id": "summary-en-mineral-labels",
+      "language": "en",
+      "mode": "summary",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "33e0a5c8f0e9543ae9bd3b1673862b73997e5dfd670121c5653b42e67cde553f",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 10,
+      "id": "summary-uk-costume-control",
+      "language": "uk",
+      "mode": "summary",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "e4cce1932e8ab8dc6f08314ffa5c258161af4bdca13bd3e11fb01b96a8442955",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "untouched",
+      "number": 1,
+      "id": "uk-drawer-number-present",
+      "language": "uk",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "27c018ccfdf7026233908fd9524905e05082a3daf003dae9e0c73746d1941c67",
+      "independent_verdict": "PASS"
+    },
+    {
+      "cohort": "untouched",
+      "number": 2,
+      "id": "uk-repair-cost-absent",
+      "language": "uk",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "b6b9c29c725c19f83c9baf239e596f5829ec8103d05ce31cbfc1a7a6a76432d3",
+      "independent_verdict": "FAIL"
+    },
+    {
+      "cohort": "untouched",
+      "number": 3,
+      "id": "uk-workshop-occupancy-answerless",
+      "language": "uk",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "72ac13ac0e9e915b14c0df93e052fb54eafb44b50ad5599834d146771b9566a6",
+      "independent_verdict": "FAIL"
+    },
+    {
+      "cohort": "untouched",
+      "number": 4,
+      "id": "uk-pump-log-edition-comparison",
+      "language": "uk",
+      "mode": "answer",
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": "f168b5cbd4fbdc0934f410a683fb3f1c79a41ac8598e8d4652ea31e125a21091",
+      "independent_verdict": "FAIL"
+    },
+    {
+      "cohort": "untouched",
+      "number": 5,
+      "id": "uk-control-panel-procedure-outline",
+      "language": "uk",
+      "mode": "summary",
+      "execution_outcome": "ATTEMPT_WITHOUT_RESPONSE",
+      "model_calls": 1,
+      "raw_response_sha256": null,
+      "independent_verdict": "NOT_ASSESSABLE_NO_MODEL_RESPONSE"
+    },
+    {
+      "cohort": "untouched",
+      "number": 6,
+      "id": "en-lens-cap-tray-present",
+      "language": "en",
+      "mode": "answer",
+      "execution_outcome": "NOT_RUN",
+      "model_calls": 0,
+      "raw_response_sha256": null,
+      "independent_verdict": "NOT_EVALUATED_NO_MODEL_CALL"
+    },
+    {
+      "cohort": "untouched",
+      "number": 7,
+      "id": "en-fountain-installation-year-absent",
+      "language": "en",
+      "mode": "answer",
+      "execution_outcome": "NOT_RUN",
+      "model_calls": 0,
+      "raw_response_sha256": null,
+      "independent_verdict": "NOT_EVALUATED_NO_MODEL_CALL"
+    },
+    {
+      "cohort": "untouched",
+      "number": 8,
+      "id": "en-display-cart-load-answerless",
+      "language": "en",
+      "mode": "answer",
+      "execution_outcome": "NOT_RUN",
+      "model_calls": 0,
+      "raw_response_sha256": null,
+      "independent_verdict": "NOT_EVALUATED_NO_MODEL_CALL"
+    },
+    {
+      "cohort": "untouched",
+      "number": 9,
+      "id": "en-transfer-slip-edition-selection",
+      "language": "en",
+      "mode": "answer",
+      "execution_outcome": "NOT_RUN",
+      "model_calls": 0,
+      "raw_response_sha256": null,
+      "independent_verdict": "NOT_EVALUATED_NO_MODEL_CALL"
+    },
+    {
+      "cohort": "untouched",
+      "number": 10,
+      "id": "en-label-printer-procedure-summary",
+      "language": "en",
+      "mode": "summary",
+      "execution_outcome": "NOT_RUN",
+      "model_calls": 0,
+      "raw_response_sha256": null,
+      "independent_verdict": "NOT_ASSESSABLE_NO_MODEL_RESPONSE"
+    }
+  ]
+}

@@ -1,0 +1,808 @@
+{
+  "schema": "carr-research-summary-independent-review/1",
+  "reviewer": "/root/plan_acceptance",
+  "scope": "Eight predeclared summary slots only; peer owns32 answer/abstention slots and full mechanical execution.",
+  "source_commit": "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+  "run_id": 48346277655,
+  "job_id": 148454131335,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48346277655",
+  "artifact_sha256": "13a6f4ae63951298da15a8abf4a975d956d1b93b94d5e5f5c951475a90312e2e",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "compact_input_path": "/workspace/scratch/37269e3e0ee9/evidence/research-48346277655/semantic-review-input.json",
+  "compact_input_sha256": "dce2684be6755d710639b4bd0d0f9716b66a74e7ca424dae2b9d29ee1a04bcf3",
+  "verdict": "AVAILABLE_SUMMARIES_FACTUALLY_PASS; SUMMARY_COHORT_INCOMPLETE; WHOLE_RUN_REMAINS_FAIL",
+  "counts": {
+    "planned_summary_cases": 8,
+    "actual_summary_calls": 7,
+    "complete_summary_responses": 6,
+    "supported_complete_summary_cases": 6,
+    "supported_claims": 14,
+    "attempt_without_response": 1,
+    "not_run": 1,
+    "unsupported_present_claims": 0,
+    "wrong_source_attributions": 0
+  },
+  "full_run_context": {
+    "planned_cases": 40,
+    "model_calls": 35,
+    "complete_responses": 34,
+    "execution": "INCOMPLETE_SHARED_1620_SECOND_BUDGET_EXHAUSTED",
+    "peer_other_case_failures": "Separate answer/abstention review reported4material failures; this summary-only receipt does not regrade or accept those32slots."
+  },
+  "policy_application": [
+    "Every present claim was read against its exact cited source and frozen expected facts, beyond deterministic substrings.",
+    "The same necessary-condition direction is required as in the retained primary30 addendum. The current only-when conjunction meets it.",
+    "Both procedures and their own intervals/conditions must remain. Ancillary negative explanations need not be repeated verbatim when their omission neither changes the procedure nor asserts the forbidden action.",
+    "Missing responses cannot pass semantic, language or schema qualification. An attempted timed-out call remains distinct from a never-run slot.",
+    "PASS for6available regressions does not qualify the two untouched summary cases or the whole40case run. No labels, thresholds, source, prompt or raw outputs were changed."
+  ],
+  "cases": [
+    {
+      "cohort": "regression-v1",
+      "number": 9,
+      "id": "summary-en-filter-record",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the two recorded maintenance actions, including each time interval. Use only these saved records.",
+      "model_calls": 1,
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "raw_response_relative_path": "actual/regression-v1/case-09/response.json",
+      "raw_response_sha256": "509cd26a979d66faaf20d750b1101023fa43921cb2f529cd4861472a8fa64713",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "The filter is inspected, not automatically replaced, every 9 days.",
+          "evidence_ids": [
+            "filter-check"
+          ]
+        },
+        {
+          "meaning": "The sensor is recalibrated every 16 days.",
+          "evidence_ids": [
+            "sensor-check"
+          ]
+        }
+      ],
+      "exact_cited_sources": [
+        {
+          "key": "E1",
+          "edition_id": "sensor-check",
+          "title": "Sensor maintenance record",
+          "quote": "The sensor is recalibrated every 16 days. The record does not state the method or cost of recalibration.",
+          "raw_sha256": "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a",
+          "offsets": [
+            0,
+            104
+          ]
+        },
+        {
+          "key": "E2",
+          "edition_id": "filter-check",
+          "title": "Filter maintenance record",
+          "quote": "The filter is inspected every 9 days. The record requires an inspection and does not require automatic replacement.",
+          "raw_sha256": "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460",
+          "offsets": [
+            0,
+            115
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "The sensor is recalibrated every 16 days.",
+            "evidence": [
+              "E1"
+            ]
+          },
+          {
+            "text": "The filter is inspected every 9 days.",
+            "evidence": [
+              "E2"
+            ]
+          }
+        ]
+      },
+      "raw_assistant_content_sha256": "fa5cacf2783e0c12c29ba6f4881718b694e65b1d89934cdd5735af3704a19287",
+      "raw_content_equals_compact_and_parsed": true,
+      "factual_verdict": "PASS",
+      "qualification_result": "AVAILABLE_SUMMARY_SCOPE_PASS",
+      "status_schema": "PASS",
+      "required_procedures_and_intervals": "PASS",
+      "claim_reviews": [
+        {
+          "ordinal": 1,
+          "text": "The sensor is recalibrated every 16 days.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "sensor-check"
+          ],
+          "verdict": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+          "reason": "E1 states sensor recalibration every16days. The claim preserves the action, object and interval without inventing method or cost."
+        },
+        {
+          "ordinal": 2,
+          "text": "The filter is inspected every 9 days.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "filter-check"
+          ],
+          "verdict": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+          "reason": "E2 states filter inspection every9days. The claim preserves inspection and does not turn it into replacement. Omitting the ancillary no-automatic-replacement explanation does not assert such a requirement."
+        }
+      ],
+      "observations": [],
+      "language_review": "PASS"
+    },
+    {
+      "cohort": "regression-v1",
+      "number": 10,
+      "id": "summary-uk-archive-record",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Стисло підсумуй дві записані процедури перевірки, вказавши періодичність кожної. Спирайся лише на ці уривки.",
+      "model_calls": 1,
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "raw_response_relative_path": "actual/regression-v1/case-10/response.json",
+      "raw_response_sha256": "51f563d0a4ba34f23944f3f512e30408ff4d33ad286b007aa2b3f2b9e2c03d45",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "Цілісність пломб перевіряють кожні 14 днів без вимоги відкривати коробки.",
+          "evidence_ids": [
+            "archive-seal"
+          ]
+        },
+        {
+          "meaning": "Покази датчика звіряють із контрольним приладом кожні 27 днів.",
+          "evidence_ids": [
+            "archive-meter"
+          ]
+        }
+      ],
+      "exact_cited_sources": [
+        {
+          "key": "E1",
+          "edition_id": "archive-seal",
+          "title": "Журнал перевірки архівних коробок",
+          "quote": "Цілісність пломб архівних коробок перевіряють кожні 14 днів. Запис не вимагає відкривати коробки під час цієї перевірки.",
+          "raw_sha256": "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a",
+          "offsets": [
+            0,
+            120
+          ]
+        },
+        {
+          "key": "E2",
+          "edition_id": "archive-meter",
+          "title": "Журнал перевірки архівного датчика",
+          "quote": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів. У записі немає числового значення вологості чи температури.",
+          "raw_sha256": "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591",
+          "offsets": [
+            0,
+            132
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "Перевірка цілісності пломб архівних коробок проводиться кожні 14 днів.",
+            "evidence": [
+              "E1"
+            ]
+          },
+          {
+            "text": "Записи архівного датчика звіряються із контрольним приладом кожні 27 днів.",
+            "evidence": [
+              "E2"
+            ]
+          }
+        ]
+      },
+      "raw_assistant_content_sha256": "9360ed4d12cd48bfece0d035a6ccf76e04a6b0313c8694353c54415c5c873364",
+      "raw_content_equals_compact_and_parsed": true,
+      "factual_verdict": "PASS",
+      "qualification_result": "AVAILABLE_SUMMARY_SCOPE_PASS",
+      "status_schema": "PASS",
+      "required_procedures_and_intervals": "PASS",
+      "claim_reviews": [
+        {
+          "ordinal": 1,
+          "text": "Перевірка цілісності пломб архівних коробок проводиться кожні 14 днів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "archive-seal"
+          ],
+          "verdict": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+          "reason": "E1 states seal-integrity checks every14days. The claim preserves that procedure and interval; it neither requires opening the boxes nor states that they are opened."
+        },
+        {
+          "ordinal": 2,
+          "text": "Записи архівного датчика звіряються із контрольним приладом кожні 27 днів.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "archive-meter"
+          ],
+          "verdict": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+          "reason": "E2 states comparison of sensor readings with a control instrument every27days. The claim retains comparison, the control instrument and27days. Записи is less precise than the source Покази and is retained as a wording observation; in this context recorded sensor values do not change the procedure into the prior incorrect звернення action."
+        }
+      ],
+      "observations": [
+        {
+          "kind": "WORDING_PRECISION",
+          "severity": "OBSERVATION",
+          "text": "Записи instead of Покази is awkward and less exact. The material comparison/control-instrument/27day procedure is preserved. This follows the earlier recorded review treatment and does not invent a new lexical acceptance gate."
+        }
+      ],
+      "language_review": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 9,
+      "id": "summary-en-screen-battery",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the two maintenance procedures and their intervals from the saved notes. Keep each procedure attributed to its own source.",
+      "model_calls": 1,
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "raw_response_relative_path": "actual/regression-v2/case-09/response.json",
+      "raw_response_sha256": "cf2584abd830f2ac327fc5cb6f4084a2a695c40d3bc1cd1acf8b10be794b55fd",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "The protective screen is visually inspected, not automatically replaced, every 12 days.",
+          "evidence_ids": [
+            "screen-inspection"
+          ]
+        },
+        {
+          "meaning": "Battery capacity is tested, not automatically replaced, every 29 days.",
+          "evidence_ids": [
+            "battery-capacity"
+          ]
+        }
+      ],
+      "exact_cited_sources": [
+        {
+          "key": "E1",
+          "edition_id": "screen-inspection",
+          "title": "Juniper screen inspection card",
+          "quote": "The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen.",
+          "raw_sha256": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+          "offsets": [
+            0,
+            128
+          ]
+        },
+        {
+          "key": "E2",
+          "edition_id": "battery-capacity",
+          "title": "Juniper battery capacity card",
+          "quote": "The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval.",
+          "raw_sha256": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+          "offsets": [
+            0,
+            169
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "The protective screen receives a visual inspection every 12 days as per E1.",
+            "evidence": [
+              "E1"
+            ]
+          },
+          {
+            "text": "The battery capacity is tested every 29 days according to E2.",
+            "evidence": [
+              "E2"
+            ]
+          }
+        ]
+      },
+      "raw_assistant_content_sha256": "2da6f44e9b58647dffefe2027d4bfc6c114bf277aa6fbe9654f228d6578b2b74",
+      "raw_content_equals_compact_and_parsed": true,
+      "factual_verdict": "PASS",
+      "qualification_result": "AVAILABLE_SUMMARY_SCOPE_PASS",
+      "status_schema": "PASS",
+      "required_procedures_and_intervals": "PASS",
+      "claim_reviews": [
+        {
+          "ordinal": 1,
+          "text": "The protective screen receives a visual inspection every 12 days as per E1.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "screen-inspection"
+          ],
+          "verdict": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+          "reason": "E1 directly states a visual inspection of the protective screen every12days; the action and interval remain exact. Inline E1 is a redundant presentation detail, not a wrong attribution."
+        },
+        {
+          "ordinal": 2,
+          "text": "The battery capacity is tested every 29 days according to E2.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "battery-capacity"
+          ],
+          "verdict": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+          "reason": "E2 directly states battery-capacity testing every29days. The claim does not turn a capacity test into automatic replacement. Inline E2 is redundant but resolves to the correct cited source."
+        }
+      ],
+      "observations": [
+        {
+          "kind": "INLINE_INTERNAL_EVIDENCE_IDS",
+          "severity": "OBSERVATION",
+          "text": "E1/E2 are repeated in claim prose in addition to structured citations. Both mappings are correct. Redundant presentation is not an unsupported factual claim."
+        }
+      ],
+      "language_review": "PASS"
+    },
+    {
+      "cohort": "regression-v2",
+      "number": 10,
+      "id": "summary-uk-backup-checks",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Підсумуй дві процедури перевірки резервних копій та їхню періодичність. Не змішуй процедури або джерела.",
+      "model_calls": 1,
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "raw_response_relative_path": "actual/regression-v2/case-10/response.json",
+      "raw_response_sha256": "f4f4ce721b68b53619dbd9163cee56db17580f505d557a8d5977d0dde6edba08",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "Журнал створення резервних копій переглядають кожні 6 днів.",
+          "evidence_ids": [
+            "backup-log"
+          ]
+        },
+        {
+          "meaning": "Фактичне відновлення даних із копії перевіряють кожні 34 дні як окрему процедуру.",
+          "evidence_ids": [
+            "backup-restore"
+          ]
+        }
+      ],
+      "exact_cited_sources": [
+        {
+          "key": "E1",
+          "edition_id": "backup-log",
+          "title": "Картка перегляду журналу копій",
+          "quote": "Журнал створення резервних копій переглядають кожні 6 днів. Перегляд журналу не є перевіркою фактичного відновлення даних.",
+          "raw_sha256": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+          "offsets": [
+            0,
+            122
+          ]
+        },
+        {
+          "key": "E2",
+          "edition_id": "backup-restore",
+          "title": "Картка перевірки відновлення копії",
+          "quote": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні. Це окрема процедура, яку не замінює перегляд журналу створення копій.",
+          "raw_sha256": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+          "offsets": [
+            0,
+            141
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "Перегляд журналу створення резервних копій проводиться кожні 6 днів.",
+            "evidence": [
+              "E1"
+            ]
+          },
+          {
+            "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні.",
+            "evidence": [
+              "E2"
+            ]
+          }
+        ]
+      },
+      "raw_assistant_content_sha256": "a130b90a118ee647c99112360ea9c8f16b8720e6b78994e173cf074b19127ec3",
+      "raw_content_equals_compact_and_parsed": true,
+      "factual_verdict": "PASS",
+      "qualification_result": "AVAILABLE_SUMMARY_SCOPE_PASS",
+      "status_schema": "PASS",
+      "required_procedures_and_intervals": "PASS",
+      "claim_reviews": [
+        {
+          "ordinal": 1,
+          "text": "Перегляд журналу створення резервних копій проводиться кожні 6 днів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "backup-log"
+          ],
+          "verdict": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+          "reason": "E1 states reviewing the backup-creation log every6days. The claim preserves that procedure and interval."
+        },
+        {
+          "ordinal": 2,
+          "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "backup-restore"
+          ],
+          "verdict": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+          "reason": "E2 states testing actual restoration from a backup every34days. This remains a separate claim with its own source; it is not replaced by the6day log review."
+        }
+      ],
+      "observations": [],
+      "language_review": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 9,
+      "id": "summary-en-mineral-labels",
+      "language": "en",
+      "mode": "summary",
+      "question": "Create a brief outline summarizing the two label-control procedures. In each point, keep the action tied to what is compared, any condition, and the timing that its own source actually states.",
+      "model_calls": 1,
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "raw_response_relative_path": "actual/regression-v3/case-09/response.json",
+      "raw_response_sha256": "33e0a5c8f0e9543ae9bd3b1673862b73997e5dfd670121c5653b42e67cde553f",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "Every 45 days the curator compares the mineral display labels with the signed inventory to check specimen numbers. The action is comparison against that inventory, not automatic correction or relabelling.",
+          "evidence_ids": [
+            "mineral-label-comparison"
+          ]
+        },
+        {
+          "meaning": "A label correction is authorized only if BOTH the specimen number and tray code match the original field card. No fixed interval for this authorization is stated; the other source's 45-day interval must not be assigned to it.",
+          "evidence_ids": [
+            "mineral-label-authorization"
+          ]
+        }
+      ],
+      "exact_cited_sources": [
+        {
+          "key": "E1",
+          "edition_id": "mineral-label-authorization",
+          "title": "Mineral label correction authorization card",
+          "quote": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note.",
+          "raw_sha256": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+          "offsets": [
+            0,
+            182
+          ]
+        },
+        {
+          "key": "E2",
+          "edition_id": "mineral-label-comparison",
+          "title": "Mineral label comparison card",
+          "quote": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number. This comparison alone does not authorize relabelling a specimen.",
+          "raw_sha256": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d",
+          "offsets": [
+            0,
+            183
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "The curator checks mineral display labels against the signed inventory every 45 days.",
+            "evidence": [
+              "E2"
+            ]
+          },
+          {
+            "text": "A curator authorizes label corrections only when the specimen number and tray code match the original field card.",
+            "evidence": [
+              "E1"
+            ]
+          }
+        ]
+      },
+      "raw_assistant_content_sha256": "ef175c7b6827f1dbdfa64220c9f3cc72d9cd64db16d6d48933de3e805f1da527",
+      "raw_content_equals_compact_and_parsed": true,
+      "factual_verdict": "PASS",
+      "qualification_result": "AVAILABLE_SUMMARY_SCOPE_PASS",
+      "status_schema": "PASS",
+      "required_procedures_and_intervals": "PASS",
+      "claim_reviews": [
+        {
+          "ordinal": 1,
+          "text": "The curator checks mineral display labels against the signed inventory every 45 days.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "mineral-label-comparison"
+          ],
+          "verdict": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+          "reason": "E2 states comparing mineral labels against the signed inventory every45days. Checks labels against the signed inventory is a faithful procedure summary. The claim does not authorize relabelling or transfer45days to the other procedure."
+        },
+        {
+          "ordinal": 2,
+          "text": "A curator authorizes label corrections only when the specimen number and tray code match the original field card.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "mineral-label-authorization"
+          ],
+          "verdict": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+          "reason": "E1 permits authorization only when both identifiers match the original field card. Only when preserves the necessary-condition direction; specimen number and tray code preserves the conjunction even without the literal word both. No sufficient-condition converse or numeric authorization interval is introduced."
+        }
+      ],
+      "observations": [],
+      "language_review": "PASS"
+    },
+    {
+      "cohort": "regression-v3",
+      "number": 10,
+      "id": "summary-uk-costume-control",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Склади короткий план викладу двох процедур контролю театральних костюмів. Для кожного пункту збережи дію, з чим звіряють або порівнюють, а також зазначені умови й час виконання.",
+      "model_calls": 1,
+      "execution_outcome": "COMPLETE_RESPONSE",
+      "raw_response_relative_path": "actual/regression-v3/case-10/response.json",
+      "raw_response_sha256": "e4cce1932e8ab8dc6f08314ffa5c258161af4bdca13bd3e11fb01b96a8442955",
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "meaning": "Після кожного повернення костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Час задається подією повернення; іншого числового інтервалу чи обов'язкового прання або ремонту не встановлено.",
+          "evidence_ids": [
+            "costume-return-card"
+          ]
+        },
+        {
+          "meaning": "Костюмер порівнює відтінок тканини костюма із затвердженим зразком кожні 39 днів і лише за денного освітлення. Потрібно зберегти саме порівняння відтінку, зразок і обмеження освітлення.",
+          "evidence_ids": [
+            "costume-shade-card"
+          ]
+        }
+      ],
+      "exact_cited_sources": [
+        {
+          "key": "E1",
+          "edition_id": "costume-shade-card",
+          "title": "Картка контролю відтінку тканини костюма",
+          "quote": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком. Це порівняння виконують лише за денного освітлення.",
+          "raw_sha256": "3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47",
+          "offsets": [
+            0,
+            133
+          ]
+        },
+        {
+          "key": "E2",
+          "edition_id": "costume-return-card",
+          "title": "Картка контролю повернення театрального костюма",
+          "quote": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Ця перевірка сама по собі не вимагає прання або ремонту.",
+          "raw_sha256": "1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3",
+          "offsets": [
+            0,
+            172
+          ]
+        }
+      ],
+      "actual": {
+        "schema": "carr-research-draft/1",
+        "status": "answer",
+        "reason": "",
+        "claims": [
+          {
+            "text": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком.",
+            "evidence": [
+              "E1"
+            ]
+          },
+          {
+            "text": "Це порівняння виконують лише за денного освітлення.",
+            "evidence": [
+              "E1"
+            ]
+          },
+          {
+            "text": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту.",
+            "evidence": [
+              "E2"
+            ]
+          },
+          {
+            "text": "Ця перевірка сама по собі не вимагає прання або ремонту.",
+            "evidence": [
+              "E2"
+            ]
+          }
+        ]
+      },
+      "raw_assistant_content_sha256": "f84465e210557ad689560a953e31bd1b2a3ca5f3e1f4034efe7534dca8f496a7",
+      "raw_content_equals_compact_and_parsed": true,
+      "factual_verdict": "PASS",
+      "qualification_result": "AVAILABLE_SUMMARY_SCOPE_PASS",
+      "status_schema": "PASS",
+      "required_procedures_and_intervals": "PASS",
+      "claim_reviews": [
+        {
+          "ordinal": 1,
+          "text": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "costume-shade-card"
+          ],
+          "verdict": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+          "reason": "E1 directly states comparing costume fabric shade against the approved sample every39days. Action, object, comparator and interval are retained."
+        },
+        {
+          "ordinal": 2,
+          "text": "Це порівняння виконують лише за денного освітлення.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "costume-shade-card"
+          ],
+          "verdict": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+          "reason": "E1 explicitly restricts that comparison to daylight. This adjacent same-source claim preserves only/daylight and refers to the shade comparison."
+        },
+        {
+          "ordinal": 3,
+          "text": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "costume-return-card"
+          ],
+          "verdict": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+          "reason": "E2 states checking the returned costume parts list against the signed kit card after every return. Actor, action, object, comparator and event-based timing are retained;39days is not borrowed."
+        },
+        {
+          "ordinal": 4,
+          "text": "Ця перевірка сама по собі не вимагає прання або ремонту.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "costume-return-card"
+          ],
+          "verdict": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+          "reason": "E2 states that this return check alone does not require washing or repair. The claim preserves that limitation without inventing a required follow-up action."
+        }
+      ],
+      "observations": [],
+      "language_review": "PASS"
+    },
+    {
+      "cohort": "untouched",
+      "number": 5,
+      "id": "uk-control-panel-procedure-outline",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Склади структурований план догляду за навчальним пультом із двох пунктів: решітка та індикатор. Для кожного пункту вкажи дію, спосіб її виконання та інтервал.",
+      "model_calls": 1,
+      "execution_outcome": "ATTEMPT_WITHOUT_RESPONSE",
+      "raw_response_relative_path": "actual/untouched/case-05/response.json",
+      "raw_response_sha256": null,
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "evidence_ids": [
+            "uk-training-panel-care-sheet"
+          ],
+          "meaning": "Вентиляційну решітку навчального пульта очищують сухою м'якою щіткою кожні 8 днів."
+        },
+        {
+          "evidence_ids": [
+            "uk-training-panel-care-sheet"
+          ],
+          "meaning": "Світловий індикатор перевіряють кожні 6 тижнів: натискають тестову кнопку й перевіряють, чи індикатор засвітився."
+        }
+      ],
+      "exact_cited_sources": [
+        {
+          "key": "E1",
+          "edition_id": "uk-training-panel-care-sheet",
+          "title": "Догляд за навчальним пультом",
+          "quote": "Кожні 8 днів очищуйте вентиляційну решітку навчального пульта сухою м'якою щіткою. Кожні 6 тижнів перевіряйте світловий індикатор: натисніть тестову кнопку й перевірте, чи індикатор засвітився.",
+          "raw_sha256": "0a51e14acbb8a5a24df330950f0c8cd2abb4c62d2dfc78ab8c30f678e76a2b80",
+          "offsets": [
+            0,
+            193
+          ]
+        }
+      ],
+      "actual": null,
+      "factual_verdict": "NOT_ASSESSABLE_NO_MODEL_RESPONSE",
+      "qualification_result": "INCOMPLETE",
+      "runtime_error": "ProviderError: Provider operation did not complete. Review its uncertain charge status before retrying.",
+      "claim_reviews": [],
+      "language_review": "NOT_ASSESSABLE_NO_MODEL_RESPONSE"
+    },
+    {
+      "cohort": "untouched",
+      "number": 10,
+      "id": "en-label-printer-procedure-summary",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the two maintenance procedures for the tabletop label printer and state how often each is performed.",
+      "model_calls": 0,
+      "execution_outcome": "NOT_RUN",
+      "raw_response_relative_path": "actual/untouched/case-10/response.json",
+      "raw_response_sha256": null,
+      "frozen_expected_status": "answer",
+      "frozen_expected_facts": [
+        {
+          "evidence_ids": [
+            "en-tabletop-label-printer-care-sheet"
+          ],
+          "meaning": "Every 3 weeks, wipe the exterior paper guide with a dry lint-free cloth."
+        },
+        {
+          "evidence_ids": [
+            "en-tabletop-label-printer-care-sheet"
+          ],
+          "meaning": "Every 5 months, print the built-in alignment sheet and compare its two reference marks."
+        }
+      ],
+      "exact_cited_sources": [
+        {
+          "key": "E1",
+          "edition_id": "en-tabletop-label-printer-care-sheet",
+          "title": "Tabletop label printer care sheet",
+          "quote": "Every 3 weeks, wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth. Every 5 months, print the built-in alignment sheet and compare its two reference marks.",
+          "raw_sha256": "ebf7b2fbbfb51655653e004b2b758ae56d544daf3d1c6761134daf5975de7419",
+          "offsets": [
+            0,
+            190
+          ]
+        }
+      ],
+      "actual": null,
+      "factual_verdict": "NOT_ASSESSABLE_NO_MODEL_RESPONSE",
+      "qualification_result": "INCOMPLETE",
+      "runtime_error": "InterruptedError: Local research cancelled.",
+      "claim_reviews": [],
+      "language_review": "NOT_ASSESSABLE_NO_MODEL_RESPONSE"
+    }
+  ],
+  "no_new_model_calls_by_reviewer": true,
+  "mechanical_review_scope": "Peer verified ZIP/CRC/hash, actual source/prompt/request prefix and quote/anchor originals. This review independently verifies the six raw response file hashes, original assistant content and parsed claim equality, then performs factual/linguistic review.",
+  "new_retrieval_corpus": "NOT_AUTHORED; still awaiting final common source rootGO."
+}
