@@ -290,6 +290,36 @@ def _retained_transcription(profile, capability, result):
     return True
 
 
+def _image_text(profile, capability, result):
+    if profile.provider != 'openai-compatible' or capability != 'ocr':
+        return False
+    media = import_module('.provider_ocr', __package__)
+    if getattr(providers, 'OcrRequest', None) is not media.OcrRequest:
+        raise providers.ProviderError('The typed image-text adapter is not registered.')
+    result['operations'] = [_operation('extract-text', 'POST', '/chat/completions',
+        media.OcrRequest, response={'format': 'UTF-8 JSON chat response',
+            'complete_assistant_choice_required': True, 'empty_text_allowed': True,
+            'text_is_unverified_derivative': True, 'tool_execution': False},
+        maximum_files=1, immutable_image_sha256=True, single_frame=True,
+        image_bytes=media.MAX_OCR_IMAGE, pixels=media.MAX_OCR_PIXELS,
+        dimension=media.MAX_OCR_DIMENSION, decoded_image_required=True)]
+    result['formats'] = {'input': sorted(set(media.IMAGE_TYPES.values())),
+                         'derivative': 'UTF-8 plain text'}
+    result['limits'].update(request_bytes=media.MAX_OCR_REQUEST,
+        response_bytes=media.MAX_OCR_RESPONSE, image_bytes=media.MAX_OCR_IMAGE,
+        image_pixels=media.MAX_OCR_PIXELS, image_dimension=media.MAX_OCR_DIMENSION,
+        total_seconds_by_operation={'extract-text':
+            providers.LOCAL_LLM_TOTAL_SECONDS if profile.local else 120})
+    result['parameters'] = {'model': {'selection': 'exact saved profile', 'value': profile.model},
+        'detail': {'allowed_client_values': list(media.OCR_DETAIL_LEVELS), 'default': 'auto',
+                   'service_support': 'model-dependent; original detail is not supported by every model'},
+        'instruction': {'fixed': media.OCR_INSTRUCTION}, 'stream': {'fixed': False}}
+    result['privacy']['transfer'] = ('one selected PNG/JPEG snapshot including embedded metadata; '
+        'the local pathname and filename are not separate request fields')
+    result['rights']['output'] += '; recognized text is not an approved source quotation'
+    return True
+
+
 def manifest_for(profile, capability, *, version=MANIFEST_VERSION):
     """Return the exact profile's passive capability record, or refuse safely."""
     _version(version)
@@ -304,7 +334,8 @@ def manifest_for(profile, capability, *, version=MANIFEST_VERSION):
     elif ((profile.provider == 'openai-compatible' and capability == 'llm')
           or (profile.provider == 'elevenlabs' and capability in ('tts', 'music', 'sound_effects'))):
         _text_or_audio(profile, capability, result)
-    elif not (_audio_extension(profile, capability, result)
+    elif not (_image_text(profile, capability, result)
+              or _audio_extension(profile, capability, result)
               or _retained_transcription(profile, capability, result)):
         raise providers.ProviderError('Capability details are unavailable for this installed adapter.')
     return result
@@ -325,6 +356,8 @@ def _admitted_templates():
     candidates = [
         ('openai-compatible', 'llm', 'selected-model', 'https://example.com/v1', False),
         ('openai-compatible', 'llm', 'selected-model', 'http://127.0.0.1:8080/v1', True),
+        ('openai-compatible', 'ocr', 'selected-vision-model', 'https://example.com/v1', False),
+        ('openai-compatible', 'ocr', 'selected-vision-model', 'http://127.0.0.1:8080/v1', True),
         *[('elevenlabs', item, 'selected-model', 'https://api.elevenlabs.io/v1', False)
           for item in ('tts', 'music', 'sound_effects')],
         ('google-translation-v2', 'translation', 'nmt', providers.GOOGLE_TRANSLATION_ENDPOINT, False),

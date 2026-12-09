@@ -1,6 +1,8 @@
 """Ukrainian captions for connection settings; stored provider values stay literal."""
+from .provider_ocr_labels import UK as OCR_UK
 
 UK = {
+    **OCR_UK,
     "The selected library changed. Reopen translation before reviewing a request.":
         "Вибрана бібліотека змінилася. Знову відкрийте переклад перед переглядом запиту.",
     "The selected translation connection changed or was removed. Reopen AI/API connections and select it again.":

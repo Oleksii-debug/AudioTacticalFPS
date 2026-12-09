@@ -104,7 +104,7 @@ class ConnectionsController:
             return stopped
         # Prove basic output access before incurring a provider request.
         fd, temporary = tempfile.mkstemp(prefix='.provider-result-', dir=output.parent)
-        completed, durable, audio_result = False, False, None
+        completed, durable, audio_result, ocr_result = False, False, None, None
         try:
             with os.fdopen(fd, 'wb') as stream:
                 if task_policy is not None:
@@ -117,6 +117,10 @@ class ConnectionsController:
                 elif request.capability in ('voice_cloning', 'transcription'):
                     from ..provider_audio import decode_audio_response
                     audio_result = decode_audio_response(request, result)
+                elif request.capability == 'ocr':
+                    from ..provider_ocr import decode_ocr_response
+                    ocr_result = decode_ocr_response(result)
+                    result = ocr_result['text'].encode('utf-8')
                 stream.write(result)
                 stream.flush()
                 os.fsync(stream.fileno())
@@ -149,6 +153,8 @@ class ConnectionsController:
                    'job_id': approval.job_id, 'mode': approval.mode}
         if audio_result is not None:
             receipt['audio_result'] = audio_result
+        if ocr_result is not None:
+            receipt['ocr_result'] = ocr_result
         return receipt
 
 
@@ -389,14 +395,17 @@ def show_api_connections(frame):
                 'Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)',
                 'Local English/Ukrainian translator (Hy-MT3)',
                 'OpenAI-compatible speech recognition (reviewed audio upload)',
-                'ElevenLabs voice cloning (authorized recordings)'])
+                'ElevenLabs voice cloning (authorized recordings)',
+                'OpenAI-compatible image text extraction (reviewed PNG/JPEG upload)'])
             if provider_index is None:
                 return
             provider = ('openai-compatible', 'elevenlabs', *TRANSLATION_PROVIDERS,
-                        LOCAL_TRANSLATION_PROVIDER, 'openai-compatible', 'elevenlabs')[provider_index]
+                        LOCAL_TRANSLATION_PROVIDER, 'openai-compatible', 'elevenlabs',
+                        'openai-compatible')[provider_index]
             hymt3 = provider_index == 2 + len(TRANSLATION_PROVIDERS)
             transcription = provider_index == 3 + len(TRANSLATION_PROVIDERS)
             cloning = provider_index == 4 + len(TRANSLATION_PROVIDERS)
+            image_text = provider_index == 5 + len(TRANSLATION_PROVIDERS)
             fields = {}
             prompts = [('name', 'Friendly account name',
                         t('Local English/Ukrainian translator (Hy-MT3)') if hymt3 else '')]
@@ -437,12 +446,13 @@ def show_api_connections(frame):
             else:
                 prompts.extend([
                     ('endpoint', 'API base URL (loopback IP for local service)',
-                     'https://api.openai.com/v1' if transcription else
+                     'https://api.openai.com/v1' if transcription or image_text else
                      'http://127.0.0.1:8080/v1' if provider_index == 0 else 'https://api.elevenlabs.io/v1'),
                     ('model', 'Installed model ID or provider model ID', 'whisper-1' if transcription else '')])
             unchanged_adapter = previous is not None and previous.provider == provider
             if unchanged_adapter and provider == 'openai-compatible':
-                unchanged_adapter = (previous.capabilities == ('transcription',)) == transcription
+                selected_capabilities = ('ocr',) if image_text else ('transcription',) if transcription else ('llm',)
+                unchanged_adapter = previous.capabilities == selected_capabilities
             if unchanged_adapter and provider == 'elevenlabs':
                 unchanged_adapter = (previous.capabilities == ('voice_cloning',)) == cloning
             if unchanged_adapter and provider == LOCAL_TRANSLATION_PROVIDER:
@@ -457,11 +467,12 @@ def show_api_connections(frame):
                 if value is None:
                     return
                 fields[key] = value.strip()
-            if provider_index == 0 or transcription:
+            if provider_index == 0 or transcription or image_text:
                 kind = self.choose('Network location', ['User-installed loopback service', 'Remote HTTPS provider; per-task approval required'])
                 if kind is None:
                     return
-                local, capabilities = kind == 0, ('transcription',) if transcription else ('llm',)
+                local = kind == 0
+                capabilities = ('ocr',) if image_text else ('transcription',) if transcription else ('llm',)
             elif cloning:
                 local, capabilities = False, ('voice_cloning',)
             elif provider in TRANSLATION_PROVIDERS:
@@ -631,6 +642,12 @@ def show_api_connections(frame):
                 if capability in ('voice_cloning', 'transcription'):
                     from .provider_audio_tasks import run_audio_provider_task
                     run_audio_provider_task(frame, self, controller, profile, capability,
+                        prompt=self.prompt, translate=t, parse_budget=parse_budget,
+                        task_policy=task_policy, source_library=scoped_library)
+                    return
+                if capability == 'ocr':
+                    from .provider_ocr_tasks import run_ocr_provider_task
+                    run_ocr_provider_task(frame, self, controller, profile, capability,
                         prompt=self.prompt, translate=t, parse_budget=parse_budget,
                         task_policy=task_policy, source_library=scoped_library)
                     return
