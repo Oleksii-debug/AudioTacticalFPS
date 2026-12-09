@@ -297,7 +297,9 @@ class Probe:
             yield
             require(self.native.title(title) == hwnd, 'The native file picker lost its exact owned title before typing.')
             self.type_text(str(path))
-            yield
+            yield from self.wait(lambda: self.native.title(title) == hwnd
+                and self.native.text(self.native.focus()) == str(path),
+                'The exact chosen filename was not delivered to the owned native field.')
             self.key(hwnd, self.wx.WXK_RETURN)
         yield from self.wait(lambda: not self.native.title(title), 'The real native file picker did not close.')
 
@@ -477,6 +479,8 @@ def source_scenarios(p):
     record = next(c for c in p.children(dialog) if isinstance(c, wx.Button) and c.GetLabel() == labels[6])
     yield from p.focus(dialog, identity)
     p.type_text(reviewer)
+    yield from p.wait(lambda: identity.GetValue() == reviewer and identity.HasFocus() and p.owned(dialog),
+        'The complete literal reviewer identity was not delivered before leaving its native field.')
     yield from p.focus(dialog, checkbox)
     p.key(dialog, wx.WXK_SPACE)
     yield from p.wait(record.IsEnabled, 'Explicit identity and comparison did not enable recording.')

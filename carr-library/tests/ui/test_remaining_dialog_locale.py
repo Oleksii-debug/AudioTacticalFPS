@@ -62,6 +62,7 @@ def native_double():
         def SetValue(self, value): self.value = value
         def ChangeValue(self, value): self.value = value
         def IsEnabled(self): return self.enabled
+        def IsShown(self): return not self.destroyed
         def Enable(self, value=True):
             wx.events.append(('enable', self, value, self.HasFocus()))
             self.enabled = bool(value)
@@ -381,6 +382,62 @@ def test_book_busy_controls_preserve_usable_focus(library, language, focused):
         view.controls()
         assert control.HasFocus()
         assert not any(event[0] == 'focus' for event in wx.events)
+    finally:
+        view.dispose()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('focused', ['preview', 'report_box', 'close'])
+def test_book_accepted_submission_preserves_owned_focus_after_shared_status(library, language, focused):
+    wx = native_double()
+    app, workspace, *_ = library
+    frame = NS(library=app, active=(workspace, None), ui_language=language, _closing=False,
+        cancel_event=Event(), working=False, busy=False, status=wx.TextCtrl())
+    def run_job(label, operation, done, failed):
+        frame.status.SetFocus()  # The real DesktopFrame.run_job reports its title here.
+        return True
+    frame.run_job = run_job
+    view = books.BookBatchDialog(frame, wx_module=wx)
+    try:
+        selected = view.report_box if focused == 'report_box' else view.buttons[focused]
+        selected.SetFocus()
+        wx.events.clear()
+        view.begin('Reviewing exact ordered book destinations', lambda: None, lambda result: None)
+        expected = view.buttons['close'] if focused == 'close' else view.report_box
+        assert_enabled_focus_handoff(wx, expected)
+        assert view.busy and view.buttons['cancel'].IsEnabled() and not view.buttons['preview'].IsEnabled()
+        assert ('focus', frame.status) in wx.events
+    finally:
+        view.dispose()
+
+
+@pytest.mark.parametrize('boundary', ['scope', 'closing', 'new_token', 'completed', 'other_focus'])
+def test_book_submission_focus_never_overrides_changed_owner_or_newer_result(library, boundary):
+    wx = native_double()
+    app, workspace, *_ = library
+    frame = NS(library=app, active=(workspace, None), ui_language='en', _closing=False,
+        cancel_event=Event(), working=False, busy=False, status=wx.TextCtrl())
+    external = wx.TextCtrl()
+    view = books.BookBatchDialog(frame, wx_module=wx)
+    def run_job(label, operation, done, failed):
+        frame.status.SetFocus()
+        if boundary == 'scope':
+            frame.active = ('another-library', None)
+        elif boundary == 'closing':
+            view.closing = True
+        elif boundary == 'new_token':
+            view.operation_token += 1
+        elif boundary == 'completed':
+            done('literal result')
+            frame.status.SetFocus()
+        else:
+            external.SetFocus()
+        return True
+    frame.run_job = run_job
+    try:
+        view.buttons['preview'].SetFocus()
+        view.begin('Reviewing exact ordered book destinations', lambda: None, lambda result: None)
+        assert wx.focus is (external if boundary == 'other_focus' else frame.status)
     finally:
         view.dispose()
 

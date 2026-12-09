@@ -532,6 +532,20 @@ class BookBatchDialog:
         if event is not None:
             event.Skip()
 
+    def _owned_focus(self):
+        find = getattr(getattr(self.wx, 'Window', None), 'FindFocus', None)
+        focused = find() if callable(find) else None
+        current = focused
+        try:
+            while current is not None:
+                if current is self.dialog:
+                    return focused
+                parent = getattr(current, 'GetParent', None)
+                current = parent() if callable(parent) else None
+        except RuntimeError:
+            pass
+        return None
+
     def begin(self, label, operation, done, *, accept_after_stop=False):
         self.guard()
         if self.closing or self.busy or self.frame.working or getattr(self.frame, 'busy', False):
@@ -544,6 +558,7 @@ class BookBatchDialog:
         self.cancel.clear()
         try:
             self.controls()
+            busy_focus = self._owned_focus()
         except BaseException:
             self.busy = False
             self.operation_finished = True
@@ -620,6 +635,19 @@ class BookBatchDialog:
                 self.operation_finished = True
                 self.report('Book operation could not start. Wait for the current desktop operation.')
                 self.controls()
+        elif (not acknowledged and busy_focus is not None and self.alive and self.busy
+                and not self.closing and token == self.operation_token
+                and not getattr(self.frame, '_closing', False)
+                and self.frame.library is self.library and self.frame.active == self.scope):
+            # The shared executor reports its title in the main-frame status.
+            # Keep this modeless operation's enabled successor in its own
+            # dialog, without overriding a later callback or another focus.
+            try:
+                if (self.wx.Window.FindFocus() is getattr(self.frame, 'status', None)
+                        and busy_focus.IsEnabled() and busy_focus.IsShown()):
+                    busy_focus.SetFocus()
+            except RuntimeError:
+                pass
 
     def _worker_settled(self, token):
         if not self.alive or token != self.operation_token:

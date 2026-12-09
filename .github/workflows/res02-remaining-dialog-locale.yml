@@ -53,6 +53,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # The actual signed-client route needs its existing optional profile.
+          python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # Exact reviewed authored-PDF dependency; Pillow is in the runtime lock.
           python -I -B -X utf8 -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -69,7 +72,8 @@ jobs:
           assert commit == os.environ['GITHUB_SHA']
           for name, version in {'wxPython':'4.2.4','comtypes':'1.5.0','defusedxml':'0.7.1',
                                 'filelock':'3.29.0','pytest':'9.0.2','reportlab':'4.4.9',
-                                'charset-normalizer':'3.5.3'}.items():
+                                'charset-normalizer':'3.5.3','cryptography':'50.0.2','cffi':'2.1.1',
+                                'pycparser':'3.12','securesystemslib':'1.6.0','tuf':'7.0.1','urllib3':'2.8.0'}.items():
               assert md.version(name) == version
           assert not list(md.distributions(name='universal-research-library'))
           sys.path[:0] = [str(root / 'src'), str(root)]
@@ -85,7 +89,8 @@ jobs:
           receipt = dict(commit=commit, tree=tree, modules=modules, python=sys.version,
                          application_installed=False, application_build='NOT_RUN', application_install='NOT_RUN',
                          physical_keyboard='NOT_RUN', nvda='NOT_RUN', human_language_acceptance='NOT_RUN',
-                         source_lock_sha256=hashlib.sha256((root / 'packaging/windows-cp311.lock').read_bytes()).hexdigest())
+                         source_lock_sha256=hashlib.sha256((root / 'packaging/windows-cp311.lock').read_bytes()).hexdigest(),
+                         trusted_client_lock_sha256=hashlib.sha256((root / 'packaging/trusted-client.lock').read_bytes()).hexdigest())
           (root / 'res02-remaining-dialog-results/source.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
           print(json.dumps(receipt))
           '@ | python -I -B -X utf8 -
@@ -102,13 +107,13 @@ jobs:
           @'
           import json, pathlib, re
           expected = {'tests/ui/test_source_review.py':37,'tests/ui/test_book_batch_dialog.py':10,
-                      'tests/ui/test_portable_sync.py':122,'tests/ui/test_remaining_dialog_locale.py':41}
+                      'tests/ui/test_portable_sync.py':122,'tests/ui/test_remaining_dialog_locale.py':52}
           log = pathlib.Path('res02-remaining-dialog-results/source.txt').read_text(encoding='utf-8-sig')
           rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
           assert len(rows) == len(expected) == 4 and {path:int(count) for path,count in rows} == expected
-          assert sum(expected.values()) == 210
+          assert sum(expected.values()) == 221
           pathlib.Path('res02-remaining-dialog-results/source-tests.json').write_text(
-              json.dumps(dict(status='PASS', suites=expected, passed=210, failed=0, skipped=0), indent=2), encoding='utf-8')
+              json.dumps(dict(status='PASS', suites=expected, passed=221, failed=0, skipped=0), indent=2), encoding='utf-8')
           '@ | python -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Actual EN source native command and dialog routes
@@ -234,10 +239,12 @@ jobs:
               assert sha(path) == digest
               exact_blob(path, 'carr-library/' + relative)
           assert source['source_lock_sha256'] == sha(root / 'packaging/windows-cp311.lock')
+          assert source['trusted_client_lock_sha256'] == sha(root / 'packaging/trusted-client.lock')
+          exact_blob(root / 'packaging/trusted-client.lock', 'carr-library/packaging/trusted-client.lock')
           expected_suites = {'tests/ui/test_source_review.py':37,'tests/ui/test_book_batch_dialog.py':10,
-              'tests/ui/test_portable_sync.py':122,'tests/ui/test_remaining_dialog_locale.py':41}
+              'tests/ui/test_portable_sync.py':122,'tests/ui/test_remaining_dialog_locale.py':52}
           source_tests = read('source-tests.json')
-          assert source_tests == dict(status='PASS', suites=expected_suites, passed=210, failed=0, skipped=0)
+          assert source_tests == dict(status='PASS', suites=expected_suites, passed=221, failed=0, skipped=0)
           log = (output / 'source.txt').read_text(encoding='utf-8-sig')
           footers = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
           assert len(footers) == 4 and {path:int(count) for path,count in footers} == expected_suites
@@ -376,7 +383,7 @@ jobs:
           assert all(value == dict(cases=34, provider_stages=34, provider_rows=113, menu_events=18) for value in totals.values())
           assert not git('status','--porcelain','--untracked-files=no','--','src','scripts','tests','packaging',
                          '../.github/workflows/res02-remaining-dialog-locale.yml')
-          verdict = dict(status='PASS', source_commit=commit, source_tree=tree, source_passed=210,
+          verdict = dict(status='PASS', source_commit=commit, source_tree=tree, source_passed=221,
               native=totals, nvda='NOT_RUN', physical_keyboard='NOT_RUN', human_review='NOT_RUN',
               human_listening='NOT_RUN', language_quality='NOT_RUN', engine_qualification='NOT_RUN',
               application_build='NOT_RUN', application_install='NOT_RUN')
