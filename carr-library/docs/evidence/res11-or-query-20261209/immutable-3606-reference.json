@@ -1,0 +1,223 @@
+{
+  "schema": "carr-qualified-legacy-reference/1",
+  "reference_source_commit": "1b47041eba2482b74e3c1b48f88f49530ecb97cc",
+  "reference_workflow_run": 48290860519,
+  "reference_workflow_job": 148257647830,
+  "reference_artifact": 16276647207,
+  "reference_artifact_sha256": "fa7cdf529d22efe14e560fe3ed6ac43579672b74e594f631a69d0a202f18edd4",
+  "model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+  "policy_id": "plan6-source-discovery-20261209-v1",
+  "policy_origin": "Integrator freeze before the new independent cohort; plan6_acceptance_policy_v1.json legacy_topic_axes",
+  "limits": {
+    "maximum_recall_mrr_loss": 0.05,
+    "maximum_individual_topic_fpr": 0.25,
+    "maximum_pooled_topic_fpr": 0.1
+  },
+  "axes": {
+    "gold": {
+      "fixture_sha256": "fcec3da96b0c744a10ca81f49f6737b077a4e1567e405037330e5a64c9389217",
+      "overall": {
+        "positive_queries": 18,
+        "negative_queries": 6,
+        "recall": 1,
+        "mrr": 1,
+        "precision": 0.6,
+        "ndcg": 1,
+        "negative_false_positive_rate": 0.6666666666666666
+      },
+      "by_language": {
+        "en": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 1,
+          "mrr": 1,
+          "precision": 0.6,
+          "ndcg": 1,
+          "negative_false_positive_rate": 1
+        },
+        "sk": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 1,
+          "mrr": 1,
+          "precision": 0.6,
+          "ndcg": 1,
+          "negative_false_positive_rate": 1
+        },
+        "uk": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 1,
+          "mrr": 1,
+          "precision": 0.6,
+          "ndcg": 1,
+          "negative_false_positive_rate": 0
+        }
+      }
+    },
+    "holdout-topic": {
+      "fixture_sha256": "38105e6d93062767fea9efd87e5668a0c7f3055ddb2963bfc1846f6ea791b287",
+      "overall": {
+        "positive_queries": 16,
+        "negative_queries": 8,
+        "recall": 0.96875,
+        "mrr": 1,
+        "precision": 0.775,
+        "ndcg": 0.9702682343860372,
+        "negative_false_positive_rate": 0.25
+      },
+      "by_language": {
+        "en": {
+          "positive_queries": 4,
+          "negative_queries": 2,
+          "recall": 1,
+          "mrr": 1,
+          "precision": 0.8,
+          "ndcg": 0.9719023278609408,
+          "negative_false_positive_rate": 0
+        },
+        "sk": {
+          "positive_queries": 4,
+          "negative_queries": 2,
+          "recall": 0.875,
+          "mrr": 1,
+          "precision": 0.7000000000000001,
+          "ndcg": 0.909170609683208,
+          "negative_false_positive_rate": 0.5
+        },
+        "uk": {
+          "positive_queries": 8,
+          "negative_queries": 4,
+          "recall": 1,
+          "mrr": 1,
+          "precision": 0.8,
+          "ndcg": 1,
+          "negative_false_positive_rate": 0.25
+        }
+      }
+    },
+    "holdout-answer": {
+      "fixture_sha256": "c3f17c96ebe76780e11d301d6a96109fc4cbe209bd2f295c7862856196571e2f",
+      "overall": {
+        "positive_queries": 8,
+        "negative_queries": 16,
+        "recall": 0.875,
+        "mrr": 0.8125,
+        "precision": 0.275,
+        "ndcg": 0.79790161093105,
+        "negative_false_positive_rate": 0.625
+      },
+      "by_language": {
+        "en": {
+          "positive_queries": 2,
+          "negative_queries": 4,
+          "recall": 1,
+          "mrr": 1,
+          "precision": 0.4,
+          "ndcg": 0.885032847341471,
+          "negative_false_positive_rate": 0.5
+        },
+        "sk": {
+          "positive_queries": 2,
+          "negative_queries": 4,
+          "recall": 0.5,
+          "mrr": 0.5,
+          "precision": 0.1,
+          "ndcg": 0.5,
+          "negative_false_positive_rate": 0.75
+        },
+        "uk": {
+          "positive_queries": 4,
+          "negative_queries": 8,
+          "recall": 1,
+          "mrr": 0.875,
+          "precision": 0.30000000000000004,
+          "ndcg": 0.9032867981913646,
+          "negative_false_positive_rate": 0.625
+        }
+      }
+    },
+    "frozen-topic": {
+      "fixture_sha256": "6c00f0189df8bf0365fcfb952b573461800510d72a54b236bef1bf5f95994101",
+      "overall": {
+        "positive_queries": 20,
+        "negative_queries": 4,
+        "recall": 0.5875,
+        "mrr": 1,
+        "precision": 0.47000000000000003,
+        "ndcg": 0.6094254851172688,
+        "negative_false_positive_rate": 0
+      },
+      "by_language": {
+        "en": {
+          "positive_queries": 7,
+          "negative_queries": 1,
+          "recall": 0.6428571428571429,
+          "mrr": 1,
+          "precision": 0.5142857142857143,
+          "ndcg": 0.6413386159069645,
+          "negative_false_positive_rate": 0
+        },
+        "sk": {
+          "positive_queries": 7,
+          "negative_queries": 1,
+          "recall": 0.6071428571428571,
+          "mrr": 1,
+          "precision": 0.4857142857142857,
+          "ndcg": 0.6158983149137162,
+          "negative_false_positive_rate": 0
+        },
+        "uk": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 0.5,
+          "mrr": 1,
+          "precision": 0.4,
+          "ndcg": 0.5646418644334353,
+          "negative_false_positive_rate": 0
+        }
+      }
+    },
+    "frozen-answer": {
+      "fixture_sha256": "41ff5e28c7684e63d18f1238da0a32b2a7431b0619366837f9cbfed37f0e0ebc",
+      "overall": {
+        "positive_queries": 16,
+        "negative_queries": 8,
+        "recall": 1,
+        "mrr": 0.95,
+        "precision": 0.2,
+        "ndcg": 0.9616783004521589,
+        "negative_false_positive_rate": 0.5
+      },
+      "by_language": {
+        "en": {
+          "positive_queries": 6,
+          "negative_queries": 2,
+          "recall": 1,
+          "mrr": 1,
+          "precision": 0.2,
+          "ndcg": 1,
+          "negative_false_positive_rate": 0.5
+        },
+        "sk": {
+          "positive_queries": 5,
+          "negative_queries": 3,
+          "recall": 1,
+          "mrr": 1,
+          "precision": 0.2,
+          "ndcg": 1,
+          "negative_false_positive_rate": 0.6666666666666666
+        },
+        "uk": {
+          "positive_queries": 5,
+          "negative_queries": 3,
+          "recall": 1,
+          "mrr": 0.84,
+          "precision": 0.2,
+          "ndcg": 0.8773705614469083,
+          "negative_false_positive_rate": 0.3333333333333333
+        }
+      }
+    }
+  }
+}
