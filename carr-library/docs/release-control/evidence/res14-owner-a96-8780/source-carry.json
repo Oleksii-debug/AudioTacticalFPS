@@ -1,0 +1,1036 @@
+{
+  "schema": "resonance.d17-material-source-carry/1",
+  "scope": "SOURCE_CARRY",
+  "status": "PASS",
+  "reviewed_utc": "2026-12-09T23:33:47Z",
+  "reviewer": "bootstrap_review",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "publication": {
+    "branch": "resonance/release-control-v1",
+    "base_commit": "c04f2c917c4d06aca61c3a157009ae114b88706d",
+    "base_tree": "9d5b2e574a60d8e72a7d93617d81ee12dedd0fcb",
+    "only_path": "carr-library/docs/release-control/evidence/res14-owner-a96-8780/source-carry.json",
+    "method": "One additive Git-tree entry; expected-head, non-forced branch update. Preserve concurrent native evidence and all release states."
+  },
+  "gate": {
+    "id": "D17-A",
+    "criterion": "Права/ліцензії, SBOM, точні залежності, інвентар, довіра й безпечні оновлення; повні source/native негативні та відновлювальні перевірки.",
+    "state_change": "NONE",
+    "full_gate_acceptance": "PENDING_FINAL_OWNER_AND_SELECTED_NATIVE_ADMISSION",
+    "original_plan8_acceptance": "NOT_CLAIMED"
+  },
+  "scope_statement": "Finite source identity and material-dependency carry for the existing D17-A component evidence. This record neither executes tests nor grants final owner, redistribution, signed-release or whole-product acceptance.",
+  "sources": {
+    "candidate": {
+      "commit": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+      "tree": "85bf8c40ea5e09c063a9328d017e8ce0fea86d9c"
+    },
+    "native_update": {
+      "commit": "230885ddbbe146282eaa0d341b7a9694c1be333c",
+      "tree": "1f40cc3fa8f0d5655da12950afea0653005c8d87"
+    },
+    "security_source": {
+      "commit": "622bc94626f7d3db5f4754344ee791e59f1cdacc",
+      "tree": "d17d3e515a794cd59f1c60264e52466cade30d05"
+    },
+    "accepted_plan7": {
+      "commit": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+      "tree": "9d22c892090bf33054d5f6bd2464ff4e2882c75d"
+    },
+    "trust_native": {
+      "commit": "5b72011bf3482923837061b5ac665133cd3e5bc9",
+      "tree": "48451d5e84ed8391da54651b12411efb554ab2f4"
+    },
+    "trust_received": {
+      "commit": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "tree": "0f947832ef6a55794c7ab47a1041734ac1bc057c"
+    },
+    "pre_acquisition": {
+      "commit": "079fc853998e2cf35ffa90fcfc7ba62ff518d62d",
+      "tree": "2f2e3e1bcc92cb1bf687280888af26b02ed572e5"
+    },
+    "private_refusal": {
+      "commit": "744eac70ba44782bc4288de21f4b86d17d7bb801",
+      "tree": "d1a035c98c1f48d3cf85dbc07f54c640a3bf98f1"
+    },
+    "baseline_gate": {
+      "commit": "8fe52d6382209c3a750edd42ace96fca48d1f7d3",
+      "tree": "4f062f213976f33fbeed0137edabf276d799d7f7"
+    }
+  },
+  "selected_application": {
+    "commit": "b289a79e749b472df3c4a19cfff90f084547c8ba",
+    "tree": "970d4bb3239530b9e3d656d5d1147a083bd70df4",
+    "parents": [
+      "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+      "5a67d962776d284b5bcddfb70b0c2916c7ffb263"
+    ],
+    "role": "Current application successor; its new native and ordinary-owner qualifications remain separate."
+  },
+  "comparison_method": {
+    "tool": "Read-only git ls-tree, git rev-parse and git diff against immutable objects; exact Git tree/blob SHA and mode equality. GitHub exact compare plus four file readbacks for the successor.",
+    "tree_identity": "Identical directory tree SHA binds all descendant names, modes, types and bytes; leaf counts are independently enumerated.",
+    "new_test_execution": false,
+    "local_checkout_mutation": false,
+    "full_transitive_runtime_equivalence": "NOT_CLAIMED; explicit accepted source/native/data dependency scopes are listed below."
+  },
+  "exact_identity_groups": [
+    {
+      "id": "managed_installer",
+      "original_source": "230885ddbbe146282eaa0d341b7a9694c1be333c",
+      "candidate": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+      "paths": [
+        {
+          "path": "carr-library/packaging/windows_installer",
+          "original": {
+            "path": "carr-library/packaging/windows_installer",
+            "mode": "040000",
+            "type": "tree",
+            "git_sha": "120cd5992b5a83b8e37834def197896fb739e152"
+          },
+          "candidate": {
+            "path": "carr-library/packaging/windows_installer",
+            "mode": "040000",
+            "type": "tree",
+            "git_sha": "120cd5992b5a83b8e37834def197896fb739e152"
+          },
+          "equal": true,
+          "original_leaf_count": 9,
+          "candidate_leaf_count": 9
+        },
+        {
+          "path": "carr-library/scripts/windows_managed_update_smoke.py",
+          "original": {
+            "path": "carr-library/scripts/windows_managed_update_smoke.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "76f89c293248411365cfa468011db10d9822502f"
+          },
+          "candidate": {
+            "path": "carr-library/scripts/windows_managed_update_smoke.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "76f89c293248411365cfa468011db10d9822502f"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/tests/packaging/test_managed_maintenance_host.py",
+          "original": {
+            "path": "carr-library/tests/packaging/test_managed_maintenance_host.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "c3cca87b0d10f8a1ad00069e530985585fd1bcd6"
+          },
+          "candidate": {
+            "path": "carr-library/tests/packaging/test_managed_maintenance_host.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "c3cca87b0d10f8a1ad00069e530985585fd1bcd6"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/tests/packaging/test_res14_standalone_cli_privacy.py",
+          "original": {
+            "path": "carr-library/tests/packaging/test_res14_standalone_cli_privacy.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "9e20428fd5d3bda3c3622837dd1267f3a389277a"
+          },
+          "candidate": {
+            "path": "carr-library/tests/packaging/test_res14_standalone_cli_privacy.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "9e20428fd5d3bda3c3622837dd1267f3a389277a"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/tests/packaging/test_standard_installer.py",
+          "original": {
+            "path": "carr-library/tests/packaging/test_standard_installer.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "bd761b83d0e9eb4edec9b6e59cef35664484330d"
+          },
+          "candidate": {
+            "path": "carr-library/tests/packaging/test_standard_installer.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "bd761b83d0e9eb4edec9b6e59cef35664484330d"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/tests/packaging/test_managed_update_native_policy.py",
+          "original": {
+            "path": "carr-library/tests/packaging/test_managed_update_native_policy.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "02f7bca4682a64a2eaa4c9095982a65c6d5ea908"
+          },
+          "candidate": {
+            "path": "carr-library/tests/packaging/test_managed_update_native_policy.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "02f7bca4682a64a2eaa4c9095982a65c6d5ea908"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        }
+      ],
+      "original_leaf_count": 14,
+      "candidate_leaf_count": 14,
+      "different_paths": [],
+      "verdict": "PASS"
+    },
+    {
+      "id": "security_runtime",
+      "original_source": "622bc94626f7d3db5f4754344ee791e59f1cdacc",
+      "candidate": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+      "paths": [
+        {
+          "path": "carr-library/src/carr_library/security",
+          "original": {
+            "path": "carr-library/src/carr_library/security",
+            "mode": "040000",
+            "type": "tree",
+            "git_sha": "557aa19454f17897f3b1914d9920a2d89828f3bc"
+          },
+          "candidate": {
+            "path": "carr-library/src/carr_library/security",
+            "mode": "040000",
+            "type": "tree",
+            "git_sha": "557aa19454f17897f3b1914d9920a2d89828f3bc"
+          },
+          "equal": true,
+          "original_leaf_count": 20,
+          "candidate_leaf_count": 20
+        }
+      ],
+      "original_leaf_count": 20,
+      "candidate_leaf_count": 20,
+      "different_paths": [],
+      "verdict": "PASS"
+    },
+    {
+      "id": "trust_ui",
+      "original_source": "5b72011bf3482923837061b5ac665133cd3e5bc9",
+      "candidate": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+      "paths": [
+        {
+          "path": "carr-library/src/carr_library/ui/trust_status.py",
+          "original": {
+            "path": "carr-library/src/carr_library/ui/trust_status.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "4a0a42ccf0506826d7f672bbcddf44de2dd37294"
+          },
+          "candidate": {
+            "path": "carr-library/src/carr_library/ui/trust_status.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "4a0a42ccf0506826d7f672bbcddf44de2dd37294"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+          "original": {
+            "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "9471ef2375f4fe29f0f92492c98153b1d5830109"
+          },
+          "candidate": {
+            "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "9471ef2375f4fe29f0f92492c98153b1d5830109"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/src/carr_library/security/controller.py",
+          "original": {
+            "path": "carr-library/src/carr_library/security/controller.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "5aedd123d6d915677e68c53408f18efeb2e47184"
+          },
+          "candidate": {
+            "path": "carr-library/src/carr_library/security/controller.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "5aedd123d6d915677e68c53408f18efeb2e47184"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        }
+      ],
+      "original_leaf_count": 3,
+      "candidate_leaf_count": 3,
+      "different_paths": [],
+      "verdict": "PASS"
+    },
+    {
+      "id": "accepted_backup_dependencies",
+      "original_source": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+      "candidate": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+      "paths": [
+        {
+          "path": "carr-library/src/carr_library/library_backup.py",
+          "original": {
+            "path": "carr-library/src/carr_library/library_backup.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "8eec429796adee793b6d52b3e8a1367277f23bf6"
+          },
+          "candidate": {
+            "path": "carr-library/src/carr_library/library_backup.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "8eec429796adee793b6d52b3e8a1367277f23bf6"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/src/carr_library/storage/revisions.py",
+          "original": {
+            "path": "carr-library/src/carr_library/storage/revisions.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "9598c66df9f2e3eb8bec6565b1f410999a7a7079"
+          },
+          "candidate": {
+            "path": "carr-library/src/carr_library/storage/revisions.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "9598c66df9f2e3eb8bec6565b1f410999a7a7079"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        }
+      ],
+      "original_leaf_count": 2,
+      "candidate_leaf_count": 2,
+      "different_paths": [],
+      "verdict": "PASS"
+    },
+    {
+      "id": "locked_profiles",
+      "original_source": "230885ddbbe146282eaa0d341b7a9694c1be333c",
+      "candidate": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+      "paths": [
+        {
+          "path": "carr-library/packaging/windows-cp311.lock",
+          "original": {
+            "path": "carr-library/packaging/windows-cp311.lock",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "70203838a49053d37fb3f3edc79bcdf223a40f4b"
+          },
+          "candidate": {
+            "path": "carr-library/packaging/windows-cp311.lock",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "70203838a49053d37fb3f3edc79bcdf223a40f4b"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/packaging/windows-semantic-cp311.lock",
+          "original": {
+            "path": "carr-library/packaging/windows-semantic-cp311.lock",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "1179b719c5e61dd8098ffe353d3160ddc5599b8e"
+          },
+          "candidate": {
+            "path": "carr-library/packaging/windows-semantic-cp311.lock",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "1179b719c5e61dd8098ffe353d3160ddc5599b8e"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/packaging/windows-sbom.cdx.json",
+          "original": {
+            "path": "carr-library/packaging/windows-sbom.cdx.json",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "03aa5cd9b98e8c0e45c885d33d59bb6e7e6447bd"
+          },
+          "candidate": {
+            "path": "carr-library/packaging/windows-sbom.cdx.json",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "03aa5cd9b98e8c0e45c885d33d59bb6e7e6447bd"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+          "original": {
+            "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "5ff64eb6788fc059cad5b2b23559f2582414423b"
+          },
+          "candidate": {
+            "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "5ff64eb6788fc059cad5b2b23559f2582414423b"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/packaging/trusted-client.lock",
+          "original": {
+            "path": "carr-library/packaging/trusted-client.lock",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "6c4b48ac09572dc259d62d0d801057ab47c04583"
+          },
+          "candidate": {
+            "path": "carr-library/packaging/trusted-client.lock",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "6c4b48ac09572dc259d62d0d801057ab47c04583"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/packaging/trusted-client-dependencies.json",
+          "original": {
+            "path": "carr-library/packaging/trusted-client-dependencies.json",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7"
+          },
+          "candidate": {
+            "path": "carr-library/packaging/trusted-client-dependencies.json",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        }
+      ],
+      "original_leaf_count": 6,
+      "candidate_leaf_count": 6,
+      "different_paths": [],
+      "verdict": "PASS"
+    },
+    {
+      "id": "transfer_project_gate",
+      "original_source": "079fc853998e2cf35ffa90fcfc7ba62ff518d62d",
+      "candidate": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+      "paths": [
+        {
+          "path": "carr-library/packaging/create_delivery.py",
+          "original": {
+            "path": "carr-library/packaging/create_delivery.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "906926faf1201654d43b37029f7788ae2a8b7263"
+          },
+          "candidate": {
+            "path": "carr-library/packaging/create_delivery.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "906926faf1201654d43b37029f7788ae2a8b7263"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/packaging/assemble_owner_delivery.py",
+          "original": {
+            "path": "carr-library/packaging/assemble_owner_delivery.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "04c4af4505bfd79c0fabd307e403ccaf543c137b"
+          },
+          "candidate": {
+            "path": "carr-library/packaging/assemble_owner_delivery.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "04c4af4505bfd79c0fabd307e403ccaf543c137b"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        }
+      ],
+      "original_leaf_count": 2,
+      "candidate_leaf_count": 2,
+      "different_paths": [],
+      "verdict": "PASS"
+    },
+    {
+      "id": "strict_delivery_contract",
+      "original_source": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+      "candidate": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+      "paths": [
+        {
+          "path": "carr-library/src/carr_library/delivery_contract.py",
+          "original": {
+            "path": "carr-library/src/carr_library/delivery_contract.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "2ac23d94330aacc49604f0e950a0e1109fe66a67"
+          },
+          "candidate": {
+            "path": "carr-library/src/carr_library/delivery_contract.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "2ac23d94330aacc49604f0e950a0e1109fe66a67"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        }
+      ],
+      "original_leaf_count": 1,
+      "candidate_leaf_count": 1,
+      "different_paths": [],
+      "verdict": "PASS"
+    },
+    {
+      "id": "security_authority_contracts",
+      "original_source": "622bc94626f7d3db5f4754344ee791e59f1cdacc",
+      "candidate": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+      "paths": [
+        {
+          "path": "carr-library/tests/security/test_academic_managed_migration.py",
+          "original": {
+            "path": "carr-library/tests/security/test_academic_managed_migration.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "b230c18e25ddb7c6c615dcc9f37b2a41452327a5"
+          },
+          "candidate": {
+            "path": "carr-library/tests/security/test_academic_managed_migration.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "b230c18e25ddb7c6c615dcc9f37b2a41452327a5"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/tests/security/test_res14_installation_snapshot_admission.py",
+          "original": {
+            "path": "carr-library/tests/security/test_res14_installation_snapshot_admission.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "51a05992433932ed7bd5db67be58aff9c4889ef1"
+          },
+          "candidate": {
+            "path": "carr-library/tests/security/test_res14_installation_snapshot_admission.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "51a05992433932ed7bd5db67be58aff9c4889ef1"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/tests/security/test_res14_target_final_checkpoint.py",
+          "original": {
+            "path": "carr-library/tests/security/test_res14_target_final_checkpoint.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "d2b5cb3eefb066901c27e8e23a181ec4a118093a"
+          },
+          "candidate": {
+            "path": "carr-library/tests/security/test_res14_target_final_checkpoint.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "d2b5cb3eefb066901c27e8e23a181ec4a118093a"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/tests/security/test_res14_update_commit_authority.py",
+          "original": {
+            "path": "carr-library/tests/security/test_res14_update_commit_authority.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "bc3f2c86e806e53bfe09a2b8e9a3073c225c239b"
+          },
+          "candidate": {
+            "path": "carr-library/tests/security/test_res14_update_commit_authority.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "bc3f2c86e806e53bfe09a2b8e9a3073c225c239b"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        }
+      ],
+      "original_leaf_count": 4,
+      "candidate_leaf_count": 4,
+      "different_paths": [],
+      "verdict": "PASS"
+    },
+    {
+      "id": "accepted_packaging_integrity",
+      "original_source": "8fe52d6382209c3a750edd42ace96fca48d1f7d3",
+      "candidate": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+      "paths": [
+        {
+          "path": "carr-library/packaging/build_windows_bundle.py",
+          "original": {
+            "path": "carr-library/packaging/build_windows_bundle.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "ec09aa7fe94525ef5b32b1ef0290ba794cac3619"
+          },
+          "candidate": {
+            "path": "carr-library/packaging/build_windows_bundle.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "ec09aa7fe94525ef5b32b1ef0290ba794cac3619"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/packaging/install_windows.py",
+          "original": {
+            "path": "carr-library/packaging/install_windows.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "cf4c47db526c68b820ea7630cb9ecaa3b55db9f8"
+          },
+          "candidate": {
+            "path": "carr-library/packaging/install_windows.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "cf4c47db526c68b820ea7630cb9ecaa3b55db9f8"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/packaging/source_wheel.py",
+          "original": {
+            "path": "carr-library/packaging/source_wheel.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "8e74ae23a7f299824dcee67c326580738be98651"
+          },
+          "candidate": {
+            "path": "carr-library/packaging/source_wheel.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "8e74ae23a7f299824dcee67c326580738be98651"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/packaging/audit_wheel_license_evidence.py",
+          "original": {
+            "path": "carr-library/packaging/audit_wheel_license_evidence.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "18174e2a0344e337e1679f279cfca67483b9e468"
+          },
+          "candidate": {
+            "path": "carr-library/packaging/audit_wheel_license_evidence.py",
+            "mode": "100644",
+            "type": "blob",
+            "git_sha": "18174e2a0344e337e1679f279cfca67483b9e468"
+          },
+          "equal": true,
+          "original_leaf_count": 1,
+          "candidate_leaf_count": 1
+        },
+        {
+          "path": "carr-library/packaging/wheel-notices",
+          "original": {
+            "path": "carr-library/packaging/wheel-notices",
+            "mode": "040000",
+            "type": "tree",
+            "git_sha": "90549f688a961a0b255d14a6313635edced315d4"
+          },
+          "candidate": {
+            "path": "carr-library/packaging/wheel-notices",
+            "mode": "040000",
+            "type": "tree",
+            "git_sha": "90549f688a961a0b255d14a6313635edced315d4"
+          },
+          "equal": true,
+          "original_leaf_count": 6,
+          "candidate_leaf_count": 6
+        },
+        {
+          "path": "carr-library/packaging/runtime-notices",
+          "original": {
+            "path": "carr-library/packaging/runtime-notices",
+            "mode": "040000",
+            "type": "tree",
+            "git_sha": "e1f093ce5b189ab7e5d56c6b15f07e6ae8d078f0"
+          },
+          "candidate": {
+            "path": "carr-library/packaging/runtime-notices",
+            "mode": "040000",
+            "type": "tree",
+            "git_sha": "e1f093ce5b189ab7e5d56c6b15f07e6ae8d078f0"
+          },
+          "equal": true,
+          "original_leaf_count": 10,
+          "candidate_leaf_count": 10
+        }
+      ],
+      "original_leaf_count": 20,
+      "candidate_leaf_count": 20,
+      "different_paths": [],
+      "verdict": "PASS"
+    }
+  ],
+  "historical_observer_delta": {
+    "observer_path": "carr-library/scripts/windows_managed_academic_migration_smoke.py",
+    "original_source": "230885ddbbe146282eaa0d341b7a9694c1be333c",
+    "candidate": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+    "criteria_equal": true,
+    "criteria_count": 15,
+    "criteria": [
+      "immutable_installed_a_v5_source",
+      "actual_public_a_import",
+      "actual_public_a_v5_reference",
+      "reviewed_external_v6_host_and_target",
+      "actual_health_failure_and_v5_inverse",
+      "old_a_reopens_after_rollback",
+      "verified_preupdate_v5_snapshot",
+      "committed_v6_and_protected_anchor",
+      "explicit_recovery_on_both_sides",
+      "complete_catalog_and_original_preserved",
+      "fresh_v5_restore_then_normal_v6_open",
+      "complete_previous_a_retained",
+      "new_edition_refuses_inverse_without_data_loss",
+      "committed_recovery_preserves_new_edition",
+      "actual_standard_uninstall"
+    ],
+    "source_a_equal": true,
+    "owned_seconds_equal": true,
+    "old_blob": "375208ce0b2d7e148f5bcb79af652d195511cadd",
+    "new_blob": "e5ef9b40c91f9203fa12dd5fa96c3cb07e32f006",
+    "classification": "Qualification-script-only delta, outside the unchanged production windows_installer directory. The old observer has bounded batched Git reads, finalization reserve and final elapsed enforcement that the current observer does not retain. Fifteen criterion names, immutable source A and nominal owned-seconds constant are unchanged.",
+    "carry_rule": "The actual 15-check native result remains attributed only to source 230885ddbbe146282eaa0d341b7a9694c1be333c and its original observer. No current-observer execution, deadline or byte-bound equivalence is claimed.",
+    "verdict": "CLASSIFIED_NO_PRODUCTION_DELTA"
+  },
+  "private_transfer_refusal": {
+    "path": "carr-library/packaging/res10_private_package.py",
+    "original_source": "744eac70ba44782bc4288de21f4b86d17d7bb801",
+    "candidate": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+    "original_blob": "e436a385d7f66b4598b3c23cf6c46fc7feb17812",
+    "candidate_blob": "f84ef6214bd60b61ec1112080830851a1605175f",
+    "normalization": "Replace only deliver.gates=WINDOWS_GATES with its exact immutable module tuple; compare complete function AST including all other statements.",
+    "gates": [
+      "offline_install",
+      "production_native_checks",
+      "shipped_launchers",
+      "installed_desktop",
+      "installed_contracts",
+      "native_ocr_controls",
+      "installed_payload_integrity"
+    ],
+    "whole_deliver_ast_equal_after_constant_resolution": true,
+    "normalized_ast_sha256": "9758ce510ce11b3d4c04aa51fe99848356a26f3252f54f97a2d5831bbd93dfd3",
+    "verdict": "PASS_SOURCE_SEMANTIC_CARRY",
+    "scope": "Only the existing deliver function and the exact seven gate constants. New assemble --owner-base and bind-core behavior have separate current qualification. Early transfer refusal still precedes local payload reads/staging; final create_delivery admission is independently retained."
+  },
+  "successor_relationship": {
+    "from": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+    "to": "b289a79e749b472df3c4a19cfff90f084547c8ba",
+    "tree": "970d4bb3239530b9e3d656d5d1147a083bd70df4",
+    "comparison_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/a96fb593f1b01a16b5fbcd40d64d9ea226088738...b289a79e749b472df3c4a19cfff90f084547c8ba",
+    "ahead_by": 3,
+    "behind_by": 0,
+    "changed_path_count": 4,
+    "changed_files": [
+      {
+        "path": ".github/workflows/res14-owner-bootstrap.yml",
+        "git_blob": "a9d96d46375794210b4db5d94cc80b271c2d69fb"
+      },
+      {
+        "path": "carr-library/packaging/setup_local_install.py",
+        "git_blob": "5eac289f5f477039bd42f07db388ce07e4cb88ba"
+      },
+      {
+        "path": "carr-library/scripts/qualify_helper_unicode.py",
+        "git_blob": "173813c74abaa517ec2b699f6772dd984e4a5778"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_local_install_setup.py",
+        "git_blob": "bafd66adac1021ce5a00b1e512d363aa65323a09"
+      }
+    ],
+    "overlap_with_compared_paths": [],
+    "verdict": "PASS_FOR_UNCHANGED_CARRY_SCOPE",
+    "functional_change": "setup_local_install.py sets trusted PYTHONUTF8=1 for its owned Python child; its added regression, Unicode-helper diagnostic and bootstrap workflow changes require their own exact selected-source qualification.",
+    "qualification_inheritance": "No a96 native or failed e1 ordinary-owner result is relabelled as a b289 execution."
+  },
+  "evidence": [
+    {
+      "id": "native_managed_update_and_recovery",
+      "original_source_a": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+      "original_source_b": "230885ddbbe146282eaa0d341b7a9694c1be333c",
+      "original_tree": "1f40cc3fa8f0d5655da12950afea0653005c8d87",
+      "run_id": 47831870049,
+      "job_id": 146672571042,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47831870049",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47831870049/job/146672571042",
+      "accepted_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3045",
+      "review_basis": "Original complete job log read; both actual native JSON receipts parsed, source_b independently matched.",
+      "actual_result": {
+        "status": "PASS",
+        "actual_inno": "PASS",
+        "actual_windows_registration": "PASS",
+        "actual_windows_vault": "PASS",
+        "live_app_exclusion": "PASS",
+        "full_wrapper_rollback": "PASS",
+        "actual_backup_restore": "PASS",
+        "update": "PASS",
+        "repair": "PASS",
+        "uninstall": "PASS",
+        "user_source_preserved": "PASS",
+        "academic_criteria_count": 15,
+        "academic_criteria": [
+          "immutable_installed_a_v5_source",
+          "actual_public_a_import",
+          "actual_public_a_v5_reference",
+          "reviewed_external_v6_host_and_target",
+          "actual_health_failure_and_v5_inverse",
+          "old_a_reopens_after_rollback",
+          "verified_preupdate_v5_snapshot",
+          "committed_v6_and_protected_anchor",
+          "explicit_recovery_on_both_sides",
+          "complete_catalog_and_original_preserved",
+          "fresh_v5_restore_then_normal_v6_open",
+          "complete_previous_a_retained",
+          "new_edition_refuses_inverse_without_data_loss",
+          "committed_recovery_preserves_new_edition",
+          "actual_standard_uninstall"
+        ]
+      },
+      "scope_limits": {
+        "production_publisher": "NOT_CONFIGURED",
+        "authenticode": "NOT_CLAIMED",
+        "nvda": "NOT_RUN",
+        "new_selected_candidate_execution": "NOT_CLAIMED"
+      },
+      "comparison_groups": [
+        "managed_installer",
+        "security_runtime",
+        "accepted_backup_dependencies"
+      ]
+    },
+    {
+      "id": "security_source_authority",
+      "original_source": "622bc94626f7d3db5f4754344ee791e59f1cdacc",
+      "original_tree": "d17d3e515a794cd59f1c60264e52466cade30d05",
+      "run_id": 48130493106,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48130493106",
+      "acceptance_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3422#issuecomment-7528414778",
+      "windows": {
+        "job_id": 147705046123,
+        "passed": 174,
+        "skipped": 2,
+        "failed": 0,
+        "skip_scope": [
+          "POSIX-only FIFO substitution",
+          "POSIX-only unlink while reading"
+        ]
+      },
+      "linux": {
+        "job_id": 147705046550,
+        "passed": 176,
+        "skipped": 0,
+        "failed": 0
+      },
+      "scope": "Exact source checkouts: minimal reviewed import closure, final authority and migration contracts, including actual platform filesystem behavior. Not an installed final-product execution.",
+      "comparison_groups": [
+        "security_runtime",
+        "security_authority_contracts"
+      ]
+    },
+    {
+      "id": "prior_health_source",
+      "original_source": "209f8dd0045184f476f92136c46ed38fdbf8c896",
+      "run_id": 48129200508,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48129200508",
+      "acceptance_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3406#issuecomment-7526744036",
+      "scope": "57 complete staged-health cases per Windows/Linux, zero failure/skip, plus one separate minimal reviewed import closure per OS. Source-only private CLI/enumeration correction; no new native installed claim."
+    },
+    {
+      "id": "prior_renewal_source",
+      "original_source": "f57b3f0ef112db67759a7ff99238fdd7d2e74a0f",
+      "run_id": 48129902544,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48129902544",
+      "acceptance_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3419#issuecomment-7526826088",
+      "scope": "49 plus 104 source cases per Windows/Linux, zero failure/skip, plus one separate minimal import closure. Refresh scheduling/publication, registration readback, CLI, signed composition and staged health; no final installed claim."
+    },
+    {
+      "id": "current_trust_dialog_native",
+      "original_source": "5b72011bf3482923837061b5ac665133cd3e5bc9",
+      "original_tree": "48451d5e84ed8391da54651b12411efb554ab2f4",
+      "accepted_merge": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "run_id": 48359501049,
+      "job_id": 148501807044,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48359501049",
+      "receipt_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/95699e79ca0d42f2f4456a700c8d60a4ad3b867f/carr-library/docs/acceptance/plan7-20261209/DIALOGS_3712_PRIMARY_REVIEW.json",
+      "scope": "Original full route has 221 source cases and 34 native dialog cases per locale. The trust subset in each EN/UK locale contains 10 cases, 42 checks, 10 stages, 16 provider rows, 67 injected keyboard events and 10 menu events. These are native control observations, not physical keyboard or speech evidence.",
+      "limits": {
+        "nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "human_listening": "NOT_RUN",
+        "application_install": "NOT_RUN"
+      },
+      "comparison_groups": [
+        "trust_ui"
+      ]
+    },
+    {
+      "id": "accepted_plan7_backup_dependencies",
+      "original_candidate": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+      "original_tree": "9d22c892090bf33054d5f6bd2464ff4e2882c75d",
+      "accepted_control_commit": "cdb89a9d9a0e19cd12f598ef7fc0bdd35ea94ed4",
+      "receipt_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/cdb89a9d9a0e19cd12f598ef7fc0bdd35ea94ed4/carr-library/docs/release-control/evidence/plan7-completed-956/FINAL_CANDIDATE_CARRY.json",
+      "completion_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/cdb89a9d9a0e19cd12f598ef7fc0bdd35ea94ed4/carr-library/docs/release-control/evidence/plan7-completed-956/ORIGINAL_PLAN7_COMPLETED.json",
+      "scope": "Reuse the accepted typed backup/data-history recovery dependency scope, including the explicitly reviewed library_backup blob 8eec429796adee793b6d52b3e8a1367277f23bf6. Original native executions retain their original identities and clauses; this receipt does not newly accept Plan 7 or a full managed-update run on a96/b289.",
+      "comparison_groups": [
+        "accepted_backup_dependencies"
+      ]
+    },
+    {
+      "id": "accepted_packaging_and_notice_chain",
+      "accepted_registry_snapshot": "8fc03b60a4dc3a40f4d37d077b3f6aa255d35dcf",
+      "registry_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/8fc03b60a4dc3a40f4d37d077b3f6aa255d35dcf/carr-library/docs/release-control/state/D17.json",
+      "original_scope_sources": [
+        {
+          "source": "1f5ca72a1c36d24f2e8e09864b1b68dd29dd8899",
+          "run_id": 48187024981,
+          "pr": 3490,
+          "scope": "Accepted notice seal and optional SBOM composition source scope."
+        },
+        {
+          "source": "079fc853998e2cf35ffa90fcfc7ba62ff518d62d",
+          "run_id": 48322801660,
+          "pr": 3678,
+          "scope": "286 source cases plus 18 separately counted subtests per Windows/Linux, zero failure/skip; early transfer refusal and retained archive/update admission."
+        },
+        {
+          "source": "744eac70ba44782bc4288de21f4b86d17d7bb801",
+          "run_id": 48415257904,
+          "pr": 3744,
+          "scope": "Accepted exact early private transfer refusal; original six delivery modules 287 unique cases plus 18 separate subtests per OS, inside the separately recorded 796-case source qualification."
+        }
+      ],
+      "scope": "Previously accepted D17-A source components and material postimages only. Their notice inventories, validators and refusal boundaries establish no CRT/PDFium redistribution clearance.",
+      "comparison_groups": [
+        "locked_profiles",
+        "accepted_packaging_integrity",
+        "transfer_project_gate",
+        "strict_delivery_contract"
+      ],
+      "private_deliver_function_carry": "See private_transfer_refusal exact constant-resolution AST comparison."
+    }
+  ],
+  "owner_local_disposition": {
+    "transfer_policy": "UNCLEARED_RUNTIME_TRANSFER_REMAINS_REFUSED",
+    "rights_alternative": "Qualified first-party handoff with local third-party acquisition on the installing PC.",
+    "qualification_status": "PENDING_SELECTED_FINAL_OWNER",
+    "crt_pdfium_redistribution_clearance": "NOT_ESTABLISHED",
+    "source_carry_grants_rights": false
+  },
+  "current_qualification_observations": {
+    "observed_utc": "2026-12-09T23:33:47Z",
+    "a96_native": {
+      "source": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+      "run_id": 48426399520,
+      "status": "SUCCESS_REVIEWED_AS_INTERMEDIATE",
+      "independent_receipt_commit": "c213706833dcaad8c2550c6247a619361e0caa93",
+      "independent_receipt_path": "carr-library/docs/release-control/evidence/res14-owner-a96-8780/native/independent-review.json",
+      "independent_receipt_blob": "21c4c6ff30984b2bd358914ee41ae795324a4db0",
+      "scope": "Readiness's original archive review is retained separately; source-carry review does not duplicate its native acceptance or promote it to the successor."
+    },
+    "failed_a96_owner": {
+      "controller": "e1d79e1400513b558ac5b64cdf8c34014c514ef8",
+      "run_id": 48426810653,
+      "status": "completed",
+      "conclusion": "failure",
+      "preserve_failure": true
+    },
+    "selected_native": {
+      "source": "b289a79e749b472df3c4a19cfff90f084547c8ba",
+      "run_id": 48430918163,
+      "status": "in_progress",
+      "conclusion": null,
+      "accepted": false
+    },
+    "selected_owner": {
+      "status": "PENDING",
+      "accepted": false,
+      "run_id": null
+    }
+  },
+  "required_final_admission": [
+    "Consume the exact completed SUCCESS native prerequisite and original archive/receipts for selected application b289a79e749b472df3c4a19cfff90f084547c8ba (or independently classified successor); preserve original source, tree, wheel, dependency and manifest identities.",
+    "Require the selected controller's actual ordinary shipped CMD setup with no host Python/Git, Unicode TEMP/output/profile and exact current sealed helper; admit successful cleanup, core, audio, voices, MiniLM, shortcut and launcher receipts.",
+    "Independently verify the original final downloadable ZIP size/hash/CRC/full inventory, exact first-party source/controller bindings, and absence of uncleared transferred runtime bytes. No final owner archive is accepted by this receipt.",
+    "Only then make a separate D17-A gate decision using this finite carry and the exact selected native/owner evidence. D17-B, D17-C and whole original Plan 8 keep their own unchanged criteria."
+  ],
+  "exclusions": [
+    "No D17.json or RELEASE.json mutation.",
+    "No product, workflow or test modification.",
+    "No new source/native/model execution.",
+    "No publisher signature, production update repository, CRT/PDFium redistribution clearance, physical keyboard/listening or whole-product acceptance.",
+    "Original source/native scopes, failures and explicit skips remain attributed to their original executions."
+  ]
+}
