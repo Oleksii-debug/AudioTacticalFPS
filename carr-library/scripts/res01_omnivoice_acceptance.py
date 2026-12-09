@@ -345,7 +345,7 @@ def verify_requested_timeline(result, plan):
             'Unexpected unassigned programme audio or dialogue.')
 
 
-def verify_chapter_metadata(result, plan):
+def verify_chapter_metadata(result, plan, *, expected_title='Local OmniVoice acceptance'):
     """Independently verify the fixed probe's chapter navigation receipt (#699)."""
     folder = Path(result['output']).parent
     path = folder / 'chapters.ffmeta'
@@ -354,8 +354,8 @@ def verify_chapter_metadata(result, plan):
     chapters = read_json(folder / 'timeline.json').get('chapters')
     require(isinstance(chapters, list) and len(chapters) == len(plan.scenes) == 2,
             'Unexpected planned chapter count.')
-    require(plan.title == 'Local OmniVoice acceptance', 'Unexpected probe programme title.')
-    metadata = [';FFMETADATA1', 'title=Local OmniVoice acceptance']
+    require(plan.title == expected_title, 'Unexpected probe programme title.')
+    metadata = [';FFMETADATA1', 'title=' + expected_title]
     for chapter, scene, title in zip(chapters, plan.scenes, ('First chapter', 'Second chapter')):
         require(chapter.get('id') == scene.id and chapter.get('title') == scene.title == title
                 and chapter.get('sample_rate') == 24000,
@@ -366,7 +366,7 @@ def verify_chapter_metadata(result, plan):
             'FFmetadata does not describe the requested chapters.')
 
 
-def verify_embedded_chapters(result, ffmpeg):
+def verify_embedded_chapters(result, ffmpeg, *, expected_title='Local OmniVoice acceptance'):
     """Verify native MP3 chapter navigation, not just its sidecar receipt."""
     folder = Path(result['output']).parent
     chapters = read_json(folder / 'timeline.json').get('chapters')
@@ -395,7 +395,7 @@ def verify_embedded_chapters(result, ffmpeg):
     header = parts[0].splitlines()
     require(header[:1] == [';FFMETADATA1']
             and [line for line in header[1:] if line.startswith('title=')]
-            == ['title=Local OmniVoice acceptance'], 'MP3 programme title differs from request.')
+            == ['title=' + expected_title], 'MP3 programme title differs from request.')
     require([part.rstrip('\n') for part in parts[1:]] == expected,
             'Embedded MP3 chapters differ from the requested timeline.')
 
@@ -549,7 +549,7 @@ def verify_dry_stem(result, ffmpeg, project, *, pre_master=False):
                     remaining -= count
 
 
-def verify_scene_render(result, expected, plan, ffmpeg, project):
+def verify_scene_render(result, expected, plan, ffmpeg, project, *, expected_title='Local OmniVoice acceptance'):
     """Use the requested schema, never an untrusted label, to select the verifier."""
     pre_master = plan.render_schema_version >= 3
     require(not plan.master_effects and plan.master_mix == 1,
@@ -557,8 +557,8 @@ def verify_scene_render(result, expected, plan, ffmpeg, project):
     label = 'Narrator (pre-master)' if pre_master else 'Narrator'
     events = verify_render(result, expected, stem_label=label)
     verify_requested_timeline(result, plan)
-    verify_chapter_metadata(result, plan)
-    verify_embedded_chapters(result, ffmpeg)
+    verify_chapter_metadata(result, plan, expected_title=expected_title)
+    verify_embedded_chapters(result, ffmpeg, expected_title=expected_title)
     verify_dry_stem(result, ffmpeg, project, pre_master=pre_master)
     verify_listening_copy(result, ffmpeg, project)
     return events
@@ -651,6 +651,38 @@ class CountingRegistry:
         self.calls.append((voice, language, text))
         return result
 
+    def synthesize_admitted(self, text, output, *, resource_lease, voice, language, **kwargs):
+        """Observe the receiver's admitted route without replacing its actual lease."""
+        require(resource_lease is not None, 'Missing production resource lease.')
+        resource_lease.checkpoint()
+        result = self.registry.synthesize_admitted(text, output, resource_lease=resource_lease,
+                                                  voice=voice, language=language, **kwargs)
+        self.calls.append((voice, language, text))
+        return result
+
+
+def cancel_after_first_chapter(render, registry, project, first_call):
+    """Stop at a sealed first chapter, without publishing an incomplete scene."""
+    from carr_library.audio.jobs import RenderCancelled
+    stop = False
+
+    def progress(message):
+        nonlocal stop
+        if message.startswith('Chapter 1 is complete'):
+            stop = True
+
+    try:
+        render(cancelled=lambda: stop, on_status=progress)
+    except (RenderCancelled, InterruptedError):
+        require(stop and registry.calls == [first_call],
+                'Unexpected cancellation point or first-language synthesis.')
+    else:
+        raise ValueError('Expected checkpoint cancellation.')
+    require(not list((project / 'renders').glob('*/complete.json')),
+            'Cancelled render published completion.')
+    require(read_json(project / 'render-journal.json')['state'] == 'cancelled',
+            'Missing cancelled journal.')
+
 
 def select_runtime_pack(omni, device, toolkit, *, require_cpu_pack=False, require_avx2_pack=False):
     """Require an exact dedicated CPU variant without changing product selection."""
@@ -669,7 +701,6 @@ def select_runtime_pack(omni, device, toolkit, *, require_cpu_pack=False, requir
 
 def run(args):
     from carr_library.audio import kx47_omnivoice as omni
-    from carr_library.audio.jobs import RenderCancelled
     from carr_library.audio.model_manifest import local_path
     from carr_library.audio.production import render_project, speech_segments
     from carr_library.operations import ResourceBroker
@@ -752,7 +783,8 @@ def run(args):
         registry = configured_voice_registry(private, ffmpeg=ffmpeg)
         rows = [v for v in registry.voices() if v.id == voice]
         require(len(rows) == 1 and tuple(rows[0].languages) == languages, 'Profile languages did not reopen.')
-        require(registry.segment_limit(voice) == 400, 'Unexpected segmentation contract.')
+        expected_limit, _ = omni._synthesis_policy(native)
+        require(registry.segment_limit(voice) == expected_limit, 'Unexpected segmentation contract.')
         return CountingRegistry(registry)
 
     registry = open_registry()
@@ -762,26 +794,11 @@ def run(args):
     saved = studio.save(project / 'project.json')
     studio.open(saved)
     broker = ResourceBroker.for_app(private)
-    stop = False
-
-    def progress(message):
-        nonlocal stop
-        if message.startswith('Chapter 1 is complete'):
-            stop = True
-
     def render(**kwargs):
         return render_project(studio.plan(), project, engine=registry, ffmpeg=ffmpeg,
                               broker=broker, **kwargs)
 
-    try:
-        render(cancelled=lambda: stop, on_status=progress)
-    except (RenderCancelled, InterruptedError):
-        require(stop and registry.calls == [(voice, languages[0], CASES[languages[0]][0])],
-                'Unexpected cancellation point or first-language synthesis.')
-    else:
-        raise ValueError('Expected checkpoint cancellation.')
-    require(not list((project / 'renders').glob('*/complete.json')), 'Cancelled render published completion.')
-    require(read_json(project / 'render-journal.json')['state'] == 'cancelled', 'Missing cancelled journal.')
+    cancel_after_first_chapter(render, registry, project, (voice, languages[0], CASES[languages[0]][0]))
     studio = StudioController(private_root=private, ffmpeg=ffmpeg)
     studio.open(saved)
     registry = open_registry()
@@ -792,7 +809,7 @@ def run(args):
     old = verify_scene_render(first, expected, studio.plan(), ffmpeg, project)
     pieces = [expected[1]]
     if args.extended:
-        pieces.extend(speech_segments(expected[2], 400))
+        pieces.extend(speech_segments(expected[2], registry.segment_limit(voice)))
     require(registry.calls == [(voice, languages[1], piece) for piece in pieces],
             'Unexpected resumed voice, language or exact segment text.')
     resume_calls = len(registry.calls)
