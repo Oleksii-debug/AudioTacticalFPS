@@ -58,6 +58,7 @@ EXPECTED = {
         'imported': 'Reading state imported: {count} entries. Existing bookmarks were kept.',
         'rename': 'Rename or describe library', 'name': 'Library name',
         'description': 'Library description (optional)',
+        'status': 'Library operation status',
         'rename_cancel': 'Library edit cancelled.', 'renamed': 'Library name and description saved.',
     },
     'uk': {
@@ -78,6 +79,7 @@ EXPECTED = {
         'imported': 'Стан читання імпортовано: {count} записів. Наявні закладки збережено.',
         'rename': 'Перейменувати бібліотеку або змінити опис', 'name': 'Назва бібліотеки',
         'description': 'Опис бібліотеки (необов’язково)',
+        'status': 'Стан операцій бібліотеки',
         'rename_cancel': 'Редагування бібліотеки скасовано.', 'renamed': 'Назву й опис бібліотеки збережено.',
     },
 }
@@ -125,6 +127,10 @@ def run_native(report, timeout):
     user.GetWindowTextW.restype = ctypes.c_int
     user.IsWindowEnabled.argtypes = [wintypes.HWND]
     user.IsWindowEnabled.restype = wintypes.BOOL
+    user.GetWindow.argtypes = [wintypes.HWND, wintypes.UINT]
+    user.GetWindow.restype = wintypes.HWND
+    user.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    user.GetClassNameW.restype = ctypes.c_int
     errors, timers = [], []
     deadline = monotonic() + timeout
     active = dict(done=False, case='initialization')
@@ -194,10 +200,11 @@ def run_native(report, timeout):
         return native_caption(title or expected['file'])
 
     def observe_text(control, value, *, name=None):
+        if name is None:
+            require(control is frame.status, 'Only the actual desktop status uses the shared status name.')
+            name = expected['status']
         target = dict(control='text', hwnd=int(control.GetHandle()), expected_value=value,
-                      expected_focus=True, value_pattern='multiline')
-        if name is not None:
-            target['expected_name'] = name
+                      expected_focus=True, value_pattern='multiline', expected_name=name)
         stage = dict(case=active['case'], status='FAIL', targets=[target], rows=[])
         report['provider_stages'].append(stage)
         stage['rows'] = observer.observe(app, [target], min(15, max(1, deadline - monotonic())))
@@ -206,8 +213,8 @@ def run_native(report, timeout):
               row['control'] == 'text' and row['hwnd'] == target['hwnd'])
         for layer, role in (('uia', 50004), ('msaa', 42)):
             data = row[layer]
-            check(layer + ' text role and optional known native name', data['result'] == 'OBSERVED'
-                  and data['role'] == role and (name is None or data['name'] == name))
+            check(layer + ' text role and exact native name', data['result'] == 'OBSERVED'
+                  and data['role'] == role and data['name'] == name)
             observed = data['value_observation']
             check(layer + ' complete literal value', observed['result'] == 'OBSERVED'
                   and observed['complete'] is True and observed['value'].replace('\r\n', '\n') == value)
@@ -347,6 +354,30 @@ def run_native(report, timeout):
                 key(None, wx.WXK_RETURN)
             yield from wait(lambda: file_picker(caption) is None, 'The actual Windows file picker did not close.')
 
+        def decline_replacement():
+            handle = native_caption(expected['replace'])
+            require(handle and handle == foreground(), 'Replacement refusal requires the exact owned foreground confirmation.')
+            kind = ctypes.create_unicode_buffer(256)
+            user.GetClassNameW(handle, kind, len(kind))
+            require(kind.value == '#32770', 'The replacement confirmation is not a native message dialog.')
+            chain, owner = [], user.GetWindow(handle, 4)  # GW_OWNER
+            while owner and owner not in chain and len(chain) < 32:
+                chain.append(owner)
+                if owner == frame.GetHandle():
+                    break
+                owner = user.GetWindow(owner, 4)
+            require(frame.GetHandle() in chain, 'The replacement confirmation belongs to another window.')
+            # The actual export action uses wx.YES_NO | wx.NO_DEFAULT. In
+            # wxMSW 3.2.8 its TaskDialog has IDNO as the default and no Cancel
+            # button, so Escape cannot decline it. Enter activates that real
+            # default No; closure and unchanged file/state are checked below.
+            key(None, wx.WXK_RETURN)
+            report.setdefault('replacement_refusals', []).append(dict(
+                case=active['case'], hwnd=int(handle), owner=int(frame.GetHandle()),
+                owner_chain=[int(value) for value in chain], caption=expected['replace'],
+                pid=os.getpid(), window_class=kind.value,
+                method='OWNED_DEFAULT_NO_NATIVE_ENTER'))
+
         def scenario():
             yield from wait(lambda: settled() and frame.active == (workspace, None), 'Desktop did not open its isolated library.')
             for case in ('new_file', 'new_reading'):
@@ -435,10 +466,12 @@ def run_native(report, timeout):
                 yield from pick(path, expected['export'])
                 if path == occupied_path:
                     yield from wait(lambda: native_caption(expected['replace']), 'Explicit export replacement consent did not open.')
-                    key(None, wx.WXK_ESCAPE)
+                    decline_replacement()
                     yield from wait(lambda: native_caption(expected['replace']) is None, 'Declined export consent did not close.')
                     yield from wait(lambda: settled() and frame.choice.HasFocus(), 'Declined overwrite did not restore opener focus.')
                     check('declining replacement preserves the existing literal file', occupied_path.read_bytes() == occupied_raw)
+                    report['replacement_refusals'][-1].update(closed=True,
+                        preserved_sha256=sha256(occupied_path.read_bytes()).hexdigest())
                 elif path == export_path:
                     yield from wait(lambda: settled() and export_path.exists()
                                     and frame.status.GetValue().startswith(expected['exported']) and frame.status.HasFocus(),
@@ -547,7 +580,9 @@ def run_native(report, timeout):
                 for window in wx.GetTopLevelWindows():
                     if isinstance(window, wx.Dialog) and not isinstance(window, wx.FileDialog) and window.IsModal():
                         window.EndModal(wx.ID_CANCEL)
-                if any(native_caption(expected[name]) for name in ('file', 'export', 'positions', 'replace')):
+                if native_caption(expected['replace']):
+                    decline_replacement()
+                elif any(native_caption(expected[name]) for name in ('file', 'export', 'positions')):
                     key(None, wx.WXK_ESCAPE)
                 return
             timers.append(wx.CallLater(30, drive))
