@@ -68,7 +68,7 @@ jobs:
       - name: Required native full live-menu inventory and existing roundtrip
         run: |
           set -euo pipefail
-          export RES13_MENU_INVENTORY="$(pwd)/res13-menu-inventory-results/menu-inventory.json"
+          export RES13_MENU_INVENTORY="res13-menu-inventory-results/menu-inventory.json"
           python scripts/ci_check.py --jobs 1 tests/ui/test_res13_native_menu_inventory.py tests/ui/test_main_menu_language.py 2>&1 | tee res13-menu-inventory-results/native.txt
           test -s res13-menu-inventory-results/menu-inventory.json
       - name: Preserve exact source/native receipts
