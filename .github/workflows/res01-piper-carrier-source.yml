@@ -1,0 +1,36 @@
+name: RES-01 pinned public Piper carrier source contracts
+on:
+  pull_request:
+    branches: [res14/receive-product-privacy-https-20261208]
+    paths:
+      - 'carr-library/scripts/prepare_piper_studio_runtime.py'
+      - 'carr-library/tests/audio/test_res01_public_piper_carrier_pack.py'
+      - '.github/workflows/res01-piper-carrier-source.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Exact source and no-download carrier admission
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          python -B -m unittest discover -s tests/audio -p test_res01_public_piper_carrier_pack.py -v
