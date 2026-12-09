@@ -1,0 +1,227 @@
+{
+  "schema": "res12-actual-supplied-asr-recovery-fixture/1",
+  "kind": "Actual completed product ASR job; authored synthetic speech; data only",
+  "job_id": "f7144b3a6e53413583ff37dadd61c8f0",
+  "run_id": "211e392a014b4cfe818e9f27659ff61e",
+  "source_commit": "daf9b9b9675b0381a51ed0fe490ac6c3c13aa95a",
+  "source_tree": "1e57b6401f52a38a05c2e0d157e79298666a5bbb",
+  "producer_sha256": "6e5f0eddd32f3e56d8fea7de9b71d6b6b456565f6221ea2c854cbc73cbeea1c9",
+  "input_count": 2,
+  "output_count": 8,
+  "model": {
+    "repository": "Systran/faster-whisper-small",
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "model_bin_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+    "inventory_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205"
+  },
+  "runtime_manifest_sha256": "640cd34b6f78f932b84f4b34148faec1480a376af8391c630761d5bcb5a93a10",
+  "reviewed_supplied_worker_sha256": "992f88f3442512afb08be9154210a71d0a3200561e6ae46c1c17b9829ad62a08",
+  "original_reviewed_windows_manifest_sha256": "f11b02d48b45470213bdffcc8e9f19cc49b1986679101bb374ac8f8d342d6b32",
+  "current_bridge_sha256": "6dbcef69ae4b274a4a30ef9e23b299a0a1c253c6de62f71f08eb424eb8f409ac",
+  "execution": {
+    "platform": "Linux x86_64",
+    "python": "CPython3.12.16",
+    "device": "cpu",
+    "compute_type": "int8",
+    "elapsed_seconds": 24.20267032599986,
+    "native_worker_exit": 0,
+    "product_runtime_final_inventory_verified": true,
+    "kernel_network_namespace_isolated": true,
+    "network_interfaces": [
+      "lo"
+    ],
+    "network_routes": [],
+    "all_capability_sets_zero": true,
+    "no_new_privs": true
+  },
+  "input_provenance": {
+    "kind": "Authored Ukrainian text synthesized by reviewed public Piper",
+    "authored_phrases": [
+      "Чи збережемо ми цей запис після відновлення бібліотеки?",
+      "Так, кожна репліка залишиться окремою і доступною."
+    ],
+    "piper_manifest_sha256": "084a3a5377dfbc06b6bbc8f1ba554873717c7ce941049c33a333b139860b2f8d",
+    "piper_model_revision": "0f820d155f56c1eff931a0089e248431b2194181",
+    "piper_model_sha256": "7920419ac5f6fd8b6450520f24b52ed5a319cb53dd018fbcd71c9e079cbac84f",
+    "piper_model_license": "CC0-1.0",
+    "piper_calls": [
+      {
+        "text_sha256": "828be21773ee11429254b787446dc7ecbee6561d3abbf5c866815c09e27d5457",
+        "voice": "local-c6f71ae158920e616fa6768b6ad9be40:084a3a5377dfbc06b6bbc8f1:speaker:0",
+        "language": "uk-UA",
+        "pcm_sha256": "41f5ea6414c9dee909a8d9fc32dab8add22af79aeafb46dc1985319018e3876b",
+        "elapsed_seconds": 1.3809397410000201
+      },
+      {
+        "text_sha256": "e6fe714d563e54779c78a7d658612fe0c90bd723256e2b77859608b4acaf4d49",
+        "voice": "local-c6f71ae158920e616fa6768b6ad9be40:084a3a5377dfbc06b6bbc8f1:speaker:1",
+        "language": "uk-UA",
+        "pcm_sha256": "ada230ef1c6879f1ce25c0abd41126c983873f8a0fb833ae5a3209d0567912dc",
+        "elapsed_seconds": 1.8316178529998979
+      }
+    ]
+  },
+  "accepted": {
+    "completion_sha256": "76a0dbf42a2346d0146ebaa781f7af707d2f2989eea053324cda7d0cf4f78b5e",
+    "job_config_sha256": "92f310cc7820bdfaf704deed3746616139938d20e0f98e31d87a8134aa1068f5",
+    "output_settings": {
+      "output_mode": "separate",
+      "include_headers": false,
+      "output_txt": true,
+      "output_srt": true,
+      "output_vtt": true,
+      "output_json": true
+    },
+    "outputs": [
+      {
+        "path": "input-0001/chapter-000001.json",
+        "format": "json",
+        "source_indexes": [
+          0
+        ],
+        "bytes": 1192,
+        "sha256": "6054fef7c33e0c8dab2786f4225f6b2fcac1ba5b88c00ec7cc5fc804f6a3909a"
+      },
+      {
+        "path": "input-0001/chapter-000001.srt",
+        "format": "srt",
+        "source_indexes": [
+          0
+        ],
+        "bytes": 135,
+        "sha256": "a7d921ecb8af48ea9bd5c1043af1b3ececd675f6042521005bfd09e1cf98940d"
+      },
+      {
+        "path": "input-0001/chapter-000001.txt",
+        "format": "txt",
+        "source_indexes": [
+          0
+        ],
+        "bytes": 103,
+        "sha256": "5e8e085544e682895bba952035d3092c286820914761631cf7802a487bbae2b7"
+      },
+      {
+        "path": "input-0001/chapter-000001.vtt",
+        "format": "vtt",
+        "source_indexes": [
+          0
+        ],
+        "bytes": 141,
+        "sha256": "77eaa138a0b107bb0a21ca1d45aaf71474b46ce6a171e705aedf8ad0bbd24a7d"
+      },
+      {
+        "path": "input-0001/chapter-000002.json",
+        "format": "json",
+        "source_indexes": [
+          1
+        ],
+        "bytes": 1169,
+        "sha256": "93c7a6f8536b27229cac4c4c79193f5d1ed0026b1ecd5e33160baf0163bd30f2"
+      },
+      {
+        "path": "input-0001/chapter-000002.srt",
+        "format": "srt",
+        "source_indexes": [
+          1
+        ],
+        "bytes": 124,
+        "sha256": "f336cd531946a588cdd1b5c3eaca00b815a599e2466b77a1c63058d43086e6f2"
+      },
+      {
+        "path": "input-0001/chapter-000002.txt",
+        "format": "txt",
+        "source_indexes": [
+          1
+        ],
+        "bytes": 92,
+        "sha256": "aefc95b528d1f07b4d3fcd1c69043e61ce8d0e97916562aeb5ebe721d63ee469"
+      },
+      {
+        "path": "input-0001/chapter-000002.vtt",
+        "format": "vtt",
+        "source_indexes": [
+          1
+        ],
+        "bytes": 130,
+        "sha256": "1cd4b18ba6409a6153e829150878d4cca414aff8914389b6d53d6f40678b4791"
+      }
+    ]
+  },
+  "limitations": {
+    "windows_asr_execution": "NOT_RUN",
+    "human_or_acoustic_quality": "NOT_MEASURED",
+    "physical_playback": "NOT_RUN",
+    "speaker_quality": "NOT_MEASURED",
+    "fixture_is_not_D07_acceptance": true
+  },
+  "excluded": [
+    "Private worker source",
+    "Model weights",
+    "Interpreter and dependencies",
+    "Runtime manifest",
+    "Raw logs",
+    "User media"
+  ],
+  "files": {
+    "transcription-jobs/f7144b3a6e53413583ff37dadd61c8f0/execution.json": {
+      "bytes": 189,
+      "sha256": "7e6739339a471d456729e834196ba961128b18dd6ce2d29c9ab491e825415486"
+    },
+    "transcription-jobs/f7144b3a6e53413583ff37dadd61c8f0/inputs/root-0/chapter-000001.wav": {
+      "bytes": 377090,
+      "sha256": "ffb030a1babfaf94124a655a227d4dd387b8ba3100379aa463079f6cc534f735"
+    },
+    "transcription-jobs/f7144b3a6e53413583ff37dadd61c8f0/inputs/root-0/chapter-000002.wav": {
+      "bytes": 467370,
+      "sha256": "998c26af00ec795bbaa5d1de7bc339e5e8f098da7f5b6d55cf8e4581e51a9a8b"
+    },
+    "transcription-jobs/f7144b3a6e53413583ff37dadd61c8f0/job.json": {
+      "bytes": 2446,
+      "sha256": "b47f9c020da3fb121825e4ae9c281abcf3cbf9876444f99d68a023dda5cfb4e8"
+    },
+    "transcription-jobs/f7144b3a6e53413583ff37dadd61c8f0/job_config.json": {
+      "bytes": 3003,
+      "sha256": "92f310cc7820bdfaf704deed3746616139938d20e0f98e31d87a8134aa1068f5"
+    },
+    "transcription-jobs/f7144b3a6e53413583ff37dadd61c8f0/job_status.json": {
+      "bytes": 216,
+      "sha256": "f6339f4b100afcdb20a95f7a5812bbf86c566eb46e3ff0dbd9244c5db0ce0013"
+    },
+    "transcription-jobs/f7144b3a6e53413583ff37dadd61c8f0/logs/completion-v1.json": {
+      "bytes": 3796,
+      "sha256": "76a0dbf42a2346d0146ebaa781f7af707d2f2989eea053324cda7d0cf4f78b5e"
+    },
+    "transcription-jobs/f7144b3a6e53413583ff37dadd61c8f0/results/211e392a014b4cfe818e9f27659ff61e/input-0001/chapter-000001.json": {
+      "bytes": 1192,
+      "sha256": "6054fef7c33e0c8dab2786f4225f6b2fcac1ba5b88c00ec7cc5fc804f6a3909a"
+    },
+    "transcription-jobs/f7144b3a6e53413583ff37dadd61c8f0/results/211e392a014b4cfe818e9f27659ff61e/input-0001/chapter-000001.srt": {
+      "bytes": 135,
+      "sha256": "a7d921ecb8af48ea9bd5c1043af1b3ececd675f6042521005bfd09e1cf98940d"
+    },
+    "transcription-jobs/f7144b3a6e53413583ff37dadd61c8f0/results/211e392a014b4cfe818e9f27659ff61e/input-0001/chapter-000001.txt": {
+      "bytes": 103,
+      "sha256": "5e8e085544e682895bba952035d3092c286820914761631cf7802a487bbae2b7"
+    },
+    "transcription-jobs/f7144b3a6e53413583ff37dadd61c8f0/results/211e392a014b4cfe818e9f27659ff61e/input-0001/chapter-000001.vtt": {
+      "bytes": 141,
+      "sha256": "77eaa138a0b107bb0a21ca1d45aaf71474b46ce6a171e705aedf8ad0bbd24a7d"
+    },
+    "transcription-jobs/f7144b3a6e53413583ff37dadd61c8f0/results/211e392a014b4cfe818e9f27659ff61e/input-0001/chapter-000002.json": {
+      "bytes": 1169,
+      "sha256": "93c7a6f8536b27229cac4c4c79193f5d1ed0026b1ecd5e33160baf0163bd30f2"
+    },
+    "transcription-jobs/f7144b3a6e53413583ff37dadd61c8f0/results/211e392a014b4cfe818e9f27659ff61e/input-0001/chapter-000002.srt": {
+      "bytes": 124,
+      "sha256": "f336cd531946a588cdd1b5c3eaca00b815a599e2466b77a1c63058d43086e6f2"
+    },
+    "transcription-jobs/f7144b3a6e53413583ff37dadd61c8f0/results/211e392a014b4cfe818e9f27659ff61e/input-0001/chapter-000002.txt": {
+      "bytes": 92,
+      "sha256": "aefc95b528d1f07b4d3fcd1c69043e61ce8d0e97916562aeb5ebe721d63ee469"
+    },
+    "transcription-jobs/f7144b3a6e53413583ff37dadd61c8f0/results/211e392a014b4cfe818e9f27659ff61e/input-0001/chapter-000002.vtt": {
+      "bytes": 130,
+      "sha256": "1cd4b18ba6409a6153e829150878d4cca414aff8914389b6d53d6f40678b4791"
+    }
+  }
+}

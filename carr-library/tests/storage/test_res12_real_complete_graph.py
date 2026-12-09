@@ -1,7 +1,8 @@
 """Real LibraryApp complete graph across direct and protected restoration.
 
-Synthetic PCM, archived model receipts and an in-memory provider transport
-only. This is not a real cloning, ASR or translation model inference test.
+Synthetic PCM and an in-memory provider transport are used alongside unchanged
+completed data from an actual supplied-ASR execution. No new neural inference
+or ASR-quality acceptance is performed by this recovery test.
 """
 from contextlib import closing
 from hashlib import sha256
@@ -33,6 +34,7 @@ from tests.audio.test_res12_media_graph import fixture as media_fixture, JOB as 
 from tests.audio.voice_profile_fixtures import prepared as voice_prepared, bound
 from .test_backup_unified_audio import combined
 from .test_transcription_backup import prepared as asr_prepared, artifacts, IDENTITY as ASR
+from .actual_supplied_asr_fixture import install_completed_data, assert_completed_data
 
 GRAPH_TABLES = ('workspace', 'revision', 'page', 'sealed', 'active', 'catalog_asset',
                 'catalog_work', 'catalog_author', 'catalog_edition',
@@ -59,6 +61,7 @@ def test_all_typed_components_share_one_real_library_restore(combined, tmp_path,
 
 def _check_complete_graph(combined, tmp_path, route, *, before_restore=None):
     app, studio_root, page, bookmark, reading, reading_draft = combined
+    install_completed_data(app.root)
     workspace = page.location.workspace
     edition = page.location.edition
     topic = app.create_topic(workspace, 'Synthetic immutable research')
@@ -190,6 +193,7 @@ def _check_complete_graph(combined, tmp_path, route, *, before_restore=None):
     accepted = verify_saved_completion(restored_asr, read_definition(restored_asr))
     assert accepted['historical'] and accepted['runtime_current_verified'] is False
     assert (Path(accepted['results_root']) / accepted['outputs'][0]['path']).read_bytes() == asr_expected
+    assert_completed_data(target)
     restored_media = target / media_backup.DIRECTORY / MEDIA
     media_backup.validate_state_tree(None, target)
     assert media_conversion.read_definition(restored_media) == media_definition
@@ -228,3 +232,10 @@ def _check_complete_graph(combined, tmp_path, route, *, before_restore=None):
     second = tmp_path / 'verified-rebackup'
     verify_backup(second, create_backup(reopened, second))
     assert sidecar_hashes(backup / 'sidecars', manifest) == expected
+    actual_asr = assert_completed_data(reopened.root)
+    print('RES12_ACTUAL_SUPPLIED_ASR_RECOVERY ' + json.dumps({
+        'route': route, 'job_id': Path(actual_asr['job_root']).name,
+        'completion_sha256': actual_asr['completion_sha256'],
+        'inputs': actual_asr['input_count'], 'outputs': actual_asr['output_count'],
+        'historical': True, 'new_asr_execution': False,
+        'windows_asr_execution': 'NOT_RUN', 'ASR_quality': 'NOT_MEASURED'}, sort_keys=True))
