@@ -1,0 +1,92 @@
+{
+  "scope": "SOURCE_PROTOCOL_ONLY_NO_MODEL_INFERENCE_OR_QUALITY_RELABEL",
+  "parent_sha": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+  "old_source_sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+  "current_source_sha256": "f6ee15fc6636b0b9b9cfd7b616ae7800d75e96cd4cc2c1f4acb337ea855b5333",
+  "synthetic_parser_cases": 64,
+  "synthetic_parser_expected_results": true,
+  "original_model_calls_replayed": 70,
+  "new_model_calls": 0,
+  "original_artifact_files_verified_unchanged": 280,
+  "original_cohort_artifact_sha256": {
+    "v1.zip": "61c224f690314ca4d9cdd271bb8b53b02d078ad2e54f5eb486f58456074dfc3b",
+    "v2.zip": "ccc485d444d994bd73d82798307c66ecfcca5db84a1e56027b6caa45eaa33507",
+    "v3.zip": "038de95ca5a5d8a5661b297d53e758612acb40f2b446b4b873b2a31612a5f4ad",
+    "v4.zip": "eb28cbd4bffb9d55d19331030f3c1ef529f86148df6313ff9f25ccec04625828",
+    "v5.zip": "4fce67173afeaf5a1bf21e2a2d7d4f796beb3e4aa4c5f6969544e95fa3e8fa0b",
+    "v6.zip": "c8670dac573874db3f9a7a4946bb24369725471b794eafecd248f3798f34a29f",
+    "v7.zip": "3cbee8c3a61979ca94efb080a25dda1a2553c4480ec10398e50ce452b4382b4d"
+  },
+  "old_parser_accepted": 68,
+  "new_parser_accepted_unchanged_schema3": 0,
+  "original_automatic_pass": 58,
+  "original_failed_cases": [
+    "original-v1-case-06",
+    "original-v3-case-05",
+    "original-v3-case-10",
+    "original-v6-case-01",
+    "original-v6-case-06",
+    "original-v6-case-09",
+    "original-v7-case-01",
+    "original-v7-case-06",
+    "original-v7-case-07",
+    "original-v7-case-08",
+    "original-v7-case-09",
+    "original-v7-case-10"
+  ],
+  "original_parser_rejected": [
+    {
+      "id": "original-v1-case-06",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "system_fingerprint": "b6000-4762ad73",
+      "original_result": "FAIL",
+      "original_automatic_pass": false,
+      "old_parser": {
+        "accepted": false,
+        "status": null,
+        "error": "The research status disagrees with its factual sufficiency assessment."
+      },
+      "new_parser_unchanged_output": {
+        "accepted": false,
+        "status": null,
+        "error": "The local model did not return the exact research schema."
+      },
+      "diagnostic_version_only_copy_parser": {
+        "accepted": false,
+        "status": null,
+        "error": "The research status disagrees with its factual sufficiency assessment."
+      },
+      "schema_sha256": "e104bc50f48b04f4a73d78d4673107200015ab5c54482997d6156a680ea27ca5",
+      "prompt_sha256": "c8d37eb645cea0e8447a3eeaccab2610e52a90ffa84fea8bb2968b850523ee81",
+      "input_sha256": "1dbc82a4ffb3e2caea7b0dd6fb493558ef50d7714c88ff67353ae3e241029d2a",
+      "response_sha256": "b4e7db8d8e8f204cec551430322f7a06d59205504553dfef4c7a56ade6df2eab"
+    },
+    {
+      "id": "original-v3-case-05",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "system_fingerprint": "b6000-4762ad73",
+      "original_result": "FAIL",
+      "original_automatic_pass": false,
+      "old_parser": {
+        "accepted": false,
+        "status": null,
+        "error": "The research status disagrees with its factual sufficiency assessment."
+      },
+      "new_parser_unchanged_output": {
+        "accepted": false,
+        "status": null,
+        "error": "The local model did not return the exact research schema."
+      },
+      "diagnostic_version_only_copy_parser": {
+        "accepted": false,
+        "status": null,
+        "error": "The research status disagrees with its factual sufficiency assessment."
+      },
+      "schema_sha256": "b02a2f47ee84e809c6700bd201bbabe956e416c0b686f7bf5c9c64ea55707875",
+      "prompt_sha256": "35210d2bd02162e2cf31649a1c6631975a1a908ce9b341c8418f2959adeb16af",
+      "input_sha256": "aed47e724b5758267ff85732c77ceed8848f740b62d2ffa0aa00b5740c2c1661",
+      "response_sha256": "6483c77106cb60c5fccb61f2391a3c2a416f5df9b36d23c89975d1e4adf25e15"
+    }
+  ],
+  "quality": "NOT_RUN; existing original failures retain their status"
+}

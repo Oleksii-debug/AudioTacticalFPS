@@ -1,0 +1,89 @@
+{
+  "source_case": "new4/en/answer/missing-only-abstention",
+  "sources": 1,
+  "spans": 1,
+  "fixed_tuple_variants": 36,
+  "repeated_items": 204,
+  "false_item_occurrences": 36,
+  "arbitrary_boolean_item_occurrences": 168,
+  "false_item_bytes": 373,
+  "arbitrary_boolean_item_bytes": 359,
+  "item_content_only_lower_bound_bytes": 73740,
+  "existing_schema_limit_bytes": 65536,
+  "excludes": "All array, union, root, claim, status and reason overhead",
+  "false_item": {
+    "additionalProperties": false,
+    "properties": {
+      "requirement": {
+        "maxLength": 240,
+        "minLength": 1,
+        "type": "string"
+      },
+      "source_id": {
+        "enum": [
+          "E1"
+        ],
+        "type": "string"
+      },
+      "span_ids": {
+        "items": {
+          "enum": [
+            "E1.1"
+          ],
+          "type": "string"
+        },
+        "maxItems": 64,
+        "minItems": 1,
+        "type": "array"
+      },
+      "sufficient": {
+        "const": false,
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "requirement",
+      "source_id",
+      "span_ids",
+      "sufficient"
+    ],
+    "type": "object"
+  },
+  "arbitrary_boolean_item": {
+    "additionalProperties": false,
+    "properties": {
+      "requirement": {
+        "maxLength": 240,
+        "minLength": 1,
+        "type": "string"
+      },
+      "source_id": {
+        "enum": [
+          "E1"
+        ],
+        "type": "string"
+      },
+      "span_ids": {
+        "items": {
+          "enum": [
+            "E1.1"
+          ],
+          "type": "string"
+        },
+        "maxItems": 64,
+        "minItems": 1,
+        "type": "array"
+      },
+      "sufficient": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "requirement",
+      "source_id",
+      "span_ids",
+      "sufficient"
+    ],
+    "type": "object"
+  }
+}
