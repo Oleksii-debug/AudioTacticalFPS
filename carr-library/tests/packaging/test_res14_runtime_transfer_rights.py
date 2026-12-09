@@ -124,3 +124,15 @@ def test_unreviewed_wheel_cannot_enter_transfer(tmp_path, monkeypatch, fields, p
 ])
 def test_wheel_refusal_does_not_match_unrelated_filenames(path):
     delivery._require_transferable_runtime_inventory(dict(files={path: "a" * 64}))
+
+
+@pytest.mark.parametrize("digest", [
+    "1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147",
+    "a414504bef8945eae5f2d7cb7be2d4af77c5d1cb5e20b296c2c25b61dff2900c",
+    "47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb",
+])
+@pytest.mark.parametrize("path", ["wheelhouse/renamed-1.0-py3-none-any.whl", "docs/renamed.bin"])
+def test_selected_uncleared_digest_cannot_be_renamed_for_transfer(digest, path):
+    with pytest.raises(ValueError, match="NumPy/PDFium wheel distribution clearance"):
+        delivery._require_transferable_runtime_inventory(dict(files={path: digest},
+                                                               redistribution_clearance=True))
