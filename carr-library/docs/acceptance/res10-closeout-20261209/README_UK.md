@@ -29,13 +29,13 @@
   publication proof відхиляється. 30 state/scale tests PASS.
 - **DONE — недопущення хибного NVDA evidence.** Новий OCR helper повторно
   використовує existing owned runtime, passive synthesizer observer, native
-  keyboard journey та audio capture. 49 його контрактів і 61 суміжний контракт
+  keyboard journey та audio capture. 53 його контракти і 61 суміжний контракт
   PASS. Окремі 193 успішні subtests не додано до кількості test cases.
   Фокус, стороннє мовлення або зупинка observer не дозволяють зарахувати
   завершення іншого висловлювання як потрібне озвучення OCR.
 
 Повний локальний результат за останнім повним прогоном кожного модуля:
-**97 різних модулів, 5477 PASS, 0 FAIL, 0 SKIP**. У початковому 91-module
+**97 різних модулів, 5481 PASS, 0 FAIL, 0 SKIP**. У початковому 91-module
 прогоні збережено падіння старого fixture `test_res10_batch_scale.py`; його
 повністю повторено після виправлення разом із `test_res10_batch_state.py`.
 Повторні запуски не додаються до унікальної кількості. Профіль: Linux,
@@ -101,9 +101,6 @@ python -B scripts/qualification/res10/ocr_ambiguity_publication.py \
   двома scopes, чотири дублікати й два відхилені джерела. Це не 9988 повторних
   публікацій у дві бібліотеки. Чинний opt-in long-suite profile з
   `res10-scale-publication.yml` зберігає strict JUnit/offline/cleanup policy.
-- Повна native preparation ukr/slk: чинний `res10-exact-replay.yml` вимагає
-  відповідно 3920/3724 серіалізованих рядків, exact coverage та відсутність
-  optimizer/adapted checkpoint у prepare-only route.
 - Windows controls та actual NVDA OCR у двох локалях:
   `res10-exact-source.yml`, свіжий source-only Python і owned portable NVDA.
   Для кожної локалі необхідні 8 fresh speech checkpoints, 6 native key
@@ -115,3 +112,37 @@ python -B scripts/qualification/res10/ocr_ambiguity_publication.py \
 людське приймання різнорідної OCR-якості — **NOT_RUN**. Фінальні build/install
 застосунку — **NOT_RUN за вказівкою власника**. Загальний RES-10/План 5 лишається
 `IN_PROGRESS` до окремого приймання цих ширших вимог.
+
+
+## Завершення фактичних CI-перевірок
+
+**DONE — повна native preparation UKR/SLK** на `500d8ebc96b494f08ce2db824841a4e659c1b74e`,
+[run 48312255216](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48312255216).
+Фактично отримано **3920 українських і 3724 словацьких записи**, 252/238 LSTMF,
+по 14 повних груп font/size. В усіх групах точний Counter ground truth та
+corpus/donor receipts збігаються; конфліктів однакового растра з різними
+мітками немає. Рушій цього CI — Tesseract **5.3.4**. Це завершена підготовка;
+optimizer training та якість нової моделі цим прогоном `NOT_RUN`.
+
+Початковий Windows [run 48312255236](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48312255236)
+зберігає **FAIL**: source-only запуск законно не мав optional native supplement,
+але OCR/NVDA helper безумовно викликав `activation.close()`. Виправлено перевірку
+наявності handle, збережено порядок завершення render/NVDA/handle/report і
+первинну помилку сценарію. Чотири orchestration cases до виправлення дали
+2 FAIL/2 PASS; після виправлення весь змінений модуль має 53 strict PASS.
+
+До цієї помилки фактично пройшли **78 native UI checks** шести форматів,
+9 inputs → 6 publications, 1 duplicate, 2 rejected/failed; OCR chooser UK/EN
+по 28 checks. Обидві NVDA-локалі виконали по 8 speech checkpoints, 6 keys,
+render capture і штатний shutdown. Однак загальний gate залишається FAIL до
+успішного повного повтору на наступному candidate; збережені спостереження
+не перейменовано на успішний job.
+
+Окремо виконано чинний `language_order_probe.py` на тих самих pinned fast models:
+**252 native розпізнавання / 72 зображення / 4 шрифти / clean, blur і 150 dpi**.
+Англійський контроль має 12/12 точних текстів та CER 0%; український —
+0/12 та 6.176%, словацький — 0/12 та 1.460%. Серед шести mixed orders CER
+3.591–5.126%; усі пропустили Ґ/ґ. Це NFC/whitespace-нормована діагностична
+метрика зі збереженим raw OCR, без виправлення тексту. `NOT_QUALIFIED` для
+загальної багатомовної якості збережено. Точні model/font hashes і summary
+включені в машинний звіт; повні raw outputs збережені у доказовому пакеті.

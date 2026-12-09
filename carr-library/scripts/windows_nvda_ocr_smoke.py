@@ -239,7 +239,8 @@ def run(args, report):
                                                 {}, primary, sampler=sampler)
                 finally:
                     try:
-                        activation.close()
+                        if activation is not None:
+                            activation.close()
                     finally:
                         keyboard._write_report(args.report.parent / 'ocr-keyboard.json', keyboard_report)
             transcript = support.read_events(events, complete=True)

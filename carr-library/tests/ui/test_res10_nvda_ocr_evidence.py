@@ -7,6 +7,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+from contextlib import nullcontext
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -232,3 +233,95 @@ def test_non_windows_cli_reports_not_run_without_loading_owned_runtime(tmp_path,
     assert report['automated_nvda'] == 'NOT_RUN'
     assert report['application_build'] == report['application_install'] == 'NOT_RUN'
     launch.assert_not_called()
+
+
+@pytest.mark.parametrize('optional_supplement', [False, True], ids=['no-supplement', 'owned-supplement'])
+@pytest.mark.parametrize('scenario_failure', [False, True], ids=['success', 'scenario-failure'])
+def test_source_runtime_optional_activation_and_owned_cleanup(
+        tmp_path, monkeypatch, optional_supplement, scenario_failure):
+    """Exercise the full teardown ordering without executing native acceptance.
+
+    Windows source CI 48312255236 executed both real OCR/NVDA journeys and
+    render capture, then failed because the absent optional C++ supplement
+    correctly returned None. The same normal source contract must preserve
+    an earlier scenario failure and still close any handle actually acquired.
+    """
+    from carr_library import native_runtime
+    order, cleanup = [], []
+    failure = RuntimeError('Synthetic native scenario failed before acceptance.')
+    activation = SimpleNamespace(close=lambda: order.append('activation-close')) if optional_supplement else None
+    monkeypatch.setattr(native_runtime, 'activate_bundled_runtime', lambda: activation)
+    support = support_with([])
+    support.admit_owned_runtime = lambda *args: ({}, tmp_path, tmp_path / 'nvda.exe')
+    support.selected_render_endpoint = lambda receipt: None
+    support.application_identity = lambda *args, **kwargs: {}
+    support.isolated_product_locations = lambda private: nullcontext()
+    support.native_functions = lambda: object()
+    support.require_no_nvda = lambda native: None
+    support.start_audio_sampler = lambda *args: None
+    support.record_capture_boundary = lambda *args: None
+    support.module_origins = lambda *args, **kwargs: {}
+    support.validate_voice = lambda *args: None
+    support.read_events = lambda *args, **kwargs: [dict(kind='observer_stopped', pid=19)]
+
+    def finish(nvda, native, events, report, directory, old, primary, *, sampler=None):
+        assert events.is_file()
+        cleanup.append(primary)
+        order.append('owned-nvda-cleanup')
+    support.finish_owned_reader = finish
+
+    class Capture:
+        error = None
+        packet_count = nonzero_packets = 10
+        def __init__(self, path):
+            self.path = path
+            path.write_bytes(b'Synthetic protocol bytes; not an actual WAV.')
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            order.append('render-cleanup')
+        def evidence(self):
+            return {'synthetic_source_contract': True}
+    support.create_render_capture = lambda receipt, path: Capture(path)
+
+    def start(root, profile, log, synth, **kwargs):
+        profile.mkdir()
+        (profile / 'nvda.ini').write_text('Synthetic source contract profile')
+        observer = profile / 'observer.py'
+        observer.write_text('# Synthetic source contract observer')
+        events = profile / 'events.ndjson'
+        events.write_text('{}\n')
+        return SimpleNamespace(pid=19), events, {'observer_path': str(observer)}
+    research = SimpleNamespace(bind_owned_imports=lambda *args: {}, start_nvda=start)
+
+    def exercise(args, report, *, observer):
+        order.append('keyboard-scenario')
+        if scenario_failure:
+            raise failure
+    keyboard = SimpleNamespace(_seed_ci_ocr_environment=lambda env: None, _run_probe=exercise,
+        _write_report=lambda *args: order.append('keyboard-report'))
+    for helper in (support, research, keyboard):
+        helper.__file__ = str(ROOT / 'scripts/windows_nvda_ocr_smoke.py')
+    helpers = dict(ocr_owned_nvda_support=support, ocr_owned_nvda_launcher=research,
+                   ocr_existing_keyboard_probe=keyboard)
+    monkeypatch.setattr(probe, 'load_helper', lambda name, path: helpers[name])
+    monkeypatch.setattr(probe, 'OcrSpeechObserver', lambda *args:
+                        SimpleNamespace(complete=lambda: order.append('speech-contract')))
+    args = SimpleNamespace(nvda_receipt=tmp_path / 'receipt.json', source_commit='0' * 40,
+                           ui_language='uk', report=tmp_path / 'result.json')
+    report = {'checks': []}
+    if scenario_failure:
+        with pytest.raises(RuntimeError) as caught:
+            probe.run(args, report)
+        assert caught.value is failure
+        assert cleanup == [failure]
+        assert report.get('status') != 'PASS'
+    else:
+        probe.run(args, report)
+        assert cleanup == [None] and report['status'] == 'PASS'
+    assert order.count('owned-nvda-cleanup') == order.count('render-cleanup') == 1
+    assert order.index('render-cleanup') < order.index('owned-nvda-cleanup')
+    assert order.count('activation-close') == int(optional_supplement)
+    if optional_supplement:
+        assert order.index('owned-nvda-cleanup') < order.index('activation-close') < order.index('keyboard-report')
+    assert order[-1] == 'keyboard-report'

@@ -475,7 +475,7 @@
   "source_qualification": {
     "status": "DONE",
     "unique_modules": 97,
-    "passed": 5477,
+    "passed": 5481,
     "failed": 0,
     "skipped": 0,
     "suite_results": [
@@ -1402,12 +1402,12 @@
       {
         "path": "tests/ui/test_res10_nvda_ocr_evidence.py",
         "status": "PASS",
-        "passed": 49,
+        "passed": 53,
         "failed": 0,
         "skipped": 0,
         "exit_code": 0,
-        "seconds": 0.48,
-        "execution": "closing-regressions"
+        "seconds": 0.64,
+        "execution": "nvda-cleanup-regression"
       },
       {
         "path": "tests/ui/test_nvda_acceptance_evidence.py",
@@ -1647,7 +1647,7 @@
     },
     {
       "number": 13,
-      "topic": "Пам’ять, час і дисковий обсяг",
+      "topic": "Streamed TXT понад 64 MiB і lifetime растрів; виміри повного імпорту окремо",
       "source_contract": "DONE",
       "test_modules": [
         "tests/ingest/test_streamed_text.py",
@@ -1682,5 +1682,122 @@
   "application_build": "NOT_RUN",
   "application_install": "NOT_RUN",
   "human_listening": "NOT_RUN",
-  "manual_nvda": "NOT_RUN"
+  "manual_nvda": "NOT_RUN",
+  "native_training_preparation": {
+    "status": "DONE",
+    "workflow_run": 48312255216,
+    "source_commit": "500d8ebc96b494f08ce2db824841a4e659c1b74e",
+    "tesseract": "5.3.4",
+    "ukr": {
+      "records": 3920,
+      "samples": 252,
+      "groups": 14,
+      "lines_per_group": 280
+    },
+    "slk": {
+      "records": 3724,
+      "samples": 238,
+      "groups": 14,
+      "lines_per_group": 266
+    },
+    "corpus_coverage_match": true,
+    "donor_receipts_match": true,
+    "optimizer_training": "NOT_RUN",
+    "recognition_quality": "NOT_RUN"
+  },
+  "windows_initial_candidate": {
+    "source_commit": "500d8ebc96b494f08ce2db824841a4e659c1b74e",
+    "workflow_run": 48312255236,
+    "job_id": 148332211547,
+    "status": "FAIL",
+    "reason": "Optional native activation legitimately returned None; unconditional activation.close raised after completed OCR/NVDA scenarios.",
+    "native_formats": {
+      "checks": 78,
+      "published_formats": 6,
+      "inputs": 9,
+      "duplicates": 1,
+      "rejected_or_failed": 2,
+      "status": "PASS"
+    },
+    "native_ocr_chooser": {
+      "uk_checks": 28,
+      "en_checks": 28,
+      "status": "PASS"
+    },
+    "nvda_retry": "PENDING_EXACT_CI",
+    "cleanup_regression": {
+      "status": "PASS",
+      "full_module_cases": 53,
+      "new_cases": 4,
+      "baseline_new_cases": "2 FAIL / 2 PASS",
+      "log_sha256": "3a0b0cf12d5dcaf1155b93c61cad03dce09f40ea6501c03a07f9d83a215c59cb"
+    }
+  },
+  "native_language_order_diagnostic": {
+    "source_commit": "500d8ebc96b494f08ce2db824841a4e659c1b74e",
+    "tesseract": "tesseract 5.5.0",
+    "runs": 252,
+    "images": 72,
+    "quality": "NOT_QUALIFIED",
+    "report_sha256": "fc29cd80be9e49ea25d28f81558c2961d9cf44581c73797bedf7640da5d07116",
+    "model_sha256": {
+      "ukr": "d59e53e2bded32f4445f124b4b00240fcac7e8044c003ab822ccb94f0b3db59b",
+      "eng": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "slk": "fbcc400a9c74c6a13d922fcb1211b655d1b165387b675ed75cd2dbd756b974a5"
+    },
+    "font_sha256": {
+      "DejaVuSans.ttf": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
+      "DejaVuSerif.ttf": "8cb29f7db250ebb2551a6ce2c1e0bfd5a0eb520e9e233370db0493e82e1f36f7",
+      "LiberationSans-Regular.ttf": "bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3",
+      "LiberationSerif-Regular.ttf": "9caef765d2e891c10dd73658894f01e660fe0c1c83e0bda7d6edf561d8f623d4"
+    },
+    "summary": {
+      "ukr": {
+        "runs": 12,
+        "exact": 0,
+        "cer_percent": 6.176
+      },
+      "eng": {
+        "runs": 12,
+        "exact": 12,
+        "cer_percent": 0.0
+      },
+      "slk": {
+        "runs": 12,
+        "exact": 0,
+        "cer_percent": 1.46
+      },
+      "ukr+eng+slk": {
+        "runs": 36,
+        "exact": 0,
+        "cer_percent": 5.071
+      },
+      "ukr+slk+eng": {
+        "runs": 36,
+        "exact": 0,
+        "cer_percent": 3.591
+      },
+      "eng+ukr+slk": {
+        "runs": 36,
+        "exact": 0,
+        "cer_percent": 5.126
+      },
+      "eng+slk+ukr": {
+        "runs": 36,
+        "exact": 0,
+        "cer_percent": 4.688
+      },
+      "slk+ukr+eng": {
+        "runs": 36,
+        "exact": 0,
+        "cer_percent": 3.783
+      },
+      "slk+eng+ukr": {
+        "runs": 36,
+        "exact": 0,
+        "cer_percent": 3.783
+      }
+    },
+    "metric": "NFC and whitespace-normalized character edit rate; no OCR text repair; native diagnostic, not full product quality"
+  }
 }
