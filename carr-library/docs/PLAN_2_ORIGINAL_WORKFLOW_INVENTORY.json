@@ -432,13 +432,23 @@
       "carr-library/src/carr_library/ui/clipboard_reading.py": "13d69c0778ee5070ba2812b2bbdfd07a73c84937",
       "carr-library/src/carr_library/ui/reader_background.py": "e62787e3c90d7bd4b3c6e9c6d4fb0e80d971650b"
     },
-    "ownership": "Child owns current NarrationActions/live-reader integration; parent publishes, qualifies exact native Windows source, integrates and updates control.",
-    "status_at_current_receiver": "IMPLEMENTED_LOCAL_SOURCE_QUALIFIED_NATIVE_PENDING",
+    "ownership": "Component publisher qualifies exact current Windows/Linux source; root reviews expected-head integration and control status.",
+    "status_at_current_receiver": "IMPLEMENTED_REMOTE_SOURCE_PASS_NATIVE_CORRECTION_PENDING",
     "current_receiver": "5da1b11e9ba3a4df44fb364b3de38dea73b914ce",
     "local_collected_cases": 539,
     "local_complete_modules": 12,
     "acceptance": "acceptance/res03-reader-session-20261209/README.md",
-    "composed_local_receipt": "acceptance/res03-reader-session-20261209/evidence/composition-5da.json"
+    "composed_local_receipt": "acceptance/res03-reader-session-20261209/evidence/composition-5da.json",
+    "first_remote_ci": {
+      "run_id": 48432094783,
+      "tested_commit": "ca564b4dd6a3e7c8cf5e1a6a7c61f5ef3bac75fd",
+      "linux_collected_pass": 539,
+      "windows_collected_pass": 539,
+      "native_en": "FAILED_MODAL_HIDE_PROBE_PRECONDITION",
+      "native_uk": "NOT_RUN",
+      "preserved_originals": "acceptance/res03-reader-session-20261209/evidence/ci-first-48432094783.json",
+      "correction": "Expose ordinary native reader minimize control; verify modal minimization/registered Show restore without replacing source/session/worker/player. Exact remote requalification pending."
+    }
   },
   "control_snapshot": {
     "ref": "c69ca93b5b9cc356fde09c54c08b4d7c3409d35c",
@@ -783,5 +793,5 @@
     "scope_rule": "Typed capability disclosure does not waive an original mandatory parameter. Optional formant and IR examples do not create extra mandatory clauses."
   },
   "report_hash_algorithm": "SHA-256 of UTF-8 json.dumps(report without report_sha256, ensure_ascii=False, sort_keys=True, separators=(comma, colon)), no trailing newline.",
-  "report_sha256": "354b3c667b9c95f2f8ae01c98c6caee1b4e06e8be5d64808478f6af02492ddeb"
+  "report_sha256": "db1362faddaaf4e143a94c2a883d7e34e0b481cfa2ac7bfa497c62cad812d753"
 }

@@ -140,8 +140,10 @@ exact committed head before and after the scenario.
 Pause/resume/Stop use an authored deterministic PCM fixture through the real
 SpeechSession and current WavePlayer, with controlled device progress and an
 actual held file handle. This observes current ownership and routing without
-another SAPI or model call. Show starts from a hidden actual window, so a lost
-notification cannot pass just because the reader was already visible. Both
+another SAPI or model call. Show starts from an actually minimized modal window through its ordinary
+native system-menu route, so a lost notification cannot pass merely because
+the reader was already visible. The standard minimize control is available
+on the current reader; the same active modal owner must be restored. Both
 actual tray-menu events and registered hotkey notifications must act on the
 same current owner. Stale callbacks, normal Close and forced native deletion
 must settle the exact registrations and resources.
@@ -152,9 +154,9 @@ unwinds its innermost owned dialog first, preserving the original error;
 it does not end a suspended parent modal loop. Native cleanup refusal remains
 a failure under the bounded probe process.
 
-At this local checkpoint, actual Windows execution is **NOT_RUN**. Root owns
-the first exact CI qualification, original artifact review and expected-head
-integration. Physical key presses, NVDA task completion, physical devices and
+The first actual Windows run is retained below; its native scenario failed
+and the bounded correction still requires exact CI qualification before
+expected-head integration. Physical key presses, NVDA task completion, physical devices and
 independent listening are **NOT_RUN** here. Successful programmatic Windows
 events must not be relabelled as those physical acceptance results.
 
@@ -177,10 +179,44 @@ Only the complete affected live_speech module was re-executed: **71 PASS,
 volume with4,769,828,864 actual free bytes. The real broker, request and limits
 were unchanged. The70 overlapping successful cases are not added to539;
 there is no claim of a single clean full539-case composed local run. The
-first exact remote Windows/Linux run must still pass all539 target cases and
-both actual Windows native locales. `composition-5da.json` retains the exact
+next exact remote Windows/Linux run must pass all539 target cases and both
+actual Windows native locales after the correction described below. `composition-5da.json` retains the exact
 postimage carry, failure and targeted re-execution identities.
 
 The original independent no-blocker review is retained as
 `evidence/independent-review-866998.json`, SHA-256
 `89e1bccf8bdf077a2ff2cc03c52c38d23efabe745bd46e83d61874c14189b197`.
+
+## First actual CI failure and native minimization correction
+
+Run `48432094783` tested exact head `ca564b4dd6a3e7c8cf5e1a6a7c61f5ef3bac75fd`.
+The full selection passed **539 distinct cases on Linux and 539 on Windows**,
+with zero failure/error/skip on each. Both original GitHub artifact ZIPs are
+retained byte-for-byte in `evidence/ci-first-*-original.zip`, with the original
+GitHub metadata, SHA-256 digests, CRC validation and exact tree identities.
+
+Actual English native clipboard capture, exact editor-to-reader selection,
+session settings, tray installation and real hotkey registration/collision
+checks ran successfully. The scenario then called `Hide()` on the modal
+reader. On wxMSW that exits `ShowModal`; the existing reader correctly
+completed its normal close and destroyed its native peer. The later Show
+assertion therefore accessed a deleted dialog. The original failure log is
+retained; Ukrainian was not reached. This is not a native PASS.
+
+The current reader previously lacked the ordinary minimize window style.
+The correction adds `wx.MINIMIZE_BOX`, exposing the standard titlebar/system
+menu route. The existing Show action already calls `Iconize(False)` before
+raising the same owned dialog. The probe now posts the ordinary native
+minimize system command, confirms that the actual same reader remains live,
+modal and minimized, and requires the registered Show command to restore it
+without synthesis or owner replacement. Abort cleanup restores only a live
+minimized owner. The posted system command is explicitly a controlled seam;
+it does not claim a physical keyboard trial.
+
+The two complete affected local modules passed **104 distinct cases** after
+the correction. Source parsing and product/probe diff checks passed. The
+full exact remote selection and both actual native locales remain required;
+none of the earlier native assertions or resource limits were removed.
+
+Primary wx references: [TopLevelWindow minimize/restore API](https://docs.wxpython.org/wx.TopLevelWindow.html)
+and [the Windows dialog implementation](https://github.com/wxWidgets/wxWidgets/blob/master/src/msw/dialog.cpp).

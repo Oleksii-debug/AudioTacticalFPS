@@ -51,7 +51,7 @@ def native():
     state = N(waiting=None, entered=False, done=False, clipboard_done=False,
               clipboard_project=None, reader_returned=True, pcm_generations=0,
               clipboard_live_boundary=False, editor_owner=None, settings_owner=None,
-              hidden_reader=None, failure_handler=None)
+              iconized_reader=None, failure_handler=None)
     def check(label, condition):
         if not condition:
             raise AssertionError(label)
@@ -74,10 +74,10 @@ def native():
     abort = modal_helpers._OwnedModalAbort(wx, gui, owned_modals, errors.append)
     def request_abort(detail):
         errors.append(detail)
-        hidden = state.hidden_reader
-        if hidden is not None and hidden.native_alive and not hidden.closed and not hidden.close_pending:
-            hidden.dialog.Show()
-            state.hidden_reader = None
+        iconized = state.iconized_reader
+        if iconized is not None and iconized.native_alive and not iconized.closed and not iconized.close_pending:
+            iconized.dialog.Iconize(False)
+            state.iconized_reader = None
         abort.request()
     def select_failure_handler(handler):
         state.failure_handler = handler
@@ -400,12 +400,24 @@ def native():
             if identity is not None:
                 release(identity)
             check('active global key cannot be reserved by another native owner', identity is None)
-        state.hidden_reader = view
-        view.dialog.Hide()
-        check('native reader is hidden before the Show notification', not view.dialog.IsShown())
+        # Hiding a wx modal dialog exits ShowModal and closes this reader.
+        # Minimize its real native window without ending the current owner.
+        state.iconized_reader = view
+        check('current reader exposes the ordinary native minimize control',
+              bool(view.dialog.GetWindowStyleFlag() & wx.MINIMIZE_BOX))
+        check('ordinary native minimize system command posted',
+              bool(user32.PostMessageW(view.dialog.GetHandle(), 0x0112, 0xF020, 0)))
+        yield waiting(lambda: view.native_alive and view.dialog.IsIconized(),
+                      'Native reader did not minimize before the Show notification')
+        check('native reader remains modal and minimized before the Show notification',
+              view.dialog.IsModal() and view.dialog.IsIconized() and not view.closed)
         post(owner, 'show')
-        yield waiting(lambda: view.dialog.IsShown(), 'Show hotkey did not retain native window')
-        state.hidden_reader = None
+        yield waiting(lambda: view.native_alive and view.dialog.IsShown() and not view.dialog.IsIconized(),
+                      'Show hotkey did not restore the current native window')
+        state.iconized_reader = None
+        check('Show retains the same active modal reader owner',
+              view.dialog.IsModal() and not view.closed and owner.available()
+              and view._background_controls is owner)
         check('Show does not start synthesis', view.session is None and view.future is None)
         click(view.controls['read'])
         yield waiting(lambda: view.future is None and view.playing and view.probe_pcm.stream is not None,
@@ -562,6 +574,7 @@ def native():
         application_installation='NOT_RUN', model_inference='NOT_RUN', sapi='NOT_RUN',
         authored_pcm_generations=state.pcm_generations,
         controlled_seams=['authored clipboard', 'existing editor on_ready observer',
+                          'posted native minimize system command',
                           'authored PCM through current SpeechSession',
                           'PCM device progress with real file handle', 'posted WM_HOTKEY notifications']),
         sort_keys=True), flush=True)

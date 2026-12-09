@@ -67,6 +67,14 @@ all71 cases of the affected module passed with actual capacity on a separate
 owned temporary volume and unchanged limits. Exact full remote qualification
 remains pending; overlapping cases are not added.
 
+First remote run `48432094783` then passed **539 distinct source cases on each
+OS**. Its actual English native scenario failed because the probe hid a modal
+reader and thereby ended its lifetime; Ukrainian was not reached. Original
+ZIPs and failure logs are retained. The bounded correction exposes the ordinary
+native minimize control and checks registered Show restoration of the same
+modal owner. Exact native EN/UK requalification remains pending; neither the
+reader component nor the whole original bullet is marked DONE.
+
 ## V3-04 — Audiobook, podcast and dialogue production
 
 ### Original bullet 1: projects, input, batches and recovery

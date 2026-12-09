@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "scope": "Original Plan 2 V3-04 bullet 4: explicit clipboard, tray and global controls on the current reader.",
-  "status": "COMPOSED_LOCAL_COVERAGE_PASS_WITH_RETAINED_ENVIRONMENT_FAILURE_NATIVE_PENDING",
+  "status": "FIRST_REMOTE_SOURCE_PASS_NATIVE_FAILED_MINIMIZE_CORRECTION_PENDING",
   "base_receiver": "5da1b11e9ba3a4df44fb364b3de38dea73b914ce",
-  "source_tree": "9cc8ada46a0b5fefe067e87c45eaef71578ba745",
+  "source_tree": "54a8293035ea0824dccd9baa5c20df5ec1b4e7b3",
   "test_tree": "85fb854d28d893ab278a35d3577d4883d681ec06",
-  "script_tree": "2e77662e6b222dc5618da74ac170f27a5bd67525",
+  "script_tree": "20641d34920cc19712627ab3c9dea9b3963e9037",
   "workflow_blob": "cb93b95ee16551425b089f60b88101f701366eb0",
   "workflow_branch": "resonance/res03-reader-session-20261209",
   "local": {
@@ -72,12 +72,12 @@
     "adaptation": "Current localized scope signatures and semantic command registration; current worker/player/source authority, cancel event and sequence Pause; existing retained cleanup; explicit source-only native observer with authored PCM instead of SAPI."
   },
   "native_windows": {
-    "status": "NOT_RUN_IN_LINUX_EXECUTOR",
+    "status": "FIRST_EN_NATIVE_FAILED_PROBE_MODAL_HIDE_CORRECTION_PENDING",
     "required_locales": [
       "en",
       "uk"
     ],
-    "required": "Actual wx clipboard/menu/editor/live Unicode range, explicit settings, real tray menu, User32 registration/collision/WM_HOTKEY dispatch/unregistration, normal and forced native lifetime, owned nested-modal failure negative control.",
+    "required": "Actual wx clipboard/menu/editor/live Unicode range, explicit settings, ordinary system-menu minimization and registered Show restoration, real tray menu, User32 registration/collision/WM_HOTKEY dispatch/unregistration, normal and forced native lifetime, owned nested-modal failure negative control.",
     "controlled_seams": [
       "authored clipboard",
       "editor on_ready observer",
@@ -124,9 +124,9 @@
     },
     {
       "path": "carr-library/scripts/windows_reader_session_smoke.py",
-      "git_blob": "27dbee016362906bdd93dd835b0e5100cf445147",
-      "sha256": "21f55ead03e8dd739c73fc1b9f06bcc2732dadaf851e50fcfa5f4b3ce92a3bf6",
-      "bytes": 30885
+      "git_blob": "ce0a184f883b167ca6e1116487658e8099001f62",
+      "sha256": "d9f5f0b9512807ff5a9a3233d271b88900884ae5de97b508bf2844a331411ca8",
+      "bytes": 31931
     },
     {
       "path": "carr-library/src/carr_library/audio/capture_types.py",
@@ -220,9 +220,9 @@
     },
     {
       "path": "carr-library/src/carr_library/ui/live_reading.py",
-      "git_blob": "5c37d2f12d85a566919ee7af2e2a6c9126eda878",
-      "sha256": "4e0619da2ac833857189dddc4d4903a4c1f6abf69ff27c5679e966dceb7ffa67",
-      "bytes": 52983
+      "git_blob": "b54f0969d36d3f26f4a0781923357e6bee4140f3",
+      "sha256": "86267432f4d86cfe78a113da843df41973b0774b6b9dc81a0adee03c28fa5150",
+      "bytes": 53033
     },
     {
       "path": "carr-library/src/carr_library/ui/menu_localization.py",
@@ -353,6 +353,31 @@
   ],
   "evidence_files": [
     {
+      "path": "evidence/ci-first-48432094783.json",
+      "sha256": "127fa63fe2d897f34ba226d9a2bfe523afdc2a071ed58bb1d1d3988b41794264",
+      "bytes": 2261
+    },
+    {
+      "path": "evidence/ci-first-github-original.json",
+      "sha256": "78b5b6996259e2de3757e97747e0ac74f3cd246031071c724e26d6164acbd3a3",
+      "bytes": 24227
+    },
+    {
+      "path": "evidence/ci-first-linux-original.zip",
+      "sha256": "3993b9ea91902a566649eca2534b63d8f122950ba215c77b9e868ce4a7b70031",
+      "bytes": 13222
+    },
+    {
+      "path": "evidence/ci-first-windows-job-original.log.gz",
+      "sha256": "6eb3abf900ea95eb621dfdf4742f3e883b950159cfa52c32207b940678fb0429",
+      "bytes": 15993
+    },
+    {
+      "path": "evidence/ci-first-windows-original.zip",
+      "sha256": "442e54ae46b96076d86f4073df7a03b7749de23d7b72b7ff95f0845302c45822",
+      "bytes": 18255
+    },
+    {
       "path": "evidence/composed-5da-live-speech.txt",
       "sha256": "93c46256842ab07fc4ecf33b400713119121d6fa18ff27064a49bfbc47a0e57e",
       "bytes": 99
@@ -393,6 +418,11 @@
       "bytes": 97692
     },
     {
+      "path": "evidence/independent-composition-review-91f788.json",
+      "sha256": "a46ff7c726263d8ded04075d8fca3bb51318ab7b85ea832ccc94cd6b22521254",
+      "bytes": 6239
+    },
+    {
       "path": "evidence/independent-review-866998.json",
       "sha256": "89e1bccf8bdf077a2ff2cc03c52c38d23efabe745bd46e83d61874c14189b197",
       "bytes": 7517
@@ -413,6 +443,16 @@
       "bytes": 5274
     },
     {
+      "path": "evidence/minimize-targeted-tests.txt",
+      "sha256": "736d494c4a90147daab98c952293c9bb45ee9f5c3aea787b9658cda67a4c05c5",
+      "bytes": 180
+    },
+    {
+      "path": "evidence/minimize-targeted-tests.xml",
+      "sha256": "95fdbfa56152458b01b2706cb15d121b50aa65017a770750f329a68075412b8a",
+      "bytes": 15832
+    },
+    {
       "path": "evidence/source-tests.txt",
       "sha256": "4edac97a8f0c44d87265fb6a809cdca0a863cbf557ae94b1203b5843dc6dec1b",
       "bytes": 660
@@ -430,7 +470,9 @@
   ],
   "api_references": [
     "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey",
-    "https://docs.wxpython.org/wx.adv.TaskBarIcon.html"
+    "https://docs.wxpython.org/wx.adv.TaskBarIcon.html",
+    "https://docs.wxpython.org/wx.TopLevelWindow.html",
+    "https://github.com/wxWidgets/wxWidgets/blob/master/src/msw/dialog.cpp"
   ],
   "original_base_receiver": "34a75d83ccba8037bb561078485613889b5c62fb",
   "composition": {
@@ -490,5 +532,70 @@
     "file": "evidence/independent-review-866998.json",
     "sha256": "89e1bccf8bdf077a2ff2cc03c52c38d23efabe745bd46e83d61874c14189b197",
     "scope": "Original866998 component; unchanged code/test/workflow postimages retained after composition. Tiny native oracle carry is separately reviewed."
+  },
+  "first_remote_ci": {
+    "schema": 1,
+    "run_id": 48432094783,
+    "tested_commit": "ca564b4dd6a3e7c8cf5e1a6a7c61f5ef3bac75fd",
+    "tree": "44fe61db5c1f3e00238c74ed45707af11952c4ae",
+    "result": "NATIVE_EN_FAILED",
+    "source_suite": {
+      "linux": 539,
+      "windows": 539,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "jobs": {
+      "linux": 148761118378,
+      "windows": 148761117890
+    },
+    "artifacts": [
+      {
+        "os": "windows",
+        "artifact_id": 16347504860,
+        "path": "evidence/ci-first-windows-original.zip",
+        "bytes": 18255,
+        "sha256": "442e54ae46b96076d86f4073df7a03b7749de23d7b72b7ff95f0845302c45822",
+        "original_archive_crc": "PASS",
+        "distinct_source_cases": 539
+      },
+      {
+        "os": "linux",
+        "artifact_id": 16346498234,
+        "path": "evidence/ci-first-linux-original.zip",
+        "bytes": 13222,
+        "sha256": "3993b9ea91902a566649eca2534b63d8f122950ba215c77b9e868ce4a7b70031",
+        "original_archive_crc": "PASS",
+        "distinct_source_cases": 539
+      }
+    ],
+    "native": {
+      "en": "FAILED_AFTER_CLIPBOARD_UNICODE_SETTINGS_TRAY_AND_HOTKEY_REGISTRATION",
+      "uk": "NOT_RUN",
+      "failure": "Probe Hide() ended the modal reader ShowModal loop; the legitimate owner closed and destroyed before the Show assertion, which accessed a deleted native peer."
+    },
+    "correction": {
+      "product": "Add ordinary native MINIMIZE_BOX to current reader style; existing Show already restores with Iconize(False) before Raise. No change to session/worker/player/native cleanup ownership.",
+      "probe": "Post real WM_SYSCOMMAND/SC_MINIMIZE, assert native minimize capability and same live modal/iconized owner, then require registered Show to restore that modal owner without synthesis. Abort recovery checks native_alive before restoring.",
+      "local_targeted_cases": 104,
+      "local_targeted_failures": 0,
+      "targeted_modules": [
+        "tests/ui/test_live_reading.py",
+        "tests/ui/test_reader_background.py"
+      ],
+      "native_retry": "PENDING"
+    },
+    "original_job_log": "evidence/ci-first-windows-job-original.log.gz",
+    "original_api_metadata": "evidence/ci-first-github-original.json",
+    "physical_keyboard": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "NVDA": "NOT_RUN",
+    "application_installation": "NOT_RUN"
+  },
+  "composition_independent_review": {
+    "file": "evidence/independent-composition-review-91f788.json",
+    "sha256": "a46ff7c726263d8ded04075d8fca3bb51318ab7b85ea832ccc94cd6b22521254",
+    "scope": "Exact original composed tree44fe61db before the subsequent native minimization correction."
   }
 }

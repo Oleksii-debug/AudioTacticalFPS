@@ -132,7 +132,8 @@ class LiveReadingDialog:
         self.appearance = None
         self.paced_view = None
         self.dialog = wx.Dialog(parent, title=self._text('Read aloud — {title}', title=title),
-                                size=(920, 780), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+                                size=(920, 780),
+                                style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER | wx.MINIMIZE_BOX)
         self.dialog.SetName(self._text('Live source reading'))
         self._native_id = self.dialog.GetId()
         self.native_alive = True
