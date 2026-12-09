@@ -5,6 +5,10 @@ on:
     paths:
       - '.github/workflows/res09-receiver-context-history.yml'
       - 'carr-library/tests/loopback/test_res09_context_gateway.py'
+      - 'carr-library/tests/loopback/test_res09_qwen_saved_writer_history.py'
+      - 'carr-library/tests/loopback/test_translation_qwen_adapter.py'
+      - 'carr-library/src/carr_library/assistant/translation_qwen.py'
+      - 'carr-library/scripts/ci_check.py'
       - 'carr-library/src/carr_library/assistant/translation_structure.py'
       - 'carr-library/src/carr_library/assistant/translation_literals.py'
       - 'carr-library/src/carr_library/assistant/translation_html.py'
@@ -80,7 +84,7 @@ jobs:
       - name: Verify exact receiver structure and all retained regression modules
         run: |
           set -euo pipefail
-          git ls-tree HEAD -- src/carr_library/assistant/translation_structure.py src/carr_library/assistant/translation_literals.py src/carr_library/assistant/translation_html.py src/carr_library/assistant/translation.py src/carr_library/assistant/translation_state.py > res09-receiver-results/module-blobs.txt
+          git ls-tree HEAD -- src/carr_library/assistant/translation_structure.py src/carr_library/assistant/translation_literals.py src/carr_library/assistant/translation_html.py src/carr_library/assistant/translation.py src/carr_library/assistant/translation_state.py src/carr_library/assistant/translation_qwen.py tests/loopback/test_res09_qwen_saved_writer_history.py tests/loopback/test_translation_qwen_adapter.py scripts/ci_check.py > res09-receiver-results/module-blobs.txt
           python scripts/ci_check.py --jobs 2 \
             tests/assistant/test_res09_plain_identifiers.py \
             tests/assistant/test_res09_autolink_literals.py \
@@ -99,6 +103,12 @@ jobs:
         run: |
           set -euo pipefail
           python -B -m unittest discover -s tests/loopback -p test_res09_context_gateway.py -v 2>&1 | tee res09-receiver-results/context-history.txt
+      - name: Saved Qwen writer policies through stop, resume, export and restore
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --allow-loopback \
+            tests/loopback/test_res09_qwen_saved_writer_history.py \
+            2>&1 | tee res09-receiver-results/qwen-writer-history.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

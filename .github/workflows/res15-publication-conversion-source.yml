@@ -10,11 +10,13 @@ on:
       - 'carr-library/src/carr_library/ui/media_conversion.py'
       - 'carr-library/src/carr_library/ui/document_conversion.py'
       - 'carr-library/src/carr_library/ui/transcription_subtitle_editor.py'
+      - 'carr-library/src/carr_library/ui/transcription_dialog.py'
       - 'carr-library/src/carr_library/transcription_subtitles.py'
       - 'carr-library/tests/ui/test_audio_publication.py'
       - 'carr-library/tests/ui/test_res13_studio_action_locale.py'
       - 'carr-library/tests/ui/test_media_conversion.py'
       - 'carr-library/tests/ui/test_transcription_subtitle_editor.py'
+      - 'carr-library/tests/ui/test_transcription_dialog.py'
       - 'carr-library/tests/conversion/test_conversion_ui.py'
       - 'carr-library/tests/test_transcription_subtitles.py'
       - 'carr-library/tests/test_transcription_subtitle_safety.py'
@@ -74,13 +76,13 @@ jobs:
               stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
           Path('publication-conversion-results/environment.json').write_text(json.dumps({
               'python': sys.version, 'platform': platform.platform(),
-              'scope': 'Four bounded source corrections within original Plans 2, 4 and 5',
+              'scope': 'Reviewed publication, conversion and subtitle export corrections within original Plans 2, 4 and 5',
               'application_build': 'NOT_RUN', 'application_installation': 'NOT_RUN',
               'model_inference': 'NOT_RUN', 'native_wx_nvda': 'NOT_RUN',
               'physical_devices': 'NOT_RUN', 'whole_plans': 'NOT_ACCEPTED'
           }, indent=2) + '\n', encoding='utf-8')
           PY
-      - name: Require every original case in all fourteen complete affected modules
+      - name: Require every original case in all fifteen complete affected modules
         run: |
           set -euo pipefail
           python - <<'PY'
