@@ -144,18 +144,19 @@ class OwnedShutdownTests(unittest.TestCase):
         return SimpleNamespace(FindWindowW=Mock(return_value=hwnd),
                                PostMessageW=Mock(return_value=posts))
 
-    def test_verified_window_receives_quit_and_normal_exit_is_recorded(self):
+    def test_verified_window_receives_close_and_normal_exit_is_recorded(self):
         process, native, observed = OwnedProcess(), self.native(), {}
         with patch.object(support, "window_pid", return_value=process.pid):
             support.shutdown_owned_nvda(process, native, observed)
-        native.PostMessageW.assert_called_once_with(68, 0x0012, 0, 0)
+        native.FindWindowW.assert_called_once_with('wxWindowClassNR', 'NVDA')
+        native.PostMessageW.assert_called_once_with(68, 0x0010, 0, 0)
         self.assertEqual(process.terminated, 0)
         self.assertEqual(process.waits, [15])
         self.assertEqual(observed, dict(status="PASS", owned_pid=process.pid,
             forced_termination=False, window_handle=68,
-            request="WM_QUIT to owned PID window", exit_code=0))
+            request="WM_CLOSE to owned PID window", exit_code=0))
 
-    def test_foreign_window_is_never_sent_quit_and_only_owned_handle_is_terminated(self):
+    def test_foreign_window_is_never_sent_close_and_only_owned_handle_is_terminated(self):
         process, native, observed = OwnedProcess(), self.native(), {}
         with patch.object(support, "window_pid", return_value=9999), \
              self.assertRaisesRegex(AssertionError, "not owned"):
@@ -175,7 +176,7 @@ class OwnedShutdownTests(unittest.TestCase):
         self.assertEqual(process.terminated, 1)
         self.assertEqual(observed["status"], "FAIL")
 
-    def test_rejected_quit_is_failure_even_when_owned_fallback_stops_process(self):
+    def test_rejected_close_is_failure_even_when_owned_fallback_stops_process(self):
         process, native, observed = OwnedProcess(), self.native(posts=False), {}
         with patch.object(support, "window_pid", return_value=process.pid), \
              self.assertRaisesRegex(AssertionError, "Could not close"):
@@ -203,14 +204,19 @@ class OwnedShutdownTests(unittest.TestCase):
             self.assertEqual(process.terminated, 0)
             self.assertEqual(observed["status"], "FAIL")
 
-    def test_nonzero_graceful_exit_is_not_passed_or_sent_another_quit(self):
-        process, native, observed = OwnedProcess(exit_code=7), self.native(), {}
-        with patch.object(support, "window_pid", return_value=process.pid), \
-             self.assertRaisesRegex(AssertionError, "successfully"):
-            support.shutdown_owned_nvda(process, native, observed)
-        self.assertEqual(native.PostMessageW.call_count, 1)
-        self.assertEqual(process.terminated, 0)
-        self.assertEqual(observed["status"], "FAIL")
+    def test_nonzero_exit_is_retained_without_pass_or_another_close(self):
+        for code in (7, 0xC0000005):
+            with self.subTest(code=code):
+                process, native, observed = OwnedProcess(exit_code=code), self.native(), {}
+                with patch.object(support, "window_pid", return_value=process.pid), \
+                     self.assertRaisesRegex(AssertionError, "successfully"):
+                    support.shutdown_owned_nvda(process, native, observed)
+                native.PostMessageW.assert_called_once_with(68, 0x0010, 0, 0)
+                self.assertEqual(process.waits, [15])
+                self.assertEqual(process.terminated, 0)
+                self.assertEqual(observed, dict(status="FAIL", owned_pid=process.pid,
+                    forced_termination=False, window_handle=68,
+                    request="WM_CLOSE to owned PID window", exit_code=code))
 
 
 class DirectorLiveShutdownTests(unittest.TestCase):

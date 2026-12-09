@@ -729,11 +729,15 @@ def shutdown_owned_nvda(process, native, observation):
         require(hwnd and window_pid(native, hwnd) == process.pid,
                 'Refusing to send quit to an NVDA window not owned by this probe.')
         observation['window_handle'] = int(hwnd)
-        require(native.PostMessageW(hwnd, 0x0012, 0, 0), 'Could not close the owned NVDA window.')
-        observation['request'] = 'WM_QUIT to owned PID window'
+        # NVDA's MainFrame EVT_CLOSE uses core.triggerNVDAExit when the
+        # isolated profile has askToExit=False, requesting core shutdown
+        # while the wx event loop is still active.
+        require(native.PostMessageW(hwnd, 0x0010, 0, 0), 'Could not close the owned NVDA window.')
+        observation['request'] = 'WM_CLOSE to owned PID window'
         process.wait(timeout=15)
+        observation['exit_code'] = process.returncode
         require(process.returncode == 0, 'Owned NVDA did not shut down successfully.')
-        observation.update(status='PASS', exit_code=process.returncode)
+        observation['status'] = 'PASS'
     finally:
         if process.poll() is None:
             observation['forced_termination'] = True
