@@ -1,0 +1,43 @@
+{
+  "schema": "carr-five-cohort-source-review/2",
+  "status": "PASS_SOURCE_ONLY_NOT_MODEL_QUALIFIED",
+  "commit": "493f20bb56f16b32793150afda3c9553a746d29b",
+  "parent": "0d0f808f7a9ea8773fff08e6507ae4836cfc5a99",
+  "tree": "124e2ad6cd053518e75511cf6553ce383cd39334",
+  "model_calls": 0,
+  "remote_mutations": 0,
+  "checks": {
+    "native_body_byte_identical_to_71a": true,
+    "frozen_files": {
+      "src/carr_library/research/local_answers.py": "5d41fce7c3dcaf6e96697259ed3e17a37bd5cff28373b4b5382d3c6524adba04",
+      "tests/research/test_local_answers.py": "cc59d3e9772854d6399c837d45ef4722d52fff8016ccc70cebdc76f9b5928a92",
+      "scripts/qualify_local_research_answers.py": "fe8af78a72da3742fbf1ce0d3538470f6b4ae7e6b8a144e08a398491d5cf4ade",
+      "tests/research/test_local_answer_qualification.py": "847c1ebaa46421d8edb8c2a9555be6dbeda28ffce108c1a3a3a89d0ee06c49b0"
+    },
+    "shell_blocks": 12,
+    "exact_original_needs_results_bound": true,
+    "only_three_authorized_successor_paths": [
+      ".github/workflows/res11-local-research-answers.yml",
+      "carr-library/scripts/research_answer_campaign.py",
+      "carr-library/tests/research/test_research_answer_campaign.py"
+    ]
+  },
+  "contract_execution": {
+    "command": "python -B scripts/ci_check.py --jobs 1 tests/research/test_research_answer_campaign.py",
+    "passed": 40,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "elapsed_pytest_seconds": 1.59,
+    "runner_elapsed_seconds": 1.95,
+    "raw_log": "/workspace/scratch/cca6353bd6c7/answer-five-cohort-review/source-tests-v2.log",
+    "raw_log_sha256": "ab5b57011488180ddaaabec32982b2822101a4e5d024325f07264692329e1d37"
+  },
+  "supersedes_source_review": "/workspace/scratch/cca6353bd6c7/answer-five-cohort-review/source-checks.json",
+  "initial_review_findings": [
+    "Missing upstream CI job verdict binding",
+    "Vacuous prompt identity success at zero requests",
+    "Absolute audit error paths differed after artifact download"
+  ],
+  "initial_test_evidence_retained": "Original 33-PASS terminal chunk 5be4d4; no separate raw log was saved for that run."
+}

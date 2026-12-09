@@ -1,0 +1,192 @@
+{
+  "schema": "carr-independent-five-cohort-orchestration-review/1",
+  "reviewer": "AI agent /root/integration_status; independent of this orchestration implementation",
+  "created_at_utc": "2026-12-09T17:31:41.527468+00:00",
+  "verdict": "SOURCE_READY",
+  "commit": "493f20bb56f16b32793150afda3c9553a746d29b",
+  "parent": "0d0f808f7a9ea8773fff08e6507ae4836cfc5a99",
+  "tree": "124e2ad6cd053518e75511cf6553ce383cd39334",
+  "initial_donor": {
+    "commit": "0d0f808f7a9ea8773fff08e6507ae4836cfc5a99",
+    "parent": "71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43",
+    "tree": "4cec47b25c3ea216aae4dea9bd6bcca7d44de8a2",
+    "review": "Full helper/workflow/campaign and original publication manifest were read. Four source components, native scope, all nine file hashes/blobs and 33-case owner receipt were inspected before successor changes."
+  },
+  "review_scope": "Final source-only orchestration review. No target model, source test rerun, remote read/write or production modification by this reviewer.",
+  "publication_manifest": {
+    "path": "/workspace/scratch/cca6353bd6c7/answer-five-cohort-review/publication-manifest-v2.json",
+    "sha256": "d2fd0ca2f7a9be955d038f53911cecc8a0fa8fb8b20088e655fffbc462548cfa",
+    "bytes": 8834
+  },
+  "nine_final_changed_path_bindings": [
+    {
+      "path": ".github/workflows/res11-local-research-answers.yml",
+      "git_blob": "0c37259fadbf8d3e706ce6a24f7a04492105158f",
+      "sha256": "2e2487f5802526fcea8c8260fbd753ace1100d0243b327d620b82703bd804ebe",
+      "bytes": 22344
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/campaign-v5.json",
+      "git_blob": "cfd5964a5235ca9c19a2586a463e039cd939dfc7",
+      "sha256": "2c52edaabe793bbd56843ae855e14d3acf467fc2441929a9774d8455203c7f62",
+      "bytes": 7800
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v5/frozen-case-obligations.json",
+      "git_blob": "175b6d9b512057b0cdb58749e70994e12b585582",
+      "sha256": "b84b5eadba6748662d30a274060d893c3640667eb83c462831f7a0e69967daa2",
+      "bytes": 31471
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v5/independent-label-review.json",
+      "git_blob": "02a4b2e01ca2b608450b164f418551c399074903",
+      "sha256": "5c8fb49ce6d28c99e23adcdda2664bc8b9f7bc8ed4af190c2e50f1fffdc74126",
+      "bytes": 9532
+    },
+    {
+      "path": "carr-library/scripts/research_answer_campaign.py",
+      "git_blob": "4aa680aaa627025ffa839c6fe1f1d9b15e0d6bb2",
+      "sha256": "8735cc7d72fad0b934b7306d117e0471e0e87ab01cc7e75de083444eb4229de4",
+      "bytes": 34499
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_independent_answer_label_review_20261209_v5.json",
+      "git_blob": "90de00ce7e41db298407927309ded5ab778e1e4c",
+      "sha256": "470bb57055cab37bbc0e78fcbb2a0a561a71f90664a08b949262b2fd27933b66",
+      "bytes": 11503
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_independent_answer_provenance_20261209_v5.json",
+      "git_blob": "00d95d1fee7b2713d4fc83f9a9509132c1328c71",
+      "sha256": "543a76e58ba722229cfb894b57a0b30245e6987d1d686a46aedae3cba24d4447",
+      "bytes": 6573
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v5.json",
+      "git_blob": "82e1827129582fcfb744b6695fc8d55d312d2f2b",
+      "sha256": "bc9870ffd692bf77be3b306755b48ee5c20e2a64e4c7d112147510234f065497",
+      "bytes": 16673
+    },
+    {
+      "path": "carr-library/tests/research/test_research_answer_campaign.py",
+      "git_blob": "7bc83e17e70bba64e7b1c3d36b6765674806d9ae",
+      "sha256": "09fe7463d7444716741f7ae9ea01dffbaa3bddf901b1dff1c40210e74a615c11",
+      "bytes": 21258
+    }
+  ],
+  "successor_change_scope": [
+    ".github/workflows/res11-local-research-answers.yml",
+    "carr-library/scripts/research_answer_campaign.py",
+    "carr-library/tests/research/test_research_answer_campaign.py"
+  ],
+  "frozen_component_checks": [
+    {
+      "role": "prompt",
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "source_freeze": "71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43",
+      "git_blob": "e1c327cb0583f33dba9e65bfc53fdba323abc16d",
+      "sha256": "5d41fce7c3dcaf6e96697259ed3e17a37bd5cff28373b4b5382d3c6524adba04",
+      "exact": true
+    },
+    {
+      "role": "prompt",
+      "path": "carr-library/tests/research/test_local_answers.py",
+      "source_freeze": "71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43",
+      "git_blob": "59e7738d7a2e687dfddcfdf32d88d4d1089188b8",
+      "sha256": "cc59d3e9772854d6399c837d45ef4722d52fff8016ccc70cebdc76f9b5928a92",
+      "exact": true
+    },
+    {
+      "role": "qualifier",
+      "path": "carr-library/scripts/qualify_local_research_answers.py",
+      "source_freeze": "f5e0a67e8798810a0aa6c2b4637cb742dd6af307",
+      "git_blob": "1ccf825954e095105addd034928f0be8a0ccfb0f",
+      "sha256": "fe8af78a72da3742fbf1ce0d3538470f6b4ae7e6b8a144e08a398491d5cf4ade",
+      "exact": true
+    },
+    {
+      "role": "qualifier",
+      "path": "carr-library/tests/research/test_local_answer_qualification.py",
+      "source_freeze": "f5e0a67e8798810a0aa6c2b4637cb742dd6af307",
+      "git_blob": "8085ea3428151d540dca7301af0477637f644033",
+      "sha256": "847c1ebaa46421d8edb8c2a9555be6dbeda28ffce108c1a3a3a89d0ee06c49b0",
+      "exact": true
+    }
+  ],
+  "native_scope": {
+    "job_byte_identical_to_71a": true,
+    "job_bytes": 4156,
+    "job_sha256": "49e097de6f407e2d45625c228c8e0f888ca7f20854370499625d10bd9e3e39fb",
+    "probe_path": "carr-library/tests/ui/native_local_research_smoke.py",
+    "probe_byte_identical_to_71a": true,
+    "probe_sha256": "ec766f8ff233b1d74953aa89a1afb272dea5ae31d7cf83e841f0eeb31bf81e29",
+    "new_native_execution_claimed": false
+  },
+  "resolved_findings": [
+    {
+      "id": "upstream-job-results",
+      "original_defect": "The aggregate could infer an automatic pending-review result from five valid artifacts even if the source/matrix job had failed or been cancelled after inference. Only the saved inference-step outcome was bound.",
+      "resolution": "Workflow passes the exact source-contracts and actual-qwen needs results. Aggregate CLI requires both. The result retains both values, and any nonsuccess adds a failure while still auditing and retaining all available artifact detail.",
+      "focused_cases": "Four complete-artifact source/matrix failure/cancellation/skip cases and a missing-outcomes CLI refusal."
+    },
+    {
+      "id": "zero-request-prompt-summary",
+      "original_defect": "An empty request set satisfied all(...) and produced a MATCH prompt summary despite no request being observed.",
+      "resolution": "Zero observed request artifacts produces NOT_APPLICABLE_NO_REQUEST. Per-case NOT_SENT status and original FAIL remain intact.",
+      "focused_cases": "One no-request cohort retains its original runtime-unavailable failure and does not claim successful prompt verification."
+    },
+    {
+      "id": "relocated-partial-audit",
+      "original_defect": "Absolute local paths in generated missing-file errors differed after artifact download, causing strict recorded-versus-recomputed audit equality to discard available partial wire counts.",
+      "resolution": "Both cohort-level and case-level generated audit errors replace the current cohort-root prefix with <cohort>/. The errors remain present and are portable across artifact relocation.",
+      "focused_cases": "A partial artifact missing response, case-result and request files is re-audited after relocation. The aggregate retains the same failing audit and 49 observed requests / 48 retained envelopes across the five controlled cohorts."
+    }
+  ],
+  "unresolved_findings": [],
+  "orchestration_checks": {
+    "fixed_inputs": "Exactly five distinct ten-case immutable corpus hashes: v1-v4 REGRESSION and v5 UNTOUCHED. V5 author provenance, self-review, independent review and frozen obligations are bound to their exact previously reviewed bytes.",
+    "policy": "Original e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc remains byte-pinned. No label, prompt, source or numerical quality gate changed.",
+    "source_freezes": "The two service/test files from 71a and two qualifier/test files from f5 remain exact. Preflight uses bounded source ancestry metadata and current byte/blob pins before model acquisition.",
+    "prompt_identity": "Four explicit EN/UK × answer/summary hashes are checked against the unchanged service before calling the qualifier, and against each retained original request prefix during audit. A prepared fingerprint is kept distinct from a raw request-artifact digest.",
+    "dispatches": "Each isolated job calls the unchanged evaluator.run exactly once for its assigned fixed cohort. The helper has no retry path and refuses a reused first-output directory. Complete acceptance requires one first call per case, at most 50 across the fixed matrix.",
+    "schedule": "Five fixed jobs, max-parallel5, fail-fastfalse, one server and loopback namespace per job. Each qualifier receives1620 seconds; wrapper1650 seconds with30-second kill grace; inference step30minutes and job60minutes. The campaign explicitly declares the changed scheduling allowance:1620 per cohort /8100 maximum aggregate qualifier seconds, while preserving product per-request limits.",
+    "runtime": "Approved runtime archive, executable, two model shards and exact CPU/server parameters are pinned. The workflow retains model before/after hashes, distinct loopback namespace evidence, process capability checks and an owned server-exit trap. Native proof retains its existing scope.",
+    "source_and_partial_evidence": "Source inventories are retained before/after each job. Failure does not trigger a retry or replace the first outputs. Always-run audit/upload steps preserve completed, no-response, not-sent and unknown-attempt states. Cancellation/failed needs outcomes now remain aggregate failures even if complete originals were uploaded.",
+    "artifact_accounting": "Artifact names bind source SHA and one of the five exact cohort IDs. The aggregator refuses missing/unexpected artifact names, checks frozen identities and recomputes every saved cohort audit from original artifacts in separate directories.",
+    "complete_result": "Only a successful common source job and all five successful cohort jobs, fifty case records, fifty first request artifacts, fifty retained response envelopes, fifty original automatic/source/save-reopen passes and five actual backup/restore receipts can yield AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW. No source-only or partial result is product acceptance.",
+    "quality_boundary": "Every actual response still requires separate all-claim semantic review. Retrieval source relevance, automatic status/source-reference checks and orchestration success are not promoted to answer entailment.",
+    "prior_failures": "First215 remains23/30 independent FAIL; first68 remains30/34 returned responses passing with four quality failures, one request/no response and five zero-call cases. Its original40-case failure is not replaced."
+  },
+  "existing_test_evidence": {
+    "initial": {
+      "owner_receipt": {
+        "path": "/workspace/scratch/cca6353bd6c7/answer-five-cohort-review/source-checks.json",
+        "sha256": "ff4f4ad9eb228640c6ecb4593f3f418f3b11f0c249424c46ff6ce1f979ee155d",
+        "bytes": 2529
+      },
+      "reported_passes": 33,
+      "failed": 0,
+      "skipped": 0,
+      "raw_stdout_limit": "Owner recorded original terminal chunk5be4d4; a separate raw file was not saved. This reviewer does not invent an independently read raw33-case log."
+    },
+    "final": {
+      "source_receipt": {
+        "path": "/workspace/scratch/cca6353bd6c7/answer-five-cohort-review/source-checks-v2.json",
+        "sha256": "2e702e84203b33f75e15e6330c4694a3de4a37f6651a0db8fa3c8dc49e6296b1",
+        "bytes": 2104
+      },
+      "original_raw_stdout": {
+        "path": "/workspace/scratch/cca6353bd6c7/answer-five-cohort-review/source-tests-v2.log",
+        "sha256": "ab5b57011488180ddaaabec32982b2822101a4e5d024325f07264692329e1d37",
+        "bytes": 7033
+      },
+      "passed_rows_independently_counted": 40,
+      "junit_summary": "40 passed,0 failed,0 skipped,pytest_exit0;1 required suite passed",
+      "initial_cases_preserved": true,
+      "new_focused_cases": 7,
+      "reviewer_reran_tests": false
+    }
+  },
+  "final_binding_checks": "All nine final manifest SHA256/Git blobs read directly from the final commit match. The successor changes only helper/workflow/same test module; all frozen corpus/provenance/review and core/native bytes remain exact.",
+  "remaining_execution_work": "Root must publish the reviewed source through the existing line and retain first actual artifacts. This SOURCE_READY verdict is not a model-quality or whole-Plan6 DONE claim."
+}

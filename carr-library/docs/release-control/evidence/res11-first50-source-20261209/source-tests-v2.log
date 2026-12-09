@@ -1,0 +1,59 @@
+RUN: required suite: tests/research/test_research_answer_campaign.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/cca6353bd6c7/answer-five-cohort-workflow/carr-library
+configfile: pyproject.toml
+collecting ... collected 40 items
+
+tests/research/test_research_answer_campaign.py::test_frozen_metadata_and_all_five_inputs_validate_before_dispatch PASSED [  2%]
+tests/research/test_research_answer_campaign.py::test_any_changed_frozen_input_stops_even_another_assigned_job[regression-v1] PASSED [  5%]
+tests/research/test_research_answer_campaign.py::test_any_changed_frozen_input_stops_even_another_assigned_job[regression-v2] PASSED [  7%]
+tests/research/test_research_answer_campaign.py::test_any_changed_frozen_input_stops_even_another_assigned_job[regression-v3] PASSED [ 10%]
+tests/research/test_research_answer_campaign.py::test_any_changed_frozen_input_stops_even_another_assigned_job[regression-v4] PASSED [ 12%]
+tests/research/test_research_answer_campaign.py::test_any_changed_frozen_input_stops_even_another_assigned_job[untouched-v5] PASSED [ 15%]
+tests/research/test_research_answer_campaign.py::test_one_unchanged_evaluator_call_has_its_own_deadline_and_failure_cannot_retry PASSED [ 17%]
+tests/research/test_research_answer_campaign.py::test_five_complete_originals_require_fifty_first_envelopes_and_five_restores PASSED [ 20%]
+tests/research/test_research_answer_campaign.py::test_partial_timeout_preserves_no_response_and_five_zero_call_records PASSED [ 22%]
+tests/research/test_research_answer_campaign.py::test_job_failure_after_complete_artifact_save_cannot_be_masked[failure-success] PASSED [ 25%]
+tests/research/test_research_answer_campaign.py::test_job_failure_after_complete_artifact_save_cannot_be_masked[success-failure] PASSED [ 27%]
+tests/research/test_research_answer_campaign.py::test_job_failure_after_complete_artifact_save_cannot_be_masked[success-cancelled] PASSED [ 30%]
+tests/research/test_research_answer_campaign.py::test_job_failure_after_complete_artifact_save_cannot_be_masked[success-skipped] PASSED [ 32%]
+tests/research/test_research_answer_campaign.py::test_aggregate_cli_requires_original_job_results_before_reading_artifacts PASSED [ 35%]
+tests/research/test_research_answer_campaign.py::test_zero_requests_do_not_claim_successful_prompt_identity_verification PASSED [ 37%]
+tests/research/test_research_answer_campaign.py::test_relocated_partial_artifact_keeps_equal_audit_and_observed_wire_counts PASSED [ 40%]
+tests/research/test_research_answer_campaign.py::test_incomplete_or_changed_first_receipts_cannot_be_substituted[missing-artifact] PASSED [ 42%]
+tests/research/test_research_answer_campaign.py::test_incomplete_or_changed_first_receipts_cannot_be_substituted[extra-artifact] PASSED [ 45%]
+tests/research/test_research_answer_campaign.py::test_incomplete_or_changed_first_receipts_cannot_be_substituted[missing-report] PASSED [ 47%]
+tests/research/test_research_answer_campaign.py::test_incomplete_or_changed_first_receipts_cannot_be_substituted[wrong-raw-envelope] PASSED [ 50%]
+tests/research/test_research_answer_campaign.py::test_incomplete_or_changed_first_receipts_cannot_be_substituted[missing-restore] PASSED [ 52%]
+tests/research/test_research_answer_campaign.py::test_incomplete_or_changed_first_receipts_cannot_be_substituted[cancelled] PASSED [ 55%]
+tests/research/test_research_answer_campaign.py::test_incomplete_or_changed_first_receipts_cannot_be_substituted[source-inventory] PASSED [ 57%]
+tests/research/test_research_answer_campaign.py::test_incomplete_or_changed_first_receipts_cannot_be_substituted[model-input] PASSED [ 60%]
+tests/research/test_research_answer_campaign.py::test_wrong_campaign_identity_is_rejected[source_commit] PASSED [ 62%]
+tests/research/test_research_answer_campaign.py::test_wrong_campaign_identity_is_rejected[role] PASSED [ 65%]
+tests/research/test_research_answer_campaign.py::test_wrong_campaign_identity_is_rejected[fixture_sha256] PASSED [ 67%]
+tests/research/test_research_answer_campaign.py::test_wrong_campaign_identity_is_rejected[policy_sha256] PASSED [ 70%]
+tests/research/test_research_answer_campaign.py::test_wrong_campaign_identity_is_rejected[service_sha256] PASSED [ 72%]
+tests/research/test_research_answer_campaign.py::test_wrong_campaign_identity_is_rejected[qualifier_sha256] PASSED [ 75%]
+tests/research/test_research_answer_campaign.py::test_wrong_campaign_identity_is_rejected[prompt-en-answer] PASSED [ 77%]
+tests/research/test_research_answer_campaign.py::test_wrong_campaign_identity_is_rejected[prompt-en-summary] PASSED [ 80%]
+tests/research/test_research_answer_campaign.py::test_wrong_campaign_identity_is_rejected[prompt-uk-answer] PASSED [ 82%]
+tests/research/test_research_answer_campaign.py::test_wrong_campaign_identity_is_rejected[prompt-uk-summary] PASSED [ 85%]
+tests/research/test_research_answer_campaign.py::test_wire_ambiguities_are_not_reported_as_a_successful_first_attempt[zero-with-request] PASSED [ 87%]
+tests/research/test_research_answer_campaign.py::test_wire_ambiguities_are_not_reported_as_a_successful_first_attempt[zero-with-response] PASSED [ 90%]
+tests/research/test_research_answer_campaign.py::test_wire_ambiguities_are_not_reported_as_a_successful_first_attempt[one-without-request] PASSED [ 92%]
+tests/research/test_research_answer_campaign.py::test_wire_ambiguities_are_not_reported_as_a_successful_first_attempt[altered-prefix] PASSED [ 95%]
+tests/research/test_research_answer_campaign.py::test_wire_ambiguities_are_not_reported_as_a_successful_first_attempt[unknown-attempt] PASSED [ 97%]
+tests/research/test_research_answer_campaign.py::test_source_inventory_preserves_legitimate_empty_tracked_files PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-onuhjxps/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.10s call     tests/research/test_research_answer_campaign.py::test_incomplete_or_changed_first_receipts_cannot_be_substituted[source-inventory]
+0.10s call     tests/research/test_research_answer_campaign.py::test_incomplete_or_changed_first_receipts_cannot_be_substituted[model-input]
+0.08s call     tests/research/test_research_answer_campaign.py::test_incomplete_or_changed_first_receipts_cannot_be_substituted[missing-restore]
+0.08s call     tests/research/test_research_answer_campaign.py::test_partial_timeout_preserves_no_response_and_five_zero_call_records
+0.08s call     tests/research/test_research_answer_campaign.py::test_incomplete_or_changed_first_receipts_cannot_be_substituted[cancelled]
+============================== 40 passed in 1.59s ==============================
+PASS: tests/research/test_research_answer_campaign.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.95
+Required suites complete: 1; passed=1; failed=0

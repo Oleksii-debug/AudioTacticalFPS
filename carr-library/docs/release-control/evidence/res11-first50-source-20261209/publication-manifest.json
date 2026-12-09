@@ -1,0 +1,185 @@
+{
+  "schema": "carr-five-cohort-publication-manifest/1",
+  "status": "READY_FOR_SOURCE_REVIEW_NO_MODEL_EXECUTION",
+  "worktree": "/workspace/scratch/cca6353bd6c7/answer-five-cohort-workflow",
+  "commit": "0d0f808f7a9ea8773fff08e6507ae4836cfc5a99",
+  "parent": "71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43",
+  "tree": "4cec47b25c3ea216aae4dea9bd6bcca7d44de8a2",
+  "changed_paths": [
+    {
+      "path": ".github/workflows/res11-local-research-answers.yml",
+      "git_blob": "b6113e4ad583ef76693c503f6c2fcf9240ddff9c",
+      "sha256": "ab1ce46a6f9234d5fea998d7edab66065620f3aac2556bb6c1dfd5d12d74a234",
+      "bytes": 22203
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/campaign-v5.json",
+      "git_blob": "cfd5964a5235ca9c19a2586a463e039cd939dfc7",
+      "sha256": "2c52edaabe793bbd56843ae855e14d3acf467fc2441929a9774d8455203c7f62",
+      "bytes": 7800
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v5/frozen-case-obligations.json",
+      "git_blob": "175b6d9b512057b0cdb58749e70994e12b585582",
+      "sha256": "b84b5eadba6748662d30a274060d893c3640667eb83c462831f7a0e69967daa2",
+      "bytes": 31471
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v5/independent-label-review.json",
+      "git_blob": "02a4b2e01ca2b608450b164f418551c399074903",
+      "sha256": "5c8fb49ce6d28c99e23adcdda2664bc8b9f7bc8ed4af190c2e50f1fffdc74126",
+      "bytes": 9532
+    },
+    {
+      "path": "carr-library/scripts/research_answer_campaign.py",
+      "git_blob": "196d2360145a833d8c798b36d1de3809b2d0e5e4",
+      "sha256": "e46e7c8831c69a882effebe52640abf803ab6a0971a25790cf3e350438fa3086",
+      "bytes": 33334
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_independent_answer_label_review_20261209_v5.json",
+      "git_blob": "90de00ce7e41db298407927309ded5ab778e1e4c",
+      "sha256": "470bb57055cab37bbc0e78fcbb2a0a561a71f90664a08b949262b2fd27933b66",
+      "bytes": 11503
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_independent_answer_provenance_20261209_v5.json",
+      "git_blob": "00d95d1fee7b2713d4fc83f9a9509132c1328c71",
+      "sha256": "543a76e58ba722229cfb894b57a0b30245e6987d1d686a46aedae3cba24d4447",
+      "bytes": 6573
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v5.json",
+      "git_blob": "82e1827129582fcfb744b6695fc8d55d312d2f2b",
+      "sha256": "bc9870ffd692bf77be3b306755b48ee5c20e2a64e4c7d112147510234f065497",
+      "bytes": 16673
+    },
+    {
+      "path": "carr-library/tests/research/test_research_answer_campaign.py",
+      "git_blob": "f870a35a8fa94716576e365c633a1949155f2698",
+      "sha256": "24e9c38df5bdcd29eabeb7c33be5aeb59330775499e46e66cf8eeaa9b76efb79",
+      "bytes": 17171
+    }
+  ],
+  "publication": {
+    "owner": "root",
+    "existing_pr": 3668,
+    "branch": "res11/plan6-research-answer-20261209",
+    "last_observed_remote_head": "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+    "fresh_expected_head_read_required": true,
+    "commit_descends_from_selected_71a": true,
+    "remote_mutations": 0,
+    "workflow_dispatches": 0
+  },
+  "campaign": {
+    "path": "/workspace/scratch/cca6353bd6c7/answer-five-cohort-workflow/carr-library/docs/evidence/res11-local-research-answers-20261209/campaign-v5.json",
+    "sha256": "2c52edaabe793bbd56843ae855e14d3acf467fc2441929a9774d8455203c7f62",
+    "roles": [
+      "REGRESSION",
+      "REGRESSION",
+      "REGRESSION",
+      "REGRESSION",
+      "UNTOUCHED"
+    ],
+    "fixed_case_counts": [
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    "maximum_first_dispatches": 50,
+    "source_gate_before_acquisition": true,
+    "per_cohort_qualifier_seconds": 1620,
+    "per_cohort_wrapper_seconds": 1650,
+    "maximum_parallel_jobs": 5,
+    "fail_fast": false,
+    "aggregate_qualifier_allowance_seconds": 8100,
+    "automatic_retry": false,
+    "original_policy_unchanged": true,
+    "product_per_request_limits_unchanged": true,
+    "aggregate_success_is_pending_independent_semantic_review": true
+  },
+  "frozen_sources": {
+    "prompt": {
+      "commit": "71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43",
+      "tree": "c7cc95fa21c9351c53055126b65f09f7813a6a9b",
+      "files": {
+        "src/carr_library/research/local_answers.py": {
+          "sha256": "5d41fce7c3dcaf6e96697259ed3e17a37bd5cff28373b4b5382d3c6524adba04",
+          "git_blob": "e1c327cb0583f33dba9e65bfc53fdba323abc16d"
+        },
+        "tests/research/test_local_answers.py": {
+          "sha256": "cc59d3e9772854d6399c837d45ef4722d52fff8016ccc70cebdc76f9b5928a92",
+          "git_blob": "59e7738d7a2e687dfddcfdf32d88d4d1089188b8"
+        }
+      }
+    },
+    "qualifier": {
+      "commit": "f5e0a67e8798810a0aa6c2b4637cb742dd6af307",
+      "tree": "0f45dfaeffa7bf1146968cfaea4f86746634d5b6",
+      "files": {
+        "scripts/qualify_local_research_answers.py": {
+          "sha256": "fe8af78a72da3742fbf1ce0d3538470f6b4ae7e6b8a144e08a398491d5cf4ade",
+          "git_blob": "1ccf825954e095105addd034928f0be8a0ccfb0f"
+        },
+        "tests/research/test_local_answer_qualification.py": {
+          "sha256": "847c1ebaa46421d8edb8c2a9555be6dbeda28ffce108c1a3a3a89d0ee06c49b0",
+          "git_blob": "8085ea3428151d540dca7301af0477637f644033"
+        }
+      }
+    }
+  },
+  "selected_prompts": {
+    "en": {
+      "answer": "be75c8f055946085a425a90492ee26bac925d6855a486e97ac3f7519d76b106a",
+      "summary": "9392c120b7951a4cdfab729b4d12dcc4d0ac42f908342f6628de9c38b583b858"
+    },
+    "uk": {
+      "answer": "fc923a5699c5e8e1a6209bcc01cbf124c40610f9bb2b2da94d2ac6408b076d70",
+      "summary": "396b8c5ae562d278928f0d38aea4d127d3e6d7088deb7d6444e8ac2ea252b4f5"
+    }
+  },
+  "source_verification": {
+    "path": "/workspace/scratch/cca6353bd6c7/answer-five-cohort-review/source-checks.json",
+    "sha256": "ff4f4ad9eb228640c6ecb4593f3f418f3b11f0c249424c46ff6ce1f979ee155d",
+    "focused_contracts_passed": 33,
+    "failed": 0,
+    "skipped": 0,
+    "model_calls": 0,
+    "source_check": "PASS_SOURCE_ONLY_NOT_MODEL_QUALIFIED"
+  },
+  "native_scope": {
+    "job_body_byte_identical_to_71a": true,
+    "probe_source_unchanged": true,
+    "push_behavior": "Retains the existing unconditional native job. No previously available changed-path selector existed; no new native gate was invented.",
+    "prior_native_proof": "Existing source-bound proof retains its original executed SHA; this source-only donor claims no new native receipt."
+  },
+  "artifact_rules": {
+    "exactly_five_distinct_cohort_artifacts": true,
+    "exact_all_source_fixture_policy_service_prompt_bindings": true,
+    "requests": 50,
+    "response_envelopes": 50,
+    "case_records": 50,
+    "actual_restore_receipts": 5,
+    "partial_originals_always_uploaded": true,
+    "missing_cancelled_zero_call_first_outputs_remain_fail": true,
+    "request_fingerprint_distinct_from_raw_artifact_hash": true,
+    "no_response_distinct_from_not_sent": true,
+    "unknown_attempt_distinct_from_not_sent": true
+  },
+  "preflight_ancestry": {
+    "method": "Two bounded GitHub compare metadata requests, each capped at 1 MiB / 30 seconds; exact immutable freeze tree and base/merge-base identity, plus current four source byte/blob pins.",
+    "source_freezes": [
+      "71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43",
+      "f5e0a67e8798810a0aa6c2b4637cb742dd6af307"
+    ],
+    "compatible_later_descendants_allowed": true,
+    "permissions": "contents: read",
+    "token_scope": "Source preflight only; popped before use returns; absent from model namespace and logs."
+  },
+  "first_failures_preserved": {
+    "first_215": "23/30 independent FAIL; no replacement",
+    "first_68": "30/34 returned independent PASS, four quality FAIL, one request/no response, five zero-call; original forty-case FAIL"
+  }
+}
