@@ -340,7 +340,7 @@ def run(args, report):
             press(wx.WXK_HOME)
             for _ in range(index):
                 press(wx.WXK_DOWN)
-            yield from wait(lambda: dialog.GetSelection() == index, "Native selection matches reviewed choice")
+            yield from wait(lambda: choices[0].GetSelection() == index, "Native selection matches reviewed choice")
             press(wx.WXK_RETURN)
             yield from wait(lambda: not alive(dialog) or not dialog.IsShown(), "Choice dialog closed")
 
@@ -348,7 +348,9 @@ def run(args, report):
             title = tr(english)
             yield from wait(lambda: modal(title) is not None, "Actual text dialog: " + title)
             dialog = modal(title)
-            control = dialog.GetTextCtrl()
+            controls = [w for w in descendants(dialog) if isinstance(w, wx.TextCtrl)]
+            check("one actual native text-entry control exists", len(controls) == 1)
+            control = controls[0]
             check("native password masking matches field purpose", bool(control.GetWindowStyleFlag() & wx.TE_PASSWORD) == password)
             yield from focus(control)
             press(ord("A"), wx.MOD_CONTROL)

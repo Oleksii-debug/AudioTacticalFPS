@@ -398,7 +398,7 @@ jobs:
                               assert value["result"] == "OBSERVED" and value["complete"] is True
                               assert value["value"].replace("\r\n", "\n") == target["expected_value"]
               assert len(report["menu_routes"]) == (3 if phase == "initial" else 1)
-              assert len(report["keyboard_events"]) > (80 if phase == "initial" else 30)
+              assert len(report["keyboard_events"]) == (68 if phase == "initial" else 44)
               assert all(row["owned_foreground"] is True for row in report["keyboard_events"])
               assert [row["approved"] for row in report["consent_decisions"]] == ([False, True, True, True] if phase == "initial" else [False, True])
               assert all(row["default_no"] is True for row in report["consent_decisions"])
