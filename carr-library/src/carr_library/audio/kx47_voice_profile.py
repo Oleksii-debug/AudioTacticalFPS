@@ -1,6 +1,6 @@
 """Local OpenVoice enrollment and timbre transfer using the reviewed KX-47 toolkit."""
 
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -9,10 +9,27 @@ import wave
 from zipfile import BadZipFile, ZipFile, ZIP_STORED, ZIP_DEFLATED
 from zlib import error as ZlibError
 
+from .cleanup import AudioCleanupPending
 from .engines import _run as run_engine
-from .jobs import (RenderCancelled, checked_directory, file_identity, publish_noreplace,
-                   regular_file, verified_reader)
+from .jobs import (RenderCancelled, _replacement_identity, checked_directory, file_identity,
+                   publish_noreplace, regular_file, verified_reader)
 from .model_manifest import _digest_snapshot, digest_file, local_path
+
+
+@contextmanager
+def _retained_stage(*, prefix, directory):
+    """Keep private scratch until its existing native owner confirms shutdown."""
+    stage = TemporaryDirectory(prefix=prefix, dir=directory)
+    retained = False
+    try:
+        yield stage.name
+    except AudioCleanupPending as exc:
+        retained = True
+        exc.cleanup_owner.add_quiescent_callback(stage.cleanup)
+        raise
+    finally:
+        if not retained:
+            stage.cleanup()
 
 
 SCRIPT_SHA256 = '5361c999a885995d56ac49725a7ae3f81a8785ead0e4a65db0821c0ded96fd55'
@@ -281,7 +298,7 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
     if os.path.lexists(output):
         raise FileExistsError('The voice output already exists. Choose a new name.')
     parent = output.parent.stat()
-    with TemporaryDirectory(prefix='.kx47-', dir=output.parent) as temp:
+    with _retained_stage(prefix='.kx47-', directory=output.parent) as temp:
         stage = Path(temp)
         ready, identities, size = [], [], 0
         pcm_identities = set()
@@ -351,7 +368,9 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
                 _staged_model_paths(models, model_identity)
             # Bind structure, signal and semantic review to the same output
             # bytes as the final receipt. Release readers before Windows rename.
-            result_identity = file_identity(regular_file(result))
+            result_stat = regular_file(result)
+            result_identity = file_identity(result_stat)
+            publication_identity = _replacement_identity(result_stat)
             with verified_reader(result, expected_identity=result_identity):
                 if action == 'enroll':
                     _check_profile(result, generated=True)
@@ -369,7 +388,12 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
                     check_embedding(result, identity, cancelled=cancelled)
             if file_identity(regular_file(result)) != result_identity:
                 raise RuntimeError('The staged KX-47 result changed before publication.')
-            publish_noreplace(result, output, cancelled=cancelled)
+            # The first publication cancellation probe may run after the
+            # reviewed reader closes. Keep the original stage and parent
+            # identities, rather than admitting whichever bytes exist then.
+            publish_noreplace(result, output, cancelled=cancelled,
+                              expected_stage_identity=publication_identity,
+                              expected_parent_identity=(parent.st_dev, parent.st_ino))
         except RenderCancelled as exc:
             raise InterruptedError('KX-47 voice operation cancelled.') from exc
     return {'output': str(output), 'sha256': identity, 'inputs_sha256': identities, 'runtime_model': model_identity,
