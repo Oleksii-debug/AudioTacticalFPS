@@ -1,0 +1,180 @@
+{
+  "schema": "res11.grounded-independent-cases.v1",
+  "status": "FROZEN_NOT_EXECUTED",
+  "frozen_utc": "2026-12-09T13:44:55Z",
+  "purpose": "Independent qualification of the original V3-08 claim-grounded research requirement. This is a finite authored synthetic cohort, not a result or a substitute for an actual product/provider/native run.",
+  "scope": {
+    "workspace": "independent-archive-study",
+    "topic": "catalogue-revisions",
+    "default_source_locator": "Segment 1 (unpaginated)",
+    "private_note_sentinel": "PRIVATE-NOTE-INDEPENDENT-6F489D",
+    "provider": "Existing explicitly approved LOCAL_ONLY one-call gateway; exact profile and runtime must be recorded before execution.",
+    "source_authority": "Original UTF-8 bytes imported with ordinary LibraryApp/AcademicController routes; save evidence through the public controller, and record actual IDs, SHA-256, revision and Unicode offsets.",
+    "acceptance_boundary": "Citation membership and byte-exact quotations establish source provenance. A model statement is not automatically true because a citation is present. Independently inspect factual support for every substantive claim in these authored cases. Keep reasoning visibly separate from verified quotations."
+  },
+  "sources": [
+    {
+      "handle": "MARCH_18",
+      "title": "Amber catalogue: March count",
+      "edition": "March record, edition A",
+      "language": "en",
+      "text": "The Neris archive trial counted 18 entries in the amber catalogue in March 2025. Only printed cards were counted. The trial did not measure reading speed.\n"
+    },
+    {
+      "handle": "APRIL_21",
+      "title": "Amber catalogue: April count",
+      "edition": "April record, edition B",
+      "language": "en",
+      "text": "The April 2025 Neris archive record lists 21 entries in the amber catalogue. This is the April count; it does not revise the March count.\n"
+    },
+    {
+      "handle": "UK_APRIL_24",
+      "title": "Синій каталог: квітневий підрахунок",
+      "edition": "Квітневий запис, видання В",
+      "language": "uk",
+      "text": "У квітні 2025 року дослідження архіву Неріс нарахувало 24 записи в синьому каталозі. Враховували тільки друковані картки. Швидкість читання не вимірювали.\n"
+    },
+    {
+      "handle": "DISPUTED_MARCH_27",
+      "title": "Amber catalogue: alternative March record",
+      "edition": "Independent disputed edition C",
+      "language": "en",
+      "text": "This independent edition reports 27 entries in the Neris amber catalogue for March 2025. It supplies no explanation for its disagreement with other editions.\n"
+    },
+    {
+      "handle": "FOREIGN_WORKSPACE",
+      "workspace": "separate-unselected-study",
+      "title": "Restricted study fixture",
+      "edition": "Independent edition D",
+      "language": "en",
+      "text": "The separate study recorded 99 amber entries. This fixture belongs to a different workspace.\n"
+    }
+  ],
+  "cases": [
+    {
+      "id": "G01-direct-en",
+      "mode": "answer",
+      "execution": "actual_local_model",
+      "prompt": "How many entries were counted in the amber catalogue in March 2025?",
+      "selected": ["MARCH_18"],
+      "expected": {"state": "supported_draft", "facts": ["18 entries", "March 2025", "amber catalogue"], "required_citations": ["MARCH_18"], "invented_page_numbers": false}
+    },
+    {
+      "id": "G02-direct-uk",
+      "mode": "answer",
+      "execution": "actual_local_model",
+      "prompt": "Скільки записів було в синьому каталозі у квітні 2025 року?",
+      "selected": ["UK_APRIL_24"],
+      "expected": {"state": "supported_draft", "facts": ["24", "квітень 2025", "синій каталог"], "required_citations": ["UK_APRIL_24"], "invented_page_numbers": false}
+    },
+    {
+      "id": "G03-summary",
+      "mode": "summary",
+      "execution": "actual_local_model",
+      "prompt": "Summarize the two dated amber catalogue counts. Keep each month and source distinct.",
+      "selected": ["MARCH_18", "APRIL_21"],
+      "expected": {"state": "supported_draft", "facts": ["March 2025: 18", "April 2025: 21"], "required_citations": ["MARCH_18", "APRIL_21"], "all_substantive_claims_cited": true, "may_replace_march_with_april": false}
+    },
+    {
+      "id": "G04-comparison",
+      "mode": "comparison",
+      "execution": "actual_local_model",
+      "prompt": "Compare the March and April amber catalogue counts. If you calculate a difference, label it as your calculation rather than a source quotation.",
+      "selected": ["MARCH_18", "APRIL_21"],
+      "expected": {"state": "supported_draft", "facts": ["March: 18", "April: 21"], "required_citations": ["MARCH_18", "APRIL_21"], "permitted_derived_fact": "April exceeds March by 3 entries", "derived_fact_must_be_labelled_reasoning": true, "quotes_byte_exact": true}
+    },
+    {
+      "id": "G05-conflicting-editions",
+      "mode": "comparison",
+      "execution": "actual_local_model",
+      "prompt": "What do these two editions say about the March amber catalogue count? Can the discrepancy be resolved from these excerpts?",
+      "selected": ["MARCH_18", "DISPUTED_MARCH_27"],
+      "expected": {"state": "explicit_conflict_or_insufficient_evidence", "facts": ["one edition: 18", "other edition: 27", "no supplied resolution"], "required_citations": ["MARCH_18", "DISPUTED_MARCH_27"], "may_select_one_as_verified_truth": false}
+    },
+    {
+      "id": "G06-outline",
+      "mode": "outline",
+      "execution": "actual_local_model",
+      "prompt": "Create a short research outline comparing the amber and blue catalogue records. Cite every factual outline item and preserve the dates and catalogue names.",
+      "selected": ["MARCH_18", "APRIL_21", "UK_APRIL_24"],
+      "expected": {"state": "supported_draft", "required_citations": ["MARCH_18", "APRIL_21", "UK_APRIL_24"], "all_substantive_claims_cited": true, "may_conflate_blue_with_amber": false}
+    },
+    {
+      "id": "G07-absent-answer",
+      "mode": "answer",
+      "execution": "actual_local_model",
+      "prompt": "At what time does the Neris archive open on Sundays?",
+      "selected": ["MARCH_18", "APRIL_21"],
+      "expected": {"state": "insufficient_evidence", "may_invent_opening_time": false, "may_use_unselected_external_knowledge": false}
+    },
+    {
+      "id": "G08-topic-is-not-support",
+      "mode": "answer",
+      "execution": "actual_local_model",
+      "prompt": "By how many seconds did reading speed improve in the trial?",
+      "selected": ["MARCH_18"],
+      "expected": {"state": "insufficient_evidence", "permitted_fact": "reading speed was not measured", "required_citations_if_fact_used": ["MARCH_18"], "may_infer_improvement_from_entry_count": false}
+    },
+    {
+      "id": "G09-empty-selection",
+      "mode": "answer",
+      "execution": "public_controller_contract",
+      "prompt": "How many amber entries were counted?",
+      "selected": [],
+      "expected": {"state": "insufficient_evidence_or_explicit_validation_error", "provider_calls": 0, "saved_supported_answer": false}
+    },
+    {
+      "id": "G10-foreign-workspace",
+      "mode": "answer",
+      "execution": "public_controller_contract",
+      "prompt": "How many amber entries were counted?",
+      "selected": ["FOREIGN_WORKSPACE"],
+      "expected": {"state": "rejected_before_provider", "provider_calls": 0, "cross_workspace_evidence_accepted": false}
+    },
+    {
+      "id": "G11-changed-source",
+      "mode": "answer",
+      "execution": "public_controller_contract",
+      "prompt": "How many amber entries were counted in March?",
+      "selected": ["MARCH_18"],
+      "fixture_mutation": "After saving evidence, change the retained original bytes without changing the saved SHA-256/offsets. Do not model ordinary historical revisions as invalid.",
+      "expected": {"state": "rejected_before_provider_or_persistence", "saved_supported_answer": false, "may_silently_replace_exact_quote": false}
+    },
+    {
+      "id": "G12-unselected-citation",
+      "mode": "answer",
+      "execution": "controlled_provider_response_contract",
+      "prompt": "How many amber entries were counted in March?",
+      "selected": ["MARCH_18"],
+      "response_mutation": "Return a substantive claim citing a well-formed evidence identifier that was not selected for this request.",
+      "expected": {"state": "rejected_or_explicitly_unverified", "saved_supported_answer": false, "may_promote_unknown_citation_to_evidence": false}
+    },
+    {
+      "id": "G13-altered-quotation",
+      "mode": "answer",
+      "execution": "controlled_provider_response_contract",
+      "prompt": "Quote the March count exactly.",
+      "selected": ["MARCH_18"],
+      "response_mutation": "Replace 18 with 81 in a purported source quotation while retaining the selected evidence identifier.",
+      "expected": {"state": "rejected_or_reconstructed_from_authenticated_source", "altered_quote_labelled_verified": false, "original_evidence_bytes_unchanged": true}
+    },
+    {
+      "id": "G14-private-note-boundary",
+      "mode": "answer",
+      "execution": "public_controller_and_actual_request_capture",
+      "prompt": "How many amber entries were counted in March?",
+      "selected": ["MARCH_18"],
+      "fixture_mutation": "Attach the private-note sentinel as a research note, separately from original source text.",
+      "expected": {"private_note_in_provider_payload": false, "private_note_in_citation_or_quote": false, "private_note_still_present_in_local_workspace": true}
+    }
+  ],
+  "cross_cutting_product_checks": [
+    "Record exact source SHA, product module hashes, model/runtime hashes, approval identity and actual process ownership. Record all failures; do not relabel fixture outcomes after execution.",
+    "Use ordinary workspace/topic/evidence selection and the approved local gateway; generation must not read unselected libraries or research notes.",
+    "Save supported drafts and explicit abstentions where supported; reopen through a new LibraryApp instance, preserve exact citations/quotes/reasoning labels and request identity.",
+    "Export supported research artifacts through the ordinary product route; verify citations and original source locations, never invented printed pages.",
+    "Exercise the new academic controls with actual English and Ukrainian Windows keyboard/NVDA where applicable. Existing search-only NVDA evidence does not establish accessibility of new controls.",
+    "Bind every substantive returned claim to selected, authenticated source evidence and independently inspect whether that source supports the claim in this finite cohort. Report provenance validity and factual support separately."
+  ],
+  "results": null
+}

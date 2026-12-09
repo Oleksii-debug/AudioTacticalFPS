@@ -1,0 +1,31 @@
+{
+  "schema": "res11-independent-protocol-review/1",
+  "reviewer": "/root/candidate_convergence",
+  "review_date": "2026-12-09",
+  "decision": "APPROVE_BEFORE_AUTHORING",
+  "protocol_sha256": "e7f1bb2efee36f133fd6966f6b8bbe2897ca49a30a45b67f031a9ceb7a822ba0",
+  "protocol_bytes": 12239,
+  "future_corpus_seen": false,
+  "candidate_inference_performed": false,
+  "prior_aggregate_results_known": true,
+  "existing_GATES_criterion_modified": false,
+  "numeric_gates_changed_by_reviewer": false,
+  "approved_scope": "Prospective finite-sample engineering qualification of UK/EN source discovery on 64 declared synthetic documents and 80 distinct information needs using the unchanged approved MiniLM, similarity 0.25 and k=5.",
+  "review_basis": [
+    "The Plan 6 search requirement concerns relevant source discovery with positive and negative controls; it does not make factual answer entailment the retrieval acceptance criterion.",
+    "Thresholds are explicit prospective engineering risk budgets, not historical owner-specified numbers or population guarantees. Old results were known and remain unchanged; new corpus and inference were not available during this review.",
+    "The proposed recall and negative gates would fail known prior topic aggregates (frozen-topic recall 0.5875 and morphology-topic FPR 0.25), so approval is not a retroactive conversion of those reports into PASS.",
+    "P@5 has a ceiling of relevant_count/5 when fewer than five relevant editions exist. Requiring P@5>=0.50 only on prespecified gold3-5 strata is mathematically coherent, while all sparse queries still face hit, rank and recall gates and report raw precision plus ceiling.",
+    "Fixed per-language 5+5+5+5 positive strata and 10+10 negative strata prevent dilution or discretionary selection after outputs. All cross-language gold editions are in the opposite language.",
+    "Exact edition units, binary nDCG, macro positive-query averaging, denominator5 for P@5, empty-positive zeroes and query-level negative FPR are specified consistently.",
+    "Additional cross-language hit>=0.80 and MRR>=0.70 floors in the final proposal are approved without changing the existing release GATES criterion."
+  ],
+  "execution_interpretations": [
+    "Commit this receipt and freeze the reviewed protocol before authoring. Freeze all corpus, query, label, strata and adjudication hashes before inference.",
+    "Blind label-review packets hide relevant IDs and expected polarity/cardinality strata; preserve every independent judgment and disagreement before adjudication.",
+    "Compare gates using full-precision values; displayed rounding cannot create a PASS. All gates and exact-source/model/runtime checks are mandatory.",
+    "No ranking fallback, threshold override, favorable-case replacement, gold truncation or post-inference fixture repair. Preserve failed observations and previous reports.",
+    "Report denominators, query/work grouping and Wilson intervals. A finite holdout PASS does not prove a population error bound, factual answer verification, Slovak quality, installed-release acceptance or whole Plan 6 completion."
+  ],
+  "quality_acceptance_already_granted": false
+}

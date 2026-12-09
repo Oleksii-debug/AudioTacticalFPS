@@ -1,0 +1,1037 @@
+{
+  "schema": "res11-d12b-independent-status-review/1",
+  "reviewed_at_utc": "2026-12-09T14:14:47Z",
+  "reviewer": "/root/integration_audit",
+  "scope": "Read-only primary status and aggregate evidence review; no model runs, corpus authoring, label inspection, code changes, threshold changes or ledger mutations.",
+  "decision": "NO_FINAL_QUALIFICATION_PASS_IN_REVIEWED_CURRENT_LANES",
+  "gate": {
+    "id": "D12-B",
+    "owner": "RES-11",
+    "criterion": "Реальний погоджений MiniLM/локальний рушій на незалежному корпусі, вимір relevance/MRR/recall/precision/false positives, прийняті пороги.",
+    "source": "carr-library/docs/release-control/GATES.json"
+  },
+  "preserved_accepted_scope": {
+    "pr": 3606,
+    "source_commit": "1b47041eba2482b74e3c1b48f88f49530ecb97cc",
+    "run_id": 48290860519,
+    "review_commit": "e1cb0cefe2ebebd24ea3925c5e8d239898e7dfc0",
+    "decision": "QUALIFIED_TOPIC_RETRIEVAL_WITH_LIMITATIONS",
+    "meaning": "Existing local retrieval/improvement-over-lexical acceptance remains scoped to its original contract and measured limits. It is not a PASS of either later frozen numeric qualification or factual answer support.",
+    "receipt": "/workspace/scratch/1bc30265d702/semantic-quality/carr-library/docs/acceptance/res11-plan6-20261209/semantic-review.json"
+  },
+  "lanes": [
+    {
+      "lane": "calibrated_query_admission",
+      "number": 3652,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3652",
+      "author": "Oleksii-debug",
+      "state": "open",
+      "draft": true,
+      "head": "f03049d6b0e33add84a9e731a9b35e9a87d46bfc",
+      "branch": "res11/plan6-semantic-completion-20261209",
+      "base": "27abb23a768aa4c03cc4b100cb4668fe7a89bed3",
+      "updated_at": "2026-12-09T13:54:48Z"
+    },
+    {
+      "lane": "prospective_baseline",
+      "number": 3672,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3672",
+      "author": "Oleksii-debug",
+      "state": "open",
+      "draft": true,
+      "head": "c4aa549038b598c0635c2f1754e0d3c2a3ee93eb",
+      "branch": "res11/prospective-source-discovery-20261209",
+      "base": "72069b9233de50ed5a5a11084264a2daa2cff2e7",
+      "updated_at": "2026-12-09T14:06:35Z"
+    },
+    {
+      "lane": "optional_ranking_and_native_zotero",
+      "number": 3642,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3642",
+      "author": "Oleksii-debug",
+      "state": "open",
+      "draft": true,
+      "head": "029bc393ae125a23ed85641944806a6a310c1661",
+      "branch": "resonance/res11-plan6-completion-20261209",
+      "base": "27abb23a768aa4c03cc4b100cb4668fe7a89bed3",
+      "updated_at": "2026-12-09T13:57:18Z"
+    }
+  ],
+  "calibrated_floor": {
+    "run": {
+      "id": 48312261519,
+      "conclusion": "failure",
+      "status": "completed",
+      "head_sha": "f03049d6b0e33add84a9e731a9b35e9a87d46bfc",
+      "created_at": "2026-12-09T13:26:13Z",
+      "updated_at": "2026-12-09T13:40:09Z",
+      "run_attempt": 1,
+      "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48312261519"
+    },
+    "selected_floor": 0.4,
+    "source_jobs": "SUCCESS on both Ubuntu and Windows",
+    "actual_job_id": 148332232947,
+    "primary_gate": {
+      "schema": "carr-legacy-retrieval-gate/1",
+      "status": "FAIL",
+      "reference_sha256": "444468db431c8654cf95dbf482860ead676c89bc883426f6c725c94954af9ece",
+      "reference_source_commit": "1b47041eba2482b74e3c1b48f88f49530ecb97cc",
+      "reference_workflow_run": 48290860519,
+      "policy_id": "plan6-source-discovery-20261209-v1",
+      "limits": {
+        "maximum_recall_mrr_loss": 0.05,
+        "maximum_individual_topic_fpr": 0.25,
+        "maximum_pooled_topic_fpr": 0.1
+      },
+      "pooled_topic_negative_queries": 18,
+      "pooled_topic_negative_queries_with_results": 2,
+      "pooled_topic_negative_false_positive_rate": 0.1111111111111111,
+      "failures": [
+        {
+          "axis": "pooled-topic",
+          "metric": "negative_false_positive_rate",
+          "actual": 0.1111111111111111,
+          "maximum": 0.1
+        }
+      ],
+      "independent_cohort": "NOT_RUN",
+      "factual_answer_support": "NOT_ASSESSED",
+      "d12_b_acceptance": "NOT_DECIDED"
+    },
+    "remaining": "Legacy prerequisite failed; independent cohort NOT_RUN. Do not consume a held-out cohort as calibration or round 2/18 down to the maximum 0.1."
+  },
+  "prospective_baseline": {
+    "run": {
+      "id": 48319594065,
+      "conclusion": "failure",
+      "status": "completed",
+      "head_sha": "c4aa549038b598c0635c2f1754e0d3c2a3ee93eb",
+      "created_at": "2026-12-09T14:05:08Z",
+      "updated_at": "2026-12-09T14:08:43Z",
+      "run_attempt": 1,
+      "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48319594065"
+    },
+    "actual_job_id": 148358737432,
+    "contract_job_id": 148358172247,
+    "runtime_source_commit": "27abb23a768aa4c03cc4b100cb4668fe7a89bed3",
+    "minimum_similarity": 0.25,
+    "whole_query_floor": null,
+    "protocol_frozen_commit": "25b52e3293d9ed1a8052045d707a704aa909c9a2",
+    "initial_corpus_commit": "d4bd8fcfa4765258b5f28d4c4a9f8f91dd683564",
+    "corrected_frozen_reviewed_corpus_commit": "7d8c12c943c440379c4762061e3fbb99637ba172",
+    "final_manifest_commit": "c4aa549038b598c0635c2f1754e0d3c2a3ee93eb",
+    "protocol_sha256": "e7f1bb2efee36f133fd6966f6b8bbe2897ca49a30a45b67f031a9ceb7a822ba0",
+    "manifest_sha256": "da93ef78906a91a7b8e3eab9444dd1431b9f4274f1d66da18cda7ff8dea3afb4",
+    "fixture_sha256": "b511080bdeb3cc7c378e88fa028b4a9ae3d187b3915fdd4f8d708adb35212e5f",
+    "strata_sha256": "ba9fab3bff1cbf137300719c8c8a2c2e114e48ba912b73d8092e9c95eae4f697",
+    "runtime_bindings_sha256": "07705f94d17d07ba04e37e96081dcb02943faae23be2cf4748e43b26b6d77eed",
+    "numeric_gate_verdict": "FAIL",
+    "gate_counts": {
+      "total": 19,
+      "pass": 8,
+      "fail": 11
+    },
+    "gates": [
+      {
+        "metric": "topic_hit_at_5",
+        "min": 0.9,
+        "scope": "overall",
+        "value": 1,
+        "verdict": "PASS"
+      },
+      {
+        "metric": "topic_hit_at_5",
+        "min": 0.85,
+        "scope": "uk",
+        "value": 1,
+        "verdict": "PASS"
+      },
+      {
+        "metric": "topic_hit_at_5",
+        "min": 0.85,
+        "scope": "en",
+        "value": 1,
+        "verdict": "PASS"
+      },
+      {
+        "metric": "topic_hit_at_5",
+        "min": 0.8,
+        "scope": "cross_language",
+        "value": 1,
+        "verdict": "PASS"
+      },
+      {
+        "metric": "mrr_at_5",
+        "min": 0.8,
+        "scope": "overall",
+        "value": 0.9195833333333333,
+        "verdict": "PASS"
+      },
+      {
+        "metric": "mrr_at_5",
+        "min": 0.75,
+        "scope": "uk",
+        "value": 0.8641666666666667,
+        "verdict": "PASS"
+      },
+      {
+        "metric": "mrr_at_5",
+        "min": 0.75,
+        "scope": "en",
+        "value": 0.975,
+        "verdict": "PASS"
+      },
+      {
+        "metric": "mrr_at_5",
+        "min": 0.7,
+        "scope": "cross_language",
+        "value": 0.8391666666666667,
+        "verdict": "PASS"
+      },
+      {
+        "metric": "recall_at_5",
+        "min": 0.8,
+        "scope": "overall",
+        "value": 0.50625,
+        "verdict": "FAIL"
+      },
+      {
+        "metric": "recall_at_5",
+        "min": 0.75,
+        "scope": "uk",
+        "value": 0.5125,
+        "verdict": "FAIL"
+      },
+      {
+        "metric": "recall_at_5",
+        "min": 0.75,
+        "scope": "en",
+        "value": 0.5,
+        "verdict": "FAIL"
+      },
+      {
+        "metric": "ndcg_at_5",
+        "min": 0.75,
+        "scope": "overall",
+        "value": 0.5886436275180787,
+        "verdict": "FAIL"
+      },
+      {
+        "metric": "ndcg_at_5",
+        "min": 0.65,
+        "scope": "uk",
+        "value": 0.5634850649730615,
+        "verdict": "FAIL"
+      },
+      {
+        "metric": "ndcg_at_5",
+        "min": 0.65,
+        "scope": "en",
+        "value": 0.6138021900630959,
+        "verdict": "FAIL"
+      },
+      {
+        "metric": "precision_at_5",
+        "min": 0.5,
+        "scope": "multi_source",
+        "value": 0.39,
+        "verdict": "FAIL"
+      },
+      {
+        "max": 0.1,
+        "metric": "negative_false_positive_rate",
+        "scope": "overall",
+        "value": 0.925,
+        "verdict": "FAIL"
+      },
+      {
+        "max": 0.15,
+        "metric": "negative_false_positive_rate",
+        "scope": "uk",
+        "value": 0.95,
+        "verdict": "FAIL"
+      },
+      {
+        "max": 0.15,
+        "metric": "negative_false_positive_rate",
+        "scope": "en",
+        "value": 0.9,
+        "verdict": "FAIL"
+      },
+      {
+        "max": 0.15,
+        "metric": "negative_false_positive_rate",
+        "scope": "near_domain_negative",
+        "value": 1,
+        "verdict": "FAIL"
+      }
+    ],
+    "aggregate_groups": {
+      "semantic": {
+        "cross_language": {
+          "hit_95_percent_wilson": [
+            0.8388748419471806,
+            1
+          ],
+          "mrr_at_5": 0.8391666666666667,
+          "ndcg_at_5": 0.5430681718357815,
+          "negative_95_percent_wilson": null,
+          "negative_false_positive_rate": null,
+          "negative_queries": 0,
+          "negative_queries_with_results": 0,
+          "positive_queries": 20,
+          "positive_queries_with_hit": 20,
+          "precision_at_5": 0.29000000000000004,
+          "precision_ceiling_at_5": 0.6,
+          "queries": 20,
+          "recall_at_5": 0.4875,
+          "topic_hit_at_5": 1
+        },
+        "en": {
+          "hit_95_percent_wilson": [
+            0.8388748419471806,
+            1
+          ],
+          "mrr_at_5": 0.975,
+          "ndcg_at_5": 0.6138021900630959,
+          "negative_95_percent_wilson": [
+            0.6989663547715128,
+            0.9721335187862319
+          ],
+          "negative_false_positive_rate": 0.9,
+          "negative_queries": 20,
+          "negative_queries_with_results": 18,
+          "positive_queries": 20,
+          "positive_queries_with_hit": 20,
+          "precision_at_5": 0.3,
+          "precision_ceiling_at_5": 0.6,
+          "queries": 40,
+          "recall_at_5": 0.5,
+          "topic_hit_at_5": 1
+        },
+        "multi_source": {
+          "hit_95_percent_wilson": [
+            0.8388748419471806,
+            1
+          ],
+          "mrr_at_5": 0.9099999999999999,
+          "ndcg_at_5": 0.585062809961014,
+          "negative_95_percent_wilson": null,
+          "negative_false_positive_rate": null,
+          "negative_queries": 0,
+          "negative_queries_with_results": 0,
+          "positive_queries": 20,
+          "positive_queries_with_hit": 20,
+          "precision_at_5": 0.39,
+          "precision_ceiling_at_5": 0.8,
+          "queries": 20,
+          "recall_at_5": 0.4875,
+          "topic_hit_at_5": 1
+        },
+        "near_domain_negative": {
+          "hit_95_percent_wilson": null,
+          "mrr_at_5": null,
+          "ndcg_at_5": null,
+          "negative_95_percent_wilson": [
+            0.8388748419471806,
+            1
+          ],
+          "negative_false_positive_rate": 1,
+          "negative_queries": 20,
+          "negative_queries_with_results": 20,
+          "positive_queries": 0,
+          "positive_queries_with_hit": 0,
+          "precision_at_5": null,
+          "precision_ceiling_at_5": null,
+          "queries": 20,
+          "recall_at_5": null,
+          "topic_hit_at_5": null
+        },
+        "overall": {
+          "hit_95_percent_wilson": [
+            0.9123783988027135,
+            1
+          ],
+          "mrr_at_5": 0.9195833333333333,
+          "ndcg_at_5": 0.5886436275180787,
+          "negative_95_percent_wilson": [
+            0.8013576647568946,
+            0.9741639742254119
+          ],
+          "negative_false_positive_rate": 0.925,
+          "negative_queries": 40,
+          "negative_queries_with_results": 37,
+          "positive_queries": 40,
+          "positive_queries_with_hit": 40,
+          "precision_at_5": 0.3,
+          "precision_ceiling_at_5": 0.6,
+          "queries": 80,
+          "recall_at_5": 0.50625,
+          "topic_hit_at_5": 1
+        },
+        "same_language": {
+          "hit_95_percent_wilson": [
+            0.8388748419471806,
+            1
+          ],
+          "mrr_at_5": 1,
+          "ndcg_at_5": 0.6342190832003759,
+          "negative_95_percent_wilson": null,
+          "negative_false_positive_rate": null,
+          "negative_queries": 0,
+          "negative_queries_with_results": 0,
+          "positive_queries": 20,
+          "positive_queries_with_hit": 20,
+          "precision_at_5": 0.31,
+          "precision_ceiling_at_5": 0.6,
+          "queries": 20,
+          "recall_at_5": 0.525,
+          "topic_hit_at_5": 1
+        },
+        "targeted": {
+          "hit_95_percent_wilson": [
+            0.8388748419471806,
+            1
+          ],
+          "mrr_at_5": 0.9291666666666666,
+          "ndcg_at_5": 0.5922244450751434,
+          "negative_95_percent_wilson": null,
+          "negative_false_positive_rate": null,
+          "negative_queries": 0,
+          "negative_queries_with_results": 0,
+          "positive_queries": 20,
+          "positive_queries_with_hit": 20,
+          "precision_at_5": 0.21000000000000002,
+          "precision_ceiling_at_5": 0.4,
+          "queries": 20,
+          "recall_at_5": 0.525,
+          "topic_hit_at_5": 1
+        },
+        "topic_only_overlay": {
+          "hit_95_percent_wilson": [
+            0.6755924351161198,
+            1
+          ],
+          "mrr_at_5": 0.9166666666666666,
+          "ndcg_at_5": 0.5768212596426023,
+          "negative_95_percent_wilson": null,
+          "negative_false_positive_rate": null,
+          "negative_queries": 0,
+          "negative_queries_with_results": 0,
+          "positive_queries": 8,
+          "positive_queries_with_hit": 8,
+          "precision_at_5": 0.30000000000000004,
+          "precision_ceiling_at_5": 0.6000000000000001,
+          "queries": 8,
+          "recall_at_5": 0.5,
+          "topic_hit_at_5": 1
+        },
+        "uk": {
+          "hit_95_percent_wilson": [
+            0.8388748419471806,
+            1
+          ],
+          "mrr_at_5": 0.8641666666666667,
+          "ndcg_at_5": 0.5634850649730615,
+          "negative_95_percent_wilson": [
+            0.763868806553258,
+            0.9911185511992047
+          ],
+          "negative_false_positive_rate": 0.95,
+          "negative_queries": 20,
+          "negative_queries_with_results": 19,
+          "positive_queries": 20,
+          "positive_queries_with_hit": 20,
+          "precision_at_5": 0.3,
+          "precision_ceiling_at_5": 0.6,
+          "queries": 40,
+          "recall_at_5": 0.5125,
+          "topic_hit_at_5": 1
+        },
+        "unrelated_negative": {
+          "hit_95_percent_wilson": null,
+          "mrr_at_5": null,
+          "ndcg_at_5": null,
+          "negative_95_percent_wilson": [
+            0.6395811352592431,
+            0.9476312541037835
+          ],
+          "negative_false_positive_rate": 0.85,
+          "negative_queries": 20,
+          "negative_queries_with_results": 17,
+          "positive_queries": 0,
+          "positive_queries_with_hit": 0,
+          "precision_at_5": null,
+          "precision_ceiling_at_5": null,
+          "queries": 20,
+          "recall_at_5": null,
+          "topic_hit_at_5": null
+        }
+      },
+      "thematic": {
+        "cross_language": {
+          "hit_95_percent_wilson": [
+            0,
+            0.16112515805281938
+          ],
+          "mrr_at_5": 0,
+          "ndcg_at_5": 0,
+          "negative_95_percent_wilson": null,
+          "negative_false_positive_rate": null,
+          "negative_queries": 0,
+          "negative_queries_with_results": 0,
+          "positive_queries": 20,
+          "positive_queries_with_hit": 0,
+          "precision_at_5": 0,
+          "precision_ceiling_at_5": 0.6,
+          "queries": 20,
+          "recall_at_5": 0,
+          "topic_hit_at_5": 0
+        },
+        "en": {
+          "hit_95_percent_wilson": [
+            0,
+            0.16112515805281938
+          ],
+          "mrr_at_5": 0,
+          "ndcg_at_5": 0,
+          "negative_95_percent_wilson": [
+            0,
+            0.16112515805281938
+          ],
+          "negative_false_positive_rate": 0,
+          "negative_queries": 20,
+          "negative_queries_with_results": 0,
+          "positive_queries": 20,
+          "positive_queries_with_hit": 0,
+          "precision_at_5": 0,
+          "precision_ceiling_at_5": 0.6,
+          "queries": 40,
+          "recall_at_5": 0,
+          "topic_hit_at_5": 0
+        },
+        "multi_source": {
+          "hit_95_percent_wilson": [
+            0.008881448800795402,
+            0.23613119344674205
+          ],
+          "mrr_at_5": 0.05,
+          "ndcg_at_5": 0.05,
+          "negative_95_percent_wilson": null,
+          "negative_false_positive_rate": null,
+          "negative_queries": 0,
+          "negative_queries_with_results": 0,
+          "positive_queries": 20,
+          "positive_queries_with_hit": 1,
+          "precision_at_5": 0.04,
+          "precision_ceiling_at_5": 0.8,
+          "queries": 20,
+          "recall_at_5": 0.05,
+          "topic_hit_at_5": 0.05
+        },
+        "near_domain_negative": {
+          "hit_95_percent_wilson": null,
+          "mrr_at_5": null,
+          "ndcg_at_5": null,
+          "negative_95_percent_wilson": [
+            0.008881448800795402,
+            0.23613119344674205
+          ],
+          "negative_false_positive_rate": 0.05,
+          "negative_queries": 20,
+          "negative_queries_with_results": 1,
+          "positive_queries": 0,
+          "positive_queries_with_hit": 0,
+          "precision_at_5": null,
+          "precision_ceiling_at_5": null,
+          "queries": 20,
+          "recall_at_5": null,
+          "topic_hit_at_5": null
+        },
+        "overall": {
+          "hit_95_percent_wilson": [
+            0.013820667386148344,
+            0.16503877369140962
+          ],
+          "mrr_at_5": 0.05,
+          "ndcg_at_5": 0.04799301972870469,
+          "negative_95_percent_wilson": [
+            0.013820667386148344,
+            0.16503877369140962
+          ],
+          "negative_false_positive_rate": 0.05,
+          "negative_queries": 40,
+          "negative_queries_with_results": 2,
+          "positive_queries": 40,
+          "positive_queries_with_hit": 2,
+          "precision_at_5": 0.030000000000000006,
+          "precision_ceiling_at_5": 0.6,
+          "queries": 80,
+          "recall_at_5": 0.05,
+          "topic_hit_at_5": 0.05
+        },
+        "same_language": {
+          "hit_95_percent_wilson": [
+            0.027866481213768224,
+            0.3010336452284873
+          ],
+          "mrr_at_5": 0.1,
+          "ndcg_at_5": 0.09598603945740938,
+          "negative_95_percent_wilson": null,
+          "negative_false_positive_rate": null,
+          "negative_queries": 0,
+          "negative_queries_with_results": 0,
+          "positive_queries": 20,
+          "positive_queries_with_hit": 2,
+          "precision_at_5": 0.06000000000000001,
+          "precision_ceiling_at_5": 0.6,
+          "queries": 20,
+          "recall_at_5": 0.1,
+          "topic_hit_at_5": 0.1
+        },
+        "targeted": {
+          "hit_95_percent_wilson": [
+            0.008881448800795402,
+            0.23613119344674205
+          ],
+          "mrr_at_5": 0.05,
+          "ndcg_at_5": 0.04598603945740938,
+          "negative_95_percent_wilson": null,
+          "negative_false_positive_rate": null,
+          "negative_queries": 0,
+          "negative_queries_with_results": 0,
+          "positive_queries": 20,
+          "positive_queries_with_hit": 1,
+          "precision_at_5": 0.02,
+          "precision_ceiling_at_5": 0.4,
+          "queries": 20,
+          "recall_at_5": 0.05,
+          "topic_hit_at_5": 0.05
+        },
+        "topic_only_overlay": {
+          "hit_95_percent_wilson": [
+            0.02241749145005667,
+            0.4708881822128535
+          ],
+          "mrr_at_5": 0.125,
+          "ndcg_at_5": 0.125,
+          "negative_95_percent_wilson": null,
+          "negative_false_positive_rate": null,
+          "negative_queries": 0,
+          "negative_queries_with_results": 0,
+          "positive_queries": 8,
+          "positive_queries_with_hit": 1,
+          "precision_at_5": 0.1,
+          "precision_ceiling_at_5": 0.6000000000000001,
+          "queries": 8,
+          "recall_at_5": 0.125,
+          "topic_hit_at_5": 0.125
+        },
+        "uk": {
+          "hit_95_percent_wilson": [
+            0.027866481213768224,
+            0.3010336452284873
+          ],
+          "mrr_at_5": 0.1,
+          "ndcg_at_5": 0.09598603945740938,
+          "negative_95_percent_wilson": [
+            0.027866481213768224,
+            0.3010336452284873
+          ],
+          "negative_false_positive_rate": 0.1,
+          "negative_queries": 20,
+          "negative_queries_with_results": 2,
+          "positive_queries": 20,
+          "positive_queries_with_hit": 2,
+          "precision_at_5": 0.06000000000000001,
+          "precision_ceiling_at_5": 0.6,
+          "queries": 40,
+          "recall_at_5": 0.1,
+          "topic_hit_at_5": 0.1
+        },
+        "unrelated_negative": {
+          "hit_95_percent_wilson": null,
+          "mrr_at_5": null,
+          "ndcg_at_5": null,
+          "negative_95_percent_wilson": [
+            0.008881448800795402,
+            0.23613119344674205
+          ],
+          "negative_false_positive_rate": 0.05,
+          "negative_queries": 20,
+          "negative_queries_with_results": 1,
+          "positive_queries": 0,
+          "positive_queries_with_hit": 0,
+          "precision_at_5": null,
+          "precision_ceiling_at_5": null,
+          "queries": 20,
+          "recall_at_5": null,
+          "topic_hit_at_5": null
+        }
+      }
+    },
+    "input_admission": "PASS",
+    "process_firewall_receipts": "PASS",
+    "network_attempt_measurement": "NOT_MEASURED",
+    "evaluation": {
+      "exit_code": 0,
+      "elapsed_seconds": 98.325382,
+      "model_execution": "SUCCESS",
+      "metric_recalculation": "MATCH",
+      "infrastructure_defect_established": false
+    },
+    "independent_pre_inference_reviewers": [
+      "/root/plan_discovery",
+      "/root/candidate_convergence"
+    ],
+    "review_scope": "HASH_BOUND_EXTERNAL_JUDGMENTS; SEMANTIC_CORRECTNESS_NOT_AUTOMATED",
+    "final_qualification_field": "REQUIRES_INDEPENDENT_PRIMARY_EVIDENCE_REVIEW",
+    "interpretation": "All fixed inputs admitted and actual evaluation completed; the final job failed because 11 required numerical comparisons failed. Pending independent review wording cannot convert that numeric FAIL into PASS.",
+    "artifact": {
+      "id": 16293832773,
+      "bytes": 17707,
+      "sha256": "a6bc979d82ecb006db71fe0848cc719f57d37099319e791bbe91c909f4dfcbec",
+      "byte_count_verified": true,
+      "sha256_verified": true,
+      "file": "semantic-d12b/48319594065-artifact-16293832773.zip",
+      "qualification_json_sha256": "4065d3e2e64471c2fa573a911a17bc0512d3a3caa6b02798157d62d0fb4ef8c3",
+      "report_sha256": "b7cb7e5db4c4d2c27985070d8069b2a035ca28e937b020f66b0af86c4412838b",
+      "aggregate_log_and_artifact": "MATCH"
+    },
+    "labels_and_query_policy": "No query text, qrels, blind reviewer rows or per-query rankings were inspected or disclosed in this review. The original archive is preserved; only aggregate evidence was selected. Do not use this evaluated cohort as a fresh independent holdout after calibration."
+  },
+  "bge_diagnostic": {
+    "run_id": 48317577391,
+    "head_sha": "8acfb8beadc6b282b1bffbea987479d95619915f",
+    "branch": "res11/semantic-admission-20261209",
+    "conclusion": "success",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48317577391",
+    "scope": "Existing root-owned diagnostic; not independently re-audited here",
+    "primary_coordination_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3652#issuecomment-7553723266",
+    "reported_limits": {
+      "topic_negative_counts": [
+        "0/6",
+        "0/8",
+        "0/4"
+      ],
+      "gold_recall": "17/18",
+      "uk_gold_recall": "5/6",
+      "quality_accepted": false
+    },
+    "note": "Successful diagnostic execution does not constitute a qualification PASS; retain reported recall loss."
+  },
+  "job_summaries": {
+    "3652": [
+      {
+        "id": 148332232947,
+        "name": "windows-model-evaluation",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install hash-locked dependencies and prove source origin",
+            "conclusion": "success"
+          },
+          {
+            "name": "Acquire and seal the exact approved MiniLM bundle",
+            "conclusion": "success"
+          },
+          {
+            "name": "Project both immutable holdout label axes",
+            "conclusion": "success"
+          },
+          {
+            "name": "Enforce process-scoped native outbound isolation for actual evaluation",
+            "conclusion": "success"
+          },
+          {
+            "name": "Calibrate whole-query admission on the separate fixed calibration corpus only",
+            "conclusion": "success"
+          },
+          {
+            "name": "Evaluate gold and both holdout axes sequentially",
+            "conclusion": "success"
+          },
+          {
+            "name": "Apply frozen legacy topic regression gate before independent cohort",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Verify native outbound rules remained active through actual evaluation",
+            "conclusion": "success"
+          },
+          {
+            "name": "Restore only owned native firewall state",
+            "conclusion": "success"
+          },
+          {
+            "name": "Audit paired rankings and exact report identity",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Preserve textual evaluation evidence",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 148332233462,
+        "name": "source (ubuntu-24.04)",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "conclusion": "success"
+          },
+          {
+            "name": "Record exact source and install only declared test dependencies",
+            "conclusion": "success"
+          },
+          {
+            "name": "Strict semantic window, grouped gold, model seal and receipt contracts",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 148332233921,
+        "name": "source (windows-2022)",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "conclusion": "success"
+          },
+          {
+            "name": "Record exact source and install only declared test dependencies",
+            "conclusion": "success"
+          },
+          {
+            "name": "Strict semantic window, grouped gold, model seal and receipt contracts",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "3672": [
+      {
+        "id": 148358172247,
+        "name": "audit-contract",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify numeric audit and frozen input admission contracts",
+            "conclusion": "success"
+          },
+          {
+            "name": "Preserve source audit evidence",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 148358737432,
+        "name": "windows-model-evaluation",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "conclusion": "success"
+          },
+          {
+            "name": "Admit exact protocol and two independently reviewed frozen label receipts",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install hash-locked dependencies and prove source origin",
+            "conclusion": "success"
+          },
+          {
+            "name": "Acquire and seal the exact approved MiniLM bundle",
+            "conclusion": "success"
+          },
+          {
+            "name": "Enforce process-scoped native outbound isolation for actual evaluation",
+            "conclusion": "success"
+          },
+          {
+            "name": "Evaluate the one frozen prospective fixture without overrides",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify native outbound rules remained active through actual evaluation",
+            "conclusion": "success"
+          },
+          {
+            "name": "Restore only owned native firewall state",
+            "conclusion": "success"
+          },
+          {
+            "name": "Audit frozen identities and all prospectively approved numeric gates",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Preserve textual evaluation evidence",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "final_work_remaining": [
+    {
+      "owner": "Prospective #3672 / integrator",
+      "action": "Record completed FAIL and the exact aggregate receipt; no unchanged rerun absent a documented execution/infrastructure defect."
+    },
+    {
+      "owner": "Query-admission #3652 / existing root diagnostic lane",
+      "action": "Converge one recall-preserving candidate using permitted separate calibration only. Freeze source/model/selector before qualification; keep both observed failed candidates."
+    },
+    {
+      "owner": "Same candidate owner plus independent reviewer",
+      "action": "Pass unchanged legacy recall/MRR/FPR prerequisites, then qualify on the already-held untouched independent cohort under its predeclared approved protocol. Do not substitute the unchanged-baseline prospective result for a changed runtime, and do not weaken either frozen set of gates."
+    },
+    {
+      "owner": "Integrator",
+      "action": "Review actual final primary results, source compatibility and precise support boundaries before a D12-B DONE entry. No applicable final numeric PASS was found in the reviewed lanes."
+    }
+  ],
+  "complementary_scope": {
+    "ranking_pr": 3642,
+    "ranking_scope": "Optional explicit ranking choice and native Zotero; separate paired evidence is not prospective query-admission acceptance.",
+    "grounded_answer_owner_pr": 3668,
+    "duplicate_grounded_core_pr3642": "withdrawn/consolidated; do not merge two answer cores",
+    "plan6_done_from_nine_ceu_count_alone": false
+  },
+  "mutations": {
+    "repository": false,
+    "remote": false,
+    "ledger": false,
+    "ci_triggered": false,
+    "models_executed": false
+  },
+  "sources": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3652",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48312261519/job/148332232947",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3672",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48319594065/job/148358737432",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3652#issuecomment-7553723266",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48317577391",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3642"
+  ]
+}

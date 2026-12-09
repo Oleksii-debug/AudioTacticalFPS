@@ -1,0 +1,46 @@
+RUN: required suite: tests/storage/test_scoped_locator_capacity.py
+RUN: required suite: tests/packaging/test_library_corpus_benchmark.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/storage/test_scoped_locator_capacity.py::test_scoped_locator_validation_does_not_scan_unrelated_books PASSED [ 25%]
+tests/storage/test_scoped_locator_capacity.py::test_scoped_publication_keeps_original_locator_refusals_and_rolls_back[pages0] PASSED [ 50%]
+tests/storage/test_scoped_locator_capacity.py::test_scoped_publication_keeps_original_locator_refusals_and_rolls_back[pages1] PASSED [ 75%]
+tests/storage/test_scoped_locator_capacity.py::test_scoped_publication_keeps_original_locator_refusals_and_rolls_back[pages2] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-jszffc5h/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.68s call     tests/storage/test_scoped_locator_capacity.py::test_scoped_locator_validation_does_not_scan_unrelated_books
+0.01s call     tests/storage/test_scoped_locator_capacity.py::test_scoped_publication_keeps_original_locator_refusals_and_rolls_back[pages0]
+0.00s call     tests/storage/test_scoped_locator_capacity.py::test_scoped_publication_keeps_original_locator_refusals_and_rolls_back[pages1]
+0.00s call     tests/storage/test_scoped_locator_capacity.py::test_scoped_publication_keeps_original_locator_refusals_and_rolls_back[pages2]
+0.00s setup    tests/storage/test_scoped_locator_capacity.py::test_scoped_locator_validation_does_not_scan_unrelated_books
+============================== 4 passed in 0.77s ===============================
+PASS: tests/storage/test_scoped_locator_capacity.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.10
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/packaging/test_library_corpus_benchmark.py::test_fixture_creates_distinct_retained_books_and_exact_source_segments PASSED [ 20%]
+tests/packaging/test_library_corpus_benchmark.py::test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views PASSED [ 40%]
+tests/packaging/test_library_corpus_benchmark.py::test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits PASSED [ 60%]
+tests/packaging/test_library_corpus_benchmark.py::test_measurement_percentiles_keep_observation_count_and_actual_tail PASSED [ 80%]
+tests/packaging/test_library_corpus_benchmark.py::test_complete_corpus_backup_reopens_every_catalog_and_exact_retained_tail PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-pntbi6gu/junit.xml --------------
+============================= slowest 5 durations ==============================
+9.63s call     tests/packaging/test_library_corpus_benchmark.py::test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits
+1.40s call     tests/packaging/test_library_corpus_benchmark.py::test_complete_corpus_backup_reopens_every_catalog_and_exact_retained_tail
+0.53s call     tests/packaging/test_library_corpus_benchmark.py::test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views
+0.30s call     tests/packaging/test_library_corpus_benchmark.py::test_fixture_creates_distinct_retained_books_and_exact_source_segments
+0.00s call     tests/packaging/test_library_corpus_benchmark.py::test_measurement_percentiles_keep_observation_count_and_actual_tail
+============================== 5 passed in 12.02s ==============================
+PASS: tests/packaging/test_library_corpus_benchmark.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=12.41
+Required suites complete: 2; passed=2; failed=0

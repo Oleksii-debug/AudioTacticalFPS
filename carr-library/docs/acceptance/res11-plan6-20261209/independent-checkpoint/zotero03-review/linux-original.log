@@ -1,0 +1,612 @@
+﻿2026-12-09T13:22:37.8105399Z Current runner version: '2.338.2'
+2026-12-09T13:22:37.8132338Z ##[group]Runner Image Provisioner
+2026-12-09T13:22:37.8133151Z Hosted Compute Agent
+2026-12-09T13:22:37.8133712Z Version: 20261111.635
+2026-12-09T13:22:37.8134395Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-09T13:22:37.8135105Z Build Date: 2026-11-11T01:49:01Z
+2026-12-09T13:22:37.8135817Z Worker ID: {59d92d99-c642-4332-95f7-bb60504fe956}
+2026-12-09T13:22:37.8136821Z Region: us-east-1
+2026-12-09T13:22:37.8137340Z Cloud: AWS
+2026-12-09T13:22:37.8138072Z ##[endgroup]
+2026-12-09T13:22:37.8139674Z ##[group]Operating System
+2026-12-09T13:22:37.8140319Z Ubuntu
+2026-12-09T13:22:37.8140828Z 24.04.5
+2026-12-09T13:22:37.8141300Z LTS
+2026-12-09T13:22:37.8141849Z ##[endgroup]
+2026-12-09T13:22:37.8142400Z ##[group]Runner Image
+2026-12-09T13:22:37.8142991Z Image: ubuntu-24.04
+2026-12-09T13:22:37.8143551Z Version: 20261129.29.1
+2026-12-09T13:22:37.8144900Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-09T13:22:37.8146734Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-09T13:22:37.8147741Z ##[endgroup]
+2026-12-09T13:22:37.8148869Z ##[group]GITHUB_TOKEN Permissions
+2026-12-09T13:22:37.8151333Z Contents: read
+2026-12-09T13:22:37.8151941Z Metadata: read
+2026-12-09T13:22:37.8152519Z ##[endgroup]
+2026-12-09T13:22:37.8154746Z Secret source: Actions
+2026-12-09T13:22:37.8155671Z Cache mode: write
+2026-12-09T13:22:37.8156683Z Prepare workflow directory
+2026-12-09T13:22:37.8571584Z Prepare all required actions
+2026-12-09T13:22:37.8647421Z Getting action download info
+2026-12-09T13:22:38.1557431Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-09T13:22:39.8764582Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-09T13:22:40.0031316Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-09T13:22:40.3060781Z Complete job name: actual-zotero (ubuntu-24.04)
+2026-12-09T13:22:40.3690035Z ##[group]Run import subprocess
+2026-12-09T13:22:40.3691087Z [36;1mimport subprocess[0m
+2026-12-09T13:22:40.3692483Z [36;1msubprocess.check_call(['git', 'config', '--global', 'core.autocrlf', 'false'])[0m
+2026-12-09T13:22:40.3707387Z shell: /usr/bin/python {0}
+2026-12-09T13:22:40.3708616Z env:
+2026-12-09T13:22:40.3709310Z   PYTHONUTF8: 1
+2026-12-09T13:22:40.3710107Z   PYTHONIOENCODING: utf-8
+2026-12-09T13:22:40.3710934Z   PYTHONUNBUFFERED: 1
+2026-12-09T13:22:40.3711770Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T13:22:40.3712688Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-09T13:22:40.3713634Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-09T13:22:40.3714509Z   DO_NOT_TRACK: 1
+2026-12-09T13:22:40.3715278Z ##[endgroup]
+2026-12-09T13:22:40.7231342Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-09T13:22:40.7232612Z with:
+2026-12-09T13:22:40.7233628Z   ref: 03de044bc54a322474a51effc408603d089c7d8c
+2026-12-09T13:22:40.7234600Z   persist-credentials: false
+2026-12-09T13:22:40.7235510Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-09T13:22:40.7242461Z   token: ***
+2026-12-09T13:22:40.7243211Z   ssh-strict: true
+2026-12-09T13:22:40.7243993Z   ssh-user: git
+2026-12-09T13:22:40.7244697Z   clean: true
+2026-12-09T13:22:40.7245437Z   sparse-checkout-cone-mode: true
+2026-12-09T13:22:40.7246408Z   fetch-depth: 1
+2026-12-09T13:22:40.7247116Z   fetch-tags: false
+2026-12-09T13:22:40.7247840Z   show-progress: true
+2026-12-09T13:22:40.7248564Z   lfs: false
+2026-12-09T13:22:40.7249235Z   submodules: false
+2026-12-09T13:22:40.7250019Z   set-safe-directory: true
+2026-12-09T13:22:40.7250817Z   allow-unsafe-pr-checkout: false
+2026-12-09T13:22:40.7251605Z env:
+2026-12-09T13:22:40.7252266Z   PYTHONUTF8: 1
+2026-12-09T13:22:40.7253028Z   PYTHONIOENCODING: utf-8
+2026-12-09T13:22:40.7253971Z   PYTHONUNBUFFERED: 1
+2026-12-09T13:22:40.7254726Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T13:22:40.7255546Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-09T13:22:40.7256525Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-09T13:22:40.7257339Z   DO_NOT_TRACK: 1
+2026-12-09T13:22:40.7258123Z ##[endgroup]
+2026-12-09T13:22:44.0202924Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-09T13:22:44.0204237Z ##[group]Getting Git version info
+2026-12-09T13:22:44.0204706Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-09T13:22:44.0205364Z [command]/usr/bin/git version
+2026-12-09T13:22:44.0241051Z git version 2.56.1
+2026-12-09T13:22:44.0253995Z ##[endgroup]
+2026-12-09T13:22:44.0259482Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/1d561147-9b8e-4b85-b6f8-e9ce0bbc3b7b/.gitconfig'
+2026-12-09T13:22:44.0265543Z Temporarily overriding HOME='/home/runner/work/_temp/1d561147-9b8e-4b85-b6f8-e9ce0bbc3b7b' before making global git config changes
+2026-12-09T13:22:44.0266474Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T13:22:44.0268693Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-09T13:22:44.0297229Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-09T13:22:44.0316796Z ##[group]Determining repository object format
+2026-12-09T13:22:44.0318170Z ##[endgroup]
+2026-12-09T13:22:44.0318615Z ##[group]Initializing the repository
+2026-12-09T13:22:44.0321178Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-09T13:22:44.1427246Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-09T13:22:44.1428075Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-09T13:22:44.1428595Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-09T13:22:44.1428998Z hint: call:
+2026-12-09T13:22:44.1429268Z hint:
+2026-12-09T13:22:44.1429616Z hint: 	git config --global init.defaultBranch <name>
+2026-12-09T13:22:44.1429970Z hint:
+2026-12-09T13:22:44.1430309Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-09T13:22:44.1430772Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-09T13:22:44.1431142Z hint:
+2026-12-09T13:22:44.1431406Z hint: 	git branch -m <name>
+2026-12-09T13:22:44.1431693Z hint:
+2026-12-09T13:22:44.1432091Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-09T13:22:44.1440491Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-09T13:22:44.1449948Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-09T13:22:44.1522435Z ##[endgroup]
+2026-12-09T13:22:44.1523176Z ##[group]Disabling automatic garbage collection
+2026-12-09T13:22:44.1525216Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-09T13:22:44.1550400Z ##[endgroup]
+2026-12-09T13:22:44.1551053Z ##[group]Setting up auth
+2026-12-09T13:22:44.1551545Z Removing SSH command configuration
+2026-12-09T13:22:44.1555333Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T13:22:44.1585273Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T13:22:44.5731027Z Removing HTTP extra header
+2026-12-09T13:22:44.5735766Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T13:22:44.5761424Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T13:22:44.5905999Z Removing includeIf entries pointing to credentials config files
+2026-12-09T13:22:44.5910571Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T13:22:44.5937334Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T13:22:44.6084950Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-3a3015a5-b6f7-44ef-bec7-f437deb6c08e.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-09T13:22:44.6115774Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-3a3015a5-b6f7-44ef-bec7-f437deb6c08e.config
+2026-12-09T13:22:44.6147930Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-3a3015a5-b6f7-44ef-bec7-f437deb6c08e.config
+2026-12-09T13:22:44.6169407Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-3a3015a5-b6f7-44ef-bec7-f437deb6c08e.config
+2026-12-09T13:22:44.6186054Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-3a3015a5-b6f7-44ef-bec7-f437deb6c08e.config
+2026-12-09T13:22:44.6208422Z ##[endgroup]
+2026-12-09T13:22:44.6208839Z ##[group]Fetching the repository
+2026-12-09T13:22:44.6213949Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 03de044bc54a322474a51effc408603d089c7d8c
+2026-12-09T13:22:53.0917933Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-09T13:22:53.0918489Z  * branch            03de044bc54a322474a51effc408603d089c7d8c -> FETCH_HEAD
+2026-12-09T13:22:53.0925904Z [command]/usr/bin/git rev-parse --verify --quiet 03de044bc54a322474a51effc408603d089c7d8c^{object}
+2026-12-09T13:22:53.0954175Z 03de044bc54a322474a51effc408603d089c7d8c
+2026-12-09T13:22:53.0955787Z ##[endgroup]
+2026-12-09T13:22:53.0956189Z ##[group]Determining the checkout info
+2026-12-09T13:22:53.0957035Z ##[endgroup]
+2026-12-09T13:22:53.0960493Z [command]/usr/bin/git sparse-checkout disable
+2026-12-09T13:22:53.1037692Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-09T13:22:53.1059455Z ##[group]Checking out the ref
+2026-12-09T13:22:53.1063213Z [command]/usr/bin/git checkout --progress --force 03de044bc54a322474a51effc408603d089c7d8c
+2026-12-09T13:22:53.8862259Z Note: switching to '03de044bc54a322474a51effc408603d089c7d8c'.
+2026-12-09T13:22:53.8862620Z 
+2026-12-09T13:22:53.8862881Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-09T13:22:53.8863428Z changes and commit them, and you can discard any commits you make in this
+2026-12-09T13:22:53.8864025Z state without impacting any branches by switching back to a branch.
+2026-12-09T13:22:53.8864359Z 
+2026-12-09T13:22:53.8864885Z If you want to create a new branch to retain commits you create, you may
+2026-12-09T13:22:53.8865404Z do so (now or later) by using -c with the switch command. Example:
+2026-12-09T13:22:53.8865723Z 
+2026-12-09T13:22:53.8865887Z   git switch -c <new-branch-name>
+2026-12-09T13:22:53.8866185Z 
+2026-12-09T13:22:53.8866513Z Or undo this operation with:
+2026-12-09T13:22:53.8866731Z 
+2026-12-09T13:22:53.8866886Z   git switch -
+2026-12-09T13:22:53.8867018Z 
+2026-12-09T13:22:53.8867306Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-09T13:22:53.8867676Z 
+2026-12-09T13:22:53.8867999Z HEAD is now at 03de044 RES-11: repeat actual Zotero exchange after physical library restoration
+2026-12-09T13:22:53.8909692Z ##[endgroup]
+2026-12-09T13:22:53.8950559Z [command]/usr/bin/git log -1 --format=%H
+2026-12-09T13:22:53.8971810Z 03de044bc54a322474a51effc408603d089c7d8c
+2026-12-09T13:22:53.8980376Z ##[group]Removing auth
+2026-12-09T13:22:53.8980710Z Removing SSH command configuration
+2026-12-09T13:22:53.8987194Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T13:22:53.9005322Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T13:22:53.9162265Z Removing HTTP extra header
+2026-12-09T13:22:53.9165187Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T13:22:53.9188990Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T13:22:53.9339196Z Removing includeIf entries pointing to credentials config files
+2026-12-09T13:22:53.9341894Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T13:22:53.9365013Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-09T13:22:53.9365772Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-09T13:22:53.9366689Z includeif.gitdir:/github/workspace/.git.path
+2026-12-09T13:22:53.9367146Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-09T13:22:53.9397377Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-09T13:22:53.9398314Z /home/runner/work/_temp/git-credentials-3a3015a5-b6f7-44ef-bec7-f437deb6c08e.config
+2026-12-09T13:22:53.9406171Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-3a3015a5\-b6f7\-44ef\-bec7\-f437deb6c08e\.config
+2026-12-09T13:22:53.9427091Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-09T13:22:53.9445428Z /home/runner/work/_temp/git-credentials-3a3015a5-b6f7-44ef-bec7-f437deb6c08e.config
+2026-12-09T13:22:53.9451700Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-3a3015a5\-b6f7\-44ef\-bec7\-f437deb6c08e\.config
+2026-12-09T13:22:53.9479377Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-09T13:22:53.9493904Z /github/runner_temp/git-credentials-3a3015a5-b6f7-44ef-bec7-f437deb6c08e.config
+2026-12-09T13:22:53.9499093Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-3a3015a5\-b6f7\-44ef\-bec7\-f437deb6c08e\.config
+2026-12-09T13:22:53.9522125Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-09T13:22:53.9539438Z /github/runner_temp/git-credentials-3a3015a5-b6f7-44ef-bec7-f437deb6c08e.config
+2026-12-09T13:22:53.9544356Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-3a3015a5\-b6f7\-44ef\-bec7\-f437deb6c08e\.config
+2026-12-09T13:22:53.9567922Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T13:22:53.9716456Z Removing credentials config '/home/runner/work/_temp/git-credentials-3a3015a5-b6f7-44ef-bec7-f437deb6c08e.config'
+2026-12-09T13:22:53.9723082Z ##[endgroup]
+2026-12-09T13:22:53.9879668Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-09T13:22:53.9880008Z with:
+2026-12-09T13:22:53.9880231Z   python-version: 3.11
+2026-12-09T13:22:53.9880475Z   architecture: x64
+2026-12-09T13:22:53.9880683Z   check-latest: false
+2026-12-09T13:22:53.9882570Z   token: ***
+2026-12-09T13:22:53.9882863Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-09T13:22:53.9883210Z   update-environment: true
+2026-12-09T13:22:53.9883470Z   allow-prereleases: false
+2026-12-09T13:22:53.9883817Z   freethreaded: false
+2026-12-09T13:22:53.9884031Z env:
+2026-12-09T13:22:53.9884226Z   PYTHONUTF8: 1
+2026-12-09T13:22:53.9884449Z   PYTHONIOENCODING: utf-8
+2026-12-09T13:22:53.9884677Z   PYTHONUNBUFFERED: 1
+2026-12-09T13:22:53.9884907Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T13:22:53.9885170Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-09T13:22:53.9885428Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-09T13:22:53.9885667Z   DO_NOT_TRACK: 1
+2026-12-09T13:22:53.9885955Z ##[endgroup]
+2026-12-09T13:22:54.0769168Z ##[group]Installed versions
+2026-12-09T13:22:54.2555782Z Successfully set up CPython (3.11.18)
+2026-12-09T13:22:54.2556512Z ##[endgroup]
+2026-12-09T13:22:54.2652834Z ##[group]Run import hashlib
+2026-12-09T13:22:54.2653372Z [36;1mimport hashlib[0m
+2026-12-09T13:22:54.2653747Z [36;1mimport importlib.metadata as metadata[0m
+2026-12-09T13:22:54.2654172Z [36;1mimport json[0m
+2026-12-09T13:22:54.2654473Z [36;1mimport os[0m
+2026-12-09T13:22:54.2654791Z [36;1mfrom pathlib import Path[0m
+2026-12-09T13:22:54.2655177Z [36;1mimport shutil[0m
+2026-12-09T13:22:54.2655519Z [36;1mimport subprocess[0m
+2026-12-09T13:22:54.2655858Z [36;1mimport sys[0m
+2026-12-09T13:22:54.2656143Z [36;1mimport tarfile[0m
+2026-12-09T13:22:54.2656940Z [36;1mimport tomllib[0m
+2026-12-09T13:22:54.2657296Z [36;1mfrom urllib.request import urlopen[0m
+2026-12-09T13:22:54.2657734Z [36;1mimport zipfile[0m
+2026-12-09T13:22:54.2658337Z [36;1massert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == os.environ['GITHUB_SHA'][0m
+2026-12-09T13:22:54.2659154Z [36;1mresults = Path('res11-zotero-results')[0m
+2026-12-09T13:22:54.2660036Z [36;1mresults.mkdir()[0m
+2026-12-09T13:22:54.2660604Z [36;1mproject = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project'][0m
+2026-12-09T13:22:54.2661531Z [36;1msubprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'], 'pytest==9.0.2', 'cryptography==50.0.2'])[0m
+2026-12-09T13:22:54.2662441Z [36;1msubprocess.check_call([sys.executable, '-m', 'pip', 'check'])[0m
+2026-12-09T13:22:54.2663183Z [36;1massert not list(metadata.distributions(name=project['name'])), 'Application must remain uninstalled.'[0m
+2026-12-09T13:22:54.2663844Z [36;1mpackage, expected = ([0m
+2026-12-09T13:22:54.2664464Z [36;1m    ('Zotero-10.0.10_win-x64.zip', '4775531feab0c6fdff944d4c17d60f5f7a965142d6845c1133d0c8a6d95dfd8e')[0m
+2026-12-09T13:22:54.2665067Z [36;1m    if os.name == 'nt' else[0m
+2026-12-09T13:22:54.2665739Z [36;1m    ('Zotero-10.0.10_linux-x86_64.tar.xz', '2b2fbf300b3264e62a8acb5d944696001c3ff6631934620ce5f0b9621e85354d'))[0m
+2026-12-09T13:22:54.2667021Z [36;1mtemporary = Path(os.environ['RUNNER_TEMP']) / ('res11-zotero-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT'])[0m
+2026-12-09T13:22:54.2667783Z [36;1mtemporary.mkdir()[0m
+2026-12-09T13:22:54.2668153Z [36;1marchive = temporary / package[0m
+2026-12-09T13:22:54.2668680Z [36;1murl = 'https://download.zotero.org/client/release/10.0.10/' + package[0m
+2026-12-09T13:22:54.2669368Z [36;1mwith urlopen(url, timeout=90) as source, archive.open('wb') as target:[0m
+2026-12-09T13:22:54.2669938Z [36;1m    shutil.copyfileobj(source, target, 1024 * 1024)[0m
+2026-12-09T13:22:54.2670406Z [36;1mwith archive.open('rb') as downloaded:[0m
+2026-12-09T13:22:54.2670971Z [36;1m    actual = hashlib.file_digest(downloaded, 'sha256').hexdigest()[0m
+2026-12-09T13:22:54.2671571Z [36;1massert actual == expected, 'Official Zotero package identity changed.'[0m
+2026-12-09T13:22:54.2672135Z [36;1mextracted = temporary / 'runtime'[0m
+2026-12-09T13:22:54.2672522Z [36;1mextracted.mkdir()[0m
+2026-12-09T13:22:54.2672879Z [36;1mif os.name == 'nt':[0m
+2026-12-09T13:22:54.2673287Z [36;1m    with zipfile.ZipFile(archive) as source:[0m
+2026-12-09T13:22:54.2673721Z [36;1m        for entry in source.infolist():[0m
+2026-12-09T13:22:54.2674224Z [36;1m            destination = (extracted / entry.filename).resolve()[0m
+2026-12-09T13:22:54.2675013Z [36;1m            assert destination.is_relative_to(extracted.resolve())[0m
+2026-12-09T13:22:54.2675601Z [36;1m            assert (entry.external_attr >> 16) & 0o170000 != 0o120000[0m
+2026-12-09T13:22:54.2676116Z [36;1m        source.extractall(extracted)[0m
+2026-12-09T13:22:54.2676796Z [36;1m    executables = list(extracted.rglob('zotero.exe'))[0m
+2026-12-09T13:22:54.2677262Z [36;1melse:[0m
+2026-12-09T13:22:54.2677608Z [36;1m    with tarfile.open(archive, 'r:xz') as source:[0m
+2026-12-09T13:22:54.2678073Z [36;1m        source.extractall(extracted, filter='data')[0m
+2026-12-09T13:22:54.2678632Z [36;1m    executables = list(extracted.rglob('zotero'))[0m
+2026-12-09T13:22:54.2679303Z [36;1massert len(executables) == 1, executables[0m
+2026-12-09T13:22:54.2679768Z [36;1mexecutable = executables[0].resolve()[0m
+2026-12-09T13:22:54.2680303Z [36;1mrecord = dict(package=package, url=url, sha256=actual, version='10.0.10',[0m
+2026-12-09T13:22:54.2680941Z [36;1m    control_sha=os.environ['GITHUB_SHA'], executable=str(executable),[0m
+2026-12-09T13:22:54.2681733Z [36;1m    runtime_tree=subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/src'], text=True).strip(),[0m
+2026-12-09T13:22:54.2682492Z [36;1m    application_build='NOT_RUN', application_installed=False)[0m
+2026-12-09T13:22:54.2683162Z [36;1m(results / 'runtime.json').write_text(json.dumps(record, indent=2), encoding='utf-8')[0m
+2026-12-09T13:22:54.2683826Z [36;1mwith open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env:[0m
+2026-12-09T13:22:54.2684419Z [36;1m    env.write('RES11_ZOTERO_EXECUTABLE=' + str(executable) + '\n')[0m
+2026-12-09T13:22:54.2685014Z [36;1m    env.write('RES11_ZOTERO_TEMP=' + str(temporary) + '\n')[0m
+2026-12-09T13:22:54.2685499Z [36;1mprint(json.dumps(record, indent=2))[0m
+2026-12-09T13:22:54.3417958Z shell: /opt/hostedtoolcache/Python/3.11.18/x64/bin/python {0}
+2026-12-09T13:22:54.3418503Z env:
+2026-12-09T13:22:54.3418775Z   PYTHONUTF8: 1
+2026-12-09T13:22:54.3419009Z   PYTHONIOENCODING: utf-8
+2026-12-09T13:22:54.3419287Z   PYTHONUNBUFFERED: 1
+2026-12-09T13:22:54.3419547Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T13:22:54.3419834Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-09T13:22:54.3420102Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-09T13:22:54.3420348Z   DO_NOT_TRACK: 1
+2026-12-09T13:22:54.3420623Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:22:54.3421043Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-09T13:22:54.3421397Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:22:54.3421750Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:22:54.3422082Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:22:54.3422445Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-09T13:22:54.3422755Z ##[endgroup]
+2026-12-09T13:22:58.9587278Z Collecting pypdf==7.1.1
+2026-12-09T13:22:58.9978609Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-09T13:22:59.0807141Z Collecting pypdfium2==5.13.0
+2026-12-09T13:22:59.0850779Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-12-09T13:22:59.1094633Z Collecting python-docx==1.2.0
+2026-12-09T13:22:59.1133957Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-09T13:22:59.1243307Z Collecting platformdirs==4.10.0
+2026-12-09T13:22:59.1281892Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-09T13:22:59.1412361Z Collecting filelock==3.29.0
+2026-12-09T13:22:59.1457347Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-09T13:22:59.2387923Z Collecting Pillow==13.0.0
+2026-12-09T13:22:59.2426721Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-12-09T13:22:59.2512654Z Collecting defusedxml==0.7.1
+2026-12-09T13:22:59.2554397Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-09T13:22:59.2640395Z Collecting bibtexparser==2.1.0
+2026-12-09T13:22:59.2687136Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-09T13:22:59.2766915Z Collecting pylatexenc==2.11
+2026-12-09T13:22:59.2812142Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-09T13:22:59.2944111Z Collecting quickjs-ng==0.18.0.2
+2026-12-09T13:22:59.2992587Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-12-09T13:22:59.3137152Z Collecting pytest==9.0.2
+2026-12-09T13:22:59.3173610Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-09T13:22:59.4306023Z Collecting cryptography==50.0.2
+2026-12-09T13:22:59.4352281Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+2026-12-09T13:22:59.5678761Z Collecting lxml>=3.1.0 (from python-docx==1.2.0)
+2026-12-09T13:22:59.5723039Z   Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.6 kB)
+2026-12-09T13:22:59.5824372Z Collecting typing_extensions>=4.9.0 (from python-docx==1.2.0)
+2026-12-09T13:22:59.5865113Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-09T13:22:59.5956575Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-09T13:22:59.5995889Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-09T13:22:59.6086473Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-09T13:22:59.6122188Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-09T13:22:59.6200208Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-09T13:22:59.6240223Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-09T13:22:59.6347609Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-09T13:22:59.6383740Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-09T13:22:59.6936043Z Collecting cffi>=2.0.0 (from cryptography==50.0.2)
+2026-12-09T13:22:59.6973384Z   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-12-09T13:22:59.7055002Z Collecting pycparser (from cffi>=2.0.0->cryptography==50.0.2)
+2026-12-09T13:22:59.7094644Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-12-09T13:22:59.7172484Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-09T13:22:59.7272154Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-12-09T13:22:59.7858974Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 256.3 MB/s  0:00:00
+2026-12-09T13:22:59.7897241Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-09T13:22:59.7948390Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-09T13:22:59.7994497Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-09T13:22:59.8048454Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-12-09T13:22:59.8253510Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 364.4 MB/s  0:00:00
+2026-12-09T13:22:59.8291264Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-09T13:22:59.8337910Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-09T13:22:59.8384097Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-09T13:22:59.8464389Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-12-09T13:22:59.8576743Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 233.4 MB/s  0:00:00
+2026-12-09T13:22:59.8614833Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-09T13:22:59.8670801Z Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-12-09T13:22:59.8804966Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 377.6 MB/s  0:00:00
+2026-12-09T13:22:59.8843665Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-09T13:22:59.8902467Z Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-12-09T13:22:59.8951697Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-09T13:22:59.8997755Z Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+2026-12-09T13:22:59.9171296Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 317.5 MB/s  0:00:00
+2026-12-09T13:22:59.9210222Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-09T13:22:59.9259535Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-09T13:22:59.9307329Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 299.7 MB/s  0:00:00
+2026-12-09T13:22:59.9343154Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-09T13:22:59.9398346Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-09T13:23:00.3374027Z Installing collected packages: pylatexenc, typing_extensions, quickjs-ng, pypdfium2, pypdf, pygments, pycparser, pluggy, platformdirs, Pillow, packaging, lxml, iniconfig, filelock, defusedxml, bibtexparser, python-docx, pytest, cffi, cryptography
+2026-12-09T13:23:01.9302347Z 
+2026-12-09T13:23:01.9313372Z Successfully installed Pillow-13.0.0 bibtexparser-2.1.0 cffi-2.1.1 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 iniconfig-2.3.1 lxml-6.2.1 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 pycparser-3.12 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytest-9.0.2 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing_extensions-4.16.0
+2026-12-09T13:23:02.1386676Z No broken requirements found.
+2026-12-09T13:23:06.6361112Z {
+2026-12-09T13:23:06.6362009Z   "package": "Zotero-10.0.10_linux-x86_64.tar.xz",
+2026-12-09T13:23:06.6363021Z   "url": "https://download.zotero.org/client/release/10.0.10/Zotero-10.0.10_linux-x86_64.tar.xz",
+2026-12-09T13:23:06.6364118Z   "sha256": "2b2fbf300b3264e62a8acb5d944696001c3ff6631934620ce5f0b9621e85354d",
+2026-12-09T13:23:06.6364870Z   "version": "10.0.10",
+2026-12-09T13:23:06.6365428Z   "control_sha": "03de044bc54a322474a51effc408603d089c7d8c",
+2026-12-09T13:23:06.6366637Z   "executable": "/home/runner/work/_temp/res11-zotero-48310428296-1/runtime/Zotero_linux-x86_64/zotero",
+2026-12-09T13:23:06.6367627Z   "runtime_tree": "179081fa0b488638cb772ec11991f0239526ea88",
+2026-12-09T13:23:06.6368323Z   "application_build": "NOT_RUN",
+2026-12-09T13:23:06.6368851Z   "application_installed": false
+2026-12-09T13:23:06.6369330Z }
+2026-12-09T13:23:06.6505338Z ##[group]Run import os
+2026-12-09T13:23:06.6505647Z [36;1mimport os[0m
+2026-12-09T13:23:06.6505928Z [36;1mfrom pathlib import Path[0m
+2026-12-09T13:23:06.6506397Z [36;1mimport subprocess[0m
+2026-12-09T13:23:06.6506659Z [36;1mimport sys[0m
+2026-12-09T13:23:06.6506884Z [36;1mfrom xml.etree import ElementTree[0m
+2026-12-09T13:23:06.6507202Z [36;1mroot = Path.cwd().resolve()[0m
+2026-12-09T13:23:06.6507572Z [36;1menv = dict(os.environ, PYTHONPATH=os.pathsep.join((str(root / 'src'), str(root))))[0m
+2026-12-09T13:23:06.6508015Z [36;1mtarget = root / 'res11-zotero-results/source-junit.xml'[0m
+2026-12-09T13:23:06.6508410Z [36;1msubprocess.check_call([sys.executable, '-B', '-m', 'pytest', '-q',[0m
+2026-12-09T13:23:06.6508820Z [36;1m    '-o', 'xfail_strict=true', '--junitxml=' + str(target),[0m
+2026-12-09T13:23:06.6509189Z [36;1m    'tests/research/test_res11_zotero_date_interchange.py',[0m
+2026-12-09T13:23:06.6509616Z [36;1m    'tests/research/test_res11_csl_metadata_roundtrip.py',[0m
+2026-12-09T13:23:06.6509975Z [36;1m    'tests/research/test_academic_library.py',[0m
+2026-12-09T13:23:06.6510302Z [36;1m    'tests/citations/test_regeneration.py'], env=env)[0m
+2026-12-09T13:23:06.6510664Z [36;1mcases = ElementTree.parse(target).findall('.//testcase')[0m
+2026-12-09T13:23:06.6510991Z [36;1massert len(cases) == 266, len(cases)[0m
+2026-12-09T13:23:06.6511415Z [36;1massert not any(case.find(tag) is not None for case in cases for tag in ('failure', 'error', 'skipped'))[0m
+2026-12-09T13:23:06.6513188Z shell: /opt/hostedtoolcache/Python/3.11.18/x64/bin/python {0}
+2026-12-09T13:23:06.6513479Z env:
+2026-12-09T13:23:06.6513738Z   PYTHONUTF8: 1
+2026-12-09T13:23:06.6514045Z   PYTHONIOENCODING: utf-8
+2026-12-09T13:23:06.6514294Z   PYTHONUNBUFFERED: 1
+2026-12-09T13:23:06.6514526Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T13:23:06.6514779Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-09T13:23:06.6515065Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-09T13:23:06.6515313Z   DO_NOT_TRACK: 1
+2026-12-09T13:23:06.6515587Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:23:06.6515943Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-09T13:23:06.6516975Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:23:06.6517346Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:23:06.6517674Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:23:06.6518019Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-09T13:23:06.6518467Z   RES11_ZOTERO_EXECUTABLE: /home/runner/work/_temp/res11-zotero-48310428296-1/runtime/Zotero_linux-x86_64/zotero
+2026-12-09T13:23:06.6518925Z   RES11_ZOTERO_TEMP: /home/runner/work/_temp/res11-zotero-48310428296-1
+2026-12-09T13:23:06.6519277Z ##[endgroup]
+2026-12-09T13:23:08.4706088Z ........................................................................ [ 27%]
+2026-12-09T13:23:10.4414704Z ........................................................................ [ 54%]
+2026-12-09T13:23:12.5328500Z ........................................................................ [ 81%]
+2026-12-09T13:23:27.0867588Z ..................................................                       [100%]
+2026-12-09T13:23:27.0868081Z 266 passed in 19.80s
+2026-12-09T13:23:27.1960633Z ##[group]Run import os
+2026-12-09T13:23:27.1960976Z [36;1mimport os[0m
+2026-12-09T13:23:27.1961200Z [36;1mfrom pathlib import Path[0m
+2026-12-09T13:23:27.1961501Z [36;1mimport subprocess[0m
+2026-12-09T13:23:27.1961736Z [36;1mimport sys[0m
+2026-12-09T13:23:27.1961969Z [36;1mroot = Path.cwd().resolve()[0m
+2026-12-09T13:23:27.1962256Z [36;1mresults = root / 'res11-zotero-results'[0m
+2026-12-09T13:23:27.1962558Z [36;1mrunroot = results / 'roundtrip'[0m
+2026-12-09T13:23:27.1962911Z [36;1mtemporary = Path(os.environ['RES11_ZOTERO_TEMP'])[0m
+2026-12-09T13:23:27.1963309Z [36;1menv = dict(os.environ, PYTHONPATH=os.pathsep.join((str(root / 'src'), str(root))))[0m
+2026-12-09T13:23:27.1963667Z [36;1mdef run(*args):[0m
+2026-12-09T13:23:27.1963996Z [36;1m    subprocess.check_call([sys.executable, '-B', *map(str, args)], env=env)[0m
+2026-12-09T13:23:27.1964477Z [36;1mproduct = root / 'scripts/qualification/res11/zotero_product_roundtrip.py'[0m
+2026-12-09T13:23:27.1964999Z [36;1mhelper = root / 'scripts/qualification/res11/zotero_native_bridge.py'[0m
+2026-12-09T13:23:27.1965358Z [36;1mrun(product, 'prepare', '--root', runroot)[0m
+2026-12-09T13:23:27.1965762Z [36;1mfor name, input_name in (('references', 'references.ris'), ('sources', 'source-locators.ris')):[0m
+2026-12-09T13:23:27.1966457Z [36;1m    run(helper, '--executable', os.environ['RES11_ZOTERO_EXECUTABLE'],[0m
+2026-12-09T13:23:27.1966869Z [36;1m        '--profile-root', temporary / ('profile-' + name),[0m
+2026-12-09T13:23:27.1967213Z [36;1m        '--input-ris', runroot / 'exports' / input_name,[0m
+2026-12-09T13:23:27.1967538Z [36;1m        '--output-dir', results / ('zotero-' + name))[0m
+2026-12-09T13:23:27.1967940Z [36;1mrun(product, 'verify', '--root', runroot,[0m
+2026-12-09T13:23:27.1968247Z [36;1m    '--zotero-output', results / 'zotero-references',[0m
+2026-12-09T13:23:27.1968593Z [36;1m    '--source-zotero-output', results / 'zotero-sources')[0m
+2026-12-09T13:23:27.1968972Z [36;1mrun(product, 'reexchange', '--root', runroot,[0m
+2026-12-09T13:23:27.1969314Z [36;1m    '--zotero-executable', os.environ['RES11_ZOTERO_EXECUTABLE'],[0m
+2026-12-09T13:23:27.1969672Z [36;1m    '--profile-root', temporary / 'after-restore')[0m
+2026-12-09T13:23:27.1971379Z shell: /opt/hostedtoolcache/Python/3.11.18/x64/bin/python {0}
+2026-12-09T13:23:27.1971677Z env:
+2026-12-09T13:23:27.1971884Z   PYTHONUTF8: 1
+2026-12-09T13:23:27.1972220Z   PYTHONIOENCODING: utf-8
+2026-12-09T13:23:27.1972480Z   PYTHONUNBUFFERED: 1
+2026-12-09T13:23:27.1972698Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T13:23:27.1972976Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-09T13:23:27.1973236Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-09T13:23:27.1973512Z   DO_NOT_TRACK: 1
+2026-12-09T13:23:27.1973786Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:23:27.1974131Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-09T13:23:27.1974505Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:23:27.1974887Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:23:27.1975216Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:23:27.1975577Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-09T13:23:27.1976040Z   RES11_ZOTERO_EXECUTABLE: /home/runner/work/_temp/res11-zotero-48310428296-1/runtime/Zotero_linux-x86_64/zotero
+2026-12-09T13:23:27.1977039Z   RES11_ZOTERO_TEMP: /home/runner/work/_temp/res11-zotero-48310428296-1
+2026-12-09T13:23:27.1977367Z ##[endgroup]
+2026-12-09T13:23:36.0075043Z {"status": "PREPARED", "references": 2, "distinct_editions": 2, "source_quotations": 2, "private_note_excluded": true}
+2026-12-09T13:23:48.6981708Z {"status": "PASS", "proof": "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-zotero-results/zotero-references/proof.json", "error": null}
+2026-12-09T13:24:00.4662415Z {"status": "PASS", "proof": "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-zotero-results/zotero-sources/proof.json", "error": null}
+2026-12-09T13:24:01.4472394Z {
+2026-12-09T13:24:01.4472874Z   "schema": "res11-actual-zotero-roundtrip/1",
+2026-12-09T13:24:01.4473181Z   "status": "PASS",
+2026-12-09T13:24:01.4473453Z   "identity": {
+2026-12-09T13:24:01.4473758Z     "commit": "03de044bc54a322474a51effc408603d089c7d8c",
+2026-12-09T13:24:01.4474078Z     "runtime_tree": "179081fa0b488638cb772ec11991f0239526ea88",
+2026-12-09T13:24:01.4474424Z     "working_diff": ""
+2026-12-09T13:24:01.4474637Z   },
+2026-12-09T13:24:01.4474841Z   "current_identity": {
+2026-12-09T13:24:01.4475128Z     "commit": "03de044bc54a322474a51effc408603d089c7d8c",
+2026-12-09T13:24:01.4475454Z     "runtime_tree": "179081fa0b488638cb772ec11991f0239526ea88",
+2026-12-09T13:24:01.4475751Z     "working_diff": ""
+2026-12-09T13:24:01.4475960Z   },
+2026-12-09T13:24:01.4476194Z   "verified_external_exports": {
+2026-12-09T13:24:01.4476683Z     "csljson": {
+2026-12-09T13:24:01.4476906Z       "file": "export.csl.json",
+2026-12-09T13:24:01.4477169Z       "bytes": 808,
+2026-12-09T13:24:01.4477487Z       "sha256": "b16352f16f8b307e5c01b51b55062612b7ea848f997eeda85a6c5605915574a0",
+2026-12-09T13:24:01.4477820Z       "content_type": "text/plain"
+2026-12-09T13:24:01.4478097Z     },
+2026-12-09T13:24:01.4478288Z     "ris": {
+2026-12-09T13:24:01.4478500Z       "file": "export.ris",
+2026-12-09T13:24:01.4478768Z       "bytes": 398,
+2026-12-09T13:24:01.4479078Z       "sha256": "b5a6aa499c7d7545050369ccb47320338b22c1b6e9c012372a6577a2669ced8b",
+2026-12-09T13:24:01.4479455Z       "content_type": "text/plain"
+2026-12-09T13:24:01.4479688Z     },
+2026-12-09T13:24:01.4479885Z     "bibtex": {
+2026-12-09T13:24:01.4480104Z       "file": "export.bib",
+2026-12-09T13:24:01.4480333Z       "bytes": 404,
+2026-12-09T13:24:01.4480664Z       "sha256": "4d32f79729c7cb9e58c5b0f93c92e8ee5772c889c2469b456ac4dc4daee5646a",
+2026-12-09T13:24:01.4481033Z       "content_type": "text/plain"
+2026-12-09T13:24:01.4481261Z     },
+2026-12-09T13:24:01.4481453Z     "bib": {
+2026-12-09T13:24:01.4481672Z       "file": "bibliography.html",
+2026-12-09T13:24:01.4481934Z       "bytes": 1481,
+2026-12-09T13:24:01.4482238Z       "sha256": "76e401f80dc44a08f5cf4512d5c705bcc88508af3002791bb4d3386479772769",
+2026-12-09T13:24:01.4482573Z       "content_type": "text/html"
+2026-12-09T13:24:01.4482828Z     }
+2026-12-09T13:24:01.4483021Z   },
+2026-12-09T13:24:01.4483680Z   "distinct_editions": 2,
+2026-12-09T13:24:01.4484538Z   "exact_source_quotations": 2,
+2026-12-09T13:24:01.4484771Z   "private_notes_excluded": true,
+2026-12-09T13:24:01.4485063Z   "citation_insert_edit_regenerate": true,
+2026-12-09T13:24:01.4485333Z   "source_snapshot_preserved": true,
+2026-12-09T13:24:01.4485614Z   "real_delete_restore_reopen": true,
+2026-12-09T13:24:01.4485885Z   "original_assets_equal": true,
+2026-12-09T13:24:01.4486133Z   "backup_unchanged": true,
+2026-12-09T13:24:01.4486526Z   "limitations": [
+2026-12-09T13:24:01.4486856Z     "Authored synthetic public sources; not a natural-language quality benchmark.",
+2026-12-09T13:24:01.4487364Z     "External bibliography metadata never verifies quotations or printed page labels.",
+2026-12-09T13:24:01.4487877Z     "Microsoft Word application is not exercised; Zotero is the explicitly permitted alternative."
+2026-12-09T13:24:01.4488251Z   ]
+2026-12-09T13:24:01.4488449Z }
+2026-12-09T13:24:13.6979401Z {"status": "PASS", "proof": "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-zotero-results/roundtrip/zotero-restored-references/proof.json", "error": null}
+2026-12-09T13:24:25.4922067Z {"status": "PASS", "proof": "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-zotero-results/roundtrip/zotero-restored-sources/proof.json", "error": null}
+2026-12-09T13:24:25.7134398Z {"status": "PASS", "actual_zotero_after_restore": true, "roundtrips_after_restore": 3, "fresh_zotero_libraries_after_restore": 2, "citation_regenerated_after_restore": true, "source_evidence_unchanged": true}
+2026-12-09T13:24:25.7669917Z ##[group]Run import json
+2026-12-09T13:24:25.7670284Z [36;1mimport json[0m
+2026-12-09T13:24:25.7670540Z [36;1mfrom pathlib import Path[0m
+2026-12-09T13:24:25.7670790Z [36;1mimport subprocess[0m
+2026-12-09T13:24:25.7671044Z [36;1mimport os[0m
+2026-12-09T13:24:25.7671440Z [36;1mreceipt = json.loads(Path('res11-zotero-results/roundtrip/acceptance.json').read_text(encoding='utf-8'))[0m
+2026-12-09T13:24:25.7671879Z [36;1massert receipt['status'] == 'PASS'[0m
+2026-12-09T13:24:25.7672251Z [36;1mfor key in ('private_notes_excluded', 'citation_insert_edit_regenerate',[0m
+2026-12-09T13:24:25.7672684Z [36;1m            'source_snapshot_preserved', 'real_delete_restore_reopen',[0m
+2026-12-09T13:24:25.7673062Z [36;1m            'original_assets_equal', 'backup_unchanged',[0m
+2026-12-09T13:24:25.7673429Z [36;1m            'actual_zotero_after_restore', 'citation_regenerated_after_restore'):[0m
+2026-12-09T13:24:25.7673780Z [36;1m    assert receipt[key] is True, key[0m
+2026-12-09T13:24:25.7674234Z [36;1massert receipt['distinct_editions'] == receipt['exact_source_quotations'] == 2[0m
+2026-12-09T13:24:25.7674607Z [36;1massert len(receipt['roundtrips']) == 3[0m
+2026-12-09T13:24:25.7674925Z [36;1massert len(receipt['post_restore_roundtrips']) == 3[0m
+2026-12-09T13:24:25.7675286Z [36;1massert receipt['identity']['commit'] == os.environ['GITHUB_SHA'][0m
+2026-12-09T13:24:25.7675711Z [36;1massert receipt['current_identity'] == receipt['identity'][0m
+2026-12-09T13:24:25.7676103Z [36;1massert receipt['post_restore_identity'] == receipt['identity'][0m
+2026-12-09T13:24:25.7676655Z [36;1massert receipt['identity']['working_diff'] == ''[0m
+2026-12-09T13:24:25.7677174Z [36;1msubprocess.check_call(['git', 'diff', '--exit-code', '--', 'src', 'bootstrap', 'tests', 'pyproject.toml', 'scripts/qualification/res11'])[0m
+2026-12-09T13:24:25.7677738Z [36;1mprint(json.dumps({'status': 'PASS', 'actual_external_application': 'Zotero 10.0.10',[0m
+2026-12-09T13:24:25.7678219Z [36;1m    'roundtrips': 6, 'source_editions': 2, 'real_restart': True, 'real_restore': True,[0m
+2026-12-09T13:24:25.7678617Z [36;1m    'actual_zotero_after_restore': True}))[0m
+2026-12-09T13:24:25.7680344Z shell: /opt/hostedtoolcache/Python/3.11.18/x64/bin/python {0}
+2026-12-09T13:24:25.7680634Z env:
+2026-12-09T13:24:25.7680887Z   PYTHONUTF8: 1
+2026-12-09T13:24:25.7681105Z   PYTHONIOENCODING: utf-8
+2026-12-09T13:24:25.7681353Z   PYTHONUNBUFFERED: 1
+2026-12-09T13:24:25.7681701Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T13:24:25.7681947Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-09T13:24:25.7682231Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-09T13:24:25.7682494Z   DO_NOT_TRACK: 1
+2026-12-09T13:24:25.7682741Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:24:25.7683148Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-09T13:24:25.7683502Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:24:25.7683851Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:24:25.7684167Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:24:25.7684481Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-09T13:24:25.7684935Z   RES11_ZOTERO_EXECUTABLE: /home/runner/work/_temp/res11-zotero-48310428296-1/runtime/Zotero_linux-x86_64/zotero
+2026-12-09T13:24:25.7685399Z   RES11_ZOTERO_TEMP: /home/runner/work/_temp/res11-zotero-48310428296-1
+2026-12-09T13:24:25.7685749Z ##[endgroup]
+2026-12-09T13:24:25.8577152Z {"status": "PASS", "actual_external_application": "Zotero 10.0.10", "roundtrips": 6, "source_editions": 2, "real_restart": true, "real_restore": true, "actual_zotero_after_restore": true}
+2026-12-09T13:24:25.8686197Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-09T13:24:25.8686881Z with:
+2026-12-09T13:24:25.8687199Z   name: res11-zotero-ubuntu-24.04-03de044bc54a322474a51effc408603d089c7d8c-1
+2026-12-09T13:24:25.8688405Z   path: carr-library/res11-zotero-results/runtime.json
+carr-library/res11-zotero-results/source-junit.xml
+carr-library/res11-zotero-results/zotero-*/
+carr-library/res11-zotero-results/roundtrip/prepared.json
+carr-library/res11-zotero-results/roundtrip/acceptance.json
+carr-library/res11-zotero-results/roundtrip/exports/
+carr-library/res11-zotero-results/roundtrip/zotero-restored-*/
+
+2026-12-09T13:24:25.8689503Z   if-no-files-found: error
+2026-12-09T13:24:25.8689786Z   retention-days: 7
+2026-12-09T13:24:25.8690030Z   compression-level: 6
+2026-12-09T13:24:25.8690260Z   overwrite: false
+2026-12-09T13:24:25.8690497Z   include-hidden-files: false
+2026-12-09T13:24:25.8690818Z   archive: true
+2026-12-09T13:24:25.8691035Z env:
+2026-12-09T13:24:25.8691321Z   PYTHONUTF8: 1
+2026-12-09T13:24:25.8691564Z   PYTHONIOENCODING: utf-8
+2026-12-09T13:24:25.8691823Z   PYTHONUNBUFFERED: 1
+2026-12-09T13:24:25.8692065Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T13:24:25.8692348Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-09T13:24:25.8692605Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-09T13:24:25.8692890Z   DO_NOT_TRACK: 1
+2026-12-09T13:24:25.8693155Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:24:25.8693524Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-09T13:24:25.8693912Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:24:25.8694336Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:24:25.8694672Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-09T13:24:25.8695069Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-09T13:24:25.8695519Z   RES11_ZOTERO_EXECUTABLE: /home/runner/work/_temp/res11-zotero-48310428296-1/runtime/Zotero_linux-x86_64/zotero
+2026-12-09T13:24:25.8696025Z   RES11_ZOTERO_TEMP: /home/runner/work/_temp/res11-zotero-48310428296-1
+2026-12-09T13:24:25.8696492Z ##[endgroup]
+2026-12-09T13:24:26.0475429Z With the provided path, there will be 105 files uploaded
+2026-12-09T13:24:26.0480235Z Artifact name is valid!
+2026-12-09T13:24:26.0480887Z Root directory input is valid!
+2026-12-09T13:24:26.3491642Z Uploading artifact: res11-zotero-ubuntu-24.04-03de044bc54a322474a51effc408603d089c7d8c-1.zip
+2026-12-09T13:24:26.3521920Z Beginning upload of artifact content to blob storage
+2026-12-09T13:24:26.5933073Z Uploaded bytes 751801
+2026-12-09T13:24:26.6094488Z Finished uploading artifact content to blob storage!
+2026-12-09T13:24:26.6095393Z SHA256 digest of uploaded artifact is 6724b788c40978dcbb1237e3f28f713dee5bb6de6fa8c4ba7f1728829b74bdb0
+2026-12-09T13:24:26.6096716Z Finalizing artifact upload
+2026-12-09T13:24:26.9293976Z Artifact res11-zotero-ubuntu-24.04-03de044bc54a322474a51effc408603d089c7d8c-1 successfully finalized. Artifact ID 16291605492
+2026-12-09T13:24:26.9295096Z Artifact res11-zotero-ubuntu-24.04-03de044bc54a322474a51effc408603d089c7d8c-1 has been successfully uploaded! Final size is 751801 bytes. Artifact ID is 16291605492
+2026-12-09T13:24:26.9298064Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48310428296/artifacts/16291605492
+2026-12-09T13:24:26.9451802Z Post job cleanup.
+2026-12-09T13:24:27.0492261Z Post job cleanup.
+2026-12-09T13:24:27.1195291Z [command]/usr/bin/git version
+2026-12-09T13:24:27.1232861Z git version 2.56.1
+2026-12-09T13:24:27.1252647Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/cc865495-eeaf-4bf8-99b1-1aa731322157/.gitconfig'
+2026-12-09T13:24:27.1259930Z Temporarily overriding HOME='/home/runner/work/_temp/cc865495-eeaf-4bf8-99b1-1aa731322157' before making global git config changes
+2026-12-09T13:24:27.1260935Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T13:24:27.1263072Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-09T13:24:27.1288797Z Removing SSH command configuration
+2026-12-09T13:24:27.1293931Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T13:24:27.1321264Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T13:24:27.1509947Z Removing HTTP extra header
+2026-12-09T13:24:27.1513754Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T13:24:27.1544042Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T13:24:27.1737950Z Removing includeIf entries pointing to credentials config files
+2026-12-09T13:24:27.1742974Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T13:24:27.1768085Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T13:24:27.2061234Z Cleaning up orphan processes

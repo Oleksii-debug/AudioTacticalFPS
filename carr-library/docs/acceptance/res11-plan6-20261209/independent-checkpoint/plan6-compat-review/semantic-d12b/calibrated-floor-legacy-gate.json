@@ -1,0 +1,27 @@
+{
+  "schema": "carr-legacy-retrieval-gate/1",
+  "status": "FAIL",
+  "reference_sha256": "444468db431c8654cf95dbf482860ead676c89bc883426f6c725c94954af9ece",
+  "reference_source_commit": "1b47041eba2482b74e3c1b48f88f49530ecb97cc",
+  "reference_workflow_run": 48290860519,
+  "policy_id": "plan6-source-discovery-20261209-v1",
+  "limits": {
+    "maximum_recall_mrr_loss": 0.05,
+    "maximum_individual_topic_fpr": 0.25,
+    "maximum_pooled_topic_fpr": 0.1
+  },
+  "pooled_topic_negative_queries": 18,
+  "pooled_topic_negative_queries_with_results": 2,
+  "pooled_topic_negative_false_positive_rate": 0.1111111111111111,
+  "failures": [
+    {
+      "axis": "pooled-topic",
+      "metric": "negative_false_positive_rate",
+      "actual": 0.1111111111111111,
+      "maximum": 0.1
+    }
+  ],
+  "independent_cohort": "NOT_RUN",
+  "factual_answer_support": "NOT_ASSESSED",
+  "d12_b_acceptance": "NOT_DECIDED"
+}

@@ -1,0 +1,407 @@
+{
+  "schema": 1,
+  "verdict": "QUALIFIED_EXISTING_LIBRARY_DURABLE_STREAMED_IMPORT_CLI",
+  "pr": 3649,
+  "tested_head": "6e23bd8fee0dd45dad66ff6fdcea4a8f74ac2f14",
+  "current_scoped_head": "9a2f717dba796b40dca254308dd9568621be0857",
+  "published_native_followup": "642704b62a45dd615f5dae51acf5d972de8568a2",
+  "published_tree": "4b70aa0e35529fd53842c8ec625bab0b5bf15418",
+  "equivalent_local_tree": "4b70aa0e35529fd53842c8ec625bab0b5bf15418",
+  "exact_cli_blobs": [
+    {
+      "path": "carr-library/src/carr_library/streamed_import_cli.py",
+      "git_blob": "906d734ccf4fdb97c2b7f59c55a0545bc270d2a4",
+      "sha256": "069804ba87a57e13ae29a350c4db05e78d027c050170cae534a46fe1f777d71a",
+      "receiver_preimage": "bb562a89fe2b9d9c049ee02872451917bc39a7c5"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_streamed_import_cli.py",
+      "git_blob": "76285a5374021bed1c9cc5783c6198eac90427b8",
+      "sha256": "7ab6275d6595a2a88bc6cce375b371a48f93962b6dada75d8c406bd95afd9f9e",
+      "receiver_preimage": "e64c4610595fb347c490325d59037e6d83897dd4"
+    }
+  ],
+  "primary": [
+    {
+      "platform": "windows",
+      "run_id": 48310448588,
+      "job_id": 148325878136,
+      "artifact_id": 16290440465,
+      "archive_sha256": "e87e4ff05a8c60b4d10f1993215fa716b50ee1132d9aaee3f94fd58a332795db",
+      "tested_head": "6e23bd8fee0dd45dad66ff6fdcea4a8f74ac2f14",
+      "complete_suites": 16,
+      "passed": 427,
+      "failed": 0,
+      "skipped": 0,
+      "cli_cases": [
+        "test_cli_import_and_reopened_resume_keep_profile_and_original",
+        "test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[over-bound]",
+        "test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[zero]",
+        "test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[pdf]",
+        "test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[non-finite]",
+        "test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[rebind-resume]",
+        "test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[unsafe-id]",
+        "test_streamed_cli_refuses_a_saved_request_from_another_library",
+        "test_existing_database_name_alone_does_not_authorize_creation",
+        "test_prepared_receipt_precedes_worker_failure_and_remains_resumable"
+      ],
+      "runtime": {
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "sqlite": "3.45.1",
+        "scope": "source metadata archive admission and retained publisher readers",
+        "application_installation": "NOT_RUN",
+        "nvda_speech": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "physical_power_cut": "NOT_RUN"
+      },
+      "source_log_sha256": "3c2fbf61260b55791a9a398fda7cbad5b17137c38b386e679bdac7207758ec7f",
+      "source_tree": "ae4063c6805cd45e87c2c0d475f68855d054f8ab",
+      "test_tree": "5baf46a7f5810483ba0088b8170fd9ebdf7f4a29",
+      "suites": [
+        {
+          "suite": "tests/catalog/test_epub_metadata.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/catalog/test_metadata_preview.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/catalog/test_office_intake.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/catalog/test_metadata_backup_roundtrip.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/test_res10_metadata_cancel.py",
+          "passed": 217,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/ingest/test_res12_retained_publisher_readers.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/catalog/test_application_metadata_integrity.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/ingest/test_res12_retained_verifier_readers.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/ingest/test_streamed_ingest.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/ingest/test_pipeline.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/ingest/test_res12_terminal_receipt.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/e2e/test_streamed_import_cli.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/ingest/test_streamed_text.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/citations/test_streamed_text_attestation.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/storage/test_streamed_source_backup.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "platform": "linux",
+      "run_id": 48310448588,
+      "job_id": 148325878881,
+      "artifact_id": 16288956193,
+      "archive_sha256": "3ac56b969b06460c409e8bbb3fbd41be855ec0136208bcfcb6be17057bb2a179",
+      "tested_head": "6e23bd8fee0dd45dad66ff6fdcea4a8f74ac2f14",
+      "complete_suites": 16,
+      "passed": 427,
+      "failed": 0,
+      "skipped": 0,
+      "cli_cases": [
+        "test_cli_import_and_reopened_resume_keep_profile_and_original",
+        "test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[over-bound]",
+        "test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[zero]",
+        "test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[pdf]",
+        "test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[non-finite]",
+        "test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[rebind-resume]",
+        "test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[unsafe-id]",
+        "test_streamed_cli_refuses_a_saved_request_from_another_library",
+        "test_existing_database_name_alone_does_not_authorize_creation",
+        "test_prepared_receipt_precedes_worker_failure_and_remains_resumable"
+      ],
+      "runtime": {
+        "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+        "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "sqlite": "3.45.1",
+        "scope": "source metadata archive admission and retained publisher readers",
+        "application_installation": "NOT_RUN",
+        "nvda_speech": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "physical_power_cut": "NOT_RUN"
+      },
+      "source_log_sha256": "e46510824566db2f54d7a7d55fe8ab4aa241432033396dca1c0b124e4c5de9c1",
+      "source_tree": "ae4063c6805cd45e87c2c0d475f68855d054f8ab",
+      "test_tree": "5baf46a7f5810483ba0088b8170fd9ebdf7f4a29",
+      "suites": [
+        {
+          "suite": "tests/catalog/test_epub_metadata.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/catalog/test_office_intake.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/catalog/test_metadata_preview.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/catalog/test_metadata_backup_roundtrip.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/catalog/test_application_metadata_integrity.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/test_res10_metadata_cancel.py",
+          "passed": 217,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/ingest/test_res12_retained_publisher_readers.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/ingest/test_res12_retained_verifier_readers.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/ingest/test_res12_terminal_receipt.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/ingest/test_streamed_ingest.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/ingest/test_pipeline.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/ingest/test_streamed_text.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/e2e/test_streamed_import_cli.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/citations/test_streamed_text_attestation.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "suite": "tests/storage/test_streamed_source_backup.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ]
+    }
+  ],
+  "implementation_findings": [
+    "Strict open_existing_library preserves existing-library authority; no create/migrate fallback.",
+    "The durable version2 request is persisted before worker dispatch; stderr prepared request_id is flushed before run_request.",
+    "Resume validates exact library root, request schema and workspace and retains source profile and metadata.",
+    "Actual subprocess import and reopened retained-source resume are covered; deletion of the original path does not lose the saved source.",
+    "All six invalid choices and prior wrong-workspace protection remain; empty-database refusal and worker-failure prepared-receipt recovery add two cases."
+  ],
+  "receiver_compatibility": {
+    "receiver": "2c9e5140d5c421027d0516c273dbcfcdcb2580d4",
+    "byte_identical_subtrees_or_files": [
+      "carr-library/bootstrap",
+      "carr-library/src/carr_library/application.py",
+      "carr-library/src/carr_library/ingest",
+      "carr-library/src/carr_library/extract",
+      "carr-library/src/carr_library/storage",
+      "carr-library/src/carr_library/catalog",
+      "carr-library/src/carr_library/operations",
+      "carr-library/scripts/ci_check.py",
+      "carr-library/tests/conftest.py"
+    ],
+    "native_metadata": {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "expanded_stream_change_time_ast_equal": true,
+      "finding": "The same Windows handle, GetFileInformationByHandleEx query, reparse/directory rejection, positive ChangeTime check and Linux no-op remain. New path_change_time is outside this CLI route."
+    },
+    "complete_changed_source_paths": [
+      "carr-library/src/carr_library/assistant/models.py",
+      "carr-library/src/carr_library/assistant/planner.py",
+      "carr-library/src/carr_library/assistant/scheduling.py",
+      "carr-library/src/carr_library/assistant/service.py",
+      "carr-library/src/carr_library/assistant/validation.py",
+      "carr-library/src/carr_library/native_file_metadata.py",
+      "carr-library/src/carr_library/search/thematic.py",
+      "carr-library/src/carr_library/streamed_import_cli.py",
+      "carr-library/src/carr_library/ui/advanced_search.py",
+      "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "carr-library/src/carr_library/ui/topic_panel.py",
+      "carr-library/src/carr_library/ui/workspace_shell.py"
+    ],
+    "other_changes": "Assistant/UI code is outside CLI execution; thematic changes only ranking helpers, outside default phrase search. This is static source compatibility, not a local passing full CLI run."
+  },
+  "local_execution": {
+    "status": "ENVIRONMENT_BLOCKED",
+    "passed": 7,
+    "failures": 3,
+    "skips": 0,
+    "junit_sha256": "1258bfc866d41a21681b5b2612238bc2794749a558ff885fb32f059e3b47ed22",
+    "failures_preserved": [
+      {
+        "case": "test_cli_import_and_reopened_resume_keep_profile_and_original",
+        "seconds": 45.12,
+        "exception": "subprocess.TimeoutExpired: Command '['/workspace/scratch/1bc30265d702/testenv/bin/python', '-I', '-B', '-X', 'utf8', '-c', \"\\nimport json, runpy, sys\\nfrom pathlib import Path\\ncontract = json.loads(sys.argv[1])\\nsys.path[:0] = contract['roots']\\nimport carr_library\\nfrom bootstrap.vendor.cairn_extractors import hasher\\nassert Path(carr_library.__file__).resolve() == Path(contract['product'])\\nassert Path(hasher.__file__).resolve() == Path(contract['hasher'])\\nsys.argv = ['carr_library', 'import-text', *sys.argv[2:]]\\nrunpy.run_module('carr_library', run_name='__main__')\\n\", '{\"product\": \"/workspace/scratch/1bc30265d702/cli-intake/carr-library/src/carr_library/__init__.py\", \"hasher\": \"/workspace/scratch/1bc30265d702/cli-intake/carr-library/bootstrap/vendor/cairn_extractors/hasher.py\", \"roots\": [\"/workspace/scratch/1bc30265d702/cli-intake/carr-library/src\", \"/workspace/scratch/1bc30265d702/cli-intake/carr-library\"]}', '--data-dir', '/tmp/pytest-of-agent/pytest-178/test_cli_import_and_reopened_r0/library Україна', '--workspace', 'c1175f9712dc42a8bd5f3805b9bf0ec6', '--file', '/tmp/pytest-of-agent/pytest-178/test_cli_import_and_reopened_r0/Свідчення.txt', '--max-mib', '70', '--title', 'Original CLI source']' timed out after 45 seconds"
+      },
+      {
+        "case": "test_streamed_cli_refuses_a_saved_request_from_another_library",
+        "seconds": 45.058,
+        "exception": "subprocess.TimeoutExpired: Command '['/workspace/scratch/1bc30265d702/testenv/bin/python', '-I', '-B', '-X', 'utf8', '-c', \"\\nimport json, runpy, sys\\nfrom pathlib import Path\\ncontract = json.loads(sys.argv[1])\\nsys.path[:0] = contract['roots']\\nimport carr_library\\nfrom bootstrap.vendor.cairn_extractors import hasher\\nassert Path(carr_library.__file__).resolve() == Path(contract['product'])\\nassert Path(hasher.__file__).resolve() == Path(contract['hasher'])\\nsys.argv = ['carr_library', 'import-text', *sys.argv[2:]]\\nrunpy.run_module('carr_library', run_name='__main__')\\n\", '{\"product\": \"/workspace/scratch/1bc30265d702/cli-intake/carr-library/src/carr_library/__init__.py\", \"hasher\": \"/workspace/scratch/1bc30265d702/cli-intake/carr-library/bootstrap/vendor/cairn_extractors/hasher.py\", \"roots\": [\"/workspace/scratch/1bc30265d702/cli-intake/carr-library/src\", \"/workspace/scratch/1bc30265d702/cli-intake/carr-library\"]}', '--data-dir', '/tmp/pytest-of-agent/pytest-178/test_streamed_cli_refuses_a_sa0/library', '--workspace', '8a5d0790e19f4c1eba07507a58b2fb5f', '--file', '/tmp/pytest-of-agent/pytest-178/test_streamed_cli_refuses_a_sa0/book.txt']' timed out after 45 seconds"
+      },
+      {
+        "case": "test_prepared_receipt_precedes_worker_failure_and_remains_resumable",
+        "seconds": 60.067,
+        "exception": "AssertionError: assert 2 == 0\n +  where 2 = <function main at 0x7faaec6a0040>(['--data-dir', '/tmp/pytest-of-agent/pytest-178/test_prepared_receipt_precedes0/library', '--workspace', '45feacf827ac4088994b940e28c5d541', '--resume-request', 'f84cba28672c4f2d951f9133e96db564'])\n +    where <function main at 0x7faaec6a0040> = <module 'carr_library.streamed_import_cli' from '/workspace/scratch/1bc30265d702/cli-intake/carr-library/src/carr_library/streamed_import_cli.py'>.main"
+      }
+    ],
+    "observed_resource_failure": "Timed out waiting for shared resources; heavy work was not started.",
+    "diagnosis": "A later df observation measured about1.4GiB free on /tmp, below unchanged 2176MiB default-profile reservation (1408+512+256). Two actual subprocesses reached their unchanged45-second test bounds; actual resume reported the60-second shared resource refusal. The prepared ID was already emitted.",
+    "no_retry_or_policy_change": true
+  },
+  "intake": {
+    "worktree": "/workspace/scratch/1bc30265d702/cli-intake",
+    "files": 2,
+    "additions": 69,
+    "deletions": 11,
+    "publication": "NOT_PUBLISHED; existing PR3649 remains the single integration route"
+  },
+  "limits": [
+    "No whole Plan6 acceptance.",
+    "Source tests; no application build/install, NVDA, model inference or physical power-cut acceptance."
+  ]
+}
