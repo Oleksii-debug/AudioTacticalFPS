@@ -846,10 +846,15 @@ class TranscriptionService:
         definition = read_definition(job, cancelled=cancelled)
         return verify_saved_completion(job, definition, cancelled=cancelled)
 
-    def reading_copy(self, identity, output_relative, *, cancelled=lambda: False):
+    def reading_copy(self, identity, output_relative, *, expected_completion_sha256=None, cancelled=lambda: False):
         """Use the existing reading-copy editor; preserve the accepted transcript."""
         check_cancelled(cancelled)
+        if expected_completion_sha256 is not None:
+            content_hash(expected_completion_sha256)
         verified = self.completed(identity, cancelled=cancelled)
+        if (expected_completion_sha256 is not None and
+                verified['completion_sha256'] != expected_completion_sha256):
+            raise ValueError('The reviewed transcription changed. Verify the current outputs first.')
         check_cancelled(cancelled)
         chosen = next((row for row in verified['outputs'] if row['path'] == output_relative), None)
         if chosen is None or chosen['format'] not in ('txt', 'srt', 'vtt', 'json') or chosen['bytes'] > 8 * 1024**2:
