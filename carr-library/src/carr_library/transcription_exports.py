@@ -15,7 +15,7 @@ from .audio.model_manifest import digest_file, local_path
 from .audio.paths import filename_component
 from .backup_files import optional_present
 from .operations import ResourceBroker, ResourceRequest
-from .transcription_state import DIRECTORY, MAX_JSON_BYTES, check_cancelled, relative_path, regular
+from .transcription_state import DIRECTORY, MAX_JSON_BYTES, check_cancelled, content_hash, relative_path, regular
 
 FORMATS = ('txt', 'srt', 'vtt', 'json')
 SCHEMA = 'carr-transcription-export/1'
@@ -67,9 +67,11 @@ def _verify_stage_inventory(stage, rows, identities, stopping):
     stopping()
 
 
-def export_results(service, identity, destination, *, formats=None, cancelled=lambda: False):
+def export_results(service, identity, destination, *, formats=None, expected_completion_sha256=None, cancelled=lambda: False):
     """Copy exact accepted formats under current job/worker guards, in bounded blocks."""
     check_cancelled(cancelled)
+    if expected_completion_sha256 is not None:
+        content_hash(expected_completion_sha256)
     chosen = None
     if formats is not None:
         selected = []
@@ -101,6 +103,9 @@ def export_results(service, identity, destination, *, formats=None, cancelled=la
         with jobs.project_lock(root / DIRECTORY), jobs.project_lock(job), ExitStack() as guards:
             guards.enter_context(jobs.project_lock(job / 'logs', lock_name='.worker-v5.lock'))
             summary = service.completed(identity, cancelled=cancelled)
+            if (expected_completion_sha256 is not None and
+                    summary['completion_sha256'] != expected_completion_sha256):
+                raise ValueError('The reviewed transcription changed. Verify the current outputs first.')
             rows = [dict(row) for row in summary['outputs'] if chosen is None or row['format'] in chosen]
             if not rows:
                 raise ValueError('The saved completion contains none of the selected formats.')

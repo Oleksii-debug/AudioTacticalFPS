@@ -388,7 +388,7 @@ def test_reading_action_reuses_existing_editor_only_after_service_reverification
     view, finish = view_fixture(tmp_path)
     view.dialog = object()
     view.current_job = 'a' * 32
-    view.summary = {'outputs': [{'path': 'Україна.txt', 'format': 'txt'}]}
+    view.summary = {'completion_sha256': 'c' * 64, 'outputs': [{'path': 'Україна.txt', 'format': 'txt'}]}
     view.outputs.SetSelection(0)
     original = object()
     view.service.reading_copy = Mock(side_effect=ValueError('The output changed.') if failed else None,
@@ -400,7 +400,7 @@ def test_reading_action_reuses_existing_editor_only_after_service_reverification
     view.reading()
     editor.assert_not_called()
     finish()
-    view.service.reading_copy.assert_called_once_with('a' * 32, 'Україна.txt', cancelled=view.session.stopped)
+    view.service.reading_copy.assert_called_once_with('a' * 32, 'Україна.txt', expected_completion_sha256='c' * 64, cancelled=view.session.stopped)
     if failed:
         editor.assert_not_called()
         factory.assert_not_called()
@@ -514,7 +514,7 @@ def test_compare_expected_words_reports_character_omission_in_ukrainian_ui(tmp_p
     view.frame.ui_language = 'uk'
     view.dialog = object()
     view.current_job = 'a' * 32
-    view.summary = {'outputs': [{'path': '日本語.txt', 'format': 'txt'}]}
+    view.summary = {'completion_sha256': 'c' * 64, 'outputs': [{'path': '日本語.txt', 'format': 'txt'}]}
     view.outputs.SetSelection(0)
     view.service.reading_copy = Mock(return_value=SimpleNamespace(original_text='今日は晴れす。'))
     show = Mock()
@@ -523,7 +523,7 @@ def test_compare_expected_words_reports_character_omission_in_ukrainian_ui(tmp_p
     view.compare_words()
     show.assert_not_called()
     finish()
-    view.service.reading_copy.assert_called_once_with('a' * 32, '日本語.txt', cancelled=view.session.stopped)
+    view.service.reading_copy.assert_called_once_with('a' * 32, '日本語.txt', expected_completion_sha256='c' * 64, cancelled=view.session.stopped)
     report = show.call_args.args[2]
     assert 'Частка помилок у символах' in report
     assert 'очікуваного символу 6' in report and 'で' in report
@@ -535,7 +535,7 @@ def test_compare_expected_words_reuses_verified_json_cues_without_speaker_labels
     view, finish = view_fixture(tmp_path)
     view.dialog = object()
     view.current_job = 'a' * 32
-    view.summary = {'output_settings': {'include_headers': True}, 'outputs': [
+    view.summary = {'completion_sha256': 'c' * 64, 'output_settings': {'include_headers': True}, 'outputs': [
         {'path': 'headings.txt', 'format': 'txt'},
         {'path': 'group.json', 'format': 'json', 'source_indexes': [0, 1]},
         {'path': 'single.json', 'format': 'json', 'source_indexes': [1]}]}
@@ -552,7 +552,7 @@ def test_compare_expected_words_reuses_verified_json_cues_without_speaker_labels
     view.outputs.SetSelection(2)
     view.compare_words()
     finish()
-    cues.assert_called_once_with(view.service, 'a' * 32, 'single.json', cancelled=view.session.stopped)
+    cues.assert_called_once_with(view.service, 'a' * 32, 'single.json', expected_completion_sha256='c' * 64, cancelled=view.session.stopped)
     assert 'Word error rate 0.00%' in show.call_args.args[2]
     assert 'Label' not in show.call_args.args[2]
 

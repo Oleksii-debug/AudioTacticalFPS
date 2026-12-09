@@ -446,6 +446,185 @@ def test_new_stage_admission_refusal_cleans_actual_temporary_directory(tmp_path,
     assert source.read_bytes() == original
 
 
+def _status_window(workspace, *, language='en', progress=None):
+    value, current, copies, paths = workspace
+    prepare(value)
+    value.play(.2)
+
+    class Text:
+        def __init__(self, value=''):
+            self.value = value
+        def GetValue(self):
+            return self.value
+        def ChangeValue(self, value):
+            self.value = value
+
+    window = module.PlaybackControlsDialog.__new__(module.PlaybackControlsDialog)
+    window.workspace, window.progress, window.language = value, progress, language
+    window.busy = window.closed = window.close_requested = window._destroyed = False
+    window._close_failed = False
+    window.alive, window._content_request = lambda: current[0], None
+    window.position, window.status = Text('2'), Text()
+    window.cancelled = threading.Event()
+    window._generation = 1
+    window.controls = lambda: None
+    return window
+
+
+@pytest.mark.parametrize('action', ['play', 'seek'])
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_invalid_position_stays_readable_while_position_updates_until_success(
+        workspace, action, language):
+    window = _status_window(workspace, language=language)
+    player = window.workspace.player
+    before = len(player.native.plays)
+    getattr(window, action)()
+    error = window.status.GetValue()
+    assert error and len(player.native.plays) == before
+    for frame in (2400, 4000, 4800):
+        player.native.snapshot = replace(player.native.snapshot, position_frames=frame)
+        window.tick()
+        assert error in window.status.GetValue()
+        assert window._state('playing').capitalize() in window.status.GetValue()
+        assert str(frame / 8000) in window.status.GetValue()
+    window.position.ChangeValue('.3')
+    getattr(window, action)()
+    assert len(player.native.plays) == before + 1
+    window.tick()
+    assert error not in window.status.GetValue()
+
+
+@pytest.mark.parametrize('action', ['pause_resume', 'stop'])
+def test_native_action_failure_survives_ticks_until_that_action_succeeds(
+        workspace, monkeypatch, action):
+    window = _status_window(workspace)
+    native = window.workspace.player.native
+    method = 'pause' if action == 'pause_resume' else 'stop'
+
+    def fail():
+        raise RuntimeError('Synthetic output device refused the requested action.')
+
+    with monkeypatch.context() as failure:
+        failure.setattr(native, method, fail)
+        getattr(window, action)()
+        error = window.status.GetValue()
+        assert error == 'Synthetic output device refused the requested action.'
+        for _ in range(3):
+            window.tick()
+            assert error in window.status.GetValue()
+    getattr(window, action)()
+    window.tick()
+    assert error not in window.status.GetValue()
+
+
+def test_deferred_failed_action_remains_readable_until_queued_retry_actually_runs(workspace):
+    queued = []
+
+    class Progress:
+        def media_action(self, action, **kwargs):
+            queued.append((action, kwargs))
+            return SimpleNamespace(close=lambda: None)
+
+    def dispatch(index):
+        action, callbacks = queued[index]
+        assert callbacks['alive']()
+        try:
+            action()
+        except Exception as exc:
+            callbacks['failed'](exc)
+
+    window = _status_window(workspace, progress=Progress())
+    window.play()
+    dispatch(0)
+    error = window.status.GetValue()
+    assert error
+    window.tick()
+    assert error in window.status.GetValue()
+    window.position.ChangeValue('.3')
+    before = len(window.workspace.player.native.plays)
+    window.play()
+    window.tick()
+    assert len(window.workspace.player.native.plays) == before
+    assert error in window.status.GetValue()
+    dispatch(1)
+    window.tick()
+    assert len(window.workspace.player.native.plays) == before + 1
+    assert error not in window.status.GetValue()
+
+
+def test_worker_failure_remains_readable_until_successful_operation_arrives(workspace):
+    window = _status_window(workspace)
+    failed, succeeded = Future(), Future()
+    failed.set_exception(RuntimeError('Synthetic playback worker failed.'))
+    succeeded.set_result('accepted')
+    received = []
+    window._arrived(failed, 1, received.append, None, False)
+    error = window.status.GetValue()
+    assert error == 'Synthetic playback worker failed.'
+    window.tick()
+    assert error in window.status.GetValue()
+    window._arrived(succeeded, 1, received.append, None, False)
+    window.tick()
+    assert received == ['accepted']
+    assert error not in window.status.GetValue()
+
+
+def test_deferred_resume_that_no_longer_applies_cannot_clear_a_previous_failure(workspace):
+    window = _status_window(workspace)
+    window.play()
+    error = window.status.GetValue()
+    queued = []
+
+    class Progress:
+        def media_action(self, action, **kwargs):
+            queued.append((action, kwargs))
+            return SimpleNamespace(close=lambda: None)
+
+    player = window.workspace.player
+    window.progress = Progress()
+    player.native.snapshot = replace(player.native.snapshot, state='paused')
+    window.pause_resume()
+    player.native.snapshot = replace(player.native.snapshot, state='playing')
+    action, callbacks = queued[0]
+    assert callbacks['alive']()
+    action()
+    window.tick()
+    assert error in window.status.GetValue()
+    assert player.status().state == 'playing'
+
+
+@pytest.mark.parametrize('action', ['play', 'seek'])
+def test_invalid_new_position_retires_older_queued_playback(workspace, action):
+    queued, retired = [], []
+
+    class Progress:
+        def media_action(self, command, **kwargs):
+            queued.append((command, kwargs))
+            return SimpleNamespace(close=lambda: retired.append('closed'))
+
+    window = _status_window(workspace, progress=Progress())
+    player = window.workspace.player
+    window.position.ChangeValue('.3')
+    window.play()
+    pending, callbacks = queued[0]
+    assert callbacks['alive']()
+    before = len(player.native.plays)
+
+    window.position.ChangeValue('not a position')
+    getattr(window, action)()
+    error = window.status.GetValue()
+    assert error
+    # Even a callback already posted before cancellation must not play the
+    # superseded position or clear the newer validation error.
+    pending()
+    window.tick()
+    assert len(player.native.plays) == before
+    assert error in window.status.GetValue()
+    assert retired == ['closed']
+    assert not callbacks['alive']()
+    assert window._content_request is None and len(queued) == 1
+
+
 if os.name == 'nt':
     def test_real_short_temp_alias_keeps_prepared_player_controls_current(tmp_path, monkeypatch):
         import ctypes

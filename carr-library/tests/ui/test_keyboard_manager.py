@@ -164,6 +164,8 @@ def test_keymap_export_keeps_file_changed_during_validation(manager, monkeypatch
     view.wx = SimpleNamespace(ID_OK=1, FD_SAVE=2, FD_OVERWRITE_PROMPT=4,
                               FileDialog=Mock(return_value=chooser))
     view.dialog, view.manager, view.draft = object(), manager, {'library.import': 'Ctrl+K'}
+    view.original_store = manager.store
+    view.original_overrides = dict(manager.overrides)
     messages = []
     view._message = messages.append
     before = snapshot(manager)
@@ -353,6 +355,7 @@ def dialog_double(manager):
     dialog.language = interface_language(manager)
     dialog.tr = lambda message: dialog_text(dialog.language, message)
     dialog.original_store = manager.store
+    dialog.original_overrides = dict(manager.overrides)
     dialog.draft = dict(manager.overrides)
     dialog.dialog = SimpleNamespace(EndModal=lambda result: None)
     dialog.messages = []
@@ -408,6 +411,37 @@ def test_valid_import_is_only_a_draft_until_save(manager, tmp_path):
     dialog.import_map()
     assert dialog.draft == {'library.import': 'Ctrl+J'}
     assert snapshot(manager) == before
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('removed_after_selection', [False, True])
+def test_missing_import_keeps_unsaved_draft_and_saved_shortcuts(
+        manager, tmp_path, language, removed_after_selection):
+    manager.frame.ui_language = language
+    manager.apply_overrides({'library.import': 'Ctrl+K'})
+    before = snapshot(manager)
+    path = tmp_path / 'selected-keymap.json'
+    dialog = dialog_double(manager)
+    dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+    draft = dict(dialog.draft)
+    dialog.wx = file_dialog_wx(path)
+    if removed_after_selection:
+        KeymapStore(path).save({'library.import': 'Ctrl+J'}, manager.registry)
+        original = dialog.wx.FileDialog
+        class RemovedSelection(original):
+            def GetPath(self):
+                result = super().GetPath()
+                path.unlink()
+                return result
+        dialog.wx.FileDialog = RemovedSelection
+    dialog.import_map()
+    assert dialog.draft == draft
+    assert snapshot(manager) == before
+    assert not path.exists()
+    assert dialog._nested is False
+    prefix = dialog_text(language, 'Keymap not imported; the current draft was kept. ')
+    detail = dialog_text(language, 'The selected keyboard settings file no longer exists. Choose it again.')
+    assert dialog.messages == [prefix + detail]
 
 
 def test_settings_open_before_root_change_cannot_save_into_new_library(manager, tmp_path):

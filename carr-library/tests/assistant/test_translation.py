@@ -537,3 +537,72 @@ def test_res12_settlement_failure_preserves_primary_error_and_inert_receipt(read
         with pytest.raises(ProviderError, match='not retried'):
             service.resume(identity)
         assert len(text_calls(transport)) == before
+
+@pytest.mark.parametrize('version', ['6', '7', '8'])
+def test_canonical_qwen_checkpoint_version_keeps_exact_approved_receipts(tmp_path, version):
+    """Published schemas must preserve their exact approved Qwen wire."""
+    from copy import deepcopy
+    from dataclasses import asdict
+    from carr_library.assistant import translation_qwen as qwen
+    from carr_library.assistant import translation_state as state
+    from carr_library.assistant.translation_structure import capture_text
+
+    profile = ProviderProfile('qwen-compat', 'Synthetic checkpoint',
+        qwen.ADAPTER, 'http://127.0.0.1:18089', qwen.MODEL,
+        ('translation',), local=True)
+    source = 'Preserve QX-17.\r\n\r\nAnother synthetic paragraph.'
+    structure = capture_text(source, markdown=True)
+    approval = translation_approval(profile, source, 'en', 'uk', 0, structure=structure)
+    job = {
+        'schema': 'carr-translation-job/6', 'id': approval.job_id,
+        'library_root': str(tmp_path), 'ledger_identity': [1, 2],
+        'created': '2026-12-03T00:00:00+00:00', 'updated': '2026-12-03T00:00:00+00:00',
+        'status': 'complete', 'profile': json.loads(json.dumps(asdict(profile))),
+        'title': 'Synthetic checkpoint', 'source_text': source,
+        'source_sha256': state.text_hash(source), 'source_language': 'en',
+        'target_language': 'uk', 'language_catalog_sha256': 'c' * 64,
+        'approval': json.loads(json.dumps(asdict(approval))), 'glossary': '',
+        'structure': structure, 'pending': None,
+    }
+    parts, mask = state.job_parts(job)
+    job['allocations'] = state.allocations(parts, 0, mask=mask)
+    job['receipts'] = [
+        {'index': index, 'source_sha256': state.text_hash(part), 'text': part,
+         'translation_sha256': state.text_hash(part), 'detected_source': None,
+         'operation_id': approval.job_id + '_' + str(index) if remote else None,
+         'request_hash': state.translation_request(profile, part, 'en', 'uk').fingerprint(profile)
+                         if remote else None,
+         'response_sha256': state.text_hash('synthetic reply: ' + part) if remote else None}
+        for index, (part, remote) in enumerate(zip(parts, mask))
+    ]
+    assert state.validate_translation_job(job) is job
+    job['schema'] = 'carr-translation-job/' + version
+    before = deepcopy(job)
+    assert not state.is_hymt_job(job)
+    expected_splitter = qwen.split_text if version == '8' else qwen.identifier_split_text
+    assert state.job_splitter(job) is expected_splitter
+    assert state.job_parts(job) == (parts, mask)
+    assert state.validate_translation_job(job) is job
+    assert job == before
+    corrupt = deepcopy(job)
+    first = next(index for index, remote in enumerate(mask) if remote)
+    corrupt['receipts'][first]['request_hash'] = 'f' * 64
+    with pytest.raises(ValueError):
+        state.validate_translation_job(corrupt)
+
+
+@pytest.mark.parametrize('version', ['6', '7'])
+def test_shared_translation_schema_discriminates_exact_hymt_model(version):
+    from carr_library.assistant import translation_state as state
+    from carr_library.assistant import translation_qwen as qwen
+
+    job = {'schema': 'carr-translation-job/' + version, 'profile': {
+        'provider': state.LOCAL_TRANSLATION_PROVIDER, 'model': state.HYMT_MODEL}}
+    assert state.is_hymt_job(job)
+    assert state.job_splitter(job) is state._hymt_split_text
+    job['profile']['model'] = 'unreviewed-model'
+    assert not state.is_hymt_job(job)
+    job['profile'] = {'provider': qwen.ADAPTER, 'model': qwen.MODEL}
+    assert not state.is_hymt_job(job)
+    assert state.job_splitter(job) is qwen.identifier_split_text
+

@@ -37,11 +37,17 @@ ADVANCED_SCHEMA = 'carr-translation-job/2'
 STRUCTURED_SCHEMA = 'carr-translation-job/3'
 LOCAL_SCHEMA = 'carr-translation-job/4'
 QWEN_LEGACY_SCHEMA = 'carr-translation-job/5'
-QWEN_SCHEMA = 'carr-translation-job/6'
-QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, QWEN_SCHEMA)
+# Published /6 and /7 checkpoints keep their approved identifier-only
+# partitions. New URL-aware jobs use the canonical unshared /8 schema.
+QWEN_SHARED_SCHEMA = 'carr-translation-job/6'
+QWEN_IDENTIFIER_SCHEMA = QWEN_SHARED_SCHEMA
+QWEN_CANONICAL_SCHEMA = 'carr-translation-job/7'
+QWEN_IDENTIFIER_SCHEMAS = (QWEN_IDENTIFIER_SCHEMA, QWEN_CANONICAL_SCHEMA)
+QWEN_SCHEMA = 'carr-translation-job/8'
+QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, *QWEN_IDENTIFIER_SCHEMAS, QWEN_SCHEMA)
 # Separate development lines used version 6 for Qwen and Hy-MT3. Preserve
-# both historical formats through their exact provider/model binding; new
-# Hy-MT3 checkpoints use a distinct version and never rewrite old receipts.
+# both historical formats through their exact provider/model binding. /7 is
+# also shared with canonical Qwen; never reinterpret or rewrite old receipts.
 HYMT_LEGACY_SCHEMA = 'carr-translation-job/6'
 HYMT_SCHEMA = 'carr-translation-job/7'
 HYMT_SCHEMAS = (HYMT_LEGACY_SCHEMA, HYMT_SCHEMA)
@@ -220,10 +226,14 @@ def profile_splitter(provider, model=None, *, schema=None):
         if schema not in (None, *HYMT_SCHEMAS):
             raise ValueError('The selected Hy-MT3 checkpoint version is not supported.')
         return _hymt_split_text
+    if schema == QWEN_SCHEMA and provider != QWEN_TRANSLATION_PROVIDER:
+        raise ValueError('The selected Qwen checkpoint version requires the Qwen provider.')
     if provider == QWEN_TRANSLATION_PROVIDER:
-        from .translation_qwen import split_text as qwen_split_text, legacy_split_text
+        from .translation_qwen import split_text as qwen_split_text, legacy_split_text, identifier_split_text
         if schema == QWEN_LEGACY_SCHEMA:
             return legacy_split_text
+        if schema in QWEN_IDENTIFIER_SCHEMAS:
+            return identifier_split_text
         if schema not in (None, QWEN_SCHEMA):
             raise ValueError('The selected Qwen checkpoint version is not supported.')
         return qwen_split_text
@@ -232,8 +242,8 @@ def profile_splitter(provider, model=None, *, schema=None):
 
 def is_hymt_job(value):
     profile = value.get('profile')
-    return (value.get('schema') in (HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA)
-            or value.get('schema') == HYMT_LEGACY_SCHEMA
+    return (value.get('schema') in (*HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA)
+            or value.get('schema') in HYMT_SCHEMAS
             and type(profile) is dict
             and profile.get('provider') == LOCAL_TRANSLATION_PROVIDER
             and profile.get('model') == HYMT_MODEL)
@@ -381,14 +391,15 @@ def validate_translation_job(value, *, identity=None):
             continue
         options = job_request_options(value, index)
         # Equal source text can have different explicitly reviewed meanings.
-        cache_key = (part, options.get('terms'))
-        if cache_key in request_hashes_by_text:
+        cache_key = (part, options.get('terms')) if type(part) is str else None
+        if cache_key is not None and cache_key in request_hashes_by_text:
             fingerprint = request_hashes_by_text[cache_key]
         else:
             request = translation_request(profile, part, value['source_language'],
                                           value['target_language'], glossary=glossary, **options)
             fingerprint = request.fingerprint(profile)
-            request_hashes_by_text[cache_key] = fingerprint
+            if cache_key is not None:
+                request_hashes_by_text[cache_key] = fingerprint
         part_request_hashes.append(fingerprint)
     request_hashes = tuple(digest for digest in part_request_hashes if digest is not None)
     approval = approval_from_dict(value['approval'])

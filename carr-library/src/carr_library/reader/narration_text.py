@@ -15,7 +15,8 @@ import stat
 import os
 import sys
 
-from ..native_file_metadata import identity_timestamp_ns, stream_change_time
+from ..native_file_metadata import (identity_timestamp_ns, open_snapshot_descriptor,
+                                    path_change_time, snapshot_selection, stream_change_time)
 
 from ..research.export_file import write_export
 
@@ -72,31 +73,37 @@ def read_document(path, *, byte_budget=64 * 1024 * 1024):
     expected = identity(info)
     if info.st_size > byte_budget or info.st_size >= sys.maxsize:
         raise ValueError('This document exceeds the configured loading memory budget.')
-    # Compare both the opened descriptor and the selected name. This is a
-    # local snapshot check, not a sandbox against hostile directory changes.
-    flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0)
-             | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
-             | getattr(os, 'O_CLOEXEC', 0))
-    try:
-        descriptor = os.open(selected, flags)
-    except OSError as exc:
-        raise ValueError('The selected document could not be opened safely.') from exc
-    try:
-        stream = os.fdopen(descriptor, 'rb')
-    except BaseException:
-        os.close(descriptor)
-        raise
-    with stream:
-        if identity(os.fstat(stream.fileno())) != expected:
+    # Protect the selection before comparing metadata and opening the data handle.
+    with snapshot_selection(selected):
+        native_selected = path_change_time(selected)
+        if identity(selected.lstat()) != expected:
             raise ValueError('The selected document changed while opening.')
-        native_before = stream_change_time(stream)
-        payload = stream.read(info.st_size + 1)
-        if (len(payload) != info.st_size or stream_change_time(stream) != native_before
-                or identity(os.fstat(stream.fileno())) != expected
-                or identity(selected.lstat()) != expected):
-            raise ValueError('The selected document changed while reading.')
-    return payload
-
+        # Compare both the opened descriptor and the selected name. This is a
+        # local snapshot check, not a sandbox against hostile directory changes.
+        flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0)
+                 | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+                 | getattr(os, 'O_CLOEXEC', 0))
+        try:
+            descriptor = open_snapshot_descriptor(selected, flags)
+        except OSError as exc:
+            raise ValueError('The selected document could not be opened safely.') from exc
+        try:
+            stream = os.fdopen(descriptor, 'rb')
+        except BaseException:
+            os.close(descriptor)
+            raise
+        with stream:
+            if identity(os.fstat(stream.fileno())) != expected:
+                raise ValueError('The selected document changed while opening.')
+            native_before = stream_change_time(stream)
+            if native_before != native_selected:
+                raise ValueError('The selected document changed while opening.')
+            payload = stream.read(info.st_size + 1)
+            if (len(payload) != info.st_size or stream_change_time(stream) != native_before
+                    or identity(os.fstat(stream.fileno())) != expected
+                    or identity(selected.lstat()) != expected):
+                raise ValueError('The selected document changed while reading.')
+        return payload
 
 @dataclass(frozen=True)
 class NarrationSpan:

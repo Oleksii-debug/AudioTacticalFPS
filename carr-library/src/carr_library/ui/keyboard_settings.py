@@ -544,7 +544,7 @@ class KeyboardSettingsDialog:
             path = self._choose_keymap_path(importing=True)
             if path is None or not self._nested_current(draft):
                 return
-            proposed = self.manager.validate(KeymapStore(path).load())
+            proposed = self.manager.validate(KeymapStore(path).load(require_existing=True))
             if not self._nested_current(draft):
                 return
             self.draft = proposed
@@ -571,12 +571,14 @@ class KeyboardSettingsDialog:
                 return
             root = (self.manager.store.path.parent if self.manager.store is not None
                     else self.manager.private_root)
+            # Retain the reviewed destination before preparing the payload;
+            # validation must not authorize a file created or changed meanwhile.
+            approval = approve_export_destination(self.dialog, path, private_root=root)
+            if approval is None or not self._nested_current(draft):
+                return
             normalized = self.manager.validate(draft)
             content = json.dumps({'version': 1, 'bindings': normalized}, ensure_ascii=False, indent=2) + '\n'
             if not self._nested_current(draft):
-                return
-            approval = approve_export_destination(self.dialog, path, private_root=root)
-            if approval is None or not self._nested_current(draft):
                 return
             current_root = (self.manager.store.path.parent if self.manager.store is not None
                             else self.manager.private_root)

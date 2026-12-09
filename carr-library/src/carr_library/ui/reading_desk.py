@@ -7,7 +7,6 @@ independent of wx so navigation and persistence failures can be exercised.
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-import stat
 import threading
 
 from ..reader.reading_desk import ReadingDesk
@@ -582,9 +581,12 @@ class ReadingActions:
             raise ValueError('Open a library first.')
         return _Scope(frame.library, *frame.active)
 
+    def _current(self, scope):
+        return (self.frame.library is scope.library and self.frame.active == scope.ids
+                and not getattr(self.frame, '_closing', False))
+
     def _guard(self, scope):
-        if (self.frame.library is not scope.library or self.frame.active != scope.ids
-                or getattr(self.frame, '_closing', False)):
+        if not self._current(scope):
             raise ValueError('The library or research topic changed. Open the reader again.')
         with scope.library.read(scope.workspace) as db:
             if scope.topic is not None:
@@ -639,26 +641,53 @@ class ReadingActions:
                 finally:
                     self._focus(scope, focus)
 
-            def choose(rows):
+            def load_page(after=None, previous=()):
+                self._guard(scope)
+                self.frame.run_job(self._text('Loading books for reading'),
+                    lambda: self._run(scope, lambda: scope.library.browse(
+                        scope.workspace, after=after, limit=201)),
+                    lambda rows: choose(rows, after, previous))
+
+            def choose(rows, after, previous):
                 self._completion_guard(scope)
-                if not rows:
+                if not rows and not previous:
                     self.frame.report(self._text('This library has no books. Import a source first.'))
+                    self._focus(scope, focus)
                     return
+                visible = rows[:200]
                 labels = [self._text('{title}; {authors}; edition {edition}; ID {identity}',
                           title=row.title or self._text('Untitled'),
                           authors='; '.join(row.authors) or self._text('unknown author'),
-                          edition=row.edition or self._text('unknown'), identity=row.edition_id) for row in rows[:200]]
+                          edition=row.edition or self._text('unknown'), identity=row.edition_id) for row in visible]
+                choices = [('book', row.edition_id) for row in visible]
+                if previous:
+                    labels.append(self._text('Previous page of books'))
+                    choices.append(('previous', None))
+                if len(rows) > 200:
+                    labels.append(self._text('Next page of books'))
+                    choices.append(('next', None))
+                if not visible:
+                    message = self._text('This list page is now empty. Return to the previous page.')
+                elif previous or len(rows) > 200:
+                    message = self._text('Choose a book. List page {page}.', page=len(previous) + 1)
+                else:
+                    message = self._text('Choose a book.')
                 index = self.dialogs.choose(self.frame, self._text('Read a book'),
-                    self._text('Choose a book.') + (self._text(' Showing the first 200 books; use Books and Collections for other books.')
-                                                   if len(rows) > 200 else ''), labels)
+                    message, labels)
                 if index is None:
                     self._focus(scope, focus)
                     return
-                build(_chosen(index, rows[:200]).edition_id)
+                self._completion_guard(scope)
+                action, selected = _chosen(index, choices)
+                if action == 'previous':
+                    load_page(previous[-1], previous[:-1])
+                elif action == 'next':
+                    load_page(visible[-1].edition_id, (*previous, after))
+                else:
+                    build(selected)
 
             if edition is None:
-                self.frame.run_job(self._text('Loading books for reading'),
-                    lambda: self._run(scope, lambda: scope.library.browse(scope.workspace, limit=201)), choose)
+                load_page()
             else:
                 if edition not in panel.rows:
                     raise ValueError('The selected book changed. Refresh Books and Collections.')
@@ -677,15 +706,25 @@ class ReadingActions:
                 return
             self._guard(scope)
 
+            def stopped():
+                self._guard(scope)
+                return self.frame.cancel_event.is_set()
+
             def save():
                 self._authorize(scope)
                 state = self.state_factory(scope.library.root)
                 content = state.export_state(scope.workspace)
                 return self._run(scope, lambda: write_export(path, content, private_root=scope.library.root,
-                    approval=approval, cancelled=self.frame.cancel_event.is_set))
-            self.frame.run_job(self._text('Exporting reading state'), lambda: self._run(scope, save),
-                lambda receipt: self.frame.report(export_completion(
-                    self._text('Reading positions and page bookmarks exported.'), receipt)))
+                    approval=approval, cancelled=stopped))
+
+            def done(receipt):
+                # The writer has already settled. A later Cancel cannot undo
+                # that receipt, but it does not belong to another active scope.
+                if self._current(scope):
+                    self.frame.report(export_completion(
+                        self._text('Reading positions and page bookmarks exported.'), receipt))
+
+            self.frame.run_job(self._text('Exporting reading state'), lambda: self._run(scope, save), done)
         except Exception as exc:
             self.frame.report(self._text('Reading state was not exported: {error}', error=self._text(str(exc))))
 
@@ -696,18 +735,18 @@ class ReadingActions:
             if path is None:
                 return
             self._guard(scope)
+            translate = reader_translator(self.frame)
 
             def load():
+                from ..reader.narration_text import read_document
+
                 self._authorize(scope)
-                info = path.lstat()
-                if (not stat.S_ISREG(info.st_mode) or path.is_symlink() or info.st_nlink != 1
-                        or bool(getattr(info, 'st_file_attributes', 0) & 0x400)
-                        or not 0 < info.st_size <= MAX_BYTES):
+                try:
+                    raw = read_document(path, byte_budget=MAX_BYTES)
+                except ValueError as exc:
+                    raise ValueError(translate(str(exc))) from None
+                if not raw:
                     raise ValueError(f'Choose an ordinary reading-state JSON file no larger than {MAX_BYTES // 1024 // 1024} MiB.')
-                with path.open('rb') as source:
-                    raw = source.read(MAX_BYTES + 1)
-                if len(raw) != info.st_size or len(raw) > MAX_BYTES:
-                    raise ValueError('The reading-state file changed while opening it.')
                 content = raw.decode('utf-8')
                 state, desks = self.state_factory(scope.library.root), {}
 
@@ -727,9 +766,12 @@ class ReadingActions:
                 return self._run(scope, lambda: state.import_state(scope.workspace, content, validate,
                                                                   cancelled=stopped))
 
-            self.frame.run_job(self._text('Importing and validating reading state'), lambda: self._run(scope, load),
-                lambda count: self.frame.report(self._text(
-                    'Reading state imported: {count} entries. Existing bookmarks were kept.', count=count)))
+            def done(count):
+                if self._current(scope):
+                    self.frame.report(self._text(
+                        'Reading state imported: {count} entries. Existing bookmarks were kept.', count=count))
+
+            self.frame.run_job(self._text('Importing and validating reading state'), lambda: self._run(scope, load), done)
         except Exception as exc:
             self.frame.report(self._text('Reading state was not imported: {error}', error=self._text(str(exc))))
 

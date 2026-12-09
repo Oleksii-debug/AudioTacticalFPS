@@ -1,0 +1,92 @@
+name: RES-12 saved library location admission
+
+on:
+  push:
+    branches: [res12/saved-library-location-admission-20261209]
+    paths:
+      - '.github/workflows/res12-saved-library-location.yml'
+      - 'carr-library/src/carr_library/preferences.py'
+      - 'carr-library/tests/e2e/test_cli_saved_library_selection.py'
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PYTHONPATH: src
+      TESTED_SHA: ${{ github.sha }}
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Exact source and dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p saved-location-results
+          test "$(git rev-parse HEAD)" = "$TESTED_SHA"
+          git rev-parse HEAD > saved-location-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > saved-location-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          else
+            python - <<'PY'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          PY
+          fi
+          python -m pip check
+      - name: Exact CLI selection and recovery regression
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pytest -vv tests/e2e/test_cli_saved_library_selection.py -k 'not test_dangling_saved_location' --junitxml=saved-location-results/junit.xml 2>&1 | tee saved-location-results/source.log
+          else
+            python -m pytest -vv tests/e2e/test_cli_saved_library_selection.py --junitxml=saved-location-results/junit.xml 2>&1 | tee saved-location-results/source.log
+          fi
+          python - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          root = ET.parse('saved-location-results/junit.xml')
+          cases = root.findall('.//testcase')
+          windows = os.environ['RUNNER_OS'] == 'Windows'
+          assert len(cases) == (18 if windows else 21), [c.attrib['name'] for c in cases]
+          assert not any(c.find(tag) is not None for c in cases for tag in ('failure','error','skipped'))
+          assert sum(c.attrib['name'].startswith('test_saved_location_lookup_denied_refuses') for c in cases) == 3
+          assert sum(c.attrib['name'].startswith('test_dangling_saved_location_refuses') for c in cases) == (0 if windows else 3)
+          assert any(c.attrib['name'] == 'test_genuinely_absent_saved_location_retains_valid_default_backup' for c in cases)
+          PY
+          git diff --exit-code -- src tests/e2e/test_cli_saved_library_selection.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: saved-library-location-${{ matrix.os }}
+          path: carr-library/saved-location-results

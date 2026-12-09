@@ -166,6 +166,67 @@ def test_clear_active_loop_restores_natural_queue_advance(tmp_path, facade):
     assert player.ab_loop is None
 
 
+@pytest.mark.parametrize('idle', ['stop', 'borrowed_return'])
+@pytest.mark.parametrize('use_loop', [False, True])
+def test_explicit_seek_resumes_playlist_after_idle(tmp_path, facade, idle, use_loop):
+    player, native, _ = facade
+    first = recording(tmp_path / 'Перша глава.wav')
+    second = recording(tmp_path / 'Друга глава.wav')
+    player.set_playlist([first, second])
+    player.play_index(0, device_id=7)
+    if idle == 'stop':
+        player.stop()
+    else:
+        saved = player.capture_configuration()
+        player.play(recording(tmp_path / 'preview.wav'), device_id=2)
+        player.restore_configuration(saved)
+    if use_loop:
+        player.set_ab_loop(.2, .7)
+    before = list(native.calls)
+    assert player.poll() is None and native.calls == before
+
+    player.seek(.4)
+    assert player.state == 'playing' and player.position_seconds == .4
+    if use_loop:
+        native.complete(.7)
+        assert player.poll() == 'repeat'
+        player.clear_ab_loop()
+    native.complete(1)
+    assert player.poll() == 'next'
+    assert player.path == second and player.playlist_index == 1
+    assert native.calls[-1] == ('play', 0, None, 7, False)
+
+
+@pytest.mark.parametrize('end', [.7, 1.0])
+def test_seek_after_stop_keeps_explicit_one_shot_endpoint(tmp_path, facade, end):
+    player, native, _ = facade
+    first = recording(tmp_path / 'bounded.wav')
+    player.play(first, end_seconds=end)
+    player.enqueue([recording(tmp_path / 'later.wav')])
+    player.stop()
+    player.seek(.4)
+    assert native.calls[-1] == ('play', .4, end, None, False)
+    native.complete(end)
+    before = list(native.calls)
+    assert player.poll() is None and native.calls == before
+    assert player.path == first and player.playlist_index == 0
+
+
+def test_refused_seek_after_stop_does_not_arm_playlist(tmp_path, facade):
+    player, native, _ = facade
+    player.play(recording(tmp_path / 'first.wav'))
+    player.enqueue([recording(tmp_path / 'second.wav')])
+    player.stop()
+    native.fail_play = True
+    with pytest.raises(RuntimeError, match='disconnected'):
+        player.seek(.4)
+    native.fail_play = False
+    native.complete(1)  # A late event from the retired playback cannot advance.
+    before = list(native.calls)
+    assert player.poll() is None and native.calls == before
+    assert player.playlist_index == 0
+
+
 @pytest.mark.parametrize('rate', [8000, 11025, 22050, 44100, 48000, 96000, 192000])
 @pytest.mark.parametrize('paused', [False, True])
 def test_subframe_loop_boundaries_share_native_frame_geometry(tmp_path, facade, rate, paused):

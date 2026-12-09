@@ -1,0 +1,161 @@
+{
+  "scope": "Plan 5 / D07 scoped receiver convergence; not entire-plan or neural/physical acceptance",
+  "updated_utc": "2026-12-09T21:53:51.960698+00:00",
+  "base_sha": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+  "candidate_sha": "810f2fadbe18ce1d5133258f14ffd2b47217a45e",
+  "donor_sha": "bbfd5c2c889d81347121333b834bb786b64bbda4",
+  "status": "PASS_SCOPED_LINUX",
+  "runtime": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "CPython 3.12.16",
+    "pytest": "9.0.2"
+  },
+  "ordinary_baseline": {
+    "srt": "Visible words at 00:00:00,250 --> 00:00:00,250",
+    "vtt": "Visible words at 00:00:00.250 --> 00:00:00.250",
+    "published_files": [
+      "edited-export.json",
+      "subtitle-project.json",
+      "transcript.srt",
+      "transcript.vtt"
+    ]
+  },
+  "baseline": {
+    "total": 97,
+    "passed": 83,
+    "failed": 14,
+    "skipped": 0,
+    "suites": {
+      "tests.test_transcription_subtitles": {
+        "total": 51,
+        "passed": 45,
+        "failed": 6,
+        "skipped": 0
+      },
+      "tests.test_transcription_subtitle_safety": {
+        "total": 46,
+        "passed": 38,
+        "failed": 8,
+        "skipped": 0
+      }
+    },
+    "failure_nodes": [
+      "tests.test_transcription_subtitles::test_editor_retains_complete_source_bridge_timing_contract[timed_json_edges]",
+      "tests.test_transcription_subtitles::test_depth_scan_honors_cancel_before_json_parser",
+      "tests.test_transcription_subtitles::test_cancel_after_json_parser_does_not_return_value",
+      "tests.test_transcription_subtitles::test_read_cancels_after_one_bounded_block",
+      "tests.test_transcription_subtitles::test_load_project_honors_stop_between_read_and_decode",
+      "tests.test_transcription_subtitles::test_speaker_import_honors_stop_between_read_and_decode",
+      "tests.test_transcription_subtitle_safety::test_visible_zero_duration_is_not_published_as_webvtt[0]",
+      "tests.test_transcription_subtitle_safety::test_visible_zero_duration_is_not_published_as_webvtt[1]",
+      "tests.test_transcription_subtitle_safety::test_visible_zero_duration_is_not_published_as_webvtt[2]",
+      "tests.test_transcription_subtitle_safety::test_webvtt_timing_preflight_polls_cancellation",
+      "tests.test_transcription_subtitle_safety::test_srt_only_export_rejects_visible_zero_before_staging[0]",
+      "tests.test_transcription_subtitle_safety::test_srt_only_export_rejects_visible_zero_before_staging[1]",
+      "tests.test_transcription_subtitle_safety::test_srt_only_export_rejects_visible_zero_before_staging[2]",
+      "tests.test_transcription_subtitle_safety::test_srt_timing_preflight_polls_cancellation"
+    ]
+  },
+  "repaired": {
+    "total": 140,
+    "passed": 140,
+    "failed": 0,
+    "skipped": 0,
+    "suites": {
+      "tests.test_transcription_subtitles": {
+        "total": 51,
+        "passed": 51,
+        "failed": 0,
+        "skipped": 0
+      },
+      "tests.test_transcription_subtitle_safety": {
+        "total": 46,
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0
+      },
+      "tests.ui.test_transcription_subtitle_editor": {
+        "total": 26,
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      "tests.test_res07_transcript_consistency": {
+        "total": 17,
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "failure_nodes": []
+  },
+  "changed_paths": [
+    "carr-library/src/carr_library/transcription_subtitles.py",
+    "carr-library/tests/test_transcription_subtitles.py",
+    "carr-library/tests/test_transcription_subtitle_safety.py"
+  ],
+  "qualification_paths": [
+    "carr-library/src/carr_library/transcription_subtitles.py",
+    "carr-library/tests/test_transcription_subtitles.py",
+    "carr-library/tests/test_transcription_subtitle_safety.py",
+    "carr-library/tests/ui/test_transcription_subtitle_editor.py",
+    "carr-library/tests/test_res07_transcript_consistency.py"
+  ],
+  "source_identities": {
+    "carr-library/src/carr_library/transcription_subtitles.py": {
+      "git_blob": "17609c21095ecb349ba4d3697a7b3b76c6ecf83b",
+      "sha256": "38b6c9dc8695dfb18027e5963a2c6c5b59713cee8a1e995c2e4f574347ad7b1b"
+    },
+    "carr-library/tests/test_transcription_subtitles.py": {
+      "git_blob": "3878a2693e767318377321a4214ceec648b5397a",
+      "sha256": "c1ac57bee147947b099f4ae71572e1eddaf630b6958dd4cca6d2d65e997ba3d1"
+    },
+    "carr-library/tests/test_transcription_subtitle_safety.py": {
+      "git_blob": "ee3650e8e2d11f1e3e63b53f95bb51b8b581c6ef",
+      "sha256": "d9d4f300736814cf1152afce000afa2bc5061f233b5b65564e281bff8b257690"
+    },
+    "carr-library/tests/ui/test_transcription_subtitle_editor.py": {
+      "git_blob": "54828818cbb6756408ee51cc850ae74da96691ad",
+      "sha256": "bbbab32403b14d312406880596a176bc0851a5a83a4241df6de13172a762c271"
+    },
+    "carr-library/tests/test_res07_transcript_consistency.py": {
+      "git_blob": "89fb04b1f18a121c6083fafba0570dc1dc455878",
+      "sha256": "b0007fc0c24c3e4bd441ee4e7a528afcaf8cafcbbb8b6c22dd58fd907b44ef07"
+    }
+  },
+  "composition": "Exact handoff transcription_subtitles.py with receiver from_verified function preserved, except its _decode(raw) call receives cancelled=cancelled. Both changed test files are exact handoff blobs. All unrelated receiver function/class ASTs remain equal.",
+  "preserved": [
+    "expected_completion_sha256 signature, validation and summary check in from_verified",
+    "retained ASR zero-duration source data and TXT/JSON rendering",
+    "positive intervals, overlaps, hidden cues, manual 1 ms correction",
+    "original reviewed source and independent project copies",
+    "bounded JSON size/depth, duplicate-key and non-finite rejection",
+    "exact no-replace export publication and stage verification"
+  ],
+  "not_run": [
+    "Windows execution of this exact composition",
+    "actual private supplied ASR/model inference",
+    "independent linguistic/acoustic quality",
+    "physical keyboard/NVDA/audio device operator",
+    "final application build or installation",
+    "whole Plan 5 closure"
+  ],
+  "original_evidence": {
+    "baseline.log": {
+      "bytes": 19648,
+      "sha256": "3d5e31995428dbb21dfe8dd384fb3d4775dd78e8c4cf6d9e80763acfb2b8e62b"
+    },
+    "baseline.xml": {
+      "bytes": 37027,
+      "sha256": "ac5d9ee2fef5963e1c3396e50a6d6273e8c61540de852722b86027a01b2634d6"
+    },
+    "repaired.log": {
+      "bytes": 180,
+      "sha256": "b042ce7e91c1360f76dcb925f7eda1d0ab7f68749bfd77f21160daa38874b864"
+    },
+    "repaired.xml": {
+      "bytes": 25344,
+      "sha256": "bc9807b677a1dbaae189645b2e41d7e82cc85693ce23393181a1c206b6251217"
+    }
+  }
+}

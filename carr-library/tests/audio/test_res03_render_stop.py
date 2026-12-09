@@ -35,6 +35,8 @@ def context(tmp_path, monkeypatch):
     control = {'stage': None, 'mode': 'stop', 'exception': RenderCancelled}
     stopped = Event()
     visits = []
+    receipt_tokens = []
+    content_queries = []
 
     def paths(identity):
         audio = root / identity / 'audio'
@@ -56,6 +58,7 @@ def context(tmp_path, monkeypatch):
 
     def saved(plan, index, audio, *, broker, cancelled, source_guard, content_cancelled=None):
         inject('saved', index, cancelled)
+        content_queries.append(content_cancelled)
         file = audio / 'master.wav'
         return {'run_key': str(index), 'sha256': sha256(file.read_bytes()).hexdigest()} if file.exists() else None
 
@@ -67,7 +70,11 @@ def context(tmp_path, monkeypatch):
         return {'run_key': str(index), 'sha256': sha256((audio / 'master.wav').read_bytes()).hexdigest()}
 
     def export(plan, index, result, audio, destination, parent_identity, *, broker, cancelled, source_guard,
-               content_cancelled=None):
+               content_cancelled=None, receipt_token):
+        assert receipt_token is not None
+        assert all(receipt_token is not prior for prior in receipt_tokens)
+        receipt_tokens.append(receipt_token)
+        assert content_cancelled is content_queries[-1] and callable(content_cancelled)
         inject('export', index, cancelled)
         target = destination / str(index)
         target.mkdir(exist_ok=True)

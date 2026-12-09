@@ -61,10 +61,10 @@ class ContextGatewayTest(unittest.TestCase):
                 job_splitter({'schema': schema, 'profile': asdict(replace(p, model='other'))})
         # The same version /6 was also used by Qwen; provider/model must
         # continue to distinguish it from the historical Hy-MT3 policy.
-        from carr_library.assistant.translation_qwen import split_text
+        from carr_library.assistant.translation_qwen import identifier_split_text
         from carr_library.providers import QWEN_TRANSLATION_PROVIDER
         qwen = {'schema': HYMT_LEGACY_SCHEMA, 'profile': {'provider': QWEN_TRANSLATION_PROVIDER}}
-        self.assertIs(job_splitter(qwen), split_text)
+        self.assertIs(job_splitter(qwen), identifier_split_text)
 
     def test_source_only_checkpoint_approval_is_immutable(self):
         from copy import deepcopy
@@ -339,7 +339,14 @@ class ContextGatewayTest(unittest.TestCase):
     def test_terminology_cli_exact_review_and_resume(self):
         self._exercise_context_job(backup=False, terminology=True, cli=True)
 
-    def _exercise_context_job(self, *, backup, schema=None, terminology=False, cli=False):
+    def test_terminology_job_protected_snapshot_retains_history_not_authority(self):
+        self._exercise_context_job(backup=True, terminology=True, restore_route='protected')
+
+    def test_terminology_job_backup_merge_retains_history_not_authority(self):
+        self._exercise_context_job(backup=True, terminology=True, restore_route='merge')
+
+    def _exercise_context_job(self, *, backup, schema=None, terminology=False, cli=False,
+                              restore_route='direct'):
         from copy import deepcopy
         from hashlib import sha256
         from carr_library.library_backup import create_backup, restore_backup, verify_backup
@@ -388,6 +395,32 @@ class ContextGatewayTest(unittest.TestCase):
                 gateway=ProviderGateway(BudgetLedger(app.root/'api-operations.sqlite'),vault=NoVault())
                 service=TranslationService(app.root,profiles=profiles,gateway=gateway)
                 service.refresh_languages(p,approval=language_approval(p))
+
+                def restore_snapshot(snapshot, root, receipt):
+                    # Retain exact source receipts for all three existing backup routes.
+                    if restore_route == 'protected':
+                        from carr_library.sync.service import SyncService
+                        sync = SyncService(app)
+                        portable = snapshot.with_name(snapshot.name + '-portable')
+                        password = 'Synthetic schema12 recovery passphrase 2026 Ω'
+                        result = sync.publish(portable, 'Schema12 exact terms', None, password)
+                        self.assertTrue(result['encrypted'])
+                        self.assertTrue(sync.inspect(portable, result['token'], password)['verified'])
+                        self.assertTrue(sync.restore(portable, result['token'], root, password)['verified'])
+                        self.assertFalse(list(sync.cache_root.glob('read-*')))
+                    elif restore_route == 'merge':
+                        from carr_library import backup_merge as merge
+                        review = merge.preview_merge(snapshot, receipt, snapshot, receipt, root)
+                        self.assertEqual(review['conflicts'], [])
+                        self.assertEqual(review['blockers'], [])
+                        result = merge.merge_backups(snapshot, receipt, snapshot, receipt, root,
+                            review_sha256=review['review_sha256'], decisions={})
+                        self.assertTrue(result['verified'])
+                    else:
+                        self.assertEqual(restore_route, 'direct')
+                        restore_backup(snapshot, root, receipt)
+                    verify_backup(snapshot, receipt)
+
                 for source,target in [('en','uk'),('uk','en')]:
                     text=(SENTENCE_CASE+'\n\n'+'Mechanical spring. '*80 if source=='en' else
                           'Пружина 17.\n\n'+'Механічна пружина. '*80)
@@ -493,7 +526,7 @@ class ContextGatewayTest(unittest.TestCase):
                         raw = service.jobs.path(jobid).read_bytes()
                         receipt = create_backup(app, snapshot)
                         verify_backup(snapshot, receipt)
-                        restore_backup(snapshot, root, receipt)
+                        restore_snapshot(snapshot, root, receipt)
                         self.assertFalse((root / 'api-connections.json').exists())
                         self.assertFalse((root / 'api-operations.sqlite').exists())
                         restored = TranslationService(root)
@@ -538,7 +571,7 @@ class ContextGatewayTest(unittest.TestCase):
                         raw = reopened.jobs.path(jobid).read_bytes()
                         receipt = create_backup(app, snapshot)
                         verify_backup(snapshot, receipt)
-                        restore_backup(snapshot, root, receipt)
+                        restore_snapshot(snapshot, root, receipt)
                         self.assertFalse((root / 'api-connections.json').exists())
                         self.assertFalse((root / 'api-operations.sqlite').exists())
                         restored = TranslationService(root)
