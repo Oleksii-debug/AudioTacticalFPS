@@ -255,7 +255,10 @@ class Probe:
             expected_uia_role=roles[role][0], expected_msaa_role=roles[role][1],
             expected_focus=focused, expected_enabled=enabled)
         if role == 'text':
-            target.update(expected_value=value, expected_readonly=readonly, value_pattern='multiline')
+            # Native EDIT retains its focusability capability when disabled;
+            # enabled state and actual keyboard focus are separate properties.
+            target.update(expected_value=value, expected_readonly=readonly,
+                expected_focusable=True, value_pattern='multiline')
         return target
 
     def providers(self, targets):
@@ -278,7 +281,8 @@ class Probe:
                     and bool(state & 4) is target['expected_focus'], repr(row))
             if 'expected_readonly' in target:
                 require(bool(state & 0x40) is target['expected_readonly'], repr(row))
-                require(row['uia']['focusable'] is target['expected_enabled'], repr(row))
+                require(row['uia']['focusable'] is target['expected_focusable']
+                        and bool(state & 0x100000) is target['expected_focusable'], repr(row))
         stage['status'] = 'PASS'
 
     def status_provider(self, value):
@@ -519,9 +523,37 @@ def source_scenarios(p):
     record = next(c for c in p.children(dialog) if isinstance(c, wx.Button) and c.GetLabel() == labels[6])
     p.check('revoked review cannot be replaced from this dialog', not record.IsEnabled())
     p.providers(targets(dialog, current, (p.field('record', record, labels[6].replace('&', ''), enabled=False, role='button'),)))
+    _, _, identity, status = fields(dialog)
+    import ctypes
+    from ctypes import wintypes
+    get_style = p.native.user.GetWindowLongW
+    get_style.argtypes = [wintypes.HWND, ctypes.c_int]
+    get_style.restype = wintypes.LONG
+    reviewer_style = int(get_style(int(identity.GetHandle()), -16)) & 0xffffffff
+    p.check('disabled reviewer retains WS_TABSTOP without accepting input',
+        bool(reviewer_style & 0x10000) and bool(reviewer_style & 0x08000000)
+        and not identity.IsEnabled() and not identity.HasFocus())
+    siblings = dialog.GetChildren()
+    previous = next(control for control in reversed(siblings[:siblings.index(identity)])
+        if isinstance(control, wx.Button))
+    yield from p.focus(dialog, previous)
+    p.key(dialog, wx.WXK_TAB)
+    yield from p.wait(lambda: status.HasFocus() and p.owned(dialog),
+        'Native Tab did not skip the disabled reviewer and comparison checkbox.')
+    p.check('native Tab skips the disabled reviewer', not identity.HasFocus() and not identity.IsEnabled())
+    tab_destination = p.native.focus()
+    p.key(dialog, wx.WXK_TAB, wx.MOD_SHIFT)
+    yield from p.wait(lambda: previous.HasFocus() and p.owned(dialog),
+        'Native Shift+Tab did not skip the disabled reviewer and comparison checkbox.')
+    p.check('native Shift+Tab skips the disabled reviewer', not identity.HasFocus() and not identity.IsEnabled())
+    disabled_reviewer = dict(hwnd=int(identity.GetHandle()), native_style=reviewer_style,
+        enabled=identity.IsEnabled(), has_focus=identity.HasFocus(),
+        tab_from_hwnd=int(previous.GetHandle()), tab_to_hwnd=tab_destination,
+        shift_tab_to_hwnd=p.native.focus(), input='NATIVE_TAB_AND_SHIFT_TAB')
     p.key(dialog, wx.WXK_ESCAPE)
     yield from p.wait(lambda: p.modal(labels[0]) is None, 'The revoked review did not close.')
-    p.finish()
+    p.check('revoked review remains revoked after keyboard navigation', stored() == [(reviewer, 0)])
+    p.finish(disabled_reviewer=disabled_reviewer)
 
 
 def trust_scenarios(p):

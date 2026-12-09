@@ -348,11 +348,25 @@ jobs:
                           if 'expected_readonly' in target:
                               assert target['value_pattern'] == 'multiline' and type(target['expected_readonly']) is bool
                               assert bool(state & 0x40) is target['expected_readonly']
-                              assert row['uia']['focusable'] is target['expected_enabled']
+                              assert target['expected_focusable'] is True
+                              assert row['uia']['focusable'] is target['expected_focusable']
+                              assert bool(state & 0x100000) is target['expected_focusable']
                   by_id = {row['id']:row for row in data['cases']}
                   if group == 'source':
                       assert by_id['source_record']['human_review'] == 'NOT_RUN'
                       assert by_id['source_record']['synthetic_review'] == 'Synthetic reviewer {literal} & sample'
+                      disabled = by_id['source_revoked']['disabled_reviewer']
+                      revoked_targets = {row['control']:row for row in stages[-1]['targets']}
+                      assert disabled['hwnd'] == revoked_targets['reviewer']['hwnd']
+                      assert type(disabled['native_style']) is int
+                      assert disabled['native_style'] & 0x10000 and disabled['native_style'] & 0x08000000
+                      assert disabled['enabled'] is False and disabled['has_focus'] is False
+                      assert disabled['tab_to_hwnd'] == revoked_targets['status']['hwnd']
+                      assert disabled['tab_from_hwnd'] == disabled['shift_tab_to_hwnd']
+                      assert disabled['tab_from_hwnd'] not in (disabled['hwnd'], disabled['tab_to_hwnd'])
+                      assert disabled['input'] == 'NATIVE_TAB_AND_SHIFT_TAB'
+                      assert [(row['key'],row['modifiers']) for row in data['keyboard_events']
+                          if row['case'] == 'source_revoked'] == [(9,0),(9,4),(27,0)]
                   elif group == 'trust':
                       assert data['authority'] == 'SYNTHETIC_OWN_KEY_FIXTURE'
                       assert data['protected_store'] == 'EXPLICIT_MEMORY_ANCHOR_TEST_FIXTURE'
