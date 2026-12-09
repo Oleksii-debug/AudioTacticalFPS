@@ -245,6 +245,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             chooser.Destroy()
         controller.reviewed = None
         controller.task_policy = None
+        policy_admission_failed = True
         try:
             _, controller.task_policy = preference_store.task('translation', project=project,
                                                               override=profile(), mode=mode)
@@ -287,6 +288,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             previous = controller.task_policy
             controller.task_policy = None
             controller.reviewed = None
+            policy_admission_failed = True
             try:
                 _, controller.task_policy = preference_store.task('translation',
                     project=preference_project, override=profile(),
