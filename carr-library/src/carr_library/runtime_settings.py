@@ -445,7 +445,8 @@ class _ProfileSpeechEngine:
         from tempfile import TemporaryDirectory
         from .audio.cleanup import AudioCleanupPending
         from .audio.engines import _output, _wave_info
-        from .audio.jobs import _replacement_identity, publish_noreplace
+        from .audio.jobs import _replacement_identity, publish_noreplace, sha256_file
+        from .native_file_metadata import stream_change_time
 
         adapter = self._admit(cancelled)
         original = self._original_voice(voice)
@@ -459,14 +460,20 @@ class _ProfileSpeechEngine:
             ready = Path(stage.name) / 'speech.wav'
             adapter.synthesize(text, ready, voice=original, cancelled=cancelled, **settings)
             info = regular_file(ready)
-            with verified_reader(ready, expected_identity=file_identity(info)):
+            with verified_reader(ready, expected_identity=file_identity(info)) as stream:
+                change_time = stream_change_time(stream)
                 _wave_info(ready, cancelled=cancelled)
                 identity = _replacement_identity(info)
+                output_digest = sha256_file(ready, cancelled=cancelled, expected_identity=identity[:5])
 
             def publication_cancelled():
                 # Stop callbacks may revoke a registered carrier even after
                 # inference or while the shared publisher flushes the take.
                 self._current_registration(manifest_sha256, cancelled)
+                with verified_reader(ready, expected_identity=identity[:5]) as stream:
+                    if (stream_change_time(stream) != change_time
+                            or sha256_file(ready, expected_identity=identity[:5]) != output_digest):
+                        raise ValueError('Registered voice output changed after validation.')
                 return False
 
             publish_noreplace(ready, output, cancelled=publication_cancelled,
