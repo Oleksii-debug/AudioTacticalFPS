@@ -1,0 +1,184 @@
+RUN: required suite: tests/reader/test_pronunciation_preview_admission.py
+RUN: required suite: tests/reader/test_scoped_pronunciation.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04047fd86ac5/validation-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/60e93dd8c124/pronunciation/carr-library
+configfile: pyproject.toml
+collecting ... collected 17 items
+
+tests/reader/test_pronunciation_preview_admission.py::test_invalid_timeout_is_a_readable_validation_error[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED [  5%]
+tests/reader/test_pronunciation_preview_admission.py::test_invalid_timeout_is_a_readable_validation_error[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED [ 11%]
+tests/reader/test_pronunciation_preview_admission.py::test_invalid_timeout_is_a_readable_validation_error[True] PASSED [ 17%]
+tests/reader/test_pronunciation_preview_admission.py::test_invalid_timeout_is_a_readable_validation_error[nan] PASSED [ 23%]
+tests/reader/test_pronunciation_preview_admission.py::test_invalid_timeout_is_a_readable_validation_error[inf] PASSED [ 29%]
+tests/reader/test_pronunciation_preview_admission.py::test_invalid_timeout_is_a_readable_validation_error[0.049] PASSED [ 35%]
+tests/reader/test_pronunciation_preview_admission.py::test_invalid_timeout_is_a_readable_validation_error[11] PASSED [ 41%]
+tests/reader/test_pronunciation_preview_admission.py::test_timeout_boundaries_preserve_text[0.05] PASSED [ 47%]
+tests/reader/test_pronunciation_preview_admission.py::test_timeout_boundaries_preserve_text[1] PASSED [ 52%]
+tests/reader/test_pronunciation_preview_admission.py::test_timeout_boundaries_preserve_text[10] PASSED [ 58%]
+tests/reader/test_pronunciation_preview_admission.py::test_oversized_source_is_refused_before_encoding PASSED [ 64%]
+tests/reader/test_pronunciation_preview_admission.py::test_unicode_byte_budget_still_exact PASSED [ 70%]
+tests/reader/test_pronunciation_preview_admission.py::test_expanded_tail_budget_checked_before_joined_result_validation[123456789] PASSED [ 76%]
+tests/reader/test_pronunciation_preview_admission.py::test_expanded_tail_budget_checked_before_joined_result_validation[\u0457\u0457\u0457\u0457x] PASSED [ 82%]
+tests/reader/test_pronunciation_preview_admission.py::test_exact_output_budget_and_non_cascading_rules PASSED [ 88%]
+tests/reader/test_pronunciation_preview_admission.py::test_mixed_language_scope_voice_and_immutable_text PASSED [ 94%]
+tests/reader/test_pronunciation_preview_admission.py::test_invalid_unmatched_template_leaves_preview_unpublished PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-mkzhq19s/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.15s call     tests/reader/test_pronunciation_preview_admission.py::test_mixed_language_scope_voice_and_immutable_text
+0.04s call     tests/reader/test_pronunciation_preview_admission.py::test_invalid_unmatched_template_leaves_preview_unpublished
+0.00s setup    tests/reader/test_pronunciation_preview_admission.py::test_invalid_timeout_is_a_readable_validation_error[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000]
+0.00s teardown tests/reader/test_pronunciation_preview_admission.py::test_invalid_timeout_is_a_readable_validation_error[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000]
+0.00s setup    tests/reader/test_pronunciation_preview_admission.py::test_invalid_timeout_is_a_readable_validation_error[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000]
+============================== 17 passed in 0.30s ==============================
+PASS: tests/reader/test_pronunciation_preview_admission.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56
+RUN: required suite: tests/ui/test_pronunciation_preview.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04047fd86ac5/validation-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/60e93dd8c124/pronunciation/carr-library
+configfile: pyproject.toml
+collecting ... collected 18 items
+
+tests/ui/test_pronunciation_preview.py::test_async_literal_preview_reaches_one_completion_and_never_mutates_source PASSED [  5%]
+tests/ui/test_pronunciation_preview.py::test_closed_editor_ignores_a_late_success_callback PASSED [ 11%]
+tests/ui/test_pronunciation_preview.py::test_cancel_after_worker_completion_before_dispatch_never_applies_a_result PASSED [ 16%]
+tests/ui/test_pronunciation_preview.py::test_failed_preview_settles_without_partial_result_or_false_success PASSED [ 22%]
+tests/ui/test_pronunciation_preview.py::test_overlapping_preview_cannot_replace_its_pending_completion PASSED [ 27%]
+tests/ui/test_pronunciation_preview.py::test_stale_generation_callback_cannot_finish_a_later_preview PASSED [ 33%]
+tests/ui/test_pronunciation_preview.py::test_invalid_dictionary_import_leaves_existing_rules_and_pending_text PASSED [ 38%]
+tests/ui/test_pronunciation_preview.py::test_dictionary_import_keeps_source_and_rechecks_the_current_guard PASSED [ 44%]
+tests/ui/test_pronunciation_preview.py::test_dictionary_export_preserves_an_externally_changed_approved_destination PASSED [ 50%]
+tests/ui/test_pronunciation_preview.py::test_dictionary_export_cannot_replace_the_reading_project_original PASSED [ 55%]
+tests/ui/test_pronunciation_preview.py::test_settled_preview_restores_autosave_without_applying_partial_text[cancel] PASSED [ 61%]
+tests/ui/test_pronunciation_preview.py::test_settled_preview_restores_autosave_without_applying_partial_text[error] PASSED [ 66%]
+tests/ui/test_pronunciation_preview.py::test_settled_preview_restores_autosave_without_applying_partial_text[declined-proposal] PASSED [ 72%]
+tests/ui/test_pronunciation_preview.py::test_settled_preview_restores_autosave_without_applying_partial_text[changed-draft] PASSED [ 77%]
+tests/ui/test_pronunciation_preview.py::test_preview_settlement_restarts_recovery_only_when_close_keeps_editor_open[keep-editing] PASSED [ 83%]
+tests/ui/test_pronunciation_preview.py::test_preview_settlement_restarts_recovery_only_when_close_keeps_editor_open[closed] PASSED [ 88%]
+tests/ui/test_pronunciation_preview.py::test_late_completion_after_destroy_does_not_restart_native_timer PASSED [ 94%]
+tests/ui/test_pronunciation_preview.py::test_settlement_does_not_restart_timer_during_a_new_preview PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-aeqcak3m/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.09s call     tests/ui/test_pronunciation_preview.py::test_failed_preview_settles_without_partial_result_or_false_success
+0.04s call     tests/ui/test_pronunciation_preview.py::test_settled_preview_restores_autosave_without_applying_partial_text[cancel]
+0.01s call     tests/ui/test_pronunciation_preview.py::test_preview_settlement_restarts_recovery_only_when_close_keeps_editor_open[closed]
+0.01s call     tests/ui/test_pronunciation_preview.py::test_settlement_does_not_restart_timer_during_a_new_preview
+0.01s call     tests/ui/test_pronunciation_preview.py::test_late_completion_after_destroy_does_not_restart_native_timer
+============================== 18 passed in 0.33s ==============================
+PASS: tests/ui/test_pronunciation_preview.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.55
+RUN: required suite: tests/reader/test_narration.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04047fd86ac5/validation-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/60e93dd8c124/pronunciation/carr-library
+configfile: pyproject.toml
+collecting ... collected 32 items
+
+tests/reader/test_scoped_pronunciation.py::test_scope_is_explicit_and_specific_voice_overrides_only_the_same_source_match PASSED [  3%]
+tests/reader/test_scoped_pronunciation.py::test_missing_context_skips_scoped_pattern_without_launching_a_worker PASSED [  6%]
+tests/reader/test_scoped_pronunciation.py::test_real_regex_and_literals_merge_in_one_unicode_non_cascading_pass PASSED [  9%]
+tests/reader/test_scoped_pronunciation.py::test_real_zero_width_matches_insert_without_losing_source_characters PASSED [ 12%]
+tests/reader/test_scoped_pronunciation.py::test_invalid_pattern_or_replacement_cannot_partially_edit_a_project[invalid-pattern] PASSED [ 15%]
+tests/reader/test_scoped_pronunciation.py::test_invalid_pattern_or_replacement_cannot_partially_edit_a_project[unknown-capture] PASSED [ 18%]
+tests/reader/test_scoped_pronunciation.py::test_actual_catastrophic_regex_hits_deadline_and_leaves_no_live_child PASSED [ 21%]
+tests/reader/test_scoped_pronunciation.py::test_actual_started_regex_worker_is_cancelled_and_reaped PASSED [ 25%]
+tests/reader/test_scoped_pronunciation.py::test_real_pattern_match_count_and_expansion_are_bounded PASSED [ 28%]
+tests/reader/test_scoped_pronunciation.py::test_cancellation_also_interrupts_the_ordinary_literal_matcher PASSED [ 31%]
+tests/reader/test_scoped_pronunciation.py::test_legacy_project_bytes_keep_version_two_and_descriptive_language_semantics PASSED [ 34%]
+tests/reader/test_scoped_pronunciation.py::test_scoped_project_uses_explicit_version_three_and_preserves_undo_source PASSED [ 37%]
+tests/reader/test_scoped_pronunciation.py::test_legacy_versions_never_silently_activate_new_rule_fields PASSED [ 40%]
+tests/reader/test_scoped_pronunciation.py::test_canonical_dictionary_is_explicitly_imported_with_language_and_voice_scope PASSED [ 43%]
+tests/reader/test_scoped_pronunciation.py::test_interchange_preserves_legacy_label_without_promoting_it_to_scope PASSED [ 46%]
+tests/reader/test_scoped_pronunciation.py::test_dictionary_invalid_scope_flags_and_unsafe_fields_fail_closed[boolean-flags] PASSED [ 50%]
+tests/reader/test_scoped_pronunciation.py::test_dictionary_invalid_scope_flags_and_unsafe_fields_fail_closed[missing-language] PASSED [ 53%]
+tests/reader/test_scoped_pronunciation.py::test_dictionary_invalid_scope_flags_and_unsafe_fields_fail_closed[control-voice] PASSED [ 56%]
+tests/reader/test_scoped_pronunciation.py::test_dictionary_invalid_scope_flags_and_unsafe_fields_fail_closed[unknown-field] PASSED [ 59%]
+tests/reader/test_scoped_pronunciation.py::test_dictionary_invalid_scope_flags_and_unsafe_fields_fail_closed[duplicate-scope] PASSED [ 62%]
+tests/reader/test_scoped_pronunciation.py::test_dictionary_invalid_scope_flags_and_unsafe_fields_fail_closed[unknown-schema] PASSED [ 65%]
+tests/reader/test_scoped_pronunciation.py::test_scoped_dictionary_survives_current_complete_backup_and_restore PASSED [ 68%]
+tests/reader/test_scoped_pronunciation.py::test_malformed_worker_response_is_not_adopted PASSED [ 71%]
+tests/reader/test_scoped_pronunciation.py::test_preallocation_bound_preserves_small_captures_and_literal_template_escapes[literal-backslashes] PASSED [ 75%]
+tests/reader/test_scoped_pronunciation.py::test_preallocation_bound_preserves_small_captures_and_literal_template_escapes[octal-literals] PASSED [ 78%]
+tests/reader/test_scoped_pronunciation.py::test_preallocation_bound_preserves_small_captures_and_literal_template_escapes[two-digit-group] PASSED [ 81%]
+tests/reader/test_scoped_pronunciation.py::test_preallocation_bound_preserves_small_captures_and_literal_template_escapes[three-octal-digits] PASSED [ 84%]
+tests/reader/test_scoped_pronunciation.py::test_preallocation_bound_preserves_small_captures_and_literal_template_escapes[named-small-capture] PASSED [ 87%]
+tests/reader/test_scoped_pronunciation.py::test_preallocation_bound_preserves_small_captures_and_literal_template_escapes[unmatched-capture] PASSED [ 90%]
+tests/reader/test_scoped_pronunciation.py::test_preallocation_bound_preserves_small_captures_and_literal_template_escapes[whole-match] PASSED [ 93%]
+tests/reader/test_scoped_pronunciation.py::test_capture_expansion_guard_uses_spans_before_copying_source_groups PASSED [ 96%]
+tests/reader/test_scoped_pronunciation.py::test_real_large_capture_expansion_is_rejected_without_any_posix_memory_limit PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-quqh_263/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.65s call     tests/reader/test_scoped_pronunciation.py::test_scoped_dictionary_survives_current_complete_backup_and_restore
+0.22s call     tests/reader/test_scoped_pronunciation.py::test_actual_catastrophic_regex_hits_deadline_and_leaves_no_live_child
+0.13s call     tests/reader/test_scoped_pronunciation.py::test_real_pattern_match_count_and_expansion_are_bounded
+0.09s call     tests/reader/test_scoped_pronunciation.py::test_real_large_capture_expansion_is_rejected_without_any_posix_memory_limit
+0.06s call     tests/reader/test_scoped_pronunciation.py::test_real_zero_width_matches_insert_without_losing_source_characters
+============================== 32 passed in 1.47s ==============================
+PASS: tests/reader/test_scoped_pronunciation.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.78
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04047fd86ac5/validation-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/60e93dd8c124/pronunciation/carr-library
+configfile: pyproject.toml
+collecting ... collected 44 items
+
+tests/reader/test_narration.py::test_reading_edits_preserve_immutable_source_and_explicit_provenance PASSED [  2%]
+tests/reader/test_narration.py::test_source_hash_mismatch_fails_without_retargeting PASSED [  4%]
+tests/reader/test_narration.py::test_revision_undo_redo_and_branch_keep_original_and_unique_numbers PASSED [  6%]
+tests/reader/test_narration.py::test_dictionary_is_literal_longest_first_and_does_not_cascade PASSED [  9%]
+tests/reader/test_narration.py::test_pronunciation_language_label_is_not_automatic_language_detection PASSED [ 11%]
+tests/reader/test_narration.py::test_pronunciation_expansion_is_bounded_before_building_giant_string PASSED [ 13%]
+tests/reader/test_narration.py::test_shared_prefix_dictionary_has_explicit_work_budget PASSED [ 15%]
+tests/reader/test_narration.py::test_spacing_preview_does_not_invent_punctuation_or_accents PASSED [ 18%]
+tests/reader/test_narration.py::test_conservative_unicode_offset_map_has_no_false_changed_alignment PASSED [ 20%]
+tests/reader/test_narration.py::test_source_span_ranges_cover_reading_text_without_false_edges[-] PASSED [ 22%]
+tests/reader/test_narration.py::test_source_span_ranges_cover_reading_text_without_false_edges[-new] PASSED [ 25%]
+tests/reader/test_narration.py::test_source_span_ranges_cover_reading_text_without_false_edges[old-] PASSED [ 27%]
+tests/reader/test_narration.py::test_source_span_ranges_cover_reading_text_without_false_edges[X-Y] PASSED [ 29%]
+tests/reader/test_narration.py::test_source_span_ranges_cover_reading_text_without_false_edges[same-same] PASSED [ 31%]
+tests/reader/test_narration.py::test_unicode_project_roundtrip_retains_history_rules_and_source PASSED [ 34%]
+tests/reader/test_narration.py::test_malformed_saved_project_is_rejected[<lambda>0] PASSED [ 36%]
+tests/reader/test_narration.py::test_malformed_saved_project_is_rejected[<lambda>1] PASSED [ 38%]
+tests/reader/test_narration.py::test_malformed_saved_project_is_rejected[<lambda>2] PASSED [ 40%]
+tests/reader/test_narration.py::test_malformed_saved_project_is_rejected[<lambda>3] PASSED [ 43%]
+tests/reader/test_narration.py::test_malformed_saved_project_is_rejected[<lambda>4] PASSED [ 45%]
+tests/reader/test_narration.py::test_malformed_saved_project_is_rejected[<lambda>5] PASSED [ 47%]
+tests/reader/test_narration.py::test_duplicate_json_field_cannot_override_original_identity PASSED [ 50%]
+tests/reader/test_narration.py::test_save_load_and_stale_save_preserve_existing_bytes PASSED [ 52%]
+tests/reader/test_narration.py::test_save_cannot_change_original_even_with_valid_lease PASSED [ 54%]
+tests/reader/test_narration.py::test_draft_recovery_is_separate_and_conflicting_draft_is_kept PASSED [ 56%]
+tests/reader/test_narration.py::test_atomic_save_failure_preserves_previous_and_removes_staging PASSED [ 59%]
+tests/reader/test_narration.py::test_project_symlink_and_hardlink_are_rejected PASSED [ 61%]
+tests/reader/test_narration.py::test_backup_snapshot_has_safe_relative_names_and_validated_payloads PASSED [ 63%]
+tests/reader/test_narration.py::test_snapshot_refuses_unknown_files_and_corruption PASSED [ 65%]
+tests/reader/test_narration.py::test_list_filters_source_workspace_and_keeps_independent_projects PASSED [ 68%]
+tests/reader/test_narration.py::test_utf8_import_and_export_preserve_original_and_refuse_silent_overwrite PASSED [ 70%]
+tests/reader/test_narration.py::test_empty_utf8_document_imports_as_an_independent_blank_copy PASSED [ 72%]
+tests/reader/test_narration.py::test_save_as_forks_project_without_retargting_source_or_erasing_history PASSED [ 75%]
+tests/reader/test_narration.py::test_imported_source_path_survives_save_reopen_fork_and_blocks_alias_export PASSED [ 77%]
+tests/reader/test_narration.py::test_v1_reading_projects_remain_readable_without_inventing_a_source_path PASSED [ 79%]
+tests/reader/test_narration.py::test_saved_external_original_paths_are_local_absolute_provenance[relative.txt] PASSED [ 81%]
+tests/reader/test_narration.py::test_saved_external_original_paths_are_local_absolute_provenance[../original.txt] PASSED [ 84%]
+tests/reader/test_narration.py::test_saved_external_original_paths_are_local_absolute_provenance[//server/share/file.txt] PASSED [ 86%]
+tests/reader/test_narration.py::test_saved_external_original_paths_are_local_absolute_provenance[\\\\server\\share\\file.txt] PASSED [ 88%]
+tests/reader/test_narration.py::test_saved_external_original_paths_are_local_absolute_provenance[C:\\source.txt:secret] PASSED [ 90%]
+tests/reader/test_narration.py::test_saved_external_original_paths_are_local_absolute_provenance[https://example.test/file] PASSED [ 93%]
+tests/reader/test_narration.py::test_missing_external_source_still_cannot_be_replaced PASSED [ 95%]
+tests/reader/test_narration.py::test_library_backup_preserves_new_source_path_and_exact_legacy_reading_bytes[False] PASSED [ 97%]
+tests/reader/test_narration.py::test_library_backup_preserves_new_source_path_and_exact_legacy_reading_bytes[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-08y7k5t0/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.55s call     tests/reader/test_narration.py::test_library_backup_preserves_new_source_path_and_exact_legacy_reading_bytes[False]
+0.06s call     tests/reader/test_narration.py::test_library_backup_preserves_new_source_path_and_exact_legacy_reading_bytes[True]
+0.03s call     tests/reader/test_narration.py::test_save_load_and_stale_save_preserve_existing_bytes
+0.00s call     tests/reader/test_narration.py::test_list_filters_source_workspace_and_keeps_independent_projects
+0.00s call     tests/reader/test_narration.py::test_backup_snapshot_has_safe_relative_names_and_validated_payloads
+============================== 44 passed in 0.82s ==============================
+PASS: tests/reader/test_narration.py: junit_passed=44, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.09
+Required suites complete: 4; passed=4; failed=0

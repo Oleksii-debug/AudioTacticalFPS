@@ -508,3 +508,152 @@ def test_reading_export_honours_cancellation_during_final_staging(source, tmp_pa
     ReadingActions(frame, dialogs=Dialogs(path=target)).export_state()
     assert not target.exists() and not list(tmp_path.glob('.research-export-*'))
     assert 'cancelled' in frame.messages[-1]
+
+
+def _queued_state_transfer(source, tmp_path, action):
+    app, workspace, book, desk, raw = source
+    state = ReadingState(app.root)
+    state.remember(desk.page(2).location)
+    bookmark = state.add_bookmark(desk.page(3).location, 'Retained seminar bookmark')
+    target = tmp_path / 'reading-state.json'
+    if action == 'import':
+        target.write_text(state.export_state(workspace), encoding='utf-8')
+        state.delete_bookmark(workspace, book['edition'], bookmark.id)
+    frame = Frame(app, workspace)
+    pending = []
+
+    def enqueue(title, operation, done):
+        frame.jobs.append(title)
+        frame.cancel_event.clear()
+        pending.append((operation, done))
+
+    frame.run_job = enqueue
+    actions = ReadingActions(frame, dialogs=Dialogs(path=target))
+    getattr(actions, action + '_state')()
+    assert len(pending) == 1
+    return frame, target, pending[0], bookmark
+
+
+@pytest.mark.parametrize('action', ['export', 'import'])
+@pytest.mark.parametrize('change', ['workspace', 'topic', 'library', 'closed'])
+def test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context(
+        source, tmp_path, action, change):
+    app, workspace, book, desk, raw = source
+    frame, target, (operation, done), bookmark = _queued_state_transfer(source, tmp_path, action)
+    result = operation()
+    exported_bytes = target.read_bytes()
+    state_bytes = (app.root / 'reading-state.json').read_bytes()
+    if change == 'workspace':
+        frame.active = ('another-library', None)
+    elif change == 'topic':
+        frame.active = (workspace, 'another-topic')
+    elif change == 'library':
+        frame.library = SimpleNamespace(root=tmp_path / 'another-root')
+    else:
+        frame._closing = True
+    frame.report('Current context has its own status.')
+    done(result)
+    assert frame.messages == ['Current context has its own status.']
+    assert target.read_bytes() == exported_bytes
+    assert (app.root / 'reading-state.json').read_bytes() == state_bytes
+    assert ReadingState(app.root).resume(workspace, book['edition']) == desk.page(2).location
+    assert ReadingState(app.root).bookmarks(workspace, book['edition']) == (bookmark,)
+    assert app.assets.resolve(book['asset']).read_bytes().decode('utf-8') == raw
+    assert frame.evidence.note == 'Unsaved private note'
+
+
+@pytest.mark.parametrize('action', ['export', 'import'])
+def test_state_transfer_reports_a_committed_result_after_late_cancel(source, tmp_path, action):
+    app, workspace, book, _, _ = source
+    frame, target, (operation, done), bookmark = _queued_state_transfer(source, tmp_path, action)
+    result = operation()
+    frame.cancel_event.set()
+    done(result)
+    assert len(frame.messages) == 1
+    assert ('exported.' if action == 'export' else 'imported: 1 entries.') in frame.messages[0]
+    assert 'not exported' not in frame.messages[0] and 'not imported' not in frame.messages[0]
+    assert target.is_file()
+    assert ReadingState(app.root).bookmarks(workspace, book['edition']) == (bookmark,)
+
+
+@pytest.mark.parametrize('existing', [False, True], ids=['new', 'approved-replacement'])
+def test_reading_export_rechecks_context_before_final_publication(
+        source, tmp_path, monkeypatch, existing):
+    from carr_library.research import export_file
+
+    app, workspace, book, desk, raw = source
+    state = ReadingState(app.root)
+    state.remember(desk.page(2).location)
+    frame = Frame(app, workspace)
+    target = tmp_path / 'reading-state.json'
+    previous = b'Approved existing external bytes'
+    if existing:
+        target.write_bytes(previous)
+    monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', lambda *_: True)
+    original = export_file.os.fsync
+    switched = []
+
+    def flush_then_switch(descriptor):
+        original(descriptor)
+        if not switched:
+            switched.append(True)
+            frame.active = (workspace, 'different-topic')
+
+    monkeypatch.setattr(export_file.os, 'fsync', flush_then_switch)
+    ReadingActions(frame, dialogs=Dialogs(path=target)).export_state()
+    assert switched
+    if existing:
+        assert target.read_bytes() == previous
+    else:
+        assert not target.exists()
+    assert not list(tmp_path.glob('.research-export-*'))
+    assert not any('page bookmarks exported.' in message for message in frame.messages)
+    assert state.resume(workspace, book['edition']) == desk.page(2).location
+    assert app.assets.resolve(book['asset']).read_bytes().decode('utf-8') == raw
+
+
+def test_reading_state_import_uses_the_bounded_document_snapshot_before_state_changes(
+        source, tmp_path, monkeypatch):
+    from carr_library.reader import narration_text
+    from carr_library.reader.reading_state import MAX_BYTES
+
+    app, workspace, book, desk, _ = source
+    state = ReadingState(app.root)
+    bookmark = state.add_bookmark(desk.page(3).location, 'Exact selected state')
+    target = tmp_path / 'reading-state.json'
+    target.write_text(state.export_state(workspace), encoding='utf-8')
+    state.delete_bookmark(workspace, book['edition'], bookmark.id)
+    before = state.path.read_bytes()
+    reads = []
+
+    def changed_document(path, *, byte_budget):
+        reads.append((path, byte_budget))
+        raise ValueError('The selected document changed while reading.')
+
+    monkeypatch.setattr(narration_text, 'read_document', changed_document)
+    frame = Frame(app, workspace)
+    ReadingActions(frame, dialogs=Dialogs(path=target)).import_state()
+    assert reads == [(target, MAX_BYTES)]
+    assert state.path.read_bytes() == before
+    assert not state.bookmarks(workspace, book['edition'])
+    assert 'changed while reading' in frame.messages[-1]
+
+
+@pytest.mark.parametrize('payload', [b'', b'\xff', b'{}'])
+def test_reading_state_import_keeps_current_state_after_invalid_selected_bytes(
+        source, tmp_path, payload):
+    app, workspace, book, desk, _ = source
+    state = ReadingState(app.root)
+    position = desk.page(2).location
+    state.remember(position)
+    item = state.add_bookmark(position, 'Keep current reading state')
+    before = state.path.read_bytes()
+    target = tmp_path / 'invalid-state.json'
+    target.write_bytes(payload)
+    frame = Frame(app, workspace)
+    ReadingActions(frame, dialogs=Dialogs(path=target)).import_state()
+    assert state.path.read_bytes() == before
+    assert state.resume(workspace, book['edition']) == position
+    assert state.bookmarks(workspace, book['edition']) == (item,)
+    assert target.read_bytes() == payload
+    assert not any('Reading state imported:' in message for message in frame.messages)

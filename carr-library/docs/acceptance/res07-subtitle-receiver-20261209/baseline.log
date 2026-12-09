@@ -1,0 +1,352 @@
+.................................F......FFF......FF..................... [ 74%]
+.............FFF..FFFF..F                                                [100%]
+=================================== FAILURES ===================================
+_ test_editor_retains_complete_source_bridge_timing_contract[timed_json_edges] _
+
+prepared_environment = <function prepared_environment.<locals>.make at 0x7f12f7f42ca0>
+real_protocol_child = ['3633397c2b784748286c3a33092380ebc814ac83d5e434d2c9ef034e5bf596e2', '3633397c2b784748286c3a33092380ebc814ac83d5e434d2c9ef034e5bf596e2']
+mode = 'timed_json_edges'
+
+    @pytest.mark.parametrize('mode', ['timed_json_edges', 'timed_json_empty'])
+    def test_editor_retains_complete_source_bridge_timing_contract(prepared_environment, real_protocol_child, mode):
+        import runpy
+        service, manifest, source, settings = prepared_environment(mode=mode, settings={'output_json': True})
+        identity = service.prepare([source], manifest, settings)
+        summary = service.run(identity, manifest, timeout=10)
+        row = next(item for item in summary['outputs'] if item['format'] == 'json')
+        raw = (Path(summary['results_root']) / row['path']).read_bytes()
+        transcript = json.loads(raw)
+        verified_segments = runpy.run_path(str(Path(__file__).parents[1] / 'scripts/supplied_asr_v43_bridge.py'))['verified_segments']
+        verified_segments(dict(transcript, detected_language='uk'), {'language': 'auto'})
+        project = edits.from_verified(service, identity, row['path'])
+        assert project['duration_ms'] == round(transcript['duration'] * 1000)
+        assert project['source']['output_sha256'] == sha256(raw).hexdigest()
+        assert [cue['text'] for cue in project['cues']] == [item['text'] for item in transcript['segments']]
+        if mode == 'timed_json_edges':
+            assert [(cue['start_ms'], cue['end_ms']) for cue in project['cues']] == [(250, 250), (2000, 4750)]
+            before = deepcopy(project)
+>           with pytest.raises(edits.SrtTimingError) as error:
+                               ^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'carr_library.transcription_subtitles' has no attribute 'SrtTimingError'
+
+tests/test_transcription_subtitles.py:308: AttributeError
+_______________ test_depth_scan_honors_cancel_before_json_parser _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f12f7dba1b0>
+
+    def test_depth_scan_honors_cancel_before_json_parser(monkeypatch):
+        raw = b'{"text":"' + b'x' * (3 * 65536) + b'"}'
+        calls = []
+        def cancelled():
+            calls.append(True)
+            return len(calls) == 3
+        def unexpected(*args, **kwargs):
+            pytest.fail('JSON parser must not run after depth scan cancellation')
+        monkeypatch.setattr(edits.json, 'loads', unexpected)
+        with pytest.raises(InterruptedError):
+>           edits._decode(raw, cancelled=cancelled)
+E           TypeError: _decode() got an unexpected keyword argument 'cancelled'
+
+tests/test_transcription_subtitles.py:366: TypeError
+_____________ test_cancel_after_json_parser_does_not_return_value ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f12f7da9fd0>
+
+    def test_cancel_after_json_parser_does_not_return_value(monkeypatch):
+        stopped = False
+        loads = json.loads
+        def parse(*args, **kwargs):
+            nonlocal stopped
+            value = loads(*args, **kwargs)
+            stopped = True
+            return value
+        monkeypatch.setattr(edits.json, 'loads', parse)
+        with pytest.raises(InterruptedError):
+>           edits._decode(b'{"text":"safe"}', cancelled=lambda: stopped)
+E           TypeError: _decode() got an unexpected keyword argument 'cancelled'
+
+tests/test_transcription_subtitles.py:380: TypeError
+__________________ test_read_cancels_after_one_bounded_block ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_read_cancels_after_one_bo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f12f7da80b0>
+
+    def test_read_cancels_after_one_bounded_block(tmp_path, monkeypatch):
+        import io
+        data = b'x' * (3 * 65536)
+        path = tmp_path / 'subtitle.json'
+        path.write_bytes(data)
+        reads = []
+        class TrackingStream(io.BytesIO):
+            def read(self, size=-1):
+                reads.append(size)
+                return super().read(size)
+        monkeypatch.setattr(edits.jobs, 'verified_reader', lambda path: TrackingStream(data))
+        with pytest.raises(InterruptedError):
+            edits._read(path, lambda: bool(reads))
+>       assert reads == [65536]
+E       assert [16777217] == [65536]
+E         
+E         At index 0 diff: 16777217 != 65536
+E         Use -v to get more diff
+
+tests/test_transcription_subtitles.py:396: AssertionError
+____________ test_load_project_honors_stop_between_read_and_decode _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f12f7daade0>
+
+    def test_load_project_honors_stop_between_read_and_decode(monkeypatch):
+        monkeypatch.setattr(edits, '_read', lambda path, cancelled: b'not JSON')
+        with pytest.raises(InterruptedError):
+>           edits.load_project('unused.json', cancelled=lambda: True)
+
+tests/test_transcription_subtitles.py:422: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/transcription_subtitles.py:306: in load_project
+    return validate_project(_decode(raw), cancelled=cancelled), sha256(raw).hexdigest()
+                            ^^^^^^^^^^^^
+src/carr_library/transcription_subtitles.py:117: in _decode
+    return json.loads(raw.decode('utf-8-sig'), object_pairs_hook=_unique,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py:359: in loads
+    return cls(**kw).decode(s)
+           ^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x7f12f7dbaf90>, s = 'not JSON'
+idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py:356: JSONDecodeError
+___________ test_speaker_import_honors_stop_between_read_and_decode ____________
+
+project = {'cues': [{'end_ms': 1500, 'id': 'cue-000001', 'speakers': [], 'start_ms': 100, ...}, {'end_ms': 3000, 'id': 'cue-0000... 'duration_ms': 5000, 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'schema': 'carr-transcription-subtitle-project/1', ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f12f7dbb410>
+
+    def test_speaker_import_honors_stop_between_read_and_decode(project, monkeypatch):
+        before = deepcopy(project)
+        stopped = False
+        def read(path, cancelled):
+            nonlocal stopped
+            stopped = True
+            return b'not JSON'
+        monkeypatch.setattr(edits, '_read', read)
+        with pytest.raises(InterruptedError):
+>           edits.import_speakers(project, 'unused.json', cancelled=lambda: stopped)
+
+tests/test_transcription_subtitles.py:434: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/transcription_subtitles.py:454: in import_speakers
+    value = _decode(raw)
+            ^^^^^^^^^^^^
+src/carr_library/transcription_subtitles.py:117: in _decode
+    return json.loads(raw.decode('utf-8-sig'), object_pairs_hook=_unique,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py:359: in loads
+    return cls(**kw).decode(s)
+           ^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x7f12f7dbb020>, s = 'not JSON'
+idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py:356: JSONDecodeError
+___________ test_visible_zero_duration_is_not_published_as_webvtt[0] ___________
+
+project = {'cues': [{'end_ms': 100, 'id': 'cue-000001', 'speakers': [], 'start_ms': 100, ...}, {'end_ms': 3000, 'id': 'cue-00000... 'duration_ms': 5000, 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'schema': 'carr-transcription-subtitle-project/1', ...}
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_visible_zero_duration_is_0')
+index = 0
+
+    @pytest.mark.parametrize('index', [0, 1, 2])
+    def test_visible_zero_duration_is_not_published_as_webvtt(project, tmp_path, index):
+        cue = project['cues'][index]
+        cue['end_ms'] = cue['start_ms']
+        before = deepcopy(project)
+>       with pytest.raises(edits.WebVttTimingError) as error:
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'carr_library.transcription_subtitles' has no attribute 'WebVttTimingError'
+
+tests/test_transcription_subtitle_safety.py:237: AttributeError
+___________ test_visible_zero_duration_is_not_published_as_webvtt[1] ___________
+
+project = {'cues': [{'end_ms': 1500, 'id': 'cue-000001', 'speakers': [], 'start_ms': 100, ...}, {'end_ms': 1500, 'id': 'cue-0000... 'duration_ms': 5000, 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'schema': 'carr-transcription-subtitle-project/1', ...}
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_visible_zero_duration_is_1')
+index = 1
+
+    @pytest.mark.parametrize('index', [0, 1, 2])
+    def test_visible_zero_duration_is_not_published_as_webvtt(project, tmp_path, index):
+        cue = project['cues'][index]
+        cue['end_ms'] = cue['start_ms']
+        before = deepcopy(project)
+>       with pytest.raises(edits.WebVttTimingError) as error:
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'carr_library.transcription_subtitles' has no attribute 'WebVttTimingError'
+
+tests/test_transcription_subtitle_safety.py:237: AttributeError
+___________ test_visible_zero_duration_is_not_published_as_webvtt[2] ___________
+
+project = {'cues': [{'end_ms': 1500, 'id': 'cue-000001', 'speakers': [], 'start_ms': 100, ...}, {'end_ms': 3000, 'id': 'cue-0000... 'duration_ms': 5000, 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'schema': 'carr-transcription-subtitle-project/1', ...}
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_visible_zero_duration_is_2')
+index = 2
+
+    @pytest.mark.parametrize('index', [0, 1, 2])
+    def test_visible_zero_duration_is_not_published_as_webvtt(project, tmp_path, index):
+        cue = project['cues'][index]
+        cue['end_ms'] = cue['start_ms']
+        before = deepcopy(project)
+>       with pytest.raises(edits.WebVttTimingError) as error:
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'carr_library.transcription_subtitles' has no attribute 'WebVttTimingError'
+
+tests/test_transcription_subtitle_safety.py:237: AttributeError
+_______________ test_webvtt_timing_preflight_polls_cancellation ________________
+
+project = {'cues': [{'end_ms': 1500, 'id': 'cue-000001', 'speakers': [], 'start_ms': 100, ...}, {'end_ms': 3000, 'id': 'cue-0000... 'duration_ms': 5000, 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'schema': 'carr-transcription-subtitle-project/1', ...}
+
+    def test_webvtt_timing_preflight_polls_cancellation(project):
+        calls = []
+        def cancelled():
+            calls.append(True)
+            return len(calls) == 2
+        with pytest.raises(InterruptedError):
+>           edits.require_webvtt_timing(project, cancelled=cancelled)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'carr_library.transcription_subtitles' has no attribute 'require_webvtt_timing'
+
+tests/test_transcription_subtitle_safety.py:278: AttributeError
+_________ test_srt_only_export_rejects_visible_zero_before_staging[0] __________
+
+project = {'cues': [{'end_ms': 100, 'id': 'cue-000001', 'speakers': [], 'start_ms': 100, ...}, {'end_ms': 3000, 'id': 'cue-00000... 'duration_ms': 5000, 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'schema': 'carr-transcription-subtitle-project/1', ...}
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_srt_only_export_rejects_v0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f12f7dbbfb0>
+index = 0
+
+    @pytest.mark.parametrize('index', [0, 1, 2])
+    def test_srt_only_export_rejects_visible_zero_before_staging(project, tmp_path, monkeypatch, index):
+        cue = project['cues'][index]
+        cue['end_ms'] = cue['start_ms']
+        before = deepcopy(project)
+        root = tmp_path / 'library'
+        root.mkdir()
+    
+        def unexpected_stage(*args, **kwargs):
+            pytest.fail('A collapsed visible cue must be rejected before staging.')
+    
+        monkeypatch.setattr(edits, 'mkdtemp', unexpected_stage)
+>       with pytest.raises(edits.SrtTimingError) as error:
+                           ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'carr_library.transcription_subtitles' has no attribute 'SrtTimingError'
+
+tests/test_transcription_subtitle_safety.py:295: AttributeError
+_________ test_srt_only_export_rejects_visible_zero_before_staging[1] __________
+
+project = {'cues': [{'end_ms': 1500, 'id': 'cue-000001', 'speakers': [], 'start_ms': 100, ...}, {'end_ms': 1500, 'id': 'cue-0000... 'duration_ms': 5000, 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'schema': 'carr-transcription-subtitle-project/1', ...}
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_srt_only_export_rejects_v1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f12f7dbaf90>
+index = 1
+
+    @pytest.mark.parametrize('index', [0, 1, 2])
+    def test_srt_only_export_rejects_visible_zero_before_staging(project, tmp_path, monkeypatch, index):
+        cue = project['cues'][index]
+        cue['end_ms'] = cue['start_ms']
+        before = deepcopy(project)
+        root = tmp_path / 'library'
+        root.mkdir()
+    
+        def unexpected_stage(*args, **kwargs):
+            pytest.fail('A collapsed visible cue must be rejected before staging.')
+    
+        monkeypatch.setattr(edits, 'mkdtemp', unexpected_stage)
+>       with pytest.raises(edits.SrtTimingError) as error:
+                           ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'carr_library.transcription_subtitles' has no attribute 'SrtTimingError'
+
+tests/test_transcription_subtitle_safety.py:295: AttributeError
+_________ test_srt_only_export_rejects_visible_zero_before_staging[2] __________
+
+project = {'cues': [{'end_ms': 1500, 'id': 'cue-000001', 'speakers': [], 'start_ms': 100, ...}, {'end_ms': 3000, 'id': 'cue-0000... 'duration_ms': 5000, 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'schema': 'carr-transcription-subtitle-project/1', ...}
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_srt_only_export_rejects_v2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f12f7e0ef00>
+index = 2
+
+    @pytest.mark.parametrize('index', [0, 1, 2])
+    def test_srt_only_export_rejects_visible_zero_before_staging(project, tmp_path, monkeypatch, index):
+        cue = project['cues'][index]
+        cue['end_ms'] = cue['start_ms']
+        before = deepcopy(project)
+        root = tmp_path / 'library'
+        root.mkdir()
+    
+        def unexpected_stage(*args, **kwargs):
+            pytest.fail('A collapsed visible cue must be rejected before staging.')
+    
+        monkeypatch.setattr(edits, 'mkdtemp', unexpected_stage)
+>       with pytest.raises(edits.SrtTimingError) as error:
+                           ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'carr_library.transcription_subtitles' has no attribute 'SrtTimingError'
+
+tests/test_transcription_subtitle_safety.py:295: AttributeError
+_________________ test_srt_timing_preflight_polls_cancellation _________________
+
+project = {'cues': [{'end_ms': 1500, 'id': 'cue-000001', 'speakers': [], 'start_ms': 100, ...}, {'end_ms': 3000, 'id': 'cue-0000... 'duration_ms': 5000, 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'schema': 'carr-transcription-subtitle-project/1', ...}
+
+    def test_srt_timing_preflight_polls_cancellation(project):
+        calls = []
+        def cancelled():
+            calls.append(True)
+            return len(calls) == 2
+        with pytest.raises(InterruptedError):
+>           edits.require_srt_timing(project, cancelled=cancelled)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'carr_library.transcription_subtitles' has no attribute 'require_srt_timing'
+
+tests/test_transcription_subtitle_safety.py:330: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_transcription_subtitles.py::test_editor_retains_complete_source_bridge_timing_contract[timed_json_edges]
+FAILED tests/test_transcription_subtitles.py::test_depth_scan_honors_cancel_before_json_parser
+FAILED tests/test_transcription_subtitles.py::test_cancel_after_json_parser_does_not_return_value
+FAILED tests/test_transcription_subtitles.py::test_read_cancels_after_one_bounded_block
+FAILED tests/test_transcription_subtitles.py::test_load_project_honors_stop_between_read_and_decode
+FAILED tests/test_transcription_subtitles.py::test_speaker_import_honors_stop_between_read_and_decode
+FAILED tests/test_transcription_subtitle_safety.py::test_visible_zero_duration_is_not_published_as_webvtt[0]
+FAILED tests/test_transcription_subtitle_safety.py::test_visible_zero_duration_is_not_published_as_webvtt[1]
+FAILED tests/test_transcription_subtitle_safety.py::test_visible_zero_duration_is_not_published_as_webvtt[2]
+FAILED tests/test_transcription_subtitle_safety.py::test_webvtt_timing_preflight_polls_cancellation
+FAILED tests/test_transcription_subtitle_safety.py::test_srt_only_export_rejects_visible_zero_before_staging[0]
+FAILED tests/test_transcription_subtitle_safety.py::test_srt_only_export_rejects_visible_zero_before_staging[1]
+FAILED tests/test_transcription_subtitle_safety.py::test_srt_only_export_rejects_visible_zero_before_staging[2]
+FAILED tests/test_transcription_subtitle_safety.py::test_srt_timing_preflight_polls_cancellation
+14 failed, 83 passed in 1.65s

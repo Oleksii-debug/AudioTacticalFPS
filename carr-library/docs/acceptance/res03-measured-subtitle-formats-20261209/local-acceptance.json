@@ -1,0 +1,442 @@
+{
+  "schema": "resonance.measured-subtitle-local-acceptance/1",
+  "status": "LOCAL_SOURCE_PASS",
+  "base_commit": "54e6d3ab3e253afae12063f768c1f546d968acae",
+  "original_requirement": "UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md V3-04 original second bullet: synchronized LRC/SRT/VTT with reliable measured positions",
+  "source_postimages": [
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "before_git_blob": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+      "after_git_blob": "0b4d0bb8fd85a6bfa5f374934cf58db84e85ebea",
+      "after_sha256": "6590cd4bb58d5aec8f57d987e754dc1fb3e1dded1ab8be5020f14c480207c141"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "before_git_blob": "1d60af5e4356ea07b5fa776b935362ea5a528d21",
+      "after_git_blob": "cd7438a100525e94292289675c13cbcf31251c85",
+      "after_sha256": "96f9f299bffb0696178a80707a0bdef4aff3293ef87e2f1e82dbff31bff87dc1"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/backup.py",
+      "before_git_blob": "c3f370d9c75e180e1dd5f9eb33c9c3c7bdf0ac6b",
+      "after_git_blob": "55b40113580bd3f4fd56c2f8eab387b836629b78",
+      "after_sha256": "fa63eec128e638893c0c3400f6527743e5873c1c308cd88713e933423c4e030b"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_subtitle_formats.py",
+      "before_git_blob": null,
+      "after_git_blob": "f0707d4b2052b5532d41cdfbc597388e466e27b8",
+      "after_sha256": "38c598f5da6e3d54db6c291884177e0dd0b9e9edbbe9fb5fc20a773ee3cb3426"
+    },
+    {
+      "path": "carr-library/tests/audio/test_book_batch.py",
+      "before_git_blob": "f6b349b9b8f198b7c2694cd1410892e90569c5eb",
+      "after_git_blob": "f6734b9ed1c2ce26db0e86cfae3d9720b3ee4d3a",
+      "after_sha256": "46b9be542ef03bab2676c14cfcc98a5836a6e505383e4681e566c2b49bd54f7a"
+    },
+    {
+      "path": ".github/workflows/res03-receiver-book-batch-completion.yml",
+      "before_git_blob": "74c321d401b79288303ff057659159f53408f3ed",
+      "after_git_blob": "459479edbc39db169b60a1f56bba4c092dddf372",
+      "after_sha256": "c125b1b594bd3bc5aa389a531d5848dc9d04015e48c81f4e4a9a8702cb6ae674"
+    }
+  ],
+  "runtime": {
+    "python_test_executable": "/workspace/scratch/04e260502900/plan6-schema-venv/bin/python",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "reported_dependencies": {
+      "pytest": "9.0.2",
+      "defusedxml": "0.7.1",
+      "filelock": "3.29.0",
+      "pypdf": "6.21.4",
+      "platformdirs": "4.10.0",
+      "cryptography": "50.0.0"
+    },
+    "ffmpeg_version": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "ffmpeg_sha256": "51ed6e2755d9e0a99607670e0783784be02bde417c933e7fc41ec5693b450983"
+  },
+  "modules": [
+    {
+      "module": "tests/audio/test_res03_subtitle_formats.py",
+      "command": [
+        "/workspace/scratch/04e260502900/plan6-schema-venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/audio/test_res03_subtitle_formats.py",
+        "--junitxml=/workspace/scratch/04e260502900/plan2-subtitle-evidence/test_res03_subtitle_formats.xml"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_seconds": 3.431,
+      "junit": "test_res03_subtitle_formats.xml",
+      "log": "test_res03_subtitle_formats.log",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "collected_test_cases": 44,
+      "junit_reported_test_units": 44,
+      "successful_unittest_subtests": 0
+    },
+    {
+      "module": "tests/audio/test_production.py",
+      "command": [
+        "/workspace/scratch/04e260502900/plan6-schema-venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/audio/test_production.py",
+        "--junitxml=/workspace/scratch/04e260502900/plan2-subtitle-evidence/test_production.xml"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_seconds": 29.986,
+      "junit": "test_production.xml",
+      "log": "test_production.log",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "collected_test_cases": 35,
+      "junit_reported_test_units": 54,
+      "successful_unittest_subtests": 19
+    },
+    {
+      "module": "tests/audio/test_res03_subtitle_timing.py",
+      "command": [
+        "/workspace/scratch/04e260502900/plan6-schema-venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/audio/test_res03_subtitle_timing.py",
+        "--junitxml=/workspace/scratch/04e260502900/plan2-subtitle-evidence/test_res03_subtitle_timing.xml"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_seconds": 1.137,
+      "junit": "test_res03_subtitle_timing.xml",
+      "log": "test_res03_subtitle_timing.log",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "collected_test_cases": 1013,
+      "junit_reported_test_units": 1013,
+      "successful_unittest_subtests": 0
+    },
+    {
+      "module": "tests/audio/test_res03_completion_receipt.py",
+      "command": [
+        "/workspace/scratch/04e260502900/plan6-schema-venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/audio/test_res03_completion_receipt.py",
+        "--junitxml=/workspace/scratch/04e260502900/plan2-subtitle-evidence/test_res03_completion_receipt.xml"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_seconds": 0.872,
+      "junit": "test_res03_completion_receipt.xml",
+      "log": "test_res03_completion_receipt.log",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "collected_test_cases": 80,
+      "junit_reported_test_units": 80,
+      "successful_unittest_subtests": 0
+    },
+    {
+      "module": "tests/audio/test_production_integrity.py",
+      "command": [
+        "/workspace/scratch/04e260502900/plan6-schema-venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/audio/test_production_integrity.py",
+        "--junitxml=/workspace/scratch/04e260502900/plan2-subtitle-evidence/test_production_integrity.xml"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_seconds": 4.059,
+      "junit": "test_production_integrity.xml",
+      "log": "test_production_integrity.log",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "collected_test_cases": 10,
+      "junit_reported_test_units": 10,
+      "successful_unittest_subtests": 0
+    },
+    {
+      "module": "tests/audio/test_book_batch.py",
+      "command": [
+        "/workspace/scratch/04e260502900/plan6-schema-venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/audio/test_book_batch.py",
+        "--junitxml=/workspace/scratch/04e260502900/plan2-subtitle-evidence/test_book_batch.xml"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_seconds": 61.796,
+      "junit": "test_book_batch.xml",
+      "log": "test_book_batch.log",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "collected_test_cases": 33,
+      "junit_reported_test_units": 33,
+      "successful_unittest_subtests": 0
+    },
+    {
+      "module": "tests/audio/test_publication.py",
+      "command": [
+        "/workspace/scratch/04e260502900/plan6-schema-venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/audio/test_publication.py",
+        "--junitxml=/workspace/scratch/04e260502900/plan2-subtitle-evidence/test_publication.xml"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_seconds": 26.302,
+      "junit": "test_publication.xml",
+      "log": "test_publication.log",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "collected_test_cases": 25,
+      "junit_reported_test_units": 25,
+      "successful_unittest_subtests": 0
+    },
+    {
+      "module": "tests/audio/test_measured_book_audio.py",
+      "command": [
+        "/workspace/scratch/04e260502900/plan6-schema-venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/audio/test_measured_book_audio.py",
+        "--junitxml=/workspace/scratch/04e260502900/plan2-subtitle-evidence/test_measured_book_audio.xml"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_seconds": 30.967,
+      "junit": "test_measured_book_audio.xml",
+      "log": "test_measured_book_audio.log",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "collected_test_cases": 16,
+      "junit_reported_test_units": 16,
+      "successful_unittest_subtests": 0
+    }
+  ],
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "genuine_old_source_compatibility": {
+    "status": "PASS",
+    "base_sha": "54e6d3ab3e253afae12063f768c1f546d968acae",
+    "current_source": "/workspace/scratch/04e260502900/resonance-plan2-subtitles/carr-library/src/carr_library/audio/production.py",
+    "current_source_sha256": "6590cd4bb58d5aec8f57d987e754dc1fb3e1dded1ab8be5020f14c480207c141",
+    "old_run_key": "98eff7b42a1984bd916891f637a81da53e81f806bf70b04be447bf4ab6b93371",
+    "new_run_key": "0a77f6491542672935363dc52d3dfe5954502e14783dc26dc7461fbb8716c8f2",
+    "new_synthesis_calls": 0,
+    "original_cache_files": 28,
+    "cache_bytes_unchanged": true,
+    "old_complete_output_unchanged": true,
+    "old_typed_plan_unchanged": true,
+    "all_shared_output_bytes_unchanged": true,
+    "new_subtitle_files": [
+      "subtitles.vtt",
+      "subtitles.lrc"
+    ],
+    "old_and_current_publication_source_readback": "PASS",
+    "files": {
+      "chapter-000001.wav": "ce9e25d3a0b584b3fe201d60b5b93e384847bab6dd67fcbde6b830f37095281d",
+      "chapter-000002.wav": "7007b1e7c93b400f7528566e01e186584282dd241cc2cb5fe8dc9b399ccac673",
+      "chapters.ffmeta": "2ff616accb7606703b8ff8d78fc378aeb655d178990ee77d42657bd57d2c9f16",
+      "complete.json": "454f7d6cd75369835804b160e8a49da654767e92ede72b047d637767042360d8",
+      "master.wav": "ca97146e9ee6f57346ac3c0ab9b572616c14342db65bddce3500215e0e83b6d2",
+      "stem-001.wav": "61f33855951889dac3b1d5e70c58d3893f0dc1e07611455d2ca99716508e7e94",
+      "stem-002.wav": "9a0fc12a0d1f74a985e5c0cf23f58747fcee3e695e71d7b2b21502702dc3a80a",
+      "subtitles.lrc": "5f825bb6f16abcc0ca3699af50bc990c3856bed5b9cbeda10b4c3b0aac062fb7",
+      "subtitles.srt": "d072ca9ac6af349b2bf4133c4287c1ae4d0af8a72c7994a1c8d7e4a58d481bb7",
+      "subtitles.vtt": "2cc26c0ad8d5310d4c8b20812ff88596e9261b68b0ba8e6cece77916174a9350",
+      "timeline.json": "b0288c0e34cc1f1ccc19a5f5de7eff14e77843680bf23fda3440065ff47d4d5c"
+    }
+  },
+  "retained_failures": [
+    {
+      "scope": "Initial new suite",
+      "result": "41 PASS, 1 FAIL",
+      "reason": "Fixture assumed nonexistent reused key; corrected to actual output equality, unchanged file hashes and synthesis calls."
+    },
+    {
+      "scope": "Initial full Book module",
+      "result": "32 PASS, 1 FAIL",
+      "reason": "Existing backup allowlist omitted new LRC sidecar. Actual restored inventory proved omission; one bounded suffix added; corrected full module 33 PASS."
+    },
+    {
+      "scope": "First aggregate selection",
+      "result": "INTERRUPTED_NO_TERMINAL_RECEIPT",
+      "reason": "Executor transport disconnected during reconnect; partial progress is not counted as success."
+    }
+  ],
+  "workflow": {
+    "path": ".github/workflows/res03-receiver-book-batch-completion.yml",
+    "branch": "resonance/res03-measured-subtitle-formats-20261209",
+    "os": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "original_selectors_retained": true,
+    "new_suite_junit_retained": true,
+    "syntax_and_scope_check": "PASS",
+    "remote_execution": "NOT_RUN"
+  },
+  "boundaries": {
+    "all_audio": "Synthetic ToneEngine plus actual local FFmpeg; no speech-quality claim",
+    "application_build_install": "NOT_RUN",
+    "manual_keyboard_NVDA": "NOT_RUN",
+    "physical_microphone_playback": "NOT_RUN",
+    "real_voice_models": "NOT_RUN",
+    "whole_Plan_2": "NOT_DONE; D04-B/C remain independently blocked",
+    "independent_review": "Root review pending"
+  },
+  "primary_receipt_inventory": {
+    "baseline-result.json": {
+      "bytes": 5468,
+      "sha256": "8a9eb5aec840796f9105a93a8355978803d733abcbd94638d551fb37317a4708"
+    },
+    "compatibility-result.json": {
+      "bytes": 1821,
+      "sha256": "6bf2dd680da8e5d125227ba5b29cb9b85cc9f3e1e90bd474da9015299dc7838b"
+    },
+    "initial-subtitle-suite.xml": {
+      "bytes": 8434,
+      "sha256": "202a8a5f25aa75c43d63691aed140a11ea5a0c5f4751409de4da33e05d2651cd"
+    },
+    "original-plan2-map.json": {
+      "bytes": 5852,
+      "sha256": "7807b170e2e4d121bed4664f595d266c03d2d7713c677454bf73e769e0d29fe2"
+    },
+    "test_book_batch.log": {
+      "bytes": 110,
+      "sha256": "a3ca84aa2038a2d25346560c2d4f455d18d53fbe5bcb55c15364e6dcd67dcc6d"
+    },
+    "test_book_batch.xml": {
+      "bytes": 4639,
+      "sha256": "82e339f32c50c09d383582444c3fa97d5415f63563d863f4d5056fb502206d10"
+    },
+    "test_measured_book_audio.log": {
+      "bytes": 100,
+      "sha256": "c7edfc6e82fa8c92d06104f870b09f97bc21284ad03bdcbf77e4a8d1a4cac5f8"
+    },
+    "test_measured_book_audio.xml": {
+      "bytes": 2549,
+      "sha256": "d7ec57f6756f6eb7e1304d0e5c732c26371b9f1d6bfba94c83b155a4b52feb78"
+    },
+    "test_production.log": {
+      "bytes": 101,
+      "sha256": "de21d906e9e25031328a6bb8368e984baaac028f67f07e042273471354526882"
+    },
+    "test_production.xml": {
+      "bytes": 5588,
+      "sha256": "a8502d96582fe896e600a7fbb5493e1bb7738368630ce0cad757a2b38f1b5bef"
+    },
+    "test_production_integrity.log": {
+      "bytes": 99,
+      "sha256": "7a6a97dcbce24d002a2e1a836fc17be6027740087cdb25574493cd46643874f8"
+    },
+    "test_production_integrity.xml": {
+      "bytes": 1686,
+      "sha256": "b4b0df5044ef024fedb8fbf8a2107e8b5f98c13961faef97c92860b45316f71f"
+    },
+    "test_publication.log": {
+      "bytes": 100,
+      "sha256": "b4afb7c059ca5c725c147f1c30a5ee91cc8a9992f387320ef709eb6be34e3719"
+    },
+    "test_publication.xml": {
+      "bytes": 4051,
+      "sha256": "a281c3ead30efee7d15a243ccef49d0dfa77988f56900d70622db49a112bca46"
+    },
+    "test_res03_completion_receipt.log": {
+      "bytes": 179,
+      "sha256": "f30e4d40656cc42fe82b5abcbd7342f2e4bc9d37788890fbecb624498b65de39"
+    },
+    "test_res03_completion_receipt.xml": {
+      "bytes": 11878,
+      "sha256": "d0ba2d3c21b9a55bc1722d02467074bba068b85318f582f6b8b4b956c7f5752f"
+    },
+    "test_res03_subtitle_formats.log": {
+      "bytes": 99,
+      "sha256": "5eaab491232706564316e2a01d80a6b966675cdb5b6d7a38fa137fdac394af26"
+    },
+    "test_res03_subtitle_formats.xml": {
+      "bytes": 7065,
+      "sha256": "b58e40b9252ccfb4cf1f2f7ece0c4ae11d0b60eb29ec7d2c1fef3851def947ad"
+    },
+    "test_res03_subtitle_timing.log": {
+      "bytes": 1221,
+      "sha256": "0c7388f3b8e3f39afbb145169a5a1d15fe5c03c98fac3f954fae5e9cdaba5525"
+    },
+    "test_res03_subtitle_timing.xml": {
+      "bytes": 126591,
+      "sha256": "89addd2263ec6870f43580f97c61a18c8e769147f7877c399b615812893b2f2d"
+    },
+    "compatibility_probe.py": {
+      "bytes": 4682,
+      "sha256": "f8385308581434e07064184f1fb3f4f8495f85c3ceee2308ed5abf1c4e389bf4"
+    },
+    "initial-test_book_batch.xml.gz": {
+      "bytes": 3144,
+      "sha256": "537584581ca2ac567db05078a5a72b8ba44cbc6708094b274083020a2af8f4c5",
+      "encoding": "gzip",
+      "uncompressed_original": {
+        "bytes": 11463,
+        "sha256": "26210b7b77fb8356dc3f4b8f78d8c062e4312645401dc2d1ffbe852cb4f551d9"
+      }
+    },
+    "initial-test_book_batch.log.gz": {
+      "bytes": 2473,
+      "sha256": "54cfe1f56bc4f579385e825fb5face161cfa12672fb77a0122ba96a39fb82144",
+      "encoding": "gzip",
+      "uncompressed_original": {
+        "bytes": 7171,
+        "sha256": "6ee75bfbacc919974f63071ab1d4f0cda2c9c7f2a291c27dec9df8e5d15ffa10"
+      }
+    }
+  },
+  "collected_test_cases": 1256,
+  "successful_unittest_subtests": 19,
+  "junit_reported_test_units": 1275,
+  "counting_note": "1,256 testcase elements plus 19 successful unittest subtests. JUnit suite tests attributes total 1,275 units; subtests are not added as distinct collected tests."
+}

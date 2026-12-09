@@ -1205,7 +1205,8 @@ class AudioStudioDialog:
         if getattr(self, 'queue_state', None) is not None:
             self.queue_state.bind()
 
-    def _run(self, label, action, done, *, failed=None, stop_playback=True, quiet=False):
+    def _run(self, label, action, done, *, failed=None, stop_playback=True, quiet=False,
+             still_current=None):
         if self.busy or self.closed:
             if failed is not None:
                 failed(RuntimeError('Audio Studio is busy or closed.'))
@@ -1236,6 +1237,9 @@ class AudioStudioDialog:
             admission.wait()
             if not accepted[0]:
                 raise InterruptedError('Audio Studio worker admission failed; no operation was dispatched.')
+            if still_current is not None and (getattr(self, '_job_token', None) is not job_token
+                                              or not still_current()):
+                raise InterruptedError('The reviewed Audio Studio operation is no longer current.')
             if self.cancelled.is_set():
                 raise InterruptedError('Audio Studio operation cancelled before worker dispatch.')
             if progress is None:
@@ -1266,7 +1270,7 @@ class AudioStudioDialog:
                     return
                 settled[0] = True
                 current = getattr(self, '_job_token', None) is job_token
-                alive = not self.closed and current
+                alive = not self.closed and current and (still_current is None or still_current())
                 if alive:
                     window = getattr(self, 'dialog', None)
                     try:
@@ -1951,51 +1955,137 @@ class AudioStudioDialog:
             self._error(exc)
 
     def export_book(self, book_format):
+        if (getattr(self, 'busy', False) or self.closed or self.close_pending
+                or getattr(self, '_publication_request', None) is not None):
+            return
+        request = self._publication_request = object()
+        controller, frame, window = self.controller, self.parent, self.dialog
+        library = getattr(frame, 'library', None)
+        scope, library_root = getattr(frame, 'active', None), getattr(library, 'root', None)
+        private_root, draft, result = controller.private_root, controller.draft, controller.result
+        initial_job = getattr(self, '_job_token', None)
+        stop, snapshot, started, worker_token = self.cancelled, None, False, [None]
+        # A fresh explicit request may follow an older cancelled operation.
+        stop.clear()
+
+        def revision():
+            # These public draft values bind all plan inputs without reparsing
+            # source text or replaying its edit history at each native boundary.
+            return (controller.project_id, controller.title, controller.voice, controller.language,
+                    controller.input_kind, controller.project_path, controller.output_dir,
+                    controller.ffmpeg, controller.parser, draft.source_id, draft.source_sha256,
+                    draft.source_text, draft.edits, _json_text(controller.source_reference),
+                    _json_text(controller.output_settings), _json_text(controller.result),
+                    getattr(self, '_save_edit_generation', 0), getattr(self, '_script_dirty', False))
+
+        def current():
+            if (self.closed or self.parent is not frame or self.dialog is not window
+                    or self.controller is not controller or self.cancelled is not stop
+                    or getattr(self, '_publication_request', None) is not request
+                    or getattr(frame, '_closing', False) or getattr(frame, 'library', None) is not library
+                    or getattr(frame, 'active', None) != scope or getattr(library, 'root', None) != library_root
+                    or controller.private_root != private_root or controller.draft is not draft
+                    or snapshot is not None and controller.result is not result):
+                return False
+            try:
+                return snapshot is None or revision() == snapshot
+            except (AttributeError, TypeError, ValueError):
+                return False
+
+        def visible_current():
+            # Pending Close revokes presentation, but the same accepted worker
+            # must still settle through _run and reach its ordinary close path.
+            if self.close_pending or not current():
+                return False
+            try:
+                deleted = getattr(window, 'IsBeingDeleted', None)
+                return bool(window) and (not callable(deleted) or not deleted())
+            except (RuntimeError, ReferenceError):
+                return False
+
+        def modal_current():
+            return (visible_current() and not getattr(self, 'busy', False) and not stop.is_set()
+                    and getattr(self, '_job_token', None) is initial_job)
+
+        def retire(_error=None):
+            if getattr(self, '_publication_request', None) is request:
+                self._publication_request = None
+
         try:
             self._capture()
+            if not modal_current():
+                return
+            result = controller.result
+            snapshot = revision()
             from .audio_publication import show_publication_options
             from ..research.export_file import capture_export_destination
-            options = show_publication_options(self.dialog, book_format, language=self.controller.language)
-            if options is None:
+            options = show_publication_options(window, book_format, language=controller.language)
+            if not modal_current() or options is None:
                 return
+            options = dict(options)
             wx = self.wx
-            picker = wx.FileDialog(self.dialog, _studio_text(self, 'Choose a new synchronized audiobook filename'),
+            picker = wx.FileDialog(window, _studio_text(self, 'Choose a new synchronized audiobook filename'),
                 wildcard='EPUB (*.epub)|*.epub' if book_format == 'epub' else 'DAISY ZIP (*.zip)|*.zip',
                 defaultFile='audiobook.epub' if book_format == 'epub' else 'audiobook-daisy.zip',
                 style=wx.FD_SAVE)
             try:
-                path = Path(picker.GetPath()) if picker.ShowModal() == wx.ID_OK else None
+                if not modal_current():
+                    return
+                accepted = picker.ShowModal()
+                if not modal_current() or accepted != wx.ID_OK:
+                    return
+                path = Path(picker.GetPath())
+                if not modal_current():
+                    return
             finally:
                 picker.Destroy()
-            if path is None:
+            if not modal_current():
                 return
-            approval = capture_export_destination(path, private_root=self.controller.private_root)
+            approval = capture_export_destination(path, private_root=private_root)
+            if not modal_current():
+                return
             if not approval.require_absent:
                 raise FileExistsError('Choose a new audiobook filename. Existing books are not overwritten.')
 
             def progress(message):
+                token = worker_token[0]
+                if not current() or getattr(self, '_job_token', None) is not token:
+                    return
                 from ..progress import report_progress
                 report_progress(phase=str(message))
-                token = getattr(self, '_job_token', None)
                 def apply():
-                    if not self.closed and getattr(self, '_job_token', None) is token:
+                    if visible_current() and getattr(self, '_job_token', None) is token:
                         self._message(str(message))
                 wx.CallAfter(apply)
 
             def finished(record):
-                message = _studio_text(self, 'Synchronized audiobook saved and verified.\n{output}'
-                    '\nRecovery receipt: {receipt}'
-                    '\nMeasured line boundaries; word alignment and reader qualification are not claimed.',
-                    output=record['output'], receipt=record['id'])
-                if record.get('cleanup_warning'):
-                    message += '\n' + record['cleanup_warning']
-                self._message(message, focus=True)
+                try:
+                    if not visible_current():
+                        return
+                    message = _studio_text(self, 'Synchronized audiobook saved and verified.\n{output}'
+                        '\nRecovery receipt: {receipt}'
+                        '\nMeasured line boundaries; word alignment and reader qualification are not claimed.',
+                        output=record['output'], receipt=record['id'])
+                    if record.get('cleanup_warning'):
+                        message += '\n' + record['cleanup_warning']
+                    self._message(message, focus=True)
+                finally:
+                    retire()
 
-            self._run('Verifying and publishing the completed audiobook',
-                lambda: self.controller.publish_book(path, book_format=book_format, **options,
-                    approval=approval, cancelled=self.cancelled.is_set, on_status=progress), finished)
+            def work():
+                worker_token[0] = getattr(self, '_job_token', None)
+                return controller.publish_book(path, book_format=book_format, **options,
+                    approval=approval, cancelled=lambda: stop.is_set() or not current()
+                        or getattr(self, '_job_token', None) is not worker_token[0], on_status=progress)
+
+            started = self._run('Verifying and publishing the completed audiobook', work, finished,
+                                failed=retire, still_current=current)
         except Exception as exc:
-            self._error(exc)
+            if visible_current() and getattr(self, '_job_token', None) is initial_job:
+                self._error(exc)
+        finally:
+            if not started:
+                retire()
 
     def kx47_voice(self, event=None):
         if self.busy or self.closed or getattr(self, 'close_pending', False):
