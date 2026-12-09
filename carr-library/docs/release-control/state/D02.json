@@ -125,6 +125,26 @@
           ],
           "updated_utc": "2026-12-09T22:33:06Z",
           "whole_criterion_promoted": false
+        },
+        {
+          "id": "pr3752-read-book-pagination-20261209",
+          "status": "DONE",
+          "scope": "Existing Read a book chooser pagination beyond 200 books; automated source and installed-package qualification",
+          "tested_sha": "2fe8e67e020f082cf7cff3fa152ff9f0b655590f",
+          "integrated_sha": "1ba5c6538329a6ebeabcb1ba800e4d8e124d20e1",
+          "readback_sha": "1ba5c6538329a6ebeabcb1ba800e4d8e124d20e1",
+          "verified_scope": "DONE in the receiving product branch res14/receive-product-privacy-https-20261208: the existing Read a book chooser offers Previous/Next pages through bounded 201-row cursor queries, opens the exact selected edition after the first 200, and preserves direct catalog selection, cancellation, focus, immutable originals and unsaved notes. The real 205-book regression navigates forward/back/forward and opens the exact 205th edition. Run 48417539392 verifies the same 40 unique cases from source and installed package on Windows Server 2022 and Ubuntu 24.04; four executions, not 160 unique cases, zero failure/error/skip. Original Windows artifact 16341267823 SHA256 dad7fb8dfdade9594605a94424a819a437127c1641ce353c9a6be081b42dfd21 and Linux artifact 16341457135 SHA256 e804e03ae6f2150747f9928f2f9653a233d3d748a6e295e6419c8f556ddfa41d independently match size/hash/CRC and all four JUnit reports. Source/installed ui/reading_desk.py and ui/reader_labels.py hashes match; all three changed runtime/label/test blobs at receiver merge 1ba5c653 equal tested 2fe8e67. This is the bounded pagination part of original V3-07 and the existing Reading Desk entry in V3-03. Canonical integration is still pending: observed carr-library@c03bda07538abcb40fefd5f7d52c33bffacfab98 retains the old 200-book chooser. Both original receipts explicitly record native_dialog, physical_keyboard, nvda and full_installer NOT_RUN. This component does not promote D02-A, D02-C, Plan 4, Plan 6, the elected common candidate or the whole product.",
+          "evidence_urls": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3752",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48417539392",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48417539392/job/148709611378",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48417539392/job/148709610355",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48417539392/artifacts/16341267823",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48417539392/artifacts/16341457135",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1ba5c6538329a6ebeabcb1ba800e4d8e124d20e1"
+          ],
+          "updated_utc": "2026-12-09T23:46:41Z",
+          "whole_criterion_promoted": false
         }
       ]
     },
