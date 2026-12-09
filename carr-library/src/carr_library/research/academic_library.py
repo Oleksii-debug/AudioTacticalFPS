@@ -857,9 +857,17 @@ def _csl_year(value, warnings):
         raise ValueError('Invalid CSL publication date.')
     if 'date-parts' in value:
         parts = value['date-parts']
+        # CSL-JSON permits numeric strings as date parts; the actual Zotero
+        # exporter emits years such as "2002". Keep their exact spelling,
+        # including a leading zero or BCE sign, instead of coercing through
+        # int/float. Other strings and bool pseudo-integers remain invalid.
+        def date_part(number):
+            return (type(number) is int or
+                    (type(number) is str and len(number) <= 32
+                     and re.fullmatch(r'-?[0-9]+', number) is not None))
         if (type(parts) is not list or not 1 <= len(parts) <= 2
                 or any(type(part) is not list or not 1 <= len(part) <= 3
-                    or any(type(number) is not int for number in part) for part in parts)):
+                    or any(not date_part(number) for number in part) for part in parts)):
             raise ValueError('Invalid CSL date-parts.')
         if len(parts) > 1 or len(parts[0]) > 1 or set(value) != {'date-parts'}:
             warnings.append('The publication date is imported as the first year only.')

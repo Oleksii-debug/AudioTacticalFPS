@@ -486,10 +486,13 @@ class AssistantService:
                         progress(index, len(plan.steps), step.tool)
                     if stopped():
                         raise InterruptedError('Assistant job stopped before dispatch; completed steps are preserved.')
-                    # The current audio renderer has a separate cancellation ABI.
-                    # Only the canonical library backup accepts this pure query.
+                    accepts_content_query = step.tool == 'library.backup'
+                    if step.tool == 'audio.produce':
+                        from .production import LocalProduction
+                        accepts_content_query = (isinstance(getattr(self, 'production', None), LocalProduction)
+                            and type(self.production).__call__ is LocalProduction.__call__)
                     execution_options = ({'content_cancelled': content_stopped}
-                                         if step.tool == 'library.backup' else {})
+                                         if accepts_content_query else {})
                     result = self._execute(step, plan.scope, record, checkpoint, persist,
                                            stopped, progress, index, **execution_options)
                     result = _plain(result)
@@ -746,8 +749,15 @@ class AssistantService:
             # can distinguish interrupted rendering from an ordinary failure.
             # At the assistant boundary retain the resumable job checkpoint.
             from ..audio.jobs import RenderCancelled
+            from .production import LocalProduction
+            # Only the built-in adapter owns the optional pure-content query.
+            # Injected legacy adapters keep their four positional arguments.
+            production_options = ({'content_cancelled': content_cancelled}
+                if isinstance(self.production, LocalProduction)
+                and type(self.production).__call__ is LocalProduction.__call__ else {})
             try:
-                result = self.production(settings, local_path(scope.output_root), cancelled, production_progress)
+                result = self.production(settings, local_path(scope.output_root), cancelled,
+                                         production_progress, **production_options)
             except RenderCancelled as exc:
                 raise InterruptedError(str(exc)) from exc
             if not isinstance(result, dict) or not result.get('artifacts'):

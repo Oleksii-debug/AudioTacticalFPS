@@ -62,8 +62,10 @@ def test_optional_observation_error_retains_candidate():
         if '--list-langs' in argv:
             raise OSError('optional observation unavailable')
         return SimpleNamespace(stdout=b'Rotate: 90\nOrientation confidence: 20.0\n')
+    tsv = ('level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n'
+           '5\t1\t1\t1\t1\t1\t1\t2\t4\t5\t95\ttext\n')
     result = bridge.orientation_candidate(Image.new('RGB', (40, 50)), cfg, 'tesseract',
-                                          lambda: 10, run, lambda *args: ('text', 'layout'), native_cli=True)
+                                          lambda: 10, run, lambda *args: ('text', tsv), native_cli=True)
     assert result['status'] == 'ocr_candidate'
     assert result['raw_text'] == 'text'
     assert result['transformed_size'] == (50, 40)
