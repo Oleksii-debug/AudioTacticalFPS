@@ -339,7 +339,7 @@ class NativeFailureRegressionTests(unittest.TestCase):
 class NativeSearchPageTests(unittest.TestCase):
     """Native input boundary fixtures; these do not claim NVDA execution."""
 
-    def fixture(self):
+    def fixture(self, before_continuation=None):
         state = SimpleNamespace(now=0.0, count=0, next_enabled=False, status='old result')
         query = SimpleNamespace(GetName=lambda: 'query')
         results = SimpleNamespace(GetCount=lambda: state.count, GetName=lambda: 'results')
@@ -357,7 +357,7 @@ class NativeSearchPageTests(unittest.TestCase):
 
         driver = research.search_source_pages(wx, frame, results, next_page, status,
             lambda key, modifiers=0: keys.append((key, modifiers)), wait, report,
-            clock=lambda: state.now)
+            before_continuation=before_continuation, clock=lambda: state.now)
         return SimpleNamespace(state=state, frame=frame, results=results, status=status,
                                driver=driver, keys=keys, report=report)
 
@@ -431,6 +431,97 @@ class NativeSearchPageTests(unittest.TestCase):
         with self.assertRaisesRegex(TimeoutError, 'source search and result focus'):
             next(f.driver)
         self.assertEqual(f.keys, [(13, 0)])
+
+
+    def test_continuation_observation_consumes_the_same_native_search_deadline(self):
+        def observe(remaining):
+            yield lambda: True, 'continuation speech', min(12, remaining())
+        f = self.fixture(observe)
+        first, _, _ = next(f.driver)
+        f.state.now = 7
+        self.publish(f, 'first', count=0, more=True)
+        self.assertTrue(first())
+        _, label, timeout = next(f.driver)
+        self.assertEqual((label, timeout), ('continuation speech', 12))
+        self.assertEqual(f.keys, [(13, 0)])
+        f.state.now = 15
+        _, _, timeout = next(f.driver)
+        self.assertEqual(timeout, 5)
+        self.assertEqual(f.keys, [(13, 0), (ord('P'), 1)])
+
+    def test_expired_continuation_observation_cannot_send_the_next_key(self):
+        def observe(remaining):
+            yield lambda: True, 'continuation speech', min(12, remaining())
+        f = self.fixture(observe)
+        first, _, _ = next(f.driver)
+        f.state.now = 19
+        self.publish(f, 'first', count=0, more=True)
+        self.assertTrue(first())
+        _, _, timeout = next(f.driver)
+        self.assertEqual(timeout, 1)
+        f.state.now = 20
+        with self.assertRaisesRegex(TimeoutError, 'source search and result focus'):
+            next(f.driver)
+        self.assertEqual(f.keys, [(13, 0)])
+        self.assertNotIn('native_next_page_key', f.report['native_source_search'])
+
+
+class NativeContinuationFocusTests(unittest.TestCase):
+    def fixture(self, *, target_after=4, enabled=True, shown=True):
+        state = SimpleNamespace(focus=None, now=0)
+        button = SimpleNamespace(IsEnabled=lambda: enabled, IsShownOnScreen=lambda: shown)
+        wx = SimpleNamespace(WXK_TAB=9, MOD_SHIFT=4,
+                             Window=SimpleNamespace(FindFocus=lambda: state.focus))
+        keys = []
+
+        def press(key, modifiers):
+            keys.append((key, modifiers))
+            if len(keys) == target_after:
+                state.focus = button
+
+        def remaining():
+            if state.now >= 20:
+                raise TimeoutError('source search and result focus')
+            return 20 - state.now
+
+        def wait(predicate, label, timeout):
+            yield predicate, label, timeout
+
+        driver = research.focus_source_continuation(wx, button, press, wait, remaining)
+        return SimpleNamespace(state=state, button=button, keys=keys, driver=driver)
+
+    def test_continuation_focus_uses_only_bounded_native_reverse_tabs(self):
+        for target in (4, 24):
+            with self.subTest(target=target):
+                f = self.fixture(target_after=target)
+                waits = list(f.driver)
+                self.assertEqual(f.keys, [(9, 4)] * target)
+                self.assertEqual(f.state.focus, f.button)
+                self.assertTrue(all(timeout <= 2 for _, _, timeout in waits))
+
+    def test_hidden_or_disabled_continuation_refuses_native_input(self):
+        for choices in (dict(enabled=False), dict(shown=False)):
+            with self.subTest(choices=choices):
+                f = self.fixture(**choices)
+                with self.assertRaisesRegex(AssertionError, 'accessible continuation'):
+                    list(f.driver)
+                self.assertEqual(f.keys, [])
+
+    def test_missing_native_focus_fails_after_the_existing_key_bound(self):
+        f = self.fixture(target_after=None)
+        with self.assertRaisesRegex(AssertionError, 'did not reach'):
+            list(f.driver)
+        self.assertEqual(f.keys, [(9, 4)] * 24)
+
+    def test_focus_navigation_cannot_outlive_the_shared_search_deadline(self):
+        f = self.fixture(target_after=4)
+        f.state.now = 19
+        _, _, timeout = next(f.driver)
+        self.assertEqual(timeout, 1)
+        f.state.now = 20
+        with self.assertRaisesRegex(TimeoutError, 'source search and result focus'):
+            next(f.driver)
+        self.assertEqual(f.keys, [(9, 4)])
 
 
 class VoiceObservationTests(unittest.TestCase):

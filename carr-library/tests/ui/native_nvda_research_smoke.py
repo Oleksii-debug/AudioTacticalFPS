@@ -75,8 +75,26 @@ def focus_initial_library(wx, libraries, mark, press, wait, speech):
     yield from speech("libraries", ["NVDA synthetic library"], "selected source library")
 
 
+def focus_source_continuation(wx, button, press, wait, remaining):
+    """Reach the visible continuation with native keys inside the search budget."""
+    if not button.IsEnabled() or not button.IsShownOnScreen():
+        raise AssertionError("An empty source page requires an accessible continuation.")
+    for _ in range(24):
+        remaining()
+        if wx.Window.FindFocus() == button:
+            return
+        press(wx.WXK_TAB, wx.MOD_SHIFT)
+        yield from wait(lambda: True, "native Shift+Tab to source-page continuation",
+                        min(2, remaining()))
+    remaining()
+    if wx.Window.FindFocus() == button:
+        return
+    raise AssertionError("Native keyboard navigation did not reach the source-page continuation.")
+
+
 def search_source_pages(wx, frame, results, next_page, status, press, wait, report,
-                        *, restored=False, mark=None, timeout=20, clock=monotonic):
+                        *, restored=False, mark=None, before_continuation=None,
+                        timeout=20, clock=monotonic):
     """Use native continuation when the source lies beyond the first window.
 
     The restored fixture has 520 editions, while each literal
@@ -138,6 +156,9 @@ def search_source_pages(wx, frame, results, next_page, status, press, wait, repo
         if len(pages) == 1:
             receipt["empty_first_page"] = True
             receipt["first_page_results"] = count
+        remaining()
+        if before_continuation is not None:
+            yield from before_continuation(remaining)
         remaining()
         previous = token()
         if mark is not None:
@@ -579,6 +600,8 @@ def main():
             "quote": "Copy quotation" if en else "Копіювати цитату",
             "status": "Search Center status" if en else "Стан центру пошуку",
             "next_page": "Next source search page" if en else "Наступна сторінка пошуку джерел",
+            # MSAA exposes the visible button caption, not its wx.GetName().
+            "next_speech": "Next source page" if en else "Наступна сторінка джерел",
         }
 
         # Each yielded condition is bounded independently; modal windows run
@@ -586,8 +609,8 @@ def main():
         def wait(predicate, label, timeout=12):
             yield (predicate, label, timeout)
 
-        def speech(mark_name, parts, label):
-            yield from wait(lambda: spoken(mark_name, parts), "NVDA speech: " + label)
+        def speech(mark_name, parts, label, *, timeout=12):
+            yield from wait(lambda: spoken(mark_name, parts), "NVDA speech: " + label, timeout)
             record_speech(mark_name, parts, label)
 
         def record_speech(mark_name, parts, label):
@@ -770,9 +793,18 @@ def main():
                 yield from wait(lambda: wx.Window.FindFocus() == query, "Tab returns to query")
                 type_query("Railway")
                 yield from wait(lambda: query.GetValue() == "Railway", "typed query")
+                def observe_continuation(remaining):
+                    mark("continuation")
+                    yield from focus_source_continuation(wx, next_page, press, wait, remaining)
+                    check("native keyboard reaches the enabled next source page",
+                          wx.Window.FindFocus() == next_page and next_page.IsEnabled())
+                    yield from speech("continuation", [captions["next_speech"]],
+                                      "source-page continuation", timeout=min(12, remaining()))
+                    remaining()
                 mark("results")
                 yield from search_source_pages(wx, frame, results, next_page, status_control,
-                    press, wait, report, restored=args.restored_library, mark=mark)
+                    press, wait, report, restored=args.restored_library, mark=mark,
+                    before_continuation=observe_continuation)
                 yield from speech("results", ["NVDA source title", "NVDA synthetic author"], "source result identity")
                 mark("details")
                 press(wx.WXK_TAB)
