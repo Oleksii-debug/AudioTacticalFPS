@@ -28,6 +28,7 @@ _ACTION_UK = {
     'Save all changes': 'Зберегти всі зміни',
     'New reading copy...': 'Нова копія для читання...',
     'Import text as a reading copy...': 'Імпортувати текст як копію для читання...',
+    'Read clipboard as a reading copy...': 'Відкрити текст із буфера обміну як копію для читання...',
     'Open saved reading copy...': 'Відкрити збережену копію для читання...',
     'New library': 'Нова бібліотека',
     'Open existing library folder': 'Відкрити папку наявної бібліотеки',

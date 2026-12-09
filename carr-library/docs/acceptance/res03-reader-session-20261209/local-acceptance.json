@@ -1,0 +1,494 @@
+{
+  "schema": 1,
+  "scope": "Original Plan 2 V3-04 bullet 4: explicit clipboard, tray and global controls on the current reader.",
+  "status": "COMPOSED_LOCAL_COVERAGE_PASS_WITH_RETAINED_ENVIRONMENT_FAILURE_NATIVE_PENDING",
+  "base_receiver": "5da1b11e9ba3a4df44fb364b3de38dea73b914ce",
+  "source_tree": "9cc8ada46a0b5fefe067e87c45eaef71578ba745",
+  "test_tree": "85fb854d28d893ab278a35d3577d4883d681ec06",
+  "script_tree": "2e77662e6b222dc5618da74ac170f27a5bd67525",
+  "workflow_blob": "cb93b95ee16551425b089f60b88101f701366eb0",
+  "workflow_branch": "resonance/res03-reader-session-20261209",
+  "local": {
+    "status": "PASS",
+    "collected_cases": 539,
+    "complete_modules": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "modules": {
+      "tests.ui.test_clipboard_reading": 19,
+      "tests.ui.test_reader_background": 62,
+      "tests.ui.test_live_reading": 42,
+      "tests.ui.test_res08_live_intent": 19,
+      "tests.ui.test_res02_language_voice_dialog": 20,
+      "tests.ui.test_res02_reader_focus": 22,
+      "tests.ui.test_productivity": 51,
+      "tests.ui.test_keyboard_manager": 57,
+      "tests.ui.test_command_registry": 110,
+      "tests.ui.test_narration_editor": 22,
+      "tests.reader.test_live_speech": 71,
+      "tests.reader.test_narration": 44
+    },
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "ffmpeg": {
+      "path": "/usr/bin/ffmpeg",
+      "sha256": "51ed6e2755d9e0a99607670e0783784be02bde417c933e7fc41ec5693b450983"
+    },
+    "command": "python -B -m pytest -q -rs tests/ui/test_clipboard_reading.py tests/ui/test_reader_background.py tests/ui/test_live_reading.py tests/ui/test_res08_live_intent.py tests/ui/test_res02_language_voice_dialog.py tests/ui/test_res02_reader_focus.py tests/ui/test_productivity.py tests/ui/test_keyboard_manager.py tests/ui/test_command_registry.py tests/ui/test_narration_editor.py tests/reader/test_live_speech.py tests/reader/test_narration.py --junitxml=source-tests.xml",
+    "executed_source_tree": "3cb9166a04cf960db43dc12736a883f813aa4ddb",
+    "executed_test_tree": "6c2d762cc1ddeeef37fc1751a266ecfd6a1681df",
+    "post_review_cosmetic_delta": "Only five extra terminal blank lines removed after the 539-case run. Parsed ASTs match exactly; original source/test run identities and all raw execution receipts are retained. The final Windows/Linux CI must still execute the published head."
+  },
+  "earlier_overlapping_runs": [
+    {
+      "name": "initial-source",
+      "collected_cases": 289,
+      "passed": 289,
+      "skipped": 0,
+      "complete_modules": 8
+    },
+    {
+      "name": "extended-platform-audit",
+      "collected_cases": 567,
+      "passed": 566,
+      "skipped": 1,
+      "complete_modules": 13,
+      "skip": "Existing test_keyboard_labels.py actual Windows-only dialog; retained as a platform audit, not a strict portable-gate PASS. Final 12-module selector is independently executed and the new Windows native probe remains mandatory."
+    }
+  ],
+  "donor": {
+    "pr": 143,
+    "ref": "8ce99f8ea8110e591468afdde6dcb9aed92ecd48",
+    "files": {
+      "ui/clipboard_reading.py": "13d69c0778ee5070ba2812b2bbdfd07a73c84937",
+      "ui/reader_background.py": "e62787e3c90d7bd4b3c6e9c6d4fb0e80d971650b",
+      "ui/live_reading.py": "15f536cbddad533972d933f7e3b0779687474e33",
+      "ui/productivity.py": "43b46aa26ed5a0009ea12feab58befa4e51e09ff",
+      "tests/ui/test_clipboard_reading.py": "ddd774abce6899d7427597af8f97cc12a4616d5a",
+      "tests/ui/test_reader_background.py": "a3ff0199f6566602b6521fcabd7f5c301faf43eb",
+      "scripts/windows_reader_session_smoke.py": "96eede3ab94a0b688b348a8e12399d417bfc7e11"
+    },
+    "adaptation": "Current localized scope signatures and semantic command registration; current worker/player/source authority, cancel event and sequence Pause; existing retained cleanup; explicit source-only native observer with authored PCM instead of SAPI."
+  },
+  "native_windows": {
+    "status": "NOT_RUN_IN_LINUX_EXECUTOR",
+    "required_locales": [
+      "en",
+      "uk"
+    ],
+    "required": "Actual wx clipboard/menu/editor/live Unicode range, explicit settings, real tray menu, User32 registration/collision/WM_HOTKEY dispatch/unregistration, normal and forced native lifetime, owned nested-modal failure negative control.",
+    "controlled_seams": [
+      "authored clipboard",
+      "editor on_ready observer",
+      "authored deterministic PCM through current SpeechSession",
+      "controlled PCM device progress with actual file handle",
+      "posted native notifications"
+    ],
+    "source_binding": "All 12 imported immediate owner modules are bound to exact committed bytes before and after the Windows scenario; full source/test/script trees and runtime identities are recorded by CI."
+  },
+  "application_build": "NOT_RUN",
+  "application_installation": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "sapi": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "physical_audio": "NOT_RUN",
+  "NVDA": "NOT_RUN",
+  "whole_plan_2": "OPEN",
+  "D04_B": "UNCHANGED_BLOCKED",
+  "D04_C": "UNCHANGED_BLOCKED",
+  "source_and_runtime_inputs": [
+    {
+      "path": ".github/workflows/res03-receiver-reader-session.yml",
+      "git_blob": "cb93b95ee16551425b089f60b88101f701366eb0",
+      "sha256": "aefff16cf70d795ff01f28cc40462538bac247c025c9caeba155124fdfaef486",
+      "bytes": 8481
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "git_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "sha256": "6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c",
+      "bytes": 34447
+    },
+    {
+      "path": "carr-library/packaging/windows-sync-test-cp311.lock",
+      "git_blob": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a",
+      "sha256": "ea8bab4a5fc3b7e579f75244439ddc1a38872070a46867f9f18719bec7af69fc",
+      "bytes": 961
+    },
+    {
+      "path": "carr-library/scripts/metadata_native_probe_support.py",
+      "git_blob": "85f7d7b829a43ce22cc65cb61ef55a7c0ce5f699",
+      "sha256": "5de8a54d603d74be50fabdf1e00875352e466e9f02de192f9de9846e3d28792d",
+      "bytes": 6836
+    },
+    {
+      "path": "carr-library/scripts/windows_reader_session_smoke.py",
+      "git_blob": "27dbee016362906bdd93dd835b0e5100cf445147",
+      "sha256": "21f55ead03e8dd739c73fc1b9f06bcc2732dadaf851e50fcfa5f4b3ce92a3bf6",
+      "bytes": 30885
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_types.py",
+      "git_blob": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb",
+      "bytes": 3069
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/cleanup.py",
+      "git_blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "sha256": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e",
+      "bytes": 4261
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "git_blob": "14f92c6984b8e8c980f9b29db0d009b09ba50e87",
+      "sha256": "fecd5e1f385927a6190da27b6bbc58c84e8ed919854243c36a09c0e1b89a57bd",
+      "bytes": 42857
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "git_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+      "sha256": "68867fcc835d0390ea6130269bd796689066041a4f6ebaf5e7c11d86d741c45d",
+      "bytes": 64647
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback.py",
+      "git_blob": "1a1a863c8c7da085c7b7c688f6f6636eb7b9d051",
+      "sha256": "5bbe15c39c0aadf1d43db38f4bc45a06f0cc9352e7632ae3002ba540f6cd1b23",
+      "bytes": 32815
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/player.py",
+      "git_blob": "36bd03ae1f04b9a9c19283bdcf38ba26e2594c60",
+      "sha256": "8df5ba3b84dc2fe5dbd7219ece8922cb3c36a47740c95a87281551b6f556cea7",
+      "bytes": 27830
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "git_blob": "ea2067287ad123fd2419ad8479fae7cfa90f4fe5",
+      "sha256": "26a32c78f178590efb0efb08729c1cc0af52e6438210d039514abc0741a95c72",
+      "bytes": 38111
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration.py",
+      "git_blob": "3e3315d28900a6d1de9fbbe473e0e775eec721e5",
+      "sha256": "915b2b7ca7254f4bf6512815b1b9a1bac9db3078eb318488f321dc2d6d685214",
+      "bytes": 42008
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_state.py",
+      "git_blob": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+      "sha256": "1b891e02bf988f5ee7328b72d7e116fb9d84a3b86fba473e6cea67207d6058de",
+      "bytes": 21322
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/builtin_keyboard_commands.py",
+      "git_blob": "cba83a7f085ddf09a6b19786a83f3f9b97ca8018",
+      "sha256": "41e130ea8f677a3f28e258accb9c259a2156d5507b3905272b65169337762d0a",
+      "bytes": 5740
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/clipboard_reading.py",
+      "git_blob": "13d69c0778ee5070ba2812b2bbdfd07a73c84937",
+      "sha256": "0df42d4135cb50b21b7a426ba90c8df9d880ba7ff7db84a0206fd9a8804c56fd",
+      "bytes": 1167
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/command_registry.py",
+      "git_blob": "40dd6f5eef591bcfa4ec7ab826ec0fc2a18ebf0f",
+      "sha256": "002ef11548d7fce9544be7fc7cfe423cfa9a9f764fe89920dd32a866b33ec414",
+      "bytes": 8739
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "git_blob": "137b507dcef690adfe943b1a1c4459362200145e",
+      "sha256": "e988d5b88ca6878291530e28b904782620cb4dc6fd3287c18dd5070f59ac3fa7",
+      "bytes": 104448
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/keyboard_labels.py",
+      "git_blob": "cfe24349697fd2c3c458214007b6b625e3b59ed0",
+      "sha256": "6301d601d0609c9c5e0c17bad62d9d95137a5dd4d48181c9ef84cdd0842c5baa",
+      "bytes": 28427
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "git_blob": "afd25719a9bc0d55fa8f6fb6ba402f80bbde17d8",
+      "sha256": "63a6764af75a81e3f15c05ce4781b75142976e75537bd1c282247e22dffe6031",
+      "bytes": 41538
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "git_blob": "5c37d2f12d85a566919ee7af2e2a6c9126eda878",
+      "sha256": "4e0619da2ac833857189dddc4d4903a4c1f6abf69ff27c5679e966dceb7ffa67",
+      "bytes": 52983
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/menu_localization.py",
+      "git_blob": "fac89dbea81e249ee50bcb8cdffcbc1e78cb5c68",
+      "sha256": "17f8d298d68d06f669945488907cfe4988751ba2bf2f0a26b62d0b70b8edd3ac",
+      "bytes": 15864
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/narration_editor.py",
+      "git_blob": "c7495a1e8e88278ca4aaf777e2d38cfe36ec92a0",
+      "sha256": "0464258bf479e535df4821818a80a7e6bf651ae0f2f67eca5316ce2c839be4dc",
+      "bytes": 44203
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/operation_progress.py",
+      "git_blob": "8291f2d31cc67b5d8dfc11950889a6c49cd60db3",
+      "sha256": "066aa01e652708ef8c1dcbf5ddc9e583ef755c2983045ea9da824bdbf26624a5",
+      "bytes": 34224
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/productivity.py",
+      "git_blob": "93df440fadfd617576999f3ff85520675272e9fb",
+      "sha256": "9062f30de2d2b42f5c960f2008ad383e53ec9b7b8a173fed29d1439c1b3f0f3b",
+      "bytes": 17828
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reader_appearance.py",
+      "git_blob": "0c698cab710ae1d61ad68070426decc08d8b32bf",
+      "sha256": "4bb8a2c88df00ee01c378b1b6fa13eb2d26b5956661f4e12e113885bd06a0215",
+      "bytes": 26428
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reader_background.py",
+      "git_blob": "5ac8a753f7ce3ceadecd152e6ed6cbff04fc8096",
+      "sha256": "0d11787f3f21f4296240c55debfd041469c7f4cbc8221d69faacdbd5292cd26e",
+      "bytes": 24845
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reader_labels.py",
+      "git_blob": "6aab764eb6476cf14d3846bb49f8a92ed58e3b9d",
+      "sha256": "fe1f51f3e094c59fbbfd42a2beb8b703d603936e4e72abb52bb1cded88c142c5",
+      "bytes": 30417
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reader_session_labels.py",
+      "git_blob": "57df94a0760c0e069fee2bbd3ecac727272f523d",
+      "sha256": "72b9e304de9ac70ed61149a42661a28d74e532c0603712ae6e0925110b0a7cfc",
+      "bytes": 9967
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+      "git_blob": "9471ef2375f4fe29f0f92492c98153b1d5830109",
+      "sha256": "08fc1f377df7ec65425db569c6e4928f5bbf8ff1acdf7d969a9e20d668525f3b",
+      "bytes": 1276
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_speech.py",
+      "git_blob": "e18625a7e1918a86bfc1e0a7786e585c1b77a643",
+      "sha256": "bce6973807d80a1fe43e29f6cf6b5f046297f5876d36d5c281bcc08d32f6249e",
+      "bytes": 29179
+    },
+    {
+      "path": "carr-library/tests/reader/test_narration.py",
+      "git_blob": "0aac2a70353f891031e0a6ff5a79b753a75462ea",
+      "sha256": "cf73f85aa6e58b2bf1e627a6516851ef01d977e126c93b7caba3ffb24a7b727c",
+      "bytes": 16708
+    },
+    {
+      "path": "carr-library/tests/ui/test_clipboard_reading.py",
+      "git_blob": "94c29ade3d574c3ba1cba11a484546194739b941",
+      "sha256": "7d3eea42188a30b8ee6daaf6537a68360e3517730104618480484c5250452d36",
+      "bytes": 7101
+    },
+    {
+      "path": "carr-library/tests/ui/test_command_registry.py",
+      "git_blob": "3c373b1b2ed680a6615d51ae76de1f8d15f80f6f",
+      "sha256": "baac5b2506dea2af0f0953b18dd8102367f9a7663ce937cd0fcb0f2c87f1aff6",
+      "bytes": 5876
+    },
+    {
+      "path": "carr-library/tests/ui/test_keyboard_manager.py",
+      "git_blob": "cc23082b0ba2cdc562ec82d41a2a1b2289872cee",
+      "sha256": "9da3f94986776b9f408f001b204e88c9a6ac8707b49b5104e4687caaf3a94120",
+      "bytes": 34359
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_reading.py",
+      "git_blob": "cb88f76528297ed08a8ec9153449cac10116fc31",
+      "sha256": "e8e3eaf0095382f6d634bc991999ec15152353732092dc57a910a818a04a9da2",
+      "bytes": 25419
+    },
+    {
+      "path": "carr-library/tests/ui/test_narration_editor.py",
+      "git_blob": "504cd977e27ad2def5bc046dd9b9fe555420de9c",
+      "sha256": "3642ad2b5a45db3578c7e799cb931a1e9371f1a76eb9ca936a9d2daf04b61922",
+      "bytes": 20559
+    },
+    {
+      "path": "carr-library/tests/ui/test_productivity.py",
+      "git_blob": "53be31289adf4ede854841dd95c5ce3ed6e133d2",
+      "sha256": "4d39524ccadb280438689b9d8d8167942212e6866396e5844fa7876988aa51bd",
+      "bytes": 13319
+    },
+    {
+      "path": "carr-library/tests/ui/test_reader_background.py",
+      "git_blob": "e66be370d632de6fc79332bdcb4ffe444fe50e42",
+      "sha256": "1685da1b534b8f0e5c6f33d1f6f9e6708c1e816e4a7f239cb148c38687cbc914",
+      "bytes": 26610
+    },
+    {
+      "path": "carr-library/tests/ui/test_res02_language_voice_dialog.py",
+      "git_blob": "c338ac36c8af7cb8f146e86410bb2c4223ebbe0d",
+      "sha256": "e5988927ab49fce3b912b9c3351cc58ffb1f9a708ae7f5860f082dc63d834491",
+      "bytes": 5708
+    },
+    {
+      "path": "carr-library/tests/ui/test_res02_reader_focus.py",
+      "git_blob": "68f38f4704500d566a4c8129784dfc9561edcb23",
+      "sha256": "de84672b1c29c98219d144932f40f0b1a3f3719cf646e3dcce557287462b1dbe",
+      "bytes": 7574
+    },
+    {
+      "path": "carr-library/tests/ui/test_res08_live_intent.py",
+      "git_blob": "11f16ca7ea7457fd5be1fd5acaaaec5641b50a0c",
+      "sha256": "a5c53d64a513086b8efe246f02a31f1637e66b870a592f14d01ad28858b0d28a",
+      "bytes": 5761
+    }
+  ],
+  "evidence_files": [
+    {
+      "path": "evidence/composed-5da-live-speech.txt",
+      "sha256": "93c46256842ab07fc4ecf33b400713119121d6fa18ff27064a49bfbc47a0e57e",
+      "bytes": 99
+    },
+    {
+      "path": "evidence/composed-5da-live-speech.xml",
+      "sha256": "f03f4ec4eaa4d737a1af53f4f3edd1169a77d68d3d3ee581fc82a3e5dc3ac15c",
+      "bytes": 19640
+    },
+    {
+      "path": "evidence/composed-5da-resource-admission.json",
+      "sha256": "c9daf11cd9ae27dc6c4cd80d7248b0d10f236e5bbed31394f7be7a56c0641cc9",
+      "bytes": 247
+    },
+    {
+      "path": "evidence/composed-5da-source-tests.txt",
+      "sha256": "4899086360b50b920f482d1f98741c78922e8e805fd2e22ca109754852f09bad",
+      "bytes": 4786
+    },
+    {
+      "path": "evidence/composed-5da-source-tests.xml",
+      "sha256": "91a120ad498f181f473192a5ba589f6a4b9c226ab989889e6f87b987a9b89923",
+      "bytes": 96196
+    },
+    {
+      "path": "evidence/composition-5da.json",
+      "sha256": "eeaf981d5014fd7099137b9dcfa4871d467e900b43ecc80dc25395c2fd3cbb96",
+      "bytes": 2354
+    },
+    {
+      "path": "evidence/extended-platform-audit.txt",
+      "sha256": "844e80418f70fd9369371e1cc3501ae540d8d2333cfbd9649167fb6d9b4755b4",
+      "bytes": 853
+    },
+    {
+      "path": "evidence/extended-platform-audit.xml",
+      "sha256": "75365f4b72e1cbc405e02b7dd79746a8eb63b8989a5ea5d571a118a7c8d425da",
+      "bytes": 97692
+    },
+    {
+      "path": "evidence/independent-review-866998.json",
+      "sha256": "89e1bccf8bdf077a2ff2cc03c52c38d23efabe745bd46e83d61874c14189b197",
+      "bytes": 7517
+    },
+    {
+      "path": "evidence/initial-source.txt",
+      "sha256": "3a9c16fbcb794f587686f4334cb289a81d3764be841fc3b84f46a40304c71852",
+      "bytes": 420
+    },
+    {
+      "path": "evidence/initial-source.xml",
+      "sha256": "af452191d60631b492e705f19c18cf69dd2eb8ae5468990aa0fbec31caf1aa51",
+      "bytes": 46440
+    },
+    {
+      "path": "evidence/metadata-postmerge-readback.json",
+      "sha256": "ddbdd5635376f52709f1dfb18d9d53d43e2d7b0f342fe4c82b5687dfc45763d8",
+      "bytes": 5274
+    },
+    {
+      "path": "evidence/source-tests.txt",
+      "sha256": "4edac97a8f0c44d87265fb6a809cdca0a863cbf557ae94b1203b5843dc6dec1b",
+      "bytes": 660
+    },
+    {
+      "path": "evidence/source-tests.xml",
+      "sha256": "ab164b7307f907b64cce16e02f7cff614c556783b419f43dfa9b59308423e828",
+      "bytes": 92076
+    },
+    {
+      "path": "evidence/whitespace-normalization.json",
+      "sha256": "816923c3634ada3e6cc5440fe1ec32202eb9d26d95aa4aa0d3d4c6e1a1e4beaa",
+      "bytes": 2315
+    }
+  ],
+  "api_references": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey",
+    "https://docs.wxpython.org/wx.adv.TaskBarIcon.html"
+  ],
+  "original_base_receiver": "34a75d83ccba8037bb561078485613889b5c62fb",
+  "composition": {
+    "schema": 1,
+    "base_receiver": "5da1b11e9ba3a4df44fb364b3de38dea73b914ce",
+    "previous_reviewed_component": "866998f631b783f3d31c54b9a7fdaba1c435a1a0",
+    "unchanged_reviewed_material_paths": [
+      ".github/workflows/res03-receiver-reader-session.yml",
+      "carr-library/src/carr_library/ui/clipboard_reading.py",
+      "carr-library/src/carr_library/ui/live_reading.py",
+      "carr-library/src/carr_library/ui/menu_localization.py",
+      "carr-library/src/carr_library/ui/productivity.py",
+      "carr-library/src/carr_library/ui/reader_background.py",
+      "carr-library/src/carr_library/ui/reader_session_labels.py",
+      "carr-library/tests/ui/test_clipboard_reading.py",
+      "carr-library/tests/ui/test_live_reading.py",
+      "carr-library/tests/ui/test_reader_background.py",
+      "carr-library/tests/ui/test_res02_language_voice_dialog.py",
+      "carr-library/tests/ui/test_res02_reader_focus.py",
+      "carr-library/tests/ui/test_res08_live_intent.py"
+    ],
+    "native_oracle_delta": "Use current controller.pending_text rather than normalized native GetValue for selected source offsets and actual live-reader handoff, preserving received #3769 semantics.",
+    "first_full_selection": {
+      "collected_cases": 539,
+      "pass": 538,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failure_cases": [
+        [
+          "tests.reader.test_live_speech",
+          "test_managed_voice_reader_resumes_exact_source_across_engine_limit"
+        ]
+      ],
+      "reason": "Real broker admission: /tmp lacked actual free disk reserve for563090432-byte request; no heavy work began."
+    },
+    "targeted_reexecution": {
+      "complete_module": "tests/reader/test_live_speech.py",
+      "collected_cases": 71,
+      "pass": 71,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "admission": {
+        "fixture_volume": "/home/agent/plan2-reader-composed-5da-aavsp6cv",
+        "free_before_bytes": 4769828864,
+        "request_bytes_from_first_failure": 563090432,
+        "limits_and_broker_changed": false,
+        "exit_code": 0,
+        "free_after_bytes": 4769255424
+      },
+      "code_or_budget_changes": false
+    },
+    "coverage": "All539 distinct target cases have passing observations on the unchanged composition;70 overlap between the first and targeted runs. This is not a single clean full539-case run. Exact full remote Windows/Linux qualification remains required."
+  },
+  "independent_review": {
+    "file": "evidence/independent-review-866998.json",
+    "sha256": "89e1bccf8bdf077a2ff2cc03c52c38d23efabe745bd46e83d61874c14189b197",
+    "scope": "Original866998 component; unchanged code/test/workflow postimages retained after composition. Tiny native oracle carry is separately reviewed."
+  }
+}

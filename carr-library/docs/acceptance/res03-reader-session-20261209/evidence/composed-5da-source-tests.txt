@@ -1,0 +1,77 @@
+........................................................................ [ 13%]
+........................................................................ [ 26%]
+........................................................................ [ 40%]
+........................................................................ [ 53%]
+........................................................................ [ 66%]
+........................................................................ [ 80%]
+............F........................................................... [ 93%]
+...................................                                      [100%]
+=================================== FAILURES ===================================
+______ test_managed_voice_reader_resumes_exact_source_across_engine_limit ______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-149/test_managed_voice_reader_resu0')
+
+    def test_managed_voice_reader_resumes_exact_source_across_engine_limit(tmp_path):
+        from tests.audio.voice_profile_fixtures import bound, prepared
+    
+        store, _, saved = prepared(tmp_path)
+        engine, _, registry, voice = bound(store, saved)
+        engine.max_segment_chars = 400
+        source = ' '.join(f'слово_{index}' for index in range(85))
+        settings = SpeechSettings(voice, 'uk')
+        whole = SpeechSelection(0, len(source))
+        session = SpeechSession(store.library_root, source, settings, whole,
+                                registry=registry, temporary_parent=tmp_path)
+        try:
+            previous_end = 0
+>           while (result := session.render_next()) is not None:
+                             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/reader/test_live_speech.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/reader/live_speech.py:533: in render_next
+    with self.broker.reserve(request, operation_id='reader:' + self.identity,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.operations.broker.ResourceBroker object at 0x7f2ae6dcb980>
+request = ResourceRequest(cpu_slots=4, memory_bytes=4294967296, gpu_device=None, gpu_memory_bytes=0, disk_bytes=563090432, disk_...test-of-agent/pytest-149/test_managed_voice_reader_resu0/carr-live-reading-pa454s93'), devices=(), additional_disks=())
+
+    @contextmanager
+    def reserve(self, request, *, operation_id, cancelled=lambda: False, timeout=60, run_timeout=None):
+        if not isinstance(request, ResourceRequest) or not callable(cancelled):
+            raise TypeError('Admission requires a typed request and a cancellation callback.')
+        _token(operation_id, 'operation identity')
+        timeout = _seconds(timeout, 'Admission wait timeout')
+        run_timeout = _seconds(run_timeout, 'Execution timeout', allow_none=True)
+        if cancelled():
+            raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
+        disks, volumes = [], []
+        for incoming, amount in request.disks:
+            path = local_path(incoming, exists=True)
+            regular(path, directory=True)
+            disks.append((path, amount))
+            volumes.append(str(path.stat().st_dev))
+        if disks:
+            offset = int(request.disk_path is not None)
+            request = replace(request, disk_path=disks[0][0] if offset else None,
+                              additional_disks=tuple(disks[offset:]))
+        deadline, lease, attempted = time.monotonic() + timeout, None, False
+        reason = 'shared resources'
+        # Cover the admission gate exit too: a release error after publication
+        # must not strand a reservation before the first checkpoint.
+        with _close_stage_resource(None, label='Resource reservation',
+                                   close=lambda _: lease.release() if lease is not None else None):
+            while lease is None:
+                if cancelled():
+                    raise ResourceCancelled('Resource admission was cancelled while waiting.')
+                if attempted and time.monotonic() >= deadline:
+                    # The final polling sleep may cross the deadline. Keep the
+                    # last observed cause without another admission attempt.
+>                   raise ResourceTimeout('Timed out waiting for ' + reason + '; heavy work was not started.')
+E                   carr_library.operations.models.ResourceTimeout: Timed out waiting for actual free disk reserve; heavy work was not started.
+
+src/carr_library/operations/broker.py:562: ResourceTimeout
+1 failed, 538 passed in 64.68s (0:01:04)

@@ -10,6 +10,7 @@ from carr_library.ui.live_reading import LiveReadingDialog
 
 def reader(*, selected=(1,), accepted=True, during=lambda view: None, language='en'):
     view = LiveReadingDialog.__new__(LiveReadingDialog)
+    view.native_alive = True
     view.parent = SimpleNamespace(ui_language=language)
     view.dialog = object()
     view.closed = view.close_pending = view.cleanup_pending = False

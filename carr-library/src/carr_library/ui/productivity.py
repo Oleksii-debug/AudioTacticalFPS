@@ -245,6 +245,8 @@ _NARRATION_UK = {
     'Reading copy was not opened: {error}': 'Не вдалося відкрити копію для читання: {error}',
     'Reading copies were not opened: {error}': 'Не вдалося відкрити копії для читання: {error}',
     'Text was not imported: {error}': 'Не вдалося імпортувати текст: {error}',
+    'Clipboard reading copy was not opened: {error}': 'Не вдалося відкрити копію з буфера обміну: {error}',
+    'Clipboard reading copy': 'Копія для читання з буфера обміну',
     'Choose a UTF-8 text file.': 'Виберіть текстовий файл у кодуванні UTF-8.',
     'The UTF-8 text file exceeds the reading-section budget.':
         'Текстовий файл UTF-8 перевищує допустимий обсяг розділу для читання.',
@@ -307,6 +309,25 @@ class NarrationActions:
         except Exception as exc:
             self.frame.report(tr('Text was not imported: {error}', error=tr(str(exc))))
 
+    def clipboard(self, event=None):
+        tr = dialog_translator(self.frame, _NARRATION_UK)
+        from .reader_session_labels import session_translator
+        clipboard_text = session_translator(self.frame)
+        try:
+            from ..reader.narration import NarrationStore, new_project
+            from .clipboard_reading import read_clipboard_text
+            from .narration_editor import open_narration_editor
+            library, active = self._scope(tr)
+            self._guard(library, active, tr)
+            text = read_clipboard_text()
+            self._guard(library, active, tr)
+            project = new_project(text, title=tr('Clipboard reading copy'))
+            open_narration_editor(self.frame, NarrationStore(library.root), project,
+                                  guard=lambda: self._guard(library, active, tr))
+        except Exception as exc:
+            self.frame.report(tr('Clipboard reading copy was not opened: {error}',
+                                 error=clipboard_text(str(exc))))
+
 
 def install_productivity_actions(frame):
     """Install reading/save actions, then use the shared contextual registry.
@@ -314,7 +335,7 @@ def install_productivity_actions(frame):
     KeyboardActions above is retained only for validating older keymap exports.
     The running application has one settings store and one keyboard manager.
     """
-    from .keyboard_settings import install_keyboard_settings
+    from .keyboard_settings import install_keyboard_settings, register_menu_command
     install_save_coordinator(frame)
     if getattr(frame, 'narration_actions', None) is not None:
         return install_keyboard_settings(frame)
@@ -323,6 +344,7 @@ def install_productivity_actions(frame):
     def append(menu, label, handler):
         item = menu.Append(wx.ID_ANY, label)
         frame.Bind(wx.EVT_MENU, handler, item)
+        return item
 
     narration = NarrationActions(frame)
     file_menu = wx.Menu()
@@ -331,6 +353,7 @@ def install_productivity_actions(frame):
     file_menu.AppendSeparator()
     append(file_menu, '&New reading copy...', narration.new)
     append(file_menu, '&Import text as a reading copy...', narration.import_text)
+    clipboard_item = append(file_menu, 'Read &clipboard as a reading copy...', narration.clipboard)
     append(file_menu, '&Open saved reading copy...', narration.reopen)
     frame.menu_bar.Insert(0, file_menu, '&File')
     reading = frame.menu_bar.FindMenu('Reading')
@@ -341,4 +364,7 @@ def install_productivity_actions(frame):
         append(menu, 'Open saved reading copy...', narration.reopen)
 
     frame.narration_actions = narration
+    from .command_registry import CommandSpec
+    register_menu_command(frame, CommandSpec('reading.clipboard', 'Read clipboard as a reading copy',
+                                            'main', ''), clipboard_item)
     return install_keyboard_settings(frame)
