@@ -60,7 +60,8 @@ class SherpaAdmission(unittest.TestCase):
 
     def test_independent_windows_are_fixed_and_disjoint(self):
         self.assertEqual(probe.WINDOWS, {"short-four": (300000, 360000), "balanced-four": (540000, 600000),
-            "holdout-600": (600000, 660000), "holdout-660": (660000, 720000)})
+            "holdout-600": (600000, 660000), "holdout-660": (660000, 720000),
+            "holdout-720": (720000, 780000), "holdout-780": (780000, 840000)})
         for name in probe.FIXTURES:
             self.assertEqual(probe.fixture_for(name)["duration_ms"], 60000)
         windows = sorted(probe.WINDOWS.values())
@@ -136,3 +137,55 @@ class EmbeddingIdentity(unittest.TestCase):
         _, receipt = reconcile(rows, 1000, forbidden)
         self.assertEqual(receipt["embedding_calls"], 0)
         self.assertEqual(receipt["mapping"], {"A": "A", "B": "B"})
+
+
+class CoherentIdentity(unittest.TestCase):
+    def make_rows(self, groups):
+        rows, values = [], {}
+        start = 0
+        for label, vectors in groups.items():
+            for vector in vectors:
+                rows.append(row(label, start, start+1500))
+                values[start] = vector
+                start += 2000
+        return rows, values, start
+
+    def test_two_independent_coherent_windows_recover_outliers(self):
+        rows, values, duration = self.make_rows({
+            "A": [[1., 0., 0.], [1., 0., 0.], [0., 1., 0.]],
+            "B": [[1., 0., 0.], [1., 0., 0.], [0., 0., 1.]]})
+        result, receipt = reconcile(rows, duration, lambda a,b: values[a])
+        self.assertEqual(receipt["mapping"], {"A": "A", "B": "A"})
+        self.assertEqual(receipt["merges"][0]["basis"], "coherent-reciprocal")
+        self.assertEqual(receipt["embedding_calls"], 6)
+        self.assertEqual([(r["start_ms"], r["end_ms"]) for r in result],
+                         [(r["start_ms"], r["end_ms"]) for r in rows])
+
+    def test_single_window_cannot_gain_new_robust_edge(self):
+        rows, values, duration = self.make_rows({
+            "A": [[1., 0.], [1., 0.], [0., 1.]], "B": [[1., 0.]]})
+        _, receipt = reconcile(rows, duration, lambda a,b: values[a])
+        self.assertEqual(receipt["merges"], [])
+
+    def test_crossed_mixed_labels_need_internal_coherence(self):
+        rows, values, duration = self.make_rows({
+            "A": [[1., 0.], [0., 1.]], "B": [[1., 0.], [0., 1.]]})
+        _, receipt = reconcile(rows, duration, lambda a,b: values[a])
+        self.assertEqual(receipt["merges"], [])
+
+    def test_ambiguous_equal_robust_candidates_are_not_merged(self):
+        rows, values, duration = self.make_rows({
+            "A": [[1., 0., 0., 0.], [1., 0., 0., 0.], [0., 1., 0., 0.]],
+            "B": [[1., 0., 0., 0.], [1., 0., 0., 0.], [0., 0., 1., 0.]],
+            "C": [[1., 0., 0., 0.], [1., 0., 0., 0.], [0., 0., 0., 1.]]})
+        _, receipt = reconcile(rows, duration, lambda a,b: values[a])
+        self.assertEqual(receipt["merges"], [])
+        self.assertEqual(len(receipt["coherent_pair_support"]), 3)
+        self.assertTrue(all(not r["reciprocal"] for r in receipt["coherent_pair_support"]))
+
+    def test_new_coherent_edge_cannot_merge_simultaneous_labels(self):
+        rows = [row("A", 0, 1500), row("A", 2000, 3500), row("B", 4000, 5500),
+                row("B", 6000, 7500), row("A", 8000, 9000), row("B", 8000, 9000)]
+        _, receipt = reconcile(rows, 10000, lambda a,b: [1., 0.])
+        self.assertEqual(receipt["merges"], [])
+        self.assertEqual(receipt["forbidden_pairs"], [("A", "B")])

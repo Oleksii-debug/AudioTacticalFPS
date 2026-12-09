@@ -44,7 +44,8 @@ REFERENCE_URL = ("https://raw.githubusercontent.com/BUTSpeechFIT/AMI-diarization
 REFERENCE_BLOB = "a8006e7c9d94cf98eaeb0a4883e910a411d74bee"
 REFERENCE_BYTES = 14796
 WINDOWS = {"short-four": (300000, 360000), "balanced-four": (540000, 600000),
-           "holdout-600": (600000, 660000), "holdout-660": (660000, 720000)}
+           "holdout-600": (600000, 660000), "holdout-660": (660000, 720000),
+           "holdout-720": (720000, 780000), "holdout-780": (780000, 840000)}
 FIXTURES = tuple(WINDOWS)
 # Predeclared single comparison; higher distance threshold merges more clusters.
 # https://github.com/k2-fsa/sherpa-onnx/blob/master/python-api-examples/offline-speaker-diarization.py
