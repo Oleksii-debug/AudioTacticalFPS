@@ -220,12 +220,21 @@ def run(args, report):
                     timer.Stop()
                 except BaseException:
                     report["failures"].append("Scenario timer cleanup failed: " + traceback.format_exc())
-            for window in list(wx.GetTopLevelWindows()):
-                if alive(window) and isinstance(window, wx.Dialog) and window.IsModal():
-                    window.EndModal(wx.ID_CANCEL)
-            loop = gui.GetMainLoop() if gui is not None else None
-            if loop is not None:
-                loop.ScheduleExit()
+            # Match the accepted research probe: schedule the actual outer
+            # loop before unwinding nested native dialogs. A cleanup error
+            # must not leave the stopped scenario waiting in a modal loop.
+            try:
+                loop = gui.GetMainLoop() if gui is not None else None
+                if loop is not None:
+                    loop.ScheduleExit()
+            except BaseException:
+                report["failures"].append("Outer event-loop cleanup failed: " + traceback.format_exc())
+            for window in reversed(list(wx.GetTopLevelWindows())):
+                try:
+                    if alive(window) and isinstance(window, wx.Dialog) and window.IsModal():
+                        window.EndModal(wx.ID_CANCEL)
+                except BaseException:
+                    report["failures"].append("Native modal cleanup failed: " + traceback.format_exc())
 
         class ProbeApp(wx.App):
             def OnExceptionInMainLoop(self):
@@ -418,7 +427,9 @@ def run(args, report):
         def inspect_connections(dialog, phase):
             expected = [("profiles", dialog.profiles, tr("Saved provider accounts"), "list"),
                         ("status", dialog.status, tr("Connection status"), "text")]
-            expected.extend(("button_" + str(index), button, accessible_caption(tr(label)), "button")
+            # Windows UIA/MSAA preserve the visible localized shortcut suffix
+            # (A/E/...), while wx's separate GetName metadata omits that suffix.
+            expected.extend(("button_" + str(index), button, tr(label).replace("&", ""), "button")
                 for index, label in enumerate(("&Add profile", "&Edit profile", "&Remove profile and key",
                                                 "E&xport profiles", "Run a re&viewed task", "Cl&ose"))
                 for button in dialog.GetChildren() if isinstance(button, wx.Button)
