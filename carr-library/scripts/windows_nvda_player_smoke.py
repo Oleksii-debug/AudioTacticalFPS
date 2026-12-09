@@ -70,6 +70,15 @@ PAUSE_SPOKEN_CAPTIONS = {
     'uk': 'Призупинити слеш продовжити (A)',
 }
 
+# Independent expectation for this fixture's paused source 12.5 / prepared 10.0
+# second position. The production timer must publish it before NVDA focus.
+PAUSED_STATUS_TEXT = {
+    'en': ('Paused: original 12.5 / 60.0 seconds; prepared 10.0 seconds. '
+           'Position: driver_reported; source mapping: estimated_after_time_stretch.'),
+    'uk': ('Призупинено: оригінал 12.5 / 60.0 с; підготовлений запис 10.0 с. '
+           'Позиція: за даними драйвера; прив’язка до джерела: оцінка після зміни темпу або висоти тону.'),
+}
+
 
 def require(condition, message):
     if not condition:
@@ -99,6 +108,23 @@ def wait_native_input(pump, observe, expected, receipt):
 
     require(pump(settled) and receipt['settled'],
             'Native input did not settle at its exact value and intended owned focus: '
+            + json.dumps(receipt, ensure_ascii=False))
+
+
+def wait_paused_status(pump, observe, expected_text, expected_frame, receipt):
+    """Await the real timer's exact native state/value before focus and speech."""
+    receipt.update(expected_text=expected_text, expected_frame=expected_frame,
+                   before=observe(), after=None, settled=False)
+
+    def settled():
+        value = receipt['after'] = observe()
+        receipt['settled'] = (value['value'] == expected_text and value['state'] == 'paused'
+                              and type(value['frame']) is int and value['frame'] == expected_frame
+                              and value['owned_foreground'] is True)
+        return receipt['settled']
+
+    require(pump(settled) and receipt['settled'],
+            'Paused status did not settle at its exact text, frame and owned foreground: '
             + json.dumps(receipt, ensure_ascii=False))
 
 
@@ -507,6 +533,8 @@ def exercise_player(private, events, nvda, native, report, *, support):
                                  focus=found['focus'], text=found['text']))
         if caption is not None:
             observations[-1]['expected_caption'] = caption
+        if native_text is not None:
+            observations[-1]['expected_native_text'] = native_text
         report['checks'].append(label)
 
     def focus_button(name, *, activate=True):
@@ -696,13 +724,25 @@ def exercise_player(private, events, nvda, native, report, *, support):
                     report['player_seek'] = dict(source_seconds=12.5, expected_prepared_frame=target,
                                                 actual=player.status().to_dict())
                     report['checks'].append('keyboard source-time seek retains pause at exact prepared frame')
+                    status_receipt = report['player_status_settlement'] = {}
+                    expected_status = PAUSED_STATUS_TEXT[language]
+
+                    def observe_paused_status():
+                        current = player.status()
+                        foreground = int(native.GetForegroundWindow() or 0)
+                        return dict(value=window.status.GetValue(), state=current.state,
+                            frame=current.position_frames, foreground_window=foreground,
+                            owned_foreground=(foreground == window.dialog.GetHandle()
+                                and support.window_pid(native, foreground) == own_pid))
+
+                    wait_paused_status(pump, observe_paused_status, expected_status, target, status_receipt)
                     before = mark()
                     window.status.SetFocus()
                     require(window.status.GetName() == labels['status'] and not window.status.IsEditable(),
                             'The production status is not a named readonly native control.')
                     require(pump(lambda: focused(window.status)), 'Player status focus is unavailable.')
                     speech('NVDA exact paused player status', before, labels['status'], labels['status'],
-                           window.status.GetValue())
+                           expected_status)
                     focus_button('pause')
                     require(pump(lambda: player.status().state == 'playing'
                                  and player.status().position_frames > target),

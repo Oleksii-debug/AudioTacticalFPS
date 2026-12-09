@@ -454,6 +454,23 @@ jobs:
               seek = player["player_seek"]
               assert seek["source_seconds"] == 12.5 and seek["expected_prepared_frame"] == 240000
               assert seek["actual"]["state"] == "paused" and seek["actual"]["position_frames"] == 240000
+              paths = player["player_prepared_paths"]
+              assert paths["stage_same_file"] is True and paths["prepared_equals_player"] is True
+              assert paths["raw_stage_identity"] == paths["canonical_stage_identity"]
+              assert paths["prepared_audio_identity"] == paths["player_audio_identity"]
+              assert paths["prepared_audio"] == paths["canonical_audio"] == paths["player_path"]
+              status_text = ("Призупинено: оригінал 12.5 / 60.0 с; підготовлений запис 10.0 с. "
+                             "Позиція: за даними драйвера; прив’язка до джерела: оцінка після зміни темпу або висоти тону."
+                             if language == "uk" else
+                             "Paused: original 12.5 / 60.0 seconds; prepared 10.0 seconds. "
+                             "Position: driver_reported; source mapping: estimated_after_time_stretch.")
+              status_commit = player["player_status_settlement"]
+              assert status_commit["expected_text"] == status_text and status_commit["expected_frame"] == 240000
+              assert status_commit["settled"] is True and status_commit["before"]
+              status_after = status_commit["after"]
+              assert status_after["value"] == status_text and status_after["state"] == "paused"
+              assert type(status_after["frame"]) is int and status_after["frame"] == 240000
+              assert status_after["owned_foreground"] is True and status_after["foreground_window"] > 0
               assert [row["check"] for row in player["observed_speech"]] == expected_speech
               assert player["keyboard_events"] and all(row["wx_accepted"] is True for row in player["keyboard_events"])
               raw_speech = {row["sequence"]: row for row in
@@ -475,6 +492,12 @@ jobs:
                       assert original["focus"]["name"] == pause_name
                       assert original["focus"]["role"] == "BUTTON"
                       assert "FOCUSED" in original["focus"]["states"]
+                  if row["check"] == "NVDA exact paused player status":
+                      assert row["expected_native_text"] == status_text
+                      assert original["focus"]["value"] == original["focus"]["text_info"] == status_text
+                      assert original["focus"]["name"] == ("Стан підготовленого відтворення й точність часу джерела" if language == "uk" else "Prepared playback status and source-time qualification")
+                      assert original["focus"]["role"] == "EDITABLETEXT"
+                      assert {"FOCUSED", "READONLY"} <= set(original["focus"]["states"])
                   previous_sequence = row["sequence"]
               hashes = player["product_module_sha256"]
               assert required_player_modules <= set(hashes)

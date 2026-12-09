@@ -17,6 +17,74 @@ probe = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(probe)
 
 
+@pytest.mark.parametrize('language,text', [
+    ('en', 'Paused: original 12.5 / 60.0 seconds; prepared 10.0 seconds. '
+           'Position: driver_reported; source mapping: estimated_after_time_stretch.'),
+    ('uk', 'Призупинено: оригінал 12.5 / 60.0 с; підготовлений запис 10.0 с. '
+           'Позиція: за даними драйвера; прив’язка до джерела: оцінка після зміни темпу або висоти тону.'),
+])
+def test_paused_status_waits_for_real_timer_value_before_exact_provider_speech(language, text):
+    # Exact status values retained by run48338454488; the timer can publish
+    # them after seek already reached its native paused frame.
+    assert probe.PAUSED_STATUS_TEXT[language] == text
+    old = text.replace('12.5', '11.7', 1)
+    state = dict(value=old, state='paused', frame=240000, owned_foreground=True)
+    receipt, accepted = {}, []
+
+    def pump(predicate):
+        for value, native_state, frame, foreground in (
+                (old, 'paused', 240000, True), (text, 'playing', 240000, True),
+                (text, 'paused', 239999, True), (text, 'paused', 240000, False),
+                (text, 'paused', 240000, True)):
+            state.update(value=value, state=native_state, frame=frame, owned_foreground=foreground)
+            accepted.append(predicate())
+            if accepted[-1]:
+                return True
+        return False
+
+    probe.wait_paused_status(pump, lambda: dict(state), text, 240000, receipt)
+    assert accepted == [False, False, False, False, True]
+    assert receipt['before']['value'] == old and receipt['after'] == state
+    assert receipt['settled'] is True and receipt['expected_text'] == text
+    assert receipt['expected_frame'] == 240000
+    support = probe.load_reader_support()
+    row = dict(kind='speech', sequence=34, target_pid=81,
+        text=[probe.LABELS[language]['status'], 'edit', 'read only', 'multi line', text.replace('/', 'слеш')],
+        focus=dict(process_id=81, name=probe.LABELS[language]['status'], value=text, text_info=text,
+                   role='EDITABLETEXT', states=['FOCUSED', 'READONLY']))
+    assert support.spoken([row], 32, 81, text=probe.LABELS[language]['status'],
+        name=probe.LABELS[language]['status'], native_text=text) is row
+    assert support.spoken([row], 32, 81, text=probe.LABELS[language]['status'],
+        name=probe.LABELS[language]['status'], native_text=old) is None
+
+
+@pytest.mark.parametrize('value,state,frame,foreground', [
+    ('stale pre-seek status', 'paused', 240000, True),
+    ('exact paused status', 'playing', 240000, True),
+    ('exact paused status', 'paused', 239999, True),
+    ('exact paused status', 'paused', 240000.0, True),
+    ('exact paused status', 'paused', 240000, False),
+])
+def test_paused_status_refuses_and_retains_wrong_value_state_frame_or_foreground(
+        value, state, frame, foreground):
+    actual = dict(value=value, state=state, frame=frame, owned_foreground=foreground)
+    receipt = {}
+    with pytest.raises(AssertionError, match='exact text, frame and owned foreground'):
+        probe.wait_paused_status(lambda predicate: predicate(), lambda: dict(actual),
+                                 'exact paused status', 240000, receipt)
+    assert receipt['before'] == receipt['after'] == actual
+    assert receipt['settled'] is False
+
+
+def test_paused_status_needs_a_delivered_observation_inside_the_existing_event_pump():
+    receipt = {}
+    with pytest.raises(AssertionError, match='exact text, frame and owned foreground'):
+        probe.wait_paused_status(lambda predicate: True,
+            lambda: dict(value='exact paused status', state='paused', frame=240000, owned_foreground=True),
+            'exact paused status', 240000, receipt)
+    assert receipt['after'] is None and receipt['settled'] is False
+
+
 @pytest.mark.parametrize('language,text,name', [
     ('en', 'Pause  слеш  resume  ', 'Pause / resume'),
     ('uk', 'Призупинити  слеш  продовжити (A)  ', 'Призупинити / продовжити (A)'),
