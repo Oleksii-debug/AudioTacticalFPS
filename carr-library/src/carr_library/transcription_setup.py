@@ -34,7 +34,7 @@ SOURCE_SHA256 = '1df2a1694b35bdf69dab614f91f1e8dea99716dfb039182ef5b83ca5ccb46ec
 PREPARED_SHA256 = '992f88f3442512afb08be9154210a71d0a3200561e6ae46c1c17b9829ad62a08'
 HELPERS = {
     'prepare_supplied_asr.py': 'ab8f6cc55e78d88dc16a66ce749d543e2d7c12b6bd096cb040c6f140cddce344',
-    'supplied_asr_v43_bridge.py': '5cd0c149d85a7cfc321725480becd7b6dad5f96139c8e452b7acbdbfda17e5fc',
+    'supplied_asr_v43_bridge.py': '6dbcef69ae4b274a4a30ef9e23b299a0a1c253c6de62f71f08eb424eb8f409ac',
 }
 MAX_BYTES = 64 * 1024**3
 MANIFEST = 'local-model.json'
