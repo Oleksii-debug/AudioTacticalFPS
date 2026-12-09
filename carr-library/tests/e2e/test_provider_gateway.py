@@ -4,12 +4,17 @@ Every request is synthetic. No credentials or paid services are used.
 """
 from dataclasses import asdict, replace
 from contextlib import closing
+from hashlib import sha256
+from http.client import HTTPMessage
 import json
 from pathlib import Path
+import socket
 import sqlite3
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+import pytest
 
 from carr_library.providers import (BudgetLedger, DirectTransport, JobApproval,
     ProfileStore, ProviderError, ProviderGateway, ProviderProfile, ProviderRequest)
@@ -175,19 +180,10 @@ class GatewayTests(unittest.TestCase):
             with self.assertRaises(ProviderError):
                 ProviderProfile('voice', 'Voice', 'elevenlabs', endpoint, 'test-model', ('tts',))
 
-    def test_music_and_sound_effects_use_typed_documented_requests(self):
-        profile = self.store.save(ProviderProfile('audio', 'Audio', 'elevenlabs',
-            'https://api.elevenlabs.io/v1', 'music_v2_5', ('music', 'sound_effects')), secret='test-audio-key')
-        request = ProviderRequest('music', 'Original quiet instrumental.', duration_seconds=10)
-        self.transport.response = b'ID3synthetic-audio-not-quality-proof'
-        self.call(profile=profile, request=request, approval=self.approval(profile, request))
-        call = self.transport.calls[-1]
-        self.assertEqual(call[1], '/music')
-        self.assertEqual(call[2]['music_length_ms'], 10000)
-        self.assertTrue(call[2]['force_instrumental'])
-        self.assertEqual(call[3], {'xi-api-key': 'test-audio-key'})
+    def test_sound_effect_duration_limit_is_enforced_before_dispatch(self):
         with self.assertRaises(ProviderError):
             ProviderRequest('sound_effects', 'Door', duration_seconds=100)
+        self.assertEqual(self.transport.calls, [])
 
     def test_dns_scope_checked_before_opening_connection(self):
         with patch('socket.getaddrinfo', return_value=[(2, 1, 6, '', ('127.0.0.1', 443))]), \
@@ -217,6 +213,96 @@ class GatewayTests(unittest.TestCase):
             dump = '\n'.join(db.iterdump())
         self.assertNotIn(self.request.text, dump)
         self.assertNotIn('synthetic-test-key', dump)
+
+
+@pytest.mark.parametrize('task,model,route,wire', [
+    (ProviderRequest('tts', 'Synthetic voice text only.', voice='fixture-voice'),
+     'fixture-tts-model', '/text-to-speech/fixture-voice',
+     b'{"model_id":"fixture-tts-model","text":"Synthetic voice text only."}'),
+    (ProviderRequest('music', 'Synthetic instrumental prompt only.', duration_seconds=10),
+     'fixture-music-model', '/music',
+     b'{"force_instrumental":true,"model_id":"fixture-music-model","music_length_ms":10000,"prompt":"Synthetic instrumental prompt only."}'),
+    (ProviderRequest('sound_effects', 'Synthetic effect prompt only.', duration_seconds=3),
+     'fixture-effects-model', '/sound-generation',
+     b'{"duration_seconds":3,"model_id":"fixture-effects-model","text":"Synthetic effect prompt only."}'),
+], ids=['tts', 'music', 'sound-effects'])
+def test_each_audio_capability_binds_exact_wire_approval_and_single_settlement(
+        tmp_path, task, model, route, wire):
+    """Exercise the actual gateway and HTTP serialization with no live sockets."""
+    request = task
+    secret = 'synthetic-audio-fixture-key-never-a-real-key'
+    vault = MemoryVault()
+    profile = ProfileStore(tmp_path / 'profiles.json', vault).save(ProviderProfile(
+        'audio', 'Synthetic audio account', 'elevenlabs', 'https://api.elevenlabs.io/v1',
+        model, (request.capability,)), secret=secret)
+    request_hash = sha256(json.dumps({'profile': profile.fingerprint, 'request': asdict(request)},
+        sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')).hexdigest()
+    assert request.fingerprint(profile) == request_hash
+    approval = JobApproval('audio-job', profile.fingerprint, (request_hash,),
+                           budget_micros=100, max_calls=1, mode='APPROVED_REMOTE')
+    ledger = BudgetLedger(tmp_path / 'ledger.sqlite')
+    gateway = ProviderGateway(ledger, vault=vault, transport=DirectTransport())
+    output = b'ID3synthetic-fixture-not-audio-quality-proof-' + request.capability.encode('ascii')
+    response = Mock(status=200, headers=HTTPMessage())
+    response.getheader.return_value = None
+    response.read.side_effect = [output, b'']
+    connection = Mock()
+    connection.getresponse.return_value = response
+    tls = Mock()
+
+    def perform(selected=profile, data=request, decision=approval, operation='audio-operation'):
+        return gateway.perform(selected, data, approval=decision,
+                               operation_id=operation, estimated_micros=50)
+
+    with patch('socket.getaddrinfo', return_value=[
+            (socket.AF_INET, socket.SOCK_STREAM, 6, '', ('93.184.216.34', 443))]) as resolve, \
+            patch('http.client.HTTPConnection', return_value=connection) as connect, \
+            patch('ssl.SSLContext', return_value=tls):
+        # Refuse both data drift and the capability-specific request field
+        # before looking up a secret, resolving a host or reserving any money.
+        changed_setting = (replace(request, voice='other-voice') if request.capability == 'tts'
+                           else replace(request, duration_seconds=request.duration_seconds + 1))
+        with patch.object(vault, 'get', side_effect=AssertionError('Refusal resolved a credential')):
+            for changed in (replace(request, text='Unapproved text.'), changed_setting):
+                with pytest.raises(ProviderError, match='outside the approved'):
+                    perform(data=changed)
+            with pytest.raises(ProviderError, match='outside the approved'):
+                perform(selected=replace(profile, model='unapproved-model'))
+            with pytest.raises(ProviderError, match='LOCAL ONLY'):
+                perform(decision=replace(approval, mode='LOCAL_ONLY'))
+        resolve.assert_not_called()
+        connect.assert_not_called()
+        assert ledger.report('audio-job') == []
+
+        assert perform() == output
+        resolve.assert_called_once_with('api.elevenlabs.io', 443, type=socket.SOCK_STREAM)
+        assert connect.call_args.args == ('93.184.216.34', 443)
+        connection.connect.assert_called_once_with()
+        assert tls.wrap_socket.call_args.kwargs == {'server_hostname': 'api.elevenlabs.io'}
+        connection.request.assert_called_once_with('POST', '/v1' + route, body=wire, headers={
+            'xi-api-key': secret, 'Host': 'api.elevenlabs.io', 'Content-Type': 'application/json',
+            'Accept': 'audio/mpeg', 'Connection': 'close'})
+        connection.close.assert_called_once_with()
+        expected = [{'id': 'audio-operation', 'job': 'audio-job', 'request_hash': request_hash,
+                     'estimate_micros': 50, 'state': 'complete',
+                     'output_sha256': sha256(output).hexdigest()}]
+        assert ledger.report('audio-job') == expected
+        # Reopening accounting cannot retry a completed operation or obtain
+        # another call under the already consumed one-call approval.
+        gateway.ledger = BudgetLedger(ledger.path)
+        with pytest.raises(ProviderError, match='already recorded'):
+            perform()
+        with pytest.raises(ProviderError, match='call count or budget'):
+            perform(operation='another-operation')
+        assert gateway.ledger.report('audio-job') == expected
+        assert connection.request.call_count == connect.call_count == resolve.call_count == 1
+
+    exported_ledger = json.dumps(ledger.report('audio-job'))
+    with closing(sqlite3.connect(ledger.path)) as db:
+        raw_ledger = '\n'.join(db.iterdump())
+    for private_value in (request.text, secret, profile.credential_ref):
+        assert private_value not in exported_ledger
+        assert private_value not in raw_ledger
 
 
 if __name__ == '__main__':

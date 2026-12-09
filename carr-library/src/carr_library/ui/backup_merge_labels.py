@@ -1,5 +1,6 @@
 """English and Ukrainian captions for the native conflict review."""
 UK = {
+    'Distinct logical identities share one unique workspace name.': 'Різні ідентифікатори записів мають однакову унікальну назву в бібліотеці.',
     'Library': 'Бібліотека',
     'Library settings': 'Параметри бібліотеки',
     'Original source': 'Оригінальне джерело',

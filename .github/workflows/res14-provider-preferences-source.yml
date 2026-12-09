@@ -50,7 +50,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git rev-parse HEAD > preference-results/tested-commit.txt
           git rev-parse HEAD:carr-library/src > preference-results/source-tree.txt
-          python -m pip install --only-binary=:all: filelock==3.29.0 platformdirs==4.10.0 pytest==9.0.2 cryptography==50.0.2 cffi==2.1.1 pycparser==3.12 pluggy==1.7.0 iniconfig==2.3.1 Pygments==2.21.0 packaging==26.4 colorama==0.4.6
+          python -m pip install --only-binary=:all: filelock==3.29.0 platformdirs==4.10.0 defusedxml==0.7.1 pytest==9.0.2 cryptography==50.0.2 cffi==2.1.1 pycparser==3.12 pluggy==1.7.0 iniconfig==2.3.1 Pygments==2.21.0 packaging==26.4 colorama==0.4.6
           python -m pip check | tee preference-results/pip-check.txt
           python -m pip list --format=json > preference-results/dependencies.json
       - name: Require every complete preference and affected typed task suite
@@ -65,7 +65,7 @@ jobs:
                               for p in sorted(Path('src').rglob('*.py'))}
           before = snapshot()
           Path('preference-results/source-before.json').write_text(json.dumps(before, indent=2)+'\n', encoding='utf-8')
-          suites = ['tests/e2e/test_provider_preferences.py', 'tests/e2e/test_provider_capabilities.py', 'tests/ui/test_provider_preferences_dialog.py', 'tests/ui/test_translation_provider_preferences.py', 'tests/e2e/test_remote_transcription.py', 'tests/ui/test_remote_transcription_dialog.py', 'tests/storage/test_backup_merge.py', 'tests/ui/test_backup_merge_dialog.py', 'tests/e2e/test_provider_audio.py', 'tests/ui/test_provider_audio_tasks.py', 'tests/ui/test_native_provider_preferences_journey.py', 'tests/ui/test_native_res12_merge_journey.py']
+          suites = ['tests/e2e/test_provider_preferences.py', 'tests/e2e/test_provider_capabilities.py', 'tests/ui/test_provider_preferences_dialog.py', 'tests/ui/test_translation_provider_preferences.py', 'tests/e2e/test_remote_transcription.py', 'tests/ui/test_remote_transcription_dialog.py', 'tests/storage/test_backup_merge.py', 'tests/ui/test_backup_merge_dialog.py', 'tests/e2e/test_provider_audio.py', 'tests/ui/test_provider_audio_tasks.py', 'tests/ui/test_native_provider_preferences_journey.py', 'tests/ui/test_native_res12_merge_journey.py', 'tests/ui/test_desktop_handlers.py', 'tests/storage/test_backup_merge_content_stop.py', 'tests/storage/test_backup_merge_typed_union.py', 'tests/storage/test_res12_merge_decision_snapshot.py', 'tests/storage/test_res15_merge_independent.py', 'tests/storage/test_res15_merge_natural_conflicts.py', 'tests/storage/test_res15_merge_page_and_choices.py']
           env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(root/'src'), str(root))))
           result = subprocess.run([sys.executable, '-B', 'scripts/ci_check.py', '--jobs', '2', *suites],
               env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', check=False)
