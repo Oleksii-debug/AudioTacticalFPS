@@ -37,6 +37,7 @@ from .ingest.restore import RestoreError
 from .ingest.writer_guard import exclusive_writer, _regular_if_present
 from .data_paths import guard_data_directory
 from .backup_files import local_path, publish_tree, optional_present
+from . import backup_merge_history
 from .backup_capacity import capacity, manifest_capacity, LARGE_SOURCE_PROFILE
 from .audio import jobs as file_jobs, voice_profile_backup
 from .audio.jobs import sha256_file, file_identity, verified_reader
@@ -376,6 +377,7 @@ def _validate_transcriptions(db, root, *, cancelled=lambda: False):
 def _sidecar_allowed(value):
     parts = _portable_relative(value)
     if (_reader_path(value) or _assistant_path(value) or _historical_path(value) or _legacy_asr_path(value)
+            or backup_merge_history.is_state_path(value)
             or _translation_path(value) or _transcription_path(value) or _resource_policy_path(value)
             or _recording_path(value) or _media_path(value) or _book_path(value)
             or voice_profile_backup.is_state_path(value)):
@@ -474,7 +476,8 @@ def _sidecar_info(root, relative):
              voice_profile_backup.state_limit(relative) if voice_profile_backup.is_state_path(relative) else
              MAX_RESOURCE_POLICY if _resource_policy_path(relative) else
              MAX_SIDECAR_JSON_BYTES if relative.lower().endswith('.json') else MAX_SIDECAR_FILE_BYTES)
-    minimum = 0 if (_historical_path(relative) or _legacy_asr_path(relative) or relative.lower().endswith(('.srt', '.vtt', '.ffmeta'))
+    minimum = 0 if (_historical_path(relative) or _legacy_asr_path(relative) or backup_merge_history.is_state_path(relative)
+        or relative.lower().endswith(('.srt', '.vtt', '.ffmeta'))
         or _transcription_path(relative) and _transcription_adapter().allows_empty(relative)
         or _recording_empty(relative)) else 1
     if not minimum <= info.st_size <= limit:
@@ -819,6 +822,8 @@ def _sidecar_inventory(root, max_files, max_bytes, cancelled):
     for path in _assistant_files(root, cancelled=cancelled):
         add(path)
     for path in _historical_files(root, cancelled=cancelled):
+        add(path)
+    for path in backup_merge_history.state_paths(root, cancelled=cancelled):
         add(path)
     for path in _legacy_asr_files(root, cancelled=cancelled):
         add(path)
@@ -1559,6 +1564,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 _validate_studios(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_assistants(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_historical(app.root, cancelled=cancelled)
+                backup_merge_history.validate_state_tree(app.root, cancelled=cancelled)
                 _validate_legacy_asr(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_translations(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_resource_policy(snapshot_storage.db, app.root, cancelled=cancelled)
@@ -1897,6 +1903,7 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                     or (not subdirectory and not _reader_path(entry[field]))
                     or type(entry['size_bytes']) is not int or not 0 <= entry['size_bytes'] <= MAX_SIDECAR_FILE_BYTES
                     or (entry['size_bytes'] == 0 and not _historical_path(entry[field]) and not _legacy_asr_path(entry[field])
+                        and not backup_merge_history.is_state_path(entry[field])
                         and not entry[field].lower().endswith(('.srt', '.vtt', '.ffmeta'))
                         and not (_transcription_path(entry[field])
                                  and _transcription_adapter().allows_empty(entry[field]))
@@ -2076,6 +2083,7 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
                 _validate_studios(storage.db, checked_root, strict_assets=True, cancelled=cancelled)
                 _validate_assistants(storage.db, checked_root, cancelled=cancelled)
                 _validate_historical(checked_root, cancelled=cancelled)
+                backup_merge_history.validate_state_tree(checked_root, cancelled=cancelled)
                 _validate_legacy_asr(storage.db, checked_root, cancelled=cancelled)
                 _validate_translations(storage.db, checked_root, cancelled=cancelled)
                 _validate_resource_policy(storage.db, checked_root, cancelled=cancelled)

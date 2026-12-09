@@ -50,6 +50,7 @@ _ACTION_UK = {
     'Read synchronized EPUB or DAISY...': 'Читати синхронізований EPUB або DAISY...',
     'Portable snapshots and transfer…': 'Переносні знімки й перенесення…',
     'Incremental backup repository...': 'Сховище інкрементних резервних копій...',
+    'Merge verified backups...': 'Об’єднати перевірені резервні копії...',
     'Export active topic': 'Експортувати активну тему',
     'Search saved research': 'Шукати у збережених дослідженнях',
     'Search selected edition': 'Шукати у вибраному виданні',
