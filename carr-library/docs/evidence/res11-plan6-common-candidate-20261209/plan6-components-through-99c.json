@@ -1,0 +1,1434 @@
+{
+  "schema": "res11-plan6-component-compatibility/1",
+  "recorded_utc": "2026-12-09",
+  "target_receiver": "99c895e454ed81dff8cc57db4132f83822c63f68",
+  "verdict": "ACCEPT_SCOPED_HISTORICAL_COMPATIBILITY_NO_MATERIAL_UNQUALIFIED_DEPENDENCY_REGRESSION_FOUND",
+  "scope": [
+    "D11 library import, metadata, retained capacity and physical restoration",
+    "D13 exact source evidence, citations and native Zotero exchange",
+    "Original Plan6 DOI/ISBN/rights opt-in and portable snapshot transport"
+  ],
+  "method": "Complete non-truncated remote Git trees plus source/AST comparison, accepted primary receipts and independent portable ZIP audit. No application edits, remote writes, new execution or performance measurement.",
+  "portable": {
+    "tested_source": "8b5d0e1f3b3c948e200614e233632dc02a6a308d",
+    "merge": "99c895e454ed81dff8cc57db4132f83822c63f68",
+    "pr": 3691,
+    "run": 48330772469,
+    "linux": {
+      "job": 148398346167,
+      "strict_pass": 572,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "artifact": 16300245010,
+      "zip_sha256": "e6bf5483187e5ec6b773f0c3b68bcfbf75f6a8809085eb3994d42bbd4073c5b7",
+      "zip_independently_verified": true
+    },
+    "windows": {
+      "job": 148398345476,
+      "strict_pass": 557,
+      "collected": 572,
+      "explicit_posix_deselected": 15,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "artifact": 16298936819,
+      "zip_sha256": "21388aafbd3549f34196df0cd35097b55a8c6f509fd294ad7dd4de2f20d63bf4",
+      "zip_independently_verified": true,
+      "native_plain_checks": 41,
+      "native_encrypted_checks": 43,
+      "native_locale_checks": {
+        "en": 17,
+        "uk": 17
+      },
+      "raw_native_rows_equal_receipts": true,
+      "tracked_files_before_after_unchanged": 2902,
+      "frozen_source_test_sha256_matches": 6
+    },
+    "application_build": "NOT_RUN",
+    "application_installation": "NOT_RUN",
+    "actual_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "merged_frozen_blobs": {
+      "carr-library/src/carr_library/ui/portable_sync.py": "6a52170e108663ce1a247bbe8bc64bb1c88014ee",
+      "carr-library/tests/ui/test_portable_sync.py": "d33ac5c7428de3d6aec000d45ab97229f72be695",
+      "carr-library/tests/sync/test_res12_portable_component_graph.py": "28ddd59f3ddce274af6d7047c979f742a543a897",
+      "carr-library/tests/ui/probe_portable_sync_native.py": "84f37850981538e3fed4db7c0566e4ea1ee28df0",
+      "carr-library/tests/ui/test_res13_portable_window_locale.py": "7ed34b035c6187ec94a22c96338c42284efbaf52",
+      "carr-library/tests/ui/probe_res13_portable_window_locale.py": "d544aae31c6ebbbdc096dd3b22ea6895c8d6a857",
+      ".github/workflows/res11-plan6-portable-completion.yml": "09f6a6b6b16e87aedf3456043e9031eeaf4628cf"
+    }
+  },
+  "capacity": {
+    "historical_source": "2dce22bb4428ac0a837503a45967532296d5cd2c",
+    "historical_run": 47649091744,
+    "reviewed_checkpoint": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+    "checkpoint_record": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/36696fc88beacebe8651f371ea6fc2b0c5e00654/carr-library/docs/acceptance/res11-plan6-20261209/independent-checkpoint/plan6-compat-review/retained-capacity-current-review.json",
+    "direct_dependencies": [
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "checkpoint_blob": "a78a592396383f2109cba9173dd68c7b46dd85ae",
+        "current_blob": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+        "identical": false
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/revisions.py",
+        "checkpoint_blob": "332d13e5354a696b934700e941b883b31caed3d5",
+        "current_blob": "332d13e5354a696b934700e941b883b31caed3d5",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/pipeline.py",
+        "checkpoint_blob": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+        "current_blob": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/retained_assets.py",
+        "checkpoint_blob": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+        "current_blob": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/search/pagination.py",
+        "checkpoint_blob": "9355ea11c48a4110e80739562275188376f69f44",
+        "current_blob": "ae318b14b58869eddb2d5283061ae1fdc4224de2",
+        "identical": false
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/read_views.py",
+        "checkpoint_blob": "ea78c56db8ad5ace49167e55789419e227b53943",
+        "current_blob": "ea78c56db8ad5ace49167e55789419e227b53943",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/reading_desk.py",
+        "checkpoint_blob": "446d27c52deccc72700cba1d836ec9ac5c9f69ff",
+        "current_blob": "446d27c52deccc72700cba1d836ec9ac5c9f69ff",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/source_file.py",
+        "checkpoint_blob": "a2b964dd9323e830fe4d2f9f73b18ba808864c0c",
+        "current_blob": "a2b964dd9323e830fe4d2f9f73b18ba808864c0c",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/membership.py",
+        "checkpoint_blob": "72f73d21babfe281240b88768f3b46a8677d1a80",
+        "current_blob": "72f73d21babfe281240b88768f3b46a8677d1a80",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/registration.py",
+        "checkpoint_blob": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+        "current_blob": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/text_attestation.py",
+        "checkpoint_blob": "4fa99c4dd6864af70c0631408639877a9473f1a4",
+        "current_blob": "4fa99c4dd6864af70c0631408639877a9473f1a4",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+        "checkpoint_blob": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+        "current_blob": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/streamed_text.py",
+        "checkpoint_blob": "bd3cacd5de9e3c213f5b6e692419352e72c4e352",
+        "current_blob": "bd3cacd5de9e3c213f5b6e692419352e72c4e352",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/worker.py",
+        "checkpoint_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+        "current_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "checkpoint_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+        "current_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/library_backup.py",
+        "checkpoint_blob": "6282d4e60485bf6cded42b7fb50a0d9a6cee8516",
+        "current_blob": "6282d4e60485bf6cded42b7fb50a0d9a6cee8516",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/pending_backup.py",
+        "checkpoint_blob": "40d6657a6d95ed1b02e89c858ccb9f98838f23b6",
+        "current_blob": "40d6657a6d95ed1b02e89c858ccb9f98838f23b6",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/backup_capacity.py",
+        "checkpoint_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+        "current_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/anchors.py",
+        "checkpoint_blob": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+        "current_blob": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/historical.py",
+        "checkpoint_blob": "151990630a7a7e5a383d44d80f2054d37293def8",
+        "current_blob": "151990630a7a7e5a383d44d80f2054d37293def8",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/printed_label_attestation.py",
+        "checkpoint_blob": "79b1ecb4afa19d753c7195d370cca3ce62d30ed0",
+        "current_blob": "79b1ecb4afa19d753c7195d370cca3ce62d30ed0",
+        "identical": true
+      }
+    ],
+    "application_ast": "Exactly LibraryApp.search and LibraryApp.search_page changed since04d6; all other140 top-level/method AST nodes identical, including import/resume/backup/browse/materialize/read/source selection.",
+    "default_literal_path": "Added ranking='diverse' validates one constant and is excluded from continuation binding at the default. Literal SQL, traversal order, page/character/result limits, snapshot binding and quote materialization unchanged. Pagination's remaining delta is confined to ranked branches.",
+    "source_ranking_proof": {
+      "source": "7f7273901604d60130159e476a1f95568ec4bbbb",
+      "run": 48309111103,
+      "strict_pass_each_os": 1376,
+      "suites_each_os": 20,
+      "native_final_source": "2a21d9944489b70cef0c8b6d23b7ea01372d3440",
+      "native_run": 48322715324,
+      "native_job": 148369314700,
+      "native_source_pass": 453,
+      "paths": [
+        {
+          "path": "carr-library/src/carr_library/application.py",
+          "reference_git_blob": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+          "receiver_git_blob": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+          "identical": true
+        },
+        {
+          "path": "carr-library/src/carr_library/semantic.py",
+          "reference_git_blob": "21034c7f486dc7275335469af523eb60419bff16",
+          "receiver_git_blob": "21034c7f486dc7275335469af523eb60419bff16",
+          "identical": true
+        },
+        {
+          "path": "carr-library/src/carr_library/search/ranking.py",
+          "reference_git_blob": "4e7bef46cdaf4939b6e8c281adacacb2059ad91b",
+          "receiver_git_blob": "4e7bef46cdaf4939b6e8c281adacacb2059ad91b",
+          "identical": true
+        },
+        {
+          "path": "carr-library/src/carr_library/search/pagination.py",
+          "reference_git_blob": "ae318b14b58869eddb2d5283061ae1fdc4224de2",
+          "receiver_git_blob": "ae318b14b58869eddb2d5283061ae1fdc4224de2",
+          "identical": true
+        },
+        {
+          "path": "carr-library/src/carr_library/search/federated.py",
+          "reference_git_blob": "2f8eb62f86b00a178d15293e4fa5ec66d9dfe55c",
+          "receiver_git_blob": "2f8eb62f86b00a178d15293e4fa5ec66d9dfe55c",
+          "identical": true
+        },
+        {
+          "path": "carr-library/src/carr_library/search/federated_pages.py",
+          "reference_git_blob": "319a1d475e4d0ebc7bb6a473487216908bbcc551",
+          "receiver_git_blob": "319a1d475e4d0ebc7bb6a473487216908bbcc551",
+          "identical": true
+        },
+        {
+          "path": "carr-library/src/carr_library/search/thematic.py",
+          "reference_git_blob": "49ea522ad94b878875e525577acb4b09a2a4da38",
+          "receiver_git_blob": "49ea522ad94b878875e525577acb4b09a2a4da38",
+          "identical": true
+        },
+        {
+          "path": "carr-library/src/carr_library/search/semantic_windows.py",
+          "reference_git_blob": "0bd656bc6a16cffb1568d0607d51896593ae0d91",
+          "receiver_git_blob": "0bd656bc6a16cffb1568d0607d51896593ae0d91",
+          "identical": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/federated_search.py",
+          "reference_git_blob": "a4d973f5481e41ad7d26f1df69dc34b900f83967",
+          "receiver_git_blob": "a4d973f5481e41ad7d26f1df69dc34b900f83967",
+          "identical": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/search_labels.py",
+          "reference_git_blob": "736ccb3e2f11be97b5e4dc44ed086697ef911f86",
+          "receiver_git_blob": "736ccb3e2f11be97b5e4dc44ed086697ef911f86",
+          "identical": true
+        }
+      ]
+    },
+    "no_new_capacity_run_needed": true,
+    "limits": {
+      "retained_writer_construction_not_supervised_bulk_import": true,
+      "public_import_samples_per_profile": 12,
+      "source_open_samples_before_and_after_restore": 12,
+      "fresh_process_startup_observations_before_and_after_restore": 3,
+      "search_after_restore": "Full ordered catalog/source identities and12 exact source samples; not a new2001-page restored search. Separate520 mixed-library restored search remains its own evidence.",
+      "parent_peak_rss_only": true,
+      "child_process_peak_rss": "NOT_MEASURED",
+      "phase_sampled_logical_disk_only": true,
+      "os_page_cache_evicted": false,
+      "offline_native_egress": "NOT_ESTABLISHED_BY_THIS_HARNESS",
+      "semantic_inference": "NOT_RUN",
+      "native_ui_and_nvda": "NOT_RUN",
+      "windows_50000_profile": "NOT_RUN_NOT_REQUIRED_AS_EVERY_CORPUS_BY_OS_COMBINATION",
+      "whole_machine_backup": "NOT_CLAIMED",
+      "artifacts_expire_utc": "2026-12-13; raw originals are now preserved locally for durable review"
+    }
+  },
+  "large_2gib": {
+    "historical_source": "2dce22bb4428ac0a837503a45967532296d5cd2c",
+    "historical_run": 47649091918,
+    "checkpoint": "04d6c086d7e89303dc4a9e94f87081fcce983e20",
+    "all_24_exact_receipt_paths_preserved": true,
+    "paths": [
+      {
+        "path": "carr-library/scripts/large_source_acceptance.py",
+        "checkpoint_blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+        "current_blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/backup_capacity.py",
+        "checkpoint_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+        "current_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/source_profiles.py",
+        "checkpoint_blob": "545d24b04c3a086f61cc9be801ba53f5dbf37d3c",
+        "current_blob": "545d24b04c3a086f61cc9be801ba53f5dbf37d3c",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/streamed_text.py",
+        "checkpoint_blob": "bd3cacd5de9e3c213f5b6e692419352e72c4e352",
+        "current_blob": "bd3cacd5de9e3c213f5b6e692419352e72c4e352",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/worker.py",
+        "checkpoint_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+        "current_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/pipeline.py",
+        "checkpoint_blob": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+        "current_blob": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/file_pdf.py",
+        "checkpoint_blob": "fe75615e59b72130b22d2072ad6ccfec2816dba2",
+        "current_blob": "fe75615e59b72130b22d2072ad6ccfec2816dba2",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/retained_assets.py",
+        "checkpoint_blob": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+        "current_blob": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_process.py",
+        "checkpoint_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+        "current_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/native_file_metadata.py",
+        "checkpoint_blob": "a7280f8b0975c99d7ed6e8beccdda5451c187f65",
+        "current_blob": "a7280f8b0975c99d7ed6e8beccdda5451c187f65",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/broker.py",
+        "checkpoint_blob": "7c09eaf6f12cfb4de28faf696f90d0c6007e7db8",
+        "current_blob": "7c09eaf6f12cfb4de28faf696f90d0c6007e7db8",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/models.py",
+        "checkpoint_blob": "1ab16c8dbb2cfb244d04be288f5b78d8e48b6543",
+        "current_blob": "1ab16c8dbb2cfb244d04be288f5b78d8e48b6543",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/_state.py",
+        "checkpoint_blob": "eb550c3b067f250043c12bfa45b2e5e475cfa741",
+        "current_blob": "eb550c3b067f250043c12bfa45b2e5e475cfa741",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/intake.py",
+        "checkpoint_blob": "0b3dfff16d4b7f8e4186398aaf8d8732efa24bdd",
+        "current_blob": "0b3dfff16d4b7f8e4186398aaf8d8732efa24bdd",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/membership.py",
+        "checkpoint_blob": "72f73d21babfe281240b88768f3b46a8677d1a80",
+        "current_blob": "72f73d21babfe281240b88768f3b46a8677d1a80",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/registration.py",
+        "checkpoint_blob": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+        "current_blob": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/reading_desk.py",
+        "checkpoint_blob": "446d27c52deccc72700cba1d836ec9ac5c9f69ff",
+        "current_blob": "446d27c52deccc72700cba1d836ec9ac5c9f69ff",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/book_source.py",
+        "checkpoint_blob": "0dab4ad952ecf2ffcad767404887b479db613ce3",
+        "current_blob": "0dab4ad952ecf2ffcad767404887b479db613ce3",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/reading_state.py",
+        "checkpoint_blob": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+        "current_blob": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/_capture_original.py",
+        "checkpoint_blob": "478121d8bc318cabcb4d581e060d615ddba6c6d6",
+        "current_blob": "478121d8bc318cabcb4d581e060d615ddba6c6d6",
+        "identical": true
+      },
+      {
+        "path": "carr-library/pyproject.toml",
+        "checkpoint_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+        "current_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/ingest/test_large_source_profiles.py",
+        "checkpoint_blob": "6c757e83a84f059834db82864621ca67d75ed661",
+        "current_blob": "6c757e83a84f059834db82864621ca67d75ed661",
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/storage/test_large_source_backup.py",
+        "checkpoint_blob": "c92e1e0d2fab6978b24da48ad0b993b3dbcaec43",
+        "current_blob": "c92e1e0d2fab6978b24da48ad0b993b3dbcaec43",
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/e2e/test_large_source_fixture.py",
+        "checkpoint_blob": "dbd6b7ef0d28353c68b36aba59cba4665111ac4f",
+        "current_blob": "dbd6b7ef0d28353c68b36aba59cba4665111ac4f",
+        "identical": true
+      }
+    ],
+    "default_ocr_configuration": "Only opt-in rotation added. rotation_clockwise defaults0 and is removed by config_dict; no manual-raster branch for the accepted painted PDF. Logical TXT route does not select OCR.",
+    "no_new_2gib_run_needed": true,
+    "limits": [
+      "Only the recorded originals and fragment count are measured; 4 GiB admission cap is not a measured result.",
+      "Large PDF uses one painted page plus an unused stream, not multi-page scanned PDF/OCR quality.",
+      "Memory allowance is not observed peak RSS; peak RAM/VRAM remain NOT_MEASURED.",
+      "Measured times belong to the exact historical installed source and runner; current receiver throughput was not rerun.",
+      "Compatibility is scoped to the declared large-source public service path, not all receiver features or a new installed release.",
+      "No physical keyboard, manual NVDA, final build/install or entire Plan 6 verdict is supplied by this review."
+    ]
+  },
+  "metadata_3614": {
+    "source": "346a7963ef170f2f29bc951ad7c276745086c844",
+    "run": 48290516557,
+    "strict_pass_each_os": 376,
+    "paths": [
+      {
+        "path": "carr-library/src/carr_library/catalog/EPUB_METADATA_REUSE.md",
+        "reference_git_blob": "ae88aee78903ddafa6555edcce77d1ac334449be",
+        "receiver_git_blob": "ae88aee78903ddafa6555edcce77d1ac334449be",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/MEMBERSHIP_REUSE.md",
+        "reference_git_blob": "20cd2383886836965e4003e3fb764ee15d3949a5",
+        "receiver_git_blob": "20cd2383886836965e4003e3fb764ee15d3949a5",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/METADATA_REUSE.md",
+        "reference_git_blob": "4594636bd5ccf4d352ddc2d3cfbb3a470e9fb675",
+        "receiver_git_blob": "4594636bd5ccf4d352ddc2d3cfbb3a470e9fb675",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/READ_VIEWS_REUSE.md",
+        "reference_git_blob": "5d537a39b2c0c6dfa83cf6feadd0438556d7abf1",
+        "receiver_git_blob": "5d537a39b2c0c6dfa83cf6feadd0438556d7abf1",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/REFERENCE_EXCHANGE.md",
+        "reference_git_blob": "5d0d6e663559376c8f4d87781ba5ed8a5cebc47c",
+        "receiver_git_blob": "5d0d6e663559376c8f4d87781ba5ed8a5cebc47c",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/REGISTRATION_REUSE.md",
+        "reference_git_blob": "910d0f3c11214f9f3688f7c90823ff35a82d2c0e",
+        "receiver_git_blob": "910d0f3c11214f9f3688f7c90823ff35a82d2c0e",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/RIS_REUSE.md",
+        "reference_git_blob": "279ca69185e2fa250d29761a225770c6e4a33b2c",
+        "receiver_git_blob": "279ca69185e2fa250d29761a225770c6e4a33b2c",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/_filetype/LICENSE",
+        "reference_git_blob": "d5dbb7e344c68026011fef2d937ddb940acd0e8a",
+        "receiver_git_blob": "d5dbb7e344c68026011fef2d937ddb940acd0e8a",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/_filetype/UPSTREAM.md",
+        "reference_git_blob": "b0ace1ef47c0a9a0f92a22be628ad8b7bdfc1d20",
+        "receiver_git_blob": "b0ace1ef47c0a9a0f92a22be628ad8b7bdfc1d20",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/_filetype/archive.py",
+        "reference_git_blob": "df7e8a66cf10b3b2b1adf4629b0f26f5aa7b8f1b",
+        "receiver_git_blob": "df7e8a66cf10b3b2b1adf4629b0f26f5aa7b8f1b",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/_filetype/base.py",
+        "reference_git_blob": "7c0c0d26d9344907eb6d5cba107dd927c8477d5d",
+        "receiver_git_blob": "7c0c0d26d9344907eb6d5cba107dd927c8477d5d",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/_rispy_LICENSE",
+        "reference_git_blob": "61a240b3b02b5ff26c10deaed955fa7f32940dde",
+        "receiver_git_blob": "61a240b3b02b5ff26c10deaed955fa7f32940dde",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/_rispy_parser.py",
+        "reference_git_blob": "f89d29b915c590ff530cc6f3cc65f6a97245a445",
+        "receiver_git_blob": "f89d29b915c590ff530cc6f3cc65f6a97245a445",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/bibliography.py",
+        "reference_git_blob": "1c8547f11e78926b050c7caccfa5ce9bb1009b25",
+        "receiver_git_blob": "1c8547f11e78926b050c7caccfa5ce9bb1009b25",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/catalog_reports.py",
+        "reference_git_blob": "7e9111a7b8981b86a24af819073069cca9d8cf57",
+        "receiver_git_blob": "7e9111a7b8981b86a24af819073069cca9d8cf57",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/epub_metadata.py",
+        "reference_git_blob": "2c3ecfb4c6c0b014be40e552af3aa146f4266ef0",
+        "receiver_git_blob": "2c3ecfb4c6c0b014be40e552af3aa146f4266ef0",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/insights.py",
+        "reference_git_blob": "07d8337b85e82d4bd3dd81223243e76fa31e70c5",
+        "receiver_git_blob": "07d8337b85e82d4bd3dd81223243e76fa31e70c5",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/intake.py",
+        "reference_git_blob": "0b3dfff16d4b7f8e4186398aaf8d8732efa24bdd",
+        "receiver_git_blob": "0b3dfff16d4b7f8e4186398aaf8d8732efa24bdd",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/membership.py",
+        "reference_git_blob": "72f73d21babfe281240b88768f3b46a8677d1a80",
+        "receiver_git_blob": "72f73d21babfe281240b88768f3b46a8677d1a80",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/metadata_preview.py",
+        "reference_git_blob": "083178609ba23cb6c548fc87adb97fddd7bd1d07",
+        "receiver_git_blob": "083178609ba23cb6c548fc87adb97fddd7bd1d07",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/office_archive.py",
+        "reference_git_blob": "8b691e643c1f7503cf636eeb085dc7ab8dcd6109",
+        "receiver_git_blob": "8b691e643c1f7503cf636eeb085dc7ab8dcd6109",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/quality.py",
+        "reference_git_blob": "08d2dfa557455a37e50def0d6ae73b63631977f0",
+        "receiver_git_blob": "08d2dfa557455a37e50def0d6ae73b63631977f0",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/read_views.py",
+        "reference_git_blob": "ea78c56db8ad5ace49167e55789419e227b53943",
+        "receiver_git_blob": "ea78c56db8ad5ace49167e55789419e227b53943",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/reference_exchange.py",
+        "reference_git_blob": "022b328ffb99e22d8627c32176cb53443d365193",
+        "receiver_git_blob": "022b328ffb99e22d8627c32176cb53443d365193",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/registration.py",
+        "reference_git_blob": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+        "receiver_git_blob": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/ris_apply.py",
+        "reference_git_blob": "a23d4b076ac6d63f66a89a32664ea852aee4d1ca",
+        "receiver_git_blob": "a23d4b076ac6d63f66a89a32664ea852aee4d1ca",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/ris_preview.py",
+        "reference_git_blob": "96c00b2a713431cd3adbe4cee3338e83c5ed6129",
+        "receiver_git_blob": "96c00b2a713431cd3adbe4cee3338e83c5ed6129",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/ASSET_COPY.md",
+        "reference_git_blob": "ad826a9bdd6ac043a45ec6934ea55b60fbbabb32",
+        "receiver_git_blob": "ad826a9bdd6ac043a45ec6934ea55b60fbbabb32",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/BUNDLE.md",
+        "reference_git_blob": "6a7eea093e1be4f94f1f297c30f89e0b7ba44557",
+        "receiver_git_blob": "6a7eea093e1be4f94f1f297c30f89e0b7ba44557",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/CATALOG_ASSET_COPY.md",
+        "reference_git_blob": "06c53d9dcdfaf4d88bf4a93777b475fc2bc4f44b",
+        "receiver_git_blob": "06c53d9dcdfaf4d88bf4a93777b475fc2bc4f44b",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/GUARDED_ROUNDTRIP.md",
+        "reference_git_blob": "bb0492abe30357fdd07bd4b727972301f17e7d83",
+        "receiver_git_blob": "bb0492abe30357fdd07bd4b727972301f17e7d83",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/IMPORT_ROUNDTRIP.md",
+        "reference_git_blob": "41a1e483e835bdadcca1f6b55793040c5890d7c5",
+        "receiver_git_blob": "41a1e483e835bdadcca1f6b55793040c5890d7c5",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/README.md",
+        "reference_git_blob": "7958c10e8f43c7836f764881816d84b71c2907dc",
+        "receiver_git_blob": "7958c10e8f43c7836f764881816d84b71c2907dc",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/RESTORE.md",
+        "reference_git_blob": "52a4145df87708e2b6a04b22ae3a35996106df36",
+        "receiver_git_blob": "52a4145df87708e2b6a04b22ae3a35996106df36",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/RETAINED_ASSETS.md",
+        "reference_git_blob": "c2046e2d6bf95348870e7be6db148fa951db5d62",
+        "receiver_git_blob": "c2046e2d6bf95348870e7be6db148fa951db5d62",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/WRITER_GUARD.md",
+        "reference_git_blob": "cbbbd94866596bc7b3fe9b7b94957b0a9da3a915",
+        "receiver_git_blob": "cbbbd94866596bc7b3fe9b7b94957b0a9da3a915",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/asset_copy.py",
+        "reference_git_blob": "0e5df593a191b43983ad332a327d33151837709a",
+        "receiver_git_blob": "0e5df593a191b43983ad332a327d33151837709a",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/batch_scan.py",
+        "reference_git_blob": "481ae483eefd5e39cbdb571b2ab8a014ef28bf63",
+        "receiver_git_blob": "481ae483eefd5e39cbdb571b2ab8a014ef28bf63",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/batches.py",
+        "reference_git_blob": "fadab72df378fd521eadcd5de8df340145ac6be3",
+        "receiver_git_blob": "fadab72df378fd521eadcd5de8df340145ac6be3",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/bundle.py",
+        "reference_git_blob": "8c1189647da75d78e88209686e326c85d460c818",
+        "receiver_git_blob": "8c1189647da75d78e88209686e326c85d460c818",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/catalog_asset_copy.py",
+        "reference_git_blob": "e7e4bd82687366dbaafb949e9dc21d0d1e082ca2",
+        "receiver_git_blob": "e7e4bd82687366dbaafb949e9dc21d0d1e082ca2",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/file_pdf.py",
+        "reference_git_blob": "fe75615e59b72130b22d2072ad6ccfec2816dba2",
+        "receiver_git_blob": "fe75615e59b72130b22d2072ad6ccfec2816dba2",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+        "reference_git_blob": "37b81a1ab1f3e1a72ca259185217de06014df16a",
+        "receiver_git_blob": "37b81a1ab1f3e1a72ca259185217de06014df16a",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/pipeline.py",
+        "reference_git_blob": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+        "receiver_git_blob": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+        "reference_git_blob": "a08cc421ca6fdd3ee2224d35edfdcc00c022b2ce",
+        "receiver_git_blob": "965079180d80e4356d80c8acecd4d596c275fea2",
+        "identical": false
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/publication_settlement.py",
+        "reference_git_blob": "8dd5ebb8189eeb42a355ade6db67dfcee9cc6cc2",
+        "receiver_git_blob": "8dd5ebb8189eeb42a355ade6db67dfcee9cc6cc2",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/restore.py",
+        "reference_git_blob": "2c534d0476cc109a179416bb1549f397d83aa3c4",
+        "receiver_git_blob": "2c534d0476cc109a179416bb1549f397d83aa3c4",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/retained_assets.py",
+        "reference_git_blob": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+        "receiver_git_blob": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/scan_pages.py",
+        "reference_git_blob": "3ee6a5765cf838a5e60574944739d968a5a99502",
+        "receiver_git_blob": "3ee6a5765cf838a5e60574944739d968a5a99502",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/source_profiles.py",
+        "reference_git_blob": "545d24b04c3a086f61cc9be801ba53f5dbf37d3c",
+        "receiver_git_blob": "545d24b04c3a086f61cc9be801ba53f5dbf37d3c",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/streamed_ingest.py",
+        "reference_git_blob": "7ec859d42ec73e8913aebe04f9a91a3d111aff8d",
+        "receiver_git_blob": "7ec859d42ec73e8913aebe04f9a91a3d111aff8d",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/streamed_text.py",
+        "reference_git_blob": "bd3cacd5de9e3c213f5b6e692419352e72c4e352",
+        "receiver_git_blob": "bd3cacd5de9e3c213f5b6e692419352e72c4e352",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/worker.py",
+        "reference_git_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+        "receiver_git_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+        "reference_git_blob": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+        "receiver_git_blob": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+        "identical": true
+      }
+    ],
+    "sole_changed_path": "ingest/publication_identity.py permits explicit90/180/270 rotation fields; default and legacy configuration shapes unchanged. Both streamed/file-PDF iterator cleanup and both catalog metadata fixes retained."
+  },
+  "native_3649": {
+    "source": "75d16b4b60802ec6ea1677b7e7f8aceea1c0963e",
+    "run": 48321914949,
+    "paths": [
+      {
+        "path": ".github/workflows/res10-ocr-restored-native.yml",
+        "reference_git_blob": "e07474c2a0f2451f5e7fbaff9522fc292cccc1eb",
+        "receiver_git_blob": "e07474c2a0f2451f5e7fbaff9522fc292cccc1eb",
+        "identical": true
+      },
+      {
+        "path": ".github/workflows/res15-receiver-metadata-publisher.yml",
+        "reference_git_blob": "b7124f7f6f5173bf555e76869e5a8ddfe47d7bde",
+        "receiver_git_blob": "b7124f7f6f5173bf555e76869e5a8ddfe47d7bde",
+        "identical": true
+      },
+      {
+        "path": ".github/workflows/res15-restored-native-nvda.yml",
+        "reference_git_blob": "b5070d70b1a97d7d156493a6dc3be880a5b945cf",
+        "receiver_git_blob": "b5070d70b1a97d7d156493a6dc3be880a5b945cf",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/streamed_import_cli.py",
+        "reference_git_blob": "906d734ccf4fdb97c2b7f59c55a0545bc270d2a4",
+        "receiver_git_blob": "906d734ccf4fdb97c2b7f59c55a0545bc270d2a4",
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/e2e/test_streamed_import_cli.py",
+        "reference_git_blob": "76285a5374021bed1c9cc5783c6198eac90427b8",
+        "receiver_git_blob": "76285a5374021bed1c9cc5783c6198eac90427b8",
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+        "reference_git_blob": "8a0ed0b1a8f5abd1dcaaa4a0a8420a843c543c9d",
+        "receiver_git_blob": "8a0ed0b1a8f5abd1dcaaa4a0a8420a843c543c9d",
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+        "reference_git_blob": "8c442a8d07be11e7bf9a9626bf595801b1d4086e",
+        "receiver_git_blob": "8c442a8d07be11e7bf9a9626bf595801b1d4086e",
+        "identical": true
+      }
+    ],
+    "scope": "All seven final qualified PR paths exact, including original20-second search bound, research default journey, native53 checks and13 speech assertions per locale. Default literal ranking compatibility is bounded separately above."
+  },
+  "acquisition": {
+    "source": "ed49d204ccd3b835b5139eaf0110c47df7f30172",
+    "run": 47057956835,
+    "windows_source_pass": 579,
+    "linux_source_pass": 446,
+    "native_properties_each_locale": 20,
+    "paths": [
+      {
+        "path": "carr-library/src/carr_library/acquisition/__init__.py",
+        "reference_git_blob": "4ae1a83dff75b13a59a226f15635eb0ce1929a3a",
+        "receiver_git_blob": "4ae1a83dff75b13a59a226f15635eb0ce1929a3a",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/cli.py",
+        "reference_git_blob": "a7bab856c120084fcb889cd4b272eaac70aa6780",
+        "receiver_git_blob": "a7bab856c120084fcb889cd4b272eaac70aa6780",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/models.py",
+        "reference_git_blob": "151acd9335229db766b1a2df6211c5e3c860c2dd",
+        "receiver_git_blob": "151acd9335229db766b1a2df6211c5e3c860c2dd",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/network_worker.py",
+        "reference_git_blob": "48541e7c9535d400faf26d89828b7f5296c1c832",
+        "receiver_git_blob": "48541e7c9535d400faf26d89828b7f5296c1c832",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/providers.py",
+        "reference_git_blob": "e7dbe48ac5aeb08307271e558d731ef0c702da6e",
+        "receiver_git_blob": "e7dbe48ac5aeb08307271e558d731ef0c702da6e",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/service.py",
+        "reference_git_blob": "edef7d08ea6d2ee9b51dfebdf954e130c9328803",
+        "receiver_git_blob": "edef7d08ea6d2ee9b51dfebdf954e130c9328803",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/transport.py",
+        "reference_git_blob": "2c99e2877c27a5e0b82af9ececf7dd49d93d3328",
+        "receiver_git_blob": "2c99e2877c27a5e0b82af9ececf7dd49d93d3328",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/acquisition_dialog.py",
+        "reference_git_blob": "6cc89ff4cdc9538df1f08b2b772061468a6df877",
+        "receiver_git_blob": "6cc89ff4cdc9538df1f08b2b772061468a6df877",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/acquisition_labels.py",
+        "reference_git_blob": "8aed6ffb7e995cbd2e25c804dd2d3ba4d284160f",
+        "receiver_git_blob": "8aed6ffb7e995cbd2e25c804dd2d3ba4d284160f",
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/acquisition/test_acquisition_cli.py",
+        "reference_git_blob": "9216fe2dd6a88e4675471d5574417cc65f4c17eb",
+        "receiver_git_blob": "9216fe2dd6a88e4675471d5574417cc65f4c17eb",
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/acquisition/test_acquisition_security.py",
+        "reference_git_blob": "c216fa1804fd03b73a8b354ad5de48909c8c9dcf",
+        "receiver_git_blob": "c216fa1804fd03b73a8b354ad5de48909c8c9dcf",
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/acquisition/test_acquisition_workflow.py",
+        "reference_git_blob": "720031acc6d17bb9e900e7b11936f4c2ff7fd58e",
+        "receiver_git_blob": "720031acc6d17bb9e900e7b11936f4c2ff7fd58e",
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/acquisition/test_providers.py",
+        "reference_git_blob": "cd64240593c62a08531fb39626f941657ef8a546",
+        "receiver_git_blob": "cd64240593c62a08531fb39626f941657ef8a546",
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/ui/native_acquisition_isbn_smoke.py",
+        "reference_git_blob": "edd0619a668fcae20720e2ae815ad0410727e5c2",
+        "receiver_git_blob": "edd0619a668fcae20720e2ae815ad0410727e5c2",
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/ui/test_native_acquisition.py",
+        "reference_git_blob": "ba0ac1e49e096be18c61c3e6e17e0af6fdff617c",
+        "receiver_git_blob": "ba0ac1e49e096be18c61c3e6e17e0af6fdff617c",
+        "identical": true
+      }
+    ],
+    "scope": "Explicit DOI and checksum-valid ISBN lookup, per-request consent, separate download/rights approval, preserved source provenance. Provider HTTP boundary synthetic; no live provider availability claim."
+  },
+  "zotero": {
+    "source": "42f78f5c4eee2a4d48c440d054fe4129bc71b88a",
+    "run": 48315967755,
+    "strict_source_each_os": 266,
+    "paths": [
+      {
+        "path": "carr-library/scripts/qualification/res11/zotero_native_bridge.py",
+        "reference_git_blob": "523d27ca169126b14fc2c49bcb5684074147203f",
+        "receiver_git_blob": "523d27ca169126b14fc2c49bcb5684074147203f",
+        "identical": true
+      },
+      {
+        "path": "carr-library/scripts/qualification/res11/zotero_product_roundtrip.py",
+        "reference_git_blob": "6982b1305458f6d9212a6b4a48fe9e02d1ac231d",
+        "receiver_git_blob": "6982b1305458f6d9212a6b4a48fe9e02d1ac231d",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/__init__.py",
+        "reference_git_blob": "4ae1a83dff75b13a59a226f15635eb0ce1929a3a",
+        "receiver_git_blob": "4ae1a83dff75b13a59a226f15635eb0ce1929a3a",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/cli.py",
+        "reference_git_blob": "a7bab856c120084fcb889cd4b272eaac70aa6780",
+        "receiver_git_blob": "a7bab856c120084fcb889cd4b272eaac70aa6780",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/models.py",
+        "reference_git_blob": "151acd9335229db766b1a2df6211c5e3c860c2dd",
+        "receiver_git_blob": "151acd9335229db766b1a2df6211c5e3c860c2dd",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/network_worker.py",
+        "reference_git_blob": "48541e7c9535d400faf26d89828b7f5296c1c832",
+        "receiver_git_blob": "48541e7c9535d400faf26d89828b7f5296c1c832",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/providers.py",
+        "reference_git_blob": "e7dbe48ac5aeb08307271e558d731ef0c702da6e",
+        "receiver_git_blob": "e7dbe48ac5aeb08307271e558d731ef0c702da6e",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/service.py",
+        "reference_git_blob": "edef7d08ea6d2ee9b51dfebdf954e130c9328803",
+        "receiver_git_blob": "edef7d08ea6d2ee9b51dfebdf954e130c9328803",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/transport.py",
+        "reference_git_blob": "2c99e2877c27a5e0b82af9ececf7dd49d93d3328",
+        "receiver_git_blob": "2c99e2877c27a5e0b82af9ececf7dd49d93d3328",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/AUTHORIZED_ACTION.md",
+        "reference_git_blob": "9e03315cec67847cee454476fee0315f9446c925",
+        "receiver_git_blob": "9e03315cec67847cee454476fee0315f9446c925",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/HISTORICAL.md",
+        "reference_git_blob": "12eece6ed05d3e1ac0fbf1720b2470a8451714d2",
+        "receiver_git_blob": "12eece6ed05d3e1ac0fbf1720b2470a8451714d2",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/PDF_REVIEW_ATTESTATION.md",
+        "reference_git_blob": "3d50ba86ea58901b73374e748beb3b97a7fbefbe",
+        "receiver_git_blob": "3d50ba86ea58901b73374e748beb3b97a7fbefbe",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/PRINTED_LABEL_ATTESTATION.md",
+        "reference_git_blob": "e229a8b9a65069e0a12986634fb060962660c6bb",
+        "receiver_git_blob": "e229a8b9a65069e0a12986634fb060962660c6bb",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/README.md",
+        "reference_git_blob": "d383f90cd1e0a8a7b1d897d5d11de86595de568c",
+        "receiver_git_blob": "d383f90cd1e0a8a7b1d897d5d11de86595de568c",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/SPAN_APPROVAL_INTEGRATION.md",
+        "reference_git_blob": "afbeb7e0d85623b448265044ff4eb82f6e922a66",
+        "receiver_git_blob": "afbeb7e0d85623b448265044ff4eb82f6e922a66",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/TEXT_ATTESTATION.md",
+        "reference_git_blob": "e1ac99268aa73da518ef301c1cb9dbc456fe8ed8",
+        "receiver_git_blob": "e1ac99268aa73da518ef301c1cb9dbc456fe8ed8",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/_vendor_citeproc/AGPLv3",
+        "reference_git_blob": "dba13ed2ddf783ee8118c6a581dbf75305f816a3",
+        "receiver_git_blob": "dba13ed2ddf783ee8118c6a581dbf75305f816a3",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/_vendor_citeproc/CPAL",
+        "reference_git_blob": "ff98dbf084cd8e8428976d84e9056e9876a4bec1",
+        "receiver_git_blob": "ff98dbf084cd8e8428976d84e9056e9876a4bec1",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/_vendor_citeproc/LICENSE",
+        "reference_git_blob": "dbc0a018c367d83f061e706d52007d988d083d2a",
+        "receiver_git_blob": "dbc0a018c367d83f061e706d52007d988d083d2a",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/_vendor_citeproc/QUICKJS_CORE_NOTICES",
+        "reference_git_blob": "6e164400bb9b57f3f4d419371d9b912b4bd56b67",
+        "receiver_git_blob": "6e164400bb9b57f3f4d419371d9b912b4bd56b67",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/_vendor_citeproc/QUICKJS_NG_LICENSE",
+        "reference_git_blob": "e608446086584de7607482f2d4354be6f83c5769",
+        "receiver_git_blob": "e608446086584de7607482f2d4354be6f83c5769",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/_vendor_citeproc/UPSTREAM.json",
+        "reference_git_blob": "5c9a42c08c1d9854f5aeb071672c8b25986e9761",
+        "receiver_git_blob": "5c9a42c08c1d9854f5aeb071672c8b25986e9761",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/_vendor_citeproc/citeproc.js",
+        "reference_git_blob": "42f0b50109fd0d3aec77b124ab6bb4c590286fb3",
+        "receiver_git_blob": "42f0b50109fd0d3aec77b124ab6bb4c590286fb3",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/anchors.py",
+        "reference_git_blob": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+        "receiver_git_blob": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/authorized_action.py",
+        "reference_git_blob": "58b6809cabf8f333d8aaba69af7544b3660f2a4b",
+        "receiver_git_blob": "58b6809cabf8f333d8aaba69af7544b3660f2a4b",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/bibliography_workbench.py",
+        "reference_git_blob": "4ebccb1ed795cb6f9a9b259b1de43e13d7a98121",
+        "receiver_git_blob": "4ebccb1ed795cb6f9a9b259b1de43e13d7a98121",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/csl.py",
+        "reference_git_blob": "596aa2e4a23739366bde2d08a5aa0345209e4d11",
+        "receiver_git_blob": "596aa2e4a23739366bde2d08a5aa0345209e4d11",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/documents.py",
+        "reference_git_blob": "37841c21b535cd14eec6638d6f06faed35cac403",
+        "receiver_git_blob": "37841c21b535cd14eec6638d6f06faed35cac403",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/file_pdf_attestation.py",
+        "reference_git_blob": "cd824341ee28464869a0a2d3df4e35b2ff57a133",
+        "receiver_git_blob": "cd824341ee28464869a0a2d3df4e35b2ff57a133",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/historical.py",
+        "reference_git_blob": "151990630a7a7e5a383d44d80f2054d37293def8",
+        "receiver_git_blob": "151990630a7a7e5a383d44d80f2054d37293def8",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/pdf_review_attestation.py",
+        "reference_git_blob": "a194ba6702b3bb0b4677d1dea0e47a57dd320400",
+        "receiver_git_blob": "a194ba6702b3bb0b4677d1dea0e47a57dd320400",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/printed_label_attestation.py",
+        "reference_git_blob": "79b1ecb4afa19d753c7195d370cca3ce62d30ed0",
+        "receiver_git_blob": "79b1ecb4afa19d753c7195d370cca3ce62d30ed0",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/regeneration.py",
+        "reference_git_blob": "cd9239f80ee3fc95326a23d3447f07f4a344c445",
+        "receiver_git_blob": "cd9239f80ee3fc95326a23d3447f07f4a344c445",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/streamed_text_attestation.py",
+        "reference_git_blob": "a5d82e441fd0d55eef539a20917880649c35a9da",
+        "receiver_git_blob": "a5d82e441fd0d55eef539a20917880649c35a9da",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/styles/UPSTREAM_LOCALES_README.md",
+        "reference_git_blob": "3dba681bd510d36184f317dc2431aeeb2b7cfb1f",
+        "receiver_git_blob": "3dba681bd510d36184f317dc2431aeeb2b7cfb1f",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/styles/UPSTREAM_STYLES_README.md",
+        "reference_git_blob": "d8eacace4110a4abb693fb4ca9c653654595a8cf",
+        "receiver_git_blob": "d8eacace4110a4abb693fb4ca9c653654595a8cf",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/styles/apa.csl",
+        "reference_git_blob": "d663d1e1b728c5fbc70dea233e1c0d09121e8909",
+        "receiver_git_blob": "d663d1e1b728c5fbc70dea233e1c0d09121e8909",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/styles/chicago-author-date.csl",
+        "reference_git_blob": "78652be4c1a2b5d7c47d5b74ffb7dcd94a67ed30",
+        "receiver_git_blob": "78652be4c1a2b5d7c47d5b74ffb7dcd94a67ed30",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/styles/chicago-notes-bibliography.csl",
+        "reference_git_blob": "af4289099035133f51975bf133f235e85daf0eef",
+        "receiver_git_blob": "af4289099035133f51975bf133f235e85daf0eef",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/styles/harvard-cite-them-right.csl",
+        "reference_git_blob": "b177f1bdc692f67e3279bd8e7f4a93c2f36bb51c",
+        "receiver_git_blob": "b177f1bdc692f67e3279bd8e7f4a93c2f36bb51c",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/styles/ieee.csl",
+        "reference_git_blob": "7612c1512be1c1a5fa7c553b8a47a2170c0e52bd",
+        "receiver_git_blob": "7612c1512be1c1a5fa7c553b8a47a2170c0e52bd",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/styles/locales-en-GB.xml",
+        "reference_git_blob": "e30e7886bff6dea9e88cc55a2deb76d58fabeae1",
+        "receiver_git_blob": "e30e7886bff6dea9e88cc55a2deb76d58fabeae1",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/styles/locales-en-US.xml",
+        "reference_git_blob": "0d74676be4376660f43f2fdb4bf7cade9cf15fe6",
+        "receiver_git_blob": "0d74676be4376660f43f2fdb4bf7cade9cf15fe6",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/styles/locales-sk-SK.xml",
+        "reference_git_blob": "4f37a54b397f6cec0cff8576a23a8cf07fd187e9",
+        "receiver_git_blob": "4f37a54b397f6cec0cff8576a23a8cf07fd187e9",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/styles/locales-uk-UA.xml",
+        "reference_git_blob": "4934f2ab2b6974ac937b469cc791e18731b3b5e1",
+        "receiver_git_blob": "4934f2ab2b6974ac937b469cc791e18731b3b5e1",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/styles/modern-language-association.csl",
+        "reference_git_blob": "233c13d8a6964849cb07803b857a564bfa331674",
+        "receiver_git_blob": "233c13d8a6964849cb07803b857a564bfa331674",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/styles/nlm-citation-sequence.csl",
+        "reference_git_blob": "1285bd9316ccfda091777881d65d38552449913c",
+        "receiver_git_blob": "1285bd9316ccfda091777881d65d38552449913c",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/text_attestation.py",
+        "reference_git_blob": "4fa99c4dd6864af70c0631408639877a9473f1a4",
+        "receiver_git_blob": "4fa99c4dd6864af70c0631408639877a9473f1a4",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/word_bridge.py",
+        "reference_git_blob": "115b29a291dbc62bbef73b77d826667eb58becdc",
+        "receiver_git_blob": "115b29a291dbc62bbef73b77d826667eb58becdc",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/word_native.py",
+        "reference_git_blob": "667875de61deb484e761e45c532b43a890870cdf",
+        "receiver_git_blob": "667875de61deb484e761e45c532b43a890870cdf",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/word_records.py",
+        "reference_git_blob": "934144aa940f2187c7f8834255f5668fe1c65b2d",
+        "receiver_git_blob": "934144aa940f2187c7f8834255f5668fe1c65b2d",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/word_transport.py",
+        "reference_git_blob": "e198b93294ddb187cb83702f754803a5511fda8f",
+        "receiver_git_blob": "e198b93294ddb187cb83702f754803a5511fda8f",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/word_worker.py",
+        "reference_git_blob": "e50a37dab5b657c70dacfcd717bcb60e3fc90ef5",
+        "receiver_git_blob": "e50a37dab5b657c70dacfcd717bcb60e3fc90ef5",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/EXPORT_REUSE.md",
+        "reference_git_blob": "1afb5f5725602062603b23b168f90465b146834f",
+        "receiver_git_blob": "1afb5f5725602062603b23b168f90465b146834f",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/LITERATURE_MATRIX_REUSE.md",
+        "reference_git_blob": "78c7b137756cba4e6bb3cbae0c17e44061c2c4a3",
+        "receiver_git_blob": "78c7b137756cba4e6bb3cbae0c17e44061c2c4a3",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/_vendor_rispy/LICENSE",
+        "reference_git_blob": "61a240b3b02b5ff26c10deaed955fa7f32940dde",
+        "receiver_git_blob": "61a240b3b02b5ff26c10deaed955fa7f32940dde",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/_vendor_rispy/config.py",
+        "reference_git_blob": "a66e088afbd88134cd49a4fe173ad080f95a5c42",
+        "receiver_git_blob": "a66e088afbd88134cd49a4fe173ad080f95a5c42",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/_vendor_rispy/utils.py",
+        "reference_git_blob": "62c522c9574142fdb369eaef5d5c4b55b074581b",
+        "receiver_git_blob": "62c522c9574142fdb369eaef5d5c4b55b074581b",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/_vendor_rispy/writer.py",
+        "reference_git_blob": "785b85de40bf1d1b522213775adbc66217b99dcb",
+        "receiver_git_blob": "785b85de40bf1d1b522213775adbc66217b99dcb",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/academic_documents.py",
+        "reference_git_blob": "b7bd1f62e067b7faa56b30cc3f1c9e218c6e122e",
+        "receiver_git_blob": "b7bd1f62e067b7faa56b30cc3f1c9e218c6e122e",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/academic_library.py",
+        "reference_git_blob": "42ec59ed30b1ad6477b581e4dfbb0230a75473ed",
+        "receiver_git_blob": "42ec59ed30b1ad6477b581e4dfbb0230a75473ed",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/anchored_export.py",
+        "reference_git_blob": "c2cc2d3e91aa97e787a470e99ab3d176f4d37e97",
+        "receiver_git_blob": "c2cc2d3e91aa97e787a470e99ab3d176f4d37e97",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/bibliography_file.py",
+        "reference_git_blob": "9400bc6485fabadc60d19514eb89b21ba578abd6",
+        "receiver_git_blob": "9400bc6485fabadc60d19514eb89b21ba578abd6",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/bibtex_import.py",
+        "reference_git_blob": "a1318094ab658f79cf0ee5579099124f8a96d855",
+        "receiver_git_blob": "a1318094ab658f79cf0ee5579099124f8a96d855",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/evidence_export.py",
+        "reference_git_blob": "4d29bd730ab816dc79e7208e1aacc1329c033248",
+        "receiver_git_blob": "4d29bd730ab816dc79e7208e1aacc1329c033248",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/export_file.py",
+        "reference_git_blob": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+        "receiver_git_blob": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/literature_matrix.py",
+        "reference_git_blob": "35678a81dbb48239b96968dbbbaee9c8780512b1",
+        "receiver_git_blob": "35678a81dbb48239b96968dbbbaee9c8780512b1",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/notebook_search.py",
+        "reference_git_blob": "eb72374269141c8f33f804df3e854909bd332cd0",
+        "receiver_git_blob": "eb72374269141c8f33f804df3e854909bd332cd0",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/outline_export.py",
+        "reference_git_blob": "f7a9fc003804a751e8f65af6d99a7f89fd86e54c",
+        "receiver_git_blob": "f7a9fc003804a751e8f65af6d99a7f89fd86e54c",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/query_manager.py",
+        "reference_git_blob": "927eef30c751189d65d9ea2b8f380dd3ceaff7af",
+        "receiver_git_blob": "927eef30c751189d65d9ea2b8f380dd3ceaff7af",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/review_matrix.py",
+        "reference_git_blob": "7f118e4ef7d6457be031ae951831d12d28b42222",
+        "receiver_git_blob": "7f118e4ef7d6457be031ae951831d12d28b42222",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/saved_evidence.py",
+        "reference_git_blob": "906025aef360cdab4eb14dba29f0bd54120d7776",
+        "receiver_git_blob": "906025aef360cdab4eb14dba29f0bd54120d7776",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/saved_topic_query.py",
+        "reference_git_blob": "313646b3e1174938c5c8918932084d4b0d487021",
+        "receiver_git_blob": "313646b3e1174938c5c8918932084d4b0d487021",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/span_snapshot.py",
+        "reference_git_blob": "60bdf5d61a5d83e7763960a584293f3d11c199db",
+        "receiver_git_blob": "60bdf5d61a5d83e7763960a584293f3d11c199db",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/topic_literature_matrix.py",
+        "reference_git_blob": "540d06041761b8b7d69c8554f729c634b2fe2490",
+        "receiver_git_blob": "540d06041761b8b7d69c8554f729c634b2fe2490",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/topic_search.py",
+        "reference_git_blob": "344c72169fa487dcb12f6f90192913f0b68d4f67",
+        "receiver_git_blob": "344c72169fa487dcb12f6f90192913f0b68d4f67",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/research/topic_tree.py",
+        "reference_git_blob": "fbebc227871512e9eae6a216eb8f320c6651b6db",
+        "receiver_git_blob": "fbebc227871512e9eae6a216eb8f320c6651b6db",
+        "identical": true
+      }
+    ],
+    "scope": "All77 selected research/citation/acquisition and official native-bridge helper paths exact; actual native Zotero restart and physical-restoration re-exchange receipts remain accepted. CSL import and rendering fixes exact. Actual Word optional NOT_RUN."
+  },
+  "other_reviewed_changes": [
+    {
+      "path": "extract/document_formats_text.py",
+      "effect": "HTML/MIME admission and provenance only; _decode default still returns exact decoded string and same encoding accounting. Original TXT/PDF/DOCX/EPUB retained library/scale routes do not select changed HTML/MIME policy."
+    },
+    {
+      "path": "extract/document_formats.py",
+      "effect": "Separate reviewed translation-label accessor; no document extraction algorithm change."
+    },
+    {
+      "path": "native_file_metadata.py",
+      "effect": "Exact same blob a7280f8b0975c99d7ed6e8beccdda5451c187f65 as accepted04d6 and2GiB receipt."
+    },
+    {
+      "path": "research/academic_library.py",
+      "effect": "Only _csl_year differs from04d6: numeric-string dates, exact accepted nativeZotero fix42ec59ed."
+    }
+  ],
+  "next_composition_boundary": {
+    "pr": 3668,
+    "status": "NOT_RECEIVED_IN_TARGET",
+    "material_paths": [
+      "catalog/insights.py",
+      "research/saved_evidence.py",
+      "research/span_snapshot.py",
+      "storage/revisions.py"
+    ],
+    "required_scope": "Canonical route adds version2 durable evidence payloads containing separately bound source references. Reconcile its existing legacy-codec/source/reopen/backup tests and actual quality/native evidence after acceptance. Do not silently carry this audit across those storage contracts.",
+    "no_broad_capacity_rerun_by_default": true,
+    "overall_plan6": "IN_PROGRESS: D12-B actual quality and canonical V3-08 answer-quality/keyboard acceptance remain independent; this audit neither changes their status nor elects a successor."
+  }
+}
+
