@@ -37,12 +37,12 @@ ADVANCED_SCHEMA = 'carr-translation-job/2'
 STRUCTURED_SCHEMA = 'carr-translation-job/3'
 LOCAL_SCHEMA = 'carr-translation-job/4'
 QWEN_LEGACY_SCHEMA = 'carr-translation-job/5'
-QWEN_IDENTIFIER_SCHEMA = 'carr-translation-job/6'
-# The canonical product independently emitted /7 for Qwen. Keep its saved
-# receipts readable without changing either branch's historical version.
+# Published /6 and /7 checkpoints keep their approved identifier-only
+# partitions. New URL-aware jobs use the canonical unshared /8 schema.
+QWEN_SHARED_SCHEMA = 'carr-translation-job/6'
+QWEN_IDENTIFIER_SCHEMA = QWEN_SHARED_SCHEMA
 QWEN_CANONICAL_SCHEMA = 'carr-translation-job/7'
 QWEN_IDENTIFIER_SCHEMAS = (QWEN_IDENTIFIER_SCHEMA, QWEN_CANONICAL_SCHEMA)
-# New URL-aware jobs use /8; /6 and /7 retain identifier-only boundaries.
 QWEN_SCHEMA = 'carr-translation-job/8'
 QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, *QWEN_IDENTIFIER_SCHEMAS, QWEN_SCHEMA)
 # Separate development lines used version 6 for Qwen and Hy-MT3. Preserve
@@ -391,14 +391,14 @@ def validate_translation_job(value, *, identity=None):
             continue
         options = job_request_options(value, index)
         # Equal source text can have different explicitly reviewed meanings.
-        cache_key = (part, options.get('terms'))
-        if type(part) is str and cache_key in request_hashes_by_text:
+        cache_key = (part, options.get('terms')) if type(part) is str else None
+        if cache_key is not None and cache_key in request_hashes_by_text:
             fingerprint = request_hashes_by_text[cache_key]
         else:
             request = translation_request(profile, part, value['source_language'],
                                           value['target_language'], glossary=glossary, **options)
             fingerprint = request.fingerprint(profile)
-            if type(part) is str:
+            if cache_key is not None:
                 request_hashes_by_text[cache_key] = fingerprint
         part_request_hashes.append(fingerprint)
     request_hashes = tuple(digest for digest in part_request_hashes if digest is not None)

@@ -32,6 +32,23 @@ def test_first_run_is_read_only_and_save_roundtrips(tmp_path, registry):
         assert path.stat().st_mode & 0o777 == 0o600
 
 
+def test_required_import_refuses_missing_file_without_creating_defaults(tmp_path):
+    path = tmp_path / 'missing-folder' / 'selected-keymap.json'
+    store = KeymapStore(path)
+    with pytest.raises(KeymapError, match='no longer exists'):
+        store.load(require_existing=True)
+    assert not path.parent.exists()
+    assert store.load() == {}
+
+
+def test_required_import_accepts_an_explicit_empty_keymap(tmp_path, registry):
+    path = tmp_path / 'selected-keymap.json'
+    KeymapStore(path).save({}, registry)
+    original = path.read_bytes()
+    assert KeymapStore(path).load(require_existing=True) == {}
+    assert path.read_bytes() == original
+
+
 @pytest.mark.parametrize('raw', [
     b'{', b'\xff\xfe', b'[]', b'null', b'{"version":true,"bindings":{}}',
     b'{"version":1.0,"bindings":{}}', b'{"version":2,"bindings":{}}',

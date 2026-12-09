@@ -538,9 +538,9 @@ def test_res12_settlement_failure_preserves_primary_error_and_inert_receipt(read
             service.resume(identity)
         assert len(text_calls(transport)) == before
 
-@pytest.mark.parametrize('version', ['6', '7'])
+@pytest.mark.parametrize('version', ['6', '7', '8'])
 def test_canonical_qwen_checkpoint_version_keeps_exact_approved_receipts(tmp_path, version):
-    """Both independently published schemas must keep the original Qwen wire."""
+    """Published schemas must preserve their exact approved Qwen wire."""
     from copy import deepcopy
     from dataclasses import asdict
     from carr_library.assistant import translation_qwen as qwen
@@ -579,7 +579,8 @@ def test_canonical_qwen_checkpoint_version_keeps_exact_approved_receipts(tmp_pat
     job['schema'] = 'carr-translation-job/' + version
     before = deepcopy(job)
     assert not state.is_hymt_job(job)
-    assert state.job_splitter(job) is qwen.identifier_split_text
+    expected_splitter = qwen.split_text if version == '8' else qwen.identifier_split_text
+    assert state.job_splitter(job) is expected_splitter
     assert state.job_parts(job) == (parts, mask)
     assert state.validate_translation_job(job) is job
     assert job == before

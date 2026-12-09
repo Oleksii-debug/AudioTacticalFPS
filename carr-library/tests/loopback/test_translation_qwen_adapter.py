@@ -463,6 +463,7 @@ def test_qwen_url_boundaries_keep_approved_receipts_on_resume(
     assert all(row['estimate_micros'] == 0 for row in reopened.gateway.ledger.report(identity))
 
 
+
 @pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
 def test_oversized_qwen_url_is_refused_before_any_new_request_or_checkpoint(local, source, target):
     original = 'https://example.test/' + 'a' * 4000

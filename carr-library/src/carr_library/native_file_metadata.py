@@ -1,5 +1,6 @@
 """Shared bounded Windows change-time queries for already selected files."""
 import ctypes
+from contextlib import contextmanager
 from functools import lru_cache
 import os
 
@@ -77,3 +78,60 @@ def stream_change_time(stream):
         return None
     import msvcrt
     return _handle_change_time(msvcrt.get_osfhandle(stream.fileno()))
+
+
+def open_snapshot_descriptor(path, flags):
+    """Open the actual reader descriptor without permitting concurrent Windows writes.
+
+    A Windows change-time query alone may not observe same-size writes while
+    another handle is open. Deny write/delete sharing on the same handle that
+    supplies the bytes; do not use a separate path-based lock. POSIX retains
+    its ordinary nonblocking/no-follow open and subsequent stat checks.
+    """
+    if os.name != 'nt':
+        return os.open(path, flags)
+    return _open_windows_snapshot_descriptor(path)
+
+
+def _open_windows_snapshot_descriptor(path):
+    import msvcrt
+    create, _, close = _windows_file_api()
+    # GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, OPEN_REPARSE_POINT.
+    # No inheritable security attributes or write/delete share permissions.
+    handle = create(os.fspath(path), 0x80000000, 0x1, None, 3, 0x00200000, None)
+    if handle in (None, ctypes.c_void_p(-1).value):
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        # Ownership transfers to the CRT descriptor only on success.
+        return msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY | os.O_NOINHERIT)
+    except BaseException as exc:
+        if not close(handle):
+            exc.add_note('The native snapshot handle could not be closed: '
+                         + str(ctypes.WinError(ctypes.get_last_error())))
+        raise
+
+@contextmanager
+def snapshot_selection(path):
+    """Keep the Windows selection stable from admission through data-handle close.
+
+    The caller first rejects nonregular paths. The protected interval begins
+    when this read-only handle is acquired, not at an earlier UI file choice.
+    POSIX keeps the existing descriptor/path identity checks.
+    """
+    if os.name != 'nt':
+        yield
+        return
+    try:
+        descriptor = _open_windows_snapshot_descriptor(path)
+    except OSError as exc:
+        raise ValueError('The selected document could not be opened safely.') from exc
+    try:
+        yield
+    except BaseException as exc:
+        try:
+            os.close(descriptor)
+        except OSError as cleanup:
+            exc.add_note('The selection descriptor could not be closed: ' + str(cleanup))
+        raise
+    else:
+        os.close(descriptor)

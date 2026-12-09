@@ -522,6 +522,36 @@ def test_shipping_audio_alias_keeps_original_store_identity_for_concurrent_edits
     assert manager.store.path.read_bytes() == newer
 
 
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('removed_after_selection', [False, True])
+def test_missing_import_keeps_unsaved_draft_and_saved_shortcuts(
+        manager, tmp_path, language, removed_after_selection):
+    manager.frame.ui_language = language
+    manager.apply_overrides({'library.import': 'Ctrl+K'})
+    before = snapshot(manager)
+    path = tmp_path / 'selected-keymap.json'
+    dialog = dialog_double(manager)
+    dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+    draft = dict(dialog.draft)
+    dialog.wx = file_dialog_wx(path)
+    if removed_after_selection:
+        KeymapStore(path).save({'library.import': 'Ctrl+J'}, manager.registry)
+        original = dialog.wx.FileDialog
+        class RemovedSelection(original):
+            def GetPath(self):
+                result = super().GetPath()
+                path.unlink()
+                return result
+        dialog.wx.FileDialog = RemovedSelection
+    dialog.import_map()
+    assert dialog.draft == draft
+    assert snapshot(manager) == before
+    assert not path.exists()
+    assert dialog._nested is False
+    prefix = dialog_text(language, 'Keymap not imported; the current draft was kept. ')
+    detail = dialog_text(language, 'The selected keyboard settings file no longer exists. Choose it again.')
+    assert dialog.messages == [prefix + detail]
+
 
 def test_settings_open_before_root_change_cannot_save_into_new_library(manager, tmp_path):
     dialog = dialog_double(manager)

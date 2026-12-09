@@ -4,7 +4,9 @@ from dataclasses import replace
 from hashlib import sha256
 import copy
 import json
+import math
 import os
+import struct
 from pathlib import Path
 import shutil
 from types import SimpleNamespace
@@ -44,10 +46,10 @@ class Book:
 class Broker:
     @contextmanager
     def reserve(self, request, *, operation_id, cancelled, timeout):
-        yield SimpleNamespace(cancelled=cancelled)
+        yield SimpleNamespace(cancelled=cancelled, checkpoint=lambda: None)
 
 
-def fixture(tmp_path, chapters=2, fmt='wav'):
+def fixture(tmp_path, chapters=2, fmt='wav', *, signal=False):
     project = replace(plan_narration('\f'.join(['Текст.'] * chapters), title='Book'),
                       export_stems=False, output_format=fmt)
     plan = Book(project)
@@ -62,13 +64,24 @@ def fixture(tmp_path, chapters=2, fmt='wav'):
     measurements = guard = None
     chapter_frames = project.sample_rate // 10
     frames = chapter_frames * chapters
+    pcm = []
+    if signal:
+        for chapter in range(chapters):
+            frequency = 220 + chapter * 10
+            data = bytearray()
+            for i in range(chapter_frames):
+                sample = round(2000 * math.sin(2 * math.pi * frequency * i / project.sample_rate))
+                data.extend(struct.pack('<hh', sample, sample))
+            pcm.append(bytes(data))
+    else:
+        pcm = [b'\x00\x00\x00\x00' * chapter_frames] * chapters
     for name in names:
         path = source / name
         if name.endswith('.wav'):
             with wave.open(str(path), 'wb') as stream:
                 stream.setparams((2, 2, project.sample_rate, 0, 'NONE', 'not compressed'))
-                stream.writeframes(b'\x00\x00\x00\x00' * (
-                    chapter_frames if name.startswith('chapter-') else frames))
+                stream.writeframes(pcm[int(path.stem.split('-')[1]) - 1]
+                                   if name.startswith('chapter-') else b''.join(pcm))
         elif name == 'master.mp3':
             ffmpeg = Path(os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg') or '/missing-ffmpeg')
             if not ffmpeg.is_file():
@@ -187,3 +200,249 @@ def test_stop_after_verification_does_not_sync_export(tmp_path, monkeypatch):
     with pytest.raises(InterruptedError):
         reuse(f, lambda: flag[0])
     assert not synced
+
+
+@pytest.mark.parametrize('original_value,changed_value', [(1, True), (1, 1.0), (0, False), (0, 0.0)])
+def test_new_export_rejects_source_receipt_type_change_during_copy(
+        tmp_path, monkeypatch, original_value, changed_value):
+    f = fixture(tmp_path)
+    plan, root, source, parent, identity, target, receipt, _ = f
+    shutil.rmtree(target)
+    receipt['extra']['count'] = original_value
+    marker = source / 'complete.json'
+    marker.write_bytes(encode(receipt))
+    original = book_export._source
+    calls = []
+
+    def source_review(*args, **kwargs):
+        calls.append(True)
+        if len(calls) == 2:
+            changed = copy.deepcopy(receipt)
+            changed['extra']['count'] = changed_value
+            assert changed == receipt and encode(changed) != encode(receipt)
+            marker.write_bytes(encode(changed))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(book_export, '_source', source_review)
+    with pytest.raises(ValueError, match='accepted production changed during export'):
+        reuse(f)
+    assert len(calls) == 2
+    assert not target.exists()
+    assert not list(parent.glob('.book-export-*'))
+    assert type(json.loads(marker.read_bytes())['extra']['count']) is type(changed_value)
+    for row in receipt['files']:
+        assert sha256((source / row['name']).read_bytes()).hexdigest() == row['sha256']
+
+
+def test_new_export_accepts_source_receipt_formatting_only(tmp_path, monkeypatch):
+    f = fixture(tmp_path)
+    _, _, source, parent, _, target, receipt, provenance = f
+    shutil.rmtree(target)
+    original = book_export._source
+    calls = []
+
+    def source_review(*args, **kwargs):
+        calls.append(True)
+        if len(calls) == 2:
+            (source / 'complete.json').write_text(
+                json.dumps(receipt, indent=2, ensure_ascii=True), encoding='utf-8')
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(book_export, '_source', source_review)
+    result = reuse(f)
+    assert result['status'] == 'complete' and result['reused'] is False
+    assert len(calls) == 2
+    assert not list(parent.glob('.book-export-*'))
+    assert encode(json.loads((target / 'complete.json').read_bytes())) == encode(receipt)
+    assert encode(json.loads((target / 'book-source.json').read_bytes())) == encode(provenance)
+    for row in receipt['files']:
+        assert sha256((target / row['name']).read_bytes()).hexdigest() == row['sha256']
+    assert reuse(f)['reused'] is True
+
+
+@pytest.mark.parametrize('existing', [False, True])
+@pytest.mark.parametrize('change', ['type', 'value', 'format', 'pcm'])
+def test_book_export_rechecks_source_after_destination_review(
+        tmp_path, monkeypatch, existing, change):
+    f = fixture(tmp_path)
+    _, _, source, parent, _, target, receipt, provenance = f
+    if not existing:
+        shutil.rmtree(target)
+    marker = source / 'complete.json'
+    original = book_export._existing
+    calls = []
+
+    def snapshot(directory):
+        return {p.name: sha256(p.read_bytes()).hexdigest() for p in directory.iterdir()}
+
+    before = snapshot(target) if existing else None
+
+    def review(*args, **kwargs):
+        original(*args, **kwargs)
+        calls.append(True)
+        changed = copy.deepcopy(receipt)
+        if change == 'type':
+            changed['extra']['count'] = True
+        elif change == 'value':
+            changed['extra']['count'] = 2
+        elif change == 'pcm':
+            path = source / 'master.wav'
+            data = bytearray(path.read_bytes())
+            data[-1] ^= 1
+            path.write_bytes(data)
+        if change == 'format':
+            marker.write_text(json.dumps(changed, indent=3), encoding='utf-8')
+        else:
+            marker.write_bytes(encode(changed))
+
+    monkeypatch.setattr(book_export, '_existing', review)
+    if change == 'format':
+        result = reuse(f)
+        assert result['status'] == 'complete' and result['reused'] is existing
+        assert encode(json.loads((target / 'complete.json').read_bytes())) == encode(receipt)
+        assert encode(json.loads((target / 'book-source.json').read_bytes())) == encode(provenance)
+    else:
+        with pytest.raises(ValueError, match='accepted production changed|completed managed audio differs'):
+            reuse(f)
+        assert target.exists() is existing
+    assert len(calls) == 1
+    assert not list(parent.glob('.book-export-*'))
+    if existing:
+        assert snapshot(target) == before
+    for row in receipt['files']:
+        actual = sha256((source / row['name']).read_bytes()).hexdigest()
+        assert (actual != row['sha256']) is (change == 'pcm' and row['name'] == 'master.wav')
+
+
+@pytest.mark.parametrize('point,damage', [
+    ('directory', False), ('inventory', False),
+    ('complete.json', False), ('complete.json', True),
+    ('book-source.json', False), ('book-source.json', True),
+    ('verify', False), ('verify', True), ('sync', False), ('none', False),
+])
+def test_export_receipt_stop_between_validation_steps(tmp_path, monkeypatch, point, damage):
+    """Physical files with controlled verification/stop boundaries; no codec claim."""
+    path = tmp_path / 'book'
+    path.mkdir()
+    receipt = {'run_key': RUN, 'files': [{'name': 'master.wav'}]}
+    provenance = {'quotation_authority': False}
+    with wave.open(str(path / 'master.wav'), 'wb') as stream:
+        stream.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(b'\x00\x00' * 160)
+    (path / 'complete.json').write_bytes(encode(receipt))
+    (path / 'book-source.json').write_bytes(encode(provenance))
+    before = {p.name: sha256(p.read_bytes()).hexdigest() for p in path.iterdir()}
+    events = []
+    stopped = False
+    seen = 0
+    project = object()
+    original_directory = book_export.checked_directory
+    original_regular = book_export.regular_file
+    original_read = book_export.read_json
+    original_sync = book_export._sync_directory
+
+    def observe(name):
+        nonlocal stopped
+        events.append(name)
+        if point == name:
+            stopped = True
+
+    def directory(p):
+        value = original_directory(p)
+        observe('directory')
+        return value
+
+    def regular(p):
+        nonlocal seen
+        value = original_regular(p)
+        seen += 1
+        observe('inventory' if seen == 3 else 'file')
+        return value
+
+    def read(p, *, limit):
+        value = original_read(p, limit=limit)
+        observe(p.name)
+        return {'changed': True} if damage and point == p.name else value
+
+    content_query = lambda: False
+
+    def verify(p, key, cancelled, *, plan, book_source, content_cancelled):
+        assert content_cancelled is content_query
+        assert p == path and key == RUN and plan is project and book_source is provenance
+        observe('verify')
+        return {'changed': True} if damage and point == 'verify' else receipt
+
+    def sync(p):
+        original_sync(p)
+        observe('sync')
+
+    monkeypatch.setattr(book_export, 'checked_directory', directory)
+    monkeypatch.setattr(book_export, 'regular_file', regular)
+    monkeypatch.setattr(book_export, 'read_json', read)
+    monkeypatch.setattr(book_export, '_verified_output', verify)
+    monkeypatch.setattr(book_export, '_sync_directory', sync)
+    expected = ['directory', 'file', 'file', 'inventory',
+                'complete.json', 'book-source.json', 'verify', 'sync']
+    if point == 'none':
+        book_export._existing(path, receipt, provenance, lambda: stopped, project=project,
+                              content_cancelled=content_query)
+    else:
+        with pytest.raises(InterruptedError, match='Book export verification cancelled'):
+            book_export._existing(path, receipt, provenance, lambda: stopped, project=project,
+                              content_cancelled=content_query)
+        expected = expected[:expected.index(point) + 1]
+    assert events == expected
+    assert {p.name: sha256(p.read_bytes()).hexdigest() for p in path.iterdir()} == before
+
+
+
+def test_native_mp3_new_export_and_reuse_twelve_chapters(tmp_path):
+    """Encode actual nonzero, distinct synthetic PCM; this is not speech inference."""
+    f = fixture(tmp_path, 12, 'mp3', signal=True)
+    _, _, source, parent, _, target, receipt, provenance = f
+
+    def read_pcm(path):
+        with wave.open(str(path), 'rb') as stream:
+            assert stream.getnchannels() == 2 and stream.getsampwidth() == 2
+            assert stream.getframerate() == receipt['sample_rate']
+            return stream.readframes(stream.getnframes())
+
+    chapters = [read_pcm(source / f'chapter-{i:06d}.wav') for i in range(1, 13)]
+    assert len(set(chapters)) == 12 and all(any(pcm) for pcm in chapters)
+    assert read_pcm(source / 'master.wav') == b''.join(chapters)
+    assert receipt['encoded_measurements']['sha256'] == sha256((source / 'master.mp3').read_bytes()).hexdigest()
+    before = {p.name: sha256(p.read_bytes()).hexdigest() for p in source.iterdir()}
+    shutil.rmtree(target)
+    result = reuse(f)
+    assert result['status'] == 'complete' and result['reused'] is False
+    assert reuse(f)['reused'] is True
+    assert not list(parent.glob('.book-export-*'))
+    assert {p.name: sha256(p.read_bytes()).hexdigest() for p in source.iterdir()} == before
+    for row in receipt['files']:
+        assert sha256((target / row['name']).read_bytes()).hexdigest() == row['sha256']
+    assert encode(json.loads((target / 'complete.json').read_bytes())) == encode(receipt)
+    assert encode(json.loads((target / 'book-source.json').read_bytes())) == encode(provenance)
+
+
+@pytest.mark.parametrize('location', ['source', 'target'])
+@pytest.mark.parametrize('damage', ['truncated', 'same-size'])
+def test_native_mp3_changed_encoded_bytes_are_not_reused(tmp_path, location, damage):
+    f = fixture(tmp_path, 12, 'mp3', signal=True)
+    _, _, source, parent, _, target, _, _ = f
+    path = (source if location == 'source' else target) / 'master.mp3'
+    data = path.read_bytes()
+    stat = path.stat()
+    if damage == 'truncated':
+        changed = data[:-1]
+    else:
+        changed = data[:-1] + bytes([data[-1] ^ 1])
+    path.write_bytes(changed)
+    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    before = {p: sha256(p.read_bytes()).hexdigest()
+              for directory in (source, target) for p in directory.iterdir()}
+    with pytest.raises(ValueError):
+        reuse(f)
+    assert {p: sha256(p.read_bytes()).hexdigest()
+            for directory in (source, target) for p in directory.iterdir()} == before
+    assert path.read_bytes() == changed
+    assert not list(parent.glob('.book-export-*'))

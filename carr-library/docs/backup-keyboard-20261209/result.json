@@ -1,0 +1,204 @@
+{
+  "source_commit": "5dcf196c79b2cc0f94e7bf729eff59bb170914e3",
+  "source_tree": "62cded16f1799c67267374e9dbaa1041e6b56c10",
+  "source_base": "54e6d3ab3e253afae12063f768c1f546d968acae",
+  "backup_commit": "a904f19f7cc73bf30bd773a3d958c867e3572886",
+  "keyboard_executed_local_commit": "8ab50c1214d4e1b8ed5688a8b37860c3a4f0dac1",
+  "status": "DONE_SCOPED_SOURCE_FIXES",
+  "completed_scopes": [
+    "Refuse silent substitution of an empty library during CLI backup/list/search when remembered selection is unavailable; require an existing backup source.",
+    "Preserve unsaved keymap draft when the explicitly chosen import file is missing or removed.",
+    "Preserve newer keymap destination bytes when the file changes after approval and before export."
+  ],
+  "environment": "Linux CPython 3.12.16; source execution, no native Windows controls or NVDA",
+  "baseline_backup": {
+    "counts": {
+      "PASS": 3,
+      "FAIL": 11,
+      "ERROR": 0,
+      "SKIP": 0
+    },
+    "skipped_cases": []
+  },
+  "baseline_keyboard": {
+    "counts": {
+      "PASS": 0,
+      "FAIL": 6,
+      "ERROR": 0,
+      "SKIP": 0
+    },
+    "skipped_cases": []
+  },
+  "backup_fixed": {
+    "counts": {
+      "PASS": 67,
+      "FAIL": 0,
+      "ERROR": 0,
+      "SKIP": 0
+    },
+    "skipped_cases": []
+  },
+  "keyboard_fixed": {
+    "counts": {
+      "PASS": 257,
+      "FAIL": 0,
+      "ERROR": 0,
+      "SKIP": 1
+    },
+    "skipped_cases": [
+      {
+        "module": "tests.ui.test_keyboard_labels",
+        "name": "test_native_ukrainian_keyboard_dialog_and_launcher",
+        "reason": "Requires native Windows controls; NVDA is separate."
+      }
+    ]
+  },
+  "combined": {
+    "counts": {
+      "PASS": 324,
+      "FAIL": 0,
+      "ERROR": 0,
+      "SKIP": 1
+    },
+    "skipped_cases": [
+      {
+        "module": "tests.ui.test_keyboard_labels",
+        "name": "test_native_ukrainian_keyboard_dialog_and_launcher",
+        "reason": "Requires native Windows controls; NVDA is separate."
+      }
+    ]
+  },
+  "receiver_54e6_changed_source": {
+    "base": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+    "modules": 33,
+    "original": {
+      "PASS": 1273,
+      "FAIL": 1,
+      "ERROR": 11,
+      "SKIP": 42
+    },
+    "cause": "The first run encountered full shared temporary storage: 11 explicit SQLite disk-full setup errors and one FFmpeg exit228. Both affected whole modules were rerun with available dedicated storage.",
+    "rerun": {
+      "counts": {
+        "PASS": 30,
+        "FAIL": 0,
+        "ERROR": 0,
+        "SKIP": 0
+      },
+      "skipped_cases": []
+    },
+    "after_replacing_same_30_case_ids": {
+      "PASS": 1285,
+      "FAIL": 0,
+      "ERROR": 0,
+      "SKIP": 42
+    },
+    "native_skips": "Existing explicit opt-in FluidSynth/two-hour qualification, not accepted as execution.",
+    "not_additive": "The rerun overlaps18 previous PASS. Counts are not summed;169 subtests are separate."
+  },
+  "independent_review": {
+    "backup": "PASS: independent agent read full code/preferences/error/finally control flow and original67-case JUnit; no blocker.",
+    "keyboard": "PASS: root reviewed all7 code/test diffs, existing assertions preserved, early destination approval restored, explicit import requires file.",
+    "scope_limit": "All-plan completion, physical Windows/NVDA, audio/model quality and final installer are not asserted."
+  },
+  "source_files": {
+    "carr-library/src/carr_library/__main__.py": {
+      "git_blob": "727665853a00ad6135a435af464219ef4c25c34c",
+      "sha256": "2a3b04cf906f3da60e34f6db215e325d5f4e42c03c980ec55ae909eb92f8202c"
+    },
+    "carr-library/src/carr_library/keyboard_preferences.py": {
+      "git_blob": "ec1ca85f2e79845be90021c2252bebb546524644",
+      "sha256": "6a590dcb55318d289978468e793b6e3f4fac0311378d9801b917930f23410730"
+    },
+    "carr-library/src/carr_library/ui/keyboard_labels.py": {
+      "git_blob": "21803cae2471bf659b1f8be491b2c4420ee9f929",
+      "sha256": "897c770aa40c60b7617e9535e03e1aced7e74cb0a35c69455e279d97d9fdec1e"
+    },
+    "carr-library/src/carr_library/ui/keyboard_settings.py": {
+      "git_blob": "9c50551a2d2827d5442ba3b6783aca2152fe2a9d",
+      "sha256": "dd21db365c2a92f6c6d47b00d9cd4ba2730b86278b36027ca12769811970c930"
+    },
+    "carr-library/tests/e2e/test_cli_saved_library_selection.py": {
+      "git_blob": "2fba439240ecbba6eeaa3b9450d89bba69e5a73a",
+      "sha256": "fd7fc679974a323efdbb9ba5376d97329c00b6dfb78204da26ae2f8e150ebeb4"
+    },
+    "carr-library/tests/storage/test_keyboard_preferences.py": {
+      "git_blob": "aa60665589ad8d02c74a79f9be2d8bbedea89d1e",
+      "sha256": "8e9ed814d3873365ab02a0ad7dd577a94d354e6a422f15a5c159e0877bd22156"
+    },
+    "carr-library/tests/ui/test_keyboard_manager.py": {
+      "git_blob": "4aa2a8a95a4b14cc1b3b63e0c27681d3ea821ae7",
+      "sha256": "3c9a83e588f667cf1eecc525eb526357d5059d24c8f21506fcc00b25d9336042"
+    },
+    "carr-library/tests/ui/test_res13_keyboard_diagnostics.py": {
+      "git_blob": "254328ac20d3fcfbac5cf175335368954fd69f02",
+      "sha256": "7b14de555d5c5df32ab37362f394802fc2925930cb8755695302dfb8c1fb9bdf"
+    },
+    "carr-library/tests/ui/test_res13_keyboard_live_selection.py": {
+      "git_blob": "6e1d88541eb7f42d1edae034ca376c687b551f6f",
+      "sha256": "cddeb8fb02fc84e6fb39d873aacb3326156e99cc92fa7d2f197c986ec890eec1"
+    }
+  },
+  "evidence_files": {
+    "backup-fixed.log": {
+      "bytes": 100,
+      "sha256": "c3e30afe52710cd3415de4fa2226d6980bf0739354d84df23468738cf457e680"
+    },
+    "backup-fixed.xml": {
+      "bytes": 10824,
+      "sha256": "98fce708ce67aa93359626199f9e35b3ad2d78448b18fb445917180d8fc4bdb8"
+    },
+    "backup-original.log": {
+      "bytes": 8617,
+      "sha256": "013ce8251bb467dec656e84e2681e3a3223d6c8c687aefc2c78a451757b86148"
+    },
+    "backup-original.xml": {
+      "bytes": 10252,
+      "sha256": "391fccd9aa15fa978baf889bf32e94ea3f5d367127afb366e611a85a6a4121ab"
+    },
+    "combined.log": {
+      "bytes": 431,
+      "sha256": "23f0f9fa98920a8b45ee80675c5cbd592d492e56897e3ed2f8c93fb871191c5d"
+    },
+    "combined.xml": {
+      "bytes": 64556,
+      "sha256": "5caa18b7646b23638ad471c9309106fd25df283159e57471030fbf497c9dc5b3"
+    },
+    "keyboard-fixed.log": {
+      "bytes": 351,
+      "sha256": "20b3169ff660a95b06712e511293e850e74e5b1fd51075c8905d018e34566fb3"
+    },
+    "keyboard-fixed.xml": {
+      "bytes": 53983,
+      "sha256": "d59f3ccc36d4a9c09774fc4d55bb794406c2b74dd89e36b0af21778f73f92dd0"
+    },
+    "keyboard-original.log": {
+      "bytes": 12557,
+      "sha256": "95c41e508b78f7a5264001027b8db97ad35161bc81d0c02a541996b8b813acfe"
+    },
+    "keyboard-original.xml": {
+      "bytes": 13626,
+      "sha256": "bb68294b3e159b0670d9d83d16993da9c7c28f5e65b102a6f0b035e54b946d2c"
+    },
+    "receiver-changed-source.log.gz": {
+      "bytes": 1248,
+      "sha256": "13862bccca91fa079dab1ea982d984457e40bb950d3e1285abe5cdc0052f5ddc"
+    },
+    "receiver-changed-source.xml.gz": {
+      "bytes": 23668,
+      "sha256": "942f55b4d75d45696f5f7d5f4184ed91dbd8b3d33cc341fa5423f3d4b9ee4151"
+    },
+    "receiver-retry.log": {
+      "bytes": 100,
+      "sha256": "2579bc107b203dd7460b6b7c7e8f9b6003e739e8eead6d56cdcf8a2ed65c7f37"
+    },
+    "receiver-retry.xml": {
+      "bytes": 4769,
+      "sha256": "b8ba34755a4ec0b561aacb959645adea9206b299e1f7916a5ccdfbac441ae4f6"
+    },
+    "receiver-source-command.json": {
+      "bytes": 2007,
+      "sha256": "e4c673669b0c8ca962948a4b0b2fa4823c0eac6c628d3945aef1b64f4fd27134"
+    }
+  }
+}
