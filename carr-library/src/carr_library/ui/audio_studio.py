@@ -908,8 +908,12 @@ class AudioStudioDialog:
         self.runtime = wx.StaticText(production_page, label=_runtime_description(controller.ffmpeg))
         self.runtime.SetName(_studio_text(self, 'Local FFmpeg runtime path'))
         prod_layout.Add(self.runtime, 0, wx.ALL, 5)
+        # Native Windows edit controls derive their MSAA Name from the preceding
+        # static caption. SetName alone can leave the FFmpeg status as that name.
+        plan_label = _studio_text(self, 'Production plan; exact roles, directions and local output')
+        prod_layout.Add(wx.StaticText(production_page, label=plan_label), 0, wx.ALL, 5)
         self.plan_text = wx.TextCtrl(production_page, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.plan_text.SetName(_studio_text(self, 'Production plan; exact roles, directions and local output'))
+        self.plan_text.SetName(plan_label)
         prod_layout.Add(self.plan_text, 1, wx.EXPAND | wx.ALL, 5)
         production_buttons = wx.WrapSizer(wx.HORIZONTAL)
         self._button(production_page, production_buttons, 'Preview plan', self.preview)
@@ -1350,6 +1354,9 @@ class AudioStudioDialog:
                                   _studio_text(self, 'Unsaved Audio Studio changes'),
                                   wx.YES_NO | wx.CANCEL | wx.CANCEL_DEFAULT | wx.ICON_QUESTION)
         try:
+            prompt.SetYesNoCancelLabels(_studio_text(self, 'Save changes'),
+                                        _studio_text(self, 'Discard changes'),
+                                        _studio_text(self, 'Cancel'))
             choice = prompt.ShowModal()
         finally:
             prompt.Destroy()

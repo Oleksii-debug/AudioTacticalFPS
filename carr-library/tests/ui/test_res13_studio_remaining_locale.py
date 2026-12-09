@@ -234,3 +234,67 @@ def test_playback_state_labels_are_display_only(locale, state):
                 "unavailable": "Недоступно", "closed": "Закрито"}
     assert studio_text(locale, state.capitalize()) == (
         state.capitalize() if locale == "en" else expected.get(state, state.capitalize()))
+
+
+@pytest.mark.parametrize("locale", ["en", "uk"])
+@pytest.mark.parametrize("choice,save_result,expected", [
+    ("yes", True, True), ("yes", False, False),
+    ("no", False, True), ("cancel", True, False),
+])
+def test_unsaved_prompt_localizes_decisions_before_modal(locale, choice, save_result, expected):
+    studio, events = harness(locale)
+    studio.controller = NS(dirty=True)
+    ids = {"yes": 1, "no": 2, "cancel": 3}
+    captions = (("Save changes", "Discard changes", "Cancel") if locale == "en"
+                else ("Зберегти зміни", "Відхилити зміни", "Скасувати"))
+    def message_dialog(parent, message, title, style):
+        assert parent is studio.dialog
+        assert style == 1 | 2 | 4 | 8
+        events.append(("dialog", message, title))
+        return NS(SetYesNoCancelLabels=lambda *names: events.append(("labels", names)),
+                  ShowModal=lambda: (events.append(("show",)), ids[choice])[1],
+                  Destroy=lambda: events.append(("destroy",)))
+    studio.wx = NS(MessageDialog=message_dialog, YES_NO=1, CANCEL=2, CANCEL_DEFAULT=4,
+                   ICON_QUESTION=8, ID_YES=1, ID_NO=2)
+    studio.save = lambda: (events.append(("save",)), save_result)[1]
+    assert AudioStudioDialog._unsaved(studio) is expected
+    assert events[1:4] == [("labels", captions), ("show",), ("destroy",)]
+    assert events[4:] == ([("save",)] if choice == "yes" else [])
+
+
+@pytest.mark.parametrize("failure_stage", ["labels", "modal"])
+def test_unsaved_prompt_destroys_owned_dialog_on_exception(failure_stage):
+    studio, events = harness("uk")
+    studio.controller = NS(dirty=True)
+    def stage(name):
+        events.append((name,))
+        if name == failure_stage:
+            raise RuntimeError("controlled prompt failure")
+    studio.wx = NS(MessageDialog=lambda *args: NS(
+        SetYesNoCancelLabels=lambda *names: stage("labels"),
+        ShowModal=lambda: stage("modal"), Destroy=lambda: events.append(("destroy",))),
+        YES_NO=1, CANCEL=2, CANCEL_DEFAULT=4, ICON_QUESTION=8, ID_YES=1, ID_NO=2)
+    with pytest.raises(RuntimeError, match="controlled prompt failure"):
+        AudioStudioDialog._unsaved(studio)
+    assert events[-1] == ("destroy",)
+
+
+def test_native_plan_caption_precedes_readonly_edit_in_source():
+    # Structural regression, not an actual MSAA/NVDA assertion.
+    import ast
+    import inspect
+    import textwrap
+    tree = ast.parse(textwrap.dedent(inspect.getsource(AudioStudioDialog.__init__)))
+    required = [
+        "plan_label = _studio_text(self, 'Production plan; exact roles, directions and local output')",
+        'prod_layout.Add(wx.StaticText(production_page, label=plan_label), 0, wx.ALL, 5)',
+        'self.plan_text = wx.TextCtrl(production_page, style=wx.TE_MULTILINE | wx.TE_READONLY)',
+        'self.plan_text.SetName(plan_label)',
+        'prod_layout.Add(self.plan_text, 1, wx.EXPAND | wx.ALL, 5)',
+    ]
+    signature = [ast.dump(ast.parse(item).body[0], include_attributes=False) for item in required]
+    blocks = [node for node in ast.walk(tree) if hasattr(node, "body") and isinstance(node.body, list)]
+    assert any([ast.dump(node, include_attributes=False) for node in block.body][i:i+len(signature)] == signature
+               for block in blocks for i in range(len(block.body)-len(signature)+1))
+    assert studio_text("uk", "Production plan; exact roles, directions and local output") == (
+        "План виробництва; точні ролі, вказівки й локальний результат")
