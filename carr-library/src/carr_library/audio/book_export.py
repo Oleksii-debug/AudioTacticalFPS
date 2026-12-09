@@ -76,35 +76,45 @@ def _provenance(plan, index, receipt):
 
 
 def _existing(path, receipt, provenance, cancelled, *, project, content_cancelled=None):
-    if cancelled():
-        raise InterruptedError('Book export verification cancelled.')
+    def check():
+        if cancelled():
+            raise InterruptedError('Book export verification cancelled.')
+
+    def compare(value, expected):
+        check()
+        matches = encode(value) == encode(expected)
+        check()
+        if not matches:
+            raise ValueError('The existing part export differs from the accepted completed production.')
+
+    check()
     checked_directory(path)
+    check()
     names = {row['name'] for row in receipt['files']} | {'complete.json', 'book-source.json'}
     actual = set()
     with os.scandir(path) as entries:
         for entry in entries:
-            if cancelled():
-                raise InterruptedError('Book export verification cancelled.')
+            check()
             if len(actual) >= len(names) or entry.name not in names:
                 raise ValueError('The existing part export contains changed or unrelated files.')
             actual.add(entry.name)
             regular_file(path / entry.name)
-    if (actual != names or encode(read_json(path / 'complete.json', limit=16 * 1024**2)) != encode(receipt)
-            or encode(read_json(path / 'book-source.json', limit=4 * 1024**2)) != encode(provenance)
-            or encode(_verified_output(path, receipt['run_key'], cancelled, plan=project,
-                                           book_source=provenance,
-                                           content_cancelled=content_cancelled)) != encode(receipt)):
+            check()
+    check()
+    if actual != names:
         raise ValueError('The existing part export differs from the accepted completed production.')
-    if cancelled():
-        raise InterruptedError('Book export verification cancelled.')
+    compare(read_json(path / 'complete.json', limit=16 * 1024**2), receipt)
+    compare(read_json(path / 'book-source.json', limit=4 * 1024**2), provenance)
+    compare(_verified_output(path, receipt['run_key'], cancelled, plan=project,
+                             book_source=provenance,
+                             content_cancelled=content_cancelled), receipt)
     _sync_directory(path.parent)
-    if cancelled():
-        raise InterruptedError('Book export verification cancelled.')
+    check()
 
 
 def export_part(plan, index, result, root, parent, parent_identity, *,
                 broker, cancelled=lambda: False, source_guard=lambda: None,
-                content_cancelled=None):
+                content_cancelled=None, receipt_token=None):
     """No stored output authority; caller must pass this invocation's reviewed parent."""
     from .media_conversion import _cancellation_queries
     cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
@@ -213,6 +223,7 @@ def export_part(plan, index, result, root, parent, parent_identity, *,
         if not isinstance(error, Exception):
             # Keep the accepted receipt without swallowing shutdown/control signals.
             error.book_export_receipt = dict(completed)
+            error.book_export_receipt_token = receipt_token
             raise
         completed['cleanup_warning'] = 'The export is complete; resource cleanup needs attention.'
     return completed
