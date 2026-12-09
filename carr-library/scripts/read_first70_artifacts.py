@@ -92,9 +92,9 @@ def main():
     require(manifest["schema"]=="plan6-first70-reader-manifest/1" and manifest["source_commit"]==SOURCE and manifest["run_id"]==RUN,"Reader manifest identity")
     item=next(x for x in manifest["artifacts"] if x["cohort"]==args.cohort)
     cohort=item["cohort"]
-    require(re.fullmatch(r"regression-v[1-6]|untouched-v7|campaign",cohort) is not None,"Unexpected cohort")
+    require(re.fullmatch(r"regression-v[1-6]|untouched-v7|campaign|source|native",cohort) is not None,"Unexpected cohort")
     require(type(item["artifact_id"]) is int and 0<item["bytes"]<=MAX_ZIP and re.fullmatch("[0-9a-f]{64}",item["sha256"]) is not None,"Invalid artifact binding")
-    expected_name=("res11-research-campaign-"+SOURCE if cohort=="campaign" else "res11-research-cohort-"+SOURCE+"-"+cohort)
+    expected_name=({"campaign":"res11-research-campaign-","source":"res11-research-source-","native":"res11-research-native-entrypoint-"}[cohort]+SOURCE if cohort in ("campaign","source","native") else "res11-research-cohort-"+SOURCE+"-"+cohort)
     require(item["name"]==expected_name,"Artifact name binding")
     actual_src=subprocess.check_output(["git","rev-parse","HEAD:carr-library/src"],cwd=repo,text=True).strip()
     require(actual_src==PRODUCTION,"Reader changed original production source tree")
@@ -124,6 +124,25 @@ def main():
             with path.open("xb") as stream:stream.write(data)
             members.append(dict(path=info.filename,bytes=len(data),sha256=digest(data)))
     get=lambda name:decode((extracted/name).read_bytes())
+    if cohort in ("source","native"):
+        require((extracted/"source-commit.txt").read_text(encoding="utf-8").strip()==SOURCE,"Original source/native checkout identity")
+        require((extracted/"product-tree.txt").read_text(encoding="utf-8").strip()=="c400021b7b8cb6ea6e1f967f40579aef417b445e","Original source/native product tree")
+        if cohort=="source":
+            require(digest((extracted/"campaign.json").read_bytes())==CAMPAIGN,"Original source campaign")
+            require(get("source-before.json")==get("source-after.json"),"Original source maps differ")
+            integrity=get("source-integrity.json")
+            require(integrity["status"]=="PASS" and integrity["changed"]==integrity["errors"]==[] and integrity["files"]==1838 and integrity["source_commit"]==SOURCE,"Original source integrity")
+        else:
+            require(get("source-runtime.json")["application_installed"] is False,"Native original was not a source runtime")
+            for language in ("en","uk"):
+                native=get("native-"+language+".json")
+                require(native["status"]=="PASS" and native["language"]==language and native["model_transport"]=="SYNTHETIC_NO_NETWORK" and native["actual_model"]=="NOT_RUN_BY_THIS_PROBE" and native["physical_keyboard"]==native["nvda"]=="NOT_RUN","Original native scope changed")
+        emit("ARTIFACT",dict(cohort=cohort,artifact_id=item["artifact_id"],name=expected_name,bytes=len(payload),sha256=digest(payload),original_run_id=RUN,original_source=SOURCE,crc="PASS",members=members,reader_model_calls=0,product_imports=0,remote_mutations=0))
+        encoded=base64.b64encode(payload).decode("ascii");parts=(len(encoded)+3999)//4000
+        for index in range(parts):emit("ZIP",dict(cohort=cohort,part=index,parts=parts,data=encoded[index*4000:(index+1)*4000]))
+        for member in sorted(members,key=lambda x:x["path"]):emit_file(cohort,member["path"],(extracted/member["path"]).read_bytes())
+        emit("END",dict(cohort=cohort,status="ORIGINAL_ARTIFACT_READ_COMPLETE",original_product_status="NOT_AN_INFERENCE_ARTIFACT",emitted_bytes_before_end=OUTPUT_BYTES,model_calls=0,automatic_retry=False,scope="Original stored source/native receipts only. No test, native smoke, product or model is executed."))
+        return
     if cohort=="campaign":
         result=get("result.json")
         require(result["source_commit"]==SOURCE and result["campaign_sha256"]==CAMPAIGN and result["policy_sha256"]=="e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc","Original aggregate identity")
