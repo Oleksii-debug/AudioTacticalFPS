@@ -1,8 +1,10 @@
 """Compose existing builders into the owner-local installation base.
 
-Run only on an explicit Windows build host. The transferred base excludes the
-supplemental Microsoft runtime and FFmpeg; SetupOnThisPC prepares them locally.
-The completed local installation is never passed to the delivery archiver.
+Run only after build authorization on an explicit Windows build host.
+The local-only route obtains the locked dependencies on the owner's PC and
+creates a non-transferable base. SetupOnThisPC prepares native/audio inputs
+locally. A local base is never a delivery archive or redistribution clearance.
+The transfer route retains the independent archive admission gate.
 """
 from __future__ import annotations
 
@@ -55,7 +57,26 @@ def extract_toolchain(archive: Path, target: Path, expected: dict):
             packed.extractall(target)
 
 
-def assemble(work: Path, commit: str):
+def _admit_base(base, commit, *, local_only):
+    """Reuse the same manifest, payload and owner-local setup admission.
+
+    Local assembly is not transfer. Actual delivery/update publication still
+    independently invokes the fail-closed redistribution gate.
+    """
+    delivery = load("owner_delivery", HERE / "create_delivery.py")
+    manifest_raw = (base / "bundle-manifest.json").read_bytes()
+    manifest = delivery._manifest(manifest_raw, commit)
+    if not local_only:
+        delivery._require_transferable_runtime_inventory(manifest)
+    delivery._trusted_verify(base, manifest_bytes=manifest_raw)
+    delivery._require_owner_local_setup(manifest)
+
+
+def assemble(work: Path, commit: str, *, local_only=False):
+    if type(local_only) is not bool:
+        raise ValueError("Explicit local-only mode must be a boolean.")
+    if local_only and (os.environ.get("GITHUB_ACTIONS") or os.environ.get("CI")):
+        raise RuntimeError("Local-only assembly must run on the owner's PC, not CI.")
     if sys.platform != "win32":
         raise RuntimeError("Build and qualify this owner-install base on Windows x64.")
     existing = load("owner_existing_profile", HERE / "res10_private_package.py")
@@ -119,7 +140,7 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
     spelling_wheel = spelling / repacker.OUTPUT_NAME
     repacker.repack(upstream, spelling_wheel)
 
-    base = work / "transfer-base"
+    base = work / ("local-only-base" if local_only else "transfer-base")
     existing.tool("build_windows_bundle.py", "--wheel", wheels[0],
                   "--wheelhouse", inputs / "wheelhouse", "--lock", HERE / "windows-semantic-cp311.lock",
                   "--sbom", HERE / "windows-semantic-sbom.cdx.json",
@@ -128,13 +149,12 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
                   "--ocr-dir", inputs / "ocr", "--ocr-source-archive", inputs / "ocr-corresponding-source.tar",
                   "--launcher-dir", launcher, "--spellcheck-wheel", spelling_wheel,
                   "--source-commit", commit, "--output", base)
-    delivery = load("owner_delivery", HERE / "create_delivery.py")
-    manifest_raw = (base / "bundle-manifest.json").read_bytes()
-    manifest = delivery._manifest(manifest_raw, commit)
-    delivery._require_transferable_runtime_inventory(manifest)
-    delivery._trusted_verify(base, manifest_bytes=manifest_raw)
-    delivery._require_owner_local_setup(manifest)
-    receipt = {"schema": 1, "status": "ASSEMBLED_NOT_QUALIFIED", "source_commit": commit,
+    _admit_base(base, commit, local_only=local_only)
+    receipt = {"schema": 1,
+               "status": ("LOCAL_ONLY_ASSEMBLED_NOT_QUALIFIED" if local_only else
+                          "ASSEMBLED_NOT_QUALIFIED"),
+               "distribution": ("PROHIBITED_LOCAL_ONLY" if local_only else "TRANSFER_GATE_PASSED"),
+               "source_commit": commit,
                "bundle": str(base), "manifest_sha256": existing.digest(base / "bundle-manifest.json"),
                "installation_route": "owner-local", "setup_entrypoint": "SetupOnThisPC.cmd",
                "source_wheel": str(wheels[0]), "local_native_runtime": "NOT_TRANSFERRED",
@@ -147,8 +167,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", required=True, type=Path)
     parser.add_argument("--source-commit", required=True)
+    parser.add_argument("--local-only", action="store_true",
+                        help="After build authorization, acquire and assemble on the owner's PC only; never transfer the resulting bundle.")
     args = parser.parse_args(argv)
-    print(json.dumps(assemble(args.work, args.source_commit), sort_keys=True))
+    print(json.dumps(assemble(args.work, args.source_commit, local_only=args.local_only), sort_keys=True))
 
 
 if __name__ == "__main__":

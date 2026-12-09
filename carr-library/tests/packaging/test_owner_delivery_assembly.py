@@ -7,6 +7,7 @@ from pathlib import Path
 import stat
 import tempfile
 import unittest
+from unittest import mock
 import warnings
 import zipfile
 
@@ -108,6 +109,73 @@ class OwnerCompilerExtractionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsafe or ambiguous"):
             ASSEMBLY.extract_toolchain(self.archive, self.target, lock)
         self.assertFalse(self.target.exists())
+
+
+class OwnerLocalAdmissionTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.raw = b'{"fixture":true}'
+        (self.root / "bundle-manifest.json").write_bytes(self.raw)
+        self.commit = "a" * 40
+        self.manifest = {"files": {
+            "wheelhouse/numpy-2.3.5-cp311-cp311-win_amd64.whl": "a" * 64}}
+        self.delivery = ASSEMBLY.load("tested_owner_delivery_admission",
+                                      ROOT / "packaging/create_delivery.py")
+
+    def test_local_base_retains_payload_and_setup_verification(self):
+        with mock.patch.object(ASSEMBLY, "load", return_value=self.delivery), \
+                mock.patch.object(self.delivery, "_manifest", return_value=self.manifest) as manifest, \
+                mock.patch.object(self.delivery, "_trusted_verify") as verify, \
+                mock.patch.object(self.delivery, "_require_owner_local_setup") as setup:
+            ASSEMBLY._admit_base(self.root, self.commit, local_only=True)
+        manifest.assert_called_once_with(self.raw, self.commit)
+        verify.assert_called_once_with(self.root, manifest_bytes=self.raw)
+        setup.assert_called_once_with(self.manifest)
+
+    def test_default_transfer_rejects_unreviewed_local_wheel(self):
+        with mock.patch.object(ASSEMBLY, "load", return_value=self.delivery), \
+                mock.patch.object(self.delivery, "_manifest", return_value=self.manifest), \
+                mock.patch.object(self.delivery, "_trusted_verify") as verify, \
+                mock.patch.object(self.delivery, "_require_owner_local_setup") as setup:
+            with self.assertRaisesRegex(ValueError, "NumPy/PDFium wheel distribution clearance"):
+                ASSEMBLY._admit_base(self.root, self.commit, local_only=False)
+        verify.assert_not_called()
+        setup.assert_not_called()
+
+    def test_local_mode_does_not_override_invalid_payload(self):
+        with mock.patch.object(ASSEMBLY, "load", return_value=self.delivery), \
+                mock.patch.object(self.delivery, "_manifest", return_value=self.manifest), \
+                mock.patch.object(self.delivery, "_trusted_verify", side_effect=ValueError("invalid payload")), \
+                mock.patch.object(self.delivery, "_require_owner_local_setup") as setup:
+            with self.assertRaisesRegex(ValueError, "invalid payload"):
+                ASSEMBLY._admit_base(self.root, self.commit, local_only=True)
+        setup.assert_not_called()
+
+    def test_local_mode_refuses_ci_before_acquisition(self):
+        with mock.patch.dict(ASSEMBLY.os.environ, {"GITHUB_ACTIONS": "true"}, clear=True), \
+                mock.patch.object(ASSEMBLY, "load") as load:
+            with self.assertRaisesRegex(RuntimeError, "owner's PC, not CI"):
+                ASSEMBLY.assemble(self.root / "new", self.commit, local_only=True)
+        load.assert_not_called()
+        self.assertFalse((self.root / "new").exists())
+
+    def test_local_mode_requires_strict_boolean(self):
+        with mock.patch.object(ASSEMBLY, "load") as load:
+            with self.assertRaisesRegex(ValueError, "boolean"):
+                ASSEMBLY.assemble(self.root / "new", self.commit, local_only="true")
+        load.assert_not_called()
+
+    def test_cli_local_mode_is_explicit(self):
+        arguments = ["--work", str(self.root / "new"), "--source-commit", self.commit]
+        with mock.patch.object(ASSEMBLY, "assemble", return_value={}) as assemble, \
+                mock.patch("builtins.print"):
+            ASSEMBLY.main(arguments)
+            ASSEMBLY.main(arguments + ["--local-only"])
+        self.assertEqual(assemble.call_args_list, [
+            mock.call(self.root / "new", self.commit, local_only=False),
+            mock.call(self.root / "new", self.commit, local_only=True)])
 
 
 if __name__ == "__main__":
