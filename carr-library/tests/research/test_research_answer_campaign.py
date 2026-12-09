@@ -558,10 +558,12 @@ def test_typed_wire_requires_exact_selected_input_roles_schema_and_approval(synt
     elif change == 'schema-weakened':
         request['response_format']['schema']['anyOf'][0]['required'].remove('assessment')
     elif change == 'foreign-source-enum':
-        request['response_format']['schema']['anyOf'][0]['properties']['assessment']['items'][
-            'properties']['source_id']['enum'].append('E99')
+        request['response_format']['schema']['anyOf'][0]['properties']['assessment']['properties'][
+            'parts']['items']['properties']['evidence']['items']['anyOf'][0][
+            'properties']['source_id']['const'] = 'E99'
     elif change == 'foreign-span-enum':
-        request['response_format']['schema']['anyOf'][0]['properties']['assessment']['items'][
+        request['response_format']['schema']['anyOf'][0]['properties']['assessment']['properties'][
+            'parts']['items']['properties']['evidence']['items']['anyOf'][0][
             'properties']['span_ids']['items']['enum'].append('E99-S99')
     elif change == 'answer-enum':
         request['response_format']['schema']['anyOf'][0]['properties']['claims']['items'][
@@ -642,14 +644,18 @@ def test_recorded_wire_has_only_compact_selected_span_references_and_bound_outpu
     assert source_span['text'] == 'A synthetic excerpt.'
     branches = wire['response_format']['schema']['anyOf']
     for branch in branches:
-        assert branch['properties']['schema']['const'] == 'carr-research-draft/3'
-        part = branch['properties']['assessment']['items']['properties']
-        assert set(part) == {'requirement', 'source_id', 'span_ids', 'sufficient'}
-        assert source_span['id'] in part['span_ids']['items']['enum']
+        assert branch['properties']['schema']['const'] == 'carr-research-draft/4'
+        groups = branch['properties']['assessment']['properties']
+        assert set(groups) == {'parts', 'missing'}
+        part = groups['parts']['items']['properties']
+        assert set(part) == {'requirement', 'evidence', 'sufficient'}
+        source = part['evidence']['items']['anyOf'][0]['properties']
+        assert source['source_id']['const'] == data['sources'][0]['id']
+        assert source_span['id'] in source['span_ids']['items']['enum']
     claim = branches[0]['properties']['claims']['items']['properties']['text']
     assert 'enum' not in claim and 'const' not in claim
     report = audit(synthetic, campaign.COHORTS[0])
-    assert report['errors'] == [] and report['wire_protocol'] == 'carr-research-draft/3'
+    assert report['errors'] == [] and report['wire_protocol'] == 'carr-research-draft/4'
     assert report['max_output_tokens'] == 1536 and report['independent_claim_review'] == 'PENDING'
 
 
