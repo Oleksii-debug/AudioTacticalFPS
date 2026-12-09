@@ -58,7 +58,10 @@ describe('Resonance actual Zotero interoperability', function () {
             edition: item.getField('edition') || '',
             volume: item.getField('volume') || '',
             doi: item.getField('DOI') || '',
-            isbn: item.getField('ISBN') || '',
+            // Zotero formats ISBN display with registration-group hyphens.
+            // Compare the same canonical identity Resonance stores, while
+            // preserving the unmodified native display separately below.
+            isbn: (item.getField('ISBN') || '').replace(/[ -]/g, ''),
             url: item.getField('url') || '',
             abstract: item.getField('abstractNote') || ''
         };
@@ -149,6 +152,7 @@ describe('Resonance actual Zotero interoperability', function () {
                 a.getField('edition').localeCompare(b.getField('edition')));
             assert.lengthOf(items, 2);
             const before = await Promise.all(items.map(fields));
+            const isbnDisplayBefore = items.map(item => item.getField('ISBN'));
             assert.deepEqual(before, fixture.expected, 'Every declared publication field must survive import');
             const keysBefore = items.map(item => item.key);
             assert.notEqual(keysBefore[0], keysBefore[1]);
@@ -169,6 +173,7 @@ describe('Resonance actual Zotero interoperability', function () {
             Zotero.Items.unload(ids);
             items = await Promise.all(ids.map(id => Zotero.Items.getAsync(id)));
             const after = await Promise.all(items.map(fields));
+            const isbnDisplayAfter = items.map(item => item.getField('ISBN'));
             const expected = JSON.parse(JSON.stringify(fixture.expected));
             expected[1].title = fixture.edit.title;
             assert.deepEqual(after, expected, 'Saved metadata must reload from actual SQLite');
@@ -183,6 +188,7 @@ describe('Resonance actual Zotero interoperability', function () {
             }, null, 2) + '\n');
             receipt.cases.push({ input_format: inputFormat, input_sha256: input.sha256,
                 records_before_edit: before, records_after_reload: after,
+                isbn_display_before: isbnDisplayBefore, isbn_display_after: isbnDisplayAfter,
                 item_keys_before: keysBefore, item_keys_after: items.map(item => item.key), exports: outputs });
         });
     }

@@ -203,6 +203,7 @@ def provenance(work, zotero_root):
 def verify(work):
     from carr_library.application import LibraryApp
     from carr_library.citations.bibliography_workbench import BibliographyWorkbench
+    from carr_library.research.academic_library import normalize_isbn
     from carr_library.ui.academic_library_dialog import AcademicController
 
     evidence = work / 'evidence'
@@ -235,6 +236,10 @@ def verify(work):
         require(case['input_sha256'] == original['sha256'] == digest(evidence / original['file']),
                 'Zotero imported changed interchange bytes')
         require(case['records_before_edit'] == manifest['expected'], 'Zotero changed publication metadata')
+        for key in ('isbn_display_before', 'isbn_display_after'):
+            require(len(case[key]) == 2 and [normalize_isbn(value) for value in case[key]] ==
+                    [row['isbn'] for row in manifest['expected']],
+                    'Native ISBN display changed the canonical identifier or checksum')
         expected_edited = [dict(row) for row in manifest['expected']]
         expected_edited[1]['title'] = manifest['edit']['title']
         require(case['records_after_reload'] == expected_edited, 'Zotero edit or SQLite reload lost identity')

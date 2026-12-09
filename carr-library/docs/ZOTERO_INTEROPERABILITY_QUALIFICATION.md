@@ -24,6 +24,9 @@ multilingual title pass through both formats. The common metadata contract
 checks type, title, author order/spelling, year, publisher, edition, volume,
 ISBN, URL and abstract; DOI is blank in this synthetic book fixture. It does
 not claim exhaustive coverage of every RIS/CSL field or third-party extension.
+Zotero adds display hyphens to ISBNs. The receipt retains that native display;
+its digits/checksum must match the exact canonical ISBN stored by Resonance,
+using the ordinary product ISBN validator. Other compared fields are unchanged.
 
 Inside the genuine Zotero window, the test imports both files through
 `Zotero_File_Interface.importFile`, checks its saved items, generates APA
