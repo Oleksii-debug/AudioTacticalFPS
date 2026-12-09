@@ -6,8 +6,8 @@ and its corresponding sources in one ZIP. Extract completely before setup.
 entrypoint, even when the ordinary System32 Setup.cmd is also included.
 The unchanged bundle manifest requires their union. No supplied Python code,
 native executable or model is loaded. Use private local build directories.
-The currently reviewed FFmpeg packs and supplemental Microsoft runtime are
-local-installation only, not transfer payloads. Verify old archives separately.
+The currently reviewed FFmpeg packs, supplemental Microsoft runtime and
+uncleared NumPy/PDFium wheels are local-installation only, not transfer payloads. Verify old archives separately.
 """
 from __future__ import annotations
 
@@ -527,11 +527,19 @@ def _require_transferable_runtime_inventory(data):
 
     # Both locked Windows profiles contain wheels whose embedded native
     # redistribution authority is still unresolved (NumPy CRT and PDFium).
-    # A hash/notice audit is not permission to redistribute. Check the actual
-    # sealed filenames, not caller-provided clearance or bundled flags.
-    for name in data["files"]:
+    # The three exact selected digests come from the existing wheel license
+    # evidence, windows-cp311.lock and windows-semantic-cp311.lock. Preserve
+    # the refusal even if an unchanged selected wheel is given another name.
+    local_only_wheels = {
+        "1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147",  # NumPy 2.4.6
+        "a414504bef8945eae5f2d7cb7be2d4af77c5d1cb5e20b296c2c25b61dff2900c",  # NumPy 2.3.5
+        "47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb",  # PDFium 5.13.0
+    }
+    for name, digest in data["files"].items():
         filename = unicodedata.normalize("NFC", name.rsplit("/", 1)[-1]).casefold()
-        if filename.endswith(".whl") and filename.split("-", 1)[0] in {"numpy", "pypdfium2"}:
+        named_wheel = (filename.endswith(".whl")
+                       and filename.split("-", 1)[0] in {"numpy", "pypdfium2"})
+        if named_wheel or digest in local_only_wheels:
             raise ValueError("NumPy/PDFium wheel distribution clearance is not established. "
                              "Acquire the reviewed dependencies locally; "
                              "do not create transfer archives containing them.")
