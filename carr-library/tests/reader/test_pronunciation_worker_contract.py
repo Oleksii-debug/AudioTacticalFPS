@@ -67,6 +67,15 @@ def test_literal_backslashes_are_not_template_syntax():
     assert run('A', rule('a', r'\2', regex=False, ignore_case=True)) == {'matches': [[0,1,r'\2',0]]}
 
 
+@pytest.mark.parametrize('regex,expected', [
+    (False, [[0, 3, 'spoken', 0], [2, 5, 'spoken', 0]]),
+    (True, [[0, 3, 'spoken', 0]]),
+])
+def test_literal_overlaps_preserve_established_regex_iteration(regex, expected):
+    assert run('aBaBa', rule('aba', 'spoken', regex=regex, ignore_case=True)) == {
+        'matches': expected}
+
+
 def test_real_match_limit_keeps_atomic_error():
     assert run('a' * 10001, rule('a', 'b')) == {'error': 'work-limit'}
 
