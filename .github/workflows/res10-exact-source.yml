@@ -73,6 +73,8 @@ jobs:
             tests/conversion/test_publication_text_identity.py \
             tests/conversion/test_conversion.py \
             tests/conversion/test_reading_handoff.py \
+            tests/packaging/test_ci_check.py \
+            tests/packaging/test_ci_check_spawn_origins.py \
             tests/citations/test_res10_file_attestation_signals.py \
             tests/citations/test_res10_attestation_cancellation.py \
             tests/citations/test_streamed_text_attestation.py \
@@ -327,6 +329,8 @@ jobs:
             'tests/conversion/test_publication_text_identity.py',
             'tests/conversion/test_conversion.py',
             'tests/conversion/test_reading_handoff.py',
+            'tests/packaging/test_ci_check.py',
+            'tests/packaging/test_ci_check_spawn_origins.py',
             'tests/citations/test_res10_file_attestation_signals.py',
             'tests/citations/test_res10_attestation_cancellation.py',
             'tests/citations/test_streamed_text_attestation.py',
@@ -341,7 +345,7 @@ jobs:
       - name: Require actual source import and reading controls for PDF DOCX EPUB TXT HTML and Markdown
         timeout-minutes: 4
         run: |
-          python -I -B -X utf8 tests/ui/native_document_formats_smoke.py --source . --res10-corpus 2>&1 | Tee-Object res10-reading-publication-results/native-document-formats.txt
+          python -I -B -X utf8 tests/ui/native_document_formats_smoke.py --source . --res10-corpus --native-file-picker 2>&1 | Tee-Object res10-reading-publication-results/native-document-formats.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require actual Windows filesystem rollback for prepared and installed OCR packs
         run: |

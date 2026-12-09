@@ -6,6 +6,9 @@ native picker construction is checked, but operating the OS file picker and
 manual NVDA/speech acceptance are not claimed. Missing wx/display exits 77.
 The optional --res10-corpus --source profile adds the existing mixed-format
 fixtures and checks each admitted document in the actual native reader.
+On Windows, --native-file-picker additionally uses the existing owned keyboard
+client to cancel and accept the real Import Center Open dialog. Accepted paths
+reach the unchanged add_files handler and its real import plan.
 """
 from argparse import ArgumentParser
 from hashlib import sha256
@@ -13,8 +16,10 @@ import json
 import os
 from pathlib import Path
 import platform
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from threading import Event, Timer
 from time import monotonic
 import traceback
 
@@ -81,9 +86,108 @@ def res10_batch_report(batch, sources):
             'rejections': rejected, 'reader_results': []}
 
 
-def run_native(source=None, *, res10_corpus=False):
+PICKER_TITLE = 'Select books for an import plan'
+
+
+def picker_path_expression(paths):
+    """Windows Open's quoted multi-selection; never a shell command."""
+    values = tuple(str(Path(path).resolve(strict=True)) for path in paths)
+    if (not 1 <= len(values) <= 32 or len(set(values)) != len(values)
+            or any(not Path(value).is_file() or any(char in value for char in '"\r\n\x00')
+                   for value in values)):
+        raise ValueError('Choose distinct existing synthetic files for the native picker.')
+    expression = ' '.join('"' + value + '"' for value in values)
+    if len(expression) > 8192:
+        raise ValueError('The synthetic native file selection is too long.')
+    return expression
+
+
+def validate_picker_receipt(receipt, *, pid, owner, mode, target):
+    """A returned client process alone is not evidence of the intended picker."""
+    if (type(receipt) is not dict or mode not in ('accept', 'cancel')
+            or type(target) is not str or not target
+            or any(type(value) is not int or value <= 0 for value in (pid, owner))
+            or type(receipt.get('pid')) is not int or receipt['pid'] != pid
+            or type(receipt.get('owner')) is not int or receipt['owner'] != owner
+            or type(receipt.get('hwnd')) is not int or receipt['hwnd'] <= 0
+            or receipt['hwnd'] == owner or receipt.get('title') != PICKER_TITLE
+            or receipt.get('mode') != mode or receipt.get('picker_closed') is not True
+            or receipt.get('keyboard') != 'SendInput, programmatic'):
+        raise AssertionError('The native Open picker identity or completion differs.')
+    if mode == 'accept':
+        name = receipt.get('filename_name')
+        if (receipt.get('typed_path') != target or type(name) is not str or not name
+                or not (receipt.get('filename_automation_id') == '1001'
+                        or name.strip().rstrip(':').casefold() == 'file name')):
+            raise AssertionError('The native Open filename value differs from the exact selected paths.')
+    elif 'typed_path' in receipt:
+        raise AssertionError('Escape must not be reported as a filename submission.')
+    return receipt
+
+
+def drive_native_file_picker(dialog, button, paths, *, mode, press, pump, close_owned):
+    """Reuse the already qualified independent Windows picker client unchanged."""
+    if mode not in ('accept', 'cancel'):
+        raise ValueError('Choose an explicit native Open accept or cancel action.')
+    target = picker_path_expression(paths)
+    helper = Path(__file__).with_name('probe_native_voice_corpus_picker.py')
+    owner = int(dialog.GetHandle())
+    expired, cleanup_errors = Event(), []
+    def abort_owned_modal():
+        # A Windows common-dialog loop can block wx.Yield. This watchdog runs
+        # outside that loop and may close only this PID/owner/title's dialog.
+        expired.set()
+        try:
+            close_owned(os.getpid(), owner, PICKER_TITLE)
+        except Exception as error:
+            cleanup_errors.append(repr(error))
+    watchdog = Timer(45, abort_owned_modal)
+    watchdog.daemon = True
+    child = subprocess.Popen([sys.executable, '-I', '-B', '-X', 'utf8', str(helper),
+        '--picker-client', str(os.getpid()), str(owner), PICKER_TITLE, mode, target],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding='utf-8')
+    watchdog_started = False
+    try:
+        watchdog.start()
+        watchdog_started = True
+        press(button)
+        if not pump(lambda: child.poll() is not None, timeout=45):
+            raise TimeoutError('The owned native Open picker client exceeded its deadline.')
+        out, err = child.communicate(timeout=3)
+        if expired.is_set():
+            raise TimeoutError('The owned native Open modal exceeded its deadline: ' + out + err)
+        if child.returncode != 0:
+            raise AssertionError('The owned native Open picker client failed: ' + out + err)
+        receipt = validate_picker_receipt(json.loads(out), pid=os.getpid(), owner=owner,
+                                          mode=mode, target=target)
+        return {**receipt, 'client_sha256': sha256(helper.read_bytes()).hexdigest()}
+    finally:
+        try:
+            watchdog.cancel()
+            if watchdog_started:
+                watchdog.join(timeout=2)
+            if child.poll() is None:
+                child.kill()
+                child.wait(timeout=5)
+        finally:
+            for stream in (child.stdout, child.stderr):
+                if stream is not None:
+                    stream.close()
+        if (watchdog_started and watchdog.is_alive()) or cleanup_errors:
+            raise AssertionError('The owned picker watchdog did not settle cleanly: ' + repr(cleanup_errors))
+        # A timer that had already started can expire between receipt
+        # validation and cancellation. The settled deadline wins over PASS.
+        if expired.is_set():
+            raise TimeoutError('The owned native Open picker watchdog expired.')
+
+
+def run_native(source=None, *, res10_corpus=False, native_file_picker=False):
     if res10_corpus and source is None:
         raise ValueError('The RES-10 corpus requires an explicit --source checkout.')
+    if native_file_picker and (source is None or not res10_corpus):
+        raise ValueError('The native Open picker requires --res10-corpus and an explicit --source checkout.')
+    if native_file_picker and sys.platform != 'win32':
+        return not_run('The owned native Open picker requires actual Windows.')
     if sys.platform not in ('win32', 'darwin') and not (
             os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
         return not_run('A native display is unavailable.')
@@ -130,6 +234,48 @@ def run_native(source=None, *, res10_corpus=False):
                 return True
             wx.MilliSleep(10)
         return False
+
+    picker_observations, native_keys = [], []
+    if native_file_picker:
+        # Reuse the owned PID/foreground primitives without starting NVDA.
+        from scripts.windows_nvda_reader_smoke import native_functions, window_pid
+        from ctypes import wintypes
+        native = native_functions()
+        native.GetWindow.argtypes = [wintypes.HWND, wintypes.UINT]
+        native.GetWindow.restype = wintypes.HWND
+        simulator = wx.UIActionSimulator()
+        check('native picker qualification uses this explicit source checkout',
+              source.resolve() == checkout
+              and all(Path(origin).is_relative_to(checkout / 'src') for origin in origins.values()))
+        check('native picker qualification uses actual wxMSW', wx.Platform == '__WXMSW__')
+
+        def close_owned(pid, owner, title):
+            handle = native.FindWindowW(None, title)
+            if not handle or handle == owner or window_pid(native, handle) != pid:
+                return
+            seen, ancestor = set(), native.GetWindow(handle, 4)
+            while ancestor and ancestor not in seen and len(seen) < 16:
+                if ancestor == owner:
+                    # WM_CLOSE uses the real dialog's cancellation path. No
+                    # EndModal return value or picker result is fabricated.
+                    if not native.PostMessageW(handle, 0x0010, 0, 0):
+                        raise OSError('The owned Open picker refused normal close.')
+                    return
+                seen.add(ancestor)
+                ancestor = native.GetWindow(ancestor, 4)
+
+        def press(button):
+            dialog = state['import']
+            dialog.Raise()
+            button.SetFocus()
+            check('native import action has owned foreground and real button focus',
+                  pump(lambda: wx.Window.FindFocus() is button
+                       and native.GetForegroundWindow() == dialog.GetHandle())
+                  and window_pid(native, dialog.GetHandle()) == os.getpid()
+                  and button.IsShown() and button.IsEnabled())
+            check('native Space activates ' + button.GetLabelText(), simulator.Char(wx.WXK_SPACE))
+            native_keys.append({'control': button.GetLabelText(), 'key': 'SPACE',
+                                'owner': int(dialog.GetHandle()), 'pid': os.getpid()})
 
     with TemporaryDirectory(prefix='carr-native-document-formats-') as temporary:
         root = Path(temporary)
@@ -243,6 +389,12 @@ def run_native(source=None, *, res10_corpus=False):
 
             def planned():
                 dialog = state['import']
+                if native_file_picker:
+                    check('native Open paths reach the real saved import plan exactly',
+                          {Path(row['source']).resolve() for row in dialog.batch['rows']}
+                          == {path.resolve() for path in selected.iterdir()})
+                    check('native Open creates exactly one saved import plan',
+                          len(library.import_batches(workspace)) == 1)
                 if res10_corpus:
                     rows = {row['file']: row for row in dialog.batch['rows']}
                     check('native queue recognizes all nine mixed-corpus files',
@@ -257,10 +409,15 @@ def run_native(source=None, *, res10_corpus=False):
                           dialog.batch['counts']['queued'] == 2 and dialog.rows.GetCount() == 2)
                 button = next(child for child in dialog.body.GetChildren()
                               if isinstance(child, wx.Button) and child.GetLabel() == '&Start queued files')
-                event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
-                event.SetEventObject(button)
-                check('native Start queued files button event launches work',
-                      button.GetEventHandler().ProcessEvent(event) and dialog.busy)
+                if native_file_picker:
+                    press(button)
+                    check('native Space starts the selected files through the real import worker',
+                          pump(lambda: dialog.busy or dialog.batch['counts']['complete'] == 6))
+                else:
+                    event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+                    event.SetEventObject(button)
+                    check('native Start queued files button event launches work',
+                          button.GetEventHandler().ProcessEvent(event) and dialog.busy)
                 wx.CallLater(50, poll, imported)
 
             def begin_import():
@@ -272,9 +429,23 @@ def run_native(source=None, *, res10_corpus=False):
                           dialog.rows.GetName() == 'Files and import status'
                           and dialog.details.GetName() == 'Selected file details'
                           and dialog.status.GetName() == 'Import Center status')
-                    dialog.plan((selected,))
-                    check('document preflight runs asynchronously with cancellation enabled',
-                          dialog.busy and dialog.cancel.IsEnabled())
+                    if native_file_picker:
+                        button, = [child for child in dialog.body.GetChildren()
+                                   if isinstance(child, wx.Button) and child.GetLabel() == '&Add files...']
+                        paths = tuple(sorted(selected.iterdir()))
+                        picker_observations.append(drive_native_file_picker(dialog, button, paths,
+                            mode='cancel', press=press, pump=pump, close_owned=close_owned))
+                        check('native Escape preserves the empty import plan and library',
+                              dialog.batch is None and not dialog.busy and dialog.rows.GetCount() == 0
+                              and library.import_batches(workspace) == () and library.browse(workspace) == ())
+                        picker_observations.append(drive_native_file_picker(dialog, button, paths,
+                            mode='accept', press=press, pump=pump, close_owned=close_owned))
+                        check('native accepted Open choice reaches the unchanged Import Center handler',
+                              dialog.busy or dialog.batch is not None)
+                    else:
+                        dialog.plan((selected,))
+                        check('document preflight runs asynchronously with cancellation enabled',
+                              dialog.busy and dialog.cancel.IsEnabled())
                     wx.CallLater(50, poll, planned)
                 except BaseException:
                     fail()
@@ -386,6 +557,13 @@ def run_native(source=None, *, res10_corpus=False):
                       'native_file_picker_operation': 'NOT_RUN', 'nvda': 'NOT_RUN'}
     if res10_corpus:
         report['res10_corpus'] = state['corpus']
+    if native_file_picker:
+        assert [row['mode'] for row in picker_observations] == ['cancel', 'accept']
+        assert [row['control'] for row in native_keys] == ['Add files...', 'Add files...', 'Start queued files']
+        report.update(native_file_picker_operation='PASS',
+            input_selection='actual owned Windows Open picker; Unicode SendInput and Enter',
+            native_file_picker=picker_observations, native_product_keys=native_keys,
+            physical_keyboard='NOT_RUN', application_install='NOT_RUN')
     print(json.dumps(report, sort_keys=True), flush=True)
     return 0
 
@@ -396,11 +574,15 @@ def main():
     parser.add_argument('--source', type=Path, default=None)
     parser.add_argument('--res10-corpus', action='store_true',
                         help='Use the nine-file RES-10 fixture corpus; requires --source.')
+    parser.add_argument('--native-file-picker', action='store_true',
+                        help='Use real owned Windows Open accept/Escape; requires --res10-corpus --source.')
     args = parser.parse_args()
     if args.res10_corpus and args.source is None:
         parser.error('--res10-corpus requires --source.')
+    if args.native_file_picker and (not args.res10_corpus or args.source is None):
+        parser.error('--native-file-picker requires --res10-corpus and --source.')
     return run_native(args.source.resolve() if args.source is not None else None,
-                      res10_corpus=args.res10_corpus)
+                      res10_corpus=args.res10_corpus, native_file_picker=args.native_file_picker)
 
 
 if __name__ == '__main__':
