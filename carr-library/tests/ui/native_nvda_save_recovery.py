@@ -463,6 +463,7 @@ def child(args):
                 yield from wait(lambda: modal(capacity), "ordinary backup capacity dialog")
                 check("ordinary capacity remains the default", modal(capacity).GetSelection() == 0)
                 press(wx.WXK_RETURN)
+                yield from wait(lambda: modal(capacity) is None, "capacity choice accepted")
                 yield from choose_directory(root / "backups", "backup parent")
                 complete = backup_caption(args.ui_language, "Backup complete")
                 yield from wait(lambda: modal(complete), "ordinary backup completion", 120)
@@ -508,6 +509,7 @@ def child(args):
                 require(len(entries) == 1 and wx.Window.FindFocus() == entries[0], "Checksum entry lacks native focus.")
                 type_text(before["manifest_sha256"])
                 press(wx.WXK_RETURN)
+                yield from wait(lambda: modal(verify) is None, "checksum choice accepted")
                 yield from choose_directory(root / "restores", "restored-library parent")
                 complete = backup_caption(args.ui_language, "Restore complete")
                 yield from wait(lambda: modal(complete) and isinstance(modal(complete), wx.MessageDialog),
@@ -545,12 +547,13 @@ def child(args):
                 yield from wait(lambda: not frame.working and frame.active == (config["workspace"], config["topic"])
                                 and frame.evidence is not None and frame.evidence.displayed is not None,
                                 "restored topic actually opened", 30)
-                # Reach the notebook and its evidence page through native keys.
-                yield from tab_to(frame.book, "research notebook")
+                # The ordinary scope-open handler focuses the Search input.
+                # Ctrl+Tab moves notebook pages from a child control without
+                # assuming the native tab strip is in the ordinary Tab cycle.
                 for _ in range(frame.book.GetPageCount() + 1):
                     if frame.book.GetCurrentPage() == frame.evidence:
                         break
-                    press(wx.WXK_RIGHT)
+                    press(wx.WXK_TAB, wx.MOD_CONTROL)
                     yield from wait(lambda: True, "native evidence tab selection")
                 require(frame.book.GetCurrentPage() == frame.evidence, "Evidence page not reachable.")
                 yield from tab_to(frame.evidence.note, "restored saved note")
