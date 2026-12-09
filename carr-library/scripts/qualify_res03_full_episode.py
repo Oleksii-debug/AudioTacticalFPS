@@ -116,7 +116,11 @@ def main():
     parser.add_argument('--kernel-offline', action='store_true')
     parser.add_argument('--fixture', choices=('historical', 'extended'),
                         default='extended', help='historical: 4 chapters; extended: 8 chapters')
+    parser.add_argument('--authorize-local-director', action='store_true',
+                        help='Explicitly authorize one real public local Qwen selected-source proposal')
     args = parser.parse_args()
+    if args.authorize_local_director and (args.clone_manifests or args.kernel_offline or args.fixture != 'extended'):
+        parser.error('The director gate requires the extended public fixture and numeric-loopback runtime.')
     chapters = CHAPTERS if args.fixture == 'historical' else CHAPTERS + EXTENDED_CHAPTERS
     fixture_lines = [line for _, lines in chapters for line in lines]
     assert all(len(lines) == len(PROFILES) for _, lines in chapters)
@@ -265,6 +269,11 @@ def main():
                 f'[role Lada voice={voices[0].id} language={language} pan=left]',
                 f'[role Mykyta voice={voices[1].id} language={language} pan=right]',
                 '[master mix=.5]', '[master-effect limiter ceiling_db=-1]']
+        if args.authorize_local_director:
+            # parse_script retains its default Narrator even when not spoken.
+            # Bind that role explicitly as well as both actual speaking roles:
+            # the manual picker and assistant parser then share every field.
+            rows.insert(1, f'[role Narrator voice={voices[0].id} language={language}]')
         for chapter_index, (title, lines) in enumerate(chapters):
             rows.append('# ' + title)
             if chapter_index == 0:
@@ -274,6 +283,8 @@ def main():
                 if chapter_index == index == 0:
                     rows.append('[clip reaction.wav id=reaction track=sfx start=0.25 gain_db=-12]')
                 rows += ['[delivery profile=' + PROFILES[index] + ']', role + ': ' + text]
+                if args.authorize_local_director and chapter_index == index == 0:
+                    rows.append('[pause 0.1]')
                 expected.append(text)
                 roles.append(role)
                 profiles.append(PROFILES[index])
@@ -291,6 +302,14 @@ def main():
               native_dialog='NOT_RUN', native_keyboard='NOT_RUN', NVDA='NOT_RUN')
         studio.configure(title='Подорож до старої бібліотеки', input_kind='script',
                          voice=voices[0].id, language=language, output_dir=audio)
+        retained_director = None
+        if args.authorize_local_director:
+            from res06_directed_episode import open_directed_episode
+            report['director'] = {}
+            studio, retained_director = open_directed_episode(studio, root=root, library=library,
+                registry=registry, ffmpeg=args.ffmpeg, audio=audio, language=language,
+                report=report['director'])
+            phase('actual_qwen_selected_source_manual_parity')
         stress = expected[STRESS_INDEX].replace('пам’ятаєш', 'пам’ята́єш')
         assert stress != expected[STRESS_INDEX]
         assert studio.edit_script(studio.script.replace(expected[STRESS_INDEX], stress),
@@ -299,8 +318,13 @@ def main():
         saved = studio.save(root / 'episode.json')
         studio = controller().open(saved)
         assert studio.draft.source_text == original_text and stress in studio.script
-        assert studio.source_reference['bytes_sha256'] == source_hash
-        assert studio.source_reference['filename'] == source.name
+        if retained_director is None:
+            assert studio.source_reference['bytes_sha256'] == source_hash
+            assert studio.source_reference['filename'] == source.name
+        else:
+            # Detached assistant plans own the exact selected text, not the manual file locator.
+            assert studio.source_reference is None and sha(source) == source_hash
+            retained_director()
         phase('original_and_stress_copy_save_reopen', original_sha256=source_hash, lines=len(expected))
 
         stop = False
@@ -481,6 +505,10 @@ def main():
         if clone_mode:
             assert [sha(path) for path in args.clone_manifests] == report['private_manifest_sha256']
         record_stage('restore', 0, len(expected) - 1, restored_result, restored_timeline)
+        if retained_director is not None:
+            retained_director()
+            assert restored_studio.draft.source_text == original_text
+            phase('director_proposal_and_manual_original_unchanged_after_restore')
         phase('independent_restore_without_resynthesis', new_synthesis_calls=0,
               files=restored['files'], bytes=restored['bytes'])
         stages = report['stage_evidence']
