@@ -1,0 +1,90 @@
+{
+  "schema": "res11-abstention-schema-native-proof/1",
+  "created_utc": "2026-12-09T21:57:02.934230+00:00",
+  "base_sha": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+  "changed_source_sha256": "7e4f35f25d1ec18e906837881851e83b5ad7acb88529855bda782fb3dba346a1",
+  "baseline_source_sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+  "protected_functions_ast_equal": [
+    "_parse",
+    "_parse_stored_draft",
+    "generate_research",
+    "save_research",
+    "prepare_research",
+    "research_spans",
+    "render_research",
+    "research_request"
+  ],
+  "upstream_repository": "https://github.com/ggml-org/llama.cpp",
+  "upstream_tag": "b6000",
+  "upstream_commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+  "upstream_sources": {
+    "common/json-schema-to-grammar.cpp": "bb0bc614179a0258180c263428d5cf28627a6553d87c019841375562ded181f2",
+    "common/common.cpp": "17cbfee077a0257154657ef8193fc14837de71b6c3a5460de0e1e80b07b30a46",
+    "src/llama-grammar.cpp": "fb3063644f715686e1e1235e961ed3be546ae6a78cf6538457ca2af89b24d658",
+    "src/llama-impl.cpp": "3d7dd2d16de5180d53c444e3f452efb659d14cdf1d4cc5d4843bb798188acd7e",
+    "src/unicode.cpp": "0fd0c6ea42e62231edc3cabe24e4fd42c8f833f4bff3a91555a881851cd4b9ec",
+    "src/unicode-data.cpp": "95170cd1c105a5b41a1b2dce73b0fae8ce8011ef7897600828bb2babe8b26e5d",
+    "ggml/src/ggml.c": "5e91795027f281ca7aa50efb1e5b1886fc5cfaccbe01244d250f3973d50584e5"
+  },
+  "upstream_worktree_clean": true,
+  "native_harness_sha256": "d7c4d0fceeb2ba9f12a7812dc01c1345a67304014595a93a24251b8ef431542b",
+  "native_executable_sha256": "3e880d3a2bafcb2aabf307fbf9cb307b541aa2521d1fc379d6f91493e8dc6170",
+  "jsonschema_version": "4.26.0",
+  "parser_cases": 2040,
+  "schema_and_native_cases": 4080,
+  "baseline_all_true_abstentions_reproduced": 16,
+  "all_true_abstentions_corrected": "All rejected by both JSON Schema and the unchanged pinned native grammar.",
+  "canonical_abstention": "Only missing requested parts are retained. Historical mixed checklists remain parser-valid.",
+  "results": [
+    {
+      "source": "baseline",
+      "language": "en",
+      "cases": 1020,
+      "expected_accepted": 518,
+      "actual_accepted": 518,
+      "grammar_bytes": 5396,
+      "schema_sha256": "b02a2f47ee84e809c6700bd201bbabe956e416c0b686f7bf5c9c64ea55707875",
+      "native_stdout_sha256": "68bf06b84944f529e185c400b28ead186e5299397bbc58ce0848090dd9fb417f",
+      "verdict": "PASS"
+    },
+    {
+      "source": "corrected",
+      "language": "en",
+      "cases": 1020,
+      "expected_accepted": 16,
+      "actual_accepted": 16,
+      "grammar_bytes": 5451,
+      "schema_sha256": "2d7b84990d0b6a3f47547d2a59f5a43d639d63a0bbf21e55f91b1d1f84767442",
+      "native_stdout_sha256": "31bdb0585baedf0c760b5aa187f39078895b5634ca76c37e6f982a15c9cf3f28",
+      "verdict": "PASS"
+    },
+    {
+      "source": "baseline",
+      "language": "uk",
+      "cases": 1020,
+      "expected_accepted": 518,
+      "actual_accepted": 518,
+      "grammar_bytes": 5432,
+      "schema_sha256": "e104bc50f48b04f4a73d78d4673107200015ab5c54482997d6156a680ea27ca5",
+      "native_stdout_sha256": "1d073c0eab64bd51ac7a77b8026472e3f2aef335441d1c36bf7f8eba25ca38d1",
+      "verdict": "PASS"
+    },
+    {
+      "source": "corrected",
+      "language": "uk",
+      "cases": 1020,
+      "expected_accepted": 16,
+      "actual_accepted": 16,
+      "grammar_bytes": 5487,
+      "schema_sha256": "52f53264f32659fcc49be900f8608ba4adc9455cdee64b60d78985af9bb98413",
+      "native_stdout_sha256": "595b6f0d2ee886110a235e50059eff5242914c43fd7461287789c53e9e2a7dca",
+      "verdict": "PASS"
+    }
+  ],
+  "model_calls": 0,
+  "model_weights_loaded": false,
+  "limitations": [
+    "No semantic quality, Windows NVDA or whole-plan acceptance is implied.",
+    "Native utility compiles the pinned schema converter/parser/matcher only; no application build or install."
+  ]
+}

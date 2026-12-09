@@ -10,7 +10,8 @@ import pytest
 from carr_library.application import LibraryApp
 from carr_library.providers import (BudgetLedger, JobApproval, ProfileStore, ProviderError,
                                     ProviderGateway, ProviderProfile)
-from carr_library.research.local_answers import (SCHEMA, generate_research, prepare_research,
+from carr_library.research.local_answers import (MAX_CLAIMS, MAX_SOURCES, MAX_SOURCE_SPANS,
+    MAX_SOURCE_SPAN_CHARS, SCHEMA, generate_research, prepare_research,
     render_research, research_prompt, research_request, research_schema, research_spans, save_research)
 
 
@@ -142,12 +143,92 @@ def test_model_cannot_supply_a_replacement_literal_span(research):
 def test_decode_schema_cannot_emit_an_answer_with_a_false_assessment(research):
     answer, abstain = research_schema(research.selected)['anyOf']
     assert answer['properties']['assessment']['items']['properties']['sufficient'] == dict(type='boolean', const=True)
-    assert abstain['properties']['assessment']['items']['properties']['sufficient'] == dict(type='boolean')
+    assert abstain['properties']['assessment']['items']['properties']['sufficient'] == dict(type='boolean', const=False)
     assert abstain['properties']['claims'] == dict(const=[])
     # Application parsing still validates the same invariant independently.
     research.document['assessment'][0]['sufficient'] = False
     with pytest.raises(ValueError, match='sufficiency assessment'):
         generate(research)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('mode', ['answer', 'summary'])
+def test_abstention_wire_retains_only_actual_missing_parts_after_checking_the_whole_question(research, language, mode):
+    selected = replace(research.selected, language=language, mode=mode)
+    reason = ('Надані уривки не підтверджують запитуваного факту.' if language == 'uk'
+              else 'The supplied excerpts do not establish the requested fact.')
+    research.document = response(status='abstain', claims=[], reason=reason,
+        assessment=[dict(requirement='What temperature was measured?', source_id='E1',
+                         span_ids=['E1.1'], sufficient=False)])
+    draft = generate(research, selected=selected)
+    assert draft.status == 'abstain' and draft.reason == reason and not draft.claims
+    assert len(research.calls) == 1
+    schema = research.calls[0]['response_format']['schema']
+    answer, abstain = schema['anyOf']
+    for branch, status, sufficient in [(answer, 'answer', True), (abstain, 'abstain', False)]:
+        assert branch['properties']['status'] == dict(type='string', const=status)
+        checklist = branch['properties']['assessment']
+        assert checklist['minItems'] == 1 and checklist['maxItems'] == MAX_CLAIMS
+        assert checklist['items']['properties']['sufficient'] == dict(type='boolean', const=sufficient)
+        assert 'sufficient' in checklist['items']['required']
+    prompt = research.calls[0]['messages'][0]['content']
+    assert 'Check every requested part against all supplied excerpts' in prompt
+    assert 'retain only the insufficient requested parts' in prompt
+    assert 'Do not relabel a supported part insufficient' in prompt
+    assert 'For an answer, retain and cover every requested part' in prompt
+    assert research.app.get_notebook_hit(research.workspace, research.topic,
+        save_research(research.app, draft)).evidence.note == render_research(draft)
+    assert len(research.calls) == 1
+
+
+@pytest.mark.parametrize('missing_index', range(MAX_CLAIMS))
+def test_parser_preserves_historical_mixed_checklists_without_relabeling_supported_parts(research, missing_index):
+    # New constrained decoding has a canonical blockers-only abstention form.
+    # The independent parser must continue accepting every old valid ordering.
+    assessment = [dict(requirement=f'Requested component {index + 1}', source_id='E1',
+        span_ids=['E1.1'], sufficient=index != missing_index) for index in range(MAX_CLAIMS)]
+    research.document = response(status='abstain', claims=[],
+        reason='The supplied excerpts do not establish the requested fact.', assessment=assessment)
+    before = json.dumps(research.document, sort_keys=True)
+    draft = generate(research)
+    assert draft.status == 'abstain' and not draft.claims
+    assert json.dumps(research.document, sort_keys=True) == before
+    assert len(research.calls) == 1
+
+
+@pytest.mark.parametrize('bad_assessment', [
+    [],
+    [dict(requirement='Missing value', source_id='E1', span_ids=['E1.1'], sufficient=False)] * (MAX_CLAIMS + 1),
+    [dict(requirement='Missing value', source_id='E999', span_ids=['E1.1'], sufficient=False)],
+    [dict(requirement='Missing value', source_id='E1', span_ids=['E999.1'], sufficient=False)],
+    [dict(requirement='Missing value', source_id='E1', span_ids=['E1.1', 'E1.1'], sufficient=False)],
+    [dict(requirement='Missing value', source_id='E1', span_ids=['E1.1'], sufficient=0)],
+    [dict(requirement='Missing value', source_id='E1', span_ids=['E1.1'], sufficient='false')],
+    [dict(requirement='Missing value', source_id='E1', span_ids=['E1.1'], sufficient=False, quote='invented')],
+])
+def test_canonical_abstention_does_not_weaken_evidence_or_scalar_validation(research, bad_assessment):
+    research.document = response(status='abstain', claims=[],
+        reason='The supplied excerpts do not establish the requested fact.', assessment=bad_assessment)
+    before = research.app.evidence(research.workspace, research.topic)
+    with pytest.raises(ValueError):
+        generate(research)
+    assert research.app.evidence(research.workspace, research.topic) == before
+    assert len(research.calls) == 1
+
+
+def test_maximal_source_span_schema_stays_within_the_existing_reference_free_budget(research):
+    from carr_library.providers import MAX_LOCAL_RESEARCH_SCHEMA
+    # Exercise the schema's conservative declared maxima together, even though
+    # normal prepare_research also imposes its smaller aggregate source budget.
+    source = research.selected.sources[0]
+    text = 'x' * (MAX_SOURCE_SPAN_CHARS * (MAX_SOURCE_SPANS // MAX_SOURCES))
+    selected = replace(research.selected, sources=tuple(replace(source, key=f'E{index + 1}',
+        anchor=replace(source.anchor, quote=text, end=source.anchor.start + len(text)))
+        for index in range(MAX_SOURCES)))
+    assert len(research_spans(selected)) == MAX_SOURCE_SPANS
+    request = research_request(selected)
+    assert len(request.response_schema.encode('utf-8')) <= MAX_LOCAL_RESEARCH_SCHEMA == 64 * 1024
+    assert '"$' not in request.response_schema
 
 
 def test_related_source_abstention_keeps_no_answer_claims(research):
