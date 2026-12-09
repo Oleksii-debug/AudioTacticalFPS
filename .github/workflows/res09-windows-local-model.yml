@@ -9,7 +9,9 @@ on:
       - carr-library/packaging/SetupLocalModel.cmd
       - carr-library/packaging/StartLocalModel.cmd
       - carr-library/scripts/res09_windows_local_model_smoke.py
+      - carr-library/scripts/ci_check.py
       - carr-library/tests/packaging/test_local_model_setup.py
+      - carr-library/tests/loopback/test_res12_qwen_versioned_backup.py
       - .github/workflows/res09-windows-local-model.yml
   workflow_dispatch:
 permissions:
