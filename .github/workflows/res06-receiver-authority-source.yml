@@ -93,6 +93,38 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > receiver-authority-results/dependencies.json
+      - name: Prepare reviewed Linux FFmpeg for actual synthetic PCM regressions
+        if: runner.os == 'Linux'
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg=7:6.1.1-3ubuntu5
+          dpkg-query -W ffmpeg > receiver-authority-results/ffmpeg-package.txt
+          sha256sum "$(command -v ffmpeg)" "$(command -v ffprobe)" > receiver-authority-results/ffmpeg.sha256
+          ffmpeg -version > receiver-authority-results/ffmpeg-version.txt
+          echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+      - name: Prepare reviewed hash-pinned Windows FFmpeg for actual synthetic PCM regressions
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $audioRoot = Join-Path $env:RUNNER_TEMP ('res06-authority-audio-' + $env:GITHUB_RUN_ID)
+          New-Item -ItemType Directory $audioRoot | Out-Null
+          $pinJson = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pin = $pinJson | ConvertFrom-Json
+          $pinJson | Out-File -Encoding utf8 receiver-authority-results/ffmpeg-pin.json
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object receiver-authority-results/ffmpeg-preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Require complete assistant and shared renderer source regressions
         run: |
           set -euo pipefail

@@ -55,8 +55,6 @@ def harness(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize('mutation', ['grow-over-budget', 'truncate', 'replace-same-size', 'overwrite-restored-mtime'])
 def test_bind_size_and_digest_to_same_identity(harness, monkeypatch, mutation):
-    if mutation == 'overwrite-restored-mtime' and os.name == 'nt':
-        pytest.skip('Pre-open same-size overwrite with restored mtime requires native Windows qualification.')
     h = harness
     h.mode = 'change-before-hash'
     h.replacement = {'grow-over-budget': b'x'*(h.budget+1), 'truncate': b'x',
@@ -82,12 +80,23 @@ def test_bind_size_and_digest_to_same_identity(harness, monkeypatch, mutation):
     with pytest.raises((RuntimeError, ValueError), match='changed|checksum'):
         h.run()
     assert h.fired and h.calls == 1
-    assert h.master.read_bytes() == h.replacement
+    # Windows denies the actual attempted writer under the admitted reader;
+    # POSIX detects the real mutation at the identity/content boundary.
+    assert h.master.read_bytes() == (h.data if os.name == 'nt' else h.replacement)
 
 
-@pytest.mark.parametrize('mutation', ['replace', 'delete', 'grow', 'truncate', 'overwrite'])
+@pytest.mark.parametrize('mutation', ['replace', 'delete', 'grow', 'truncate', 'overwrite',
+                                     'overwrite-restored-mtime'])
 def test_earlier_verified_artifact_changed_during_later_receipt(harness, monkeypatch, mutation):
     h = harness
+    if mutation == 'overwrite-restored-mtime':
+        # Independently force all metadata freshness signals to coincide.
+        # The real content recheck, not a simulated digest, must refuse.
+        from carr_library import native_file_metadata
+        monkeypatch.setattr(jobs, 'identity_timestamp_ns', lambda info: 1)
+        monkeypatch.setattr(production, 'path_change_time', lambda path: 1)
+        monkeypatch.setattr(production, 'stream_change_time', lambda stream: 1)
+        monkeypatch.setattr(native_file_metadata, 'stream_change_time', lambda stream: 1)
     actual = production.sha256_file
     def digest(path, **kwargs):
         if Path(path) == h.other and not h.fired:
@@ -105,7 +114,9 @@ def test_earlier_verified_artifact_changed_during_later_receipt(harness, monkeyp
             else:
                 original = h.master.stat()
                 h.master.write_bytes(b'z'*len(h.data))
-                os.utime(h.master, ns=(original.st_atime_ns, original.st_mtime_ns + 1_000_000_000))
+                stamp = (original.st_mtime_ns if mutation == 'overwrite-restored-mtime'
+                         else original.st_mtime_ns + 1_000_000_000)
+                os.utime(h.master, ns=(original.st_atime_ns, stamp))
         return actual(path, **kwargs)
     monkeypatch.setattr(production, 'sha256_file', digest)
     with pytest.raises((RuntimeError, OSError, ValueError)):
