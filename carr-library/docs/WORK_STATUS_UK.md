@@ -907,11 +907,18 @@ DONE: усі109 finite-plan bindings,6 consumer pins, попередні239 bulk
 
 **IN_PROGRESS — фактичне Windows-встановлення нового онлайн-комплекту.** Точні NumPy/PDFium відсутні в архіві й отримуються на цільовому ПК після підтвердження; незмінний повний маніфест, чинний інсталятор і заборони поширення збережені. Source roundtrip і незалежний огляд PASS; Windows build/install ще NOT_RUN у цьому записі. [Обсяг завершених робіт](COMPLETION_20261209_UK.md), [порядок встановлення](ONLINE_OWNER_INSTALL_UK.md). Повні плани, ручне NVDA й якість моделей не позначаються DONE цим записом.
 
-## IN_PROGRESS — актуальний продукт у тому самому Windows-інсталяторі
+## DONE_INSTALLED_SNAPSHOT — актуальний продукт у тому самому Windows-інсталяторі
 
 SWARM_LANE_KEY: RESFINAL_BFEF_CURRENT_CORE_OWNER_SETUP_COMPOSITION
-CLAIM_SCOPE: композиція поточного receiver з готовим онлайн-інсталятором і перевірка точного спільного пакета; без нової реалізації інсталятора чи змін чужих гілок.
+CLAIM_SCOPE: композиція поточного receiver з готовим онлайн-інсталятором і приймання точного спільного пакета.
 UPSTREAM_IDENTITY: receiver `cf7ca2115f5483c4ba2a45ae7a5c95e481291597` + installer `9296acd982f4bf9dfa920cb35ec27ea9d019c8dc`.
-PURPOSE: включити всі п’ять прийнятих виробничих файлів PR #3776 у фактично встановлюваний поточний пакет.
+PURPOSE: включити всі п’ять прийнятих виробничих файлів PR #3776 у фактично встановлюваний Windows-пакет.
 
-Вихідні батьківські ревізії зафіксовано. Прийнятий мінімальний UTF-8 виклик qualifier перенесено без дублювання. Збережено повний install/consent/manifest/ownership pipeline; до його наявного push-тригера додано лише окрему гілку композиції. Остаточне складання, встановлення та перевірка спільного пакета — PENDING. Раніше прийняті 907 source tests не оголошуються повторно виконаними на цій композиції. Цілі плани та ручне NVDA не закриваються цим записом.
+**DONE — зведення, складання, фактичне встановлення та автоматизований запуск точного пакета.** [PR #3792](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3792) merged як `d442caa3c31c4e92687fea29d2804f46dafe3a7c`. [Run 48431394886](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48431394886), job `148758647027`, SUCCESS для source `45c8258fd56b0f23defb4dcd98cca8468dc67157`, tree `34b5e7c6e302ffac76f670fd683491cd4b6edc89`.
+
+20 повних source-модулів: **545 PASS, 0 FAIL, 0 SKIP**. Справжні NO/YES і встановлення успішні; усі сім керованих запусків завершені з exit 0. Installed pip/native/self-test/launchers/desktop PASS; 23 desktop checks, українське wxMSW-вікно, нормальне закриття, SQLite integrity. Незалежно звірено **299/299** SHA256 установлених модулів із точним git source та фінальну незмінність переданого комплекту.
+
+[Перевірений Windows-комплект](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48431394886/artifacts/16346938686) містить `Resonance-Online-Windows-45c8258fd56b.zip` (660670498 bytes; SHA256 `c30850548f91fcc7018f3235ea7541247b0dad497c29e0d4243bfb7f4ae0a8b2`). Усю квитанцію, метадані обох артефактів та точні байти всіх 47 первинних evidence entries збережено в [INSTALLED_PACKAGE.json](evidence/current-product-bfef-45c8258/INSTALLED_PACKAGE.json).
+
+Прийнятий інсталятор та його мінімальні input/UTF-8 виправлення належать окремому owner PR #3757; тут виконано їх композицію з поточним кодом. Ця квитанція стосується саме 45c8258 і не підміняє приймання пізніших змін receiver. FFmpeg підготовлено й перевірено, фізичне відтворення в цьому запуску не виконувалося. Ручна NVDA, фізична клавіатура/пристрої та якість моделей залишаються NOT_RUN. **Нових повністю закритих оригінальних планів — 0; попередній DONE Plan7 повторно не зараховується.**
+
