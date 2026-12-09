@@ -1,0 +1,277 @@
+{
+  "schema": "resonance-scoped-source-acceptance/1",
+  "status": "DONE",
+  "tested_sha": "b864948b851952a955bd72561752f30c62793106",
+  "readback_sha": "16da88b6d28ac3f0311169585aa1249402ca6b4f",
+  "run_id": 48419273887,
+  "jobs": {
+    "linux": 148715782949,
+    "windows": 148715784038
+  },
+  "scope": "Repeated recording preview and explicit seek playlist continuation; exact postmerge source with preserved late-cancel generation checks",
+  "source_paths": [
+    {
+      "path": ".github/workflows/resonance-record-play-search-regressions.yml",
+      "tested_blob": "4ca2a168cadbdf8b6ec80daa9a86da3bb4d48441",
+      "current_blob": "4ca2a168cadbdf8b6ec80daa9a86da3bb4d48441",
+      "match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/player.py",
+      "tested_blob": "36bd03ae1f04b9a9c19283bdcf38ba26e2594c60",
+      "current_blob": "36bd03ae1f04b9a9c19283bdcf38ba26e2594c60",
+      "match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/recording_dialog.py",
+      "tested_blob": "4069c08b01112fea28f0ad3a71963a4e771b0e5d",
+      "current_blob": "4069c08b01112fea28f0ad3a71963a4e771b0e5d",
+      "match": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_bounded_seek.py",
+      "tested_blob": "498214e2a0979692d29653d6c36e3df1cdc6e934",
+      "current_blob": "498214e2a0979692d29653d6c36e3df1cdc6e934",
+      "match": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res08_repeat_arming.py",
+      "tested_blob": "22d9444e5f2257286268f051ea01e29dcffce375",
+      "current_blob": "22d9444e5f2257286268f051ea01e29dcffce375",
+      "match": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_recording_preview_lifecycle.py",
+      "tested_blob": "231aaba56e3fa976891e3a1e5b555a4f05e5e698",
+      "current_blob": "231aaba56e3fa976891e3a1e5b555a4f05e5e698",
+      "match": true
+    }
+  ],
+  "evidence": [
+    {
+      "os": "linux",
+      "archive_sha256": "6866eddbc6c58b1199c287750cf48728a8e3c1fcc38c09c0855aa483ada7bd16",
+      "bytes": 10836,
+      "members": [
+        "dependencies.json",
+        "player.log",
+        "recording.log",
+        "research.log",
+        "source.json"
+      ],
+      "source": {
+        "commit": "b864948b851952a955bd72561752f30c62793106",
+        "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "scope": "source regressions with controlled audio driver",
+        "native_device_nvda_installed_acceptance": "NOT_RUN"
+      },
+      "suites": [
+        {
+          "path": "tests/ui/test_recording_preview_lifecycle.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/ui/test_recording_dialog.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/audio/test_playback.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/audio/test_res08_repeat_arming.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/audio/test_player.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/audio/test_playback_configuration.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/audio/test_res08_player_state_commit.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/audio/test_res08_playback_source.py",
+          "passed": 208,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/test_res08_playlist_snapshot.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/audio/test_bounded_seek.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/search/test_source_pagination.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/search/test_federated_pagination.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/research/test_outline_export.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/e2e/test_research_workflow_roundtrip.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "passed": 519,
+      "failed": 0,
+      "skipped": 0,
+      "archive_crc": "PASS"
+    },
+    {
+      "os": "windows",
+      "archive_sha256": "9390c8a15e7f0154a348381348ad99d325a0ad4dd87e78241158b4ac7d83c6f8",
+      "bytes": 9848,
+      "members": [
+        "dependencies.json",
+        "player.log",
+        "recording.log",
+        "research.log",
+        "source.json"
+      ],
+      "source": {
+        "commit": "b864948b851952a955bd72561752f30c62793106",
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "scope": "source regressions with controlled audio driver",
+        "native_device_nvda_installed_acceptance": "NOT_RUN"
+      },
+      "suites": [
+        {
+          "path": "tests/ui/test_recording_preview_lifecycle.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/ui/test_recording_dialog.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/audio/test_playback.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/audio/test_res08_repeat_arming.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/audio/test_player.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/audio/test_playback_configuration.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/audio/test_res08_player_state_commit.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/audio/test_res08_playback_source.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/test_res08_playlist_snapshot.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/audio/test_bounded_seek.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/search/test_source_pagination.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/search/test_federated_pagination.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/research/test_outline_export.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/e2e/test_research_workflow_roundtrip.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "passed": 329,
+      "failed": 0,
+      "skipped": 0,
+      "archive_crc": "PASS"
+    }
+  ],
+  "carry_limitations": [
+    "Current receiver has independently scoped changes in native Windows recording, playback_controls and other UI/runtime paths. This receipt carries the unchanged six direct postimages only; it is not a new whole-route native execution.",
+    "Controlled audio driver; physical devices, human hearing, manual NVDA, installed package and whole original Plan 2/4 acceptance are NOT_RUN."
+  ],
+  "new_ceu": false,
+  "original_failures_preserved": true,
+  "tests_rerun_by_reviewer": false
+}
