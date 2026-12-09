@@ -23,6 +23,7 @@ from ..research.export_file import _filename
 from .jobs import (check_cancelled, checked_directory, file_identity, project_lock,
                    publish_noreplace, _sync_directory, verified_reader, sha256_file, _replacement_identity,
                    _finish_owned_stage, _close_stage_resource)
+from .media_conversion import _cancellation_queries
 from .studio_document import document_output_settings
 
 
@@ -452,8 +453,13 @@ def _verify_written_snapshot(stage, owner, records, raw_manifest, *, cancelled):
 def backup_project(project_file, destination, *, project_dir=None, include_cache=True,
                    include_audio=True, byte_budget=DEFAULT_BYTE_BUDGET,
                    file_budget=DEFAULT_FILE_BUDGET, cancelled=lambda: False,
-                   on_status=lambda message: None):
-    """Publish a new ZIP64 snapshot of an idle project; never overwrite a file."""
+                   on_status=lambda message: None, content_cancelled=None):
+    """Publish a new ZIP64 snapshot of an idle project; never overwrite a file.
+
+    A pure content_cancelled query keeps final streaming verification responsive
+    without invoking mutation-capable observers after source contents settle.
+    """
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
     _budget(byte_budget, file_budget)
     if type(include_cache) is not bool or type(include_audio) is not bool:
         raise ValueError('Choose whether to include cached chunks and rendered outputs.')
@@ -586,10 +592,25 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
                                                    label='Snapshot manifest') as output:
                             output.write(raw_manifest)
             identity = _verify_written_snapshot(stage, owner, records, raw_manifest, cancelled=cancelled)
+            # Finish ZIP closing/readback and the last mutation-capable Stop
+            # callback before settling source contents. Native timestamps can
+            # coincide after a real write, so re-read the copied receipts with
+            # the existing bounded reader, one source handle at a time.
             check_cancelled(cancelled)
+            current = _inventory(source, root, include_cache=include_cache, include_audio=include_audio,
+                                 file_budget=file_budget, cancelled=content_cancelled, documents=documents)
+            if set(current) != set(paths):
+                raise ValueError('The project changed during its snapshot. Try again while it is idle.')
+            for record in records:
+                name = record['path']
+                if sha256_file(current[name], expected_identity=before[name],
+                               expected_change_time=native_stamps.get(name),
+                               cancelled=content_cancelled) != record['sha256']:
+                    raise ValueError('A source file changed after it was read for the snapshot.')
             if file_identity(_safe(target.parent, directory=True))[:2] != parent_identity:
                 raise ValueError('The snapshot destination folder changed.')
-            publish_noreplace(stage, target, cancelled=cancelled,
+            # Only the pure Stop query may run after source contents settle.
+            publish_noreplace(stage, target, cancelled=content_cancelled,
                               expected_stage_identity=identity, expected_parent_identity=parent_identity)
             return {'snapshot': str(target), 'files': len(records), 'bytes': total,
                     'project_id': project['project_id'], 'limitations': manifest['limitations']}

@@ -1489,6 +1489,7 @@ class AudioStudioDialog:
         source, folder = self.controller.project_path, self.controller.output_dir
         self._run('Backing up the idle audio project, recovery draft, assets, cache and completed output.',
             lambda: backup_project(source, destination, project_dir=folder, cancelled=self.cancelled.is_set,
+                content_cancelled=self.cancelled.is_set,
                 on_status=lambda message: self.wx.CallAfter(self._message, message)),
             lambda result: self._message(_studio_text(self,
                 'Audio project snapshot saved: {snapshot}\n{files} files; {bytes} bytes.\n'
