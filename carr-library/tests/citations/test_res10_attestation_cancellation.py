@@ -149,8 +149,185 @@ def test_text_source_binding_matrix(text_corpus, key, index, check):
         assert (found_id, found_loc, found_raw, verified) == (identity, locator, raw, True)
         anchor = make_anchor(identity, locator, raw, 0, len(raw) - 1, Metadata(None, 'Synthetic'), text_verified=True)
         if check == 'shifted-offset':
-            with pytest.raises(ValueError, match='quotation mismatch'):
+            # A shortened range with the old quote is structurally invalid.
+            with pytest.raises(ValueError, match='^invalid source anchor
+        else:
+            assert resolve(anchor, found_id, found_loc, found_raw) == raw
+            assert anchor.quote == raw[:-1]
+
+
+@pytest.mark.parametrize('error', [InterruptedError, TimeoutError, OSError])
+@pytest.mark.parametrize('wrapped', [False, True])
+def test_text_resolver_failure_kind(text_corpus, error, wrapped):
+    db, sources = text_corpus
+    identity, _path, pages = sources[KEYS[0]]
+    locator = Locator('logical_segment', 1)
+    attest = strict_text_attestor(db, identity.workspace, fail_with(error))
+    if wrapped:
+        attest = printed_label_guard(identity.workspace, attest, lambda *_: pytest.fail('not paginated'))
+    load = historical_loader(db, identity.workspace, attest)
+    if error in (InterruptedError, TimeoutError):
+        with pytest.raises(error):
+            load(identity, locator)
+    else:
+        with pytest.raises(ValueError, match='unverified extraction'):
+            load(identity, locator)
+
+
+@pytest.fixture(scope='module')
+def pdf_corpus(tmp_path_factory):
+    pytest.importorskip('pypdfium2')
+    pypdf = pytest.importorskip('pypdf')
+    root = tmp_path_factory.mktemp('PDF-ґ-č')
+    db = sqlite3.connect(root / 'catalog.sqlite')
+    db.execute('PRAGMA foreign_keys=ON')
+    db.executescript(SCHEMA_V5)
+    sources = {}
+    for workspace, revision in product(('a', 'b'), (1, 2)):
+        writer = pypdf.PdfWriter()
+        for i in range(1, 5):
+            writer.add_blank_page(width=110 + i * 7 + revision * 3, height=140 + i * 5)
+        writer.add_metadata({'/Title': f'Synthetic {workspace} {revision}'})
+        buf = BytesIO()
+        writer.write(buf)
+        data = buf.getvalue()
+        name = f'{workspace}-{revision}'
+        identity = Identity(workspace, 'edition-' + name, sha256(data).hexdigest(), 'revision-' + name)
+        path = root / ('скан-' + name + '.pdf')
+        path.write_bytes(data)
+        rows = [(Locator('physical_page', i, str(i + 10), True), f'Synthetic reviewed text {name} page {i}') for i in range(1, 5)]
+        insert_source(db, identity, data, '{}', rows, 'application/pdf')
+        for locator, raw in rows:
+            renderer, fingerprint = render_fingerprint(data, locator.index)
+            review = ReviewedPage(identity, locator.index, digest(raw), fingerprint, renderer, 'synthetic reviewer')
+            sources[(workspace, revision, locator.index)] = (identity, path, locator, raw, review)
+    db.commit()
+    db.execute('BEGIN')
+    try:
+        yield db, sources
+    finally:
+        db.rollback()
+        assert db.execute('PRAGMA integrity_check').fetchone() == ('ok',)
+        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
+        db.close()
+        for identity, path, *_ in sources.values():
+            assert sha256(path.read_bytes()).hexdigest() == identity.asset_sha256
+
+
+@pytest.mark.parametrize('key', list(product(('a', 'b'), (1, 2), range(1, 5))))
+@pytest.mark.parametrize('check', ['exact', 'wrong-render', 'wrong-renderer', 'wrong-review-page', 'wrong-review-revision', 'unapproved-label'])
+def test_pdf_source_binding_matrix(pdf_corpus, key, check):
+    db, sources = pdf_corpus
+    identity, path, locator, raw, review = sources[key]
+    if check == 'wrong-render':
+        review = replace(review, rendered_sha256='0' * 64)
+    elif check == 'wrong-renderer':
+        review = replace(review, renderer='different renderer')
+    elif check == 'wrong-review-page':
+        review = replace(review, physical=5)
+    elif check == 'wrong-review-revision':
+        review = replace(review, identity=replace(identity, revision='another-revision'))
+    attest = pdf_review_attestor(identity.workspace, lambda _: path.read_bytes(), lambda *_: review)
+    guard = printed_label_guard(identity.workspace, attest,
+                               lambda *_: None if check == 'unapproved-label' else label(identity, locator))
+    load = historical_loader(db, identity.workspace, guard)
+    if check == 'exact':
+        assert load(identity, locator) == (identity, locator, raw, True)
+    else:
+        with pytest.raises(ValueError, match='unverified extraction'):
+            load(identity, locator)
+):
                 resolve(replace(anchor, start=1), found_id, found_loc, found_raw)
+            # A same-length shifted range is structurally valid but quotes the wrong text.
+            assert raw[1:] != anchor.quote
+            with pytest.raises(ValueError, match='^source digest or quotation mismatch
+        else:
+            assert resolve(anchor, found_id, found_loc, found_raw) == raw
+            assert anchor.quote == raw[:-1]
+
+
+@pytest.mark.parametrize('error', [InterruptedError, TimeoutError, OSError])
+@pytest.mark.parametrize('wrapped', [False, True])
+def test_text_resolver_failure_kind(text_corpus, error, wrapped):
+    db, sources = text_corpus
+    identity, _path, pages = sources[KEYS[0]]
+    locator = Locator('logical_segment', 1)
+    attest = strict_text_attestor(db, identity.workspace, fail_with(error))
+    if wrapped:
+        attest = printed_label_guard(identity.workspace, attest, lambda *_: pytest.fail('not paginated'))
+    load = historical_loader(db, identity.workspace, attest)
+    if error in (InterruptedError, TimeoutError):
+        with pytest.raises(error):
+            load(identity, locator)
+    else:
+        with pytest.raises(ValueError, match='unverified extraction'):
+            load(identity, locator)
+
+
+@pytest.fixture(scope='module')
+def pdf_corpus(tmp_path_factory):
+    pytest.importorskip('pypdfium2')
+    pypdf = pytest.importorskip('pypdf')
+    root = tmp_path_factory.mktemp('PDF-ґ-č')
+    db = sqlite3.connect(root / 'catalog.sqlite')
+    db.execute('PRAGMA foreign_keys=ON')
+    db.executescript(SCHEMA_V5)
+    sources = {}
+    for workspace, revision in product(('a', 'b'), (1, 2)):
+        writer = pypdf.PdfWriter()
+        for i in range(1, 5):
+            writer.add_blank_page(width=110 + i * 7 + revision * 3, height=140 + i * 5)
+        writer.add_metadata({'/Title': f'Synthetic {workspace} {revision}'})
+        buf = BytesIO()
+        writer.write(buf)
+        data = buf.getvalue()
+        name = f'{workspace}-{revision}'
+        identity = Identity(workspace, 'edition-' + name, sha256(data).hexdigest(), 'revision-' + name)
+        path = root / ('скан-' + name + '.pdf')
+        path.write_bytes(data)
+        rows = [(Locator('physical_page', i, str(i + 10), True), f'Synthetic reviewed text {name} page {i}') for i in range(1, 5)]
+        insert_source(db, identity, data, '{}', rows, 'application/pdf')
+        for locator, raw in rows:
+            renderer, fingerprint = render_fingerprint(data, locator.index)
+            review = ReviewedPage(identity, locator.index, digest(raw), fingerprint, renderer, 'synthetic reviewer')
+            sources[(workspace, revision, locator.index)] = (identity, path, locator, raw, review)
+    db.commit()
+    db.execute('BEGIN')
+    try:
+        yield db, sources
+    finally:
+        db.rollback()
+        assert db.execute('PRAGMA integrity_check').fetchone() == ('ok',)
+        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
+        db.close()
+        for identity, path, *_ in sources.values():
+            assert sha256(path.read_bytes()).hexdigest() == identity.asset_sha256
+
+
+@pytest.mark.parametrize('key', list(product(('a', 'b'), (1, 2), range(1, 5))))
+@pytest.mark.parametrize('check', ['exact', 'wrong-render', 'wrong-renderer', 'wrong-review-page', 'wrong-review-revision', 'unapproved-label'])
+def test_pdf_source_binding_matrix(pdf_corpus, key, check):
+    db, sources = pdf_corpus
+    identity, path, locator, raw, review = sources[key]
+    if check == 'wrong-render':
+        review = replace(review, rendered_sha256='0' * 64)
+    elif check == 'wrong-renderer':
+        review = replace(review, renderer='different renderer')
+    elif check == 'wrong-review-page':
+        review = replace(review, physical=5)
+    elif check == 'wrong-review-revision':
+        review = replace(review, identity=replace(identity, revision='another-revision'))
+    attest = pdf_review_attestor(identity.workspace, lambda _: path.read_bytes(), lambda *_: review)
+    guard = printed_label_guard(identity.workspace, attest,
+                               lambda *_: None if check == 'unapproved-label' else label(identity, locator))
+    load = historical_loader(db, identity.workspace, guard)
+    if check == 'exact':
+        assert load(identity, locator) == (identity, locator, raw, True)
+    else:
+        with pytest.raises(ValueError, match='unverified extraction'):
+            load(identity, locator)
+):
+                resolve(replace(anchor, start=1, end=len(raw)), found_id, found_loc, found_raw)
         else:
             assert resolve(anchor, found_id, found_loc, found_raw) == raw
             assert anchor.quote == raw[:-1]

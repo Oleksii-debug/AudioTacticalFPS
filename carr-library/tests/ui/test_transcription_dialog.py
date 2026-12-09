@@ -243,13 +243,14 @@ def view_fixture(tmp_path):
     view.frame, view.root, view.service = frame, tmp_path, Service(tmp_path)
     view.wx = SimpleNamespace(CallAfter=lambda callback, *args: queue.append((callback, args)))
     view.sources, view.manifest_path, view.current_job = (), '', None
+    view.media_batch = None
     view.runtime_profile = None
     view.definition = view.summary = None
     view.rows, view.pause_requested = (), False
     view.fields = fields()
     for name in ('title', 'manifest', 'runtime_identity', 'source_list', 'jobs_list', 'outputs', 'status'):
         setattr(view, name, Control('Synthetic job' if name == 'title' else ''))
-    view.buttons = {name: Control() for name in ('files', 'folder', 'remove', 'manifest', 'profiles', 'engine_settings', 'new',
+    view.buttons = {name: Control() for name in ('files', 'folder', 'media_batch', 'remove', 'manifest', 'profiles', 'engine_settings', 'new',
         'refresh', 'load', 'historical', 'prepare', 'start', 'pause', 'resume', 'stop', 'verify', 'reading',
         'export', 'compare', 'subtitles', 'subtitle_open', 'close')}
     view.session = ui.TranscriptionSession(frame, dispatch=view.wx.CallAfter,
@@ -477,3 +478,27 @@ def test_saved_runtime_picker_shows_only_enabled_transcription_profiles(tmp_path
     assert view.fields['model'].value == 'tiny'
     assert view.manifest_path == str(reviewed.manifest.path)
     picker.Destroy.assert_called_once()
+
+
+def test_reviewed_media_batch_prepares_only_through_its_verified_route(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    batch = object()
+    view.media_batch = batch
+    view.manifest_path = str(tmp_path / 'manifest.json')
+    def prepare_media(selected, manifest, settings, *, title, cancelled):
+        assert selected is batch
+        view.service.calls.append(('media', selected))
+        return view.service.prepare((), manifest, settings, title=title, cancelled=cancelled)
+    view.service.prepare_media_batch = prepare_media
+    view.controls()
+    assert view.buttons['prepare'].enabled
+    assert not view.buttons['files'].enabled and not view.buttons['folder'].enabled
+    with pytest.raises(ValueError, match='New job'):
+        view.add_paths((tmp_path / 'other.wav',))
+    view.prepare()
+    finish()
+    assert view.service.calls[0] == ('media', batch)
+    assert not any(call[0] == 'run' for call in view.service.calls)
+    view.new()
+    assert view.media_batch is None
+    assert view.buttons['files'].enabled
