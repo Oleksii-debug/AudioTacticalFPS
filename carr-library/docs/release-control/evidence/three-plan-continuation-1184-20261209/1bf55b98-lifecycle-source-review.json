@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "reviewer": "/root/plan4_native",
+  "reviewed_at_utc": "2026-12-09T22:34:19Z",
+  "source": "1bf55b98d241d8d73314ff0ff68fd720aa31c275",
+  "parent": "d1d2495ae6785f5ec23486475065380660afd37e",
+  "verdict": "ACCEPT_SOURCE_NATIVE_PENDING",
+  "concrete_regression_found": false,
+  "native_verdict": "PENDING",
+  "exact_sha256": {
+    "carr-library/scripts/windows_nvda_reader_smoke.py": "8036527832d40387ec5ed9d9797fbb1b5b87b9dade58afafeda478186ca0d8b8",
+    "carr-library/scripts/windows_res08_native_picker_export.py": "d5b7b860f6191df470684a68e03978c3e54106cb9924b9cdfac820907a10474d",
+    "carr-library/tests/ui/native_nvda_backup_restore_smoke.py": "81a5a17977bd835b1614e3487a4783fa1586c8cd9e4b2404787ac397a45b2574",
+    "carr-library/scripts/qualification/res08/test_native_picker_shutdown.py": "2e6dd659800eb009d4e025812f3219c50a87ef2fcefd98b3afe0b539373c3580"
+  },
+  "changed_files": [
+    {
+      "path": ".github/workflows/res08-native-picker-export.yml",
+      "blob": "e9359a3ae0774603ef75c030ca01eba7659ce552",
+      "additions": 3,
+      "deletions": 2
+    },
+    {
+      "path": "carr-library/scripts/qualification/res08/test_native_picker_keyboard.py",
+      "blob": "19ec5153f64473d54b10c8e7fe39848429ccf03d",
+      "additions": 176,
+      "deletions": 0
+    },
+    {
+      "path": "carr-library/scripts/qualification/res08/test_native_picker_shutdown.py",
+      "blob": "000d1a38ef81914320469ce7d4e054b7abcf1083",
+      "additions": 237,
+      "deletions": 0
+    },
+    {
+      "path": "carr-library/scripts/windows_nvda_reader_smoke.py",
+      "blob": "1f14827168195f02f0d7047b17a6b3938fe4987d",
+      "additions": 22,
+      "deletions": 3
+    },
+    {
+      "path": "carr-library/scripts/windows_res08_native_picker_export.py",
+      "blob": "0b514b71cfafc728b82d91f89be97ecfed2b05c5",
+      "additions": 101,
+      "deletions": 10
+    }
+  ],
+  "lifecycle_review": [
+    "The corrected d1d owned MainFrame WM_CLOSE helper is unchanged: exact wxWindowNR/NVDA lookup, current owned PID,15s graceful wait,10s failed-cleanup wait, actual nonzero exit retention and strict zero exit remain.",
+    "retire_reader_with_dispatch is called at the end of the last extra_route, after all15 native actions, reopened capture/tone matching, Stop/Escape, queue/private-PCM restoration, endpoint/source/export/lease checks and module-origin recording. No later native keyboard or speech stage requires NVDA.",
+    "The new wrapper runs an ordinary wx MainLoop and advances the accepted retire_owned_reader generator with timer callbacks. Only the owned NVDA shutdown wait runs on frame.executor; the actual accessibility server stays dispatching on its GUI thread.",
+    "The before_shutdown audio diagnostic uses the exact selected endpoint and owned process before the shutdown future is created. It is not replaced by a post-exit diagnostic snapshot. observe_owned_audio remains explicitly diagnostic-only and cannot substitute for PCM evidence.",
+    "The per-route player capture is finalized before retirement. The outer loopback capture and bounded12-second/16-second-deadline diagnostic sampler are collected later by their existing owners; no required capture, source hash, packet, sampler-family, transcript, voice or endpoint checks were removed. The changed timing is explicit, not described as an unchanged outer order.",
+    "The donor requires actual normal owned exit while MainLoop remains running before canceling frame work, closing through the production handler, stopping progress/timer callbacks, observing HWND destruction and retaining exact desktop retirement evidence.",
+    "finish_owned_reader issues the shutdown request only when no prior receipt exists. A prior receipt must have matching owned PID, actual poll==receipt exit0, no forced termination, native_main_loop dispatch, complete desktop retirement flags, production-close initiation and a no-longer-live HWND. It cannot turn a bare exited process into a successful shutdown.",
+    "A failed prior retirement remains FAIL and cannot trigger a second close request. Owned-process-family cleanup, transcript copy and environment restoration still run. Original scenario exceptions retain cleanup notes instead of being replaced.",
+    "cleanup_pump removes the alive-NVDA assertion only from post-scenario resource cleanup, allowing remaining product windows/player resources to close after NVDA exits or fails. Native-action pumps and their NVDA-alive requirements remain unchanged.",
+    "The workflow's strict observer count increases467→468 solely for d1d's new compatibility-window refusal. New source qualification modules add coverage; no existing source module or zero-skip gate is removed."
+  ],
+  "targeted_validation": {
+    "command": "PYTHONPATH=src /workspace/scratch/3a6f438b1432/plan2-test-env/bin/python -m pytest -q scripts/qualification/res08/test_native_picker_shutdown.py --junitxml=/workspace/scratch/1184bf40204f/plan4-review/1bf55b98-lifecycle-contracts.xml",
+    "status": "PASS",
+    "passed": 18,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "elapsed_seconds": 0.25,
+    "junit": "/workspace/scratch/1184bf40204f/plan4-review/1bf55b98-lifecycle-contracts.xml",
+    "scope": "Only the new lifecycle risk: live dispatcher, owned zero/nonzero exit,13 malformed prior-receipt cases, primary-error preservation, all resource cleanup attempts and cleanup-failure propagation.",
+    "not_repeated": "Previous13 owner/retirement tests, full observer suite, model suites and native CI were not rerun by this reviewer."
+  },
+  "native_runs": {
+    "d1d": {
+      "run": 48420260088,
+      "head": "d1d2495ae6785f5ec23486475065380660afd37e",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "updated_at": "2026-12-09T22:29:08Z",
+      "interpretation": "Cancelled, not an actual native PASS or FAIL."
+    },
+    "current": {
+      "run": 48420701410,
+      "head": "1bf55b98d241d8d73314ff0ff68fd720aa31c275",
+      "status": "pending",
+      "conclusion": null,
+      "updated_at": "2026-12-09T22:29:09Z",
+      "primary_logs": "None available while pending; parent separately observed jobs[]."
+    }
+  },
+  "remaining_gate": "Fresh exact1bf5 EN/UK native results must prove normal owned NVDA exit0 without forced termination, observer closure, native frame retirement, endpoint cleanup and independent retained-artifact verification. The prior2de actual COM crash is not declared fixed by source tests.",
+  "last_completed_route_evidence": "2de37511 / run48416229171: both in-process product routes PASS, overall FAIL at owned NVDA COM shutdown.",
+  "repository_state": "Existing isolated plan4-work is clean at exact1bf55b98. No GitHub writes, new CI run, run cancellation or speculative patch."
+}

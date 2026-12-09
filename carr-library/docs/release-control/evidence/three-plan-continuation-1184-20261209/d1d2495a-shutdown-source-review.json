@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "reviewer": "/root/plan4_native",
+  "reviewed_at_utc": "2026-12-09T22:29:00Z",
+  "source": "d1d2495ae6785f5ec23486475065380660afd37e",
+  "parent": "34de892ba2b64fadf38eddae658768896d7fe60f",
+  "accepted_product_base": "2de37511b2a5516031df55eef341e7e8ad292218",
+  "verdict": "ACCEPT_SOURCE_FOR_TARGETED_NATIVE_QUALIFICATION",
+  "native_verdict": "CANCELLED_UNQUALIFIED",
+  "diff": [
+    {
+      "path": "carr-library/scripts/windows_nvda_reader_smoke.py",
+      "blob": "2b7d4634b0376d52a1c85ddca12c2792aa9631d7",
+      "additions": 3,
+      "deletions": 1
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+      "blob": "3c2d5422e402cf2445efa8925122308d5ea22470",
+      "additions": 16,
+      "deletions": 1
+    }
+  ],
+  "sha256": {
+    "carr-library/scripts/windows_nvda_reader_smoke.py": "658d15b45e082dbdff3f15e897860579f831252638f78c2d1d63b00acd3db219",
+    "carr-library/tests/ui/test_nvda_owned_research.py": "a224ce5c9c0bc7e306f9451ecd2cbfb83b125ecc1f9d555bbb180f6b924f837a"
+  },
+  "findings": [
+    "The lookup now names wxWindowNR/NVDA, matching the actual pinned wx MainFrame. It no longer selects the compatibility wxWindowClassNR window.",
+    "Missing MainFrame and foreign PID both refuse before sending WM_CLOSE. No compatibility-window fallback or global quit was introduced.",
+    "The pinned MainFrame EVT_CLOSE calls onExitCommand; the existing isolated profile sets askToExit=False, so the accepted request enters core.triggerNVDAExit while NVDA's own event loop remains active.",
+    "The original15-second graceful bound,10-second owned failed-cleanup bound, current process-live precondition, strict zero exit, forced-termination failure and exactly-one-message behavior remain intact.",
+    "A nonzero process returncode is now retained before the strict zero assertion. Codes7 and0xC0000005 remain FAIL.",
+    "The product main-thread wait and existing dispatcher lifetime are unchanged. This source change qualifies the ordinary NVDA close route, not a live-product-GUI retirement implementation.",
+    "No downstream scripts/tests/workflows in the reviewed checkout retain an exact WM_QUIT request-string assertion.",
+    "Native source hashes, product route, PCM/capture and full cleanup/retained-verifier gates were not changed."
+  ],
+  "targeted_tests": {
+    "status": "PASS",
+    "tests": 13,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "elapsed_seconds": 0.127,
+    "command": "PYTHONPATH=carr-library/src:carr-library/tests/ui:/workspace/scratch/b385f3b6c0c0/plan4-test-deps python3 -B -m unittest -v test_nvda_owned_research.OwnedShutdownTests test_nvda_owned_research.DirectorLiveShutdownTests",
+    "classes": [
+      "OwnedShutdownTests (8)",
+      "DirectorLiveShutdownTests (5)"
+    ],
+    "scope": "Source ownership/refusal/error/lifetime contracts only; no native acceptance claim"
+  },
+  "native": {
+    "run": 48420260088,
+    "head": "d1d2495ae6785f5ec23486475065380660afd37e",
+    "status_at_read": "completed",
+    "conclusion": "cancelled",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48420260088",
+    "primary_logs": "Run cancelled in favor of successor1bf55b98; no native acceptance inferred.",
+    "updated_at": "2026-12-09T22:29:08Z"
+  },
+  "rejected_intermediate": "/workspace/scratch/1184bf40204f/plan4-review/34de892b-rejected-successor.json",
+  "upstream_sources": [
+    "https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/winAPI/messageWindow.py",
+    "https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/gui/__init__.py#L142-L149",
+    "https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/gui/__init__.py#L331-L340"
+  ],
+  "acceptance_limit": "A correct owned MainFrame request does not yet prove that the observed UIA/COM finalization crash is resolved. Require fresh exact-source EN/UK native results, normal owned NVDA exit0, no forced termination, observer stop, endpoint cleanup and independent retained-artifact verification before native acceptance.",
+  "mutations": "None to GitHub or product code. Existing isolated checkout changed to exact d1d for targeted local tests; clean status."
+}

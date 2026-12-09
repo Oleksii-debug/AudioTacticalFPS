@@ -1,0 +1,1268 @@
+{
+  "schema": "resonance-independent-native-review/1",
+  "reviewer": "/root/plan4_native",
+  "review_date_utc": "2026-12-09T22:34:54.816356+00:00",
+  "authorization": "Read and independent local qualification only; no GitHub writes and no duplicate CI.",
+  "overall_verdict": "PRODUCT_SOURCE_ACCEPT_NATIVE_TEARDOWN_FAIL",
+  "plan": 4,
+  "whole_plan_status": "OPEN",
+  "physical_manual_status": "BLOCKED_EXTERNAL",
+  "picker": {
+    "pr": 3737,
+    "original_source": "c59a875b4f6740a8bbefb806e7da02f373c4aa91",
+    "original_run": 48408843835,
+    "original_job": 148678536642,
+    "original_verdict": "FAIL",
+    "original_failure": "Both locales reached actual owned Unicode Folder picker after successful converter actions. Enter navigated to the typed directory but did not accept the folder chooser. The observer required closure immediately, causing an AssertionError. Both original owned-NVDA shutdowns also failed.",
+    "source_suites": [
+      {
+        "module": "tests/ui/test_reading_desk_accessibility.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/ui/test_reader_keymap_context.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/ui/test_reader_command_dispatch.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/ui/test_nvda_player_flow.py",
+        "passed": 73,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/ui/test_reading_desk_actions.py",
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/audio/test_playback_configuration.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/ui/test_playback_controls.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/audio/test_res08_frame_navigation.py",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/audio/test_res08_device_buffers.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/audio/test_playback_processing.py",
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "source_suites_count": 10,
+    "original_locales": [
+      {
+        "ui_language": "en",
+        "status": "FAIL",
+        "original_player_checks": 19,
+        "actions": [
+          "files",
+          "inspect",
+          "apply",
+          "prepare",
+          "start",
+          "verify",
+          "new",
+          "refresh",
+          "load",
+          "verify",
+          "export"
+        ],
+        "file_picker": {
+          "kind": "file",
+          "title": "Choose local audio or video files",
+          "hwnd": 197234,
+          "owner": 197198,
+          "owner_chain": [
+            197234,
+            197198,
+            131892
+          ],
+          "pid": 2188,
+          "edit": 66502,
+          "edit_class": "Edit",
+          "typed": "D:\\a\\_temp\\resonance-nvda-reader-obw0llce\\Україна — player tone reference.wav",
+          "edit_readback": "D:\\a\\_temp\\resonance-nvda-reader-obw0llce\\Україна — player tone reference.wav",
+          "input": "SendInput Unicode + Enter",
+          "settled": true,
+          "speech_before_enter": 50
+        },
+        "folder_picker": {
+          "kind": "folder",
+          "title": "Choose the parent of a new export folder",
+          "hwnd": 197676,
+          "owner": 197198,
+          "owner_chain": [
+            197676,
+            197198,
+            131892
+          ],
+          "pid": 2188,
+          "edit": 132024,
+          "edit_class": "Edit",
+          "typed": "D:\\a\\_temp\\resonance-nvda-reader-obw0llce\\Експорт UI Ω",
+          "edit_readback": "D:\\a\\_temp\\resonance-nvda-reader-obw0llce\\Експорт UI Ω",
+          "input": "SendInput Unicode + Enter",
+          "settled": false,
+          "speech_before_enter": 168
+        },
+        "file_picker_return": {
+          "action": "files",
+          "after": 50,
+          "speech_sequence": 134,
+          "focus": {
+            "process_id": 2188,
+            "hwnd": 131944,
+            "name": "Add files...",
+            "value": null,
+            "text_info": null,
+            "role": "BUTTON",
+            "states": [
+              "FOCUSABLE",
+              "FOCUSED"
+            ]
+          },
+          "text": [
+            "Add files...  ",
+            "button  ",
+            "Alt плюс  ",
+            "f"
+          ],
+          "control_hwnd": 131944,
+          "owned_window": 197198
+        },
+        "shutdown": {
+          "status": "FAIL",
+          "owned_pid": 5140,
+          "forced_termination": false,
+          "window_handle": 196988,
+          "request": "WM_QUIT to owned PID window"
+        },
+        "cleanup_errors": [
+          "AssertionError: Owned NVDA did not shut down successfully."
+        ]
+      },
+      {
+        "ui_language": "uk",
+        "status": "FAIL",
+        "original_player_checks": 19,
+        "actions": [
+          "files",
+          "inspect",
+          "apply",
+          "prepare",
+          "start",
+          "verify",
+          "new",
+          "refresh",
+          "load",
+          "verify",
+          "export"
+        ],
+        "file_picker": {
+          "kind": "file",
+          "title": "Виберіть локальні аудіо- або відеофайли",
+          "hwnd": 328110,
+          "owner": 197538,
+          "owner_chain": [
+            328110,
+            197538,
+            197202
+          ],
+          "pid": 732,
+          "edit": 197456,
+          "edit_class": "Edit",
+          "typed": "D:\\a\\_temp\\resonance-nvda-reader-njz0aaxy\\Україна — player tone reference.wav",
+          "edit_readback": "D:\\a\\_temp\\resonance-nvda-reader-njz0aaxy\\Україна — player tone reference.wav",
+          "input": "SendInput Unicode + Enter",
+          "settled": true,
+          "speech_before_enter": 47
+        },
+        "folder_picker": {
+          "kind": "folder",
+          "title": "Виберіть батьківську папку для нової папки експорту",
+          "hwnd": 394226,
+          "owner": 197538,
+          "owner_chain": [
+            394226,
+            197538,
+            197202
+          ],
+          "pid": 732,
+          "edit": 262976,
+          "edit_class": "Edit",
+          "typed": "D:\\a\\_temp\\resonance-nvda-reader-njz0aaxy\\Експорт UI Ω",
+          "edit_readback": "D:\\a\\_temp\\resonance-nvda-reader-njz0aaxy\\Експорт UI Ω",
+          "input": "SendInput Unicode + Enter",
+          "settled": false,
+          "speech_before_enter": 169
+        },
+        "file_picker_return": {
+          "action": "files",
+          "after": 47,
+          "speech_sequence": 131,
+          "focus": {
+            "process_id": 732,
+            "hwnd": 328290,
+            "name": "Додати файли... (F)",
+            "value": null,
+            "text_info": null,
+            "role": "BUTTON",
+            "states": [
+              "FOCUSABLE",
+              "FOCUSED"
+            ]
+          },
+          "text": [
+            "Додати файли... (F)  ",
+            "button  ",
+            "Alt плюс  ",
+            "f"
+          ],
+          "control_hwnd": 328290,
+          "owned_window": 197538
+        },
+        "shutdown": {
+          "status": "FAIL",
+          "owned_pid": 5016,
+          "forced_termination": true,
+          "window_handle": 131888,
+          "request": "WM_QUIT to owned PID window",
+          "exit_code": 1
+        },
+        "cleanup_errors": [
+          "TimeoutExpired: Command '['D:\\\\a\\\\_temp\\\\res02-nvda-source-48408843835-1\\\\portable\\\\nvda.exe', '--minimal', '--ease-of-access', '--no-sr-flag', '--config-path', 'D:\\\\a\\\\_temp\\\\resonance-nvda-reader-njz0aaxy\\\\nvda-profile', '--log-file', 'D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-source-results\\\\player-uk\\\\nvda.log', '--log-level', '20', '--lang', 'en']' timed out after 15 seconds"
+        ]
+      }
+    ],
+    "successor_source": "62c2aca3e80ad3db1da2e64aad0849caddaf91d2",
+    "successor_source_file": "carr-library/scripts/windows_res08_native_picker_export.py",
+    "successor_blob": "ba723efa17a909e0a018428c1e0ad3a84e1485c5",
+    "successor_sha256": "b03820b74680d9a3a92c8db049cefc33eb052b0a1a273be42c7efa63809dddbf",
+    "diff": {
+      "files": 1,
+      "insertions": 64,
+      "deletions": 6,
+      "product_changes": 0
+    },
+    "review": [
+      "The diagnostic now observes the entered folder's leaf readback after Enter.",
+      "It resolves IDOK through GetDlgItem and validates process ownership, child status, control ID, visible/enabled state, class and exact native English Select Folder caption.",
+      "It reaches the confirmation control by real Tab keys, verifies owned focus and activates with Space.",
+      "Every input retains the foreground-window, owned dialog-title and owner-chain guards.",
+      "New acceptance receipts record the exact owned confirmation HWND, tab count, readback and keyboard action.",
+      "Existing NVDA-return, same-recording output/manifest, reopened playback and cleanup gates remain mandatory.",
+      "The patch does not change product paths, synthesize receipts or call the export service directly."
+    ],
+    "successor_run": 48413705060,
+    "successor_job": 148695916490,
+    "successor_runtime_verdict": "FAIL",
+    "next_action": "Keep the product2de focus fix; do not publish the superseded observer alternative. Diagnose exact primary COM shutdown crash, coordinate with current owner, preserve exit0/owned PID/window/cleanup requirements, and qualify a fresh source run plus full retained verifier before any native acceptance or DONE.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408843835/job/148678536642",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c59a875b4f6740a8bbefb806e7da02f373c4aa91...62c2aca3e80ad3db1da2e64aad0849caddaf91d2",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48413705060/job/148695916490"
+    ],
+    "receiver_impact_review": {
+      "receiver": "54e6d3ab3e253afae12063f768c1f546d968acae",
+      "scope": "All 300 actually imported product/bootstrap modules recorded by the c59a original; unchanged runtime on diagnostic62c2.",
+      "named_modules": 300,
+      "resolved": 300,
+      "recorded_source_digest_matches": 300,
+      "unchanged_blobs": 294,
+      "changed_blobs": 6,
+      "semantic_changes": {
+        "audio/book_plan.py": [
+          "split_parts"
+        ],
+        "audio/book_store.py": [
+          "BookStore.save"
+        ],
+        "ui/assistant_dialog.py": [
+          "show_assistant"
+        ],
+        "assistant/translation_state.py": [
+          "QWEN_CANONICAL_SCHEMA",
+          "QWEN_SCHEMAS",
+          "profile_splitter",
+          "is_hymt_job"
+        ],
+        "transcription_service.py": [
+          "TranscriptionService.reading_copy"
+        ],
+        "ui/transcription_dialog.py": [
+          "_error_text",
+          "reading",
+          "subtitles",
+          "export",
+          "compare_words"
+        ]
+      },
+      "assessment": "The changed functional routes are book narration, assistant review, old Qwen checkpoint identification, and transcription-derived actions. The fresh synthetic player/converter scenario exercises none of those domain routes; every directly used media conversion/player source blob is unchanged. This bounded comparison does not qualify those other domains or the whole receiver. Native62c2 failed at observer return and cleanup. Later product2de changes ui/media_conversion and requires a separate current receiver comparison before integration.",
+      "detail": "plan4-review/runtime-carry-62c2-to-54e6.json"
+    },
+    "successor_failure": "Exact62c2 proves native Unicode file, folder confirmation and name dialogs in both locales. The continuation then wrongly requires focus on Export while async export disables it; primary speech instead binds owned Close. Both NVDA shutdowns also fail.",
+    "successor_locales": [
+      {
+        "ui_language": "en",
+        "status": "FAIL",
+        "product_pid": 3440,
+        "actions": [
+          "files",
+          "inspect",
+          "apply",
+          "prepare",
+          "start",
+          "verify",
+          "new",
+          "refresh",
+          "load",
+          "verify",
+          "export"
+        ],
+        "pickers": [
+          {
+            "kind": "file",
+            "title": "Choose local audio or video files",
+            "hwnd": 197260,
+            "owner": 131988,
+            "owner_chain": [
+              197260,
+              131988,
+              131920
+            ],
+            "pid": 3440,
+            "edit": 66534,
+            "edit_class": "Edit",
+            "typed": "D:\\a\\_temp\\resonance-nvda-reader-eqfn9awg\\Україна — player tone reference.wav",
+            "edit_readback": "D:\\a\\_temp\\resonance-nvda-reader-eqfn9awg\\Україна — player tone reference.wav",
+            "input": "SendInput Unicode + Enter",
+            "settled": true,
+            "speech_before_enter": 50
+          },
+          {
+            "kind": "folder",
+            "title": "Choose the parent of a new export folder",
+            "hwnd": 197708,
+            "owner": 131988,
+            "owner_chain": [
+              197708,
+              131988,
+              131920
+            ],
+            "pid": 3440,
+            "edit": 132056,
+            "edit_class": "Edit",
+            "typed": "D:\\a\\_temp\\resonance-nvda-reader-eqfn9awg\\Експорт UI Ω",
+            "edit_readback": "D:\\a\\_temp\\resonance-nvda-reader-eqfn9awg\\Експорт UI Ω",
+            "input": "SendInput Unicode + Enter",
+            "settled": true,
+            "speech_before_enter": 170,
+            "navigation_edit_readback": "Експорт UI Ω",
+            "confirmation": {
+              "hwnd": 132064,
+              "control_id": 1,
+              "native_caption": "Select Folder",
+              "focused_hwnd": 132064,
+              "pid": 3440,
+              "keyboard": "SPACE",
+              "tab_presses": 1,
+              "speech_before_space": 227
+            }
+          },
+          {
+            "kind": "name",
+            "title": "Export verified audio",
+            "hwnd": 328314,
+            "owner": 131988,
+            "owner_chain": [
+              328314,
+              131988,
+              131920
+            ],
+            "pid": 3440,
+            "edit": 197604,
+            "edit_class": "Edit",
+            "typed": "Результат Ω",
+            "edit_readback": "Результат Ω",
+            "input": "SendInput Unicode + Enter",
+            "settled": true,
+            "speech_before_enter": 227
+          }
+        ],
+        "picker_returns": [
+          {
+            "action": "files",
+            "after": 50,
+            "speech_sequence": 134,
+            "focus": {
+              "process_id": 3440,
+              "hwnd": 131968,
+              "name": "Add files...",
+              "value": null,
+              "text_info": null,
+              "role": "BUTTON",
+              "states": [
+                "FOCUSABLE",
+                "FOCUSED"
+              ]
+            },
+            "text": [
+              "Add files...  ",
+              "button  ",
+              "Alt плюс  ",
+              "f"
+            ],
+            "control_hwnd": 131968,
+            "owned_window": 131988
+          }
+        ],
+        "nvda_shutdown": {
+          "status": "FAIL",
+          "owned_pid": 2204,
+          "forced_termination": false,
+          "window_handle": 197072,
+          "request": "WM_QUIT to owned PID window"
+        },
+        "cleanup_errors": [
+          "AssertionError: Owned NVDA did not shut down successfully."
+        ]
+      },
+      {
+        "ui_language": "uk",
+        "status": "FAIL",
+        "product_pid": 6564,
+        "actions": [
+          "files",
+          "inspect",
+          "apply",
+          "prepare",
+          "start",
+          "verify",
+          "new",
+          "refresh",
+          "load",
+          "verify",
+          "export"
+        ],
+        "pickers": [
+          {
+            "kind": "file",
+            "title": "Виберіть локальні аудіо- або відеофайли",
+            "hwnd": 132230,
+            "owner": 262984,
+            "owner_chain": [
+              132230,
+              262984,
+              197246
+            ],
+            "pid": 6564,
+            "edit": 197460,
+            "edit_class": "Edit",
+            "typed": "D:\\a\\_temp\\resonance-nvda-reader-ycmajjqm\\Україна — player tone reference.wav",
+            "edit_readback": "D:\\a\\_temp\\resonance-nvda-reader-ycmajjqm\\Україна — player tone reference.wav",
+            "input": "SendInput Unicode + Enter",
+            "settled": true,
+            "speech_before_enter": 50
+          },
+          {
+            "kind": "folder",
+            "title": "Виберіть батьківську папку для нової папки експорту",
+            "hwnd": 459878,
+            "owner": 262984,
+            "owner_chain": [
+              459878,
+              262984,
+              197246
+            ],
+            "pid": 6564,
+            "edit": 327796,
+            "edit_class": "Edit",
+            "typed": "D:\\a\\_temp\\resonance-nvda-reader-ycmajjqm\\Експорт UI Ω",
+            "edit_readback": "D:\\a\\_temp\\resonance-nvda-reader-ycmajjqm\\Експорт UI Ω",
+            "input": "SendInput Unicode + Enter",
+            "settled": true,
+            "speech_before_enter": 168,
+            "navigation_edit_readback": "Експорт UI Ω",
+            "confirmation": {
+              "hwnd": 393842,
+              "control_id": 1,
+              "native_caption": "Select Folder",
+              "focused_hwnd": 393842,
+              "pid": 6564,
+              "keyboard": "SPACE",
+              "tab_presses": 1,
+              "speech_before_space": 225
+            }
+          },
+          {
+            "kind": "name",
+            "title": "Експортувати перевірене аудіо",
+            "hwnd": 394014,
+            "owner": 262984,
+            "owner_chain": [
+              394014,
+              262984,
+              197246
+            ],
+            "pid": 6564,
+            "edit": 328530,
+            "edit_class": "Edit",
+            "typed": "Результат Ω",
+            "edit_readback": "Результат Ω",
+            "input": "SendInput Unicode + Enter",
+            "settled": true,
+            "speech_before_enter": 225
+          }
+        ],
+        "picker_returns": [
+          {
+            "action": "files",
+            "after": 50,
+            "speech_sequence": 134,
+            "focus": {
+              "process_id": 6564,
+              "hwnd": 262966,
+              "name": "Додати файли... (F)",
+              "value": null,
+              "text_info": null,
+              "role": "BUTTON",
+              "states": [
+                "FOCUSABLE",
+                "FOCUSED"
+              ]
+            },
+            "text": [
+              "Додати файли... (F)  ",
+              "button  ",
+              "Alt плюс  ",
+              "f"
+            ],
+            "control_hwnd": 262966,
+            "owned_window": 262984
+          }
+        ],
+        "nvda_shutdown": {
+          "status": "FAIL",
+          "owned_pid": 3760,
+          "forced_termination": false,
+          "window_handle": 131916,
+          "request": "WM_QUIT to owned PID window"
+        },
+        "cleanup_errors": [
+          "AssertionError: Owned NVDA did not shut down successfully."
+        ]
+      }
+    ],
+    "successor_close_primary_events": "/workspace/scratch/1184bf40204f/plan4-review/62c2-close-return-primary-events.json",
+    "observer_alternative": {
+      "status": "SUPERSEDED_BY_PRODUCT_FIX",
+      "base": "62c2aca3e80ad3db1da2e64aad0849caddaf91d2",
+      "superseded_by": "2de37511b2a5516031df55eef341e7e8ad292218",
+      "patch": "/workspace/scratch/1184bf40204f/plan4-review/picker_async_export_focus.patch",
+      "files_directory": "/workspace/scratch/1184bf40204f/plan4-review/observer-alternative",
+      "script_sha256": "97f3ba5b8ed711e00cf86a4468abdd221e303bb971b764ce09e90c729d6496ae",
+      "description": "Wait for exact successful async completion and output directory, bind actual owned Close and queued NVDA speech, send real Shift+Tab, then require fresh Export speech strictly after the navigation boundary. Original picker_returns.after, all 75 original requirements, native picker driver, PCM/manifest/capture/cleanup gates remain intact.",
+      "new_contracts": {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "observer_suite": {
+        "tests": 475,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 4.431,
+        "filelock_version": "3.29.0",
+        "native_windows": "NOT_RUN",
+        "receipt": "/workspace/scratch/1184bf40204f/plan4-review/picker-source-contracts.json"
+      },
+      "compile": "PASS",
+      "diff_check": "PASS",
+      "independent_review": "/workspace/scratch/1184bf40204f/plan4-review/async-export-independent.json",
+      "publication": "NOT_PUBLISHED",
+      "native": "NOT_RUN",
+      "integration_instruction": "Do not stack this Close-specific observer alternative on product2de37511, which intentionally restores Export focus. Preserved only as a reviewed alternative."
+    },
+    "product_successor": {
+      "source": "2de37511b2a5516031df55eef341e7e8ad292218",
+      "run": 48416229171,
+      "job": 148704950737,
+      "artifact": 16339129095,
+      "status": "SOURCE_ACCEPT_NATIVE_FAIL",
+      "product_file": "carr-library/src/carr_library/ui/media_conversion.py",
+      "product_sha256": "f869a8a0e29c4776703f8cb0b2975687b8ca12368b2056d1e906cdf233fa5a88",
+      "source_review": [
+        "Both native selection dialogs are destroyed before starting async export. Session guard is repeated after each modal and immediately before dispatch.",
+        "Current job and total are captured before dispatch; expected session generation binds the callback to its own operation.",
+        "The unchanged TranscriptionSession.arrived retires busy state and reenables controls before invoking successful completion. Cancellation/close, library replacement and worker errors do not reach the successful callback.",
+        "_exported rejects stale session, generation or job identity. It updates exact success status and restores focus only while the same dialog is shown, modal and active, the status control still has focus, and Export is enabled. User focus changes are preserved.",
+        "The observer script is unchanged from62c2. The actual retained tail contains only one matching Export queued-speech row after the final picker watermark in each locale: en242 after225; uk244 after227. No observed transient or stale Export receipt qualified these runs."
+      ],
+      "local_source_tests": {
+        "tests": 184,
+        "passed": 184,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 1.18,
+        "modules": [
+          "tests/ui/test_media_conversion.py",
+          "tests/ui/test_transcription_dialog.py"
+        ],
+        "junit": "/workspace/scratch/1184bf40204f/plan4-review/2de37511-product-contracts.xml"
+      },
+      "actual_windows_source_tests": {
+        "observer_contracts": 467,
+        "product_contracts": 449,
+        "product_modules": 12,
+        "failures": 0,
+        "skipped": 0
+      },
+      "native_locales": [
+        {
+          "ui_language": "en",
+          "overall_status": "FAIL",
+          "inline_route_status": "PASS",
+          "inline_native_review": "PASS",
+          "product_pid": 7408,
+          "action_count": 15,
+          "actions": [
+            {
+              "stage": "converter",
+              "action": "files",
+              "speech_sequence": 50
+            },
+            {
+              "stage": "converter",
+              "action": "inspect",
+              "speech_sequence": 136
+            },
+            {
+              "stage": "converter",
+              "action": "apply",
+              "speech_sequence": 142
+            },
+            {
+              "stage": "converter",
+              "action": "prepare",
+              "speech_sequence": 144
+            },
+            {
+              "stage": "converter",
+              "action": "start",
+              "speech_sequence": 149
+            },
+            {
+              "stage": "converter",
+              "action": "verify",
+              "speech_sequence": 154
+            },
+            {
+              "stage": "converter",
+              "action": "new",
+              "speech_sequence": 156
+            },
+            {
+              "stage": "converter",
+              "action": "refresh",
+              "speech_sequence": 158
+            },
+            {
+              "stage": "converter",
+              "action": "load",
+              "speech_sequence": 162
+            },
+            {
+              "stage": "converter",
+              "action": "verify",
+              "speech_sequence": 166
+            },
+            {
+              "stage": "converter",
+              "action": "export",
+              "speech_sequence": 168
+            },
+            {
+              "stage": "converter",
+              "action": "close",
+              "speech_sequence": 244
+            },
+            {
+              "stage": "reopened_player",
+              "action": "prepare",
+              "speech_sequence": 249
+            },
+            {
+              "stage": "reopened_player",
+              "action": "play",
+              "speech_sequence": 254
+            },
+            {
+              "stage": "reopened_player",
+              "action": "stop",
+              "speech_sequence": 256
+            }
+          ],
+          "pickers": [
+            {
+              "kind": "file",
+              "title": "Choose local audio or video files",
+              "hwnd": 197266,
+              "owner": 131724,
+              "owner_chain": [
+                197266,
+                131724,
+                131992
+              ],
+              "pid": 7408,
+              "edit": 66536,
+              "edit_class": "Edit",
+              "typed": "D:\\a\\_temp\\resonance-nvda-reader-eu1qwqrn\\Україна — player tone reference.wav",
+              "edit_readback": "D:\\a\\_temp\\resonance-nvda-reader-eu1qwqrn\\Україна — player tone reference.wav",
+              "input": "SendInput Unicode + Enter",
+              "settled": true,
+              "speech_before_enter": 50
+            },
+            {
+              "kind": "folder",
+              "title": "Choose the parent of a new export folder",
+              "hwnd": 197710,
+              "owner": 131724,
+              "owner_chain": [
+                197710,
+                131724,
+                131992
+              ],
+              "pid": 7408,
+              "edit": 132058,
+              "edit_class": "Edit",
+              "typed": "D:\\a\\_temp\\resonance-nvda-reader-eu1qwqrn\\Експорт UI Ω",
+              "edit_readback": "D:\\a\\_temp\\resonance-nvda-reader-eu1qwqrn\\Експорт UI Ω",
+              "input": "SendInput Unicode + Enter",
+              "settled": true,
+              "speech_before_enter": 168,
+              "navigation_edit_readback": "Експорт UI Ω",
+              "confirmation": {
+                "hwnd": 132066,
+                "control_id": 1,
+                "native_caption": "Select Folder",
+                "focused_hwnd": 132066,
+                "pid": 7408,
+                "keyboard": "SPACE",
+                "tab_presses": 1,
+                "speech_before_space": 225
+              }
+            },
+            {
+              "kind": "name",
+              "title": "Export verified audio",
+              "hwnd": 262800,
+              "owner": 131724,
+              "owner_chain": [
+                262800,
+                131724,
+                131992
+              ],
+              "pid": 7408,
+              "edit": 197606,
+              "edit_class": "Edit",
+              "typed": "Результат Ω",
+              "edit_readback": "Результат Ω",
+              "input": "SendInput Unicode + Enter",
+              "settled": true,
+              "speech_before_enter": 225
+            }
+          ],
+          "picker_returns": [
+            {
+              "action": "files",
+              "after": 50,
+              "speech_sequence": 134,
+              "focus": {
+                "process_id": 7408,
+                "hwnd": 131976,
+                "name": "Add files...",
+                "value": null,
+                "text_info": null,
+                "role": "BUTTON",
+                "states": [
+                  "FOCUSABLE",
+                  "FOCUSED"
+                ]
+              },
+              "text": [
+                "Add files...  ",
+                "button  ",
+                "Alt плюс  ",
+                "f"
+              ],
+              "control_hwnd": 131976,
+              "owned_window": 131724
+            },
+            {
+              "action": "export",
+              "after": 225,
+              "speech_sequence": 242,
+              "focus": {
+                "process_id": 7408,
+                "hwnd": 66512,
+                "name": "Export new folder...",
+                "value": null,
+                "text_info": null,
+                "role": "BUTTON",
+                "states": [
+                  "FOCUSABLE",
+                  "FOCUSED"
+                ]
+              },
+              "text": [
+                "Export new folder...  ",
+                "button  ",
+                "Alt плюс  ",
+                "e"
+              ],
+              "control_hwnd": 66512,
+              "owned_window": 131724
+            }
+          ],
+          "job": "73f9ce2c33dc4e46b07526c784438f63",
+          "job_status": "complete",
+          "pcm": [
+            1440000,
+            24000,
+            1,
+            2,
+            "6fbb7995fce78f149984fadcab52e82d8d0629c4fbcf6f05917bab4e057f4656"
+          ],
+          "export_sha256": "f20019bc7434da61fa63ce9c6278c70b351bdececd853bdeb52b4bf9a4490c37",
+          "export_manifest_sha256": "0f1b6a4742cdd490f36e9360495ccdec34be8b01614b33e8528cceb223728b67",
+          "prepared_sha256": "b50b60ffe13699001227bc0d7a7c8c11eee4a9b67c58e58b22a55ad75a8adf15",
+          "capture": {
+            "status": "PASS",
+            "actual_native": "WASAPI_CAPTURED",
+            "cleanup": "OWNED_RESOURCES_CLOSED",
+            "signal_packets": 656,
+            "nonzero_samples": 611868,
+            "wav_sha256": "40a858c168fc4ebd17964cd363f04d1eb246a87d1ab0c88a7f902bc85fbcff53",
+            "endpoint_id": "{0.0.0.00000000}.{79916772-64fe-4cd3-bd23-abf0e565b1e1}"
+          },
+          "nvda_shutdown": {
+            "status": "FAIL",
+            "owned_pid": 5828,
+            "forced_termination": false,
+            "window_handle": 393312,
+            "request": "WM_QUIT to owned PID window"
+          },
+          "cleanup_errors": [
+            "AssertionError: Owned NVDA did not shut down successfully."
+          ],
+          "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_player_smoke.py\", line 834, in main\n    run_owned(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_player_smoke.py\", line 812, in run_owned\n    support.run(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 1341, in run\n    finish_owned_reader(nvda, native, events, report, args.report.parent,\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 1267, in finish_owned_reader\n    raise first\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 1234, in finish_owned_reader\n    shutdown_owned_nvda(nvda, native, report['nvda_shutdown'])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 735, in shutdown_owned_nvda\n    require(process.returncode == 0, 'Owned NVDA did not shut down successfully.')\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 55, in require\n    raise AssertionError(message)\nAssertionError: Owned NVDA did not shut down successfully.\n",
+          "manual_nvda": "NOT_RUN",
+          "physical_keyboard": "NOT_RUN",
+          "physical_hearing": "NOT_RUN"
+        },
+        {
+          "ui_language": "uk",
+          "overall_status": "FAIL",
+          "inline_route_status": "PASS",
+          "inline_native_review": "PASS",
+          "product_pid": 7720,
+          "action_count": 15,
+          "actions": [
+            {
+              "stage": "converter",
+              "action": "files",
+              "speech_sequence": 50
+            },
+            {
+              "stage": "converter",
+              "action": "inspect",
+              "speech_sequence": 136
+            },
+            {
+              "stage": "converter",
+              "action": "apply",
+              "speech_sequence": 142
+            },
+            {
+              "stage": "converter",
+              "action": "prepare",
+              "speech_sequence": 144
+            },
+            {
+              "stage": "converter",
+              "action": "start",
+              "speech_sequence": 149
+            },
+            {
+              "stage": "converter",
+              "action": "verify",
+              "speech_sequence": 154
+            },
+            {
+              "stage": "converter",
+              "action": "new",
+              "speech_sequence": 156
+            },
+            {
+              "stage": "converter",
+              "action": "refresh",
+              "speech_sequence": 158
+            },
+            {
+              "stage": "converter",
+              "action": "load",
+              "speech_sequence": 162
+            },
+            {
+              "stage": "converter",
+              "action": "verify",
+              "speech_sequence": 166
+            },
+            {
+              "stage": "converter",
+              "action": "export",
+              "speech_sequence": 170
+            },
+            {
+              "stage": "converter",
+              "action": "close",
+              "speech_sequence": 246
+            },
+            {
+              "stage": "reopened_player",
+              "action": "prepare",
+              "speech_sequence": 251
+            },
+            {
+              "stage": "reopened_player",
+              "action": "play",
+              "speech_sequence": 256
+            },
+            {
+              "stage": "reopened_player",
+              "action": "stop",
+              "speech_sequence": 258
+            }
+          ],
+          "pickers": [
+            {
+              "kind": "file",
+              "title": "Виберіть локальні аудіо- або відеофайли",
+              "hwnd": 393612,
+              "owner": 262936,
+              "owner_chain": [
+                393612,
+                262936,
+                197244
+              ],
+              "pid": 7720,
+              "edit": 328678,
+              "edit_class": "Edit",
+              "typed": "D:\\a\\_temp\\resonance-nvda-reader-1_ad9_dj\\Україна — player tone reference.wav",
+              "edit_readback": "D:\\a\\_temp\\resonance-nvda-reader-1_ad9_dj\\Україна — player tone reference.wav",
+              "input": "SendInput Unicode + Enter",
+              "settled": true,
+              "speech_before_enter": 50
+            },
+            {
+              "kind": "folder",
+              "title": "Виберіть батьківську папку для нової папки експорту",
+              "hwnd": 263236,
+              "owner": 262936,
+              "owner_chain": [
+                263236,
+                262936,
+                197244
+              ],
+              "pid": 7720,
+              "edit": 328668,
+              "edit_class": "Edit",
+              "typed": "D:\\a\\_temp\\resonance-nvda-reader-1_ad9_dj\\Експорт UI Ω",
+              "edit_readback": "D:\\a\\_temp\\resonance-nvda-reader-1_ad9_dj\\Експорт UI Ω",
+              "input": "SendInput Unicode + Enter",
+              "settled": true,
+              "speech_before_enter": 170,
+              "navigation_edit_readback": "Експорт UI Ω",
+              "confirmation": {
+                "hwnd": 328832,
+                "control_id": 1,
+                "native_caption": "Select Folder",
+                "focused_hwnd": 328832,
+                "pid": 7720,
+                "keyboard": "SPACE",
+                "tab_presses": 1,
+                "speech_before_space": 227
+              }
+            },
+            {
+              "kind": "name",
+              "title": "Експортувати перевірене аудіо",
+              "hwnd": 328296,
+              "owner": 262936,
+              "owner_chain": [
+                328296,
+                262936,
+                197244
+              ],
+              "pid": 7720,
+              "edit": 525390,
+              "edit_class": "Edit",
+              "typed": "Результат Ω",
+              "edit_readback": "Результат Ω",
+              "input": "SendInput Unicode + Enter",
+              "settled": true,
+              "speech_before_enter": 227
+            }
+          ],
+          "picker_returns": [
+            {
+              "action": "files",
+              "after": 50,
+              "speech_sequence": 134,
+              "focus": {
+                "process_id": 7720,
+                "hwnd": 262926,
+                "name": "Додати файли... (F)",
+                "value": null,
+                "text_info": null,
+                "role": "BUTTON",
+                "states": [
+                  "FOCUSABLE",
+                  "FOCUSED"
+                ]
+              },
+              "text": [
+                "Додати файли... (F)  ",
+                "button  ",
+                "Alt плюс  ",
+                "f"
+              ],
+              "control_hwnd": 262926,
+              "owned_window": 262936
+            },
+            {
+              "action": "export",
+              "after": 227,
+              "speech_sequence": 244,
+              "focus": {
+                "process_id": 7720,
+                "hwnd": 328686,
+                "name": "Експортувати в нову папку... (E)",
+                "value": null,
+                "text_info": null,
+                "role": "BUTTON",
+                "states": [
+                  "FOCUSABLE",
+                  "FOCUSED"
+                ]
+              },
+              "text": [
+                "Експортувати в нову папку... (E)  ",
+                "button  ",
+                "Alt плюс  ",
+                "e"
+              ],
+              "control_hwnd": 328686,
+              "owned_window": 262936
+            }
+          ],
+          "job": "75e3e9ef399047c79aed93ee2a718330",
+          "job_status": "complete",
+          "pcm": [
+            1440000,
+            24000,
+            1,
+            2,
+            "6fbb7995fce78f149984fadcab52e82d8d0629c4fbcf6f05917bab4e057f4656"
+          ],
+          "export_sha256": "f20019bc7434da61fa63ce9c6278c70b351bdececd853bdeb52b4bf9a4490c37",
+          "export_manifest_sha256": "c58a978335915784787c07e1a8be9a2d3c61ef32c4cc193fb74d1c9178690e7d",
+          "prepared_sha256": "b50b60ffe13699001227bc0d7a7c8c11eee4a9b67c58e58b22a55ad75a8adf15",
+          "capture": {
+            "status": "PASS",
+            "actual_native": "WASAPI_CAPTURED",
+            "cleanup": "OWNED_RESOURCES_CLOSED",
+            "signal_packets": 654,
+            "nonzero_samples": 610306,
+            "wav_sha256": "090107af78d09b0b7a84a63f2add349dfaacd33d85cb062f0b6f1f47909eb17e",
+            "endpoint_id": "{0.0.0.00000000}.{79916772-64fe-4cd3-bd23-abf0e565b1e1}"
+          },
+          "nvda_shutdown": {
+            "status": "FAIL",
+            "owned_pid": 7264,
+            "forced_termination": false,
+            "window_handle": 131916,
+            "request": "WM_QUIT to owned PID window"
+          },
+          "cleanup_errors": [
+            "AssertionError: Owned NVDA did not shut down successfully."
+          ],
+          "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_player_smoke.py\", line 834, in main\n    run_owned(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_player_smoke.py\", line 812, in run_owned\n    support.run(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 1341, in run\n    finish_owned_reader(nvda, native, events, report, args.report.parent,\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 1267, in finish_owned_reader\n    raise first\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 1234, in finish_owned_reader\n    shutdown_owned_nvda(nvda, native, report['nvda_shutdown'])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 735, in shutdown_owned_nvda\n    require(process.returncode == 0, 'Owned NVDA did not shut down successfully.')\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 55, in require\n    raise AssertionError(message)\nAssertionError: Owned NVDA did not shut down successfully.\n",
+          "manual_nvda": "NOT_RUN",
+          "physical_keyboard": "NOT_RUN",
+          "physical_hearing": "NOT_RUN"
+        }
+      ],
+      "native_diagnostics": "/workspace/scratch/1184bf40204f/plan4-review/2de37511-native-diagnostics.json",
+      "cleanup_failure": "Both exact2de locales complete all 15 native UI actions, all 3 pickers, native Export return, same-recording PCM/export/manifest and reopened native captured output in-process. Both overall reports fail solely at owned NVDA shutdown nonzero exit; no forced termination. The offline full retained-artifact verifier also fails because the overall report is FAIL.",
+      "primary_nvda_crash": "Both NVDA logs first record Exiting and NVDA exit, then CRITICAL NVDA crashed during comtypes _post_coinit/unknwn.pyc:36 _shutdown. The main thread is in COM shutdown while the UIA MTA thread remains live; NVDA reports restarting unsafely. This is a real teardown failure, not a sound/export or picker-return failure.",
+      "causal_limit": "Pinned official source proves WM_QUIT invokes proper fallback cleanup, so a wholesale bypass claim is false. Actual UIA thread line584 is RemoveAllEventHandlers; termination waits only200ms before COM finalization can continue. Both actual traces prove unregistration is still in flight at the COM shutdown crash. The upstream daemon-lifetime overlap is established; the particular provider and whether keeping the product GUI dispatcher live resolves it remain unproved.",
+      "strict_acceptance": "Do not accept a nonzero NVDA exit or remove the owned cleanup gate. Product focus restoration is source-qualified and exercised successfully, but the complete native scenario remains FAIL until a fresh exact-source run passes teardown and retained-artifact replay.",
+      "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48416229171/job/148704950737",
+      "lifecycle_review": "/workspace/scratch/1184bf40204f/plan4-review/pinned-nvda-lifecycle-review.json",
+      "next_source_review": "If a local owned-worker retirement change is proposed, preserve PID/window ownership, exit0, original time bounds and artifact checks; record failure returncode before asserting zero. Qualify causality on a fresh exact-source Windows run before acceptance.",
+      "passed_route_inventory": "/workspace/scratch/1184bf40204f/plan4-review/2de37511-passed-route-checks.json",
+      "control_addendum": "/workspace/scratch/1184bf40204f/plan4-review/control-addendum.md",
+      "active_shutdown_owner": {
+        "comment": 7567564082,
+        "lane": "RES08-OWNED-NVDA-CLOSE-5CF-20261209",
+        "head_at_latest_read": "1bf55b98d241d8d73314ff0ff68fd720aa31c275",
+        "candidate_published": true,
+        "review_finding": "1bf5 composes corrected owned MainFrame close with live native GUI retirement.18 targeted new lifecycle tests PASS; no concrete source regression found. d1d run cancelled; exact1bf5 run48420701410 pending. No claim that the actual COM crash is fixed."
+      },
+      "live_gui_retirement_proposal": "See control-addendum.md. Keep the final GUI lifetime available until outer capture/sampler gates finish; launch one owned shutdown future while main-thread GUI dispatch continues, preserve the original receipt and consume that future in final cleanup instead of issuing a second quit. Donor source contracts prove ordering and ownership, not that it fixes the observed upstream UIA unregistration crash."
+    },
+    "shutdown_successors": [
+      {
+        "source": "34de892ba2b64fadf38eddae658768896d7fe60f",
+        "verdict": "REJECTED_WRONG_NATIVE_WINDOW",
+        "review": "/workspace/scratch/1184bf40204f/plan4-review/34de892b-rejected-successor.json"
+      },
+      {
+        "source": "d1d2495ae6785f5ec23486475065380660afd37e",
+        "verdict": "ACCEPT_SOURCE_FOR_TARGETED_NATIVE_QUALIFICATION",
+        "tests": 13,
+        "native_run": 48420260088,
+        "native_status": "CANCELLED_UNQUALIFIED",
+        "review": "/workspace/scratch/1184bf40204f/plan4-review/d1d2495a-shutdown-source-review.json",
+        "native_cancelled_at": "2026-12-09T22:29:08Z"
+      },
+      {
+        "source": "1bf55b98d241d8d73314ff0ff68fd720aa31c275",
+        "verdict": "ACCEPT_SOURCE_NATIVE_PENDING",
+        "tests": 18,
+        "native_run": 48420701410,
+        "native_status": "PENDING",
+        "review": "/workspace/scratch/1184bf40204f/plan4-review/1bf55b98-lifecycle-source-review.json"
+      }
+    ]
+  },
+  "derivative": {
+    "pr": 3743,
+    "original_source": "830b5764bf420c02529e2f2ecec374eef0b27d16",
+    "original_run": 48408906941,
+    "original_jobs": [
+      148678759888,
+      148678761117
+    ],
+    "original_verdict": "FAIL",
+    "locales": [
+      {
+        "job": 148678759888,
+        "language": "en",
+        "source_tests": 467,
+        "native_checks": 124,
+        "failures": [
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_res13_derivative_audio_smoke.py\", line 1092, in step\n    raise TimeoutError(description)\nTimeoutError: Fresh owned derivative eSpeak and non-silent render: actual accepted derivative\n",
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_res13_derivative_audio_smoke.py\", line 1183, in main\n    run_native(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_res13_derivative_audio_smoke.py\", line 1133, in run_native\n    raise AssertionError('Native provider route failed; see retained failures.')\nAssertionError: Native provider route failed; see retained failures.\n"
+        ],
+        "nvda_process_stopped": true,
+        "audio_phase_status": [
+          {
+            "description": "actual accepted derivative",
+            "status": "FAIL"
+          }
+        ]
+      },
+      {
+        "job": 148678761117,
+        "language": "uk",
+        "source_tests": 467,
+        "native_checks": 124,
+        "failures": [
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_res13_derivative_audio_smoke.py\", line 1092, in step\n    raise TimeoutError(description)\nTimeoutError: Fresh owned derivative eSpeak and non-silent render: actual accepted derivative\n",
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_res13_derivative_audio_smoke.py\", line 1183, in main\n    run_native(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_res13_derivative_audio_smoke.py\", line 1133, in run_native\n    raise AssertionError('Native provider route failed; see retained failures.')\nAssertionError: Native provider route failed; see retained failures.\n"
+        ],
+        "nvda_process_stopped": true,
+        "audio_phase_status": [
+          {
+            "description": "actual accepted derivative",
+            "status": "FAIL"
+          }
+        ]
+      }
+    ],
+    "root_cause": "The original readiness predicate queried audio packet counters while the owned WASAPI context was still open; the retained capture totals are finalized on context exit. This is diagnostic lifecycle failure, not proof of missing product speech.",
+    "owner_successor_local_commit": "3e5efaa87edbb655d2b2039de2b2dd25c9d623ef",
+    "owner_successor_remote_status": "NOT_YET_OBSERVED",
+    "local_source_verdict": "PASS_12_EXISTING_RECEIPT_TESTS",
+    "command": "PYTHONPATH=src python3 -m unittest discover -s tests/ui -p 'test_res13_derivative_audio_receipt.py' -v",
+    "execution": {
+      "python": "3.12.16",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "elapsed_seconds": 0.046
+    },
+    "source_review": "Wait for fresh owned generated/synth text and synth_done while capture is open, close capture, then validate packet counts, endpoint binding, cleanup and independently decoded format-aware PCM. Original nonzero thresholds and old failures remain.",
+    "limitations": [
+      "No local Windows native execution.",
+      "No acoustic content alignment, physical keyboard/hearing or model language quality.",
+      "The new isolated clone has one unrelated missing documentation blob; only named unchanged source dependencies and the focused new receipt suite were used.",
+      "CI-only PR3743 must not be merged as a product change."
+    ],
+    "latest_live_source": "40e22b3b05b0c052b76d247ad00a6c00f8808cd5",
+    "latest_live_note": "Other owner published a successor. Earlier independent 12 source contracts PASS for the equivalent local derivative capture-finalization patch; no native success is asserted here without reading its fresh actual result."
+  },
+  "remaining_original_plan_requirements": [
+    "D02-C independent pronunciation and manual Windows/NVDA.",
+    "D08-C physical sound/manual keyboard and agreed common candidate.",
+    "D16-B manual Windows11/NVDA and principal journeys."
+  ],
+  "github_changes": "None by this reviewer. Other owners advanced PR3737 to 2de37511 and PR3743 to 40e22b3b; local alternative was preserved and not published.",
+  "local_deliverable": "/workspace/scratch/1184bf40204f/plan4-review-result.json",
+  "latest_candidate_review": "/workspace/scratch/1184bf40204f/plan4-review/1bf55b98-lifecycle-source-review.json"
+}
