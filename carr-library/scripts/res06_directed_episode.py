@@ -32,7 +32,7 @@ class SelectedSourceRequest(OneLocalRequest):
         # Check both complete decoded text and individual authored dialogue lines.
         # The public fixture contains distinctive complete lines, not merely a title.
         for line in self.source.splitlines():
-            if line.startswith(('Lada: ', 'Mykyta: ')):
+            if line.startswith(('Lada: ', 'Mykyta: ', 'Narrator: ')):
                 require(line not in wire and line.split(': ', 1)[1] not in wire,
                         'Authored dialogue leaked into selected-source model wire.')
         require(json.dumps(self.source, ensure_ascii=False)[1:-1] not in wire,
