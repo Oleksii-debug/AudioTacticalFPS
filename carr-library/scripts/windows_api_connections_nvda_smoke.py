@@ -200,16 +200,21 @@ def main():
         def speak(name, parts):
             yield from wait(lambda: spoken(name, parts), 'actual NVDA eSpeak: ' + name)
         def open_settings():
-            mark('settings')
+            mark('settings menu')
             item_label = 'Підключення ШІ та API...' if language == 'uk' else 'AI and API connections...'
             indices = [i for i in range(frame.menu_bar.GetMenuCount())
                        if any(item.GetItemLabelText() == item_label for item in frame.menu_bar.GetMenu(i).GetMenuItems())]
             check('ordinary menu has one API connection command', len(indices) == 1)
-            press(wx.WXK_F10)
-            press(wx.WXK_HOME)
-            for _ in range(indices[0]):
-                press(wx.WXK_RIGHT)
-            press(wx.WXK_DOWN)
+            check('ordinary settings menu retains its E mnemonic',
+                  '&e' in frame.menu_bar.GetMenuLabel(indices[0]).casefold())
+            # Wait for the real native menu selection before its activation.
+            # A burst of positional keys can outrun native menu transitions.
+            press(ord('E'), wx.MOD_ALT)
+            yield from wait(lambda: any(r.get('kind') == 'focus' and r.get('process_id') == os.getpid()
+                and r.get('name') == item_label for r in support.read_events(events)[marks['settings menu']:]),
+                'native Settings menu exposes the exact API command')
+            yield from speak('settings menu', ['Підключення' if language == 'uk' else 'connections'])
+            mark('settings')
             press(wx.WXK_RETURN)
             yield from wait(lambda: modal(tr('AI and API connections')) is not None, 'ordinary keyboard opens API settings')
             dialog = modal(tr('AI and API connections'))
@@ -217,7 +222,7 @@ def main():
             check('saved provider label and scope stay literal', saved.GetCount() == 1 and profile.name in saved.GetString(0)
                   and profile.provider in saved.GetString(0) and tr('local service') in saved.GetString(0))
             saved.SetFocus()
-            yield from speak('settings', [tr('AI and API connections'), profile.name])
+            yield from speak('settings', ['Підключення' if language == 'uk' else 'connections', profile.name])
             check('opening and describing settings did not dispatch', calls == [])
         def enter_prompt(title, value):
             yield from wait(lambda: modal(tr(title)) is not None, 'native prompt: ' + title)
@@ -225,6 +230,7 @@ def main():
             text = dialog.GetTextCtrl()
             text.SetFocus()
             type_text(value)
+            yield from wait(lambda: dialog.GetValue() == value, 'native keyboard input delivered: ' + title)
             check('keyboard typed exact ' + title, dialog.GetValue() == value)
             dialog.FindWindow(wx.ID_OK).SetFocus()
             press(wx.WXK_SPACE)
@@ -301,9 +307,19 @@ def main():
 
         def fail(reason):
             report['failures'].append(reason)
+            report.update(keyboard_events=keys, speech_assertions=speech_rows)
+            (output / 'incomplete-result.json').write_text(
+                json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+            print('FAIL: ' + reason, flush=True)
             for timer in timers:
                 timer.Stop()
             try:
+                # End the owned native menu loop as well as wx modal loops.
+                # A menu is not a wx.Dialog and cannot be unwound by EndModal.
+                pid = ctypes.c_ulong()
+                user32.GetWindowThreadProcessId(user32.GetForegroundWindow(), ctypes.byref(pid))
+                if pid.value == os.getpid():
+                    user32.EndMenu()
                 press(wx.WXK_ESCAPE)
             except BaseException:
                 report['failures'].append(traceback.format_exc())

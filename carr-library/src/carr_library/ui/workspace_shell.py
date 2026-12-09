@@ -62,9 +62,11 @@ class WorkspaceFrame(wx.Frame):
         self.citation_credit = wx.StaticText(self.host, label=ATTRIBUTION)
         self.citation_credit.SetName('Citation processor attribution. ' + ATTRIBUTION.replace('\n', ' '))
         self.layout.Add(self.citation_credit, 0, wx.EXPAND)
+        # MSAA associates a choice with its preceding native static label;
+        # sizer order and SetName alone do not repair that sibling relation.
+        self.scope_caption = wx.StaticText(self.host, label='Library and research topic')
         self.choice = wx.Choice(self.host)
         self.choice.SetName('Library and research topic')
-        self.scope_caption = wx.StaticText(self.host, label='Library and research topic')
         self.layout.Add(self.scope_caption)
         self.layout.Add(self.choice, 0, wx.EXPAND)
         self._shell_buttons = []
@@ -121,6 +123,9 @@ class WorkspaceFrame(wx.Frame):
                         apply_language = getattr(current, 'apply_catalog_language', None)
                         if callable(apply_language):
                             apply_language()
+                        apply_topics = getattr(current, 'apply_topic_language', None)
+                        if callable(apply_topics):
+                            apply_topics()
                         break
         # A service or the desktop controller may have replaced our status.
         # Do not translate or overwrite an unrelated message or source text.
