@@ -1,0 +1,75 @@
+name: RES-01 matched public Piper carrier baseline (diagnostic only)
+on:
+  push:
+    branches: ['qualification/res01-piper-pair-baseline-d1ac1de']
+permissions:
+  contents: read
+jobs:
+  carrier:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify exact receiver tree and install frozen source dependencies only
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD:carr-library/src).Trim() -ne '1630049d0fd229eae44ed422ce2ac92ab7cce15e') { throw 'Wrong product tree' }
+          $product = (Resolve-Path carr-library).Path
+          "PYTHONPATH=$product/src;$product/scripts" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "OUTPUT=$env:RUNNER_TEMP/res01-piper-pair" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --require-hashes --no-deps -r carr-library/packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m py_compile carr-library/scripts/res01_piper_pair_baseline.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Remove-Item -Recurse -Force carr-library/scripts/__pycache__ -ErrorAction SilentlyContinue
+      - name: Prepare both exact product carrier packs and reviewed independent ASR
+        run: |
+          python -B carr-library/scripts/res01_piper_pair_baseline.py --phase prepare --output $env:OUTPUT
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Real registered local carriers and matched independent WER CER with executable egress blocks
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $names = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Firewall profiles must be enabled' }
+            $programs = @((Get-Command python).Source, (Join-Path $env:OUTPUT 'piper-en/piper.exe'), (Join-Path $env:OUTPUT 'piper-uk/piper.exe'), (Join-Path $env:OUTPUT 'asr-work/extracted/python/python.exe'))
+            foreach ($program in $programs) {
+              $name = "res01-pair-$env:GITHUB_RUN_ID-$($names.Count)"
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -Enabled True | Out-Null
+              $names += $name
+              $rule = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore)
+              $filter = @($rule | Get-NetFirewallApplicationFilter)
+              if ($rule.Count -ne 1 -or $filter.Count -ne 1 -or $rule[0].Action -ne 'Block' -or $rule[0].Enabled -ne 'True' -or $rule[0].Direction -ne 'Outbound' -or $filter[0].Program -ine (Resolve-Path -LiteralPath $program).Path) { throw 'Egress block not active' }
+            }
+            $env:HF_HUB_OFFLINE = '1'
+            python -B carr-library/scripts/res01_piper_pair_baseline.py --phase run --output $env:OUTPUT
+            if ($LASTEXITCODE -ne 0) { throw 'Matched carrier probe failed' }
+            Get-Content (Join-Path $env:OUTPUT 'evidence/quality.json') -Raw
+          } finally {
+            foreach ($name in $names) { Remove-NetFirewallRule -Name $name -ErrorAction Continue }
+          }
+      - name: Preserve bounded public receipts only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res01-piper-pair-baseline-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/res01-piper-pair/evidence/*.json
+          if-no-files-found: warn
+          retention-days: 7
