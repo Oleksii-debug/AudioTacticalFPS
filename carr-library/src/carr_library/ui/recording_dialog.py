@@ -200,6 +200,10 @@ def show_recording(frame, *, on_selected=None):
             later(100, poll_cleanup)
 
     def display_record(event=None):
+        nonlocal generation
+        if event is not None:
+            generation += 1
+            cancel_content_request()
         index = saved.GetSelection()
         if 0 <= index < len(records):
             value = records[index]
@@ -211,7 +215,9 @@ def show_recording(frame, *, on_selected=None):
         controls()
 
     def show_records(values, select_id=None):
-        nonlocal records
+        nonlocal records, generation
+        generation += 1
+        cancel_content_request()
         records = tuple(values)
         saved.SetItems([f"{row['title']} ({row['created'][:19]})" for row in records])
         selected = next((index for index, row in enumerate(records) if row['id'] == select_id), wx.NOT_FOUND)
@@ -490,30 +496,51 @@ def show_recording(frame, *, on_selected=None):
             status.SetValue(tr(str(exc)))
 
     def preview(event=None):
+        nonlocal generation
         index = saved.GetSelection()
         if busy or not current() or not 0 <= index < len(records):
             return
+        selected = records[index]
+        selected_id = selected['id']
+        generation += 1
         cancelled.clear()
         current_generation = generation
         cancel_content_request()
+
+        def selected_current():
+            if not current() or closing or busy:
+                return False
+            selection = saved.GetSelection()
+            return (current() and not closing and not busy and not cancelled.is_set()
+                    and generation == current_generation and selection == index
+                    and 0 <= index < len(records) and records[index] is selected
+                    and selected['id'] == selected_id)
+
         def complete(value):
             nonlocal content_request
             if operation_cancelled() or generation != current_generation:
                 raise AudioCancelled('Saved recording playback cancelled before use.')
-            def play():
-                # The native quiet-state query can dispatch Cancel or Close
-                # before the shared media request calls this action.
-                if not operation_cancelled() and generation == current_generation:
+            if not selected_current():
+                return
+
+            def play_selected():
+                # Quiet-output readiness can re-enter native choice handlers.
+                # Retiring a pending request does not stop existing playback.
+                if selected_current():
                     player.play(value['path'])
-            content_request = progress.media_action(play,
-                alive=lambda: not operation_cancelled() and generation == current_generation,
-                failed=lambda exc: status.SetValue(tr(str(exc))) if current() else None)
-        run(lambda: service.get(records[index]['id'], cancelled=operation_cancelled), complete, tr('Verifying saved recording'))
+
+            content_request = progress.media_action(play_selected, alive=selected_current,
+                failed=lambda exc: status.SetValue(tr(str(exc))) if selected_current() else None)
+        run(lambda: service.get(selected_id, cancelled=operation_cancelled), complete, tr('Verifying saved recording'))
 
     def use(event=None):
+        nonlocal generation
         index = saved.GetSelection()
-        if busy or not 0 <= index < len(records):
+        if busy or not current() or not 0 <= index < len(records):
             return
+        selected_id = records[index]['id']
+        generation += 1
+        cancel_content_request()
         cancelled.clear()
         current_generation = generation
         def complete(value):
@@ -524,7 +551,7 @@ def show_recording(frame, *, on_selected=None):
                 on_selected(value)
             selected_result = value
             dialog.EndModal(wx.ID_OK)
-        run(lambda: service.get(records[index]['id'], cancelled=operation_cancelled), complete, tr('Verifying selected recording'))
+        run(lambda: service.get(selected_id, cancelled=operation_cancelled), complete, tr('Verifying selected recording'))
 
     def close(event=None):
         nonlocal closing, generation

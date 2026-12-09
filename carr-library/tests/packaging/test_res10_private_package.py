@@ -62,7 +62,65 @@ def prepared(tmp_path):
     return bundle, evidence, commit, output
 
 
-def test_native_transfer_refusal_preserves_exact_staging_and_inputs(prepared, monkeypatch):
+def test_native_transfer_refuses_before_reading_or_copying_local_payload(prepared, monkeypatch):
+    bundle, evidence, commit, output = prepared
+    before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
+    observed = {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()}
+    load = package.module
+    delivery, verifier = load("create_delivery"), load("install_windows")
+    read = verifier._read_metadata
+    metadata_reads = []
+
+    def evidence_only(root, path, *args, **kwargs):
+        metadata_reads.append(path)
+        assert root == evidence, "A non-transferable profile must not read its local payload."
+        return read(root, path, *args, **kwargs)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("A non-transferable profile must not verify, stage, or publish its payload.")
+
+    monkeypatch.setattr(verifier, "_read_metadata", evidence_only)
+    monkeypatch.setattr(verifier, "verify", forbidden)
+    monkeypatch.setattr(package.tempfile, "TemporaryDirectory", forbidden)
+    monkeypatch.setattr(delivery, "create_delivery", forbidden)
+    monkeypatch.setattr(package, "module", lambda name: {
+        "create_delivery": delivery, "install_windows": verifier,
+    }[name])
+    with pytest.raises(ValueError, match="Supplemental native runtime distribution clearance"):
+        package.deliver(*prepared)
+    assert metadata_reads == [evidence / "qualification.json", evidence / "bundle-manifest.json"]
+    assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()} == before
+    assert {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()} == observed
+    assert not output.exists()
+    assert not list(output.parent.glob("res10-qualified-*"))
+    assert not list(output.parent.rglob("*.zip"))
+
+
+@pytest.fixture
+def downstream_integrity_only(monkeypatch):
+    """Reach old reconstruction checks with synthetic first-admission approval.
+
+    This fixture isolates downstream integrity; it grants no production rights.
+    The unchanged publisher's second transfer gate must still refuse the stage.
+    """
+    load = package.module
+    delivery = load("create_delivery")
+    transfer_gate = delivery._require_transferable_runtime_inventory
+    admissions = []
+
+    def admit_first_synthetic_call(manifest):
+        admissions.append(manifest)
+        if len(admissions) > 1:
+            transfer_gate(manifest)
+
+    monkeypatch.setattr(delivery, "_require_transferable_runtime_inventory", admit_first_synthetic_call)
+    monkeypatch.setattr(package, "module", lambda name: delivery if name == "create_delivery" else load(name))
+    yield admissions
+    assert admissions, "The reconstruction path must first pass transfer admission."
+
+
+def test_native_transfer_refusal_preserves_exact_staging_and_inputs(
+        prepared, monkeypatch, downstream_integrity_only):
     bundle, evidence, commit, output = prepared
     before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
     observed = {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()}
@@ -88,6 +146,7 @@ def test_native_transfer_refusal_preserves_exact_staging_and_inputs(prepared, mo
     assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()} == before
     assert {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()} == observed
     assert len(stages) == 1 and not stages[0].exists()
+    assert len(downstream_integrity_only) == 2
     assert not output.exists()
     assert not list(output.parent.rglob("*.zip"))
     assert not list(output.parent.glob("res10-qualified-*"))
@@ -121,7 +180,7 @@ def test_manifest_paths_rejected_before_payload_access(prepared, name):
     assert not output.exists()
 
 
-def test_symlinked_metadata_parent_refuses_without_writing_outside(prepared):
+def test_symlinked_metadata_parent_refuses_without_writing_outside(prepared, downstream_integrity_only):
     bundle, evidence, commit, output = prepared
     outside = bundle.parent / "outside-ocr"
     (bundle / "ocr").rename(outside)
@@ -133,7 +192,7 @@ def test_symlinked_metadata_parent_refuses_without_writing_outside(prepared):
     assert not output.exists()
 
 
-def test_changed_executable_is_not_adapted_or_published(prepared):
+def test_changed_executable_is_not_adapted_or_published(prepared, downstream_integrity_only):
     bundle, evidence, commit, output = prepared
     manifest = json.loads((evidence / "bundle-manifest.json").read_bytes())
     manifest["files"]["runtime/python.exe"] = hashlib.sha256(b"different bytes").hexdigest()
@@ -197,7 +256,8 @@ def test_qualified_native_profile_refuses_transfer_without_mutating_inputs(prepa
 
 
 
-def test_late_receipt_change_cannot_publish_qualified_native_profile(prepared, monkeypatch):
+def test_late_receipt_change_cannot_publish_qualified_native_profile(
+        prepared, monkeypatch, downstream_integrity_only):
     bundle, evidence, commit, output = prepared
     original = (evidence / "qualification.json").read_bytes()
     before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
@@ -222,6 +282,7 @@ def test_late_receipt_change_cannot_publish_qualified_native_profile(prepared, m
     with pytest.raises(ValueError, match="Supplemental native runtime distribution clearance"):
         package.deliver(*prepared)
     assert len(calls) == 1
+    assert len(downstream_integrity_only) == 2
     assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()} == before
     observed[Path("qualification.json")] = b'{"status":"FAIL"}'
     assert {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()} == observed

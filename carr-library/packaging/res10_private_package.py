@@ -3,7 +3,8 @@
 This orchestrates the existing builders. It publishes no runtime binaries.
 Use ``assemble`` on Windows for qualification, then use the uploaded first-party
 wheel with ``assemble --wheel`` locally. ``deliver`` requires the successful
-Windows receipt and compares every delivered file before calling create_delivery.
+Windows receipt and transfer permission before reading or copying local payloads.
+An admissible transfer still compares every delivered file before create_delivery.
 The profile includes no semantic model, audio runtime or native EXE launcher.
 """
 import argparse
@@ -157,6 +158,10 @@ def deliver(bundle, evidence, commit, output):
                            ("bundled_audio_runtime", False), ("bundled_launcher", False)):
         if manifest.get(flag) is not expected:
             raise ValueError("Windows receipt does not describe this private OCR package profile.")
+    # A successful local Windows run does not grant transfer rights. Refuse an
+    # uncleared profile before hashing or copying its potentially large payload.
+    # The publisher independently repeats this gate on the exact staged bytes.
+    delivery._require_transferable_runtime_inventory(manifest)
     local_raw = verifier._read_metadata(bundle, bundle / "bundle-manifest.json", verifier.MAX_MANIFEST)
     local = verifier._manifest(bundle, local_raw)
     if ({k: v for k, v in manifest.items() if k != "files"}
