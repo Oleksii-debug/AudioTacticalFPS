@@ -1,0 +1,80 @@
+{
+  "schema": "independent-local-research-review-context/1",
+  "reviewed_commit": "7ac6ecfae8117b86adb05da9df8b6c996070bf21",
+  "workflow_run": 48323526968,
+  "claim_review": {
+    "path": "independent-claim-review.json",
+    "sha256": "e8b1a75cc17d69562ab6c9797268c99c547f34ff25011e17f49b4b4adb3895a4",
+    "status": "FAIL_ONE_SUMMARY_PROCEDURE"
+  },
+  "cohort_exposure": {
+    "regression": "EXPOSED_BEFORE_CURRENT_RUN",
+    "v2": "EXPOSED_BY_CURRENT_COMPLETED_RUN_AND_INDEPENDENT_REVIEW",
+    "future_fix_requirement": "A generic future prompt or implementation change requires an independently authored fresh untouched cohort in addition to retained regression evidence, under the unchanged frozen policy. Neither exposed cohort may be renamed untouched.",
+    "first_raw_outputs_preserved": true
+  },
+  "actual_invocation": {
+    "evidence": "actual-qwen/server-parameters.txt",
+    "workflow": ".github/workflows/res11-local-research-answers.yml",
+    "workflow_lines": "146–150",
+    "temperature": 0,
+    "seed": 42,
+    "context_size": 4096,
+    "threads": 2,
+    "gpu_layers": 0,
+    "maximum_predicted_tokens": 512,
+    "model": "qwen2.5-7b-instruct-q4_k_m",
+    "runtime_version": "b6000-4762ad73",
+    "runtime_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+    "all_twenty_request_sampler_overrides": "ABSENT",
+    "observed_http_completions": 20
+  },
+  "upstream_defaults": {
+    "evidence_kind": "INFERRED_FROM_EXACT_PINNED_UPSTREAM_SOURCE; not separately echoed per request",
+    "top_k": 40,
+    "top_p": 0.95,
+    "min_p": 0.05,
+    "typical_p": 1,
+    "dynamic_temperature_range": 0,
+    "repeat_penalty": 1,
+    "frequency_penalty": 0,
+    "presence_penalty": 0
+  },
+  "interpretation": "The pinned server starts from global CLI sampling defaults for each request and only overrides temperature/seed/top-k/top-p/min-p when those keys are present. All retained requests omit them. The explicit temperature-zero setting selects the highest-logit token in this runtime. No evidence supports random-temperature sampling or an uncontrolled seed as the cause of the one semantic failure. Greedy generation does not establish semantic correctness or a universal bitwise determinism guarantee across hardware/runtime changes.",
+  "primary_sources": [
+    {
+      "repository": "ggml-org/llama.cpp",
+      "ref": "b6000",
+      "path": "tools/server/server.cpp",
+      "blob_sha": "022b5d0b310340044bfa3e3233d7700cfa83246f",
+      "url": "https://github.com/ggml-org/llama.cpp/blob/b6000/tools/server/server.cpp",
+      "lines": "250–294"
+    },
+    {
+      "repository": "ggml-org/llama.cpp",
+      "ref": "b6000",
+      "path": "common/common.h",
+      "blob_sha": "00f42694eafa8ceba8d5f923767a1d8271b6f0b5",
+      "url": "https://github.com/ggml-org/llama.cpp/blob/b6000/common/common.h",
+      "lines": "130–151"
+    },
+    {
+      "repository": "ggml-org/llama.cpp",
+      "ref": "b6000",
+      "path": "src/llama-sampling.cpp",
+      "blob_sha": "bfbf5fa23011240c0dec57b390670ef1ff47079b",
+      "url": "https://github.com/ggml-org/llama.cpp/blob/b6000/src/llama-sampling.cpp",
+      "lines": "179–197"
+    }
+  ],
+  "new_model_calls": 0,
+  "prompt_changes": false,
+  "provider_helper_changes": false,
+  "native_inventory": {
+    "path": "nvda-inventory-comparison.json",
+    "sha256": "f4cd1a8850ff0a1b2dff784502792e7bcdfaa625edc20e5a5d3f8f514a966e75",
+    "actual_nvda": "NOT_RUN",
+    "cause": "Receiver-owned workflow selects newer tests while explicitly checking out older PR head. Missing entire selected director module is silently skipped by discovery; receiver also contains further selected native regressions.",
+    "threshold_lowering_justified": false
+  }
+}
