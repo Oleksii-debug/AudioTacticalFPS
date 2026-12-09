@@ -1,0 +1,236 @@
+name: RES-12 actual Linux Qwen Piper OCR recovery graph
+on:
+  push:
+    branches: ['resonance/res12-linux-qwen-graph-*']
+    paths: ['carr-library/**', '.github/workflows/res12-linux-qwen-graph.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: res12-linux-qwen-graph-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  actual-graph:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTHONPATH: src:.:scripts
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Admit exact source and public component dependencies only
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir res12-qwen-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          git rev-parse HEAD > res12-qwen-results/source-commit.txt
+          git rev-parse HEAD:carr-library > res12-qwen-results/product-tree.txt
+          git ls-tree HEAD -- src/carr_library/providers.py src/carr_library/assistant/translation_qwen.py src/carr_library/assistant/translation.py src/carr_library/assistant/translation_state.py scripts/qualification/res12 tests/storage/test_res12_real_complete_graph.py tests/storage/test_res12_full_graph_crash_replay.py > res12-qwen-results/module-blobs.txt
+          git diff --exit-code
+          python -B - <<'PY'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9', 'pytesseract==0.3.13', 'zstandard==0.25.0'])
+          PY
+          python -B -m pip check
+          python -B -m pip list --format=json > res12-qwen-results/python-dependencies.json
+          python -B - <<'PY'
+          import carr_library, importlib.metadata, pathlib
+          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(pathlib.Path('src').resolve())
+          assert not list(importlib.metadata.distributions(name='universal-research-library'))
+          PY
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg=7:6.1.1-3ubuntu5 espeak-ng=1.51+dfsg-12build1 tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr iproute2
+          dpkg-query -W ffmpeg espeak-ng espeak-ng-data tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr iproute2 > res12-qwen-results/native-packages.txt
+          sha256sum "$(command -v ffmpeg)" "$(command -v ffprobe)" "$(command -v espeak-ng)" "$(command -v tesseract)" > res12-qwen-results/native-executables.sha256
+          ffmpeg -version > res12-qwen-results/ffmpeg-version.txt
+          tesseract --version > res12-qwen-results/tesseract-version.txt
+          tesseract --list-langs > res12-qwen-results/ocr-languages.txt
+          grep -Fx eng res12-qwen-results/ocr-languages.txt
+          grep -Fx ukr res12-qwen-results/ocr-languages.txt
+          echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+      - name: Require existing source translation and full graph contracts
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_res09_qwen_control_preflight.py \
+            tests/assistant/test_res09_qwen_receipt_json.py \
+            tests/storage/test_res12_qwen_export_provenance.py \
+            tests/storage/test_res12_real_complete_graph.py \
+            2>&1 | tee res12-qwen-results/strict-source.txt
+          python -B scripts/ci_check.py --jobs 1 --allow-loopback \
+            tests/loopback/test_translation_qwen_adapter.py \
+            2>&1 | tee res12-qwen-results/controlled-loopback.txt
+          python -B -m py_compile scripts/qualification/res12/qualify_qwen_piper_graph.py
+          bash -n scripts/qualification/res12/run_qwen_graph_offline.sh
+      - name: Acquire the previously reviewed public Qwen and Piper assets
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          runtime_root="$RUNNER_TEMP/res12-public-qwen-graph"
+          mkdir "$runtime_root"
+          python -B scripts/prepare_piper_studio_runtime.py --language uk --destination "$runtime_root/piper" 2>&1 | tee res12-qwen-results/piper-preparation.txt
+          cp "$runtime_root/piper/manifest.json" res12-qwen-results/piper-manifest.json
+          # Exact inputs already executed by the accepted local director route.
+          # No runtime, model bytes, private worker or graph archive is uploaded.
+          (
+            cd "$runtime_root"
+            curl --fail --location --proto '=https' --proto-redir '=https' --max-time 240 \
+              --output runtime.zip 'https://github.com/ggml-org/llama.cpp/releases/download/b6000/llama-b6000-bin-ubuntu-x64.zip'
+            echo '66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5  runtime.zip' | sha256sum -c -
+            curl --fail --location --proto '=https' --proto-redir '=https' --max-time 600 --max-filesize 3993201344 \
+              --output model-00001-of-00002.gguf 'https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf'
+            test "$(stat -c %s model-00001-of-00002.gguf)" = 3993201344
+            echo 'dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db  model-00001-of-00002.gguf' | sha256sum -c -
+            curl --fail --location --proto '=https' --proto-redir '=https' --max-time 600 --max-filesize 689872288 \
+              --output model-00002-of-00002.gguf 'https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf'
+            test "$(stat -c %s model-00002-of-00002.gguf)" = 689872288
+            echo '539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a  model-00002-of-00002.gguf' | sha256sum -c -
+            unzip -q runtime.zip -d runtime
+          )
+          sha256sum "$runtime_root/runtime.zip" "$runtime_root"/model-0000*-of-00002.gguf > res12-qwen-results/model-inputs.sha256
+          python -B - "$runtime_root" <<'PY'
+          import hashlib, json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          rows = {}
+          for path in root.rglob('*'):
+              if path.is_file():
+                  with path.open('rb') as stream:
+                      rows[path.relative_to(root).as_posix()] = hashlib.file_digest(stream, 'sha256').hexdigest()
+          pathlib.Path('res12-qwen-results/runtime-files-before.json').write_text(json.dumps(rows, indent=2) + '\n')
+          PY
+      - name: Execute actual translation and abrupt graph recovery with kernel native isolation
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          runtime_root="$RUNNER_TEMP/res12-public-qwen-graph"
+          evidence_root="$(realpath res12-qwen-results)"
+          python_binary="$(command -v python)"
+          outside_net_namespace="$(readlink /proc/self/ns/net)"
+          runner_uid="$(id -u)"
+          runner_gid="$(id -g)"
+          test "$runner_uid" != 0
+          # All actual model/voice/OCR/encoder children inherit this fresh
+          # namespace. Privilege creates its loopback, then is dropped before
+          # any model, codec or Python source executes. No credentials enter.
+          sudo env -i PATH="$PATH" PYTHONPATH="$(realpath src):$(pwd):$(realpath scripts)" \
+            PYTHONUTF8=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+            PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+            HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_IMPLICIT_TOKEN=1 \
+            ORT_DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+            CARR_FFMPEG="$CARR_FFMPEG" \
+            unshare --net --fork bash -c '
+              set -euo pipefail
+              ip link set lo up
+              runner_uid="$1"
+              runner_gid="$2"
+              shift 2
+              exec setpriv --reuid="$runner_uid" --regid="$runner_gid" --init-groups \
+                --bounding-set=-all --inh-caps=-all --ambient-caps=-all --no-new-privs \
+                bash scripts/qualification/res12/run_qwen_graph_offline.sh "$@"
+            ' res12-network-namespace "$runner_uid" "$runner_gid" \
+              "$python_binary" "$runtime_root" "$evidence_root" "$outside_net_namespace"
+          python -B - "$runtime_root" <<'PY'
+          import hashlib, json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          before = json.loads(pathlib.Path('res12-qwen-results/runtime-files-before.json').read_text())
+          after = {}
+          for path in root.rglob('*'):
+              if path.is_file():
+                  with path.open('rb') as stream:
+                      after[path.relative_to(root).as_posix()] = hashlib.file_digest(stream, 'sha256').hexdigest()
+          assert after == before, 'Reviewed runtime/model bytes changed during actual execution'
+          pathlib.Path('res12-qwen-results/runtime-files-after.json').write_text(json.dumps(after, indent=2) + '\n')
+          PY
+      - name: Independently require all four exact public graph cases
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import hashlib, json, pathlib, xml.etree.ElementTree as ET
+          folder = pathlib.Path('res12-qwen-results')
+          cases = list(ET.parse(folder / 'qwen-graph.xml').iter('testcase'))
+          assert len(cases) == len({row.get('name') for row in cases}) == 4
+          assert not any(row.find(kind) is not None for row in cases for kind in ('failure','error','skipped'))
+          paths = sorted(folder.glob('test_actual_qwen*/result.json'))
+          results = [json.loads(p.read_text()) for p in paths]
+          assert len(results) == 4
+          assert sorted(row['direction'] for row in results) == ['en-uk','en-uk','uk-en','uk-en']
+          assert sorted(row['route'] for row in results) == ['direct','direct','protected','protected']
+          for path, row in zip(paths, results, strict=True):
+              assert row['status'] == row['completed_and_partial_receipts'] == 'PASS'
+              assert row['provider'] == 'qwen-local-translation'
+              assert row['actual_translation_posts'] == 3 and row['restored_requests'] == 0
+              assert row['pre_cancelled_without_dispatch'] and row['completed_without_repeat'] and row['moved_permission_refused']
+              assert row['process_death']['exitcode'] == 73 and row['process_death']['incomplete_root_refused'] and row['process_death']['archive_unchanged']
+              assert len(row['exact_translation_export']) == 6 and row['asr_model'] == 'NOT_RUN'
+              proof = row['export_provenance']
+              assert proof['status'] == 'PASS' and proof['changed_field'] == 'decoded_receipt_evidence'
+              assert proof['provider_ledger_restored'] is False
+              assert proof['before_evidence'] == ['ledger-bound','literal','literal','ledger-bound']
+              assert proof['after_evidence'] == ['checkpoint-only','literal','literal','checkpoint-only']
+              assert proof['unchanged_files'] == row['exact_translation_export']
+              manifests = []
+              for phase, key in [('before','before_sha256'), ('after','after_sha256')]:
+                  raw = (path.parent / phase / 'translation-provenance.json').read_bytes()
+                  assert hashlib.sha256(raw).hexdigest() == proof[key]
+                  manifests.append(json.loads(raw))
+                  assert manifests[-1]['decoded_receipt_evidence'] == proof[phase + '_evidence']
+                  assert manifests[-1]['files'] == row['exact_translation_export']
+                  assert {p.name for p in (path.parent / phase).iterdir()} == set(row['exact_translation_export']) | {'translation-provenance.json'}
+                  for name, expected in row['exact_translation_export'].items():
+                      assert hashlib.sha256((path.parent / phase / name).read_bytes()).hexdigest() == expected
+              assert manifests[1] == dict(manifests[0], decoded_receipt_evidence=proof['after_evidence'])
+          piper = [json.loads(line.split('PUBLIC_PIPER_COMPLETE_GRAPH: ',1)[1])
+                   for line in (folder / 'qwen-graph.txt').read_text().splitlines() if 'PUBLIC_PIPER_COMPLETE_GRAPH: ' in line]
+          assert len(piper) == 4
+          assert all(row['actual_piper_calls'] == 2 and row['restored_synthesis_calls'] == 0
+                     and row['ocr_replay'] == row['explicit_readmission'] == row['unauthorized_synthesis_refused'] == 'PASS'
+                     for row in piper)
+          before = json.loads((folder / 'network-before.json').read_text())
+          after = json.loads((folder / 'network-after.json').read_text())
+          assert before == after and before['status'] == 'PASS'
+          assert before['uid'] != 0 and not any(before['capabilities'].values()) and before['no_new_privileges']
+          assert json.loads((folder / 'owned-server-stopped.json').read_text())['owned_server_stopped']
+          (folder / 'accepted-public-graph.json').write_text(json.dumps(dict(status='PASS',cases=results,
+              actual_qwen_posts=12,actual_piper_calls=8,restored_model_calls=0,
+              native_isolation='KERNEL_LOOPBACK_ONLY_NAMESPACE', supplied_worker='NOT_RUN',
+              full_D15_B='OPEN', human_quality='NOT_REVIEWED'),indent=2) + '\n')
+          PY
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          git diff --exit-code -- src tests scripts
+      - name: Preserve public authored evidence only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res12-linux-qwen-graph-${{ github.sha }}
+          path: carr-library/res12-qwen-results/
+          if-no-files-found: error
+          retention-days: 7
