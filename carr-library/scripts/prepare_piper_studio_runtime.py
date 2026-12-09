@@ -44,6 +44,34 @@ ASSETS = {
 }
 EXTRA = ('uk_UA-ukrainian_tts-medium.onnx', 'uk_UA-ukrainian_tts-medium.onnx.json',
          'MODEL_CARD', 'PIPER_LICENSE')
+EN_REVISION = '0c9c5d340496a47205a799eb046aab69334a88e9'
+EN_BASE = ('https://huggingface.co/rhasspy/piper-voices/resolve/' +
+           EN_REVISION + '/en/en_US/ljspeech/medium/')
+EN_MODEL = 'en_US-ljspeech-medium.onnx'
+# Exact physical files independently admitted in run 48251875007, artifact
+# 16257759801. The historical catalog's config length (4969) was stale.
+EN_ASSETS = {
+    EN_MODEL: (63531379,
+        '6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22',
+        EN_BASE + EN_MODEL),
+    EN_MODEL + '.json': (4972,
+        '141d612cc0a95ed7efc1ca936b845c2364967f2e9217c5dbfcf69fc4d6c65860',
+        EN_BASE + EN_MODEL + '.json'),
+    'MODEL_CARD': (517,
+        'fbee1529c89d36b3fe76d7e9f3f832dce17f44900a52d76a9bda735654766b4d',
+        EN_BASE + 'MODEL_CARD'),
+}
+EN_EXTRA = (EN_MODEL, EN_MODEL + '.json', 'MODEL_CARD', 'PIPER_LICENSE')
+
+
+def carrier_pack(language):
+    if language == 'uk':
+        return ASSETS, EXTRA, REVISION, 'rhasspy/uk_UA-ukrainian_tts-medium', 'CC0-1.0', 'uk-UA', 'Ukrainian public three-speaker model', [0, 1, 2], '* License: CC0'
+    if language == 'en':
+        return {**ASSETS, **EN_ASSETS}, EN_EXTRA, EN_REVISION, 'rhasspy/en_US-ljspeech-medium', 'MIT', 'en-US', 'English public single-speaker model', [0], '* License: public domain'
+    raise ValueError('Choose a reviewed public Piper carrier language.')
+
+
 MAX_EXPANDED = 512 * 1024**2
 MAX_FILES = 4096
 
@@ -53,8 +81,8 @@ def sha(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def acquire(name, folder, supplied):
-    size, digest, url = ASSETS[name]
+def acquire(name, folder, supplied, *, assets=ASSETS):
+    size, digest, url = assets[name]
     target = folder / name
     source = ((supplied / name).open('rb') if supplied is not None
               else urllib.request.urlopen(urllib.request.Request(url, headers={
@@ -134,11 +162,17 @@ def extract(archive, target):
     return {'archive_members': len(seen), 'expanded_bytes': expanded}
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--destination', required=True, type=Path)
     parser.add_argument('--assets-dir', type=Path, help='Use already downloaded, exact pinned public files.')
-    args = parser.parse_args()
+    parser.add_argument('--language', choices=('uk', 'en'), default='uk')
+    parser.add_argument('--accept-english-model-terms', action='store_true',
+                        help='Confirm the reviewed English diagnostic model terms; not distribution clearance.')
+    args = parser.parse_args(argv)
+    if args.language == 'en' and not args.accept_english_model_terms:
+        parser.error('Review English model MIT terms and public-domain dataset card, then use --accept-english-model-terms.')
+    assets, extra, revision, model_id, license_id, locale, voice_name, speaker_ids, card_marker = carrier_pack(args.language)
     if sys.platform not in ('win32', 'linux'):
         raise SystemExit('This qualification profile supports Windows x64 or Linux x86_64.')
     import platform
@@ -152,23 +186,24 @@ def main():
     # destination; the script never overwrites an existing runtime.
     with tempfile.TemporaryDirectory(prefix='piper-public-download-', dir=target.parent) as folder:
         folder = Path(folder)
-        selected = {name: acquire(name, folder, args.assets_dir) for name in (archive_name, *EXTRA)}
+        selected = {name: acquire(name, folder, args.assets_dir, assets=assets)
+                    for name in (archive_name, *extra)}
         archive = extract(selected[archive_name], target)
-        for name in EXTRA:
+        for name in extra:
             shutil.copyfile(selected[name], target / name)
-    if '* License: CC0' not in (target / 'MODEL_CARD').read_text(encoding='utf-8'):
-        raise ValueError('The pinned model license card is not the reviewed CC0 card.')
+    if card_marker not in (target / 'MODEL_CARD').read_text(encoding='utf-8'):
+        raise ValueError('The pinned model license card is not the reviewed card.')
     files = {path.relative_to(target).as_posix(): sha(path)
              for path in sorted(target.rglob('*')) if path.is_file()}
     executable = 'piper.exe' if os.name == 'nt' else 'piper'
     if executable not in files:
         raise ValueError('The selected public archive did not contain its native executable.')
-    manifest = {'schema_version': 1, 'engine': 'piper', 'model_id': 'rhasspy/uk_UA-ukrainian_tts-medium',
-        'revision': REVISION, 'license': 'CC0-1.0', 'license_accepted': True,
+    manifest = {'schema_version': 1, 'engine': 'piper', 'model_id': model_id,
+        'revision': revision, 'license': license_id, 'license_accepted': True,
         'trusted_weights': True, 'files': files,
-        'settings': {'executable': executable, 'model': EXTRA[0], 'config': EXTRA[1],
-            'language': 'uk-UA', 'name': 'Ukrainian public three-speaker model',
-            'speaker_ids': [0, 1, 2], 'cli': 'standalone'}}
+        'settings': {'executable': executable, 'model': extra[0], 'config': extra[1],
+            'language': locale, 'name': voice_name,
+            'speaker_ids': speaker_ids, 'cli': 'standalone'}}
     manifest_path = target / 'manifest.json'
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n',
                              encoding='utf-8', newline='\n')
@@ -177,8 +212,8 @@ def main():
     print(json.dumps({'status': 'PASS', 'purpose': 'public-model-source-qualification',
         'manifest': str(manifest_path), 'manifest_sha256': sha(manifest_path),
         'native_executable_sha256': files[executable], **archive, **report,
-        'assets': {name: {'size': ASSETS[name][0], 'sha256': ASSETS[name][1], 'url': ASSETS[name][2]}
-                   for name in (archive_name, *EXTRA)}, 'inference': 'NOT_RUN'}, ensure_ascii=False))
+        'assets': {name: {'size': assets[name][0], 'sha256': assets[name][1], 'url': assets[name][2]}
+                   for name in (archive_name, *extra)}, 'inference': 'NOT_RUN'}, ensure_ascii=False))
 
 
 if __name__ == '__main__':
