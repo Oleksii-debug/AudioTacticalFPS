@@ -390,7 +390,7 @@ def test_successful_review_invalidates_stale_result_labels(pdf_case):
 def fake_wx():
     wx = SimpleNamespace(ID_OK=1, ID_CANCEL=2, ID_YES=3, ID_NO=4, VERTICAL=8,
         HORIZONTAL=16, TE_MULTILINE=32, TE_READONLY=64, EXPAND=128, ALL=256,
-        LEFT=512, RIGHT=1024, EVT_BUTTON='button', EVT_TEXT='text',
+        LEFT=512, RIGHT=1024, TOP=16384, EVT_BUTTON='button', EVT_TEXT='text',
         EVT_CHECKBOX='checkbox', YES_NO=2048, NO_DEFAULT=4096, ICON_WARNING=8192)
     wx.created = []
 
