@@ -1,7 +1,12 @@
 """Pure contracts for choosing a single modal on director failure."""
+from contextlib import redirect_stdout
 import importlib.util
+from io import StringIO
+import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import Mock, patch
 
 
 _spec = importlib.util.spec_from_file_location(
@@ -141,6 +146,30 @@ class DirectorBoundedUnwindTests(unittest.TestCase):
     def test_next_parent_can_close_only_after_selection_changes(self):
         state, action = _probe.director_unwind_step((2, 1), 1)
         self.assertEqual((state, action), ((1, 0), "close"))
+
+
+class DirectorDiagnosticsTests(unittest.TestCase):
+    def test_native_fault_diagnostics_leave_other_threads_to_the_hang_watchdog(self):
+        # Stop at the platform boundary: this exercises actual probe startup
+        # and failure cleanup without importing wx or starting native processes.
+        diagnostics = Mock()
+        with TemporaryDirectory() as temporary:
+            output = Path(temporary) / "result"
+            argv = ["probe", "--nvda-root", temporary, "--output", str(output),
+                    "--journey", "director"]
+            with patch.object(_probe.sys, "argv", argv), \
+                 patch.object(_probe.sys, "platform", "contract-only"), \
+                 patch.object(_probe, "faulthandler", diagnostics), \
+                 redirect_stdout(StringIO()):
+                self.assertEqual(_probe.main(), 1)
+            report = json.loads((output / "result.json").read_text(encoding="utf-8"))
+        diagnostics.enable.assert_called_once_with(all_threads=False)
+        diagnostics.dump_traceback_later.assert_called_once_with(120, repeat=True)
+        diagnostics.cancel_dump_traceback_later.assert_called_once_with()
+        self.assertEqual(report["status"], "FAIL")
+        self.assertEqual(report["checks"], [])
+        self.assertEqual(len(report["failures"]), 1)
+        self.assertIn("requires actual Windows", report["failures"][0])
 
 
 if __name__ == "__main__":
