@@ -2,7 +2,7 @@ name: RES-15 actual NVDA on restored 520-edition library
 
 on:
   push:
-    branches: ['resonance/res15-restored-native-nvda-20261209']
+    branches: ['resonance/res15-restored-native-nvda-20261209', 'res15/native-search-continuation-20261209a']
 permissions:
   contents: read
 
@@ -346,6 +346,9 @@ jobs:
               restored = report["restored_library"]
               assert restored["status"] == restored["native_postcheck"] == "PASS"
               assert restored["editions"] == restored["originals"] == 520
+              assert report["native_source_search"] == dict(
+                  empty_first_page=True, first_page_results=0, native_next_page_key="Alt+P",
+                  result_count=1, result_focus=True, shared_deadline_seconds=20)
               assert restored["sqlite_integrity"] == "ok"
               assert all(restored[key] is True for key in ("original_root_removed", "source_hashes_equal", "archive_unchanged", "evidence_equal", "result_equal"))
               events = [json.loads(line) for line in transcript.read_text(encoding="utf-8").splitlines()]

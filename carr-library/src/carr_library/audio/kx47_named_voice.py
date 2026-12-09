@@ -7,8 +7,9 @@ import re
 
 from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled,
                       _invoke, _number, _output, _wave_info)
+from ..native_file_metadata import stream_change_time
 from .jobs import (_json_bytes, _replacement_identity, atomic_json, checked_directory,
-                   file_identity, publish_noreplace, regular_file, verified_reader)
+                   file_identity, publish_noreplace, regular_file, sha256_file, verified_reader)
 from .kx47_voice_profile import (
     MAX_PROFILE_BYTES, _CONVERTERS, _ENCODER, _check_profile, _copy_input, _retained_stage, _stopped,
     create_voice_profile, openvoice_transfer_identity, transfer_voice_profile,
@@ -292,7 +293,7 @@ class NamedOpenVoiceEngine:
             self._verified_carrier(row, locale, cancelled)
         self._current_registration(manifest)
         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
-                'adapter': 'kx47-registered-voice-5'}
+                'adapter': 'kx47-registered-voice-7'}
 
     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
         _cancelled(cancelled)
@@ -324,7 +325,8 @@ class NamedOpenVoiceEngine:
             # fence used by OmniVoice until registration/runtime checks settle.
             with ExitStack() as guard:
                 raw_stat = regular_file(ready)
-                guard.enter_context(verified_reader(ready, expected_identity=file_identity(raw_stat)))
+                output_reader = guard.enter_context(verified_reader(ready, expected_identity=file_identity(raw_stat)))
+                output_change_time = stream_change_time(output_reader)
                 info = _wave_info(ready, cancelled=cancelled)
                 if info['channels'] != 1:
                     raise ValueError('Unexpected OpenVoice output geometry.')
@@ -333,19 +335,22 @@ class NamedOpenVoiceEngine:
                     adjusted = ready.with_name('gain.wav')
                     _apply_pcm16_gain(ready, adjusted, volume, cancelled)
                     adjusted_stat = regular_file(adjusted)
-                    guard.enter_context(verified_reader(adjusted, expected_identity=file_identity(adjusted_stat)))
+                    output_reader = guard.enter_context(verified_reader(adjusted, expected_identity=file_identity(adjusted_stat)))
+                    output_change_time = stream_change_time(output_reader)
                     if _wave_info(adjusted, cancelled=cancelled) != info:
                         raise ValueError('OpenVoice gain changed output geometry.')
                     ready = adjusted
                     output_identity = _replacement_identity(adjusted_stat)
+                output_digest = sha256_file(ready, cancelled=lambda: _cancelled(cancelled),
+                                            expected_identity=output_identity[:5])
                 current, _, _, _ = self._selected(voice, cancelled)
                 if current.manifest_sha256 != manifest.manifest_sha256:
                     raise EngineUnavailable('The local voice registration changed during synthesis.')
                 self._verified_carrier(carriers[selected_language], selected_language, cancelled)
                 if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
                     raise EngineUnavailable('The OpenVoice model changed during synthesis.')
-            # Close readers before Windows rename, but preserve their identity
-            # in the no-replace publication contract.
+            # Windows publication requires the readers closed for writable flush.
+            # Bind bytes as well as native ChangeTime across that interval.
             _cancelled(cancelled)
             if not os.path.samestat(parent, checked_directory(output.parent).stat()):
                 raise ValueError('The selected voice output directory changed during synthesis.')
@@ -360,6 +365,13 @@ class NamedOpenVoiceEngine:
                 # Re-admit the selected carrier after the external callback,
                 # then check the named registration after carrier review.
                 self._verified_carrier(carriers[selected_language], selected_language, lambda: False)
+                if _replacement_identity(regular_file(ready)) != output_identity:
+                    raise ValueError('Publication stage changed before admission.')
+                with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
+                    if stream_change_time(stream) != output_change_time:
+                        raise ValueError('OpenVoice output changed after validation.')
+                    if sha256_file(ready, expected_identity=output_identity[:5]) != output_digest:
+                        raise ValueError('OpenVoice output digest changed after validation.')
                 self._current_registration(manifest)
                 return False
 
