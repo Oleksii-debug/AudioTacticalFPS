@@ -987,8 +987,11 @@ class LibraryApp:
         if sha256(row['raw'].encode('utf-8')).hexdigest() != row['digest']:
             raise ValueError('The stored source text has been damaged.')
         identity = Identity(workspace, selected.edition, row['asset'], revision)
-        locator = (Locator('physical_page', row['physical'], row['printed'], bool(row['verified']))
-                   if row['physical'] is not None else Locator('logical_segment', row['ordinal']))
+        if type(row['verified']) is not int or row['verified'] not in (0, 1):
+            raise ValueError('Invalid stored source label state.')
+        physical = row['physical']
+        locator = Locator.from_persisted('physical_page' if physical is not None else 'logical_segment',
+            physical if physical is not None else row['ordinal'], row['printed'], bool(row['verified']))
         meta = db.execute('SELECT author,title,volume,edition_label FROM source_metadata '
             'WHERE workspace=? AND edition=? AND revision=?', (workspace, selected.edition, revision)).fetchone()
         if meta is None:
@@ -1397,9 +1400,11 @@ class LibraryApp:
             return SavedTopicQueries(SavedEvidenceStore(db, workspace, load, metadata)).run(
                 topic, identity, timeout=budget.remaining(), cancelled=budget.stopped)
 
-    def backup(self, destination, *, capacity_profile=None, cancelled=lambda: False):
+    def backup(self, destination, *, capacity_profile=None, cancelled=lambda: False,
+               content_cancelled=None):
         from .library_backup import create_backup
-        return create_backup(self, destination, capacity_profile=capacity_profile, cancelled=cancelled)
+        return create_backup(self, destination, capacity_profile=capacity_profile,
+                             cancelled=cancelled, content_cancelled=content_cancelled)
 
 
 

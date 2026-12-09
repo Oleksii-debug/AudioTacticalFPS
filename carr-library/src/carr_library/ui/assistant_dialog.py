@@ -26,6 +26,12 @@ _UK = {
     "LOCAL ONLY. Nothing executes until you review the plan and choose Run.": "ЛИШЕ ЛОКАЛЬНО. Нічого не виконується, доки ви не переглянете план і не виберете «Запустити».",
     "&Preview plan": "Переглянути план (&P)",
     "Propose with local &model": "Запропонувати план локальною моделлю (&M)",
+    "Propose exact Studio script...": "Запропонувати точний сценарій студії...",
+    "Selected Studio script": "Вибраний сценарій студії",
+    "Paste the complete Studio script. The captured text stays local; the model receives only its SHA-256 identifier, the goal and selected non-narration draft settings.": "Вставте повний сценарій студії. Введений текст залишається локально; модель отримує лише його ідентифікатор SHA-256, мету та вибрані параметри чернетки без тексту озвучки.",
+    "Send this goal to {endpoint} using {model}?\n\nThe exact Studio script stays local. Only its SHA-256 identifier, the goal, fixed instructions and selected non-narration draft settings are sent. Review and Run remain separate.": "Передати цю мету до {endpoint}, використовуючи модель {model}?\n\nТочний сценарій студії залишається локально. Передаються лише його ідентифікатор SHA-256, мета, фіксовані інструкції та вибрані параметри чернетки без тексту озвучки. Перегляд і запуск залишаються окремими.",
+    "Choose either exact Studio script or exact narration text, not both.": "Виберіть точний сценарій студії або точний текст озвучки, але не обидва.",
+    "The goal or selected scope changed before the proposal was sent.": "Мета або вибрана область дозволів змінилася до надсилання пропозиції.",
     "&Run / resume": "Запустити / продовжити (&R)",
     "P&ause": "Призупинити (&A)",
     "Saved &jobs": "Збережені завдання (&J)",
@@ -287,6 +293,10 @@ def show_assistant(frame, *, production=None, on_ready=None):
         buttons[identity] = button
         row.Add(button, 0, wx.ALL, 4)
     layout.Add(row)
+    script_label = _('Propose exact Studio script...')
+    buttons['model_script'] = wx.Button(dialog, label=script_label)
+    buttons['model_script'].SetName(accessible_caption(script_label))
+    layout.Add(buttons['model_script'], 0, wx.ALL, 4)
     schedule_row = wx.BoxSizer(wx.HORIZONTAL)
     for identity, label in (('schedule', 'Schedule reviewed plan...'),
                             ('schedules', 'Local schedules...'),
@@ -377,7 +387,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
     def change_busy(kind):
         nonlocal busy, busy_kind
         busy_kind, busy = kind, kind is not None
-        for key in ('preview', 'model', 'jobs', 'schedules', 'templates'):
+        for key in ('preview', 'model', 'model_script', 'jobs', 'schedules', 'templates'):
             buttons[key].Enable(not busy)
         buttons['run'].Enable(not busy and (plan is not None or job_id is not None))
         buttons['schedule'].Enable(not busy and (plan is not None or job_id is not None))
@@ -628,19 +638,42 @@ def show_assistant(frame, *, production=None, on_ready=None):
             post(apply)
         future.add_done_callback(finish)
 
-    def propose(event=None):
-        nonlocal model_goal, model_selection
-        if busy:
+    proposal_modal_active = False
+
+    def propose(event=None, *, select_script=False):
+        nonlocal model_goal, model_selection, proposal_modal_active
+        if busy or not alive or proposal_modal_active:
             return
         from uuid import uuid4
         from ..assistant.llm import local_plan_request, propose_local_plan
         from ..providers import BudgetLedger, JobApproval, ProfileStore, ProviderGateway
+        started = False
+        proposal_modal_active = True
         try:
             scope = selected_scope()
             goal = instruction.GetValue()
             selected_inputs = input_identity()
             captured_selection = audio_selection
-            request = local_plan_request(goal, audio_selection=captured_selection)
+            captured_revision = revision
+            def require_current():
+                if (not alive or busy or not library_current() or captured_revision != revision
+                        or selected_inputs != input_identity()):
+                    raise ValueError(_('The goal or selected scope changed before the proposal was sent.'))
+            source_arguments = {}
+            if select_script:
+                if captured_selection is not None and captured_selection.narration_text is not None:
+                    raise ValueError(_('Choose either exact Studio script or exact narration text, not both.'))
+                source_picker = wx.TextEntryDialog(dialog,
+                    _('Paste the complete Studio script. The captured text stays local; the model receives only its SHA-256 identifier, the goal and selected non-narration draft settings.'),
+                    _('Selected Studio script'), style=wx.OK | wx.CANCEL | wx.TE_MULTILINE)
+                try:
+                    if source_picker.ShowModal() != wx.ID_OK:
+                        return
+                    source_arguments = {'selected_script': source_picker.GetValue()}
+                finally:
+                    source_picker.Destroy()
+                require_current()
+            request = local_plan_request(goal, audio_selection=captured_selection, **source_arguments)
             store = ProfileStore(bound_root / 'api-connections.json')
             profiles = tuple(profile for profile in store.profiles()
                              if profile.local and profile.provider == 'openai-compatible'
@@ -660,10 +693,12 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 picker.Destroy()
             if not 0 <= index < len(profiles):
                 raise ValueError('Choose an available local model profile.')
+            require_current()
             profile = profiles[index]
+            consent_message = ("Send this goal to {endpoint} using {model}?\n\nThe exact Studio script stays local. Only its SHA-256 identifier, the goal, fixed instructions and selected non-narration draft settings are sent. Review and Run remain separate." if select_script else
+                "Send this goal to {endpoint} using {model}?\n\nOnly the goal, fixed planning instructions and any explicitly selected draft settings are sent. No library or source document is attached. Returned steps remain unapproved until you preview and run them.")
             confirmation = wx.MessageDialog(dialog,
-                _("Send this goal to {endpoint} using {model}?\n\nOnly the goal, fixed planning instructions and any explicitly selected draft settings are sent. No library or source document is attached. Returned steps remain unapproved until you preview and run them.",
-                  endpoint=profile.endpoint, model=profile.model)
+                _(consent_message, endpoint=profile.endpoint, model=profile.model)
                 + ('\n\n' + _audio_selection_summary(captured_selection, ui_language)
                    if captured_selection is not None else ''),
                 _('Request a local proposal'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
@@ -672,8 +707,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     return
             finally:
                 confirmation.Destroy()
-            if not library_current() or selected_inputs != input_identity():
-                raise ValueError('The goal or selected scope changed before the proposal was sent.')
+            require_current()
             approval = JobApproval(uuid4().hex, profile.fingerprint,
                 (request.fingerprint(profile),), allow_loopback=True)
             invalidate()
@@ -681,6 +715,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             selected_revision = revision
             cancel.clear()
             change_busy('model')
+            started = True
             report(_('Waiting for the selected local model. No assistant operation has been approved.'))
             operation_id = uuid4().hex
             def work():
@@ -689,13 +724,17 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 gateway = ProviderGateway(BudgetLedger(bound_root / 'api-operations.sqlite'))
                 return propose_local_plan(service, gateway, profile, goal, scope,
                     approval=approval, operation_id=operation_id, cancelled=stopped, profile_store=store,
-                    audio_selection=captured_selection)
+                    audio_selection=captured_selection, **source_arguments)
             future = submit_checked(work)
         except Exception as exc:
-            change_busy(None)
-            invalidate()
-            report(str(exc))
+            if started:
+                change_busy(None)
+                invalidate()
+            if alive and not busy:
+                report(str(exc))
             return
+        finally:
+            proposal_modal_active = False
 
         def finish(done):
             def apply():
@@ -1115,7 +1154,9 @@ def show_assistant(frame, *, production=None, on_ready=None):
         from .desktop_app import show_text
         show_text(dialog, _('Local assistant commands'), HELP)
 
-    for identity, callback in {'preview': preview, 'model': propose, 'run': run, 'pause': pause,
+    for identity, callback in {'preview': preview, 'model': propose,
+                               'model_script': lambda event: propose(event, select_script=True),
+                               'run': run, 'pause': pause,
                                'jobs': jobs, 'help': help_text, 'close': close,
                                'schedule': schedule_current, 'schedules': schedules, 'disarm': disarm,
                                'templates': templates, 'studio': open_studio_result}.items():
@@ -1130,7 +1171,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         if on_ready is not None:
             wx.CallAfter(on_ready, dialog, {'instruction': instruction, 'review': review,
                 'budget': budget, 'deadline': deadline, 'preview': buttons['preview'],
-                'run': buttons['run'], 'model': buttons['model'], 'close': buttons['close'], 'output': output_folder,
+                'run': buttons['run'], 'model': buttons['model'], 'model_script': buttons['model_script'], 'close': buttons['close'], 'output': output_folder,
                 'scope': scope_choice, 'input': input_folder, 'full_backup': full_backup,
                 'file_budget': file_budget, 'pause': buttons['pause'], 'jobs': buttons['jobs'],
                 'folder_buttons': tuple(folder_buttons),

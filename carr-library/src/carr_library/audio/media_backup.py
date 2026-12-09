@@ -149,7 +149,7 @@ def _job_ids(directory, *, cancelled):
     return sorted(selected)
 
 
-def validate_state_tree(db, root, *, cancelled=lambda: False):
+def validate_state_tree(db, root, *, cancelled=lambda: False, content_cancelled=None):
     _check(cancelled)
     root = local_path(root, exists=True)
     paths = state_paths(root, cancelled=cancelled)
@@ -174,7 +174,8 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         _check(cancelled)
         state = validate_job(raw_state, definition)
         _check(cancelled)
-        results = verified_results(job, definition, cancelled=cancelled)
+        results = verified_results(job, definition, cancelled=cancelled,
+                                   content_cancelled=content_cancelled)
         _check(cancelled)
         if state['completed'] > len(results) or state['status'] == 'complete' and len(results) != state['total']:
             raise ValueError('The saved media checkpoint is missing acknowledged results.')

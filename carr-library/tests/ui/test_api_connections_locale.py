@@ -304,3 +304,42 @@ def test_profile_list_has_its_own_preceding_visible_label(
         assert not view.transport.calls and not view.questions and not view.frame.jobs
         assert not (view.controller.root / 'api-operations.sqlite').exists()
     settings(language, inspect, profile=profile)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('was_hymt,select_hymt', [
+    (False, False), (False, True), (True, False), (True, True),
+])
+def test_local_runtime_edit_defaults_match_selected_runtime(
+        settings, language, was_hymt, select_hymt):
+    from carr_library.providers import HYMT_CONTEXT_MODEL
+
+    previous = ProviderProfile(
+        'retained', NAME, 'libretranslate-local', 'http://127.0.0.1:19091',
+        HYMT_CONTEXT_MODEL if was_hymt else MODEL, ('translation',), local=True)
+    same_runtime = was_hymt == select_hymt
+    endpoint_default = (previous.endpoint if same_runtime else
+                        'http://127.0.0.1:18090' if select_hymt else
+                        'http://127.0.0.1:5000')
+    model_default = previous.model if same_runtime else ''
+    final_model = HYMT_CONTEXT_MODEL if select_hymt else MODEL
+
+    def inspect(view):
+        view.click('Edit profile' if language == 'en' else 'Змінити профіль')
+        forms = [row for row in view.forms if row[0] == 'text']
+        assert len(forms) == (2 if select_hymt else 3)
+        assert forms[0][3] == NAME
+        assert forms[1][3] == endpoint_default
+        if not select_hymt:
+            assert forms[2][3] == model_default
+        saved, = view.controller.store.profiles()
+        assert (saved.id, saved.name, saved.endpoint, saved.model) == (
+            previous.id, NAME, endpoint_default, final_model)
+        assert saved.local and saved.credential_ref is None
+        assert saved.capabilities == ('translation',)
+        assert not view.transport.calls and not view.questions and not view.frame.jobs
+
+    settings(language, inspect, profile=previous,
+             choices=[6 if select_hymt else 4],
+             answers=[NAME, endpoint_default] + ([] if select_hymt else [MODEL]))
+

@@ -197,7 +197,7 @@ def _read_source(db, row, workspace, check):
             or not isinstance(digest, str) or not _HASH.fullmatch(digest)
             or type(length) is not int or not 0 <= length <= MAX_PAGE_CHARACTERS):
         raise ValueError('Invalid active source identity in search page.')
-    Locator('logical_segment' if physical is None else 'physical_page',
+    locator = Locator.from_persisted('logical_segment' if physical is None else 'physical_page',
             ordinal if physical is None else physical, printed, bool(verified))
     check()
     # SQLite length(text) stops at the first NUL. Independently bound the
@@ -217,8 +217,8 @@ def _read_source(db, row, workspace, check):
     hit = dict(workspace_id=workspace, edition_id=edition, revision_id=revision,
         asset_sha256=asset, page_id=page, segment_index=ordinal if physical is None else None,
         locator_kind='logical_segment' if physical is None else 'physical_page',
-        physical_index=physical, printed_label=printed if verified else None,
-        printed_label_verified=bool(verified), raw_text_sha256=digest)
+        physical_index=physical, printed_label=printed if locator.has_verified_printed_label else None,
+        printed_label_verified=locator.has_verified_printed_label, raw_text_sha256=digest)
     return raw, hit, work
 
 

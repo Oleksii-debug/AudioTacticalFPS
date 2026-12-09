@@ -10,6 +10,7 @@ import json
 import re
 from xml.etree import ElementTree as ET
 
+from .anchors import Locator, _is_noncharacter
 from .csl import _LABELS
 
 NAMESPACE = 'urn:resonance:word-citations:1'
@@ -59,6 +60,20 @@ def raw_text(value, label, maximum=MAX_TEXT):
     except UnicodeError as error:
         raise ValueError('Invalid Unicode in ' + label + '.') from error
     return value
+
+
+def verified_page_locator(value):
+    # Reuse the printed-page display admission rule, not source authority.
+    # The placeholder physical index never leaves this validation call.
+    try:
+        Locator('physical_page', 1, value, True)
+        # Passive Word page fields require a display-safe label. Historical
+        # dossier locators may contain a real base plus reserved values and
+        # are transported losslessly by the existing JSON-string encoding.
+        if any(_is_noncharacter(ch) for ch in value):
+            raise ValueError('noncharacter in Word page locator')
+    except ValueError as error:
+        raise ValueError('Invalid verified page locator.') from error
 
 
 def integer(value, label, low=0, high=2**63 - 1):
@@ -175,6 +190,8 @@ def validate_interchange(value):
                 label = text(item.get('label'), 'locator label', 40)
                 require(label in _LABELS, 'Unsupported CSL locator label.')
                 require(proof['locator_verified'] is True, 'A pinpoint needs explicit source verification.')
+                if label == 'page':
+                    verified_page_locator(item['locator'])
             else:
                 require('label' not in item, 'A locator label needs an explicit locator.')
                 require(proof['locator_verified'] is None, 'Unexpected locator evidence.')

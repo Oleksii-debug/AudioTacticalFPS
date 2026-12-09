@@ -86,6 +86,7 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
             self._native_id = self.GetId()
             self.alive, self.invalid, self._destroy_requested = True, False, False
             self.model = self.timer = self.appearance = None
+            self._timed_display_depth = 0
             try:
                 self._build()
             except BaseException:
@@ -223,8 +224,10 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
             return self.model
 
         def _show(self, frame):
-            self._check()
             model = self.model
+            self._check()
+            if model is None or self.model is not model or model.current != frame:
+                return False
             highlight(frame.start, frame.end)
             # Highlight may synchronously dispatch reader callbacks. Recheck
             # source ownership and the exact frame before publishing text.
@@ -250,6 +253,19 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
             self.report(error)
             self._controls()
 
+        def _show_timed(self, model, frame):
+            self._timed_display_depth += 1
+            try:
+                if (self._show(frame) and self.alive and self and self.model is model
+                        and model.state == 'playing' and model.current == frame):
+                    # Time spent checking/highlighting/publishing is not time the
+                    # user has had to read the newly displayed group.
+                    model.play(monotonic())
+                    return True
+                return False
+            finally:
+                self._timed_display_depth -= 1
+
         def on_start(self, event=None):
             if not self.alive or not self:
                 return
@@ -257,8 +273,7 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
                 model = self._model()
                 if model.state == 'playing':
                     return  # A queued duplicate Start must not reset the deadline.
-                shown = self._show(model.play(monotonic()))
-                if not shown or self.model is not model or model.state != 'playing':
+                if not self._show_timed(model, model.play(monotonic())):
                     return
                 if not self.timer.Start(25):
                     raise RuntimeError('The pacing timer could not start. Press Start to retry.')
@@ -288,17 +303,20 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
                 self._error(exc)
 
         def on_tick(self, event=None):
-            if not self.alive or not self or self.model is None or self.model.state != 'playing':
+            if (not self.alive or not self or self._timed_display_depth
+                    or self.model is None or self.model.state != 'playing'):
                 return
-            now = monotonic()
-            if now < self.model.deadline:
+            model = self.model
+            if monotonic() < model.deadline:
                 return
             try:
                 self._check()
-                frame = self.model.tick(now)
+                if not self.alive or not self or self.model is not model or model.state != 'playing':
+                    return
+                frame = model.tick(monotonic())
                 if frame is not None:
-                    self._show(frame)
-                elif self.model.state == 'complete':
+                    self._show_timed(model, frame)
+                elif model.state == 'complete':
                     self.timer.Stop()
                     self.report('The chosen range is complete. No source words were skipped.')
                     self._controls()

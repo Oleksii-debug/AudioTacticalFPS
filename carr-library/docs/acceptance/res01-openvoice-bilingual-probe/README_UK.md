@@ -9,8 +9,8 @@ NamedOpenVoiceEngine, StudioController, render_project, ResourceBroker
 Вона не завантажує моделі, не використовує платні API, не встановлює
 продукт і не публікує приватні референси або квитанції.
 
-Потрібні окремі, перевірені локальні комплекти Piper en і uk з одним
-доступним голосом кожен, чинний KX-47 OpenVoice, FFmpeg і один дозволений
+Потрібні окремі, перевірені локальні комплекти Piper en і uk, чинний KX-47
+OpenVoice, FFmpeg і один дозволений
 моно- або стерео-WAV PCM тривалістю 3–30 секунд з мовленням лише однією
 з двох мов. Модельні права перевіряються окремо. Використовуйте
 перевірені синтетичні/дозволені матеріали. Для професійної оцінки
@@ -23,6 +23,14 @@ NamedOpenVoiceEngine, StudioController, render_project, ResourceBroker
 $env:PYTHONPATH = (Resolve-Path .\src).Path
 python -B .\scripts\res01_openvoice_bilingual.py --toolkit D:\KX47 --reference D:\References\english.wav --reference-language en --piper-en D:\PiperEN\manifest.json --piper-uk D:\PiperUK\manifest.json --ffmpeg D:\FFmpeg\bin\ffmpeg.exe --output D:\Qualification\openvoice-preflight --authorized --reference-is-monolingual --personal-noncommercial --preflight-only
 ```
+
+Для багатоголосного комплекту явно вкажіть дозволений ID мовця,
+наприклад `--piper-uk-speaker 1` для перевіреного трьохголосного українського
+Piper. Для багатоголосного англійського комплекту аналогічно вкажіть дозволений `--piper-en-speaker ID`. Для одноголосного LJSpeech цей параметр не потрібен і не допускається. ID має входити до
+`speaker_ids` відповідного маніфесту. Без явного вибору допускається лише
+один доступний носій відповідної мови. Немає автоматичного вибору чи
+переходу на іншого мовця; `carrier_speaker_ids` і повна ідентичність
+носіїв фіксуються у приватних квитанціях.
 
 Шляхи наведено як приклад; вони мають бути фактичними локальними шляхами.
 Вихідна папка має бути новою та окремою від checkout і папок усіх входів.
@@ -45,3 +53,31 @@ complete.json та cancelled-журнал, повторно відкриває �
 правильності слів, наголосів або схожості голосу. Заявлені й синтезовані
 мови записуються окремо. Не публікуйте локальні квитанції з особистими
 референсами. Відсутність фізичних ваг означає NOT_RUN, а не PASS.
+
+## Відтворювана підготовка двох відкритих носіїв для кваліфікації
+
+Існуючий `prepare_piper_studio_runtime.py` підтримує окрему, явно вибрану
+англійську LJSpeech medium модель (поточний український маршрут не змінено).
+Два GGUF OmniVoice тут не підміняються. Залежності, згода, джерельний запис
+та приватний KX-47 toolkit залишаються окремими передумовами. Для
+підготовки на Windows із чистого source checkout:
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path .\src).Path
+python -B .\scripts\prepare_piper_studio_runtime.py --language uk --destination D:\PiperUK
+python -B .\scripts\prepare_piper_studio_runtime.py --language en --accept-english-model-terms --destination D:\PiperEN
+```
+
+Команди створюють тільки приватні тестові runtime-папки з окремими
+маніфестами. Для повністю офлайн-підготовки кожної додайте
+`--assets-dir` з відповідними точними файлами; потрібні різні папки для
+двох MODEL_CARD. Англійський комплект: ревізія
+`0c9c5d340496a47205a799eb046aab69334a88e9`, ONNX 63531379 байтів,
+конфіг 4972 байти (не застарілий каталог 4969), карта 517 байтів.
+Фізичні SHA-256 перевірено у [квитанції #3586](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48251875007/artifacts/16257759801).
+Карта вказує public-domain dataset, репозиторій моделі декларує MIT.
+Права окремих компонентів та голосових матеріалів не зводяться до
+цього дозволу; комерційна поставка не прийнята. Пробу клонування
+запускайте за основною командою вище без `--piper-en-speaker`, але з
+обраним дозволеним українським ID, наприклад `--piper-uk-speaker 1`. Не копіюйте приватний toolkit у
+публічні CI чи репозиторій.
